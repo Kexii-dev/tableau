@@ -1,0 +1,143 @@
+# Câbles (comme EPLAN) : la définition de câble est la fonction principale ; chaque conducteur est une
+# fonction du modèle de fonctions, désignée par sa couleur ou son numéro, avec sa section. Le blindage
+# est un conducteur particulier. La longueur se saisit sur le câble (nomenclature en mètres).
+# Le rôle d'un conducteur (type de potentiel d'EPLAN : N, PE…) lui réserve les connexions de ce rôle ;
+# sans rôle, le vert-jaune est le PE.
+articles:
+  - fabricant: acme
+    reference: CBL-5G1.5
+    designation: {fr: "Câble 5G1,5 mm², conducteurs de couleur", de: "Leitung 5G1,5 mm², farbige Adern", en: "Cable 5G1.5 mm², coloured cores"}
+    categorie: cable/puissance
+    attributs: {section: 1.5 mm², nb_conducteurs: 5, diametre_exterieur: 9.8 mm}
+    offres:
+      - {fournisseur: grossiste, reference: "300 515 000", prix: 2.10, devise: CHF}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: BK, designation: BK, section: 1.5}
+      - {definition: conducteur, nom: BN, designation: BN, section: 1.5}
+      - {definition: conducteur, nom: GY, designation: GY, section: 1.5}
+      - {definition: conducteur, nom: BU, designation: BU, section: 1.5, role: N}
+      - {definition: conducteur, nom: GNYE, designation: GNYE, section: 1.5, role: PE}
+  - fabricant: acme
+    reference: CBL-5G2.5
+    designation: {fr: "Câble 5G2,5 mm², conducteurs de couleur", de: "Leitung 5G2,5 mm², farbige Adern", en: "Cable 5G2.5 mm², coloured cores"}
+    categorie: cable/puissance
+    attributs: {section: 2.5 mm², nb_conducteurs: 5, diametre_exterieur: 11.5 mm}
+    offres:
+      - {fournisseur: grossiste, reference: "300 525 000", prix: 3.20, devise: CHF}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: BK, designation: BK, section: 2.5}
+      - {definition: conducteur, nom: BN, designation: BN, section: 2.5}
+      - {definition: conducteur, nom: GY, designation: GY, section: 2.5}
+      - {definition: conducteur, nom: BU, designation: BU, section: 2.5, role: N}
+      - {definition: conducteur, nom: GNYE, designation: GNYE, section: 2.5, role: PE}
+  - fabricant: acme
+    reference: CBL-7G0.75-NR
+    designation: {fr: "Câble de commande 7G0,75 mm², conducteurs numérotés", de: "Steuerleitung 7G0,75 mm², nummerierte Adern", en: "Control cable 7G0.75 mm², numbered cores"}
+    categorie: cable/commande
+    attributs: {section: 0.75 mm², nb_conducteurs: 7, diametre_exterieur: 8.4 mm}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: "1", designation: "1", section: 0.75}
+      - {definition: conducteur, nom: "2", designation: "2", section: 0.75}
+      - {definition: conducteur, nom: "3", designation: "3", section: 0.75}
+      - {definition: conducteur, nom: "4", designation: "4", section: 0.75}
+      - {definition: conducteur, nom: "5", designation: "5", section: 0.75}
+      - {definition: conducteur, nom: "6", designation: "6", section: 0.75}
+      - {definition: conducteur, nom: GNYE, designation: GNYE, section: 0.75}
+  - fabricant: acme
+    reference: CBL-4X0.5-CY
+    designation: {fr: "Câble de signal blindé 4×0,5 mm²", de: "Signalleitung geschirmt 4×0,5 mm²", en: "Shielded signal cable 4×0.5 mm²"}
+    categorie: cable/signal
+    attributs: {section: 0.5 mm², nb_conducteurs: 4, diametre_exterieur: 6.1 mm}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: BN, designation: BN, section: 0.5}
+      - {definition: conducteur, nom: WH, designation: WH, section: 0.5}
+      - {definition: conducteur, nom: GN, designation: GN, section: 0.5}
+      - {definition: conducteur, nom: YE, designation: YE, section: 0.5}
+      - {definition: blindage, nom: SH, designation: SH}
+  # Câble à paires torsadées blindées (comme EPLAN : indice de paire, Paarindex ; blindage de paire, « abgeschirmt
+  # von ») : les conducteurs de même `paire` restent ensemble à l'affectation ; `blinde_par` nomme le blindage de leur
+  # paire ; un blindage qu'aucun conducteur ne cite (SH) est le blindage extérieur, global.
+  - fabricant: acme
+    reference: CBL-2X2X0.5-PIMF
+    designation: {fr: "Câble de signal 2×2×0,5 mm², paires blindées et blindage global", de: "Signalleitung 2×2×0,5 mm², paarweise geschirmt mit Gesamtschirm", en: "Signal cable 2×2×0.5 mm², individually and overall shielded pairs"}
+    categorie: cable/signal
+    attributs: {section: 0.5 mm², nb_conducteurs: 4, diametre_exterieur: 7.6 mm}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: WH1, designation: WH1, section: 0.5, paire: "1.1", blinde_par: SH1}
+      - {definition: conducteur, nom: BN1, designation: BN1, section: 0.5, paire: "1.2", blinde_par: SH1}
+      - {definition: conducteur, nom: WH2, designation: WH2, section: 0.5, paire: "2.1", blinde_par: SH2}
+      - {definition: conducteur, nom: BN2, designation: BN2, section: 0.5, paire: "2.2", blinde_par: SH2}
+      - {definition: blindage, nom: SH1, designation: SH1}
+      - {definition: blindage, nom: SH2, designation: SH2}
+      - {definition: blindage, nom: SH, designation: SH}
+  # Câble de puissance à deux conducteurs PE (moteur et frein) : plusieurs conducteurs PE admis (« Mehrere PE-Adern
+  # zulässig » d'EPLAN), sinon deux connexions PE coupées sont signalées.
+  - fabricant: acme
+    reference: CBL-4G1.5-2PE
+    designation: {fr: "Câble moteur 4G1,5 mm² + PE de frein", de: "Motorleitung 4G1,5 mm² + Brems-PE", en: "Motor cable 4G1.5 mm² + brake PE"}
+    categorie: cable/puissance
+    attributs: {section: 1.5 mm², nb_conducteurs: 5, diametre_exterieur: 10.2 mm}
+    pe_multiples: true
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: BK, designation: BK, section: 1.5}
+      - {definition: conducteur, nom: BN, designation: BN, section: 1.5}
+      - {definition: conducteur, nom: GY, designation: GY, section: 1.5}
+      - {definition: conducteur, nom: GNYE, designation: GNYE, section: 1.5, role: PE}
+      - {definition: conducteur, nom: GNYE2, designation: GNYE2, section: 1.5, role: PE}
+  # Câble confectionné (vorkonfektioniertes Kabel d'EPLAN) : longueur fixe, fiches comprises (`fiches`), brochage
+  # de chaque conducteur (`debut`, `fin` : fiche de l'article et broche, Aderanfang / Aderende). Posé, il crée ses
+  # fiches ; la nomenclature le compte à la pièce, sans ses fiches.
+  - fabricant: acme
+    reference: CBL-M12-4-2M
+    designation: {fr: "Câble capteur confectionné M12 4 pôles, 2 m, femelle droite – mâle droite", de: "Sensorleitung konfektioniert M12 4-polig, 2 m, Buchse gerade – Stecker gerade", en: "Prefabricated sensor cable M12 4-pole, 2 m, female straight – male straight"}
+    categorie: cable/confectionne
+    attributs: {longueur: 2 m, section: 0.34 mm², nb_conducteurs: 4, diametre_exterieur: 5 mm}
+    offres:
+      - {fournisseur: grossiste, reference: "300 412 020", prix: 18.90, devise: CHF}
+    fiches:
+      - {nom: X1, article: "acme:CON-M12-4F-C"}
+      - {nom: X2, article: "acme:CON-M12-4M"}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: BN, designation: BN, section: 0.34, debut: "X1:1", fin: "X2:1"}
+      - {definition: conducteur, nom: WH, designation: WH, section: 0.34, debut: "X1:2", fin: "X2:2"}
+      - {definition: conducteur, nom: BU, designation: BU, section: 0.34, debut: "X1:3", fin: "X2:3"}
+      - {definition: conducteur, nom: BK, designation: BK, section: 0.34, debut: "X1:4", fin: "X2:4"}
+  # Câble confectionné d'un seul côté : fiche femelle M12 et fils libres (pas de `fin`).
+  - fabricant: acme
+    reference: CBL-M12-4-5M-OE
+    designation: {fr: "Câble capteur confectionné M12 4 pôles, 5 m, femelle droite – fils libres", de: "Sensorleitung konfektioniert M12 4-polig, 5 m, Buchse gerade – offene Adern", en: "Prefabricated sensor cable M12 4-pole, 5 m, female straight – flying leads"}
+    categorie: cable/confectionne
+    attributs: {longueur: 5 m, section: 0.34 mm², nb_conducteurs: 4, diametre_exterieur: 5 mm}
+    offres:
+      - {fournisseur: grossiste, reference: "300 412 050", prix: 16.40, devise: CHF}
+    fiches:
+      - {nom: X1, article: "acme:CON-M12-4F-C"}
+    fonctions:
+      - {definition: definition_cable, nom: cable, principale: true}
+      - {definition: conducteur, nom: BN, designation: BN, section: 0.34, debut: "X1:1"}
+      - {definition: conducteur, nom: WH, designation: WH, section: 0.34, debut: "X1:2"}
+      - {definition: conducteur, nom: BU, designation: BU, section: 0.34, debut: "X1:3"}
+      - {definition: conducteur, nom: BK, designation: BK, section: 0.34, debut: "X1:4"}
+  - fabricant: acme
+    reference: SNS-PNP-M18
+    designation: {fr: "Capteur inductif M18, PNP, boîtier métallique", de: "Induktiver Sensor M18, PNP, Metallgehäuse", en: "Inductive sensor M18, PNP, metal housing"}
+    categorie: capteur/inductif
+    attributs: {Us: 10..30 V DC}
+    notes: "Appareil de terrain fictif, sans symbole : il se dessine en boîte noire."
+    fonctions:
+      - definition: boite_noire
+        nom: capteur
+        principale: true
+        points:
+          - {marquage: "1", point: "1", nature: puissance}
+          - {marquage: "2", point: "2"}
+          - {marquage: "3", point: "3", nature: puissance}
+          - {marquage: "4", point: "4"}
+          - {marquage: PE, point: PE, nature: pe}

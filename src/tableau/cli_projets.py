@@ -1,0 +1,4888 @@
+"""Commandes des projets : structure, appareils, bornes, câbles, fiches, automates, pages, implantation, macros, révisions,
+rapports, API.
+
+    tableau projet creer PROFIL CODE TITRE [--langue L] [--propriete cle=valeur]…
+    tableau projet lister PROFIL
+    tableau projet montrer PROFIL PROJET
+    tableau projet controler PROFIL PROJET [--schema S] [--masquer-traites]
+                                        (schéma de vérification à appliquer ; une erreur traitée ne compte plus)
+    tableau message lister PROFIL PROJET [--masquer-traites] [--sans-objet]
+                                        (gestion des messages : constats numérotés, traités ou non, avec
+                                         commentaire ; marquages sans objet, dont le constat a disparu)
+    tableau message traiter PROFIL PROJET [--message EXTRAIT] [--commentaire C] [--portee tous|schema] -- REGLE [OBJET]
+    tableau message traiter PROFIL PROJET --numero N [--commentaire C] [--portee tous|schema]
+                                        (--portee schema : traité pour le seul schéma de vérification du projet)
+    tableau message rouvrir PROFIL PROJET [--message EXTRAIT] -- REGLE [OBJET]   (ou --numero N)
+    tableau message nettoyer PROFIL PROJET              (efface les marquages sans objet)
+    tableau projet schema-controle PROFIL PROJET [SCHEMA] [--aucun]
+    tableau projet exporter-xml PROFIL PROJET [--sortie FICHIER|DOSSIER] [--revisions]
+                                        (le projet entier en XML, comme l'export de projet d'EPLAN : structure,
+                                         appareils, articles par clé, pages et tout ce qui y est posé ;
+                                         --revisions : avec les révisions figées)
+    tableau projet importer-xml PROFIL CODE FICHIER.xml [--titre T] [--simuler]
+                                        (recrée le projet du fichier sous CODE dans PROFIL ; articles absents
+                                         signalés, fichier incohérent refusé sans rien écrire)
+    tableau projet fusionner-xml PROFIL PROJET FICHIER.xml [--pages-existantes refuser|ajouter|ecraser] [--simuler]
+                                        (fusionne le projet du fichier dans PROJET, comme l'insertion d'une macro
+                                         de page d'EPLAN : appareils de même repère repris, pages ajoutées ; une page
+                                         de même nom refuse, ou --pages-existantes ajouter la renumérote)
+    tableau annuler PROFIL PROJET [--nombre N]     (dernière opération de l'acteur, de la ligne de commande ou de
+                                        l'éditeur : la même pile ; objet changé depuis par un autre : refus, pile vidée)
+    tableau retablir PROFIL PROJET [--nombre N]
+    tableau historique PROFIL PROJET              (pile de l'acteur : à annuler, à rétablir)
+    tableau projet base lister PROFIL                                   (projets de base du profil : projets_base/*.xml)
+    tableau projet base nouveau PROFIL BASE CODE [--titre T] [--simuler]
+                                        (nouveau projet depuis le projet de base BASE, comme le « Basisprojekt » d'EPLAN)
+    tableau projet base enregistrer PROFIL PROJET NOM [--remplacer]     (« Basisprojekt erstellen » : le projet écrit
+                                         comme projet de base du profil ; droit bibliotheque.ecrire)
+    tableau projet traduire PROFIL PROJET [--langue L]… [--simuler]
+    tableau dictionnaire lister PROFIL
+    tableau dictionnaire exporter PROFIL PROJET [--fichier F] [--langue L]… [--tous]
+    tableau dictionnaire importer DOSSIER FICHIER.csv [--sortie F]
+    tableau structure ajouter PROFIL PROJET REPERE [--description D]      (REPERE : =A1, +S01, &EFS…)
+    tableau appareil ajouter PROFIL PROJET [--structure =A1+S01] [--identifiant -K1] [--article A] [--lettre K]
+                             [--definition D] [--libelle L] [--propriete cle=valeur]…
+    tableau appareil article PROFIL PROJET -- REPERE ARTICLE [--quantite Q]
+    tableau appareil supprimer PROFIL PROJET -- REPERE
+    tableau appareil numeroter PROFIL PROJET [--structure +S01] [--pages 2,3] [--appareils=-K1,-K2] [--manquants] [--simuler]
+                             (numérotation d'ensemble des repères, selon `numerotation_reperes` du standard :
+                              ordre de lecture, compteur par page, par structure ou sur le projet ; les repères
+                              posés à la main sont conservés ; --simuler donne l'aperçu sans rien écrire ;
+                              --pages, --appareils : numérotation d'une sélection, filtres cumulés)
+    tableau appareil externe PROFIL PROJET [--fonction F] -- REPERE oui|non
+                             (type de représentation externe, comme EPLAN : connexions hors de la liste de liaisons,
+                              du navigateur et des contrôles, article hors de la nomenclature, appareil non contrôlé)
+    tableau appareil modifier PROFIL PROJET [--libelle L] [--structure S] [--propriete cle=valeur]… [--longueur M]
+                             [--article A] -- REPERE…
+                             (édition en masse des propriétés, comme EPLAN : mêmes valeurs sur tous les appareils
+                              donnés ; longueur : câbles ; article : de la sorte des appareils — câble, carte, fiche,
+                              appareil simple ; tout ou rien)
+    tableau bornier bornes PROFIL PROJET [--structure =A1+S01] [--definition D] -- REPERE ARTICLE NOMBRE
+                                                                        (REPERE : =A1+S01-X1 ou -X1)
+    tableau bornier montrer PROFIL PROJET -- REPERE                     (éditeur de bornier, en texte)
+    tableau bornier pont PROFIL PROJET [--type enfichable|a_vis|fil] [--article A] [--niveau N] [--supprimer]
+                                       -- BORNE BORNE                   (BORNE : =A1+S01-X1:3 ou -X1:3)
+    tableau bornier reserve PROFIL PROJET [--non] -- BORNE
+    tableau bornier numeroter PROFIL PROJET [--debut 1] [--garder-reserves] -- REPERE
+    tableau bornier deplacer PROFIL PROJET -- BORNE POSITION             (POSITION : rang dans le bornier, 1 = première)
+    tableau bornier principale PROFIL PROJET [--niveau N] [--fonction NOM] -- BORNE
+                                        (borne principale de sa borne ; les autres fonctions deviennent auxiliaires)
+    tableau bornier article PROFIL PROJET [--bornes 1-4,7] -- REPERE ARTICLE
+                                        (édition en masse : l'article des bornes choisies, toutes par défaut)
+    tableau bornier modifier PROFIL PROJET [--bornes 1-4,7] [--texte T] [--reserve oui|non] [--propriete cle=valeur]…
+                                        [--article A] -- REPERE
+                                        (édition en masse des propriétés des bornes ; les étages suivent l'article)
+    tableau page ajouter PROFIL PROJET NUMERO [--structure =A1+S01&EFS] [--nom N] [--type T] [--cartouche C]
+                                        [--echelle 1:5] [--vue porte] [--formulaire F]
+                                        (TYPE : multipolaire, unifilaire, vue_ensemble, graphique, implantation,
+                                         garde, rapport ; échelle et vue : page d'implantation ; formulaire : page de garde)
+    tableau page lister PROFIL PROJET
+    tableau page dessin PROFIL PROJET PAGE TYPE X Y [--texte T] [--largeur L] [--hauteur H] [--x2 X] [--y2 Y]
+                                        [--point X,Y]… [--epaisseur E] [--style S] [--ferme] [--rempli] [--boite REPERE[:FONCTION]]
+                                        [--ilot X,Y;X,Y;X,Y]… (îlots d'une polyligne fermée : surface trouée)
+                                        [--taille-texte MM] [--angle DEGRES] [--alignement gauche|centre|droite]
+                                        (hauteur, angle et alignement d'un texte, comme EPLAN)
+                                        [--traduction LANGUE=TEXTE]… (texte multilingue) [--lien URL|FICHIER]
+                                        (dessin libre, sur toute page : texte, note, cadre, ligne, rectangle,
+                                         cercle, ellipse, polyligne ; style : continu, tirets, mixte, pointille ;
+                                         --boite : texte ou graphique libre d'une boîte noire, qui la suit)
+    tableau page verification PROFIL PROJET PAGE [--verifie-par X] [--verifie-le AAAA-MM-JJ] [--valide-par X] [--valide-le D]
+                                        (vérifié / validé de la page, saisis à tout moment comme les propriétés de
+                                         page d'EPLAN ; recopiés dans la révision de page au figeage)
+    tableau page dxf PROFIL PROJET [PAGE…] [--structure +S01] [--sortie FICHIER|DOSSIER] [--reel]
+                                        (export DXF, comme EPLAN : une page → un .dxf en mm, plusieurs ou toutes
+                                         → un zip ; calques, symboles en blocs ; --reel : implantation en mm réels)
+    tableau page importer-dxf PROFIL PROJET PAGE FICHIER.dxf [--x X] [--y Y] [--echelle E] [--calque C]… [--simuler]
+                                        (DXF posé en éléments graphiques sur une page du projet, schéma compris,
+                                         comme EPLAN : origine du DXF au point X Y, unités du fichier ramenées
+                                         en mm × E ; textes à leur hauteur et leur angle, hachures, cotes éclatées)
+    tableau implantation regler PROFIL PROJET PAGE [--echelle 1:5] [--cotes|--sans-cotes] [--vue face|porte|gauche|droite]
+    tableau implantation objet PROFIL PROJET PAGE TYPE X Y [--longueur L] [--largeur L] [--hauteur H] [--vertical]
+                                        [--article A] [--designation D] [--accessoires] [--z Z] [--z2 Z] [--section-utile S]
+                                        [--forme ronde|rectangulaire|contour] [--points "x,y; x,y; …"]
+                                        [--capacite C] [--longueur-supplementaire L]
+                                        (TYPE : armoire, plaque, rail, goulotte, porte, decoupe, chemin, zone_interdite,
+                                         entree_cable, passage, plage ;
+                                         coin haut gauche en mm
+                                         réels ; armoire, plaque, porte : largeur × hauteur, sinon l'article dans la vue
+                                         de la page (profondeur sur un côté) ; rail, goulotte : longueur ; rail :
+                                         --accessoires pose les accessoires proposés par la liste de son article ;
+                                         chemin de routage : longueur, --z et --z2 mm devant la surface de montage ;
+                                         découpe en contour libre : --points, sommets depuis X Y, y vers le bas ;
+                                         zone interdite au perçage : --largeur × --hauteur, sans article ; passage de
+                                         câblage : --largeur × --hauteur, --z et --z2 (côtés avant et arrière),
+                                         --capacite, --longueur-supplementaire ; plage de routage : --largeur ×
+                                         --hauteur, --z et --z2, sans article)
+    tableau implantation passage PROFIL PROJET PAGE DESIGNATION [--z Z] [--z2 Z] [--capacite C] [--longueur-supplementaire L]
+                                        (Pro Panel, suite : règle un passage de câblage PC1, Verdrahtungsdurchbruch ;
+                                         valeur vide : retirée)
+    tableau implantation plage PROFIL PROJET PAGE DESIGNATION [--z Z] [--z2 Z]
+                                        (Pro Panel, suite : règle la profondeur d'une plage de routage PR1,
+                                         Verlegebereich : de --z à --z2 mm devant la surface de montage, négatifs
+                                         derrière ; valeur vide : défaut, de -10 à -50)
+    tableau implantation trace PROFIL PROJET PAGE [CLE] [--par G1;C2] [--figer] [--retirer]
+                                        (Pro Panel, suite : tracé imposé d'une connexion « de|vers » ou d'un câble -W1,
+                                         la Verlegestreckenvorgabe d'EPLAN : porteurs à traverser dans l'ordre, ou
+                                         tracé routé figé ; sans CLE : les tracés du lieu, en lecture)
+    tableau implantation chemin PROFIL PROJET PAGE DESIGNATION [--z Z] [--z2 Z] [--section-utile S]
+                                        (règle un chemin de routage C1 : profondeur au début et à la fin, section utile ;
+                                         valeur vide : retirée)
+    tableau implantation decoupe PROFIL PROJET PAGE DESIGNATION [--forme ronde|rectangulaire|contour] [--points "x,y; …"]
+                                        (découpe D1 posée à la main : ronde, de diamètre sa largeur, rectangulaire, ou
+                                         contour libre de sommets --points depuis son coin haut gauche, y vers le bas ;
+                                         aussi --forme et --points de `implantation objet … decoupe`)
+    tableau implantation placer PROFIL PROJET PAGE [--x X] [--y Y] [--rail R1] [--rotation 90] [--article RANG]
+                                        [--accessoires] -- REPERE
+                                        (appareil -K1 aux dimensions de son article, accroché au rail ; bornier -X1 :
+                                         ses bornes non placées à la suite ; borne -X1:3 ; un article par placement :
+                                         --article 1 place le premier article supplémentaire ; rotation : dimensions
+                                         échangées ; --accessoires : accessoires de rail proposés posés)
+    tableau implantation accessoires PROFIL PROJET PAGE [--poser] [--article A]… -- CIBLE
+                                        (accessoires de rail proposés par la liste d'accessoires de l'article du rail
+                                         R1 ou de l'appareil placé -K1 ; --poser : les poser, ceux des --article seuls)
+    tableau implantation tourner PROFIL PROJET PAGE ROTATION -- REPERE   (0, 90, 180, 270)
+    tableau implantation accessoire PROFIL PROJET RAIL TYPE [--position P] [--article A] [--largeur L]
+                                        (accessoire posé sur le rail : butee, plaque_extremite, separateur)
+    tableau implantation deplacer PROFIL PROJET PAGE X Y -- CIBLE       (CIBLE : -K1, -X1:3 ou objet R1, G1…)
+    tableau implantation retirer PROFIL PROJET PAGE -- CIBLE
+    tableau implantation montrer PROFIL PROJET [PAGE]                   (navigateur d'implantation : placés, non placés)
+    tableau implantation exporter-3d PROFIL PROJET PAGE [--sortie FICHIER|DOSSIER] [--format glb|step|json] [--porte-ouverte]
+                                        (Pro Panel, étape 1 : modèle 3D du lieu de montage de la page, tiré de
+                                         l'implantation ; glTF binaire .glb (fils routés et modèles 3D d'article
+                                         compris), STEP AP214 .step (boîtes nommées par repère, étape 4) ou la scène
+                                         en JSON ; contrôles 3D affichés)
+    tableau implantation router PROFIL PROJET PAGE [--reserve R] [--distance-max D] [--longueur-supplementaire L]
+                                        [--longueur-passage L] [--rayon-facteur K] [--courbure-longueur]
+                                        [--diagonale-section S] [--trace-plage diagonal|orthogonal] [--etat]
+                                        (Pro Panel, étape 2 : route les fils du lieu de montage de la page dans les
+                                         goulottes et les chemins de routage, mémorise longueur et chemin de chaque
+                                         connexion ; suite : passages de câblage, tracés imposés, rayons de courbure
+                                         (contrôlés, pris dans la longueur avec --courbure-longueur), raccordement
+                                         en diagonale à partir de la section --diagonale-section (mm²), pose dans les
+                                         plages de routage --trace-plage ; --etat : affiche le routage mémorisé, à jour ou périmé, sans router
+                                         ni écrire : lecture, sans --acteur)
+    tableau implantation usinages PROFIL PROJET PAGE [--piece P1] [--dxf DOSSIER|FICHIER] [--csv FICHIER]
+                                        [--svg FICHIER] [--zip FICHIER] [--machine NOM] [--nc FICHIER|DOSSIER]
+                                        (Pro Panel, étape 3 : usinages des pièces du lieu de montage — plaque, porte,
+                                         parois — tirés des gabarits de perçage des articles et des découpes ; cotes
+                                         depuis le coin bas gauche ; plan de perçage SVG, DXF par pièce (calques TROUS,
+                                         DECOUPES, TARAUDAGES, CONTOUR), CSV générique ; contrôles affichés ;
+                                         --machine : exceptions de perçage de cette machine, usinage.machines du
+                                         standard ; --nc : fichiers au format de la machine — G-code ISO 6983,
+                                         gabarit de lignes, CSV, DXF — dans son repère, avec ses outils)
+    tableau boite-noire poser PROFIL PROJET PAGE X Y [--fonction NOM] [--cote haut|gauche|bas|droite] [--pas 5]
+                              [--largeur L] [--hauteur H] [--point D]… [--avec NOM]… [--sans-points] [--paire] -- REPERE
+                                        (boîte noire de la fonction, principale par défaut, coin haut gauche en X Y ;
+                                         un point de connexion d'appareil par point de la fonction, --point : point libre
+                                         (répété : autant de points de même désignation, comme EPLAN) ; --avec : les
+                                         points d'une autre fonction de l'appareil aussi, boîte de plusieurs fonctions)
+    tableau boite-noire point PROFIL PROJET PAGE DESIGNATION [--fonction NOM] [--de NOM] [--cote C] [--position P]
+                              -- REPERE
+                                        (ajouter un point à la boîte noire de la fonction sur la page ; une désignation
+                                         déjà posée en ajoute une seconde ; --de : point d'une autre fonction de l'appareil)
+    tableau boite-noire symbole PROFIL PROJET PAGE X Y [--fonction NOM] [--symbole S] [--definition D] [--nom N]
+                                [--de NOM] [--variante A-H] -- REPERE
+                                        (symbole posé dans la boîte noire, comme EPLAN : il prend le repère de la boîte ;
+                                         --de : fonction existante de l'appareil, sinon une fonction auxiliaire créée
+                                         de la définition du symbole ; il suit la boîte et va dans sa macro ;
+                                         --de-appareil : une fonction d'un autre appareil, imbriqué dans la boîte :
+                                         -H1 dans -U1 devient -U1-H1, comme EPLAN)
+    tableau boite-noire supprimer PROFIL PROJET PAGE [--fonction NOM] [--sans-contenu] -- REPERE
+                                        (supprimer la boîte noire de la fonction sur la page, avec ce qui est posé
+                                         dedans, comme EPLAN : symboles et boîtes, leurs fonctions restent non placées ;
+                                         --sans-contenu : la boîte seule ; les appareils imbriqués reprennent leur repère)
+    tableau boite-noire representation PROFIL PROJET PAGE principale|paire [--fonction NOM]
+                                        [--repere-affiche REPERE [--fonction-affichee NOM]] -- REPERE
+                                        (renvoi de paire d'une boîte noire ; --repere-affiche : de la fonction d'un autre
+                                         appareil, ses points de connexion d'appareil suivent, comme EPLAN)
+    tableau symbole reprendre PROFIL PROJET PAGE X Y [--symbole S] [--definition D] [--nom N] [--variante A-H]
+                              [--direction gauche|dessus|droite|dessous] [--boites-seulement]
+                                        (symbole sans repère, comme EPLAN : il reprend le repère du symbole à sa gauche
+                                         à la même hauteur, ou au-dessus — cadre GOST : à droite, au-dessous ; dans une
+                                         boîte noire, de la boîte ou d'un symbole de la boîte ; --boites-seulement
+                                         (« Nur aus Kästen ») : de la boîte seulement ; une fonction auxiliaire de cet
+                                         appareil est créée)
+    tableau symbole variantes PROFIL [CODE]                            (symboles : variantes A à H admises, dessins propres)
+    tableau symbole placer PROFIL PROJET PAGE X Y [--fonction NOM] [--symbole S] [--variante A-H] [--conducteurs N]
+                           [--paire] -- REPERE
+                                        (représenter la fonction, principale par défaut ; variante comme EPLAN :
+                                         A B C D tournées de 0, 90, 180, 270°, E F G H les mêmes en miroir ;
+                                         --paire : renvoi de paire, seconde représentation sans connexion)
+    tableau symbole variante PROFIL PROJET PAGE VARIANTE [--fonction NOM] -- REPERE
+                                        (changer la variante du symbole de la fonction sur la page)
+    tableau symbole representation PROFIL PROJET PAGE principale|paire [--fonction NOM]
+                                        [--repere-affiche REPERE [--fonction-affichee NOM]] -- REPERE
+                                        (--repere-affiche : renvoi de paire d'une fonction d'un autre repère, le
+                                         « BMK (Anzeige) » d'EPLAN : même définition, mêmes désignations de points)
+    tableau symbole renvois PROFIL PROJET PAGE automatique|jamais|toujours [--fonction NOM] -- REPERE
+                                        (affichage des renvois croisés du symbole, « Querverweisanzeige » d'EPLAN)
+                                        (type de représentation : renvoi de paire, comme EPLAN, ou principale)
+    tableau appareil vue-ensemble PROFIL PROJET PAGE [--x 40] [--y 60] [--cote haut] [--pas P] [--point D]… -- REPERE
+                                        (vue d'ensemble de l'appareil sur une page de type vue_ensemble : tous les
+                                         points de toutes ses fonctions, renvois croisés vers le multipolaire)
+    tableau appareil representations PROFIL PROJET -- REPERE           (représentations : principale, renvoi de paire,
+                                                                         vue d'ensemble, et leurs renvois)
+    tableau macro lister PROFIL                                         (macros : type, variantes, variables, jeux de valeurs)
+    tableau macro inserer PROFIL PROJET PAGE X Y CODE [--variante V] [--jeu J] [--valeur cle=val]… [--structure =A1+S02]
+                          [--numero N] [--adresses reprendre|vider] [--rotation 0|90|180|270] [--miroir] [--bord]
+                                                (macro de fenêtre : sur la page PAGE au point X Y ; macro de page : pages créées
+                                                 à la suite de la structure de PAGE, ou de --structure ; PAGE « - » : aucune)
+    tableau macro creer PROFIL PROJET PAGE (--fichier F | --dans-profil [--remplacer]) [--zone x1,y1,x2,y2] [--code C]
+                        [--nom N] [--insertion x,y] [--variante A-P] [--symbole] [--boite REPERE[:FONCTION]]
+                                        (macro de fenêtre de la zone, ou macro de page de la page entière, écrite dans F,
+                                         ou --dans-profil dans bibliotheque/macros/CODE.yaml du dossier du profil, puis
+                                         bibliothèque rechargée, comme EPLAN ; --remplacer : confirme la réécriture ;
+                                         --insertion : point d'insertion (défaut : coin de la zone) ; --symbole : macro de
+                                         symbole ; --boite : macro de boîte noire de la boîte de la fonction sur PAGE)
+    tableau macro bord PROFIL PROJET PAGE X Y LARGEUR HAUTEUR NOM [--variante A-P] [--symbole] [--insertion x,y]
+                       [--description D]        (bord de macro, Makrokasten d'EPLAN : zone, nom, variante, point d'insertion)
+    tableau macro bords PROFIL PROJET   (bords de macro du projet)
+    tableau macro bord-objets PROFIL PROJET NOM [--variante A-P] [--repere R[:FONCTION]]… [--objet TABLE:ID]…
+                              [--retirer | --remplacer | --abandonner]
+                                        (affectation manuelle d'objets au bord, dedans ou dehors, comme « Objekte dem
+                                         Makrokasten zuordnen » d'EPLAN ; sans objet : ce que le bord met dans sa macro)
+    tableau macro generer PROFIL PROJET NOM (--fichier F | --dans-profil [--remplacer])
+                                        (macro NOM depuis ses bords de macro : une variante par bord, écrite dans F ou
+                                         dans le profil, comme macro creer)
+    tableau macro inserees PROFIL PROJET [--perimees]   (macros insérées et leur état : à jour, périmée, macro absente)
+    tableau macro actualiser PROFIL PROJET [INSERTION] [--modifications conserver|ecraser] [--simulation]
+                             [--choix CLE=projet|macro]…
+                                        (met les insertions périmées à jour sur la macro du profil ; sans INSERTION :
+                                         toutes les périmées ; --simulation liste les conflits champ par champ et leurs
+                                         clés, --choix décide pour chacun)
+    tableau macro oublier PROFIL PROJET INSERTION       (détacher une insertion de sa macro ; le contenu posé reste)
+    tableau cable ajouter PROFIL PROJET ARTICLE [--structure =A1] [--identifiant=-W1] [--longueur M] [--libelle L]
+                      [--ordre source|trait]
+                                        (câble depuis un article de câble : définition de câble et conducteurs ; câble
+                                         confectionné : ses fiches aussi)
+    tableau cable regler PROFIL PROJET [--ordre source|trait|broches] [--pe-multiples oui|non] [--entree EC1[;EC5…]]
+                         [--longueur-exterieure M] [--raccordes oui|non] [--blindage SH [--externe oui|non]] -- REPERE
+                                        (ordre d'affectation automatique du câble ; plusieurs conducteurs PE admis ;
+                                         câble vers le terrain : entrée dans l'armoire (vue de face ou de côté) et
+                                         longueur hors de l'armoire ; par plusieurs lieux de montage : une entrée par
+                                         bout dans un lieu, deux par lieu traversé (EC1;EC5;EC6) ;
+                                         une valeur vide efface ; --raccordes : source et cible sans les broches,
+                                         « Angeschlossene Geräte als Quelle und Ziel verwenden » ; --blindage : réglages
+                                         de ce blindage, --externe : représentation externe, sa connexion hors de la
+                                         liste de liaisons quand il est relié aux deux bouts)
+    tableau cable article PROFIL PROJET (--dossier DOSSIER_PROFIL | --dans-profil) --reference REF [--fabricant F]
+                          [--designation D] [--sortie NOM] [--remplacer] [--simuler] -- REPERE
+                                        (« Artikel erzeugen » : article de câble confectionné tiré du câble du schéma,
+                                         fiches et brochage compris, écrit dans bibliotheque/catalogues/NOM.yaml du
+                                         profil, à vérifier et charger ; --dans-profil : dans articles-crees.yaml du
+                                         dossier du profil retenu au chargement, puis bibliothèque rechargée)
+    tableau cable poser PROFIL PROJET PAGE X1 Y1 X2 Y2 -- REPERE        (trait de définition de câble en travers des liaisons)
+    tableau cable blindage PROFIL PROJET PAGE X1 Y1 X2 Y2 [--raccord debut|fin|aucun] [--direction bas] [--nom SH1]
+                           -- REPERE    (symbole de blindage en travers des liaisons, point de blindage au bout
+                                         `raccord` : sa liaison vers le PE porte le blindage ; --nom : le blindage du
+                                         câble ; plusieurs symboles d'un même nom : un blindage réparti)
+    tableau cable affecter PROFIL PROJET [--tout] [--ordre source|trait] -- REPERE
+                                        (affectation automatique des conducteurs)
+    tableau cable affecter PROFIL PROJET --conducteur C -- REPERE DE VERS
+                                        (à la main : le conducteur C, BK ou 3, à la connexion DE → VERS, désignations
+                                         -X1:5 ou =A1+S01-X1:5 ; --retirer -- REPERE : désaffecter le conducteur)
+    tableau cable changer-article PROFIL PROJET [--reaffecter ANCIEN=NOUVEAU]… [--simuler] -- REPERE ARTICLE
+                                        (« Kabel bearbeiten » : conducteurs repris par désignation ou réaffectés à la
+                                         main, câble confectionné : ses fiches suivent l'article)
+    tableau cable echanger PROFIL PROJET -- REPERE C1 C2               (échanger les connexions de deux conducteurs)
+    tableau cable montrer PROFIL PROJET [-- REPERE]                     (conducteurs et connexions ; sans repère : tous les câbles)
+    tableau fiche ajouter PROFIL PROJET [ARTICLE] [--structure =A1+S01] [--identifiant=-X2] [--libelle L]
+                                        (fiche depuis un article de fiche : définition de fiche et broches ;
+                                         sans article : la seule définition de fiche)
+    tableau fiche broches PROFIL PROJET [--type male|femelle|paire] [--debut N] -- REPERE NOMBRE
+                                        (broches ajoutées à la suite, numérotées)
+    tableau fiche montrer PROFIL PROJET [-- REPERE]                     (éditeur de fiche, en texte ; sans repère : toutes)
+    tableau fiche apparier PROFIL PROJET [--retirer] -- MALE [FEMELLE] (fiches de plusieurs appareils : fiche mâle -X2
+                                                                         enfichée dans la fiche femelle -X3 ; une
+                                                                         fiche intermédiaire fait une chaîne)
+    tableau fiche enficher PROFIL PROJET -- FICHE EMBASE                (connecteur de câble enfiché : la fiche d'un câble
+                                                                         confectionné dans l'embase d'un appareil)
+    tableau automate ajouter PROFIL PROJET [ARTICLE] [--structure =A1+S01] [--identifiant=-A1] [--libelle L]
+                                        [--station API1] [--chassis 0] [--emplacement 1] [--adresse-depart N] [--format F]
+                                        (carte d'automate depuis un article : boîte d'automate et points de connexion
+                                         automate ; sans article : la seule boîte d'automate)
+    tableau automate regler PROFIL PROJET [--station S] [--chassis C] [--emplacement E] [--adresse-depart N]
+                                        [--format F] [--cpu oui|non] [--cpus "CPU1,CPU2"] -- REPERE
+                                        (réglages de la carte ; une valeur vide efface ; --cpu : CPU de sa station ;
+                                         --cpus : noms de CPU, comme « CPU: Name » d'EPLAN — celui de la CPU, ou
+                                         ceux des CPU qui traitent la carte dans une station à plusieurs CPU)
+    tableau automate station PROFIL PROJET STATION [--cpu REPERE] [--format F]
+                                        (réglages par CPU, comme EPLAN : la CPU de la station et son format
+                                         d'adresse, hérité par les cartes de la station qui n'en ont pas)
+    tableau automate stations PROFIL PROJET                             (stations, CPU, format et d'où il vient)
+    tableau automate changer-article PROFIL PROJET ARTICLE [--simuler] -- REPERE
+                                        (nouvel article d'une carte : points repris par désignation, adresses et
+                                         mnémoniques gardés ; points en trop gardés, manquants créés)
+    tableau automate points PROFIL PROJET [--type DI|DO|AI|AO|alimentation|bus] [--debut N] [--designation D]…
+                                        -- REPERE [NOMBRE]          (points ajoutés : I4, I5… ou les désignations données)
+    tableau automate point PROFIL PROJET [--adresse A] [--mnemonique M] [--texte T] [--voie V] [--bus B]
+                                        [--adresse-station N] [--poles "{d}+,{d}-"] [--systeme profinet]
+                                        [--sens entree|sortie] [--maitre oui|non] [--reseau-physique N]
+                                        [--interface X1] [--principal oui|non] -- REPERE
+                                        (saisie d'un point : -A1:I0 ; une valeur vide efface ; pôles d'un point
+                                         multipolaire ; système, sens, maître, réseau physique, interface de
+                                         bus et port principal d'un port de bus)
+    tableau automate relier PROFIL PROJET [--cable -W5] -- PORT_A PORT_B
+                                        (liaison de bus entre deux ports de bus, portée par un câble de bus)
+    tableau automate delier PROFIL PROJET -- PORT_A PORT_B             (retire la liaison de bus)
+    tableau automate bus PROFIL PROJET [BUS]                            (topologie de bus : maître, stations dans
+                                                                         l'ordre des liaisons, ports, liaisons
+                                                                         saisies ou dessinées au schéma, réseaux
+                                                                         physiques, contrôles)
+    tableau automate adresser PROFIL PROJET [--debut N] [--format F] [--manquants] [--station A] [-- REPERE…]
+                                        (adresses depuis l'adresse de départ de chaque carte ; sans repère : toutes
+                                         les cartes, de la station A si donnée, dans l'ordre châssis-emplacement)
+    tableau automate montrer PROFIL PROJET [-- REPERE]                  (liste des entrées-sorties ; sans repère : toutes)
+    tableau automate vue-ensemble PROFIL PROJET PAGE [--x 40] [--y 60] [--cote haut] [--pas 10]
+                                        [--designation D]… -- REPERE
+                                        (vue d'ensemble automate sur une page de type vue_ensemble :
+                                         boîte d'automate avec adresses, mnémoniques et textes de fonction,
+                                         renvoyant à la représentation multipolaire de chaque point)
+    tableau automate aml PROFIL PROJET [--structure S] [--station A] [--sortie DOSSIER|FICHIER]
+                                        (configuration automate en AutomationML : stations, châssis, emplacements,
+                                         cartes et points avec adresse, mnémonique, texte de fonction et bus)
+    tableau automate mnemoniques PROFIL PROJET FICHIER.csv [--station A] [--simuler] [--remplacer] [--forcer]
+                                        (table de mnémoniques du logiciel d'automate : adresse → mnémonique et
+                                         texte de fonction ; rapport appliqué / ignoré / conflit)
+    tableau automate importer-aml PROFIL PROJET FICHIER.aml [--station A] [--simuler] [--changer-articles]
+                                        (import AutomationML, comme EPLAN : mise à jour par repère, cartes et
+                                         points absents créés, rien supprimé ; rien d'écrit en cas de conflit ;
+                                         --changer-articles : l'article du fichier remplace celui d'une carte)
+    tableau liaisons numeroter PROFIL PROJET [--tout]                    (numérotation des liaisons, selon le standard)
+    tableau liaisons lister PROFIL PROJET                               (connexions : numéro, de, vers, couleur, section)
+    tableau liaisons definir PROFIL PROJET PAGE X Y [--numero N] [--couleur C] [--section S] [--type T] [--paire P]
+                             [--externe]                                (point de définition de liaison ; --externe :
+                                                                         connexion de représentation externe)
+    tableau liaisons dessiner PROFIL PROJET PAGE X1 Y1 X2 Y2            (ligne de liaison dessinée entre deux points de
+                                                                         connexion, alignés ou non)
+    tableau liaisons noeud PROFIL PROJET PAGE X Y [--type t|angle] [--variante A-D] [--cibles droite,bas | --lecture]
+                                        (symbole de liaison en X Y, posé s'il n'y en a pas ; ordre de câblage choisi au
+                                         nœud : 1re et 2e cible d'un T, la cible d'un angle ; --lecture : ordre de lecture)
+                                        [--representation point|t|projet] (T dessiné en point ou en T, propre au nœud)
+    tableau potentiel lister PROFIL PROJET                              (navigateur des potentiels)
+    tableau potentiel modifier PROFIL PROJET [--nom N] [--type L|N|PE…] [--nature AC|DC] [--tension T]
+                               [--couleur C] [--section S] -- POTENTIEL
+                                        (écrit sur les points de définition du potentiel : numéro P3, nom ou une de ses
+                                         bornes ; valeur vide : effacée)
+    tableau nomenclature PROFIL PROJET [--structure +S01] [--regrouper]
+    tableau revision creer PROFIL PROJET DESCRIPTION [--evenement brouillon|validation|refonte]
+    tableau revision figer PROFIL PROJET
+    tableau revision viser PROFIL PROJET ETAPE [--initiales X] [--indice I]
+    tableau revision montrer PROFIL PROJET [--indice I]
+    tableau revision verifier|valider PROFIL PROJET [--indice I] [--page NOM] [--initiales X]
+                                        (vérifié par / le, validé par / le d'une révision figée ou de la
+                                         révision d'une de ses pages ; la validation suit la vérification)
+    tableau revision pages PROFIL PROJET [--page NOM]
+                                        (révisions de page : indice propre à chaque page, incrémenté au
+                                         figeage pour les seules pages modifiées)
+    tableau revision nuages PROFIL PROJET [--page NOM] [--afficher|--masquer]
+                                        (nuages de révision : zones modifiées depuis la dernière révision
+                                         figée, dessinées sur les pages et dans le PDF)
+    tableau revision comparer PROFIL PROJET [--de I] [--a I] [--autre-projet CODE [--autre-profil P]]
+                                        (comparaison de deux révisions figées, ou de deux projets :
+                                         ajouté, modifié, supprimé, objet par objet)
+    tableau exporter PROFIL PROJET GABARIT [--structure +S01] [--format F] [--sortie DOSSIER]
+    tableau rapport ajouter PROFIL PROJET FORMULAIRE NUMERO [--structure =A1&ELI] [--filtre +S01]
+                                        (rapport en pages : formulaire du standard, pages générées à partir de NUMERO)
+    tableau rapport lister PROFIL PROJET
+    tableau rapport generer PROFIL PROJET [RANG]                        (régénère un rapport ; sans RANG : tous, « actualiser »)
+    tableau rapport supprimer PROFIL PROJET RANG                        (le rapport et ses pages)
+    tableau rapport lignes PROFIL PROJET REPERE                         (lignes des pages de rapport qui portent l'appareil,
+                                        nomenclatures d'abord : aller à la ligne de nomenclature)
+    tableau pdf PROFIL PROJET [--structure +S01] [--page NOM]… [--sortie FICHIER|DOSSIER] [--sans-liens] [--sans-nuages]
+                                        [--signets structure|type|plat] [--zoom [MM]]
+                                        (PDF navigable : une page PDF par page, signets rangés par structure
+                                         comme EPLAN (ou par type de page, ou à plat), renvois, lignes du sommaire
+                                         et hyperliens cliquables ; --sans-liens les retire ; --zoom : le saut
+                                         montre l'objet visé, vue de 120 mm de haut, comme « Zoom verwenden »)
+    tableau api [--hote H] [--port P] [--hote-autorise NOM] [--ecriture]
+
+Les repères commencent par « - » : les placer après « -- », les options avant.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from collections.abc import Callable
+
+from tableau.constats import Nombre, dans_la_langue, deux_points, et, joindre, msg, nombre_texte, texte_erreur, tr, traduit
+
+
+def _kv(paires: list[str] | None) -> dict[str, str]:
+    resultat = {}
+    for p in paires or []:
+        if "=" not in p:
+            raise SystemExit(tr("cli.cle_valeur", texte=p))
+        k, v = p.split("=", 1)
+        resultat[k] = v
+    return resultat
+
+
+def _ecrire(fn: Callable) -> Callable:
+    """Exécute `fn(session, args)` dans une transaction : commit si 0, sinon rollback ; affiche les refus
+    et, après le commit, les constats de la vérification en ligne (une erreur en ligne refuse le commit)."""
+
+    def commande(args) -> int:
+        from tableau.cli import _afficher, _session
+        from tableau.constats import texte_erreur
+        from tableau.db.depot import ErreurDepot
+
+        with _session(args) as session:
+            if not getattr(args, "ecrit", False) and getattr(args, "acteur", None):
+                from tableau.db.acces import restreindre_lecture
+
+                restreindre_lecture(session, args.acteur)  # lecture filtrée : projets et structures lisibles
+            elif getattr(args, "ecrit", False) and getattr(args, "annulable", True):
+                _rendre_annulable(session, args)
+            try:
+                code = fn(session, args) or 0
+            except ErreurDepot as exc:
+                session.rollback()
+                print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+                if exc.constats:  # un refus sans constat n'affiche pas « 0 erreur(s)… »
+                    _afficher(exc.constats)
+                return 1
+            except ValueError as exc:
+                session.rollback()
+                print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+                return 1
+            if code == 0 and getattr(args, "ecrit", False):
+                try:
+                    session.commit()
+                except ErreurDepot as exc:  # vérification en ligne : une erreur refuse la saisie
+                    session.rollback()
+                    print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+                    if exc.constats:
+                        _afficher(exc.constats)
+                    return 1
+                _afficher_en_ligne(session)
+                _afficher_non_gardee(session)
+            else:
+                session.rollback()
+            return code
+
+    return commande
+
+
+def _rendre_annulable(session, args) -> None:
+    """Une commande d'écriture est une opération de la pile d'annulation de son acteur (`tableau.db.annulation`),
+    comme une écriture de l'éditeur : un groupe propre à la commande (plusieurs commits : une opération), origine `cli`,
+    verbe donné par la commande (`annulable="fusionner"`) ou tiré de ce qui change."""
+    import uuid
+
+    from tableau.db.annulation import DEMANDE
+
+    verbe = getattr(args, "annulable", True)
+    session.info[DEMANDE] = {"cle": verbe if isinstance(verbe, str) else None, "groupe": f"cli-{uuid.uuid4()}",
+                             "client": None, "origine": "cli"}
+
+
+def _afficher_non_gardee(session) -> None:
+    """Commande trop grosse pour la pile d'annulation : écrite, mais pas annulable (avertissement)."""
+    from tableau.db.annulation import NON_GARDEE
+
+    if (n := session.info.get(NON_GARDEE)) is not None:
+        print(tr("cli.annulation.non_gardee", n=n["n"]), file=sys.stderr)
+
+
+def _afficher_en_ligne(session) -> None:
+    """Constats de la vérification en ligne acceptés au commit (avertissements, infos)."""
+    from tableau.db.en_ligne import constats_signales
+
+    constats = constats_signales(session)
+    if constats:
+        print(tr("cli.verification_en_ligne"))
+        for c in constats:
+            print(f"  {c.ligne()}")
+
+
+def _projet(session, args):
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_projets import projet_par_code
+
+    return projet_par_code(session, profil_par_code(session, args.profil), args.projet)
+
+
+# --- projets ------------------------------------------------------------------------
+
+
+@_ecrire
+def cmd_projet_creer(session, args) -> int:
+    from tableau.db.depot_projets import creer_projet
+
+    p = creer_projet(session, args.profil, args.code, args.titre, args.langue, _kv(args.propriete))
+    print(tr("cli.projet.creer.cree", code=p.code, standard=p.version_standard.numero, langue=p.langue))
+    return 0
+
+
+@_ecrire
+def cmd_projet_modifier(session, args) -> int:
+    from tableau.db.depot_projets import INCHANGE, modifier_projet
+    from tableau.db.traduction import traduire_a_la_saisie
+
+    p = _projet(session, args)
+    if args.titre is None and not args.propriete and args.traduction_saisie is None:
+        raise SystemExit(tr("cli.projet.modifier.options"))
+    saisie = {None: INCHANGE, "oui": True, "non": False, "standard": None}[args.traduction_saisie]
+    modifier_projet(session, p, args.titre, _kv(args.propriete) if args.propriete else None, traduction_saisie=saisie)
+    print(tr("cli.projet.titre", code=p.code, titre=p.titre)
+          + "".join(f"\n  {k} = {v}" for k, v in sorted((p.proprietes or {}).items())))
+    if args.traduction_saisie is not None:
+        print(tr("cli.projet.modifier.traduction_saisie",
+                 etat=msg("cli.actif.oui") if traduire_a_la_saisie(p) else msg("cli.actif.non"),
+                 standard=msg("cli.projet.modifier.reglage_standard") if p.traduction_saisie is None else ""))
+    return 0
+
+
+@_ecrire
+def cmd_projet_lister(session, args) -> int:
+    from sqlalchemy import select
+
+    from tableau.db.depot import profil_par_code
+    from tableau.db.projets import Projet
+
+    profil = profil_par_code(session, args.profil)
+    for p in session.scalars(select(Projet).where(Projet.profil_id == profil.id).order_by(Projet.code)):
+        derniere = p.revisions[-1] if p.revisions else None
+        indice = (derniere.indice or tr("cli.revision.en_cours", base=derniere.base_indice)) if derniere else "-"
+        print(f"{p.code}  {p.titre}  " + tr("cli.projet.lister.ligne", n=len(p.appareils), indice=indice))
+    return 0
+
+
+@_ecrire
+def cmd_projet_montrer(session, args) -> int:
+    from tableau.db.depot_schemas import nom_page, pages
+
+    p = _projet(session, args)
+    print(tr("cli.projet.montrer.entete", code=p.code, titre=p.titre, standard=p.version_standard.numero, langue=p.langue))
+    for r in p.structures:
+        print(tr("cli.projet.montrer.structure", repere=r.texte, description=dans_la_langue(r.description)))
+    for ap in sorted(p.appareils, key=lambda a: a.repere):
+        for f in ap.fonctions:
+            articles = ", ".join(f"{x.article.cle}×{x.quantite:g}" for x in f.articles)
+            print(f"  {f.repere:<24} {f.nom:<16} {tr('cli.projet.montrer.principale') if f.est_principale else ''}{articles}  "
+                  f"[{' '.join(pt.marquage for pt in f.points)}]")
+    for pg in pages(session, p):
+        print(tr("cli.projet.montrer.page", page=nom_page(pg), type=pg.type, nom=dans_la_langue(pg.nom)))
+    return 0
+
+
+def _afficher_messages(session, p, constats, masquer_traites: bool = False, schema: str | None = None) -> list:
+    """Constats numérotés, chacun marqué « traité » s'il l'est sous le schéma de vérification (gestion des messages)."""
+    from tableau.db.controles import resume
+    from tableau.db.messages import messages
+
+    liste = messages(session, p, constats, schema)
+    for m in liste:
+        if not (masquer_traites and m.traite):
+            print(f"  {m}")
+    traites = sum(m.traite for m in liste)
+    print(traduit(resume(constats)) + (tr("cli.message.dont_traites", n=traites) if traites else "")
+          + (tr("cli.message.masques") if traites and masquer_traites else ""))
+    return liste
+
+
+@_ecrire
+def cmd_projet_controler(session, args) -> int:
+    """Contrôle du projet ; une erreur marquée traitée (`tableau message traiter`) ne compte plus
+    dans le code retour, comme un message « erledigt » d'EPLAN."""
+    from tableau.db.controles import controler_projet, controles_du_projet
+
+    p = _projet(session, args)
+    schema = getattr(args, "schema", None)
+    constats = controler_projet(session, p, schema)
+    code = controles_du_projet(p, schema)[0].code
+    print(tr("cli.projet.controler.entete", code=p.code, schema=code or msg("cli.projet.controler.aucun")))
+    liste = _afficher_messages(session, p, constats, getattr(args, "masquer_traites", False), schema)
+    return 1 if any(m.bloquant for m in liste) else 0
+
+
+# --- gestion des messages (Meldungsverwaltung d'EPLAN) ----------------------------------------
+
+
+@_ecrire
+def cmd_message_lister(session, args) -> int:
+    from tableau.db.controles import controler_projet
+    from tableau.db.messages import sans_objet
+
+    p = _projet(session, args)
+    constats = controler_projet(session, p)
+    if not args.sans_objet:
+        print(tr("cli.message.lister.entete", code=p.code))
+        _afficher_messages(session, p, constats, args.masquer_traites)
+    perimes = sans_objet(session, p, constats)
+    if perimes or args.sans_objet:
+        print(tr("cli.message.lister.sans_objet", n=len(perimes)))
+        for m in perimes:
+            print(f"  {m}  " + tr("cli.message.traite_par", par=m.modifie_par, le=f"{m.modifie_le:%Y-%m-%d}", schema="",
+                                   commentaire=msg("cli.message.commentaire", texte=m.commentaire) if m.commentaire else ""))
+    return 0
+
+
+def _designer_constat(session, p, args):
+    from tableau.db.controles import controler_projet
+    from tableau.db.messages import designer, un_seul
+
+    constats = controler_projet(session, p)
+    if args.numero is not None:
+        if not 1 <= args.numero <= len(constats):
+            raise ValueError(msg("cli.message.numero_hors", numero=args.numero, n=len(constats)))
+        return constats[args.numero - 1]
+    if not args.regle:
+        raise ValueError(msg("cli.message.designer"))
+    return un_seul(designer(constats, args.regle, args.objet, args.message), msg("cli.message.quoi.constat"))
+
+
+@_ecrire
+def cmd_message_traiter(session, args) -> int:
+    from tableau.db.messages import traiter
+
+    p = _projet(session, args)
+    c = _designer_constat(session, p, args)
+    m = traiter(session, p, c, args.commentaire, args.portee)
+    print(tr("cli.message.traiter.traite", ligne=c.ligne(),
+             schema=msg("cli.message.traiter.schema", schema=m.schema) if m.schema else "")
+          + (f"  ({args.commentaire})" if args.commentaire else ""))
+    return 0
+
+
+@_ecrire
+def cmd_message_rouvrir(session, args) -> int:
+    from tableau.db.messages import cle, designer, marquages, rouvrir, un_seul
+
+    p = _projet(session, args)
+    if args.numero is not None:
+        c = _designer_constat(session, p, args)
+        m = next((x for x in marquages(session, p) if x.cle == cle(c)), None)
+        if m is None:
+            raise ValueError(msg("cli.message.non_traite", numero=args.numero))
+    elif args.regle:
+        m = un_seul(designer(marquages(session, p), args.regle, args.objet, args.message), msg("cli.message.quoi.traite"))
+    else:
+        raise ValueError(msg("cli.message.designer"))
+    rouvrir(session, m)
+    print(tr("cli.message.rouvrir.rouvert", message=str(m)))
+    return 0
+
+
+@_ecrire
+def cmd_message_nettoyer(session, args) -> int:
+    from tableau.db.controles import controler_projet
+    from tableau.db.messages import nettoyer
+
+    p = _projet(session, args)
+    perimes = nettoyer(session, p, controler_projet(session, p))
+    for m in perimes:
+        print(tr("cli.message.nettoyer.efface", message=str(m)))
+    print(tr("cli.message.nettoyer.total", n=len(perimes)))
+    return 0
+
+
+@_ecrire
+def cmd_projet_schema_controle(session, args) -> int:
+    """Choisit le schéma de vérification du projet, comme les réglages de contrôle d'un projet EPLAN."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_projets import moteur_projet
+
+    p = _projet(session, args)
+    moteur = moteur_projet(p)
+    if args.schema is None and not args.aucun:
+        print(tr("cli.projet.schema_controle.schema", code=p.code, schema=p.schema_controle or msg("cli.projet.schema_controle.standard")))
+        defaut = moteur.standard.controle_defaut
+        for s in moteur.standard.controles:
+            marque = tr("cli.projet.schema_controle.defaut") if s.code == defaut else ""
+            print(f"  {s.code}{marque}  {dans_la_langue(s.libelle)}  " + tr("cli.projet.schema_controle.regles", n=len(s.regles)))
+        if not moteur.standard.controles:
+            print(tr("cli.projet.schema_controle.aucun"))
+        return 0
+    voulu = None if args.aucun else args.schema
+    if voulu is not None and voulu not in moteur.schemas_controle:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_projet_schema_controle", voulu=voulu, valeur=", ".join(sorted(moteur.schemas_controle)) or msg("refus.commun.aucun")))
+    p.schema_controle = voulu
+    session.flush()
+    print(tr("cli.projet.schema_controle.schema", code=p.code, schema=voulu or msg("cli.projet.schema_controle.standard")))
+    return 0
+
+
+@_ecrire
+def cmd_projet_traduire(session, args) -> int:
+    """Remplit les langues manquantes des textes multilingues depuis le dictionnaire du profil."""
+    from tableau.db.depot_bibliotheque import dictionnaire_du_profil
+    from tableau.db.traduction import traduire_projet
+
+    p = _projet(session, args)
+    d = dictionnaire_du_profil(session, p.profil)
+    r = traduire_projet(session, p, d, args.langue or None, simuler=args.simuler, segment=args.segment,
+                        separateurs=args.separateurs, casse=True if args.casse else None, sortie=args.casse_sortie)
+    print(tr("cli.projet.traduire.entete", n=len(d), langues=", ".join(r.langues), segment=r.segment))
+    for objet, langue, texte in r.traduits:
+        print(f"  {traduit(objet)}  [{langue}] {texte}")
+    for langue, source in r.absents:
+        print(tr("cli.projet.traduire.absent", langue=langue, source=source))
+    print(traduit(r.resume()))
+    return 0
+
+
+# --- structure, appareils, bornes, pages ------------------------------------------------
+
+
+@_ecrire
+def cmd_structure_ajouter(session, args) -> int:
+    from tableau.db.depot_projets import lire_structure, repere_structure
+
+    p = _projet(session, args)
+    for aspect, code in lire_structure(args.repere).items():
+        r = repere_structure(session, p, aspect, code, args.description)
+        print(tr("cli.structure.ajouter.structure", repere=r.texte))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_ajouter(session, args) -> int:
+    from tableau.db.depot_projets import ajouter_appareil
+
+    ap = ajouter_appareil(session, _projet(session, args), args.identifiant, args.structure, args.article, args.lettre,
+                          args.libelle, _kv(args.propriete), args.definition)
+    print(tr("cli.appareil.ajouter.appareil", repere=ap.repere,
+             fonctions=", ".join(f"{f.nom}[{' '.join(pt.marquage for pt in f.points)}]" for f in ap.fonctions)))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_article(session, args) -> int:
+    from tableau.db.depot_projets import ajouter_article, appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    ajouter_article(session, ap.principales[0], args.article, args.quantite)
+    print(tr("cli.appareil.article.ajoute", repere=ap.repere, article=args.article, quantite=Nombre(args.quantite)))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_supprimer(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, supprimer_appareil
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    repere = ap.repere
+    supprimer_appareil(session, ap)
+    print(tr("cli.appareil.supprimer.supprime", repere=repere))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_externe(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, fonction_externe, regler_externe
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    fonctions = [f for f in ap.fonctions if args.fonction in (None, f.nom, f.designation)]
+    if not fonctions:
+        raise ValueError(msg("cli.appareil.externe.fonction_absente", fonction=args.fonction, repere=ap.repere))
+    for f in fonctions:
+        regler_externe(session, f, args.externe == "oui")
+    print(f"{ap.repere}{deux_points()}" + ", ".join(
+        f"{f.nom}{':' + f.designation if f.designation else ''} "
+        f"{tr('cli.representation.externe') if fonction_externe(f) or f.proprietes.get('externe') else tr('cli.representation.normale')}"
+        for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_modifier(session, args) -> int:
+    from tableau.db.depot_navigateurs import modifier_appareils
+
+    valeurs: dict = {}
+    if args.libelle is not None:
+        valeurs["libelle"] = args.libelle
+    if args.structure is not None:
+        valeurs["structure"] = args.structure
+    if args.propriete:
+        valeurs["proprietes"] = {k.strip(): v.strip() or None for k, v in _kv(args.propriete).items()}  # cle= : retirée
+    if args.longueur is not None:
+        valeurs["longueur"] = args.longueur
+    if args.article is not None:
+        valeurs["article"] = args.article
+    rapports: list = []
+    faits = modifier_appareils(session, _projet(session, args), args.reperes, valeurs, rapports)
+    print(tr("cli.appareil.modifier.modifies", n=len(faits), liste=", ".join(ap.repere for ap in faits)))
+    dp = deux_points()
+    for r in rapports:  # changement d'article : ce qui arrive aux conducteurs d'un câble, aux points d'une carte
+        if "cable" in r:
+            print(f"  {r['cable']}{dp}{r['avant'] or '—'} → {r['apres']}" + "".join(
+                f"{tr('cli.point_virgule')}{traduit(titre)}{dp}{', '.join(r[k])}" for k, titre in (
+                    ("repris", msg("cli.appareil.modifier.cable.repris")), ("renommes", msg("cli.appareil.modifier.cable.reaffectes")),
+                    ("crees", msg("cli.appareil.modifier.cable.crees")), ("retires", msg("cli.appareil.modifier.cable.retires")),
+                    ("hors_article", msg("cli.appareil.modifier.cable.hors_article")),
+                    ("fiches_reprises", msg("cli.appareil.modifier.cable.fiches_reprises")),
+                    ("fiches_creees", msg("cli.appareil.modifier.cable.fiches_creees")),
+                    ("fiches_retirees", msg("cli.appareil.modifier.cable.fiches_retirees")),
+                    ("fiches_detachees", msg("cli.appareil.modifier.cable.fiches_detachees"))) if r.get(k)))
+        elif "carte" in r:
+            print(f"  {r['carte']}{dp}{r['avant'] or '—'} → {r['apres']}" + "".join(
+                f"{tr('cli.point_virgule')}{traduit(titre)}{dp}{', '.join(x['point'] for x in r[k])}" for k, titre in (
+                    ("repris", msg("cli.appareil.modifier.carte.repris")), ("manquants", msg("cli.appareil.modifier.carte.crees")),
+                    ("en_trop", msg("cli.appareil.modifier.carte.hors_article")))
+                if r[k]))
+        else:
+            print(f"  {r['appareil']}{dp}{r['avant'] or '—'} → {r['apres']}")
+    return 0
+
+
+@_ecrire
+def cmd_appareil_numeroter(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_reperes import numeroter_reperes
+
+    p = _projet(session, args)
+    from tableau.db.depot_navigateurs import resoudre_appareils
+    from tableau.db.depot_schemas import page_par_nom
+
+    pages = None if args.pages is None else [page_par_nom(session, p, x.strip()) for x in args.pages.split(",") if x.strip()]
+    appareils = None if args.appareils is None else resoudre_appareils(p, (x for x in args.appareils.split(",") if x.strip()))
+    r = numeroter_reperes(session, p, args.structure, "manquants" if args.manquants else "tout", args.simuler, pages, appareils)
+    print(tr("cli.appareil.numeroter.entete",
+             titre=msg("cli.appareil.numeroter.simulation") if r.simulation else msg("cli.appareil.numeroter.applique"),
+             mode=r.mode, ordre=r.ordre,
+             structure=msg("cli.appareil.numeroter.structure", structure=r.structure) if r.structure else "",
+             pages=msg("cli.appareil.numeroter.pages", liste=", ".join(r.pages)) if r.pages is not None else "",
+             appareils=msg("cli.appareil.numeroter.appareils", liste=", ".join(r.appareils)) if r.appareils is not None else ""))
+    for c in r.changements:
+        print(f"  {c.avant:<24} → {c.apres:<24} {c.page or ''}".rstrip())
+    print(tr("cli.appareil.numeroter.total", n=len(r.changements), conserves=len(r.conserves)))
+    _afficher(r.constats)
+    return 0
+
+
+@_ecrire
+def cmd_bornier_bornes(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_projets import (
+        ajouter_bornes,
+        appareil_par_repere,
+        creer_bornier,
+        decouper_repere,
+        lire_structure,
+    )
+    from tableau.db.projets import ASPECTS
+
+    p = _projet(session, args)
+    structure, identifiant = decouper_repere(p, args.repere)  # `=A1+S01-X1` ou `-X1`
+    if args.structure:
+        if structure:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_bornier_bornes"))
+        structure = lire_structure(args.structure)
+    repere = "".join(f"{a}{structure[a]}" for a in ASPECTS if a in structure) + identifiant
+    try:
+        bornier = appareil_par_repere(p, repere)
+    except ErreurDepot:
+        bornier = creer_bornier(session, p, identifiant, structure or None, args.definition)
+    fs = ajouter_bornes(session, bornier, args.article, args.nombre)
+    designations = sorted({f.designation for f in fs}, key=lambda d: int(d) if d.isdigit() else 0)
+    print(tr("cli.bornier.bornes.ajoutees", repere=bornier.repere, de=designations[0], a=designations[-1]))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_montrer(session, args) -> int:
+    from tableau.db.depot_borniers import lire_bornier
+    from tableau.db.depot_projets import appareil_par_repere
+
+    b = lire_bornier(session, appareil_par_repere(_projet(session, args), args.repere))
+    print(tr("cli.bornier.montrer.bornier", repere=b["repere"]))
+    if b["definition"] is not None:
+        accessoires = ", ".join(f"{a['article']}×{a['quantite']:g}" for a in b["definition"]["articles"])
+        print(tr("cli.bornier.montrer.definition", definition=b["definition"]["definition"] or "-")
+              + (f"{deux_points()}{accessoires}" if accessoires else ""))
+    print(tr("cli.bornier.montrer.colonnes"))
+    for x in b["bornes"]:
+        ponts = " ".join(f"⟷{p['vers_borne']}({p['type']})" for p in x["ponts"])
+        pa = "P" if x["principale"] else "a"
+        print(f"  {x['rang']:>4} {x['borne'] or '':<6} {x['niveau'] or '':<4} {pa:<3} {x['article'] or '-':<18} "
+              f"{', '.join(x['exterieur']) or '-':<28} {', '.join(x['interieur']) or '-':<28} "
+              f"{x['potentiel'] or '-'}{' ' + ponts if ponts else ''}{tr('cli.bornier.montrer.reserve') if x['reserve'] else ''}")
+    return 0
+
+
+@_ecrire
+def cmd_bornier_pont(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_borniers import ajouter_pont, borne_par_repere, supprimer_pont
+
+    p = _projet(session, args)
+    a, b = (borne_par_repere(p, r, args.niveau) for r in (args.borne_a, args.borne_b))
+    if args.supprimer:
+        pont = next((x for x in a.appareil.ponts if {x.borne_a_id, x.borne_b_id} == {a.id, b.id}), None)
+        if pont is None:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_bornier_pont", repere=a.repere, repere2=b.repere))
+        supprimer_pont(session, pont)
+        print(tr("cli.bornier.pont.supprime", a=a.repere, b=b.repere))
+        return 0
+    pont = ajouter_pont(session, a, b, args.type, args.article)
+    print(tr("cli.bornier.pont.ajoute", type=pont.type, a=a.repere, b=b.repere))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_reserve(session, args) -> int:
+    from tableau.db.depot_borniers import borne_par_repere, marquer_reserve
+
+    f = borne_par_repere(_projet(session, args), args.borne)
+    marquer_reserve(session, f, not args.non)
+    print(tr("cli.bornier.reserve.retiree" if args.non else "cli.bornier.reserve.reserve", repere=f.repere))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_numeroter(session, args) -> int:
+    from tableau.db.depot_borniers import numeroter_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    changements = numeroter_bornes(session, ap, args.debut, args.garder_reserves)
+    print(tr("cli.bornier.numeroter.total", repere=ap.repere, n=len(changements))
+          + (" (" + ", ".join(f"{a}→{n}" for a, n in changements) + ")" if changements else ""))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_deplacer(session, args) -> int:
+    from tableau.db.depot_borniers import borne_par_repere, deplacer_borne
+
+    f = borne_par_repere(_projet(session, args), args.borne)
+    deplacer_borne(session, f, args.position)
+    print(tr("cli.bornier.deplacer.deplacee", repere=f.repere, rang=args.position))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_principale(session, args) -> int:
+    from tableau.db.depot_borniers import borne_par_repere, definir_borne_principale
+
+    f = borne_par_repere(_projet(session, args), args.borne, args.niveau, args.fonction)
+    borne = definir_borne_principale(session, f)
+    print(tr("cli.bornier.principale.principale", repere=f.repere, nom=f.nom,
+             niveau=msg("cli.bornier.principale.niveau", niveau=f.proprietes["niveau"]) if f.proprietes.get("niveau") else "",
+             n=len(borne) - 1))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_article(session, args) -> int:
+    from tableau.db.depot_borniers import changer_article_bornes, selection_de_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    bornes = changer_article_bornes(session, selection_de_bornes(ap, args.bornes), args.article)
+    print(tr("cli.bornier.article.donne", repere=ap.repere, article=args.article, n=len(bornes),
+             liste=", ".join(g[0].designation or "?" for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_modifier(session, args) -> int:
+    from tableau.db.depot_borniers import modifier_bornes, selection_de_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    valeurs: dict = {}
+    if args.texte is not None:
+        valeurs["texte"] = args.texte
+    if args.reserve is not None:
+        valeurs["reserve"] = args.reserve == "oui"
+    if args.propriete:
+        valeurs["proprietes"] = {k.strip(): v.strip() or None for k, v in _kv(args.propriete).items()}  # cle= : retirée
+    if args.article is not None:
+        valeurs["article"] = args.article
+    if args.points is not None:
+        valeurs["points"] = args.points
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    bornes = modifier_bornes(session, selection_de_bornes(ap, args.bornes), valeurs)
+    print(tr("cli.bornier.modifier.modifiees", repere=ap.repere, n=len(bornes), liste=", ".join(
+        f"{g[0].designation or '?'}" + (tr("cli.bornier.modifier.etages", n=len(g)) if len(g) > 1 else "") for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_page_ajouter(session, args) -> int:
+    from tableau.db.depot_schemas import creer_page, nom_page
+
+    pg = creer_page(session, _projet(session, args), args.numero, args.nom or "", args.structure, args.type, args.cartouche,
+                    args.echelle, args.formulaire, args.vue)
+    formulaire = msg("cli.page.ajouter.formulaire", formulaire=pg.formulaire) if pg.formulaire else ""
+    print(tr("cli.page.ajouter.creee", page=nom_page(pg), type=pg.type, cartouche=pg.cartouche, formulaire=formulaire))
+    return 0
+
+
+@_ecrire
+def cmd_page_dessin(session, args) -> int:
+    """Dessin libre (graphique d'EPLAN) : il se pose sur toute page."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import ajouter_objet, nom_page, page_par_nom
+
+    p = _projet(session, args)
+    pg = page_par_nom(session, p, args.page)
+    points = []
+    for texte in args.point or []:
+        try:
+            px, py = (float(v) for v in texte.replace(";", ",").split(","))
+        except ValueError:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_page_dessin.3", texte=texte)) from None
+        points.append((px, py))
+    ilots = []
+    for texte in args.ilot or []:  # X,Y;X,Y;X,Y : un contour intérieur
+        try:
+            v = [float(c) for c in texte.replace(";", ",").split(",")]
+        except ValueError:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_page_dessin.3", texte=texte)) from None
+        if len(v) % 2:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_page_dessin.3", texte=texte))
+        ilots.append([(v[k], v[k + 1]) for k in range(0, len(v), 2)])
+    boite = None
+    if args.boite:  # texte ou graphique libre d'une boîte noire de la page
+        from tableau.db.depot_projets import appareil_par_repere
+
+        repere, _, fonction = args.boite.partition(":")
+        ap = appareil_par_repere(p, repere)
+        boite = next((b for f in ap.fonctions if not fonction or f.nom == fonction for b in f.boites_noires if b.page_id == pg.id), None)
+        if boite is None:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_page_dessin", boite=args.boite, page=args.page))
+    textes = {}
+    for t in args.traduction or []:
+        langue, egal, texte = t.partition("=")
+        if not egal or not langue.strip():
+            raise ErreurDepot(msg("refus.cli_projets.cmd_page_dessin.2", t=t))
+        textes[langue.strip()] = texte
+    if textes and args.texte:
+        textes.setdefault(p.langue, args.texte)
+    o = ajouter_objet(session, pg, args.type, args.x, args.y, args.texte, args.largeur, args.hauteur, args.x2, args.y2,
+                      points or None, args.epaisseur, args.style, args.ferme, boite, textes or None, args.lien,
+                      args.taille_texte, args.angle, args.rempli, args.alignement, ilots or None)
+    print(tr("cli.page.dessin.pose", type=o.type, page=nom_page(pg), x=Nombre(o.x), y=Nombre(o.y),
+             boite=msg("cli.page.dessin.boite", boite=args.boite) if boite else "",
+             lien=msg("cli.page.dessin.lien", lien=o.lien) if o.lien else ""))
+    return 0
+
+
+@_ecrire
+def cmd_page_verification(session, args) -> int:
+    """Vérifié / validé de la page (« Geprüft von », « Freigegeben von » des propriétés de page d'EPLAN) : saisis à
+    tout moment, sans révision figée ; sans option, les montre."""
+    from tableau.db.depot_schemas import nom_page, page_par_nom
+    from tableau.db.revisions_pages import INCHANGE, regler_verification_page, verification_page
+
+    p = _projet(session, args)
+    pg = page_par_nom(session, p, args.page)
+    valeurs = [INCHANGE if v is None else v for v in (args.verifie_par, args.verifie_le, args.valide_par, args.valide_le)]
+    v = regler_verification_page(session, pg, *valeurs) if any(x is not INCHANGE for x in valeurs) else verification_page(pg)
+    print(tr("cli.page.verification.etat", page=nom_page(pg),
+             verifie=" ".join(x for x in (v["verifie_par"], v["verifie_le"]) if x) or "—",
+             valide=" ".join(x for x in (v["valide_par"], v["valide_le"]) if x) or "—"))
+    return 0
+
+
+@_ecrire
+def cmd_page_dxf(session, args) -> int:
+    """Export DXF : une page → un fichier DXF ; plusieurs pages ou toutes → une archive zip."""
+    from pathlib import Path
+
+    from tableau.db.depot_schemas import page_par_nom
+    from tableau.exports.dxf import exporter_dxf_page, exporter_dxf_projet, nom_fichier_dxf, nom_fichier_zip
+
+    p = _projet(session, args)
+    sortie = Path(args.sortie or ".")
+    if len(args.pages) == 1 and not args.structure:
+        pg = page_par_nom(session, p, args.pages[0])
+        contenu = exporter_dxf_page(session, pg, args.reel)
+        chemin = sortie / nom_fichier_dxf(pg) if sortie.is_dir() else sortie
+    else:
+        if args.reel:
+            print(tr("cli.page.dxf.reel"), file=sys.stderr)
+            return 1
+        contenu = exporter_dxf_projet(session, p, args.structure, args.pages or None)
+        chemin = sortie / nom_fichier_zip(p, args.structure) if sortie.is_dir() else sortie
+    chemin.write_bytes(contenu)
+    print(tr("cli.ecrit_octets", fichier=chemin, octets=len(contenu)))
+    return 0
+
+
+@_ecrire
+def cmd_page_importer_dxf(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_dxf import importer_dxf
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    pg = page_par_nom(session, p, args.page)
+    r = importer_dxf(session, pg, Path(args.fichier).read_bytes(), args.x, args.y, args.echelle, args.calque or None,
+                     not args.simuler)
+    detail = ", ".join(f"{n} {t}" for t, n in r["par_type"].items()) or msg("cli.rien")
+    print(tr("cli.page.importer_dxf.bilan", page=r["page"], n=r["objets"], detail=detail, unites=r["unites"],
+             facteur=Nombre(r["facteur"])) + ("" if r["ecrit"] else tr("cli.simulation_rien")))
+    if r["calques"]:  # calques du fichier, à choisir par --calque
+        print(tr("cli.page.importer_dxf.calques", liste=", ".join(f"{c} ×{n}" for c, n in r["calques"].items())))
+    if r["non_gerees"]:
+        print(tr("cli.page.importer_dxf.non_gerees", liste=", ".join(f"{t} ×{n}" for t, n in r["non_gerees"].items())))
+    if r["ignorees"]:
+        print(tr("cli.page.importer_dxf.ignorees", liste=", ".join(f"{t} ×{n}" for t, n in r["ignorees"].items())))
+    for m in r["remarques"]:
+        print(f"  {traduit(m)}")
+    return 0
+
+
+@_ecrire
+def cmd_projet_exporter_xml(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.exports.xml_projet import exporter_xml, nom_fichier_xml
+
+    p = _projet(session, args)
+    contenu = exporter_xml(session, p, args.revisions)
+    chemin = Path(args.sortie or ".")
+    if chemin.is_dir():
+        chemin = chemin / nom_fichier_xml(p)
+    chemin.write_bytes(contenu)
+    print(tr("cli.projet.exporter_xml.exporte", code=p.code, fichier=chemin, octets=len(contenu)))
+    return 0
+
+
+@_ecrire
+def cmd_projet_importer_xml(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_xml import importer_xml
+
+    r = importer_xml(session, Path(args.fichier).read_bytes(), args.code, args.profil, args.titre, not args.simuler)
+    for c in r["constats"]:
+        print(_ligne_constat(c))
+    comptes = r["comptes"]
+    print(tr("cli.projet.importer_xml.bilan", projet=r["projet"], profil=r["profil"], appareils=comptes.get("appareil", 0),
+             fonctions=comptes.get("fonction", 0), pages=comptes.get("page", 0), revisions=comptes.get("revision", 0),
+             etat=msg("cli.projet.importer_xml.cree") if r["ecrit"] else msg("cli.simulation_rien_ecrit")))
+    return 0
+
+
+@_ecrire
+def cmd_projet_base_lister(session, args) -> int:
+    from tableau.db.depot import profil_par_code
+    from tableau.db.projets_base import projets_base
+
+    liste = projets_base(profil_par_code(session, args.profil))
+    for b in liste:
+        print(f"{b['nom']:<20} {b['code'] or '-':<12} {b['titre'] or ''}  ({b['fichier']})")
+    if not liste:
+        print(tr("cli.projet.base.lister.aucun", profil=args.profil))
+    return 0
+
+
+@_ecrire
+def cmd_projet_base_nouveau(session, args) -> int:
+    from tableau.db.depot import profil_par_code
+    from tableau.db.projets_base import nouveau_depuis_base
+
+    r = nouveau_depuis_base(session, profil_par_code(session, args.profil), args.base, args.code, args.titre, not args.simuler)
+    print(tr("cli.projet.base.nouveau.cree" if r["ecrit"] else "cli.projet.base.nouveau.simule", projet=r["projet"], base=args.base,
+             comptes=", ".join(f"{n} {k}" for k, n in r["comptes"].items())))
+    for c in r["constats"]:
+        print(f"  {c['gravite']}{deux_points()}{c.get('texte') or c['message']}")
+    return 0
+
+
+@_ecrire
+def cmd_projet_base_enregistrer(session, args) -> int:
+    from tableau.db.projets_base import enregistrer_base
+
+    r = enregistrer_base(session, _projet(session, args), args.nom, args.remplacer)
+    print(tr("cli.projet.base.enregistrer.remplace" if r["remplace"] else "cli.projet.base.enregistrer.ecrit", nom=r["nom"],
+             fichier=r["fichier"]))
+    return 0
+
+
+@_ecrire
+def cmd_projet_fusionner_xml(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_xml import fusionner_xml
+
+    r = fusionner_xml(session, _projet(session, args), Path(args.fichier).read_bytes(), args.pages_existantes,
+                      not args.simuler)
+    for c in r["constats"]:
+        print(_ligne_constat(c))
+    comptes, repris = r["comptes"], r["repris"]
+    print(tr("cli.projet.fusionner_xml.bilan", projet=r["projet"], appareils=comptes.get("appareil", 0), repris=repris.get("appareil", 0),
+             fonctions=comptes.get("fonction", 0), pages=comptes.get("page", 0),
+             etat=msg("cli.projet.fusionner_xml.fusionne") if r["ecrit"] else msg("cli.simulation_rien_ecrit")))
+    return 0
+
+
+def _ligne_constat(c: dict) -> str:
+    """Constat d'un rapport en données (`{gravite, regle, objet, message[, texte]}`), comme `Constat.ligne` : le texte
+    dans la langue d'affichage quand le rapport le donne, sinon le message."""
+    return (f"  {c['gravite']}: {c['regle']}" + (f" [{c['objet']}]" if c.get("objet") else "")
+            + f"{deux_points()}{c.get('texte') or c['message']}")
+
+
+# --- implantation 2D -------------------------------------------------------------------------------
+
+
+def _page_implantation(session, args):
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    return p, page_par_nom(session, p, args.page)
+
+
+@_ecrire
+def cmd_implantation_regler(session, args) -> int:
+    from tableau.db.depot_implantation import INCHANGE, regler_page, texte_echelle
+
+    _, pg = _page_implantation(session, args)
+    regler_page(session, pg, args.echelle if args.echelle is not None else INCHANGE, args.cotes if args.cotes is not None else INCHANGE,
+                args.vue if args.vue is not None else INCHANGE)
+    print(tr("cli.implantation.regler.page", page=pg.numero, echelle=texte_echelle(pg),
+             cotes=msg("cli.oui") if pg.cotes else msg("cli.non"), vue=pg.vue or "face"))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_objet(session, args) -> int:
+    from tableau.db.depot_implantation import NOMS, ajouter_objet
+
+    _, pg = _page_implantation(session, args)
+    o = ajouter_objet(session, pg, args.type, args.x, args.y, args.longueur, args.largeur, args.hauteur, args.article,
+                      args.vertical, args.designation, forme=args.forme, points=args.points)
+    print(tr("cli.implantation.objet.pose", nom=msg(f"implantation.type.{o.type}") if o.type in NOMS else o.type,
+             designation=o.designation, x=Nombre(o.x), y=Nombre(o.y), largeur=Nombre(o.largeur), hauteur=Nombre(o.hauteur))
+          + (f" ({o.article.cle})" if o.article else ""))
+    if o.type == "rail":
+        _accessoires_proposes(session, [o], args.accessoires)
+    if o.type == "chemin" and any(getattr(args, k, None) is not None for k in ("z", "z2", "section_utile")):
+        from tableau.db.depot_implantation import INCHANGE, regler_chemin
+
+        regler_chemin(session, o, *(INCHANGE if getattr(args, k) is None else getattr(args, k) for k in ("z", "z2", "section_utile")))
+    if o.type == "passage" and any(getattr(args, k, None) is not None for k in ("z", "z2", "capacite", "longueur_supplementaire")):
+        from tableau.db.depot_implantation import REGLAGES_PASSAGE, regler_passage
+
+        regler_passage(session, o, **{k: getattr(args, k) for k in REGLAGES_PASSAGE if getattr(args, k, None) is not None})
+    if o.type == "plage" and any(getattr(args, k, None) is not None for k in ("z", "z2")):
+        from tableau.db.depot_implantation import REGLAGES_PLAGE, regler_plage
+
+        regler_plage(session, o, **{k: getattr(args, k) for k in REGLAGES_PLAGE if getattr(args, k, None) is not None})
+    return 0
+
+
+@_ecrire
+def cmd_implantation_passage(session, args) -> int:
+    """Passage de câblage (Verdrahtungsdurchbruch) : profondeurs, capacité, longueur supplémentaire."""
+    from tableau.db.depot_implantation import INCHANGE, REGLAGES_PASSAGE, Z_ARRIERE, Z_CHEMIN, objet_par_designation, regler_passage
+
+    p, _pg = _page_implantation(session, args)
+    o = objet_par_designation(session, p, args.designation)
+    regler_passage(session, o, **{k: INCHANGE if getattr(args, k) is None else getattr(args, k) for k in REGLAGES_PASSAGE})
+    pr = o.proprietes or {}
+    print(tr("cli.implantation.passage.passage", designation=o.designation, largeur=Nombre(o.largeur), hauteur=Nombre(o.hauteur),
+             z=Nombre(pr.get("z", Z_CHEMIN)), z2=Nombre(pr.get("z2", -Z_ARRIERE)),
+             capacite=Nombre(pr.get("capacite") or round(o.largeur * o.hauteur, 1)))
+          + (tr("cli.implantation.passage.longueur", longueur=Nombre(pr["longueur_supplementaire"]))
+             if pr.get("longueur_supplementaire") is not None else ""))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_plage(session, args) -> int:
+    """Plage de routage (Verlegebereich) : profondeur du pavé, de `z` à `z2`."""
+    from tableau.db.depot_implantation import INCHANGE, REGLAGES_PLAGE, objet_par_designation, profondeurs_plage, regler_plage
+
+    p, _pg = _page_implantation(session, args)
+    o = objet_par_designation(session, p, args.designation)
+    regler_plage(session, o, **{k: INCHANGE if getattr(args, k) is None else getattr(args, k) for k in REGLAGES_PLAGE})
+    z, z2 = profondeurs_plage(o.proprietes)
+    print(tr("cli.implantation.plage.plage", designation=o.designation, largeur=Nombre(o.largeur), hauteur=Nombre(o.hauteur),
+             z=Nombre(z), z2=Nombre(z2)))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_trace(session, args) -> int:
+    """Tracé imposé d'une connexion ou d'un câble (Verlegestreckenvorgabe d'EPLAN) ; sans clé : les tracés du lieu."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_routage import effacer_trace, imposer_trace, lire_traces
+
+    _, pg = _page_implantation(session, args)
+    if args.cle:
+        if args.retirer:
+            if not effacer_trace(session, pg, args.cle):
+                raise ErreurDepot(msg("refus.routage.trace.cle", cle=args.cle))
+        else:
+            imposer_trace(session, pg, args.cle, args.par, args.figer, args.points, args.aligne_depart,
+                          args.aligne_arrivee)
+    traces = lire_traces(session, pg)
+    if not traces:
+        print(tr("cli.implantation.trace.aucun"))
+    for t in traces:
+        if t["dessine"]:  # tracé dessiné : ses points de passage, avec le porteur où chacun est accroché
+            courbes = t.get("courbes") or [None] * len(t["points"])
+            print(f"  {t['cle']}{deux_points()}{tr('cli.implantation.trace.dessine')}" + ";".join(
+                ",".join(f"{c:g}" for c in p) + (f"@{n}" if n else "")
+                + (f"~{k['tension']:g}" + (f",{k['angle']:g}" if k["angle"] else "") if k else "")
+                + ("^" + ",".join(f"{c:g}" for c in k["aligne"]) if k and k.get("aligne") else "")
+                for p, n, k in zip(t["points"], t["porteurs"] or [None] * len(t["points"]), courbes, strict=False)))
+            for nom, cle in (("aligne_depart", "cli.implantation.trace.aligne_depart"),
+                             ("aligne_arrivee", "cli.implantation.trace.aligne_arrivee")):
+                if t.get(nom):
+                    print(tr(cle, direction=",".join(f"{c:g}" for c in t[nom])))
+            continue
+        print(f"  {t['cle']}{deux_points()}"
+              + (tr("cli.implantation.trace.fige", porteurs=";".join(t["porteurs"] or [])) if t["fige"]
+                 else tr("cli.implantation.trace.par", passages=";".join(t["passages"])))
+              + (tr("cli.implantation.trace.puis_par", passages=";".join(t["passages"])) if t["fige"] and t["passages"] else ""))
+    if args.cle:
+        print(tr("cli.implantation.trace.relancer"))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_chemin(session, args) -> int:
+    from tableau.db.depot_implantation import INCHANGE, Z_CHEMIN, objet_par_designation, regler_chemin
+
+    p, _pg = _page_implantation(session, args)
+    o = objet_par_designation(session, p, args.designation)
+    regler_chemin(session, o, *(INCHANGE if getattr(args, k) is None else getattr(args, k) for k in ("z", "z2", "section_utile")))
+    pr = o.proprietes or {}
+    print(tr("cli.implantation.chemin.chemin", designation=o.designation, z=Nombre(pr.get("z", Z_CHEMIN)),
+             z2=Nombre(pr.get("z2", pr.get("z", Z_CHEMIN))))
+          + (tr("cli.implantation.chemin.section", section=Nombre(pr["section_utile"])) if pr.get("section_utile") else ""))
+    return 0
+
+
+def _router_ecrit(args) -> bool:
+    """`implantation router --etat` ne fait que lire : ni `--acteur` ni droit d'écriture, rien n'est écrit."""
+    return not args.etat
+
+
+@_ecrire
+def cmd_implantation_decoupe(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import INCHANGE, forme_decoupe, objet_par_designation, regler_decoupe
+
+    if args.forme is None and args.points is None:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_decoupe"))
+    p, _pg = _page_implantation(session, args)
+    o = objet_par_designation(session, p, args.designation)
+    regler_decoupe(session, o, args.forme or INCHANGE, INCHANGE if args.points is None else args.points)
+    forme = forme_decoupe(o)
+    cote = (tr("cli.implantation.decoupe.ronde", d=Nombre(o.largeur)) if forme == "ronde"
+            else tr("cli.implantation.decoupe.rectangle", l=Nombre(o.largeur), h=Nombre(o.hauteur)))
+    sommets = tr("cli.implantation.decoupe.sommets", n=len(o.proprietes["points"])) if forme == "contour" else ""
+    formes = {"ronde": msg("cli.implantation.decoupe.forme.ronde"), "rectangulaire": msg("cli.implantation.decoupe.forme.rectangulaire"),
+              "contour": msg("cli.implantation.decoupe.forme.contour")}
+    print(tr("cli.implantation.decoupe.decoupe", designation=o.designation, forme=formes.get(forme, forme), cote=cote) + sommets)
+    return 0
+
+
+@_ecrire
+def cmd_implantation_usinages(session, args) -> int:
+    """Pro Panel, étape 3 : usinages des pièces du lieu de montage de la page ; plan de perçage, DXF, CSV (lecture)."""
+    from pathlib import Path
+
+    from tableau.cli import _afficher
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_usinage import calculer, controles
+    from tableau.exports.usinage import exporter_csv, exporter_dxf, exporter_zip, nom_fichier, plan_svg
+
+    from tableau.db.depot_usinage import pour_machine
+
+    _, pg = _page_implantation(session, args)
+    u = pour_machine(calculer(session, pg), args.machine)
+    pieces = [u.piece(args.piece)] if args.piece else u.pieces
+    for pc in pieces:
+        print(tr("cli.implantation.usinages.piece", code=pc.code, nom=pc.nom().texte(), largeur=Nombre(pc.largeur),
+                 hauteur=Nombre(pc.hauteur), n=len(pc.usinages)))
+        for x in pc.usinages:
+            prof = tr("cli.implantation.usinages.profondeur", p=Nombre(x.profondeur)) if x.profondeur else ""
+            remplace = ""
+            if x.remplace and x.remplace.get("motif") == "zone":
+                remplace = tr("cli.implantation.usinages.remplacement_zone", zone=x.remplace["zone"])
+            elif x.remplace:
+                remplace = tr("cli.implantation.usinages.remplace", machine=x.remplace["machine"], type=x.remplace["type"],
+                              cote=x.remplace["cote"],
+                              programme=msg("cli.implantation.usinages.programme", programme=x.programme) if x.programme else "")
+            print(f"  {x.numero:>3}  {x.type:<22} x {x.x:>8g}  y {x.y:>8g}  {x.cote():<12}{prof}  {x.source}"
+                  + (tr("cli.implantation.usinages.passage") if x.passage else "") + remplace)
+        for z in pc.zones:
+            print(tr("cli.implantation.usinages.zone", zone=z.nom or z.source, x0=Nombre(z.x0), y0=Nombre(z.y0), x1=Nombre(z.x1),
+                     y1=Nombre(z.y1)) + (f" ({z.source})" if z.nom else ""))
+    for x in u.orphelins:
+        print(tr("cli.implantation.usinages.orphelin", type=x.type, source=x.source))
+
+    def ecrire(chemin: Path, contenu: bytes | str) -> None:
+        donnees = contenu.encode() if isinstance(contenu, str) else contenu
+        chemin.write_bytes(donnees)
+        print(tr("cli.ecrit_octets", fichier=chemin, octets=len(donnees)))
+
+    if args.dxf:
+        cible = Path(args.dxf)
+        if args.piece and not cible.is_dir():
+            ecrire(cible, exporter_dxf(u, args.piece))
+        else:
+            cible.mkdir(parents=True, exist_ok=True)
+            for pc in pieces:
+                ecrire(cible / nom_fichier(u, pc, "dxf"), exporter_dxf(u, pc.code))
+    if args.csv:
+        ecrire(Path(args.csv), exporter_csv(u, args.piece))
+    if args.svg:
+        if not args.piece:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_usinages"))
+        ecrire(Path(args.svg), plan_svg(u, args.piece))
+    if args.zip:
+        ecrire(Path(args.zip), exporter_zip(u))
+    constats = controles(u)
+    if args.nc:  # Pro Panel, suite : fichier(s) au format de la machine (post-processeur du standard)
+        from tableau.exports.machines import exporter
+
+        if not args.machine:
+            raise ErreurDepot(msg("refus.cli_projets.nc_machine"))
+        x = exporter(calculer(session, pg), args.machine, args.piece)
+        cible = Path(args.nc)
+        if cible.is_dir():
+            for nom, contenu in x.fichiers.items():
+                ecrire(cible / nom, contenu)
+        else:
+            ecrire(cible, x.contenu)
+        constats += x.constats
+    _afficher(constats)
+    return 0
+
+
+@_ecrire
+def cmd_implantation_router(session, args) -> int:
+    """Pro Panel, étape 2 : routage des fils du lieu de montage de la page (ou son état mémorisé)."""
+    from tableau.cli import _afficher
+    from tableau.db.depot_routage import lire, router
+
+    _, pg = _page_implantation(session, args)
+    if not args.etat:
+        router(session, pg, reserve=args.reserve, distance_max=args.distance_max,
+               longueur_supplementaire=args.longueur_supplementaire, longueur_passage=args.longueur_passage,
+               rayon_facteur=args.rayon_facteur, courbure_longueur=args.courbure_longueur,
+               diagonale_section=args.diagonale_section, trace_plage=args.trace_plage)
+    r = lire(session, pg)
+    etats = {"absent": msg("cli.implantation.router.etat.absent"), "a_jour": msg("cli.implantation.router.etat.a_jour"),
+             "perime": msg("cli.implantation.router.etat.perime")}
+    print(tr("cli.implantation.router.entete", lieu=r["lieu"] or pg.numero, etat=etats[r["etat"]]) + (
+        tr("cli.implantation.router.bilan", routes=r["routes"], non_routables=r["non_routables"],
+           m=r["longueur_totale"] / 1000) if r["etat"] != "absent" else ""))
+    statuts = {"route": msg("cli.implantation.router.statut.route"), "non_place": msg("cli.implantation.router.statut.non_place"),
+               "trop_loin": msg("cli.implantation.router.statut.trop_loin"), "sans_chemin": msg("cli.implantation.router.statut.sans_chemin"),
+               "trace_impossible": msg("cli.implantation.router.statut.trace_impossible")}
+    for f in r["liste"]:
+        longueur = f"{f['longueur']} mm" if f["longueur"] is not None else "-"
+        print(f"  {f['de']} → {f['vers']}  {f['couleur'] or '-'} {f['section'] or '-'} mm²  {longueur:>8}  "
+              + (f["chemin"] or traduit(statuts.get(f["statut"], f["statut"]))) + _suite_fil(f))
+    proposition = {"ecrite": msg("cli.implantation.router.longueur.ecrite"), "inchangee": msg("cli.implantation.router.longueur.inchangee"),
+                   "saisie": msg("cli.implantation.router.longueur.saisie"), "verrouille": msg("cli.implantation.router.longueur.verrouille"),
+                   "partiel": msg("cli.implantation.router.longueur.partiel")}
+    for c in r["liste_cables"]:  # câbles routés en entier (faisceau), Pro Panel finitions
+        longueur = f"{c['longueur']} mm" if c["longueur"] is not None else "-"
+        print(tr("cli.implantation.router.cable", repere=c["repere"], de=c["de"], vers=c["vers"], diametre=Nombre(c["diametre"]))
+              + f"  {longueur:>8}  " + (c["chemin"] or traduit(statuts.get(c["statut"], c["statut"]))) + _suite_fil(c)
+              + (f"  [{traduit(proposition[c['longueur_proposee']])}]" if c.get("longueur_proposee") else ""))
+    for x in r["remplissage"]:
+        if x["taux"] is not None:
+            cables = tr("cli.implantation.router.cables", n=x["cables"]) if x.get("cables") else ""
+            print(tr("cli.implantation.router.remplissage", designation=x["designation"], fils=x["fils"], cables=cables,
+                     section=Nombre(x["section_fils"]), utile=Nombre(x["section_utile"]), taux=Nombre(x["taux"])))
+    from tableau.db.depot_routage import controler_routage
+
+    _afficher(controler_routage(session, pg.projet))
+    return 0
+
+
+def _suite_fil(f) -> str:
+    """Tracé imposé, passages de câblage et rayon de courbure d'un fil ou d'un câble routé (ligne de `router`)."""
+    morceaux = []
+    if f.get("trace"):
+        t = f["trace"]
+        morceaux.append(tr("cli.implantation.router.trace.fige") if t["fige"]
+                        else tr("cli.implantation.router.trace.dessine", n=len(t["points"]),
+                                courbe=msg("cli.implantation.router.trace.courbe") if t.get("courbes") else "") if t.get("dessine")
+                        else tr("cli.implantation.router.trace.impose", passages=";".join(t["passages"])))
+    if f.get("passages"):
+        morceaux.append(tr("cli.implantation.router.passages", liste=", ".join(f["passages"]), mm=Nombre(f["longueur_passages"])))
+    if f.get("plages"):
+        morceaux.append(tr("cli.implantation.router.plages", liste=", ".join(f["plages"])))
+    if f.get("raccordement") == "diagonal":
+        morceaux.append(tr("cli.implantation.router.diagonale"))
+    if f.get("rayon_courbure"):
+        morceaux.append(tr("cli.implantation.router.rayon", r=Nombre(f["rayon_courbure"]), coudes=f["coudes"])
+                        + (f", −{traduit(msg('cli.mm', mm=Nombre(f['raccourci_courbure'])))}" if f.get("raccourci_courbure") else "")
+                        + (tr("cli.implantation.router.trop_serre", liste=", ".join(f["courbure_serree"])) if f.get("courbure_serree") else ""))
+    if f.get("courbes"):  # tracé dessiné courbé : rayon de la courbe à chaque point courbé (et aux raccordements)
+        n = len((f.get("trace") or {}).get("points") or [])
+        nom = {0: tr("cli.implantation.router.depart"), n + 1: tr("cli.implantation.router.arrivee")}
+        morceaux.append(tr("cli.implantation.router.courbes", liste=", ".join(
+            f"{nom.get(c['point'], 'P' + str(c['point']))} r {traduit(msg('cli.mm', mm=Nombre(c['rayon'])))}" for c in f["courbes"])))
+    return f"  [{tr('cli.point_virgule').join(morceaux)}]" if morceaux else ""
+
+
+def _accessoires_proposes(session, cibles, poser: bool, articles=None) -> None:
+    """Accessoires de rail proposés par la liste d'accessoires des articles : posés (`poser`) ou affichés."""
+    from tableau.db.depot_implantation import NOMS, poser_propositions, propositions
+
+    for c in cibles:
+        if poser:
+            for a in poser_propositions(session, c, articles):
+                epaisseur = a.largeur if a.rail.horizontal else a.hauteur
+                print("  " + tr("cli.implantation.accessoire.pose", nom=_nom_type(a.type), designation=a.designation,
+                                rail=a.rail.designation, x=Nombre(a.x), y=Nombre(a.y), epaisseur=Nombre(epaisseur))
+                      + tr("cli.implantation.accessoires.source", article=a.article.cle,
+                           source=a.source_objet.designation if a.source_objet else a.source_fonction.repere))
+            continue
+        for p in propositions(session, c):
+            print(tr("cli.implantation.accessoires.propose", quantite=p["quantite"], nom=_nom_type(p.get("type"), p["nom"]),
+                     article=p["article"], rail=p["rail"], source=p["source"]))
+
+
+def _nom_type(type_, defaut=None):
+    """Nom d'un type d'objet d'implantation dans la langue d'affichage (`NOMS` du noyau, en français)."""
+    from tableau.db.depot_implantation import NOMS
+
+    return tr(f"implantation.type.{type_}") if type_ in NOMS else (defaut or type_)
+
+
+def _cible_implantation(session, projet, page, texte: str):
+    """Objet d'implantation (`R1`) ou placements de l'appareil ou de la fonction (`-K1`, `-X1:3`) sur la page."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import fonction_par_repere, objet_par_designation
+    from tableau.db.projets import Appareil
+
+    if "-" not in texte:
+        return [objet_par_designation(session, projet, texte)]
+    cible = fonction_par_repere(projet, texte)
+    fonctions = cible.fonctions if isinstance(cible, Appareil) else [cible]
+    poses = [q for f in fonctions for q in f.implantations if q.page_id == page.id]
+    if not poses:
+        raise ErreurDepot(msg("refus.cli_projets.cible_implantation", texte=texte, numero=page.numero))
+    return poses
+
+
+@_ecrire
+def cmd_implantation_placer(session, args) -> int:
+    from tableau.db.depot_implantation import fonction_par_repere, objet_par_designation, placer_appareil
+
+    from tableau.db.depot_implantation import nom_unite
+
+    p, pg = _page_implantation(session, args)
+    rail = objet_par_designation(session, p, args.rail) if args.rail else None
+    poses = placer_appareil(session, pg, fonction_par_repere(p, args.repere), args.x, args.y, rail, args.rotation or 0, args.article)
+    for q in poses:
+        print(tr("cli.implantation.placer.place", nom=nom_unite(q.fonction, q.rang_article or 0), x=Nombre(q.x), y=Nombre(q.y),
+                 largeur=Nombre(q.largeur), hauteur=Nombre(q.hauteur))
+              + (tr("cli.implantation.placer.tourne", rotation=q.rotation) if q.rotation else "")
+              + (tr("cli.implantation.sur_rail", rail=q.rail.designation) if q.rail else ""))
+    _accessoires_proposes(session, poses, args.accessoires)
+    return 0
+
+
+@_ecrire
+def cmd_implantation_accessoires(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.schemas import AccessoireImplantation
+
+    p, pg = _page_implantation(session, args)
+    cibles = _cible_implantation(session, p, pg, args.cible)
+    if any(isinstance(c, AccessoireImplantation) for c in cibles):
+        raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_accessoires", cible=args.cible))
+    _accessoires_proposes(session, cibles, args.poser, args.article or None)
+    return 0
+
+
+@_ecrire
+def cmd_implantation_tourner(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import tourner
+    from tableau.db.schemas import PlacementImplantation
+
+    p, pg = _page_implantation(session, args)
+    for q in _cible_implantation(session, p, pg, args.cible):
+        if not isinstance(q, PlacementImplantation):
+            raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_tourner", cible=args.cible))
+        tourner(session, q, args.rotation)
+        print(tr("cli.implantation.tourner.tourne", repere=q.fonction.repere, rotation=q.rotation, largeur=Nombre(q.largeur),
+                 hauteur=Nombre(q.hauteur), x=Nombre(q.x), y=Nombre(q.y)))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_accessoire(session, args) -> int:
+    from tableau.db.depot_implantation import NOMS, ajouter_accessoire, rail_par_designation
+
+    p = _projet(session, args)
+    rail = rail_par_designation(session, p, args.rail)
+    a = ajouter_accessoire(session, rail, args.type, args.position, args.article, args.largeur, args.designation)
+    epaisseur = a.largeur if rail.horizontal else a.hauteur
+    print(tr("cli.implantation.accessoire.pose", nom=_nom_type(a.type, NOMS.get(a.type)), designation=a.designation, rail=rail.designation,
+             x=Nombre(a.x), y=Nombre(a.y), epaisseur=Nombre(epaisseur)) + (f" ({a.article.cle})" if a.article else ""))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_deplacer(session, args) -> int:
+    from tableau.db.depot_implantation import deplacer
+
+    p, pg = _page_implantation(session, args)
+    for o in _cible_implantation(session, p, pg, args.cible)[:1]:
+        deplacer(session, o, args.x, args.y)
+        print(tr("cli.implantation.deplacer.en", cible=args.cible, x=Nombre(o.x), y=Nombre(o.y))
+              + (tr("cli.implantation.sur_rail", rail=o.rail.designation) if getattr(o, "rail", None) else ""))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_retirer(session, args) -> int:
+    from tableau.db.depot_implantation import supprimer
+
+    p, pg = _page_implantation(session, args)
+    objets = _cible_implantation(session, p, pg, args.cible)
+    for o in objets:
+        supprimer(session, o)
+    print(tr("cli.implantation.retirer.retire", cible=args.cible, page=pg.numero, n=len(objets)))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_montrer(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_implantation import controler_implantation, lire_page, pages_implantation
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    liste = [page_par_nom(session, p, args.page)] if args.page else pages_implantation(session, p)
+    for pg in liste:
+        x = lire_page(session, pg)
+        vue = tr("cli.implantation.montrer.vue", vue=msg(f"implantation.nom_vue.{x['vue']}")) if x["vue"] != "face" else ""
+        print(tr("cli.implantation.montrer.page", page=x["nom"], echelle=x["texte_echelle"], vue=vue,
+                 lieu=x["lieu"] or msg("cli.implantation.montrer.tous")))
+        noms = {id(o): _nom_type(o["type"], o["nom"]) for o in x["objets"] + x["accessoires"]}
+        # Colonne du type à la largeur du plus long (« zone interdite au perçage » débordait).
+        large = max([17] + [len(n) for n in noms.values()])
+        orientations = {"horizontale": msg("cli.implantation.montrer.horizontale"), "verticale": msg("cli.implantation.montrer.verticale")}
+        for o in x["objets"]:
+            taille = (f"{traduit(msg('cli.mm', mm=Nombre(o['longueur'])))} {traduit(orientations.get(o['orientation'], o['orientation']))}"
+                      if o["longueur"] else tr("cli.mm_lh", l=Nombre(o["largeur"]), h=Nombre(o["hauteur"])))
+            occupe = (tr("cli.implantation.montrer.occupe", appareils=o["appareils"], accessoires=o["accessoires"], mm=Nombre(o["occupe"]))
+                      if o["type"] == "rail" else "")
+            print(f"  {o['designation']:<4} {noms[id(o)]:<{large}} {taille:<24} {o['article'] or '-'}{occupe}")
+        for a in x["accessoires"]:
+            taille = tr("cli.implantation.montrer.sur_rail", mm=Nombre(a["epaisseur"]), rail=a["rail"])
+            print(f"  {a['designation']:<4} {noms[id(a)]:<{large}} {taille:<24} {a['article'] or '-'}")
+        for ap in x["appareils"]:
+            for f in ap["fonctions"]:
+                ici = [q for q in f["placements"] if q["page"] == x["id"]]
+                etat = tr("cli.implantation.montrer.place", ou=" ".join(
+                    f"({nombre_texte(q['x'])}, {nombre_texte(q['y'])})" + (f" {q['rotation']}°" if q["rotation"] else "")
+                    + (f" {q['rail']}" if q["rail"] else "") for q in ici)) if ici \
+                    else tr("cli.implantation.montrer.ailleurs", pages=", ".join(q["nom_page"] for q in f["placements"])) if f["placements"] \
+                    else tr("cli.implantation.montrer.non_place") if f["largeur"] else tr("cli.implantation.montrer.sans_dimensions")
+                taille = f"{nombre_texte(f['largeur'])} × {nombre_texte(f['hauteur'])}" if f["largeur"] else "-"
+                repere = f["repere"] + (f" ({f['rang'] + 1})" if f["rang"] else "")
+                print(f"  {'✓' if f['placements'] else ' '} {repere:<20} {f['article'] or '-':<18} {taille:<12} {etat}")
+    _afficher(controler_implantation(session, p))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_exporter_3d(session, args) -> int:
+    """Modèle 3D (Pro Panel, étapes 1 et 4) : .glb, .step ou scène JSON ; affiche les contrôles 3D du lieu de montage."""
+    import json
+    from pathlib import Path
+
+    from tableau.cli import _afficher
+    from tableau.db.depot_3d import construire, controles, maillages, scene
+    from tableau.exports.gltf import exporter_glb, nom_fichier_glb
+    from tableau.exports.step import exporter_step_solides, nom_fichier_step
+
+    _, pg = _page_implantation(session, args)
+    sc = scene(session, pg)
+    if args.format == "json":
+        contenu = json.dumps(sc, ensure_ascii=False, indent=2).encode()
+        nom = nom_fichier_glb(pg).removesuffix(".glb") + ".3d.json"
+    elif args.format == "step":
+        nom = nom_fichier_step(pg)
+        contenu, solides = exporter_step_solides(session, sc, nom)
+        if solides:
+            print(tr("cli.implantation.exporter_3d.solides", n=solides))
+    else:
+        contenu, nom = exporter_glb(sc, args.porte_ouverte, maillages(session, sc)), nom_fichier_glb(pg)
+    sortie = Path(args.sortie or ".")
+    chemin = sortie / nom if sortie.is_dir() else sortie
+    chemin.write_bytes(contenu)
+    a = sc["armoire"]
+    armoire = (tr("cli.implantation.exporter_3d.armoire", designation=a["designation"], l=Nombre(a["largeur"]), h=Nombre(a["hauteur"]),
+                  p=Nombre(a["profondeur"])) if a else "")
+    print(tr("cli.implantation.exporter_3d.ecrit", fichier=chemin, octets=len(contenu), n=len(sc["elements"]), armoire=armoire))
+    _afficher([c for c, _ids in controles(construire(session, pg))])
+    return 0
+
+
+@_ecrire
+def cmd_page_lister(session, args) -> int:
+    from tableau.db.depot_schemas import calculer_schema, nom_page
+
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    for pg in sc.pages:
+        rang, total = sc.rang_page[pg.id]
+        detail = tr("cli.page.lister.detail", symboles=len(pg.placements), boites=len(pg.boites_noires),
+                    liaisons=len(sc.segments.get(pg.id, [])), dessins=len(pg.objets))
+        if pg.type == "garde":
+            detail = tr("cli.page.lister.formulaire", formulaire=pg.formulaire or "-")
+        print(f"{nom_page(pg):<24} {rang}/{total}  {pg.type:<14} {dans_la_langue(pg.nom)}  " + detail)
+    return 0
+
+
+def _boite_de(session, args):
+    from tableau.db.depot_boites_noires import fonction_de
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    return page_par_nom(session, p, args.page), fonction_de(appareil_par_repere(p, args.repere), args.fonction)
+
+
+@_ecrire
+def cmd_boite_noire_poser(session, args) -> int:
+    from tableau.db.depot_boites_noires import fonction_de, poser_boite_noire
+    from tableau.db.depot_schemas import nom_page
+
+    page, f = _boite_de(session, args)
+    autres = [fonction_de(f.appareil, nom) for nom in args.avec or []]
+    b = poser_boite_noire(session, page, f, args.x, args.y, args.cote, args.pas, args.largeur, args.hauteur, args.point or [],
+                          not args.sans_points, type_representation="paire" if args.paire else None, fonctions=autres)
+    print(tr("cli.boite_noire.poser.posee", repere=f.repere, nom=f.nom, page=nom_page(page), x=Nombre(b.x), y=Nombre(b.y),
+             largeur=Nombre(b.largeur), hauteur=Nombre(b.hauteur),
+             points=" ".join(f"{pa.designation}" for pa in b.points) or msg("cli.aucun_point")))
+    return 0
+
+
+@_ecrire
+def cmd_boite_noire_point(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_boites_noires import ajouter_point_appareil, fonction_de
+    from tableau.db.depot_schemas import rang_designation
+
+    page, f = _boite_de(session, args)
+    boites = [b for b in f.boites_noires if b.page_id == page.id]
+    if len(boites) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_boite_noire_point", valeur=msg("refus.commun.plusieurs_boites_noires") if boites else msg("refus.commun.aucune_boite_noire"), repere=f.repere, nom=f.nom))
+    de = fonction_de(f.appareil, args.de) if args.de else None
+    pa = ajouter_point_appareil(session, boites[0], args.designation, args.cote, args.position, fonction=de)
+    rang = rang_designation(pa.point)
+    print(tr("cli.boite_noire.point.ajoute", point=f"{f.appareil.repere}:{pa.designation}",
+             rang=msg("cli.boite_noire.point.rang", rang=rang) if rang > 1 else "",
+             fonction=msg("cli.boite_noire.point.fonction", nom=de.nom) if de is not None and de is not f else "",
+             cote=pa.cote, position=Nombre(pa.position)))
+    return 0
+
+
+@_ecrire
+def cmd_boite_noire_symbole(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_boites_noires import fonction_de, poser_symbole_dans_boite
+    from tableau.db.depot_schemas import nom_page
+
+    page, f = _boite_de(session, args)
+    boites = [b for b in f.boites_noires if b.page_id == page.id]
+    if len(boites) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_boite_noire_symbole", valeur=msg("refus.commun.plusieurs_boites_noires") if boites else msg("refus.commun.aucune_boite_noire"), repere=f.repere, nom=f.nom))
+    if args.de_appareil:  # fonction d'un autre appareil : imbriqué dans la boîte (-U1-H1), comme EPLAN
+        from tableau.db.depot_projets import appareil_par_repere
+
+        fonction = fonction_de(appareil_par_repere(_projet(session, args), args.de_appareil), args.de)
+    else:
+        fonction = fonction_de(f.appareil, args.de) if args.de else None
+    p = poser_symbole_dans_boite(session, boites[0], args.x, args.y, args.symbole, fonction, args.definition, args.nom,
+                                 args.variante)
+    print(tr("cli.boite_noire.symbole.pose", repere=p.fonction.repere, nom=p.fonction.nom, symbole=p.symbole.code,
+             page=nom_page(page), x=Nombre(p.x), y=Nombre(p.y)))
+    return 0
+
+
+@_ecrire
+def cmd_boite_noire_supprimer(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_boites_noires import boites_de_boite, symboles_de_boite
+    from tableau.db.depot_schemas import nom_page, supprimer
+
+    page, f = _boite_de(session, args)
+    boites = [b for b in f.boites_noires if b.page_id == page.id]
+    if len(boites) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_boite_noire_supprimer", valeur=msg("refus.commun.plusieurs_boites_noires") if boites else msg("refus.commun.aucune_boite_noire"), repere=f.repere, nom=f.nom))
+    n = 0 if args.sans_contenu else len(symboles_de_boite(boites[0])) + len(boites_de_boite(boites[0]))
+    supprimer(session, boites[0], contenu=not args.sans_contenu)
+    print(tr("cli.boite_noire.supprimer.supprimee", repere=f.repere, nom=f.nom, page=nom_page(page))
+          + (tr("cli.boite_noire.supprimer.contenu", n=n) if n else ""))
+    return 0
+
+
+@_ecrire
+def cmd_boite_noire_representation(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import regler_representation
+
+    page, f = _boite_de(session, args)
+    boites = [b for b in f.boites_noires if b.page_id == page.id]
+    if len(boites) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_boite_noire_supprimer", valeur=msg("refus.commun.plusieurs_boites_noires") if boites else msg("refus.commun.aucune_boite_noire"), repere=f.repere, nom=f.nom))
+    b = boites[0]
+    if args.repere_affiche:
+        from tableau.db.depot_projets import appareil_par_repere
+        from tableau.db.depot_vues_ensemble import rattacher_paire
+
+        if args.type != "paire":
+            raise ErreurDepot(msg("refus.cli_projets.cmd_symbole_representation"))
+        cible = rattacher_paire(session, b, appareil_par_repere(page.projet, args.repere_affiche), args.fonction_affichee)
+        print(tr("cli.boite_noire.representation.paire", repere=cible.repere, nom=cible.nom, n=len(b.points))
+              + ("" if f is cible else tr("cli.representation.ne_represente_plus", repere=f.repere, nom=f.nom)))
+        return 0
+    regler_representation(session, b, args.type)
+    print(tr("cli.boite_noire.representation.type", repere=f.repere, nom=f.nom, type=b.type_representation)
+          + (tr("cli.representation.principale") if b.principal else ""))
+    return 0
+
+
+@_ecrire
+def cmd_symbole_reprendre(session, args) -> int:
+    from tableau.db.depot_boites_noires import poser_symbole_sans_repere
+    from tableau.db.depot_schemas import nom_page, page_par_nom
+
+    page = page_par_nom(session, _projet(session, args), args.page)
+    p = poser_symbole_sans_repere(session, page, args.x, args.y, args.symbole, args.definition, args.nom, args.variante,
+                                  args.direction, True if args.boites_seulement else None)
+    print(tr("cli.symbole.reprendre.pose", repere=p.fonction.repere, nom=p.fonction.nom, symbole=p.symbole.code, page=nom_page(page),
+             x=Nombre(p.x), y=Nombre(p.y)))
+    return 0
+
+
+@_ecrire
+def cmd_symbole_variantes(session, args) -> int:
+    from sqlalchemy import select
+
+    from tableau.db.bibliotheque import Symbole
+    from tableau.db.depot import ErreurDepot, profil_par_code
+    from tableau.schemas.geometrie import MIROIR_DE, VARIANTES, variante_derivee
+
+    profil = profil_par_code(session, args.profil)
+    requete = select(Symbole).where(Symbole.profil_id == profil.id).order_by(Symbole.code)
+    if args.code:
+        requete = requete.where(Symbole.code == args.code)
+    symboles = list(session.scalars(requete))
+    if args.code and not symboles:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_symbole_variantes", code=args.code, code2=profil.code))
+    for sy in symboles:
+        dessins = sorted((sy.dessins or {}).keys())
+        print(f"{sy.code:<24} {sy.representation:<12} " + " ".join(sy.admises)
+              + (tr("cli.symbole.variantes.dessin", liste=" ".join(dessins)) if dessins else "")
+              + (tr("cli.symbole.variantes.image_contacts") if sy.image_contacts else ""))
+        if args.code:
+            for v in sy.admises:
+                rotation, miroir = VARIANTES[v]
+                tx, ty = sy.transformation(v)
+                print(tr("cli.symbole.variantes.variante", variante=v, rotation=rotation)
+                      + (tr("cli.symbole.miroir") if miroir else "")
+                      + (tr("cli.symbole.variantes.derivee", de=MIROIR_DE[v])
+                         if variante_derivee(v, sy.variantes) and v not in (sy.dessins or {}) else "")
+                      + (tr("cli.symbole.variantes.transformation", x=Nombre(tx), y=Nombre(ty)) if (tx, ty) != (0, 0) else ""))
+    return 0
+
+
+def _placement_de(session, args):
+    from tableau.db.depot import ErreurDepot
+
+    page, f = _boite_de(session, args)
+    poses = [p for p in f.placements if p.page_id == page.id]
+    if len(poses) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.placement_de", valeur=msg("refus.commun.plusieurs_symboles") if poses else msg("refus.commun.aucun_symbole"), repere=f.repere, nom=f.nom))
+    return poses[0]
+
+
+def _texte_orientation(p) -> str:
+    from tableau.schemas.geometrie import variante
+
+    return tr("cli.symbole.orientation", variante=variante(p.rotation, p.miroir), rotation=p.rotation,
+              miroir=msg("cli.symbole.miroir") if p.miroir else "")
+
+
+@_ecrire
+def cmd_symbole_placer(session, args) -> int:
+    from tableau.db.depot_schemas import nom_page, placer
+
+    page, f = _boite_de(session, args)
+    if args.macro:  # macro de symbole choisie dans la sélection de symboles
+        from tableau.db.depot_macros import poser_macro_symbole
+
+        r = poser_macro_symbole(session, page, f, args.macro, args.x, args.y, args.rotation, miroir=args.miroir)
+        quoi = msg("cli.symbole.placer.symbole", code=r.symbole.code) if hasattr(r, "symbole") else msg("cli.symbole.placer.boite_noire")
+        print(tr("cli.symbole.placer.macro", repere=f.repere, nom=f.nom, macro=args.macro, quoi=quoi, page=nom_page(page),
+                 x=Nombre(r.x), y=Nombre(r.y)))
+        return 0
+    p = placer(session, page, f, args.x, args.y, args.symbole, conducteurs=args.conducteurs, variante=args.variante,
+               type_representation="paire" if args.paire else None)
+    genre = {"paire": msg("cli.symbole.placer.paire"), "vue_ensemble": msg("cli.symbole.placer.vue_ensemble")}.get(p.type_representation, "")
+    print(tr("cli.symbole.placer.pose", repere=f.repere, nom=f.nom, symbole=p.symbole.code, genre=genre, page=nom_page(page),
+             x=Nombre(p.x), y=Nombre(p.y), orientation=_texte_orientation(p)))
+    return 0
+
+
+@_ecrire
+def cmd_symbole_representation(session, args) -> int:
+    from tableau.db.depot_schemas import regler_representation
+
+    p = _placement_de(session, args)
+    if args.repere_affiche:
+        from tableau.db.depot import ErreurDepot
+        from tableau.db.depot_projets import appareil_par_repere
+        from tableau.db.depot_vues_ensemble import rattacher_paire
+
+        if args.type != "paire":
+            raise ErreurDepot(msg("refus.cli_projets.cmd_symbole_representation"))
+        avant = p.fonction
+        f = rattacher_paire(session, p, appareil_par_repere(p.page.projet, args.repere_affiche), args.fonction_affichee)
+        print(tr("cli.symbole.representation.paire", symbole=p.symbole.code, repere=f.repere, nom=f.nom)
+              + ("" if avant is f else tr("cli.representation.ne_represente_plus", repere=avant.repere, nom=avant.nom)))
+        return 0
+    regler_representation(session, p, args.type)
+    print(tr("cli.symbole.representation.type", repere=p.fonction.repere, nom=p.fonction.nom, type=p.type_representation)
+          + (tr("cli.representation.principale") if p.principal else ""))
+    return 0
+
+
+@_ecrire
+def cmd_symbole_renvois(session, args) -> int:
+    from tableau.db.depot_vues_ensemble import regler_affichage_renvois
+
+    p = _placement_de(session, args)
+    regler_affichage_renvois(session, p, args.affichage)
+    print(tr("cli.symbole.renvois.affichage", repere=p.fonction.repere, nom=p.fonction.nom,
+             affichage=p.affichage_renvois or msg("cli.symbole.renvois.automatique")))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_vue_ensemble(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import nom_page, page_par_nom
+    from tableau.db.depot_vues_ensemble import poser_vue_ensemble
+
+    p = _projet(session, args)
+    ap = appareil_par_repere(p, args.repere)
+    page = page_par_nom(session, p, args.page)
+    b = poser_vue_ensemble(session, ap, page, args.x, args.y, args.cote, args.pas, args.point or ())
+    print(tr("cli.vue_ensemble.posee", repere=ap.repere, page=nom_page(page),
+             points=" ".join(pa.designation for pa in b.points) or msg("cli.aucun_point")))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_representations(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import calculer_schema
+    from tableau.db.depot_vues_ensemble import NOMS_TYPES, lire_representations
+
+    p = _projet(session, args)
+    ap = appareil_par_repere(p, args.repere)
+    sc = calculer_schema(session, p)
+    x = lire_representations(session, ap, sc)
+    genres = {"principale": msg("cli.appareil.representations.type.principale"), "paire": msg("cli.appareil.representations.type.paire"),
+              "vue_ensemble": msg("cli.appareil.representations.type.vue_ensemble")}
+    print(tr("cli.appareil.representations.appareil", repere=x["repere"]))
+    for f in x["fonctions"]:
+        print(f"  {f['repere']} ({f['nom']})" + ("" if f["representations"] else tr("cli.appareil.representations.non_representee")))
+        for r in f["representations"]:
+            genre = traduit(genres.get(r["representation"], NOMS_TYPES.get(r["representation"], r["representation"])))
+            print(f"    {r['page']:<16} {genre:<16} {tr('cli.appareil.representations.principale') if r['principal'] else '':<10} "
+                  + (" ".join(r["renvois"]) or "-"))
+    _afficher([c for c in sc.constats if c.regle.startswith("schema.") and c.objet and c.objet.startswith(ap.repere)])
+    return 0
+
+
+@_ecrire
+def cmd_symbole_variante(session, args) -> int:
+    from tableau.db.depot_schemas import tourner
+
+    p = _placement_de(session, args)
+    tourner(session, p, variante=args.variante)
+    print(f"{p.fonction.repere} ({p.fonction.nom}){deux_points()}{_texte_orientation(p)}")
+    return 0
+
+
+@_ecrire
+def cmd_symbole_remplacer(session, args) -> int:
+    from tableau.db.depot_schemas import remplacer_symbole
+
+    p = _placement_de(session, args)
+    ancien = p.symbole.code
+    retour_a = remplacer_symbole(session, p, args.symbole)
+    print(tr("cli.symbole.remplacer.remplace", repere=p.fonction.repere, nom=p.fonction.nom, ancien=ancien, nouveau=p.symbole.code,
+             orientation=_texte_orientation(p)) + (tr("cli.symbole.remplacer.non_admise") if retour_a else ""))
+    return 0
+
+
+@_ecrire
+def cmd_macro_lister(session, args) -> int:
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_bibliotheque import macros_du_profil
+
+    for x in macros_du_profil(session, profil_par_code(session, args.profil)):
+        m = x.lire()
+        nom = dans_la_langue(m.nom)
+        print(f"{m.code:<24} {m.type:<8} {nom}  [{tr('cli.macro.lister.variantes')} "
+              + " ".join(v.code + (f" ({v.representation})" if v.representation else "") for v in m.variantes) + "]")
+        for v in m.variables:
+            print(f"    {{{v.nom}}}" + (f" = {v.defaut}" if v.defaut is not None else "") + (f"  {dans_la_langue(v.description)}" if v.description else ""))
+        # Valeurs d'un jeu dans l'ordre des variables : sous PostgreSQL (JSONB), les clés reviennent triées, pas dans
+        # l'ordre d'écriture (revue du 21/11 b, n° 32).
+        ordre = {v.nom: i for i, v in enumerate(m.variables)}
+        for j in m.jeux:
+            valeurs = sorted(j.valeurs.items(), key=lambda kv: (ordre.get(kv[0], len(ordre)), kv[0]))
+            print(tr("cli.macro.lister.jeu", nom=j.nom, valeurs=", ".join(f"{k}={val}" for k, val in valeurs)))
+    return 0
+
+
+@_ecrire
+def cmd_macro_inserer(session, args) -> int:
+    from tableau.db.depot_macros import inserer_macro, insertions
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    cible = p if args.page == "-" else page_par_nom(session, p, args.page)
+    liee = None
+    if args.liee:
+        liee = next((i for i in insertions(session, p) if str(i.id).startswith(args.liee)), None)
+        if liee is None:
+            raise ValueError(msg("cli.macro.inserer.liee_introuvable", insertion=args.liee))
+    r = inserer_macro(session, cible, args.code, args.x, args.y, args.variante, args.jeu, _kv(args.valeur), args.structure, args.numero,
+                      args.adresses, args.rotation, liee, miroir=args.miroir, bord=args.bord)
+    print(traduit(r.resume()) + (tr("cli.macro.inserer.retournee") if r.miroir else "")
+          + (tr("cli.macro.inserer.tournee", rotation=r.rotation) if r.rotation else "")
+          + (tr("cli.macro.inserer.liee", insertion=str(liee.id)[:8]) if liee is not None else ""))
+    for a in r.autres:
+        print(tr("cli.macro.inserer.autre", variante=a["variante"], representation=a["representation"], macro=r.macro,
+                 insertion=str(r.insertion.id)[:8]))
+    return 0
+
+
+@_ecrire
+def cmd_macro_inserees(session, args) -> int:
+    from tableau.db.depot_macros import etat_insertion, insertions
+    from tableau.db.depot_schemas import nom_page
+
+    etats = {"a_jour": tr("cli.macro.inserees.a_jour"), "perimee": tr("cli.macro.inserees.perimee"),
+             "introuvable": tr("cli.macro.inserees.introuvable")}
+    p = _projet(session, args)
+    trouvees = insertions(session, p)
+    for ins in trouvees:
+        etat = etat_insertion(session, ins)
+        if args.perimees and etat != "perimee":
+            continue
+        ou = nom_page(ins.page) if ins.page is not None else (ins.structure or "")
+        valeurs = ", ".join(f"{k}={v}" for k, v in sorted(ins.valeurs.items()))
+        print(f"{str(ins.id)[:8]}  {ins.code:<24} {ins.type:<8} " + tr("cli.macro.inserees.variante", variante=ins.variante)
+              + (tr("cli.macro.inserees.jeu", jeu=ins.jeu) if ins.jeu else "") + (tr("cli.symbole.miroir") if ins.miroir else "")
+              + (f", {ins.rotation}°" if ins.rotation else "")
+              + (tr("cli.macro.inserees.liee", insertion=str(ins.liee_a_id)[:8]) if ins.liee_a_id else "")
+              + f"  {ou:<14} v{ins.version}  {etats[etat]}" + (f"  [{valeurs}]" if valeurs else ""))
+    if not trouvees:
+        print(tr("cli.macro.inserees.aucune"))
+    return 0
+
+
+def _insertion(session, args):
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_macros import insertions
+
+    p = _projet(session, args)
+    trouvees = insertions(session, p)
+    if not args.insertion:
+        return p, trouvees
+    choisies = [i for i in trouvees if str(i.id).startswith(args.insertion)]
+    if len(choisies) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.insertion", insertion=args.insertion, valeur=msg("refus.commun.ambigue") if choisies else msg("refus.commun.inconnue")))
+    return p, choisies
+
+
+@_ecrire
+def cmd_macro_actualiser(session, args) -> int:
+    from tableau.db.depot_macros import actualiser_insertion, etat_insertion
+
+    _, choisies = _insertion(session, args)
+    if not args.insertion:
+        choisies = [i for i in choisies if etat_insertion(session, i) == "perimee"]
+    if not choisies:
+        print(tr("cli.macro.actualiser.aucune"))
+        return 0
+    choix = _kv(args.choix)
+    for ins in choisies:
+        r = actualiser_insertion(session, ins, args.modifications, args.simulation, choix=choix)
+        print(traduit(r.resume()))
+        for c in r.conflits:  # changé dans le projet et dans la macro : la clé à donner à --choix
+            print(tr("cli.macro.actualiser.conflit", cle=c["cle"], appareil=c["appareil"], projet=c["projet"], macro=c["macro"],
+                     choix=c["choix"]))
+    return 0
+
+
+@_ecrire
+def cmd_macro_oublier(session, args) -> int:
+    from tableau.db.depot_macros import oublier_insertion
+
+    _, (ins,) = _insertion(session, args)
+    oublier_insertion(session, ins)
+    print(tr("cli.macro.oublier.detachee", code=ins.code))
+    return 0
+
+
+@_ecrire
+def cmd_macro_rattacher(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_macros import _objets_zone, rattacher_insertion
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    page = page_par_nom(session, p, args.page)
+    bord = None
+    if args.bord:
+        bords = [b for b in page.bords_macro if b.nom == args.bord and (args.variante is None or b.variante == args.variante.upper())]
+        if len(bords) != 1:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_macro_bord_objets", nom=args.bord,
+                                  valeur=' ' + args.variante if args.variante else '',
+                                  valeur2=msg("refus.commun.ambigu_variante") if bords else msg("refus.commun.inconnu")))
+        bord = bords[0]
+    objets = None
+    if args.zone:
+        try:
+            x1, y1, x2, y2 = (float(v) for v in args.zone.split(","))
+        except ValueError:
+            raise SystemExit(tr("cli.macro.zone_attendue")) from None
+        objets = _objets_zone(page, x1, y1, x2, y2)
+    elif bord is None:
+        raise SystemExit(tr("cli.macro.rattacher.zone_ou_bord"))
+    x = y = None
+    if args.insertion:
+        try:
+            x, y = (float(v) for v in args.insertion.split(","))
+        except ValueError:
+            raise SystemExit(tr("cli.macro.rattacher.insertion_attendue")) from None
+    r = rattacher_insertion(session, page, args.macro, objets, variante=args.variante, x=x, y=y, bord=bord,
+                            rotation=args.rotation, miroir=args.miroir, simuler=args.simuler)
+    print(traduit(r.resume()))
+    for k, repere in sorted(r.appareils.items()):
+        print(f"  {k} → {repere}")
+    if r.insertion is not None:
+        print(tr("cli.macro.rattacher.perimee", insertion=str(r.insertion.id)[:8], profil=args.profil, projet=args.projet))
+    return 0
+
+
+@_ecrire
+def cmd_macro_creer(session, args) -> int:
+    from tableau.db.depot_macros import creer_macro
+    from tableau.db.depot_schemas import page_par_nom
+
+    zone = None
+    if args.zone:
+        try:
+            zone = tuple(float(v) for v in args.zone.split(","))
+        except ValueError:
+            zone = ()
+        if len(zone) != 4:
+            raise ValueError(msg("cli.macro.zone_attendue"))
+    page = page_par_nom(session, _projet(session, args), args.page)
+    boite = None
+    if args.boite:
+        from tableau.db.depot import ErreurDepot
+        from tableau.db.depot_projets import appareil_par_repere
+
+        repere, _, fonction = args.boite.partition(":")
+        ap = appareil_par_repere(page.projet, repere)
+        boite = next((b for f in ap.fonctions if not fonction or f.nom == fonction for b in f.boites_noires if b.page_id == page.id), None)
+        if boite is None:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_macro_creer", boite=args.boite, page=args.page))
+    m = creer_macro(session, page, args.code or (f"boite-{boite.fonction.appareil.identifiant.lstrip('-').lower()}" if boite else None),
+                    zone, args.nom, insertion=_xy(args.insertion, "--insertion"), variante=args.variante,
+                    type_="symbole" if args.symbole else None, boite=boite)
+    ou = _ecrire_macro(session, args, m)
+    n = sum(len(c.get(k, [])) for v in m["variantes"] for c in (v.get("pages") or [v])
+            for k in ("placements", "boites_noires", "traits_cable", "appareils_implantation"))
+    print(tr("cli.macro.creer.ecrite", code=m["code"], type=m["type"], ou=ou, appareils=len(m.get("appareils", [])), n=n))
+    return 0
+
+
+def _ecrire_macro(session, args, m) -> str:
+    """Macro créée écrite dans `--fichier`, ou `--dans-profil` : dans le dossier du profil, bibliothèque rechargée."""
+    from tableau.db.depot_macros import ecrire_macro
+
+    if not args.dans_profil:
+        ecrire_macro(args.fichier, m)
+        return args.fichier
+    from tableau.db.depot_ecriture_profil import ecrire_macro_dans_profil
+
+    p = _projet(session, args)
+    r = ecrire_macro_dans_profil(session, p.profil, m, args.remplacer, p.code)
+    return tr("cli.macro.profil.remplacee" if r.remplace else "cli.macro.profil.creee", fichier=r.fichier, chargement=r.chargement)
+
+
+def _options_ecriture_macro(x) -> None:
+    g = x.add_mutually_exclusive_group(required=True)
+    g.add_argument("--fichier", help="fichier YAML de la bibliothèque du profil (la macro de même code y est remplacée)")
+    g.add_argument("--dans-profil", action="store_true",
+                   help="dans bibliotheque/macros/CODE.yaml du dossier du profil retenu au chargement, puis bibliothèque "
+                        "rechargée, comme EPLAN (droit bibliotheque.ecrire)")
+    x.add_argument("--remplacer", action="store_true", help="avec --dans-profil : confirmer la réécriture d'une macro déjà écrite")
+
+
+def _xy(texte: str | None, option: str) -> tuple[float, float] | None:
+    if not texte:
+        return None
+    try:
+        x, y = (float(v) for v in texte.split(","))
+    except ValueError:
+        raise ValueError(msg("cli.xy_attendu", option=option)) from None
+    return x, y
+
+
+@_ecrire
+def cmd_macro_bord(session, args) -> int:
+    from tableau.db.depot_macros import poser_bord_macro
+    from tableau.db.depot_schemas import nom_page, page_par_nom
+
+    page = page_par_nom(session, _projet(session, args), args.page)
+    b = poser_bord_macro(session, page, args.x, args.y, args.largeur, args.hauteur, args.nom, args.variante,
+                         "symbole" if args.symbole else "fenetre", args.description, _xy(args.insertion, "--insertion"),
+                         "referencant" if args.referencant else "definissant")
+    print(tr("cli.macro.bord.pose", nom=b.nom, variante=b.variante, type=b.type,
+             referencant=msg("cli.macro.bord.referencant") if b.usage == "referencant" else "", page=nom_page(page),
+             x=Nombre(b.x), y=Nombre(b.y), largeur=Nombre(b.largeur), hauteur=Nombre(b.hauteur),
+             ix=Nombre(b.insertion_x), iy=Nombre(b.insertion_y)))
+    return 0
+
+
+@_ecrire
+def cmd_macro_bord_objets(session, args) -> int:
+    import uuid
+
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_macros import (OBJETS_BORD, abandonner_affectation_bord, affecter_objets_bord, bords_macro,
+                                         contenu_bord)
+    from tableau.db.depot_projets import appareil_par_repere
+
+    p = _projet(session, args)
+    bords = [b for b in bords_macro(session, p, args.nom) if args.variante is None or b.variante == args.variante.upper()]
+    if len(bords) > 1:
+        bords = [b for b in bords if b.usage == "definissant"] or bords
+    if len(bords) != 1:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_macro_bord_objets", nom=args.nom, valeur=' ' + args.variante if args.variante else '', valeur2=msg("refus.commun.ambigu_variante") if bords else msg("refus.commun.inconnu")))
+    b = bords[0]
+    objets = []
+    for texte in args.repere or []:
+        repere, _, fonction = texte.partition(":")
+        ap = appareil_par_repere(p, repere)
+        trouves = [r for f in ap.fonctions if not fonction or f.nom == fonction
+                   for r in [*f.placements, *f.boites_noires, *f.definitions_cable, *f.blindages] if r.page_id == b.page_id]
+        if not trouves:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_macro_bord_objets.2", texte=texte))
+        objets += trouves
+    for texte in args.objet or []:
+        table, _, ident = texte.partition(":")
+        modele = OBJETS_BORD.get(table)
+        try:
+            o = session.get(modele, uuid.UUID(ident)) if modele is not None else None
+        except ValueError:
+            o = None
+        if o is None:
+            raise ErreurDepot(msg("refus.cli_projets.cmd_macro_bord_objets.3", texte=texte, liste=', '.join(OBJETS_BORD)))
+        objets.append(o)
+    if args.abandonner:
+        abandonner_affectation_bord(session, b)
+    elif objets:
+        affecter_objets_bord(session, b, objets, "retirer" if args.retirer else "remplacer" if args.remplacer else "ajouter")
+    contenu = contenu_bord(session, b)
+    print(tr("cli.macro.bord_objets.bord", nom=b.nom, variante=b.variante, n=len(contenu),
+             mode=msg("cli.macro.bord_objets.manuelle") if b.attribution_manuelle else msg("cli.macro.bord_objets.dans_bord")))
+    for o in contenu:
+        quoi = o.fonction.appareil.repere if getattr(o, "fonction", None) is not None else getattr(o, "type", "")
+        print(f"  {type(o).__tablename__}:{o.id}  {quoi}")
+    return 0
+
+
+@_ecrire
+def cmd_macro_bords(session, args) -> int:
+    from tableau.db.depot_macros import bords_macro
+    from tableau.db.depot_schemas import nom_page
+
+    trouves = bords_macro(session, _projet(session, args))
+    for b in trouves:
+        print(f"{b.nom:<24} {b.variante}  {b.type:<8}{tr('cli.macro.bords.referencant') if b.usage == 'referencant' else ''} "
+              + tr("cli.macro.bords.ligne", page=f"{nom_page(b.page):<14}", x=Nombre(b.x), y=Nombre(b.y), largeur=Nombre(b.largeur),
+                   hauteur=Nombre(b.hauteur), ix=Nombre(b.insertion_x), iy=Nombre(b.insertion_y))
+              + (tr("cli.macro.bords.manuelle", n=len(b.objets or [])) if b.attribution_manuelle else ""))
+    if not trouves:
+        print(tr("cli.macro.bords.aucun"))
+    return 0
+
+
+@_ecrire
+def cmd_macro_generer(session, args) -> int:
+    from tableau.db.depot_macros import creer_macro_depuis_bords
+
+    m = creer_macro_depuis_bords(session, _projet(session, args), args.nom)
+    ou = _ecrire_macro(session, args, m)
+    print(tr("cli.macro.generer.ecrite", code=m["code"], type=m["type"], ou=ou, variantes=" ".join(v["code"] for v in m["variantes"]),
+             appareils=len(m.get("appareils", []))))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_numeroter(session, args) -> int:
+    from tableau.db.depot_liaisons import numeroter_liaisons
+    from tableau.db.depot_projets import moteur_projet
+
+    p = _projet(session, args)
+    poses = numeroter_liaisons(session, p, "tout" if args.tout else "manquants")
+    regle = moteur_projet(p).numerotation_liaisons
+    groupes = "".join(tr("cli.liaisons.numeroter.groupe", portee=g.portee, type=g.type, gabarit=g.gabarit_effectif) for g in regle.groupes)
+    print(tr("cli.liaisons.numeroter.total", n=len(poses), schema=regle.type, gabarit=regle.gabarit_effectif, groupes=groupes)
+          + (deux_points() + ", ".join(d.numero for d in poses) if poses else ""))
+    if poses.bornes:
+        print(tr("cli.liaisons.numeroter.bornes", liste=", ".join(f"{a} → {n}" for a, n in poses.bornes)))
+    if poses.interruptions:
+        print(tr("cli.liaisons.numeroter.interruptions", liste=", ".join(f"{a} → {n}" for a, n in poses.interruptions)))
+    if poses.interruptions_gardees:
+        print(tr("cli.liaisons.numeroter.interruptions_gardees", liste=", ".join(f"{a} ({n})" for a, n in poses.interruptions_gardees)))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_lister(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_schemas import calculer_schema
+
+    sc = calculer_schema(session, _projet(session, args))
+    for c in sorted(sc.connexions_listees(), key=lambda c: (c.a.ordre, c.b.ordre)):
+        section = f"{nombre_texte(c.section)} mm²" if c.section else ""
+        print(f"{c.numero or '—':<10} {c.a.designation:<20} {c.b.designation:<20} {c.potentiel.libelle:<20} "
+              f"{c.couleur or '':<5} {section:<9} {c.type_conducteur or ''} {tr('cli.liaisons.lister.pont') if c.type == 'pont' else ''}".rstrip())
+    _afficher([c for c in sc.constats if c.regle.startswith("liaison.") or c.regle == "schema.definition_liaison"])
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_definir(session, args) -> int:
+    from tableau.db.depot_schemas import definir_liaison, nom_page, page_par_nom
+
+    d = definir_liaison(session, page_par_nom(session, _projet(session, args), args.page), args.x, args.y, args.numero,
+                        args.couleur, args.section, args.type_conducteur, args.paire, args.externe)
+    valeurs = " ".join(str(v) for v in (d.numero, d.couleur, f"{nombre_texte(d.section)} mm²" if d.section else None, d.type_conducteur,
+                                        tr("cli.liaisons.definir.paire", paire=d.paire) if d.paire else None,
+                                        tr("cli.representation.externe") if d.externe else None) if v)
+    print(tr("cli.liaisons.definir.definition", page=nom_page(d.page), x=Nombre(d.x), y=Nombre(d.y), valeurs=valeurs))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_dessiner(session, args) -> int:
+    from tableau.db.depot_schemas import calculer_schema, dessiner_liaison, nom_page, page_par_nom
+
+    p = _projet(session, args)
+    coudes = [_xy(c, "--coude") for c in args.coude or []]
+    li = dessiner_liaison(session, page_par_nom(session, p, args.page), args.x1, args.y1, args.x2, args.y2, coudes or None)
+    sc = calculer_schema(session, p, nuages=False)
+    relie = any(sg.ligne == li.id for sg in sc.segments.get(li.page_id, []))
+    trace = " → ".join(f"({nombre_texte(x)}, {nombre_texte(y)})" for x, y in [(li.x1, li.y1), *li.sommets[1:-1], (li.x2, li.y2)])
+    print(tr("cli.liaisons.dessiner.ligne", page=nom_page(li.page), trace=trace) + ("" if relie else tr("cli.liaisons.dessiner.relie_rien")))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_noeud(session, args) -> int:
+    from tableau.db.depot_schemas import (
+        ajouter_liaison,
+        cibles_liaison,
+        nom_page,
+        origine_liaison,
+        page_par_nom,
+        regler_cibles,
+        regler_representation_noeud,
+    )
+
+    p = _projet(session, args)
+    page = page_par_nom(session, p, args.page)
+    s = next((x for x in page.liaisons if abs(x.x - args.x) < 0.01 and abs(x.y - args.y) < 0.01), None)
+    if s is None:
+        s = ajouter_liaison(session, page, args.type, args.x, args.y, variante=args.variante)
+    if args.lecture:
+        regler_cibles(session, s, None)
+    elif args.cibles is not None:
+        regler_cibles(session, s, args.cibles)
+    if args.representation is not None:
+        regler_representation_noeud(session, s, args.representation)
+    cibles = cibles_liaison(s)
+    print(tr("cli.liaisons.noeud.symbole", type=s.type, page=nom_page(page), x=Nombre(s.x), y=Nombre(s.y))
+          + (tr("cli.liaisons.noeud.cibles", origine=origine_liaison(s), cibles=tr("cli.liaisons.noeud.puis").join(cibles)) if cibles
+             else tr("cli.liaisons.noeud.ordre_lecture"))
+          + (tr("cli.liaisons.noeud.dessine", forme=msg("cli.liaisons.noeud.point") if s.representation == "point" else "T")
+             if s.representation else ""))
+    return 0
+
+
+@_ecrire
+def cmd_potentiel_lister(session, args) -> int:
+    from tableau.db.depot_schemas import potentiels_du_projet
+
+    for x in potentiels_du_projet(session, _projet(session, args)):
+        section = f"{nombre_texte(x['section'])} mm²" if x["section"] else ""
+        print(f"P{x['numero']:<4} {x['nom']:<16} {x['nature'] or '':<3} {x['role'] or '':<6} {x['couleur'] or '':<5} {section:<9} "
+              + ", ".join(b["designation"] for b in x["bornes"]))
+    return 0
+
+
+@_ecrire
+def cmd_potentiel_modifier(session, args) -> int:
+    from tableau.db.depot_schemas import modifier_potentiel
+
+    valeurs = {k: v for k, v in (("nom", args.nom), ("role", args.type), ("nature", args.nature), ("tension", args.tension),
+                                ("couleur", args.couleur), ("section", args.section)) if v is not None}
+    if not valeurs:
+        raise ValueError(msg("cli.potentiel.modifier.rien"))
+    ecrits = modifier_potentiel(session, _projet(session, args), args.potentiel, **valeurs)
+    print(tr("cli.potentiel.modifier.ecrits", potentiel=args.potentiel, n=len(ecrits)))
+    return 0
+
+
+@_ecrire
+def cmd_nomenclature(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.nomenclature import calculer
+
+    n = calculer(session, _projet(session, args), structure=args.structure, regrouper=args.regrouper)
+    for l in n.lignes:
+        reperes = ", ".join(l.reperes) if args.regrouper else l.repere
+        quantite = nombre_texte(l.quantite) + (f" {l.unite}" if l.unite else "")
+        print(f"{reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}")
+    _afficher(n.constats)
+    return 0
+
+
+# --- câbles ----------------------------------------------------------------------------------------
+
+
+@_ecrire
+def cmd_cable_ajouter(session, args) -> int:
+    from tableau.db.depot_cables import conducteurs_de, creer_cable
+
+    w = creer_cable(session, _projet(session, args), args.article, args.identifiant, args.structure, args.longueur, args.libelle,
+                    args.ordre)
+    longueur = w.proprietes.get("longueur")
+    print(tr("cli.cable.ajouter.cable", repere=w.repere, article=args.article,
+             longueur=msg("cli.cable.longueur", m=Nombre(longueur)) if longueur else "",
+             conducteurs=" ".join(f.designation or "?" for f in conducteurs_de(w)) or msg("cli.aucun"))
+          + "".join("\n" + tr("cli.cable.ajouter.fiche", fiche=x.fiche_cable, repere=x.repere)
+                    for x in sorted(w.fiches_cable, key=lambda x: x.fiche_cable or "")))
+    return 0
+
+
+@_ecrire
+def cmd_cable_regler(session, args) -> int:
+    from tableau.db.depot_cables import modifier_cable, ordre_affectation
+    from tableau.db.depot_projets import appareil_par_repere
+
+    from tableau.db.depot_cables import INCHANGE, lire_longueur, pe_multiples
+
+    w = appareil_par_repere(_projet(session, args), args.repere)
+    oui = {None: None, "oui": True, "non": False}
+    if args.blindage is not None:  # réglages d'un blindage du câble : externe, appareils raccordés
+        from tableau.db.depot_cables import blindage_par_nom, regler_blindage_fonction
+
+        sh = blindage_par_nom(w, args.blindage)
+        regler_blindage_fonction(session, sh, oui[args.externe], oui[args.raccordes])
+        print(tr("cli.cable.regler.blindage", repere=sh.repere, designation=sh.designation,
+                 representation=msg("cli.representation.externe") if sh.proprietes.get("externe") else msg("cli.representation.normale"),
+                 broches=msg("cli.cable.regler.sans_broches") if sh.proprietes.get("appareils_raccordes") else msg("cli.cable.regler.aux_broches")))
+        return 0
+    if args.externe is not None:
+        from tableau.db.depot import ErreurDepot
+
+        raise ErreurDepot(msg("refus.cli_projets.cmd_cable_regler"))
+    modifier_cable(session, w, args.ordre, None if args.pe_multiples is None else args.pe_multiples == "oui",
+                   INCHANGE if args.entree is None else args.entree,
+                   INCHANGE if args.longueur_exterieure is None else args.longueur_exterieure, oui[args.raccordes])
+    exterieure = lire_longueur(w.proprietes.get("longueur_exterieure"))
+    print(tr("cli.cable.regler.cable", repere=w.repere, ordre=ordre_affectation(w),
+             pe=msg("cli.cable.regler.admis") if pe_multiples(w) else msg("cli.cable.regler.non_admis"))
+          + (tr("cli.cable.regler.entree", entree=w.proprietes["entree_armoire"]) if w.proprietes.get("entree_armoire") else "")
+          + (tr("cli.cable.regler.exterieure", m=Nombre(exterieure)) if exterieure else "")
+          + (tr("cli.cable.regler.raccordes") if w.proprietes.get("appareils_raccordes") else ""))
+    return 0
+
+
+@_ecrire
+def cmd_cable_article(session, args) -> int:
+    """« Artikel erzeugen » d'EPLAN : article de câble confectionné tiré du câble du schéma, écrit dans le profil."""
+    from tableau.bibliotheque.catalogues import ErreurCatalogue, article_yaml, ecrire_article
+    from tableau.db.depot_cables import article_depuis_cable
+    from tableau.db.depot_projets import appareil_par_repere
+
+    w = appareil_par_repere(_projet(session, args), args.repere)
+    a = article_depuis_cable(session, w, args.reference, args.fabricant, args.designation)
+    charge = None
+    if args.dans_profil:
+        from tableau.db.depot_ecriture_profil import ecrire_article_dans_profil
+
+        if args.simuler or args.sortie:
+            raise ValueError(msg("cli.cable.article.dans_profil"))
+        r = ecrire_article_dans_profil(session, w.projet.profil, a, args.remplacer)
+        cible, charge = r.fichier, r.chargement
+    else:
+        try:
+            cible = ecrire_article(args.dossier, a, args.sortie, args.remplacer, args.simuler)
+        except ErreurCatalogue as exc:
+            print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+            return 1
+    d = article_yaml(a)
+    print(tr("cli.cable.article.article", cle=a.cle, fiches=len(d.get("fiches", [])),
+             conducteurs=len([f for f in a.fonctions if not f.principale]))
+          + "".join(f"\n  {f.designation:<6} {' → '.join(x for x in (f.debut, f.fin) if x)}" for f in a.fonctions if f.debut or f.fin))
+    if charge is not None:
+        print(tr("cli.cable.article.recharge", fichier=cible, chargement=charge))
+    elif args.simuler:
+        print(tr("cli.simulation_fichier", fichier=cible))
+    else:
+        print(tr("cli.ecrit", fichier=cible))
+        print(tr("cli.verifier_puis_charger", dossier=args.dossier))
+    return 0
+
+
+@_ecrire
+def cmd_cable_blindage(session, args) -> int:
+    from tableau.db.depot_cables import poser_blindage
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import calculer_schema, nom_page, page_par_nom
+
+    p = _projet(session, args)
+    w = appareil_par_repere(p, args.repere)
+    b = poser_blindage(session, page_par_nom(session, p, args.page), w, args.x1, args.y1, args.x2, args.y2,
+                       None if args.raccord == "aucun" else args.raccord, args.direction, args.nom)
+    c = next(iter(calculer_schema(session, p).cables[w.id].blindes.get(b.fonction_id) or []), None)
+    print(tr("cli.cable.blindage.pose", repere=b.fonction.repere, page=nom_page(b.page), x1=Nombre(b.x1), y1=Nombre(b.y1),
+             x2=Nombre(b.x2), y2=Nombre(b.y2),
+             raccord=msg("cli.cable.blindage.raccorde", a=c.b.designation if c.a.id == b.fonction.points[0].id else c.a.designation)
+             if c is not None else msg("cli.cable.blindage.non_raccorde") if b.raccord else msg("cli.cable.blindage.sans_point")))
+    return 0
+
+
+@_ecrire
+def cmd_cable_poser(session, args) -> int:
+    from tableau.db.depot_cables import poser_cable
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import calculer_schema, nom_page, page_par_nom
+
+    p = _projet(session, args)
+    w = appareil_par_repere(p, args.repere)
+    d = poser_cable(session, page_par_nom(session, p, args.page), w, args.x1, args.y1, args.x2, args.y2)
+    coupees = calculer_schema(session, p).cables[w.id].coupees
+    print(tr("cli.cable.poser.pose", repere=w.repere, page=nom_page(d.page), x1=Nombre(d.x1), y1=Nombre(d.y1), x2=Nombre(d.x2),
+             y2=Nombre(d.y2), n=len(coupees)))
+    return 0
+
+
+@_ecrire
+def cmd_cable_affecter(session, args) -> int:
+    from tableau.db.depot_cables import affecter_conducteur, affecter_conducteurs, conducteur_par_designation, desaffecter
+    from tableau.db.depot_projets import appareil_par_repere
+
+    w = appareil_par_repere(_projet(session, args), args.repere)
+    if args.conducteur is None:
+        if args.de or args.retirer:
+            raise ValueError(msg("cli.cable.affecter.conducteur_attendu"))
+        poses = affecter_conducteurs(session, w, "tout" if args.tout else "manquants", args.ordre)
+        print(tr("cli.cable.affecter.affectes", repere=w.repere, n=len(poses))
+              + "".join(f"\n  {a.conducteur.designation:<6} {a.texte}" for a in poses))
+        return 0
+    f = conducteur_par_designation(w, args.conducteur)
+    if args.retirer:
+        desaffecter(session, f)
+        print(tr("cli.cable.affecter.desaffecte", repere=f.repere))
+        return 0
+    if not (args.de and args.vers):
+        raise ValueError(msg("cli.cable.affecter.de_vers"))
+    a = affecter_conducteur(session, f, args.de, args.vers)
+    print(tr("cli.cable.affecter.affecte", repere=f.repere, texte=a.texte))
+    return 0
+
+
+TITRES_RAPPORT_CABLE = (("repris", msg("cli.appareil.modifier.cable.repris")), ("renommes", msg("cli.appareil.modifier.cable.reaffectes")),
+                        ("crees", msg("cli.appareil.modifier.cable.crees")), ("retires", msg("cli.appareil.modifier.cable.retires")),
+                        ("hors_article", msg("cli.appareil.modifier.cable.hors_article")), ("conflits", msg("cli.cable.conflits")),
+                        ("fiches_reprises", msg("cli.appareil.modifier.cable.fiches_reprises")),
+                        ("fiches_creees", msg("cli.appareil.modifier.cable.fiches_creees")),
+                        ("fiches_retirees", msg("cli.appareil.modifier.cable.fiches_retirees")),
+                        ("fiches_detachees", msg("cli.appareil.modifier.cable.fiches_detachees")))
+
+
+@_ecrire
+def cmd_cable_changer_article(session, args) -> int:
+    from tableau.db.depot_cables import changer_article_cable
+    from tableau.db.depot_projets import appareil_par_repere
+
+    w = appareil_par_repere(_projet(session, args), args.repere)
+    correspondances = {k.strip(): v.strip() for k, v in _kv(args.reaffecter).items()}
+    r = changer_article_cable(session, w, args.article, not args.simuler, correspondances)
+    for cle, titre in TITRES_RAPPORT_CABLE:
+        if r.get(cle):
+            print(f"  {traduit(titre)}{deux_points()}{', '.join(r[cle])}")
+    longueur = tr("cli.cable.changer_article.longueur", m=Nombre(r["longueur"])) if r.get("longueur") is not None else ""
+    print(f"{r['cable']}{deux_points()}{r['avant'] or '-'} → {r['apres']}{longueur} — " + _ecrit(r["ecrit"]))
+    return 0
+
+
+def _ecrit(ecrit: bool) -> str:
+    """Fin d'un rapport de changement : « écrit » ou « rien d'écrit » (simulation)."""
+    return tr("cli.ecrit_fin") if ecrit else tr("cli.rien_ecrit")
+
+
+@_ecrire
+def cmd_cable_echanger(session, args) -> int:
+    from tableau.db.depot_cables import conducteur_par_designation, echanger_conducteurs
+    from tableau.db.depot_projets import appareil_par_repere
+
+    w = appareil_par_repere(_projet(session, args), args.repere)
+    a, b = conducteur_par_designation(w, args.conducteur_a), conducteur_par_designation(w, args.conducteur_b)
+    echanger_conducteurs(session, a, b)
+    for f in (a, b):
+        session.refresh(f, ["affectation"])
+        print(f"  {f.designation:<6} {f.affectation.texte if f.affectation is not None else tr('cli.cable.libre')}")
+    return 0
+
+
+@_ecrire
+def cmd_cable_montrer(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_cables import lire_cable
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import calculer_schema
+
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    cables = [appareil_par_repere(p, args.repere)] if args.repere else [cc.appareil for cc in sc.cables.values()]
+    for w in cables:
+        x = lire_cable(session, w, sc)
+        longueur = f"{nombre_texte(x['longueur'])} m" if x["longueur"] else tr("cli.cable.montrer.longueur_inconnue")
+        print(tr("cli.cable.montrer.cable", repere=x["repere"], type=x["type"] or "-", longueur=longueur,
+                 source=", ".join(x["source"]) or "?", cible=", ".join(x["cible"]) or "?", ordre=x["ordre_affectation"],
+                 pe=msg("cli.cable.montrer.pe") if x["pe_multiples"] else "")
+              + (tr("cli.cable.montrer.entree", entree=x["entree"]) if x["entree"] else "")
+              + (tr("cli.cable.montrer.exterieure", m=Nombre(x["longueur_exterieure"])) if x["longueur_exterieure"] else ""))
+        for fi in x["fiches"]:
+            print(tr("cli.cable.ajouter.fiche", fiche=fi["nom"], repere=fi["repere"]) + f" ({fi['article'] or '-'})"
+                  + (tr("cli.cable.montrer.enfichee", chaine=" = ".join(fi["enfichee"])) if fi["enfichee"] else ""))
+        for c in x["conducteurs"]:
+            k = c["connexion"]
+            section = f"{nombre_texte(c['section'])} mm²" if c["section"] else ""
+            lien = (f"{k['de']} → {k['vers']}" if k else tr("cli.cable.montrer.orpheline", texte=c["texte"]) if c["orpheline"]
+                    else tr("cli.cable.libre"))
+            mode = tr("cli.cable.montrer.manuel") if c["automatique"] is False else tr("cli.cable.montrer.blindage") if c["dessine"] else ""
+            extra = "".join(f"  [{v}]" for v in (c["role"], " → ".join(b for b in (c["debut"], c["fin"]) if b),
+                                                 tr("cli.liaisons.definir.paire", paire=c["paire"]) if c["paire"] else None,
+                                                 tr("cli.cable.montrer.sous", blindage=c["blinde_par"]) if c["blinde_par"] else None,
+                                                 tr("cli.cable.montrer.exterieur") if c["exterieur"] else None) if v)
+            print(f"  {c['designation'] or '?':<6} {c['type']:<10} {section:<9} {lien}{mode}{extra}")
+        sans = [k for k in x["coupees"] if not k["conducteur"]]
+        for k in sans:
+            print(f"  {'—':<6} {'':<10} {'':<9} {k['de']} → {k['vers']}" + tr("cli.cable.montrer.sans_conducteur"))
+    _afficher([c for c in sc.constats if c.regle.startswith("cable.")])
+    return 0
+
+
+# --- fiches ---------------------------------------------------------------------------------------
+
+
+@_ecrire
+def cmd_fiche_ajouter(session, args) -> int:
+    from tableau.db.depot_fiches import broches_de, creer_fiche
+
+    x = creer_fiche(session, _projet(session, args), args.article, args.identifiant, args.structure, libelle=args.libelle)
+    broches = broches_de(x)
+    print(tr("cli.fiche.ajouter.fiche", repere=x.repere, article=f" ({args.article})" if args.article else "",
+             broches=" ".join(f"{f.designation or '?'}" for f in broches) or msg("cli.aucune")))
+    return 0
+
+
+@_ecrire
+def cmd_fiche_broches(session, args) -> int:
+    from tableau.db.depot_fiches import NOMS_TYPES, ajouter_broches
+    from tableau.db.depot_projets import appareil_par_repere
+
+    x = appareil_par_repere(_projet(session, args), args.repere)
+    fs = ajouter_broches(session, x, args.type, args.nombre, args.debut)
+    pluriels = {"broche_male": msg("cli.fiche.broches.males"), "broche_femelle": msg("cli.fiche.broches.femelles"),
+                "broche_paire": msg("cli.fiche.broches.paires")}
+    print(tr("cli.fiche.broches.ajoutees", repere=x.repere, type=pluriels.get(fs[0].type, NOMS_TYPES.get(fs[0].type, fs[0].type)),
+             de=fs[0].designation, a=fs[-1].designation))
+    return 0
+
+
+@_ecrire
+def cmd_fiche_montrer(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_fiches import lire_fiche
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import calculer_schema
+
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    fiches = [appareil_par_repere(p, args.repere)] if args.repere else [ap for ap in p.appareils if ap.id in sc.fiches]
+    for ap in sorted(fiches, key=lambda a: a.repere):
+        x = lire_fiche(session, ap, sc)
+        roles = {"male": msg("cli.fiche.role.male"), "femelle": msg("cli.fiche.role.femelle"),
+                 "intermediaire": msg("cli.fiche.role.intermediaire")}
+        print(tr("cli.fiche.montrer.fiche", repere=x["repere"], reference=x["reference"] or "-")
+              + (tr("cli.fiche.montrer.appariee", role=roles[x["role"]], autre=x["appariee"]["repere"]) if x["appariee"] else "")
+              + (tr("cli.fiche.montrer.chaine", chaine=" = ".join(x["chaine"])) if len(x["chaine"]) > 2 else ""))
+        print(tr("cli.fiche.montrer.colonnes"))
+        for b in x["broches"]:
+            cables = ", ".join(f"{r['cable']}:{r['conducteur']}" if r["conducteur"] else r["cable"] for r in b["raccords"] if r["cable"])
+            print(f"  {b['broche'] or '?':<7} {b['type']:<8} {', '.join(b['exterieur']) or '-':<28} {', '.join(b['interieur']) or '-':<28} "
+                  f"{cables or '-':<24} {b['potentiel'] or '-'}{'' if b['representations'] else tr('cli.fiche.montrer.non_placee')}")
+    _afficher([c for c in sc.constats if c.regle.startswith("fiche.")])
+    return 0
+
+
+@_ecrire
+def cmd_fiche_apparier(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_fiches import apparier_fiches, desapparier_fiche
+    from tableau.db.depot_projets import appareil_par_repere
+
+    p = _projet(session, args)
+    male = appareil_par_repere(p, args.male)
+    if args.retirer:
+        autre = desapparier_fiche(session, male)
+        print(f"{male.repere}{deux_points()}" + (tr("cli.fiche.apparier.plus", autre=autre.repere) if autre is not None
+                                                  else tr("cli.fiche.apparier.pas")))
+        return 0
+    if not args.femelle:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_fiche_apparier"))
+    femelle = appareil_par_repere(p, args.femelle)
+    apparier_fiches(session, male, femelle)
+    print(tr("cli.fiche.apparier.appariee", male=male.repere, femelle=femelle.repere))
+    return 0
+
+
+@_ecrire
+def cmd_fiche_enficher(session, args) -> int:
+    from tableau.db.depot_fiches import enficher
+    from tableau.db.depot_projets import appareil_par_repere
+
+    p = _projet(session, args)
+    male, femelle = enficher(session, appareil_par_repere(p, args.fiche), appareil_par_repere(p, args.embase))
+    print(tr("cli.fiche.enficher.enfichee", male=male.repere, femelle=femelle.repere))
+    return 0
+
+
+# --- automates ------------------------------------------------------------------------------------
+
+
+def _vide_en_none(v):
+    from tableau.db.depot_automates import INCHANGE
+
+    return INCHANGE if v is None else (v or None)
+
+
+@_ecrire
+def cmd_automate_ajouter(session, args) -> int:
+    from tableau.db.depot_automates import creer_carte, points_automate_de, reglages
+
+    a = creer_carte(session, _projet(session, args), args.article, args.identifiant, args.structure, libelle=args.libelle,
+                    station=args.station, adresse_depart=args.adresse_depart, format=args.format, chassis=args.chassis,
+                    emplacement=args.emplacement)
+    r = reglages(a)
+    print(tr("cli.automate.ajouter.carte", repere=a.repere, article=f" ({args.article})" if args.article else "",
+             station=msg("cli.automate.station_suffixe", station=r["station"]) if r["station"] else "",
+             points=" ".join(f"{f.designation}" + (f"={f.adresse}" if f.adresse else "") for f in points_automate_de(a)) or msg("cli.aucun")))
+    return 0
+
+
+@_ecrire
+def cmd_automate_regler(session, args) -> int:
+    from tableau.db.depot_automates import est_cpu, noms_cpu, regler_carte, reglages
+    from tableau.db.depot_projets import appareil_par_repere
+
+    a = appareil_par_repere(_projet(session, args), args.repere)
+    regler_carte(session, a, *(_vide_en_none(v) for v in (args.station, args.adresse_depart, args.format, args.chassis,
+                                                          args.emplacement)), cpu=_oui_non(args.cpu),
+                 cpus=_vide_en_none(args.cpus))
+    r = reglages(a)
+    print(tr("cli.automate.regler.carte", repere=a.repere, station=r["station"] or "-", chassis=r["chassis"] or "-",
+             emplacement=r["emplacement"] or "-", depart=r["adresse_depart"] if r["adresse_depart"] is not None else "-",
+             format=r["format"] or msg("cli.automate.format_standard"))
+          + (tr("cli.automate.regler.cpu_station") if est_cpu(a) else "") + (f", CPU {', '.join(noms_cpu(a))}" if noms_cpu(a) else ""))
+    return 0
+
+
+def _oui_non(v):
+    """`oui`/`non` (ou vide) d'une option → True/False, INCHANGE si absente."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_automates import INCHANGE
+
+    if v is None:
+        return INCHANGE
+    t = v.strip().casefold()
+    if t in ("oui", "o", "1", "vrai", "true", "yes", "ja"):
+        return True
+    if t in ("non", "n", "0", "faux", "false", "no", "nein", ""):
+        return False
+    raise ErreurDepot(msg("refus.cli_projets.oui_non", v=v))
+
+
+@_ecrire
+def cmd_automate_station(session, args) -> int:
+    from tableau.db.depot_automates import INCHANGE, regler_station, stations
+
+    p = _projet(session, args)
+    cpu = INCHANGE if args.cpu is None else (args.cpu or None)
+    regler_station(session, p, args.station, cpu, _vide_en_none(args.format))
+    st = next(x for x in stations(p) if x["station"] == args.station)
+    print(tr("cli.automate.station.station", station=st["station"], cpu=st["cpu"] or "-", cpus="",
+             format=st["format"] or msg("cli.automate.format_standard")))
+    for c in st["cartes"]:
+        print(f"  {c['repere']:<24} " + tr("cli.automate.station.carte", format=c["format"] or msg("cli.automate.format_standard"),
+                                          source=c["source"]))
+    return 0
+
+
+@_ecrire
+def cmd_automate_stations(session, args) -> int:
+    from tableau.db.depot_automates import stations
+
+    liste = stations(_projet(session, args))
+    for st in liste:
+        cpus = tr("cli.automate.stations.plusieurs_cpu", liste=", ".join(
+            x["repere"] + (traduit(msg("cli.guillemets", texte=x["nom"])) if x["nom"] else "") for x in st["cpus_detail"])) \
+            if len(st["cpus"]) > 1 else ""
+        print(tr("cli.automate.station.station", station=st["station"], cpu=st["cpu"] or "-", cpus=cpus,
+                 format=st["format"] or msg("cli.automate.format_standard")))
+        for c in st["cartes"]:
+            traitee = f", CPU {', '.join(c['traitee_par'])}" if len(st["cpus"]) > 1 and c["traitee_par"] else ""
+            print(f"  {c['repere']:<24} " + tr("cli.automate.station.carte", format=c["format"] or msg("cli.automate.format_standard"),
+                                              source=c["source"]) + traitee)
+    if not liste:
+        print(tr("cli.automate.stations.aucune"))
+    return 0
+
+
+@_ecrire
+def cmd_automate_changer_article(session, args) -> int:
+    from tableau.db.depot_automates import changer_article
+    from tableau.db.depot_projets import appareil_par_repere
+
+    r = changer_article(session, appareil_par_repere(_projet(session, args), args.repere), args.article, not args.simuler)
+    for cle, titre in (("repris", msg("cli.automate.changer_article.repris")), ("en_trop", msg("cli.automate.changer_article.en_trop")),
+                       ("manquants", msg("cli.automate.changer_article.cree")), ("conflits", msg("cli.automate.changer_article.conflit"))):
+        for x in r[cle]:
+            detail = x.get("motif") or x.get("signal") or " ".join(v for v in (x.get("adresse"), x.get("mnemonique")) if v)
+            print(f"  {traduit(titre):<8} {x['point']:<28} {traduit(detail)}")
+    print(tr("cli.automate.changer_article.bilan", carte=r["carte"], avant=r["avant"] or "-", apres=r["apres"], repris=len(r["repris"]),
+             en_trop=len(r["en_trop"]), crees=len(r["manquants"]), conflits=len(r["conflits"])) + _ecrit(r["ecrit"]))
+    return 1 if r["conflits"] else 0
+
+
+@_ecrire
+def cmd_automate_relier(session, args) -> int:
+    from tableau.db.depot_automates import port_bus_par_repere, relier_ports, texte_liaison
+    from tableau.db.depot_projets import appareil_par_repere
+
+    p = _projet(session, args)
+    cable = appareil_par_repere(p, args.cable) if args.cable else None
+    l = relier_ports(session, port_bus_par_repere(p, args.port_a), port_bus_par_repere(p, args.port_b), cable)
+    print(tr("cli.automate.relier.liaison", liaison=texte_liaison(l)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_delier(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_automates import port_bus_par_repere, supprimer_liaison_bus
+
+    p = _projet(session, args)
+    a, b = port_bus_par_repere(p, args.port_a), port_bus_par_repere(p, args.port_b)
+    liaisons = [l for l in a.liaisons_bus if {l.port_a_id, l.port_b_id} == {a.id, b.id}]
+    if not liaisons:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_automate_delier", repere=a.repere, repere2=b.repere))
+    for l in liaisons:
+        supprimer_liaison_bus(session, l)
+    print(tr("cli.automate.delier.retiree", a=a.repere, b=b.repere))
+    return 0
+
+
+@_ecrire
+def cmd_automate_bus(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_automates import reseaux_physiques, topologie
+    from tableau.db.depot_schemas import calculer_schema
+
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    liste = [t for t in topologie(p, sc) if args.bus is None or t["bus"] == args.bus]
+    for t in liste:
+        print(tr("cli.automate.bus.bus", bus=t["bus"] or msg("cli.automate.sans_nom"), systeme=t["systeme"] or ", ".join(t["systemes"]) or "-",
+                 maitre=t["maitre"] or "-")
+              + (tr("cli.automate.bus.reseau", liste=", ".join(t["reseaux_physiques"])) if t["reseaux_physiques"] else ""))
+        for st in t["stations"]:
+            ordre = st["ordre"] if st["ordre"] is not None else "-"
+            print(f"  {ordre!s:>3}  {st['carte']:<24} " + tr("cli.automate.bus.station", station=st["adresse_station"] or "-")
+                  + (tr("cli.automate.bus.maitre") if st["maitre"] else ""))
+            for pt in st["ports"]:
+                relie = ", ".join(x["port"] + (f" ({x['cable']})" if x["cable"] else "")
+                                  + (tr("cli.automate.bus.schema") if x["origines"] == ["schema"] else "") for x in pt["relie_a"]) or "-"
+                interface = tr("cli.automate.bus.interface", interface=pt["interface"],
+                               principal=msg("cli.automate.bus.principal") if pt["principal"] else "") if pt["interface"] else ""
+                print(f"       {pt['port'] or '?':<6} {pt['sens'] or '-':<7} → {relie}{interface}")
+    if not liste:
+        print(tr("cli.automate.bus.aucun"))
+    if args.bus is None:
+        for r in reseaux_physiques(p, sc):
+            if r["liaisons"] or r["nom"]:
+                print(tr("cli.automate.bus.reseau_physique", nom=r["nom"] or msg("cli.automate.sans_nom"), systemes=", ".join(r["systemes"]) or "-",
+                         bus=", ".join(r["bus"]) or "-", ports=", ".join(r["ports"])))
+    regles = ("automate.bus", "automate.port", "automate.liaison", "automate.station_doublon", "automate.interface",
+              "automate.reseau")
+    _afficher([c for c in sc.constats if c.regle.startswith(regles)])
+    return 0
+
+
+@_ecrire
+def cmd_automate_points(session, args) -> int:
+    from tableau.db.depot_automates import ajouter_points_automate
+    from tableau.db.depot_projets import appareil_par_repere
+
+    a = appareil_par_repere(_projet(session, args), args.repere)
+    fs = ajouter_points_automate(session, a, args.type, args.nombre, args.debut, args.designation or None,
+                                 poles=_liste(args.poles))
+    print(tr("cli.automate.points.ajoutes", repere=a.repere, points=" ".join(f.designation for f in fs)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_point(session, args) -> int:
+    from tableau.db.depot_automates import INCHANGE, modifier_point_automate, point_automate_par_repere, poles, reglages_port, signal
+
+    f = point_automate_par_repere(_projet(session, args), args.repere)
+    port = {k: v for k, v in (("systeme", _vide_en_none(args.systeme)), ("sens", _vide_en_none(args.sens)),
+                              ("maitre", _oui_non(args.maitre)), ("reseau_physique", _vide_en_none(args.reseau_physique)),
+                              ("interface", _vide_en_none(args.interface)), ("principal", _oui_non(args.principal)))
+            if v is not INCHANGE}
+    modifier_point_automate(session, f, *(_vide_en_none(v) for v in (args.adresse, args.mnemonique, args.texte, args.voie)),
+                            bus=_vide_en_none(args.bus), adresse_station=_vide_en_none(args.adresse_station),
+                            poles=INCHANGE if args.poles is None else _liste(args.poles), **port)
+    r = reglages_port(f)
+    print(tr("cli.automate.point.point", repere=f.repere, signal=signal(f), adresse=f.adresse or "-", mnemonique=f.mnemonique or "-")
+          + (tr("cli.automate.point.poles", poles=" ".join(poles(f))) if len(f.points) > 1 else "")
+          + (tr("cli.automate.point.bus", bus=f.bus or "-", station=f.adresse_station or "-") if signal(f) == "bus" else "")
+          + (tr("cli.automate.point.systeme", systeme=r["systeme"]) if r["systeme"] else "")
+          + (tr("cli.automate.point.sens", sens=r["sens"]) if r["sens"] else "")
+          + (tr("cli.automate.point.maitre") if r["maitre"] else "")
+          + (tr("cli.automate.point.reseau", reseau=r["reseau_physique"]) if r["reseau_physique"] else "")
+          + (tr("cli.automate.point.interface", interface=r["interface"]) if r["interface"] else "")
+          + (tr("cli.automate.point.principal") if r["principal"] else ""))
+    return 0
+
+
+def _liste(texte: str | None) -> list[str] | None:
+    """`a, b` → [`a`, `b`] (pôles d'un point multipolaire) ; vide → None."""
+    if not texte:
+        return None
+    return [x.strip() for x in texte.split(",") if x.strip()]
+
+
+@_ecrire
+def cmd_automate_adresser(session, args) -> int:
+    from tableau.db.depot_automates import adresser, cartes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    p = _projet(session, args)
+    liste = [appareil_par_repere(p, r) for r in args.reperes] if args.reperes else cartes(p, args.station)
+    changements = adresser(session, liste, args.debut, args.format, args.manquants)
+    for f, avant, apres in changements:
+        print(f"  {f.repere}{deux_points()}{avant or '-'} → {apres}")
+    print(tr("cli.automate.adresser.total", cartes=len(liste), n=len(changements)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_montrer(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot_automates import lire_carte
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import calculer_schema
+
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    liste = [appareil_par_repere(p, args.repere)] if args.repere else [ap for ap in p.appareils if ap.id in sc.automates]
+    for ap in sorted(liste, key=lambda a: a.repere):
+        x = lire_carte(session, ap, sc)
+        depart = x["adresse_depart"] if x["adresse_depart"] is not None else "-"
+        sources = {"station": msg("cli.automate.montrer.de_la_station"), "carte": "", "standard": msg("cli.automate.montrer.standard")}
+        print(tr("cli.automate.montrer.carte", repere=x["repere"], reference=x["reference"] or "-", station=x["station"] or "-",
+                 chassis=x["chassis"] or "-", emplacement=x["emplacement"] or "-", depart=depart, format=x["format"],
+                 source=sources[x["format_source"]]) + ("  [CPU]" if x["cpu"] else ""))
+        print(tr("cli.automate.montrer.colonnes"))
+        for pt in x["points"]:
+            bus = tr("cli.automate.montrer.bus", bus=pt["bus"] or "-", station=pt["adresse_station"] or "-",
+                     maitre=msg("cli.automate.point.maitre") if pt.get("maitre") else "",
+                     liaisons="".join(f" → {x['port']}" for x in pt["liaisons"])) if pt["type"] == "bus" else ""
+            if len(pt["poles"]) > 1:
+                bus += tr("cli.automate.montrer.poles", poles=" ".join(pt["poles"]))
+            print(f"  {pt['point'] or '?':<6} {pt['type']:<12} {pt['adresse'] or '-':<9} {pt['mnemonique'] or '-':<20} "
+                  f"{', '.join(pt['cibles']) or '-':<24} {pt['texte'] or ''}{bus}"
+                  f"{'' if pt['representations'] else tr('cli.automate.montrer.non_place')}")
+    _afficher([c for c in sc.constats if c.regle.startswith("automate.")])
+    return 0
+
+
+@_ecrire
+def cmd_automate_vue_ensemble(session, args) -> int:
+    from tableau.db.depot_automates import poser_vue_ensemble
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_schemas import nom_page, page_par_nom
+
+    p = _projet(session, args)
+    carte = appareil_par_repere(p, args.repere)
+    page = page_par_nom(session, p, args.page)
+    b = poser_vue_ensemble(session, carte, page, args.x, args.y, args.cote, args.pas, args.designation or ())
+    print(tr("cli.automate.vue_ensemble.posee", repere=carte.repere, page=nom_page(page), n=len(b.points)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_aml(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.exports.aml import exporter_aml, nom_fichier_aml
+
+    p = _projet(session, args)
+    contenu = exporter_aml(session, p, args.structure, args.station)
+    chemin = Path(args.sortie or ".")
+    if chemin.is_dir():
+        chemin = chemin / nom_fichier_aml(p, args.structure)
+    chemin.write_bytes(contenu)
+    print(tr("cli.automate.aml.exportee", fichier=chemin, octets=len(contenu)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_mnemoniques(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_automates import importer_mnemoniques
+
+    p = _projet(session, args)
+    rapport = importer_mnemoniques(session, p, Path(args.fichier).read_bytes(), args.station, not args.simuler,
+                                   args.remplacer, args.forcer)
+    for cle, titre in (("appliques", msg("cli.automate.mnemoniques.applique")), ("conflits", msg("cli.automate.changer_article.conflit")),
+                       ("ignores", msg("cli.automate.mnemoniques.ignore"))):
+        for x in rapport[cle]:
+            motif = x.get("motif") or ", ".join(x.get("champs") or ())
+            print(f"  {traduit(titre):<9} " + tr("cli.automate.mnemoniques.ligne", ligne=f"{x['ligne']:<4}")
+                  + f" {x['adresse'] or '-':<10} {x.get('point') or '-':<24} {traduit(motif)}")
+    print(tr("cli.automate.mnemoniques.bilan", lignes=rapport["lignes"], appliques=len(rapport["appliques"]), ignores=len(rapport["ignores"]),
+             conflits=len(rapport["conflits"])) + _ecrit(rapport["ecrit"]))
+    return 0 if rapport["ecrit"] or not rapport["conflits"] else 1
+
+
+@_ecrire
+def cmd_automate_importer_aml(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_aml import importer_aml
+
+    p = _projet(session, args)
+    r = importer_aml(session, p, Path(args.fichier).read_bytes(), not args.simuler, args.station, args.changer_articles)
+    for cle, titre in (("crees", msg("cli.automate.changer_article.cree")), ("modifies", msg("cli.automate.importer_aml.modifie")),
+                       ("conflits", msg("cli.automate.changer_article.conflit")), ("absents", msg("cli.automate.importer_aml.absent")),
+                       ("ignores", msg("cli.automate.mnemoniques.ignore"))):
+        for x in r[cle]:
+            if isinstance(x.get("champs"), dict) and cle == "modifies":
+                detail = ", ".join(f"{k} {a or '-'} → {b or '-'}" for k, (a, b) in x["champs"].items())
+            else:
+                detail = x.get("motif") or x.get("article") or x.get("signal") or ""
+            print(f"  {traduit(titre):<9} {x['objet']:<28} {traduit(detail)}")
+    for c in r["constats"]:
+        print(_ligne_constat(c))
+    print(tr("cli.automate.importer_aml.bilan", cartes=r["fichier"]["cartes"], crees=len(r["crees"]), modifies=len(r["modifies"]),
+             inchanges=len(r["inchanges"]), conflits=len(r["conflits"]), absents=len(r["absents"]), ignores=len(r["ignores"]))
+          + _ecrit(r["ecrit"]))
+    return 1 if r["conflits"] else 0
+
+
+# --- révisions ---------------------------------------------------------------------------------
+
+
+@_ecrire
+def cmd_revision_creer(session, args) -> int:
+    from tableau.db.depot_projets import nouvelle_revision
+
+    r = nouvelle_revision(session, _projet(session, args), args.description, args.evenement)
+    print(tr("cli.revision.creer.ouverte", indice=r.indice or msg("cli.revision.creer.en_cours", base=r.base_indice), evenement=r.evenement))
+    return 0
+
+
+@_ecrire
+def cmd_revision_figer(session, args) -> int:
+    from tableau.db.depot_projets import figer_revision, revision_par_indice
+    from tableau.db.instantane import resume_diff
+
+    p = _projet(session, args)
+    r = revision_par_indice(p)
+    constats = figer_revision(session, r)
+    print(tr("cli.revision.figer.figee", indice=r.indice or r.numero, resume=resume_diff(r.diff)))
+    if r.pages:
+        print(tr("cli.revision.figer.pages", n=len(r.pages), liste=", ".join(f"{e.nom} {e.affichage}" for e in r.pages)))
+    _afficher_messages(session, p, constats)  # messages traités marqués, comme `message lister`
+    return 0
+
+
+@_ecrire
+def cmd_revision_viser(session, args) -> int:
+    from tableau.db.depot_projets import revision_par_indice, viser
+
+    r = revision_par_indice(_projet(session, args), args.indice)
+    viser(session, r, args.etape, args.initiales)
+    print(tr("cli.revision.viser.appose", etape=args.etape, indice=r.indice or r.numero))
+    return 0
+
+
+@_ecrire
+def cmd_revision_montrer(session, args) -> int:
+    from tableau.db.depot_projets import revision_par_indice
+    from tableau.db.instantane import resume_diff
+
+    projet = _projet(session, args)
+    revisions = [revision_par_indice(projet, args.indice)] if args.indice else projet.revisions
+    from tableau.db.revisions_pages import texte_signature
+
+    for r in revisions:
+        visas = ", ".join(f"{k} {v['par']} {v['le']}" for k, v in r.visas.items()) or tr("cli.revision.montrer.non_visee")
+        signatures = "".join(f", {traduit(nom)} {texte_signature(par, le)}" for nom, par, le in (
+            (msg("cli.revision.verifiee"), r.verifie_par, r.verifie_le), (msg("cli.revision.validee"), r.valide_par, r.valide_le)) if par)
+        print(f"{r.indice or tr('cli.revision.en_cours', base=r.base_indice)}  {r.date_revision}  {r.description}  "
+              f"[{r.statut.value}, {visas}{signatures}]")
+        if r.pages and args.indice:
+            for e in r.pages:
+                print(tr("cli.revision.montrer.page", page=e.nom, indice=e.affichage)
+                      + (f"{deux_points()}{', '.join(e.champs)}" if e.champs else ""))
+        if r.diff and args.indice:
+            for cle in ("ajoutes", "modifies", "supprimes"):
+                for d in r.diff.get(cle, []):
+                    print(f"  {cle[:-1]} {d['objet']}" + (f"{deux_points()}{', '.join(d['champs'])}" if d.get("champs") else ""))
+        elif r.diff:
+            print(f"  {traduit(resume_diff(r.diff))}")
+    return 0
+
+
+def _revision_et_page(session, args):
+    from tableau.db.depot_projets import revision_par_indice
+    from tableau.db.depot_schemas import page_par_nom
+    from tableau.db.projets import StatutRevision
+
+    projet = _projet(session, args)
+    if args.indice:
+        r = revision_par_indice(projet, args.indice)
+    else:  # la dernière révision figée
+        r = next((x for x in reversed(projet.revisions) if x.statut is StatutRevision.FIGEE), None)
+        if r is None:
+            raise ValueError(msg("cli.revision.sans_figee", code=projet.code))
+    return r, (page_par_nom(session, projet, args.page) if args.page else None)
+
+
+def _signer(session, args, etape: str) -> int:
+    from tableau.db.revisions_pages import signer, texte_signature
+
+    r, page = _revision_et_page(session, args)
+    cible = signer(session, r, etape, page, args.initiales)
+    quoi = (msg("cli.revision.signer.page", page=cible.nom, indice=cible.affichage) if page is not None
+            else msg("cli.revision.signer.revision", indice=r.indice or r.numero))
+    par, le = getattr(cible, f"{etape}_par"), getattr(cible, f"{etape}_le")
+    print(tr("cli.revision.signer.signee", quoi=quoi, etape=msg("cli.revision.verifiee") if etape == "verifie" else msg("cli.revision.validee"),
+             signature=texte_signature(par, le)))
+    return 0
+
+
+@_ecrire
+def cmd_revision_verifier(session, args) -> int:
+    """« Vérifié par / le » d'une révision figée ou d'une de ses pages (droit `revision.verifier`)."""
+    return _signer(session, args, "verifie")
+
+
+@_ecrire
+def cmd_revision_valider(session, args) -> int:
+    """« Validé par / le », après la vérification (droit `revision.valider`)."""
+    return _signer(session, args, "valide")
+
+
+@_ecrire
+def cmd_revision_pages(session, args) -> int:
+    """Révisions de page : l'indice propre à chaque page, son historique, sa vérification et sa validation."""
+    from tableau.db.depot_schemas import nom_page, pages
+    from tableau.db.nuages import nuages_du_projet
+    from tableau.db.revisions_pages import historique, indice_page, texte_signature
+
+    projet = _projet(session, args)
+    liste = pages(session, projet)
+    hist = historique(projet, liste)
+    nuages = nuages_du_projet(session, projet)
+    for p in liste:
+        if args.page and nom_page(p) != args.page:
+            continue
+        entrees = hist.get(p.id, [])
+        en_cours = tr("cli.revision.pages.modifiee", indice=nuages[p.id]["indice"]) if p.id in nuages else ""
+        print(f"{nom_page(p)}  " + tr("cli.revision.pages.indice", indice=indice_page(entrees) or "-") + en_cours)
+        for e in entrees:
+            r = e.revision
+            sig = "".join(f", {traduit(nom)} {texte_signature(par, le)}" for nom, par, le in (
+                (msg("cli.revision.verifiee"), e.verifie_par, e.verifie_le), (msg("cli.revision.validee"), e.valide_par, e.valide_le)) if par)
+            print(f"  {e.affichage}  " + tr("cli.revision.pages.revision", indice=r.indice or r.numero) + f"  {r.date_revision}  {r.description}"
+                  + (f"  [{', '.join(e.champs)}]" if e.champs else "") + sig)
+    return 0
+
+
+@_ecrire
+def cmd_revision_nuages(session, args) -> int:
+    """Nuages de révision : zones modifiées depuis la dernière révision figée, et réglage d'affichage."""
+    from tableau.db.depot_schemas import nom_page, pages
+    from tableau.db.nuages import nuages_actifs, nuages_du_projet
+
+    projet = _projet(session, args)
+    if args.afficher or args.masquer:
+        projet.nuages_revision = bool(args.afficher)
+        session.flush()
+    nuages = nuages_du_projet(session, projet)
+    etat = msg("cli.revision.nuages.affiches") if nuages_actifs(projet) else msg("cli.revision.nuages.masques")
+    if not nuages:
+        print(tr("cli.revision.nuages.aucun", etat=etat))
+        return 0
+    total = sum(len(n["zones"]) for n in nuages.values())
+    print(tr("cli.revision.nuages.total", n=total, pages=len(nuages), indice=next(iter(nuages.values()))["indice"], etat=etat))
+    for p in pages(session, projet):
+        n = nuages.get(p.id)
+        if n is None or (args.page and nom_page(p) != args.page):
+            continue
+        champs = ", ".join(n["champs"]) or "position"
+        print(tr("cli.revision.nuages.page", page=nom_page(p), n=len(n["zones"]), champs=champs))
+        for x0, y0, x1, y1 in n["zones"]:
+            print(f"    {x0:g},{y0:g} → {x1:g},{y1:g} mm")
+    return 0
+
+
+@_ecrire
+def cmd_revision_comparer(session, args) -> int:
+    """Comparaison de deux révisions figées, ou d'un état avec un autre projet (Projektvergleich)."""
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.instantane import comparer, etat, lignes_diff, resume_diff
+
+    projet = _projet(session, args)
+    autre = projet
+    if args.autre_projet:
+        autre = projet_par_code(session, profil_par_code(session, args.autre_profil or args.profil), args.autre_projet)
+    a, titre_a = etat(session, projet, args.de)
+    b, titre_b = etat(session, autre, args.a)
+    diff = comparer(a, b)
+    print(f"{traduit(titre_a)} → {traduit(titre_b)}{deux_points()}{traduit(resume_diff(diff))}")
+    for l in lignes_diff(diff):
+        valeurs = " ".join(x for x in (l["avant"], "→" if l["avant"] and l["apres"] else "", l["apres"]) if x)
+        print(f"  {l['nature']:9} {l['objet']}" + (f" · {l['champ']}" if l["champ"] else "")
+              + (f"{deux_points()}{valeurs}" if valeurs else ""))
+    return 0
+
+
+# --- exports -----------------------------------------------------------------------------------
+
+
+@_ecrire
+def cmd_exporter(session, args) -> int:
+    from tableau.cli import _afficher
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_projets import moteur_projet
+    from tableau.exports.contexte import contexte
+    from tableau.exports.moteur import ErreurExport, ecrire
+
+    projet = _projet(session, args)
+    g = next((x for x in moteur_projet(projet).standard.exports if x.code == args.gabarit), None)
+    if g is None:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_exporter", gabarit=args.gabarit, numero=projet.version_standard.numero))
+    options = {**g.options, **{k: {"true": True, "oui": True, "false": False, "non": False}.get(v.lower(), v)
+                               for k, v in _kv(args.option).items()}}
+    ctx = contexte(session, projet, g.type, args.structure, options)
+    formats = [args.format] if args.format else g.formats
+    for f in formats:
+        try:
+            print(tr("cli.ecrit", fichier=ecrire(g, ctx, args.sortie, f)))
+        except ErreurExport as exc:
+            raise ErreurDepot(exc.args[0] if exc.args else str(exc)) from exc
+    if ctx.get("constats"):
+        from tableau.constats import Constat, Gravite
+
+        _afficher([Constat(Gravite(c["gravite"]), c["regle"], c["message"], c["objet"]) for c in ctx["constats"]])
+    return 0
+
+
+# --- rapports en pages, PDF ----------------------------------------------------------------------
+
+
+def _rapport(session, args):
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_rapports import rapports
+
+    liste = rapports(session, _projet(session, args))
+    if not 1 <= args.rang <= len(liste):
+        raise ErreurDepot(msg("refus.cli_projets.rapport", rang=args.rang, n=len(liste)))
+    return liste[args.rang - 1]
+
+
+@_ecrire
+def cmd_rapport_ajouter(session, args) -> int:
+    from tableau.db.depot_rapports import ajouter_rapport
+
+    r = ajouter_rapport(session, _projet(session, args), args.formulaire, args.numero, args.structure, args.filtre)
+    print(tr("cli.rapport.ajouter.ajoute", formulaire=r.formulaire, pages=f"{r.structure or ''}/{r.numero}"))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_lister(session, args) -> int:
+    from tableau.db.depot_rapports import rapports
+    from tableau.db.depot_schemas import nom_page
+
+    for i, r in enumerate(rapports(session, _projet(session, args)), 1):
+        pages = sorted(r.pages, key=lambda p: p.ordre)
+        etendue = (f"{nom_page(pages[0])} … {pages[-1].numero}" if len(pages) > 1
+                   else (nom_page(pages[0]) if pages else tr("cli.rapport.lister.aucune_page")))
+        quand = r.genere_le.strftime("%d.%m.%Y %H:%M") if r.genere_le else tr("cli.rapport.lister.jamais")
+        print(f"{i:>3}  {r.formulaire:<18} " + tr("cli.rapport.lister.ligne", filtre=f"{r.filtre or '-':<10}", n=len(pages), etendue=etendue,
+                                                  quand=quand))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_generer(session, args) -> int:
+    from tableau.db.depot_rapports import actualiser, generer, rapports
+
+    if args.rang is None:
+        p = _projet(session, args)
+        actualiser(session, p)
+        liste = rapports(session, p)
+    else:
+        liste = [_rapport(session, args)]
+        generer(session, liste[0])
+    for r in liste:
+        print(tr("cli.rapport.generer.pages", formulaire=r.formulaire, n=len(r.pages)))
+    return 0
+
+
+def _rapport_lignes(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_rapports import lignes_de_l_appareil
+
+    p = _projet(session, args)
+    ap = appareil_par_repere(p, args.repere)
+    lignes = lignes_de_l_appareil(session, p, ap.repere)
+    for x in lignes:
+        print(f"{x['nom']:<24} " + tr("cli.automate.mnemoniques.ligne", ligne=f"{x['ligne'] + 1:>3}") + f"  {x['titre'] or x['formulaire'] or ''}")
+    if not lignes:
+        print(tr("cli.rapport.lignes.aucune", repere=ap.repere))
+    return 0
+
+
+cmd_rapport_lignes = _ecrire(_rapport_lignes)
+
+
+@_ecrire
+def cmd_rapport_supprimer(session, args) -> int:
+    from tableau.db.depot_rapports import supprimer_rapport
+
+    r = _rapport(session, args)
+    n = len(r.pages)
+    supprimer_rapport(session, r)
+    print(tr("cli.rapport.supprimer.supprime", formulaire=r.formulaire, n=n))
+    return 0
+
+
+# --- annuler / rétablir (pile de l'utilisateur, la même que celle de l'éditeur) ----------------------------------
+
+
+def _rejeu(session, args, sens: str) -> int:
+    """Annule (ou rétablit) les `--nombre` dernières opérations de l'acteur dans le projet, qu'elles viennent de la
+    ligne de commande ou de l'éditeur. Conflit (objet changé depuis par un autre, ou devenu illisible) : ce qui est
+    déjà fait est gardé, la pile est vidée jusqu'à l'opération refusée, comme dans l'éditeur."""
+    from tableau.db import annulation as an
+    from tableau.db.depot import ErreurDepot
+
+    p = _projet(session, args)
+    faites = 0
+    for _ in range(max(1, args.nombre)):
+        try:
+            op = (an.annuler if sens == "annuler" else an.retablir)(session, p.id, args.acteur)
+        except an.ConflitAnnulation as exc:
+            an.oublier_jusqua(session, exc.operation)
+            session.commit()
+            print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+            print(tr("cli.annulation.pile_videe"), file=sys.stderr)
+            return 1
+        except ErreurDepot as exc:
+            if not faites:
+                raise
+            session.commit()  # refus (rien de plus à annuler, verrou…) après au moins une : ce qui est fait reste
+            print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+            break
+        faites += 1
+        print(tr("cli.annulation.annuler" if sens == "annuler" else "cli.annulation.retablir",
+                 texte=an.texte_operation(op.libelle or {})))
+    return 0
+
+
+@_ecrire
+def cmd_annuler(session, args) -> int:
+    return _rejeu(session, args, "annuler")
+
+
+@_ecrire
+def cmd_retablir(session, args) -> int:
+    return _rejeu(session, args, "retablir")
+
+
+@_ecrire
+def cmd_historique(session, args) -> int:
+    """Pile d'annulation de l'acteur dans le projet, la plus récente d'abord : ce que `annuler` et `retablir` feraient."""
+    from tableau.db import annulation as an
+    from tableau.db.depot_schemas import nom_page
+    from tableau.db.schemas import Page
+
+    if not args.acteur:
+        print(traduit(msg("cli.acteur_requis")), file=sys.stderr)
+        return 2
+    p = _projet(session, args)
+    liste = an.operations(session, p.id, args.acteur)
+    for o in liste:
+        page = session.get(Page, uuid_de(o["page"])) if o["page"] else None
+        quand = _heure_locale(o["horodatage"])
+        etat = tr("cli.annulation.etat.faite" if o["etat"] == "faite" else "cli.annulation.etat.annulee")
+        print(f"{o['sequence']:>4}  {etat:<12} {traduit(an.texte_operation(o['libelle']))}  {quand}"
+              + (f"  {nom_page(page)}" if page is not None else ""))
+    h = an.historique(session, p.id, args.acteur)
+    print(tr("cli.annulation.historique.bilan", n=h["profondeur"], r=len(liste) - h["profondeur"], max=h["max"]))
+    return 0
+
+
+def uuid_de(texte: str):
+    import uuid
+
+    return uuid.UUID(texte)
+
+
+def _heure_locale(texte: str | None) -> str:
+    """Horodatage gardé (UTC ; sans fuseau en SQLite) → « 20.11.2026 14:03 » à l'heure du poste."""
+    from datetime import UTC, datetime
+
+    if not texte:
+        return ""
+    d = datetime.fromisoformat(texte)
+    return (d if d.tzinfo else d.replace(tzinfo=UTC)).astimezone().strftime("%d.%m.%Y %H:%M")
+
+
+@_ecrire
+def cmd_pdf(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.exports.pdf import exporter_pdf, exporter_pdf_documents, nom_fichier_pdf
+
+    p = _projet(session, args)
+    options = {"nuages": False if args.sans_nuages else None, "signets": args.signets, "zoom": args.zoom,
+               "appareils": args.signets_appareils, "pdfa": args.pdfa}
+    sortie = Path(args.sortie)
+    if args.documents is not None:  # zip : le PDF et les documents liés
+        dossier = args.documents or (None if p.profil.dossier else Path.cwd())
+        contenu, rapport = exporter_pdf_documents(session, p, args.structure, args.page or None, dossier, absolus=True,
+                                                  **options)
+        if sortie.is_dir():
+            sortie = sortie / (nom_fichier_pdf(p, args.structure).removesuffix(".pdf") + ".zip")
+        sortie.write_bytes(contenu)
+        print(tr("cli.pdf.documents", fichier=sortie, n=len(rapport.fichiers)))
+        for cible in rapport.absents:
+            print(tr("cli.pdf.introuvable", cible=cible))
+        for cible in rapport.refuses:
+            print(tr("cli.pdf.refuse", cible=cible))
+        return 0
+    contenu = exporter_pdf(session, p, args.structure, args.page or None, liens=not args.sans_liens, **options)
+    if sortie.is_dir():
+        sortie = sortie / nom_fichier_pdf(p, args.structure)
+    sortie.write_bytes(contenu)
+    print(tr("cli.ecrit", fichier=sortie))
+    return 0
+
+
+def cmd_api(args) -> int:
+    try:
+        import uvicorn
+    except ImportError:
+        print(tr("cli.api.extra_api"), file=sys.stderr)
+        return 1
+    from tableau.api import creer_app
+
+    authentifie = args.authentification == "mot_de_passe"
+    if authentifie and args.acteur:
+        print(tr("cli.api.acteur_authentifie"), file=sys.stderr)
+        return 2
+    if args.ecriture and not authentifie and not args.acteur:
+        print(tr("cli.api.acteur_ecriture"), file=sys.stderr)
+        return 2
+    emetteur = args.oidc_emetteur or os.environ.get("TABLEAU_OIDC_EMETTEUR")
+    if emetteur and not authentifie:  # erreur d'arguments : dite avant d'ouvrir (ou de créer) la base
+        print(tr("cli.api.oidc_mot_de_passe"), file=sys.stderr)
+        return 2
+    if not authentifie and args.hote not in ("127.0.0.1", "localhost", "::1"):
+        print(tr("cli.api.sans_authentification", hote=args.hote, port=args.port, acteur=args.acteur or msg("cli.api.lecture")),
+              file=sys.stderr)
+    from tableau.db.base import creer_moteur, url_base
+    from tableau.db.migrer import verifier_revision
+
+    moteur = creer_moteur(args.db or url_base())
+    try:  # base d'une version antérieure : refus au démarrage (main), pas une erreur 500 à chaque requête
+        verifier_revision(moteur)
+    finally:
+        moteur.dispose()
+    if authentifie:
+        from tableau.cli import _session
+        from tableau.db.acces import gestion_active
+
+        with _session(args) as s:
+            if not gestion_active(s):
+                print(tr("cli.api.gestion_inactive"), file=sys.stderr)
+    from datetime import timedelta
+
+    oidc = None
+    if emetteur:
+        try:
+            import jwt  # noqa: F401
+        except ImportError:
+            print(tr("cli.api.extra_oidc"), file=sys.stderr)
+            return 1
+        from tableau.oidc import ConfigOIDC, FournisseurOIDC
+
+        client = args.oidc_client or os.environ.get("TABLEAU_OIDC_CLIENT")
+        if not client:
+            print(tr("cli.api.oidc_client"), file=sys.stderr)
+            return 2
+        try:
+            config = ConfigOIDC.depuis_environnement(
+                emetteur, client, args.oidc_secret_env, redirection=args.oidc_redirection, portees=args.oidc_portees,
+                correspondance=args.oidc_correspondance, revendication=args.oidc_revendication,
+                creer=args.oidc_creer, nom=args.oidc_nom)
+        except ValueError as exc:
+            print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+            return 2
+        oidc = FournisseurOIDC(config)
+        print(tr("cli.api.oidc", emetteur=config.emetteur, client=config.client,
+                 genre=msg("cli.api.oidc.confidentiel", variable=args.oidc_secret_env) if config.secret else msg("cli.api.oidc.public"),
+                 creer=msg("cli.api.oidc.creer") if config.creer else ""))
+    duree = timedelta(hours=args.duree_session) if args.duree_session else None
+    print(tr("cli.api.editeur", url=f"http://{args.hote}:{args.port}/editeur/",
+             lecture=msg("cli.api.lecture_seule") if not args.ecriture else "",
+             connexion=(msg("cli.api.connexion_oidc") if oidc else msg("cli.api.connexion")) if authentifie else ""))
+    # En-tête Host accepté : hôtes locaux, hôte d'écoute (sauf « toutes les interfaces ») et noms ajoutés.
+    hotes = os.environ.get("TABLEAU_HOTES_AUTORISES", "").replace(",", " ").split()
+    hotes += [h for v in (args.hote_autorise or []) for h in v.replace(",", " ").split()]
+    if args.hote not in ("0.0.0.0", "::", ""):
+        hotes.append(args.hote)
+    elif not hotes:
+        print(tr("cli.api.hotes_ecoute", hote=args.hote), file=sys.stderr)
+    app = creer_app(args.db, args.acteur, args.ecriture, args.authentification,
+                    True if args.cookie_securise else None, duree, oidc, hotes)
+    from tableau.db import evenements
+
+    class Serveur(uvicorn.Server):
+        """Ctrl+C ferme aussi les flux en direct des éditeurs ouverts, sans quoi l'arrêt attendait sans fin."""
+
+        def handle_exit(self, sig, frame) -> None:
+            super().handle_exit(sig, frame)
+            evenements.DIFFUSEUR.arreter()
+
+    Serveur(uvicorn.Config(app, host=args.hote, port=args.port, proxy_headers=True)).run()
+    return 0
+
+
+# --- dictionnaire de traduction ------------------------------------------------------------------
+
+
+@_ecrire
+def cmd_dictionnaire_lister(session, args) -> int:
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_bibliotheque import entrees_dictionnaire
+
+    profil = profil_par_code(session, args.profil)
+    entrees = entrees_dictionnaire(session, profil)
+    for e in entrees:
+        cibles = ", ".join(f"{l}{deux_points()}{t}" for l, t in sorted(e.textes.items()))
+        print(f"[{e.langue}] {e.source}  →  {cibles or tr('cli.dictionnaire.lister.aucune')}")
+    print(tr("cli.dictionnaire.lister.total", n=len(entrees)))
+    return 0
+
+
+@_ecrire
+def cmd_dictionnaire_exporter(session, args) -> int:
+    """Écrit le csv des textes du projet à traduire (`langue;texte;<langue cible>…`)."""
+    from pathlib import Path
+
+    from tableau.db.depot_bibliotheque import dictionnaire_du_profil
+    from tableau.db.traduction import langues_du_projet, lignes_a_traduire
+    from tableau.traduction import exporter_csv
+
+    p = _projet(session, args)
+    langues = args.langue or langues_du_projet(p)
+    d = dictionnaire_du_profil(session, p.profil)
+    lignes = lignes_a_traduire(session, p, d, langues, manquants_seulement=not args.tous, segment=args.segment,
+                               separateurs=args.separateurs)
+    contenu = exporter_csv(lignes, [l for l in langues if l != p.langue] or langues)
+    if args.fichier:
+        Path(args.fichier).write_text(contenu, encoding="utf-8-sig")
+        print(tr("cli.dictionnaire.exporter.ecrits", n=len(lignes), fichier=args.fichier))
+    else:
+        print(contenu, end="")
+    return 0
+
+
+def cmd_dictionnaire_importer(args) -> int:
+    """Lit un csv complété et l'écrit dans le dictionnaire du profil sur disque (YAML à recharger)."""
+    from pathlib import Path
+
+    import yaml
+
+    from tableau.ecriture_yaml import texte_yaml
+    from tableau.traduction import ErreurDictionnaire, importer_csv, normaliser
+
+    contenu = Path(args.fichier).read_text(encoding="utf-8-sig")
+    try:
+        entrees = importer_csv(contenu)
+    except ErreurDictionnaire as exc:
+        print(tr("cli.dictionnaire.importer.refuse", texte=texte_erreur(exc)), file=sys.stderr)
+        return 1
+    cible = Path(args.sortie) if args.sortie else Path(args.dossier) / "bibliotheque" / "dictionnaire.yaml"
+    existantes: dict[tuple[str, str], dict] = {}
+    if cible.is_file():
+        for e in (yaml.safe_load(cible.read_text(encoding="utf-8")) or {}).get("traductions", []):
+            existantes[(e["langue"], normaliser(e["source"]))] = e
+    ajoutees = completees = 0
+    for e in entrees:
+        if not e.textes:
+            continue
+        cle = (e.langue, e.cle)
+        if cle in existantes:
+            avant = dict(existantes[cle].get("textes") or {})
+            avant.update(e.textes)
+            if avant != (existantes[cle].get("textes") or {}):
+                existantes[cle]["textes"] = avant
+                completees += 1
+        else:
+            existantes[cle] = {"langue": e.langue, "source": e.source, "textes": dict(e.textes)}
+            ajoutees += 1
+    sortie = {"traductions": [existantes[c] for c in sorted(existantes)]}
+    cible.parent.mkdir(parents=True, exist_ok=True)
+    cible.write_text(texte_yaml(sortie, largeur=None), encoding="utf-8")
+    print(tr("cli.dictionnaire.importer.bilan", fichier=cible, n=len(sortie["traductions"]), ajoutees=ajoutees, completees=completees))
+    print(tr("cli.dictionnaire.importer.recharger", dossier=args.dossier))
+    return 0
+
+
+# --- parseur -------------------------------------------------------------------------------------
+
+
+def _options_segment(x) -> None:
+    """Réglage « Segment » de la traduction d'EPLAN, à la place de celui du standard."""
+    x.add_argument("--segment", choices=("entree", "phrase", "mot"),
+                   help="entrée entière, phrase ou mot ; défaut : réglage `traduction` du standard")
+    x.add_argument("--separateurs", help="séparateurs de mots supplémentaires en segment mot (« -/ »)")
+
+
+def ajouter_commandes(s) -> None:
+    projet = s.add_parser("projet", help="projets : création, contrôle, échange XML, traduction").add_subparsers(dest="action", required=True)
+    x = projet.add_parser("creer", help="créer un projet dans un profil")
+    for a in ("profil", "code", "titre"):
+        x.add_argument(a)
+    x.add_argument("--langue")
+    x.add_argument("--propriete", action="append", metavar="cle=valeur")
+    x.set_defaults(fn=cmd_projet_creer, ecrit=True)
+    x = projet.add_parser("modifier", help="propriétés du projet (« Projekteigenschaften » d'EPLAN) : titre, propriétés libres")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--titre")
+    x.add_argument("--propriete", action="append", metavar="cle=valeur", help="valeur vide : propriété retirée")
+    x.add_argument("--traduction-saisie", choices=("oui", "non", "standard"),
+                   help="traduction à la saisie (« Bei Eingabe übersetzen ») ; standard : suivre le réglage du standard")
+    x.set_defaults(fn=cmd_projet_modifier, ecrit=True)
+    x = projet.add_parser("lister", help="projets d'un profil")
+    x.add_argument("profil")
+    x.set_defaults(fn=cmd_projet_lister)
+    for nom, fn, aide in (("montrer", cmd_projet_montrer, "structure, appareils, fonctions et pages du projet"),
+                          ("controler", cmd_projet_controler, "contrôler le projet selon son schéma de vérification")):
+        x = projet.add_parser(nom, help=aide)
+        x.add_argument("profil")
+        x.add_argument("projet")
+        if nom == "controler":
+            x.add_argument("--schema", help="schéma de vérification à appliquer (défaut : celui du projet)")
+            x.add_argument("--masquer-traites", action="store_true", help="ne pas lister les messages traités")
+        x.set_defaults(fn=fn)
+    x = projet.add_parser("schema-controle", help="schéma de vérification suivi par le projet (sans argument : le montrer)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("schema", nargs="?")
+    x.add_argument("--aucun", action="store_true", help="revenir au schéma du standard")
+    x.set_defaults(fn=cmd_projet_schema_controle, ecrit=True)
+    x = projet.add_parser("exporter-xml", help="exporter le projet entier en XML (échange de projet, comme EPLAN)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.add_argument("--revisions", action="store_true", help="joindre les révisions figées (instantané et diff)")
+    x.set_defaults(fn=cmd_projet_exporter_xml)
+    x = projet.add_parser("importer-xml", help="recréer un projet depuis son fichier d'échange XML, sous un autre code")
+    x.add_argument("profil", help="profil cible")
+    x.add_argument("code", help="code du projet créé")
+    x.add_argument("fichier")
+    x.add_argument("--titre", help="titre du projet créé (défaut : celui du fichier)")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_projet_importer_xml, ecrit=True)
+    x = projet.add_parser("fusionner-xml", help="fusionner le projet d'un fichier d'échange XML dans un projet existant")
+    x.add_argument("profil")
+    x.add_argument("projet", help="projet cible (existant)")
+    x.add_argument("fichier")
+    x.add_argument("--pages-existantes", choices=("refuser", "ajouter", "ecraser"), default="refuser",
+                   help="page de même nom : refuser la fusion (défaut), l'ajouter au numéro libre suivant, ou écraser "
+                        "la page du projet (supprimée avec son contenu)")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_projet_fusionner_xml, ecrit=True, annulable="fusionner")
+    pb = projet.add_parser("base", help="projets de base du profil (« Basisprojekt » d'EPLAN)").add_subparsers(dest="quoi", required=True)
+    x = pb.add_parser("lister", help="projets de base du profil")
+    x.add_argument("profil")
+    x.set_defaults(fn=cmd_projet_base_lister)
+    x = pb.add_parser("nouveau", help="nouveau projet depuis un projet de base du profil")
+    for a in ("profil", "base", "code"):
+        x.add_argument(a)
+    x.add_argument("--titre")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_projet_base_nouveau, ecrit=True)
+    x = pb.add_parser("enregistrer", help="écrire le projet comme projet de base du profil (« Basisprojekt erstellen »)")
+    for a in ("profil", "projet", "nom"):
+        x.add_argument(a)
+    x.add_argument("--remplacer", action="store_true", help="remplacer le projet de base de même nom")
+    x.set_defaults(fn=cmd_projet_base_enregistrer, ecrit=True)
+    x = projet.add_parser("traduire", help="remplir les langues manquantes depuis le dictionnaire du profil")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--langue", action="append", help="langue visée (répétable) ; défaut : les langues du profil")
+    x.add_argument("--simuler", action="store_true", help="aperçu : rien n'est écrit")
+    _options_segment(x)
+    x.add_argument("--casse", action="store_true", help="respecter la casse (« Gross-/Kleinschreibung beachten »)")
+    x.add_argument("--casse-sortie", choices=("dictionnaire", "majuscules", "minuscules", "initiale"),
+                   help="casse des traductions (défaut : réglage du standard, celle du dictionnaire)")
+    x.set_defaults(fn=cmd_projet_traduire, ecrit=True)
+
+    msg = s.add_parser("message", help="gestion des messages : constats traités, avec commentaire").add_subparsers(
+        dest="action", required=True)
+    x = msg.add_parser("lister", help="constats du projet numérotés, traités ou non, et marquages sans objet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--masquer-traites", action="store_true", help="ne pas lister les messages traités")
+    x.add_argument("--sans-objet", action="store_true", help="seulement les marquages dont le constat a disparu")
+    x.set_defaults(fn=cmd_message_lister)
+    for nom, fn, aide in (("traiter", cmd_message_traiter, "marquer un constat comme traité"),
+                          ("rouvrir", cmd_message_rouvrir, "retirer le marquage : le constat compte de nouveau")):
+        x = msg.add_parser(nom, help=aide)
+        x.add_argument("profil")
+        x.add_argument("projet")
+        x.add_argument("regle", nargs="?", help="règle du constat (reperage.doublon…)")
+        x.add_argument("objet", nargs="?", help="objet du constat (=A1+S01-K1 ; après « -- » s'il commence par -)")
+        x.add_argument("--message", help="extrait du message, si la règle et l'objet ne suffisent pas")
+        x.add_argument("--numero", type=int, help="rang dans `tableau message lister` (au lieu de REGLE OBJET)")
+        if nom == "traiter":
+            x.add_argument("--commentaire", help="pourquoi le constat est accepté")
+            x.add_argument("--portee", choices=["tous", "schema"], default="tous",
+                           help="traité pour tous les schémas de vérification (défaut) ou pour le seul schéma du projet")
+        x.set_defaults(fn=fn, ecrit=True)
+    x = msg.add_parser("nettoyer", help="effacer les marquages sans objet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_message_nettoyer, ecrit=True)
+
+    dic = s.add_parser("dictionnaire", help="dictionnaire de traduction du profil").add_subparsers(dest="action", required=True)
+    x = dic.add_parser("lister", help="entrées du dictionnaire chargées en base")
+    x.add_argument("profil")
+    x.set_defaults(fn=cmd_dictionnaire_lister)
+    x = dic.add_parser("exporter", help="csv des textes du projet à traduire")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--fichier", help="fichier csv écrit ; sinon la sortie standard")
+    x.add_argument("--langue", action="append", help="langue cible (répétable)")
+    x.add_argument("--tous", action="store_true", help="tous les textes, et pas seulement ceux qui manquent")
+    _options_segment(x)
+    x.set_defaults(fn=cmd_dictionnaire_exporter)
+    x = dic.add_parser("importer", help="verser un csv complété dans le dictionnaire du profil sur disque")
+    x.add_argument("dossier", help="dossier du profil")
+    x.add_argument("fichier", help="csv complété")
+    x.add_argument("--sortie", help="fichier YAML écrit ; défaut : <profil>/bibliotheque/dictionnaire.yaml")
+    x.set_defaults(fn=cmd_dictionnaire_importer)
+
+    st = s.add_parser("structure", help="repères de structure (=, +, & …)").add_subparsers(dest="action", required=True)
+    x = st.add_parser("ajouter", help="ajouter un repère de structure")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--description")
+    x.set_defaults(fn=cmd_structure_ajouter, ecrit=True)
+
+    app = s.add_parser("appareil", help="appareils : création, propriétés, numérotation des repères").add_subparsers(dest="action", required=True)
+    x = app.add_parser("ajouter", help="créer un appareil (depuis un article, ou vide)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--structure")
+    x.add_argument("--identifiant", help="repère sans structure (-K1) ; proposé à défaut")
+    x.add_argument("--article")
+    x.add_argument("--lettre")
+    x.add_argument("--definition", help="définition de fonction d'un appareil sans article")
+    x.add_argument("--libelle")
+    x.add_argument("--propriete", action="append", metavar="cle=valeur")
+    x.set_defaults(fn=cmd_appareil_ajouter, ecrit=True)
+    x = app.add_parser("article", help="ajouter un article à la fonction principale")
+    for a in ("profil", "projet", "repere", "article"):
+        x.add_argument(a)
+    x.add_argument("--quantite", type=float, default=1)
+    x.set_defaults(fn=cmd_appareil_article, ecrit=True)
+    x = app.add_parser("supprimer", help="supprimer un appareil")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_supprimer, ecrit=True)
+    x = app.add_parser("numeroter", help="numérotation d'ensemble des repères, selon le standard")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--structure", help="limiter à une structure (+S01)")
+    x.add_argument("--manquants", action="store_true",
+                   help="seulement les repères à attribuer (hors syntaxe ou en double) ; sinon tous")
+    x.add_argument("--simuler", action="store_true", help="aperçu : rien n'est écrit")
+    x.add_argument("--pages", metavar="P1,P2", help="limiter aux appareils représentés sur ces pages (2 ou =A1+S01/2)")
+    x.add_argument("--appareils", metavar="R1,R2", help="limiter à ces appareils (--appareils=-K1,=A1+S01-K2)")
+    x.set_defaults(fn=cmd_appareil_numeroter, ecrit=True)
+    x = app.add_parser("externe", help="type de représentation externe des fonctions d'un appareil (ou d'une seule)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("externe", choices=("oui", "non"))
+    x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
+    x.set_defaults(fn=cmd_appareil_externe, ecrit=True)
+    x = app.add_parser("modifier", help="édition en masse : mêmes valeurs sur plusieurs appareils ou câbles (tout ou rien)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("reperes", nargs="+", metavar="REPERE")
+    x.add_argument("--libelle", help="libellé (vide : effacé)")
+    x.add_argument("--structure", help="repère de structure (=A1+S01)")
+    x.add_argument("--propriete", action="append", metavar="cle=valeur", help="propriété libre (cle= : retirée)")
+    x.add_argument("--longueur", help="longueur des câbles (m ; vide : effacée)")
+    x.add_argument("--article", help="article des appareils (câbles : conducteurs repris ; cartes : points repris)")
+    x.set_defaults(fn=cmd_appareil_modifier, ecrit=True)
+    x = app.add_parser("vue-ensemble", help="poser la vue d'ensemble de l'appareil sur une page de vue d'ensemble")
+    for a in ("profil", "projet", "page", "repere"):
+        x.add_argument(a)
+    x.add_argument("--x", type=float, default=40)
+    x.add_argument("--y", type=float, default=60)
+    x.add_argument("--cote", default="haut", choices=["haut", "gauche", "bas", "droite"], help="bord des points")
+    x.add_argument("--pas", type=float, help="pas entre deux points (mm ; défaut 5, 10 pour une carte d'automate)")
+    x.add_argument("--point", action="append", metavar="DESIGNATION", help="point donné (répétable) ; défaut : tous")
+    x.set_defaults(fn=cmd_appareil_vue_ensemble, ecrit=True)
+    x = app.add_parser("representations", help="représentations de l'appareil : principale, renvoi de paire, vue d'ensemble")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_representations)
+
+    bo = s.add_parser("bornier", help="borniers et bornes, comme EPLAN").add_subparsers(dest="action", required=True)
+    x = bo.add_parser("bornes", help="ajouter des bornes à un bornier (créé s'il n'existe pas)")
+    for a in ("profil", "projet", "repere", "article"):
+        x.add_argument(a)
+    x.add_argument("nombre", type=int)
+    x.add_argument("--structure")
+    x.add_argument("--definition", help="définition de la fonction « définition de bornier », si le bornier est créé")
+    x.set_defaults(fn=cmd_bornier_bornes, ecrit=True)
+    x = bo.add_parser("montrer", help="bornes dans l'ordre : côtés extérieur et intérieur, potentiels, ponts, réserve")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_bornier_montrer)
+    x = bo.add_parser("pont", help="ponter deux bornes d'un même bornier (ou supprimer le pont)")
+    for a in ("profil", "projet", "borne_a", "borne_b"):
+        x.add_argument(a)
+    x.add_argument("--type", default="enfichable", choices=["enfichable", "a_vis", "fil"])
+    x.add_argument("--article", help="article du pont (peigne, pont enfichable), compté dans la nomenclature")
+    x.add_argument("--niveau", type=int, help="étage des bornes, pour une borne à plusieurs niveaux")
+    x.add_argument("--supprimer", action="store_true")
+    x.set_defaults(fn=cmd_bornier_pont, ecrit=True)
+    x = bo.add_parser("reserve", help="marquer une borne réserve")
+    for a in ("profil", "projet", "borne"):
+        x.add_argument(a)
+    x.add_argument("--non", action="store_true", help="retirer la marque")
+    x.set_defaults(fn=cmd_bornier_reserve, ecrit=True)
+    x = bo.add_parser("numeroter", help="renuméroter les bornes dans leur ordre")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--debut", type=int, default=1)
+    x.add_argument("--garder-reserves", action="store_true", help="les bornes de réserve gardent leur désignation")
+    x.set_defaults(fn=cmd_bornier_numeroter, ecrit=True)
+    x = bo.add_parser("deplacer", help="déplacer une borne (avec ses étages) dans le bornier")
+    for a in ("profil", "projet", "borne"):
+        x.add_argument(a)
+    x.add_argument("position", type=int)
+    x.set_defaults(fn=cmd_bornier_deplacer, ecrit=True)
+    x = bo.add_parser("principale", help="faire d'une fonction la borne principale de sa borne (les autres : auxiliaires)")
+    for a in ("profil", "projet", "borne"):
+        x.add_argument(a)
+    x.add_argument("--niveau", type=int, help="étage de la borne")
+    x.add_argument("--fonction", help="nom de la fonction (borne auxiliaire du même étage)")
+    x.set_defaults(fn=cmd_bornier_principale, ecrit=True)
+    x = bo.add_parser("article", help="donner un article à plusieurs bornes (édition en masse)")
+    for a in ("profil", "projet", "repere", "article"):
+        x.add_argument(a)
+    x.add_argument("--bornes", help="sélection : 1-4,7 (plages dans l'ordre du bornier) ; toutes par défaut")
+    x.set_defaults(fn=cmd_bornier_article, ecrit=True)
+    x = bo.add_parser("modifier", help="propriétés de plusieurs bornes (édition en masse, tout ou rien)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--bornes", help="sélection : 1-4,7 (plages dans l'ordre du bornier) ; toutes par défaut")
+    x.add_argument("--texte", help="texte de fonction (vide : effacé)")
+    x.add_argument("--reserve", choices=["oui", "non"], help="bornes de réserve")
+    x.add_argument("--propriete", action="append", metavar="cle=valeur", help="propriété libre (cle= : retirée)")
+    x.add_argument("--article", help="article des bornes (les étages suivent l'article)")
+    x.add_argument("--points", metavar="1¶2",
+                   help="désignations de tous les points de chaque borne, séparées par ¶ (« Anschlussbezeichnungen (alle) »)")
+    x.set_defaults(fn=cmd_bornier_modifier, ecrit=True)
+
+    pg = s.add_parser("page", help="pages du projet : création, dessin libre, DXF").add_subparsers(dest="action", required=True)
+    x = pg.add_parser("ajouter", help="créer une page (multipolaire, implantation, garde…)")
+    for a in ("profil", "projet", "numero"):
+        x.add_argument(a)
+    x.add_argument("--structure")
+    x.add_argument("--nom")
+    x.add_argument("--type", default="multipolaire")
+    x.add_argument("--cartouche")
+    x.add_argument("--echelle", help="échelle d'une page d'implantation : 1:5")
+    x.add_argument("--vue", choices=("face", "porte", "gauche", "droite"), help="vue d'une page d'implantation (défaut : face)")
+    x.add_argument("--formulaire", help="page de garde : formulaire du standard (à défaut le premier `usage: garde`)")
+    x.set_defaults(fn=cmd_page_ajouter, ecrit=True)
+    x = pg.add_parser("lister", help="pages du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_page_lister)
+    x = pg.add_parser("dessin", help="poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne)")
+    for a in ("profil", "projet", "page", "type"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("--texte", help="contenu d'un texte, d'une note ou d'un cadre")
+    x.add_argument("--traduction", action="append", metavar="LANGUE=TEXTE",
+                   help="texte dans une autre langue (répétable) : texte multilingue")
+    x.add_argument("--largeur", type=float, help="cadre, rectangle, ellipse ; cercle : diamètre")
+    x.add_argument("--hauteur", type=float)
+    x.add_argument("--x2", type=float, help="ligne : second point")
+    x.add_argument("--y2", type=float)
+    x.add_argument("--point", action="append", metavar="X,Y", help="polyligne : sommet suivant (répétable)")
+    x.add_argument("--epaisseur", type=float, help="épaisseur du trait (mm)")
+    x.add_argument("--style", help="continu, tirets, mixte, pointille")
+    x.add_argument("--ferme", action="store_true", help="polyligne refermée (polygone)")
+    x.add_argument("--rempli", action="store_true",
+                   help="surface remplie d'une forme fermée (rectangle, cercle, ellipse, polyligne fermée), comme EPLAN")
+    x.add_argument("--ilot", action="append", metavar="X,Y;X,Y;X,Y",
+                   help="polyligne fermée : îlot (contour intérieur, trois sommets au moins ; répétable) : surface trouée, "
+                        "remplie en pair-impair")
+    x.add_argument("--taille-texte", type=float, metavar="MM", help="texte, note : hauteur du texte (mm)")
+    x.add_argument("--angle", type=float, metavar="DEGRES", help="texte, note : angle (degrés, sens trigonométrique)")
+    x.add_argument("--alignement", choices=("gauche", "centre", "droite"),
+                   help="texte, note : alignement sur le point (défaut : gauche), comme EPLAN")
+    x.add_argument("--boite", metavar="REPERE[:FONCTION]", help="texte ou graphique libre de la boîte noire (il la suit)")
+    x.add_argument("--lien", metavar="URL|FICHIER",
+                   help="hyperlien d'un texte, d'une note ou d'un cadre : site, courriel ou document (comme EPLAN)")
+    x.set_defaults(fn=cmd_page_dessin, ecrit=True)
+    x = pg.add_parser("verification", help="vérifié / validé de la page (propriétés de page, à tout moment)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("--verifie-par", metavar="NOM", help="vérifié par (vide : effacé)")
+    x.add_argument("--verifie-le", metavar="AAAA-MM-JJ", help="vérifié le (défaut : aujourd'hui)")
+    x.add_argument("--valide-par", metavar="NOM", help="validé par (vide : effacé)")
+    x.add_argument("--valide-le", metavar="AAAA-MM-JJ", help="validé le (défaut : aujourd'hui)")
+    x.set_defaults(fn=cmd_page_verification, ecrit=True)
+    x = pg.add_parser("dxf", help="exporter des pages en DXF (une page : un .dxf ; plusieurs ou toutes : un zip)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("pages", nargs="*", metavar="PAGE", help="nom de page (=A1+S01/2 ou 2) ; aucun : toutes")
+    x.add_argument("--structure", help="filtre de structure des pages (+S01)")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.add_argument("--reel", action="store_true", help="page d'implantation en mm réels (et non à l'échelle du papier)")
+    x.set_defaults(fn=cmd_page_dxf)
+    x = pg.add_parser("importer-dxf", help="poser un DXF en dessin libre sur une page du projet (schéma, graphique, implantation)")
+    for a in ("profil", "projet", "page", "fichier"):
+        x.add_argument(a)
+    x.add_argument("--x", type=float, default=0.0, help="point d'insertion de l'origine du DXF (mm ; mm réels en implantation)")
+    x.add_argument("--y", type=float, default=0.0)
+    x.add_argument("--echelle", type=float, default=1.0, help="facteur appliqué après conversion des unités en mm")
+    x.add_argument("--calque", action="append", help="calque du DXF à importer (répétable) ; défaut : tous")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_page_importer_dxf, ecrit=True, annulable="importer")
+
+    im = s.add_parser("implantation", help="implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
+                      ).add_subparsers(dest="action", required=True)
+    x = im.add_parser("regler", help="échelle et cotes d'une page d'implantation")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("--echelle", help="1:5, 1:10… ; vide : 1:1")
+    x.add_argument("--cotes", action="store_true", default=None)
+    x.add_argument("--sans-cotes", dest="cotes", action="store_false")
+    x.add_argument("--vue", choices=("face", "porte", "gauche", "droite"), help="vue dessinée (porte : appareils montés en porte)")
+    x.set_defaults(fn=cmd_implantation_regler, ecrit=True)
+    x = im.add_parser("objet", help="poser une armoire, une plaque de montage, un rail, une goulotte, une porte, une découpe, "
+                                    "un chemin de routage ou une zone interdite au perçage")
+    for a in ("profil", "projet", "page", "type"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("--longueur", type=float, help="rail, goulotte (mm)")
+    x.add_argument("--largeur", type=float, help="armoire, plaque ; largeur de profil d'un rail ou d'une goulotte")
+    x.add_argument("--hauteur", type=float)
+    x.add_argument("--vertical", action="store_true", help="rail ou goulotte vertical")
+    x.add_argument("--article")
+    x.add_argument("--designation", help="R1, G1… (proposée à défaut)")
+    x.add_argument("--accessoires", action="store_true", help="rail : poser les accessoires proposés par la liste de son article")
+    x.add_argument("--z", help="chemin de routage : mm devant la surface de montage au début")
+    x.add_argument("--z2", help="chemin de routage : mm devant la surface de montage à la fin")
+    x.add_argument("--section-utile", help="chemin de routage : section utile (mm²) pour le contrôle de remplissage")
+    x.add_argument("--capacite", help="passage de câblage : capacité (mm² ; défaut : largeur × hauteur)")
+    x.add_argument("--longueur-supplementaire", help="passage de câblage : mm ajoutés à chaque fil qui le traverse")
+    x.add_argument("--forme", choices=("rectangulaire", "ronde", "contour"),
+                   help="découpe : forme (ronde : diamètre --largeur ; contour : --points)")
+    x.add_argument("--points", help="découpe en contour libre : sommets « x,y; x,y; … » (mm depuis X Y, y vers le bas)")
+    x.set_defaults(fn=cmd_implantation_objet, ecrit=True)
+    x = im.add_parser("chemin", help="régler un chemin de routage : profondeur au début et à la fin, section utile")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--z")
+    x.add_argument("--z2")
+    x.add_argument("--section-utile")
+    x.set_defaults(fn=cmd_implantation_chemin, ecrit=True)
+    x = im.add_parser("passage", help="régler un passage de câblage (Verdrahtungsdurchbruch) : profondeurs, capacité, "
+                                      "longueur supplémentaire")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--z", help="côté avant : mm devant la surface de montage (vide : défaut)")
+    x.add_argument("--z2", help="côté arrière : mm devant la surface (négatif : derrière ; vide : défaut)")
+    x.add_argument("--capacite", help="section utile (mm² ; vide : largeur × hauteur)")
+    x.add_argument("--longueur-supplementaire", help="mm ajoutés à chaque fil qui le traverse (vide : le standard)")
+    x.set_defaults(fn=cmd_implantation_passage, ecrit=True)
+    x = im.add_parser("plage", help="régler une plage de routage (Verlegebereich) : profondeur du pavé")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--z", help="mm devant la surface de montage (négatif : derrière ; vide : défaut)")
+    x.add_argument("--z2", help="autre face du pavé, mm devant la surface (vide : défaut)")
+    x.set_defaults(fn=cmd_implantation_plage, ecrit=True)
+    x = im.add_parser("trace", help="tracé imposé d'une connexion ou d'un câble (Verlegestreckenvorgabe) ; sans clé : les "
+                                    "tracés du lieu")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("cle", nargs="?", help="connexion « de|vers » (ex. =A1+S01-K1:A1|=A1+S01-X1:1) ou câble (-W1)")
+    x.add_argument("--par", help="porteurs à traverser dans l'ordre : G1;C2;PC1")
+    x.add_argument("--figer", action="store_true", help="figer le tracé routé actuel (routage à jour)")
+    x.add_argument("--points", help="tracé dessiné : points de passage x,y,z (mm), chacun accroché à un porteur par @ "
+                                    "s'il y a lieu, courbé par ~tension[,angle] (tension 0 à 2, angle de la tangente "
+                                    "de -90 à 90°), aligné sur l'arête d'un objet par ^dx,dy,dz (direction de la "
+                                    "tangente) : 120,730,34.5@G1~1;300,400,34.5^0,1,0")
+    x.add_argument("--aligne-depart", metavar="DX,DY,DZ",
+                   help="tracé dessiné : bout de départ aligné tangentiellement sur l'arête de cette direction (dans le "
+                        "sens du tracé) au lieu de la direction de son raccordement")
+    x.add_argument("--aligne-arrivee", metavar="DX,DY,DZ", help="tracé dessiné : de même pour le bout d'arrivée")
+    x.add_argument("--retirer", action="store_true", help="retirer le tracé imposé")
+    x.set_defaults(fn=cmd_implantation_trace, ecrit=lambda a: bool(a.cle))
+    x = im.add_parser("placer", help="placer un appareil (ou les bornes d'un bornier) aux dimensions de son article")
+    for a in ("profil", "projet", "page", "repere"):
+        x.add_argument(a)
+    x.add_argument("--x", type=float)
+    x.add_argument("--y", type=float)
+    x.add_argument("--rail", help="désignation du rail (R1) : l'appareil s'y accroche, après le dernier sans --x")
+    x.add_argument("--rotation", type=int, default=0, help="0, 90, 180 ou 270 (dimensions échangées à 90 et 270)")
+    x.add_argument("--article", type=int, help="rang de l'article à placer (0 : principal ; 1, 2… : supplémentaires)")
+    x.add_argument("--accessoires", action="store_true", help="poser les accessoires de rail proposés par la liste des articles")
+    x.set_defaults(fn=cmd_implantation_placer, ecrit=True)
+    x = im.add_parser("accessoires", help="accessoires de rail proposés par la liste d'accessoires d'un article (rail, appareil placé)")
+    for a in ("profil", "projet", "page", "cible"):
+        x.add_argument(a)
+    x.add_argument("--poser", action="store_true", help="poser les accessoires proposés")
+    x.add_argument("--article", action="append", help="clé d'article à poser seule (répétable)")
+    x.set_defaults(fn=cmd_implantation_accessoires, ecrit=True)
+    x = im.add_parser("tourner", help="tourner un appareil placé (0, 90, 180, 270)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("rotation", type=int)
+    x.add_argument("cible")
+    x.set_defaults(fn=cmd_implantation_tourner, ecrit=True)
+    x = im.add_parser("accessoire", help="poser une butée d'extrémité, une plaque d'extrémité ou un séparateur sur un rail")
+    for a in ("profil", "projet", "rail", "type"):
+        x.add_argument(a)
+    x.add_argument("--position", type=float, help="le long du rail (mm réels) ; sinon après le dernier appareil")
+    x.add_argument("--largeur", type=float, help="épaisseur le long du rail (mm) ; sinon l'article, sinon le défaut du type")
+    x.add_argument("--article")
+    x.add_argument("--designation", help="B1, E1, S1… (proposée à défaut)")
+    x.set_defaults(fn=cmd_implantation_accessoire, ecrit=True)
+    x = im.add_parser("deplacer", help="déplacer un appareil placé ou un objet d'implantation")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("cible")
+    x.set_defaults(fn=cmd_implantation_deplacer, ecrit=True)
+    x = im.add_parser("retirer", help="retirer un appareil placé ou un objet d'implantation de la page")
+    for a in ("profil", "projet", "page", "cible"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_implantation_retirer, ecrit=True)
+    x = im.add_parser("montrer", help="navigateur d'implantation : objets, appareils placés et non placés, contrôles")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("page", nargs="?")
+    x.set_defaults(fn=cmd_implantation_montrer)
+    x = im.add_parser("exporter-3d", help="modèle 3D du lieu de montage (Pro Panel) : glTF binaire, STEP ou scène JSON")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("--sortie", help="fichier ou dossier (défaut : dossier courant)")
+    x.add_argument("--format", choices=("glb", "step", "json"), default="glb",
+                   help="glb : glTF binaire (modèles 3D d'article compris) ; step : STEP AP214 en boîtes ; json : la scène")
+    x.add_argument("--porte-ouverte", action="store_true", help="porte tournée de son angle d'ouverture (glb)")
+    x.set_defaults(fn=cmd_implantation_exporter_3d)
+    x = im.add_parser("router", help="router les fils du lieu de montage dans les goulottes (Pro Panel) : longueurs, chemins")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("--reserve", type=float, help="réserve de raccordement à chaque extrémité (mm ; défaut : le standard)")
+    x.add_argument("--distance-max", type=float, help="distance maximale d'un point au réseau de routage (mm)")
+    x.add_argument("--longueur-supplementaire", type=float, help="longueur ajoutée une fois à chaque fil (mm)")
+    x.add_argument("--longueur-passage", type=float, help="mm ajoutés par passage de câblage traversé (défaut : le standard)")
+    x.add_argument("--rayon-facteur", type=float, help="rayon de courbure minimal sans article : multiple du diamètre")
+    x.add_argument("--courbure-longueur", action="store_true", default=None,
+                   help="rayon de courbure pris en compte dans la longueur (chaque coude raccourci)")
+    x.add_argument("--diagonale-section", type=float,
+                   help="section (mm²) à partir de laquelle un fil rejoint son porteur en diagonale (0 : jamais)")
+    x.add_argument("--trace-plage", choices=("diagonal", "orthogonal"), help="pose des fils dans les plages de routage")
+    x.add_argument("--etat", action="store_true", help="afficher le routage mémorisé sans router (lecture : ni --acteur ni droit d'écriture)")
+    x.set_defaults(fn=cmd_implantation_router, ecrit=_router_ecrit)
+    x = im.add_parser("usinages", help="usinages des pièces du lieu de montage (Pro Panel) : plan de perçage, DXF, CSV")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("--piece", help="une pièce : P1 (plaque), T1 (porte), A1-gauche (paroi)… ; défaut : toutes")
+    x.add_argument("--dxf", help="dossier (un DXF par pièce) ou fichier (avec --piece)")
+    x.add_argument("--csv", help="fichier CSV générique (lieu, pièce, type, x, y, cotes, profondeur)")
+    x.add_argument("--svg", help="plan de perçage de la pièce (--piece) : fichier SVG")
+    x.add_argument("--zip", help="archive : un DXF par pièce et le CSV")
+    x.add_argument("--machine", help="machine d'usinage : ses exceptions de perçage (usinage.machines du standard)")
+    x.add_argument("--nc", help="fichier(s) au format de la machine (--machine) : fichier (une pièce, ou zip) ou dossier (un par pièce)")
+    x.set_defaults(fn=cmd_implantation_usinages)
+    x = im.add_parser("decoupe", help="régler une découpe posée à la main : forme ronde, rectangulaire ou contour libre")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--forme", choices=("rectangulaire", "ronde", "contour"))
+    x.add_argument("--points", help="contour libre : sommets « x,y; x,y; … » (mm depuis le coin haut gauche, y vers le bas)")
+    x.set_defaults(fn=cmd_implantation_decoupe, ecrit=True)
+
+    bn = s.add_parser("boite-noire", help="boîtes noires et points de connexion d'appareil").add_subparsers(dest="action", required=True)
+    x = bn.add_parser("poser", help="représenter une fonction par une boîte noire")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("repere")
+    x.add_argument("--fonction", help="nom de la fonction (défaut : la fonction principale)")
+    x.add_argument("--cote", default="haut", choices=["haut", "gauche", "bas", "droite"], help="bord des points générés")
+    x.add_argument("--pas", type=float, default=5.0, help="pas entre les points (mm, multiple de 2,5)")
+    x.add_argument("--largeur", type=float)
+    x.add_argument("--hauteur", type=float)
+    x.add_argument("--point", action="append", metavar="DESIGNATION",
+                   help="point libre (créé sur la fonction s'il n'y est pas ; répété : autant de points de même désignation)")
+    x.add_argument("--avec", action="append", metavar="NOM", help="autre fonction de l'appareil dont les points vont aussi sur la boîte")
+    x.add_argument("--sans-points", action="store_true", help="ne pas générer les points de la fonction")
+    x.add_argument("--paire", action="store_true", help="renvoi de paire (seconde représentation, sans connexion)")
+    x.set_defaults(fn=cmd_boite_noire_poser, ecrit=True)
+    x = bn.add_parser("point", help="ajouter un point de connexion d'appareil à une boîte noire")
+    for a in ("profil", "projet", "page", "designation", "repere"):
+        x.add_argument(a)
+    x.add_argument("--fonction")
+    x.add_argument("--de", metavar="NOM", help="autre fonction de l'appareil dont le point est représenté")
+    x.add_argument("--cote", choices=["haut", "gauche", "bas", "droite"])
+    x.add_argument("--position", type=float, help="mm le long du bord depuis le coin haut gauche (défaut : après le dernier point)")
+    x.set_defaults(fn=cmd_boite_noire_point, ecrit=True)
+    x = bn.add_parser("symbole", help="poser un symbole dans une boîte noire (il prend le repère de la boîte)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("repere")
+    x.add_argument("--fonction", help="fonction de la boîte (défaut : la fonction principale)")
+    x.add_argument("--symbole", help="code du symbole (défaut : le premier de la définition)")
+    x.add_argument("--definition", help="définition de la fonction créée (défaut : celle du symbole)")
+    x.add_argument("--nom", help="nom de la fonction créée")
+    x.add_argument("--de", metavar="NOM", help="fonction existante de l'appareil à représenter (aucune fonction créée)")
+    x.add_argument("--de-appareil", metavar="REPERE",
+                   help="fonction (--de, défaut : principale) d'un autre appareil, imbriqué dans la boîte (-U1-H1)")
+    x.add_argument("--variante", default="A")
+    x.set_defaults(fn=cmd_boite_noire_symbole, ecrit=True)
+    x = bn.add_parser("representation", help="type de représentation d'une boîte noire : principale ou renvoi de paire")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("type", choices=["principale", "paire"])
+    x.add_argument("repere")
+    x.add_argument("--fonction", help="fonction de la boîte (défaut : la fonction principale)")
+    x.add_argument("--repere-affiche", metavar="REPERE",
+                   help="renvoi de paire d'une fonction de cet appareil (« BMK (Anzeige) » d'EPLAN)")
+    x.add_argument("--fonction-affichee", metavar="NOM", help="fonction de l'appareil affiché, s'il y en a plusieurs")
+    x.set_defaults(fn=cmd_boite_noire_representation, ecrit=True)
+    x = bn.add_parser("supprimer", help="supprimer une boîte noire avec ce qui est posé dedans (comme EPLAN)")
+    for a in ("profil", "projet", "page", "repere"):
+        x.add_argument(a)
+    x.add_argument("--fonction", help="fonction de la boîte (défaut : la fonction principale)")
+    x.add_argument("--sans-contenu", action="store_true", help="la boîte seule : ce qui est posé dedans reste")
+    x.set_defaults(fn=cmd_boite_noire_supprimer, ecrit=True)
+
+    sy = s.add_parser("symbole", help="symboles placés et variantes A à H, comme EPLAN").add_subparsers(dest="action", required=True)
+    x = sy.add_parser("variantes", help="variantes admises par les symboles du profil")
+    x.add_argument("profil")
+    x.add_argument("code", nargs="?")
+    x.set_defaults(fn=cmd_symbole_variantes)
+    x = sy.add_parser("placer", help="représenter une fonction par un symbole de la bibliothèque")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("repere")
+    x.add_argument("--fonction", help="nom de la fonction (défaut : la fonction principale)")
+    x.add_argument("--symbole", help="code du symbole (défaut : le premier de la définition)")
+    x.add_argument("--variante", default="A", help="A B C D : 0, 90, 180, 270° ; E F G H : les mêmes en miroir")
+    x.add_argument("--conducteurs", type=int, help="représentation unifilaire : nombre de conducteurs")
+    x.add_argument("--paire", action="store_true", help="renvoi de paire (seconde représentation, sans connexion)")
+    x.add_argument("--macro", help="macro de symbole du profil (sélection de symboles) : sa représentation, pour cette fonction")
+    x.add_argument("--rotation", type=int, default=0, choices=(0, 90, 180, 270), help="avec --macro : macro tournée entière")
+    x.add_argument("--miroir", action="store_true", help="avec --macro : macro retournée entière (avant la rotation)")
+    x.set_defaults(fn=cmd_symbole_placer, ecrit=True)
+    x = sy.add_parser("reprendre", help="symbole sans repère : il reprend le repère de son voisin (BMK-Übernahme d'EPLAN)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("--symbole", help="code du symbole")
+    x.add_argument("--definition", help="définition de la fonction créée (défaut : celle du symbole)")
+    x.add_argument("--nom", help="nom de la fonction créée")
+    x.add_argument("--variante", default="A")
+    x.add_argument("--direction", choices=("gauche", "dessus", "droite", "dessous"),
+                   help="sens de recherche (défaut : selon le cadre, gauche ; dessus sur une page de vue d'ensemble ; "
+                        "cadre GOST : droite, dessous)")
+    x.add_argument("--boites-seulement", action="store_true",
+                   help="« Nur aus Kästen » : seulement le repère de la boîte noire qui contient le symbole")
+    x.set_defaults(fn=cmd_symbole_reprendre, ecrit=True)
+    x = sy.add_parser("variante", help="changer la variante d'un symbole placé")
+    for a in ("profil", "projet", "page", "variante", "repere"):
+        x.add_argument(a)
+    x.add_argument("--fonction")
+    x.set_defaults(fn=cmd_symbole_variante, ecrit=True)
+    x = sy.add_parser("remplacer", help="remplacer le symbole d'une fonction posée (« Symbol austauschen » d'EPLAN)")
+    for a in ("profil", "projet", "page", "symbole", "repere"):
+        x.add_argument(a)
+    x.add_argument("--fonction")
+    x.set_defaults(fn=cmd_symbole_remplacer, ecrit=True)
+    x = sy.add_parser("representation", help="type de représentation d'un symbole placé : principale ou renvoi de paire")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("type", choices=["principale", "paire"])
+    x.add_argument("repere")
+    x.add_argument("--fonction")
+    x.add_argument("--repere-affiche", metavar="REPERE",
+                   help="renvoi de paire d'une fonction de cet appareil (« BMK (Anzeige) » d'EPLAN)")
+    x.add_argument("--fonction-affichee", metavar="NOM", help="fonction de l'appareil affiché, s'il y en a plusieurs")
+    x.set_defaults(fn=cmd_symbole_representation, ecrit=True)
+    x = sy.add_parser("renvois", help="affichage des renvois croisés d'un symbole placé (« Querverweisanzeige » d'EPLAN)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("affichage", choices=["automatique", "jamais", "toujours"])
+    x.add_argument("repere")
+    x.add_argument("--fonction")
+    x.set_defaults(fn=cmd_symbole_renvois, ecrit=True)
+
+    ma = s.add_parser("macro", help="macros de fenêtre et de page (bibliothèque du profil)").add_subparsers(dest="action", required=True)
+    x = ma.add_parser("lister", help="macros du profil : variantes, variables, jeux de valeurs")
+    x.add_argument("profil")
+    x.set_defaults(fn=cmd_macro_lister)
+    x = ma.add_parser("inserer", help="insérer une macro (copie, numérotation à l'insertion)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("code")
+    x.add_argument("--variante", help="variante de représentation (A, B…) ; défaut : la première du type de la page")
+    x.add_argument("--rotation", type=int, default=0, choices=(0, 90, 180, 270),
+                   help="macro de fenêtre, de symbole ou d'implantation tournée entière autour du point d'insertion (degrés, sens horaire)")
+    x.add_argument("--miroir", action="store_true",
+                   help="macro de fenêtre ou de symbole retournée entière (axe vertical du point d'insertion), avant la rotation")
+    x.add_argument("--bord", action="store_true",
+                   help="poser aussi le bord de macro, en usage référençant (« insérer aussi le bord de macro » d'EPLAN)")
+    x.add_argument("--liee", metavar="INSERTION",
+                   help="début de l'identifiant d'une insertion de la même macro : poser une autre représentation sur ses appareils")
+    x.add_argument("--jeu", help="jeu de valeurs")
+    x.add_argument("--valeur", action="append", metavar="cle=valeur", help="valeur d'une variable (prime sur le jeu)")
+    x.add_argument("--structure", help="structure d'insertion (défaut : celle de la page)")
+    x.add_argument("--numero", help="macro de page : numéro de la première page (défaut : à la suite)")
+    x.add_argument("--adresses", choices=("reprendre", "vider"), default="reprendre",
+                   help="adresses automate de la macro : reprises (défaut) ou laissées vides")
+    x.set_defaults(fn=cmd_macro_inserer, ecrit=True)
+    x = ma.add_parser("inserees", help="macros insérées du projet : variante, jeu, valeurs, page, état (à jour, périmée)")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("--perimees", action="store_true", help="n'afficher que les insertions périmées")
+    x.set_defaults(fn=cmd_macro_inserees)
+    x = ma.add_parser("actualiser", help="mettre à jour les insertions périmées sur la macro du profil")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("insertion", nargs="?", help="début de l'identifiant d'une insertion (défaut : toutes les périmées)")
+    x.add_argument("--modifications", choices=("conserver", "ecraser"), default="conserver",
+                   help="valeur changée dans le projet depuis l'insertion : gardée (défaut) ou écrasée par la macro")
+    x.add_argument("--simulation", action="store_true", help="dire ce qui changerait, sans rien écrire")
+    x.add_argument("--choix", action="append", metavar="CLE=projet|macro",
+                   help="champ changé dans le projet et dans la macro (clé donnée par --simulation) : valeur gardée")
+    x.set_defaults(fn=cmd_macro_actualiser, ecrit=True)
+    x = ma.add_parser("rattacher", help="rattacher à sa macro un contenu posé avant le lien, pour le mettre à jour ensuite")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("macro", nargs="?", help="code de la macro du profil (défaut : le nom du bord)")
+    x.add_argument("--bord", metavar="NOM", help="bord de macro de la page autour du contenu (nom, variante, point d'insertion)")
+    x.add_argument("--zone", metavar="x1,y1,x2,y2", help="objets de la page dans cette zone (défaut : le contenu du bord)")
+    x.add_argument("--variante", help="variante de la macro (défaut : celle du bord, sinon la première du type de page)")
+    x.add_argument("--insertion", metavar="x,y", help="point d'insertion (défaut : recalé sur les symboles de la macro)")
+    x.add_argument("--rotation", type=int, default=0, choices=(0, 90, 180, 270))
+    x.add_argument("--miroir", action="store_true")
+    x.add_argument("--simuler", action="store_true", help="dire ce qui serait rattaché, sans rien écrire")
+    x.set_defaults(fn=cmd_macro_rattacher, ecrit=True)
+    x = ma.add_parser("oublier", help="détacher une insertion de sa macro (le contenu posé reste)")
+    for a in ("profil", "projet", "insertion"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_macro_oublier, ecrit=True)
+    x = ma.add_parser("creer", help="créer une macro depuis une page (zone : macro de fenêtre ; page entière : macro de page)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    _options_ecriture_macro(x)
+    x.add_argument("--zone", metavar="x1,y1,x2,y2")
+    x.add_argument("--code")
+    x.add_argument("--nom")
+    x.add_argument("--insertion", metavar="x,y", help="point d'insertion (défaut : le coin haut gauche de la zone)")
+    x.add_argument("--variante", default="A", help="lettre de la variante créée (A à P)")
+    x.add_argument("--symbole", action="store_true", help="macro de symbole (une seule représentation)")
+    x.add_argument("--boite", metavar="REPERE[:FONCTION]", help="macro de boîte noire : la boîte, ses points, textes et graphiques")
+    x.set_defaults(fn=cmd_macro_creer, ecrit=True)
+    x = ma.add_parser("bord", help="dessiner un bord de macro (Makrokasten) : zone, nom, variante, point d'insertion")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y", "largeur", "hauteur"):
+        x.add_argument(a, type=float)
+    x.add_argument("nom", help="code de la macro créée depuis le bord")
+    x.add_argument("--variante", default="A", help="variante de représentation (A à P)")
+    x.add_argument("--symbole", action="store_true", help="bord d'une macro de symbole")
+    x.add_argument("--insertion", metavar="x,y", help="point d'insertion (défaut : le coin haut gauche)")
+    x.add_argument("--description")
+    x.add_argument("--referencant", action="store_true",
+                   help="bord référençant : il montre une macro définie ailleurs (la génération l'ignore)")
+    x.set_defaults(fn=cmd_macro_bord, ecrit=True)
+    x = ma.add_parser("bord-objets", help="affecter à la main des objets à un bord de macro (dedans ou dehors)")
+    for a in ("profil", "projet", "nom"):
+        x.add_argument(a)
+    x.add_argument("--variante", help="variante du bord (défaut : le seul bord définissant de ce nom)")
+    x.add_argument("--repere", action="append", metavar="REPERE[:FONCTION]",
+                   help="représentations (symboles, boîtes noires, traits de câble, blindages) de l'appareil sur la page du bord")
+    x.add_argument("--objet", action="append", metavar="TABLE:ID", help="objet de la page (table et identifiant, tels que listés)")
+    g = x.add_mutually_exclusive_group()
+    g.add_argument("--retirer", action="store_true", help="retirer ces objets de l'affectation")
+    g.add_argument("--remplacer", action="store_true", help="l'affectation devient ces objets")
+    g.add_argument("--abandonner", action="store_true", help="abandonner l'affectation manuelle (le bord contient ce qui est dedans)")
+    x.set_defaults(fn=cmd_macro_bord_objets, ecrit=True)
+    x = ma.add_parser("bords", help="bords de macro du projet")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_macro_bords)
+    x = ma.add_parser("generer", help="créer la macro d'un nom depuis ses bords de macro (une variante par bord)")
+    for a in ("profil", "projet", "nom"):
+        x.add_argument(a)
+    _options_ecriture_macro(x)
+    x.set_defaults(fn=cmd_macro_generer, ecrit=True)
+
+    ca = s.add_parser("cable", help="câbles : définition, traits sur les pages, affectation des conducteurs").add_subparsers(
+        dest="action", required=True)
+    x = ca.add_parser("ajouter", help="créer un câble depuis un article de câble")
+    for a in ("profil", "projet", "article"):
+        x.add_argument(a)
+    x.add_argument("--structure")
+    x.add_argument("--identifiant", help="repère sans structure (--identifiant=-W1) ; proposé à défaut")
+    x.add_argument("--longueur", help="longueur en m (nomenclature)")
+    x.add_argument("--libelle")
+    x.add_argument("--ordre", choices=("source", "trait", "broches"),
+                   help="ordre d'affectation automatique (défaut : source, comme EPLAN ; broches : ordre des broches de la fiche)")
+    x.set_defaults(fn=cmd_cable_ajouter, ecrit=True)
+    x = ca.add_parser("regler", help="réglages du câble : ordre d'affectation, PE multiples, entrée dans l'armoire")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--ordre", choices=("source", "trait", "broches"))
+    x.add_argument("--pe-multiples", choices=("oui", "non"), help="plusieurs conducteurs PE admis (« Mehrere PE-Adern zulässig »)")
+    x.add_argument("--entree", help="câble vers le terrain : entrée dans l'armoire (objet d'implantation EC1 ; plusieurs lieux "
+                   "de montage : EC1;EC5;EC6, une par bout dans un lieu, deux par lieu traversé ; vide : aucune)")
+    x.add_argument("--longueur-exterieure", help="câble vers le terrain : longueur hors de l'armoire, en m (vide : effacée)")
+    x.add_argument("--raccordes", choices=("oui", "non"),
+                   help="« Angeschlossene Geräte als Quelle und Ziel verwenden » : source et cible sans les broches")
+    x.add_argument("--blindage", metavar="NOM", help="régler ce blindage du câble (SH) : --externe, --raccordes")
+    x.add_argument("--externe", choices=("oui", "non"), help="blindage : type de représentation externe (avec --blindage)")
+    x.set_defaults(fn=cmd_cable_regler, ecrit=True)
+    x = ca.add_parser("article", help="« Artikel erzeugen » : article de câble confectionné tiré du câble du schéma")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    g = x.add_mutually_exclusive_group(required=True)
+    g.add_argument("--dossier", help="dossier du profil sur disque (l'article y est écrit, à charger ensuite)")
+    g.add_argument("--dans-profil", action="store_true",
+                   help="dans le dossier du profil retenu au chargement, puis bibliothèque rechargée (droit bibliotheque.ecrire)")
+    x.add_argument("--reference", required=True, help="référence de l'article créé")
+    x.add_argument("--fabricant", help="code fabricant (défaut : celui de l'article du câble)")
+    x.add_argument("--designation", help="désignation (défaut : libellé du câble, sinon désignation de son article)")
+    x.add_argument("--sortie", help="nom du fichier dans bibliotheque/catalogues/ (défaut : articles-crees)")
+    x.add_argument("--remplacer", action="store_true", help="remplacer l'article s'il est déjà dans ce fichier")
+    x.add_argument("--simuler", action="store_true", help="ne rien écrire")
+    x.set_defaults(fn=cmd_cable_article, ecrit=True)
+    x = ca.add_parser("poser", help="tracer une définition de câble en travers des liaisons")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x1", "y1", "x2", "y2"):
+        x.add_argument(a, type=float)
+    x.add_argument("repere")
+    x.set_defaults(fn=cmd_cable_poser, ecrit=True)
+    x = ca.add_parser("blindage", help="dessiner le symbole de blindage du câble, avec son point de blindage")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x1", "y1", "x2", "y2"):
+        x.add_argument(a, type=float)
+    x.add_argument("repere")
+    x.add_argument("--raccord", choices=("debut", "fin", "aucun"), default="fin", help="bout qui porte le point de blindage")
+    x.add_argument("--direction", choices=("haut", "bas", "gauche", "droite"), default="bas",
+                   help="côté d'où part la liaison du point de blindage")
+    x.add_argument("--nom", help="nom du blindage (SH1) quand le câble en a plusieurs ; même nom sur plusieurs pages : un seul blindage")
+    x.set_defaults(fn=cmd_cable_blindage, ecrit=True)
+    x = ca.add_parser("affecter", help="affecter les conducteurs aux connexions coupées (automatique, ou à la main)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("de", nargs="?")
+    x.add_argument("vers", nargs="?")
+    x.add_argument("--tout", action="store_true", help="retirer d'abord les affectations automatiques")
+    x.add_argument("--conducteur", help="désignation du conducteur (BK, 3, SH) : affectation à la main")
+    x.add_argument("--retirer", action="store_true", help="désaffecter le conducteur")
+    x.add_argument("--ordre", choices=("source", "trait", "broches"), help="ordre d'affectation (défaut : celui du câble)")
+    x.set_defaults(fn=cmd_cable_affecter, ecrit=True)
+    x = ca.add_parser("changer-article", help="changer l'article du câble (« Kabel bearbeiten » : conducteurs repris, "
+                                              "réaffectation choisie, câble confectionné)")
+    for a in ("profil", "projet", "repere", "article"):
+        x.add_argument(a)
+    x.add_argument("--reaffecter", action="append", default=[], metavar="ANCIEN=NOUVEAU",
+                   help="envoyer le conducteur ANCIEN, avec sa connexion, sur la position NOUVEAU du nouvel article")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien d'écrit")
+    x.set_defaults(fn=cmd_cable_changer_article, ecrit=True)
+    x = ca.add_parser("echanger", help="échanger les connexions de deux conducteurs du câble")
+    for a in ("profil", "projet", "repere", "conducteur_a", "conducteur_b"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_cable_echanger, ecrit=True)
+    x = ca.add_parser("montrer", help="conducteurs du câble et leurs connexions")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("repere", nargs="?")
+    x.set_defaults(fn=cmd_cable_montrer)
+
+    fi = s.add_parser("fiche", help="fiches (connecteurs) : définition de fiche, broches mâles et femelles").add_subparsers(
+        dest="action", required=True)
+    x = fi.add_parser("ajouter", help="créer une fiche, depuis un article de fiche ou vide")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("article", nargs="?")
+    x.add_argument("--structure")
+    x.add_argument("--identifiant", help="repère sans structure (--identifiant=-X2) ; proposé à défaut")
+    x.add_argument("--libelle")
+    x.set_defaults(fn=cmd_fiche_ajouter, ecrit=True)
+    x = fi.add_parser("broches", help="ajouter des broches à une fiche")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("nombre", type=int)
+    x.add_argument("--type", default="male", choices=["male", "femelle", "paire"])
+    x.add_argument("--debut", type=int, help="numéro de la première broche (défaut : à la suite)")
+    x.set_defaults(fn=cmd_fiche_broches, ecrit=True)
+    x = fi.add_parser("montrer", help="broches de la fiche : côtés extérieur (mâle) et intérieur (femelle), potentiels")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("repere", nargs="?")
+    x.set_defaults(fn=cmd_fiche_montrer)
+    x = fi.add_parser("apparier", help="apparier une fiche mâle et une fiche femelle de repères différents")
+    for a in ("profil", "projet", "male"):
+        x.add_argument(a)
+    x.add_argument("femelle", nargs="?")
+    x.add_argument("--retirer", action="store_true", help="retirer l'appariement de la fiche")
+    x.set_defaults(fn=cmd_fiche_apparier, ecrit=True)
+    x = fi.add_parser("enficher", help="enficher une fiche de câble confectionné dans l'embase d'un appareil")
+    for a in ("profil", "projet", "fiche", "embase"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_fiche_enficher, ecrit=True)
+
+    au = s.add_parser("automate", help="automates : cartes, points de connexion automate, adresses, liste des entrées-sorties"
+                      ).add_subparsers(dest="action", required=True)
+    x = au.add_parser("ajouter", help="créer une carte d'automate, depuis un article d'automate ou vide")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("article", nargs="?")
+    x.add_argument("--structure")
+    x.add_argument("--identifiant", help="repère sans structure (--identifiant=-A1) ; proposé à défaut")
+    x.add_argument("--libelle")
+    x.add_argument("--station", "--automate", dest="station", help="station (CPU) dont la carte fait partie")
+    x.add_argument("--chassis", help="châssis (rack) de la carte")
+    x.add_argument("--emplacement", help="emplacement (slot) de la carte dans son châssis")
+    x.add_argument("--adresse-depart", type=int, help="octet de départ de la carte (adresse la carte)")
+    x.add_argument("--format", help="format d'adresse du standard")
+    x.set_defaults(fn=cmd_automate_ajouter, ecrit=True)
+    x = au.add_parser("regler", help="réglages d'une carte : station, châssis, emplacement, adresse de départ, format")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--station", "--automate", dest="station")
+    x.add_argument("--chassis")
+    x.add_argument("--emplacement")
+    x.add_argument("--adresse-depart")
+    x.add_argument("--format")
+    x.add_argument("--cpu", help="oui : la carte est la CPU de sa station (ses réglages valent pour la station) ; non")
+    x.add_argument("--cpus", help="noms de CPU séparés par des virgules : celui de la CPU, ou ceux des CPU qui traitent "
+                                  "la carte (station à plusieurs CPU) ; vide efface")
+    x.set_defaults(fn=cmd_automate_regler, ecrit=True)
+    x = au.add_parser("station", help="réglages par CPU : CPU de la station et format d'adresse hérité par ses cartes")
+    for a in ("profil", "projet", "station"):
+        x.add_argument(a)
+    x.add_argument("--cpu", help="repère de la carte CPU de la station (vide : plus de CPU)")
+    x.add_argument("--format", help="format d'adresse de la station, porté par sa CPU (vide efface)")
+    x.set_defaults(fn=cmd_automate_station, ecrit=True)
+    x = au.add_parser("stations", help="stations du projet : CPU, format d'adresse et d'où il vient pour chaque carte")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_automate_stations)
+    x = au.add_parser("changer-article", help="changer l'article d'une carte (points repris par désignation)")
+    for a in ("profil", "projet", "article", "repere"):
+        x.add_argument(a)
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_automate_changer_article, ecrit=True)
+    x = au.add_parser("relier", help="relier deux ports de bus (liaison de bus, câble de bus)")
+    for a in ("profil", "projet", "port_a", "port_b"):
+        x.add_argument(a)
+    x.add_argument("--cable", help="câble de bus qui porte la liaison (repère d'un câble du projet)")
+    x.set_defaults(fn=cmd_automate_relier, ecrit=True)
+    x = au.add_parser("delier", help="retirer la liaison de bus entre deux ports")
+    for a in ("profil", "projet", "port_a", "port_b"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_automate_delier, ecrit=True)
+    x = au.add_parser("bus", help="topologie de bus : maître, ordre des stations, ports, liaisons, contrôles")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("bus", nargs="?")
+    x.set_defaults(fn=cmd_automate_bus)
+    x = au.add_parser("points", help="ajouter des points de connexion automate à une carte")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("nombre", type=int, nargs="?", default=1)
+    x.add_argument("--type", default="DI", help="DI, DO, AI, AO ou alimentation")
+    x.add_argument("--debut", type=int, help="numéro du premier point (défaut : à la suite)")
+    x.add_argument("--designation", action="append", help="désignation donnée (répétable) : L+, M…")
+    x.add_argument("--poles", help="points multipolaires : pôles séparés par des virgules ({d} : la désignation) : {d}+,{d}-")
+    x.set_defaults(fn=cmd_automate_points, ecrit=True)
+    x = au.add_parser("point", help="saisir l'adresse, le mnémonique, le texte de fonction, la voie ou le bus d'un point")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    for a in ("--adresse", "--mnemonique", "--texte", "--voie", "--bus"):
+        x.add_argument(a)
+    x.add_argument("--adresse-station", help="point de bus : adresse de station sur le bus")
+    x.add_argument("--poles", help="pôles du point multipolaire, séparés par des virgules ({d} : la désignation)")
+    x.add_argument("--systeme", help="port de bus : système de bus (profinet, profibus, asi…)")
+    x.add_argument("--sens", help="port de bus : entree ou sortie (vide : les deux)")
+    x.add_argument("--maitre", help="port de bus : oui s'il est le maître du bus, non sinon")
+    x.add_argument("--reseau-physique", help="port de bus : nom du réseau physique (« Physisches Netz » d'EPLAN)")
+    x.add_argument("--interface", help="port de bus : nom de l'interface de bus de la carte (X1…)")
+    x.add_argument("--principal", help="port de bus : oui s'il est le port principal de son interface de bus, non sinon")
+    x.set_defaults(fn=cmd_automate_point, ecrit=True)
+    x = au.add_parser("adresser", help="adresser les points des cartes (depuis leur adresse de départ)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("reperes", nargs="*")
+    x.add_argument("--debut", type=int, help="octet de départ de la première carte ; les suivantes se suivent")
+    x.add_argument("--format", help="format d'adresse du standard (gardé sur les cartes)")
+    x.add_argument("--manquants", action="store_true", help="n'adresser que les points sans adresse")
+    x.add_argument("--station", "--automate", dest="station", help="seulement les cartes de cette station")
+    x.set_defaults(fn=cmd_automate_adresser, ecrit=True)
+    x = au.add_parser("montrer", help="liste des entrées-sorties : adresses, mnémoniques, raccordements")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("repere", nargs="?")
+    x.set_defaults(fn=cmd_automate_montrer)
+    x = au.add_parser("vue-ensemble", help="poser la vue d'ensemble automate d'une carte sur une page de vue d'ensemble")
+    for a in ("profil", "projet", "page", "repere"):
+        x.add_argument(a)
+    x.add_argument("--x", type=float, default=40)
+    x.add_argument("--y", type=float, default=60)
+    x.add_argument("--cote", default="haut", help="bord des points : haut, bas, gauche, droite")
+    x.add_argument("--pas", type=float, default=10.0, help="pas entre deux points (mm)")
+    x.add_argument("--designation", action="append", help="point donné (répétable) ; défaut : tous")
+    x.set_defaults(fn=cmd_automate_vue_ensemble, ecrit=True)
+    x = au.add_parser("aml", help="exporter la configuration automate en AutomationML (échange avec le logiciel d'automate)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--structure", help="filtre de structure des cartes exportées")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.set_defaults(fn=cmd_automate_aml)
+    x = au.add_parser("mnemoniques", help="importer une table de mnémoniques (csv : adresse, mnémonique, texte de fonction)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("fichier")
+    x.add_argument("--station", help="rapprocher les adresses dans cette station seulement")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
+    x.add_argument("--forcer", action="store_true", help="écrire ce qui s'applique malgré les conflits")
+    x.set_defaults(fn=cmd_automate_mnemoniques, ecrit=True)
+    x = au.add_parser("importer-aml", help="importer la configuration automate d'un fichier AutomationML (mise à jour "
+                      "par repère, cartes et points absents créés, rien supprimé)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("fichier")
+    x.add_argument("--station", help="importer seulement les cartes de cette station")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.add_argument("--changer-articles", action="store_true",
+                   help="changer l'article d'une carte existante quand le fichier en donne un autre (points repris)")
+    x.set_defaults(fn=cmd_automate_importer_aml, ecrit=True, annulable="importer")
+
+    li = s.add_parser("liaisons", help="numérotation des liaisons").add_subparsers(dest="action", required=True)
+    x = li.add_parser("numeroter", help="poser les numéros des liaisons qui n'en ont pas (points de définition automatiques)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--tout", action="store_true", help="retirer d'abord les numéros automatiques et tout renuméroter")
+    x.set_defaults(fn=cmd_liaisons_numeroter, ecrit=True)
+    x = li.add_parser("lister", help="connexions avec numéro, couleur et section effectifs")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_liaisons_lister)
+    x = li.add_parser("dessiner", help="ligne de liaison dessinée entre deux points de connexion (alignés ou non)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x1", "y1", "x2", "y2"):
+        x.add_argument(a, type=float)
+    x.add_argument("--coude", action="append", metavar="x,y", help="coude de la ligne (répétable, du premier bout vers le second)")
+    x.set_defaults(fn=cmd_liaisons_dessiner, ecrit=True)
+    x = li.add_parser("definir", help="point de définition de liaison : numéro, couleur, section, type, paire, externe")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y"):
+        x.add_argument(a, type=float)
+    x.add_argument("--numero")
+    x.add_argument("--couleur")
+    x.add_argument("--section", type=float)
+    x.add_argument("--type", dest="type_conducteur", help="type de conducteur")
+    x.add_argument("--paire", help="indice de paire (Paarindex : 1, 1.1)")
+    x.add_argument("--externe", action="store_true", help="type de représentation externe de la connexion")
+    x.set_defaults(fn=cmd_liaisons_definir, ecrit=True)
+    x = li.add_parser("noeud", help="symbole de liaison et ordre de câblage choisi au nœud (cibles)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y"):
+        x.add_argument(a, type=float)
+    x.add_argument("--type", choices=("t", "angle", "double"), default="t",
+                   help="symbole posé s'il n'y en a pas en X Y (double : double dérivation)")
+    x.add_argument("--variante", help="variante A à D du symbole posé")
+    ordre = x.add_mutually_exclusive_group()
+    ordre.add_argument("--cibles", help="1re et 2e cible d'un T (droite,bas), les trois d'une double dérivation, la cible d'un "
+                                        "angle, en directions de la page")
+    ordre.add_argument("--lecture", action="store_true", help="ordre de lecture du schéma (cibles effacées)")
+    x.add_argument("--representation", choices=("point", "t", "projet"),
+                   help="dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)")
+    x.set_defaults(fn=cmd_liaisons_noeud, ecrit=True)
+
+    po = s.add_parser("potentiel", help="navigateur des potentiels").add_subparsers(dest="action", required=True)
+    x = po.add_parser("lister", help="potentiels du projet : nom, nature, type, couleur, section, bornes")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_potentiel_lister)
+    x = po.add_parser("modifier", help="modifier un potentiel (écrit sur ses points de définition)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("potentiel", help="numéro (P3), nom ou désignation d'une de ses bornes")
+    x.add_argument("--nom")
+    x.add_argument("--type", help="type de potentiel (rôle : L, N, PE…)")
+    x.add_argument("--nature", help="AC ou DC")
+    x.add_argument("--tension")
+    x.add_argument("--couleur")
+    x.add_argument("--section")
+    x.set_defaults(fn=cmd_potentiel_modifier, ecrit=True)
+
+    x = s.add_parser("nomenclature", help="liste d'articles calculée")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--structure")
+    x.add_argument("--regrouper", action="store_true")
+    x.set_defaults(fn=cmd_nomenclature)
+
+    rev = s.add_parser("revision", help="révisions : création, figer, visas, révisions de page, comparaison").add_subparsers(dest="action", required=True)
+    x = rev.add_parser("creer", help="ouvrir une révision (brouillon)")
+    for a in ("profil", "projet", "description"):
+        x.add_argument(a)
+    x.add_argument("--evenement", default="brouillon", choices=["brouillon", "validation", "refonte"])
+    x.set_defaults(fn=cmd_revision_creer, ecrit=True)
+    x = rev.add_parser("figer", help="figer la révision ouverte")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_revision_figer, ecrit=True)
+    x = rev.add_parser("viser", help="apposer un visa (établi, vérifié…) sur une révision (--indice ; défaut : la dernière)")
+    for a in ("profil", "projet", "etape"):
+        x.add_argument(a)
+    x.add_argument("--initiales")
+    x.add_argument("--indice")
+    x.set_defaults(fn=cmd_revision_viser, ecrit=True)
+    x = rev.add_parser("montrer", help="révisions du projet et leurs visas")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--indice")
+    x.set_defaults(fn=cmd_revision_montrer)
+    for nom, fn, aide in (("verifier", cmd_revision_verifier, "vérifié par / le d'une révision figée ou d'une de ses pages"),
+                          ("valider", cmd_revision_valider, "validé par / le, après la vérification")):
+        x = rev.add_parser(nom, help=aide)
+        x.add_argument("profil")
+        x.add_argument("projet")
+        x.add_argument("--indice", help="révision visée (défaut : la dernière figée)")
+        x.add_argument("--page", help="la révision de cette page (=A1+S01/1) plutôt que celle du projet")
+        x.add_argument("--initiales", help="défaut : celles de l'utilisateur")
+        x.set_defaults(fn=fn, ecrit=True)
+    x = rev.add_parser("pages", help="révisions de page : indice propre à chaque page et historique")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--page", help="limiter à une page (=A1+S01/1)")
+    x.set_defaults(fn=cmd_revision_pages)
+    x = rev.add_parser("nuages", help="nuages de révision (zones modifiées depuis la dernière révision figée)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--page", help="limiter à une page (=A1+S01/1)")
+    x.add_argument("--afficher", action="store_true", help="afficher les nuages dans les rendus et le PDF")
+    x.add_argument("--masquer", action="store_true", help="masquer les nuages")
+    x.set_defaults(fn=cmd_revision_nuages, ecrit=True)
+    x = rev.add_parser("comparer", help="comparer deux révisions figées, ou deux projets")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--de", help="indice de départ (vide : l'état courant)")
+    x.add_argument("--a", help="indice d'arrivée (vide : l'état courant)")
+    x.add_argument("--autre-projet", help="comparer avec un autre projet")
+    x.add_argument("--autre-profil", help="profil de l'autre projet (défaut : le même)")
+    x.set_defaults(fn=cmd_revision_comparer)
+
+    x = s.add_parser("exporter", help="exporter selon un gabarit d'export du standard")
+    for a in ("profil", "projet", "gabarit"):
+        x.add_argument(a)
+    x.add_argument("--structure", help="filtre de structure (+S01)")
+    x.add_argument("--format")
+    x.add_argument("--option", action="append", metavar="cle=valeur")
+    x.add_argument("--sortie", default=".")
+    x.set_defaults(fn=cmd_exporter)
+
+    ra = s.add_parser("rapport", help="rapports en pages (formulaires du standard)").add_subparsers(dest="action", required=True)
+    x = ra.add_parser("ajouter", help="ajouter un rapport au projet (pages générées par « generer »)")
+    for a in ("profil", "projet", "formulaire", "numero"):
+        x.add_argument(a)
+    x.add_argument("--structure", help="structure des pages générées (=A1&ELI)")
+    x.add_argument("--filtre", help="filtre de structure des données (+S01)")
+    x.set_defaults(fn=cmd_rapport_ajouter, ecrit=True)
+    x = ra.add_parser("lister", help="rapports en pages du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_rapport_lister)
+    x = ra.add_parser("generer", help="régénérer un rapport, ou tous (actualiser)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int, nargs="?")
+    x.set_defaults(fn=cmd_rapport_generer, ecrit=True)
+    x = ra.add_parser("lignes", help="lignes des pages de rapport qui portent un appareil (nomenclature d'abord)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("repere")
+    x.set_defaults(fn=cmd_rapport_lignes)
+    x = ra.add_parser("supprimer", help="supprimer un rapport et ses pages")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.set_defaults(fn=cmd_rapport_supprimer, ecrit=True)
+
+    for nom, fn, aide in (("annuler", cmd_annuler, "annuler la dernière opération de l'acteur dans le projet (ligne de "
+                           "commande ou éditeur, comme Ctrl+Z)"),
+                          ("retablir", cmd_retablir, "rétablir la dernière opération annulée de l'acteur (comme Ctrl+Y)")):
+        x = s.add_parser(nom, help=aide)
+        x.add_argument("profil")
+        x.add_argument("projet")
+        x.add_argument("--nombre", "-n", type=int, default=1, help="nombre d'opérations, la plus récente d'abord")
+        x.set_defaults(fn=fn, ecrit=True, annulable=False)
+    x = s.add_parser("historique", help="pile d'annulation de l'acteur dans le projet (à annuler, à rétablir)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_historique)
+
+    x = s.add_parser("pdf", help="PDF des pages du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--structure", help="filtre de structure (+S01)")
+    x.add_argument("--page", action="append", help="nom de page (=A1+S01/2 ou 2), répétable")
+    x.add_argument("--sortie", default=".")
+    x.add_argument("--sans-liens", action="store_true", help="PDF sans liens cliquables (renvois, sommaire)")
+    x.add_argument("--sans-nuages", action="store_true", help="PDF sans les nuages de révision")
+    x.add_argument("--signets", choices=("structure", "type", "plat"), default="structure",
+                   help="signets rangés par structure (défaut, comme EPLAN), par type de page ou à plat")
+    x.add_argument("--zoom", type=float, nargs="?", const=120.0, metavar="MM",
+                   help="saut d'un renvoi zoomé sur l'objet visé, vue de MM mm de haut (sans valeur : 120, comme EPLAN)")
+    x.add_argument("--signets-appareils", action="store_true",
+                   help="signets supplémentaires par appareil, vers chacune de ses représentations")
+    x.add_argument("--documents", nargs="?", const="", metavar="DOSSIER",
+                   help="zip du PDF et des documents liés (copiés sous documents/, liens relatifs) ; DOSSIER : où lire "
+                        "les chemins relatifs (défaut : documents/ du dossier du profil, sinon le dossier courant)")
+    x.add_argument("--pdfa", action="store_true",
+                   help="PDF/A-2b pour l'archivage (polices incorporées, profil ICC sRGB, métadonnées XMP), comme "
+                        "« Archivierungsformat PDF/A » d'EPLAN ; sans documents liés")
+    x.set_defaults(fn=cmd_pdf)
+
+    x = s.add_parser("api", help="servir l'API HTTP de lecture (FastAPI)")
+    x.add_argument("--hote", default="127.0.0.1")
+    x.add_argument("--port", type=int, default=8000)
+    x.add_argument("--hote-autorise", action="append", metavar="NOM",
+                   help="nom accepté dans l'en-tête Host en plus de localhost, 127.0.0.1, [::1] et de --hote (répétable, "
+                        "ou TABLEAU_HOTES_AUTORISES) : nom public derrière un proxy inverse ou cloudflared ; "
+                        "« * » lève le contrôle (déconseillé : DNS rebinding)")
+    x.add_argument("--ecriture", action="store_true",
+                   help="autoriser l'écriture (éditeur), au nom de --acteur ou de l'utilisateur connecté")
+    x.add_argument("--authentification", choices=("aucune", "mot_de_passe"), default="aucune",
+                   help="aucune : acteur déclaré, poste local (défaut) ; mot_de_passe : chaque requête porte son utilisateur")
+    x.add_argument("--cookie-securise", action="store_true",
+                   help="cookie de session toujours Secure (défaut : Secure quand la requête arrive en HTTPS)")
+    x.add_argument("--duree-session", type=float, help="heures de validité d'une session (défaut : 12)")
+    o = x.add_argument_group("OpenID Connect", "connexion par un fournisseur d'identité, en plus du mot de passe")
+    o.add_argument("--oidc-emetteur", help="émetteur (issuer), ex. https://sso.exemple.ch/realms/atelier "
+                                           "(ou TABLEAU_OIDC_EMETTEUR)")
+    o.add_argument("--oidc-client", help="identifiant du client (ou TABLEAU_OIDC_CLIENT)")
+    o.add_argument("--oidc-secret-env", default="TABLEAU_OIDC_SECRET",
+                   help="variable d'environnement du secret du client (défaut : TABLEAU_OIDC_SECRET ; vide : client public)")
+    o.add_argument("--oidc-redirection", help="adresse de retour déclarée chez le fournisseur "
+                                              "(défaut : <adresse du serveur>/connexion/oidc/retour)")
+    o.add_argument("--oidc-portees", help="portées demandées (défaut : « openid profile email »)")
+    o.add_argument("--oidc-correspondance", choices=("identifiant", "courriel"), default="identifiant",
+                   help="utilisateur local retrouvé par identifiant (défaut) ou par courriel vérifié")
+    o.add_argument("--oidc-revendication", help="revendication portant l'identifiant (défaut : preferred_username)")
+    o.add_argument("--oidc-creer", action="store_true",
+                   help="créer (sans rôle) l'utilisateur inconnu à sa première connexion (désactivé par défaut)")
+    o.add_argument("--oidc-nom", help="libellé du bouton de connexion de l'éditeur (défaut : OpenID Connect)")
+    x.set_defaults(fn=cmd_api)

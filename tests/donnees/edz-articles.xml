@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fichier d'articles de la gestion des articles d'EPLAN (contenu d'une archive EDZ), fictif, écrit à la main
+     d'après la structure publiée (partsmanagement / part / variant / functiontemplate). -->
+<partsmanagement length-unit="mm" type="EPLAN.PartsManagement" build="45">
+  <part P_ARTICLE_PARTTYPE="1" P_ARTICLE_PARTNR="BECK.KL-2.5"
+        P_ARTICLE_DESCR1="de_DE@Durchgangsklemme 2,5 mm²; en_US@Feed-through terminal 2.5 mm²; fr_FR@Borne de passage 2,5 mm²;"
+        P_ARTICLE_MANUFACTURER="BECK" P_ARTICLE_TYPENR="KL-2.5" P_ARTICLE_ORDERNR="KL-2.5"
+        P_ARTICLE_SUPPLIER="Grossiste Électro (fictif)"
+        P_ARTICLE_WIDTH="5.2" P_ARTICLE_HEIGHT="42.5" P_ARTICLE_DEPTH="47"
+        P_ARTICLE_PRODUCTTOPGROUP="1" P_ARTICLE_PRODUCTGROUP="3"
+        P_ARTICLE_PICTUREFILE="$(MD_IMG)\BECK.KL-2.5.png" P_ARTICLE_QUANTITYUNIT="Stück">
+    <variant P_ARTICLE_VARIANT="1">
+      <functiontemplate pos="1" functiondefcategory="104" functiondefgroup="1" functiondefid="1"
+                        connectionDesignation="1&#10;2"/>
+    </variant>
+    <freeproperty pos="1" P_ARTICLE_FREE_DATA_DESCRIPTION="de_DE@Nennquerschnitt;" P_ARTICLE_FREE_DATA_VALUE="2,5" P_ARTICLE_FREE_DATA_UNIT="mm²"/>
+  </part>
+  <part P_ARTICLE_PARTTYPE="1" P_ARTICLE_PARTNR="BECK.BK-900"
+        P_ARTICLE_DESCR1="de_DE@Buskoppler;"
+        P_ARTICLE_MANUFACTURER="BECK" P_ARTICLE_TYPENR="BK-900"
+        P_ARTICLE_WIDTH="12" P_ARTICLE_HEIGHT="100" P_ARTICLE_DEPTH="68"
+        P_ARTICLE_SPACING_ABOVE="20" P_ARTICLE_SPACING_BELOW="20">
+    <variant P_ARTICLE_VARIANT="1">
+      <functiontemplate pos="1" functiondefcategory="1302" functiondefgroup="1" functiondefid="1" connectionDesignation="X1"/>
+    </variant>
+  </part>
+</partsmanagement>

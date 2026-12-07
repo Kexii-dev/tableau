@@ -1,0 +1,70 @@
+# Implantation 2D (comme EPLAN) : coffret, plaque de montage, rail et goulotte, posés sur les pages
+# d'implantation. Un profilé (rail, goulotte) se décrit couché, comme livré : `largeur` = longueur de la
+# barre, `hauteur` = largeur vue de face (35 mm pour un rail DIN), `profondeur`. On le coupe à la longueur
+# voulue ; la nomenclature le compte en mètres.
+articles:
+  - fabricant: acme
+    reference: CF-600x800
+    designation: {fr: "Coffret 600 × 800 × 300 mm", de: "Kompaktgehäuse 600 × 800 × 300 mm", en: "Enclosure 600 × 800 × 300 mm"}
+    categorie: mecanique/coffret
+    dimensions: {largeur: 600, hauteur: 800, profondeur: 300}
+    offres:
+      - {fournisseur: grossiste, reference: "600 800 000", prix: 310.00, devise: CHF}
+  - fabricant: acme
+    reference: MP-600x800
+    designation: {fr: "Plaque de montage pour coffret 600 × 800", de: "Montageplatte für Gehäuse 600 × 800", en: "Mounting plate for enclosure 600 × 800"}
+    categorie: mecanique/plaque
+    dimensions: {largeur: 530, hauteur: 730, profondeur: 3}
+  - fabricant: acme
+    reference: TS35-7.5
+    designation: {fr: "Rail DIN 35 × 7,5 mm, perforé, barre de 2 m", de: "Tragschiene 35 × 7,5 mm, gelocht, 2 m", en: "DIN rail 35 × 7.5 mm, slotted, 2 m"}
+    categorie: mecanique/rail
+    dimensions: {largeur: 2000, hauteur: 35, profondeur: 7.5}
+    # Gabarit de perçage : un taraudage M5 sur l'axe, à 25 mm de chaque bout et tous les 250 mm (Wiederholabstand).
+    percage:
+      usinages: [{type: taraudage, filetage: M5, y: 17.5, pas: 250, bout: 25}]
+    offres:
+      - {fournisseur: grossiste, reference: "700 100 035", prix: 6.40, devise: CHF}
+  - fabricant: acme
+    reference: GT-40x60
+    designation: {fr: "Goulotte 40 × 60 mm, barre de 2 m", de: "Verdrahtungskanal 40 × 60 mm, 2 m", en: "Wire duct 40 × 60 mm, 2 m"}
+    categorie: mecanique/goulotte
+    dimensions: {largeur: 2000, hauteur: 40, profondeur: 60}
+    # Gabarit de perçage : un trou de 5,5 mm sur l'axe du fond, à 30 mm de chaque bout et tous les 300 mm (rivets).
+    percage:
+      usinages: [{type: trou, diametre: 5.5, y: 20, pas: 300, bout: 30}]
+  # Rail livré avec ses butées d'extrémité : la liste d'accessoires les propose à la pose du rail en implantation
+  # (`implantation: butee`), comme EPLAN propose les accessoires d'un article ; acceptées, elles se posent aux deux
+  # bouts du rail et se comptent avec lui (pas deux fois).
+  - fabricant: acme
+    reference: TS35-7.5-KIT
+    designation: {fr: "Rail DIN 35 × 7,5 mm, barre de 2 m, avec 2 butées", de: "Tragschiene 35 × 7,5 mm, 2 m, mit 2 Endhaltern", en: "DIN rail 35 × 7.5 mm, 2 m, with 2 end stops"}
+    categorie: mecanique/rail
+    dimensions: {largeur: 2000, hauteur: 35, profondeur: 7.5}
+    percage:
+      usinages: [{type: taraudage, filetage: M5, y: 17.5, pas: 250, bout: 25}]
+    accessoires: [{article: "acme:STOP-35", quantite: 2, implantation: butee}]
+  # Alimentation lourde livrée avec une butée d'arrêt (elle la tient sur le rail) : proposée à la pose de
+  # l'appareil sur un rail, juste après lui.
+  - fabricant: volta
+    reference: PS-24-10
+    designation: {fr: "Alimentation 24 V DC 10 A, avec butée d'arrêt", de: "Stromversorgung 24 V DC 10 A, mit Endhalter", en: "Power supply 24 V DC 10 A, with end stop"}
+    categorie: alimentation
+    attributs: {Ue: 100..240 V AC, Us: 24 V DC, Is: 10 A}
+    dimensions: {largeur: 60, hauteur: 125, profondeur: 125}
+    fixation: rail_din_35
+    fonctions:
+      - definition: alimentation_dc
+        nom: {fr: sortie, de: Ausgang, en: output}
+        principale: true
+        points: [{marquage: "+", point: plus, groupe: DC Output}, {marquage: "-", point: moins, groupe: DC Output}]
+    accessoires: [{article: "acme:STOP-35", implantation: butee}]
+  # Entrée de câble (presse-étoupe) : un câble vers le terrain y entre dans l'armoire ; le routage le mène jusque-là
+  # (longueur intérieure), la longueur hors de l'armoire se saisit sur le câble.
+  - fabricant: acme
+    reference: PG-M20
+    designation: {fr: "Presse-étoupe M20 × 1,5, plastique, câble de 6 à 12 mm", de: "Kabelverschraubung M20 × 1,5, Kunststoff, Kabel 6 bis 12 mm", en: "Cable gland M20 × 1.5, plastic, cable 6 to 12 mm"}
+    categorie: mecanique/presse_etoupe
+    dimensions: {largeur: 24, hauteur: 24, profondeur: 25}
+    offres:
+      - {fournisseur: grossiste, reference: "800 020 000", prix: 1.20, devise: CHF}

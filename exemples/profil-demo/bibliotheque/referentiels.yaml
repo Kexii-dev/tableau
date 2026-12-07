@@ -1,0 +1,11 @@
+# Bibliothèque de démonstration : fabricants et fournisseurs fictifs.
+fabricants:
+  - {code: acme, nom: ACME Électrique (fictif)}
+  - {code: volta, nom: Volta Composants (fictif)}
+fournisseurs:
+  - {code: grossiste, nom: Grossiste Électro (fictif)}
+  - {code: direct, nom: Vente directe Volta (fictif)}
+schemas_identifiants:
+  - code: interne
+    libelle: {fr: Numéro interne, de: Interne Nummer, en: Internal number}
+    motif: '^D-\d{4}$'

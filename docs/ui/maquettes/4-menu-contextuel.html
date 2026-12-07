@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Menus contextuels</title>
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1B1F24;background:#EEF0F3}
+a{color:#1F5FBF}a:hover{color:#174A96}
+.mb{background:none;border:0;font:inherit;font-size:13px;color:#1B1F24;padding:6px 10px;border-radius:4px;cursor:pointer;min-height:30px}
+.mb:hover{background:#E6E9EE}
+.mono{font-family:'JetBrains Mono',monospace}
+.ph{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#59616B}
+.tree{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;font-size:13px;color:#2B323A;width:100%;background:none;border:0;font-family:inherit;text-align:left;cursor:default}
+.cm{position:absolute;background:#FFFFFF;border:1px solid #D0D4DA;border-radius:8px;box-shadow:0 10px 30px rgba(20,30,45,.2);padding:6px;z-index:10;width:250px}
+.cmh{font-size:11.5px;color:#59616B;padding:6px 12px 6px;display:flex;gap:6px;align-items:center}
+.mi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;font:inherit;font-size:13px;color:#1B1F24;padding:7px 12px;border-radius:5px;text-align:left;cursor:pointer;min-height:32px;box-sizing:border-box}
+.mi:hover{background:#E3ECFA}
+.sc{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#59616B}
+.msep{height:1px;background:#E3E6EA;margin:4px 6px}
+.dang{color:#B42318}
+.hot{position:absolute;background:transparent;border:0;padding:0;cursor:context-menu}
+.seg{display:block;width:100%;text-align:left;font:inherit;font-size:13px;background:#FFFFFF;border:1px solid #D9DCE1;border-radius:8px;padding:10px 12px;cursor:pointer;color:#1B1F24}
+.seg.on{background:#E3ECFA;border-color:#8FB2EA;color:#123E80;font-weight:600}
+.tip{font-size:12.5px;color:#3A424C;padding:6px 0;border-bottom:1px solid #EEF0F3}
+</style>
+
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #EEF0F3">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 12px; background: #FFFFFF; border-bottom: 1px solid #D9DCE1">
+    <div style="display: flex; align-items: center; gap: 8px; padding-right: 10px">
+      <div style="width: 26px; height: 26px; border-radius: 6px; background: #1F5FBF; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">TC</div>
+      <span style="font-size: 13px; font-weight: 600">TC-02 Station de pompage</span>
+      <span style="font-size: 12px; color: #59616B">— Folio 04</span>
+    </div>
+    <nav aria-label="Menu principal" style="display: flex; flex-wrap: wrap; gap: 2px">
+      <button class="mb">Fichier</button>
+      <button class="mb">Édition</button>
+      <button class="mb">Affichage</button>
+      <button class="mb">Insertion</button>
+      <button class="mb">Projet</button>
+      <button class="mb">Outils</button>
+      <button class="mb">Fenêtre</button>
+      <button class="mb">Aide</button>
+    </nav>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+
+    <aside style="flex: 0 1 240px; background: #FFFFFF; border-right: 1px solid #D9DCE1; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; position: relative; box-sizing: border-box">
+      <div class="ph" style="padding: 4px 8px">Folios</div>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">01</span>Page de garde</button>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">02</span>Sommaire</button>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">03</span>Alimentation 400 V</button>
+      <button class="tree" style="background: #E3ECFA; color: #123E80; font-weight: 600; cursor: context-menu"><span class="mono" style="font-size: 11px">04</span>Départ moteur pompe P1</button>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">05</span>Commande 24 V DC</button>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">06</span>Automate — entrées</button>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">07</span>Automate — sorties</button>
+      <button class="tree"><span class="mono" style="color: #59616B; font-size: 11px">08</span>Bornier -X1</button>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-x: auto">
+      <div style="font-size: 12.5px; color: #59616B">Faites un clic droit sur <strong style="color: #1B1F24">-KM1</strong>, sur la ligne <strong style="color: #1B1F24">L1</strong>, sur une zone vide du folio, ou sur le folio 04 dans l'arborescence.</div>
+      <div style="position: relative; width: 840px; height: 560px; flex: none; background: #FFFFFF; border: 1px solid #D9DCE1; border-radius: 6px">
+        <svg viewBox="0 0 840 560" width="840" height="560" role="img" aria-label="Folio 04, départ moteur pompe P1" style="display: block; font-family: Inter, sans-serif">
+          <defs><pattern id="g2" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#C9CED6"></circle></pattern></defs>
+          <rect x="0" y="0" width="840" height="560" fill="url(#g2)"></rect>
+          <rect x="4" y="4" width="832" height="552" fill="none" stroke="#1B1F24" stroke-width="1"></rect>
+          <g stroke="#1B1F24" stroke-width="1.4" fill="none">
+            <line x1="40" y1="60" x2="480" y2="60"></line><line x1="40" y1="75" x2="480" y2="75"></line><line x1="40" y1="90" x2="480" y2="90"></line>
+            <line x1="40" y1="105" x2="480" y2="105" stroke-dasharray="6 3"></line>
+            <line x1="200" y1="60" x2="200" y2="150"></line><line x1="220" y1="75" x2="220" y2="150"></line><line x1="240" y1="90" x2="240" y2="150"></line>
+            <line x1="200" y1="150" x2="190" y2="176"></line><line x1="220" y1="150" x2="210" y2="176"></line><line x1="240" y1="150" x2="230" y2="176"></line>
+            <line x1="200" y1="180" x2="200" y2="250"></line><line x1="220" y1="180" x2="220" y2="250"></line><line x1="240" y1="180" x2="240" y2="250"></line>
+            <line x1="186" y1="163" x2="252" y2="163" stroke-dasharray="3 3" stroke-width="1"></line>
+            <rect x="252" y="152" width="18" height="22" stroke-width="1"></rect>
+            <line x1="200" y1="250" x2="190" y2="276"></line><line x1="220" y1="250" x2="210" y2="276"></line><line x1="240" y1="250" x2="230" y2="276"></line>
+            <line x1="200" y1="280" x2="200" y2="335"></line><line x1="220" y1="280" x2="220" y2="335"></line><line x1="240" y1="280" x2="240" y2="335"></line>
+            <line x1="186" y1="263" x2="252" y2="263" stroke-dasharray="3 3" stroke-width="1"></line>
+            <circle cx="200" cy="340" r="4"></circle><circle cx="220" cy="340" r="4"></circle><circle cx="240" cy="340" r="4"></circle>
+            <line x1="200" y1="344" x2="200" y2="410"></line><line x1="220" y1="344" x2="220" y2="402"></line><line x1="240" y1="344" x2="240" y2="410"></line>
+            <circle cx="220" cy="432" r="30"></circle>
+            <line x1="540" y1="60" x2="800" y2="60"></line><line x1="540" y1="500" x2="800" y2="500"></line>
+            <line x1="620" y1="60" x2="620" y2="330"></line><rect x="604" y="330" width="32" height="30"></rect><line x1="620" y1="360" x2="620" y2="500"></line>
+          </g>
+          <g font-size="11" fill="#1B1F24">
+            <text x="14" y="63">L1</text><text x="14" y="78">L2</text><text x="14" y="93">L3</text><text x="14" y="108">PE</text>
+            <text x="276" y="160" font-weight="600">-Q1</text>
+            <text x="276" y="268" font-weight="600">-KM1</text><text x="276" y="282" font-size="9.5" fill="#59616B">/05.3</text>
+            <text x="252" y="344" font-weight="600">-X1</text>
+            <text x="220" y="430" text-anchor="middle" font-size="14" font-weight="600">M</text><text x="220" y="446" text-anchor="middle" font-size="10">3~</text>
+            <text x="160" y="480" font-weight="600">-M1</text>
+            <text x="646" y="350" font-weight="600">-KM1</text><text x="548" y="54" font-size="10" fill="#59616B">+24 V DC</text>
+          </g>
+        </svg>
+        <button class="hot" aria-label="Fil L1" style="left: 40px; top: 52px; width: 140px; height: 16px"></button>
+        <button class="hot" aria-label="Fil L1" style="left: 260px; top: 52px; width: 220px; height: 16px"></button>
+          <div style="position: absolute; left: 180px; top: 240px; width: 130px; height: 50px; border: 1.5px dashed #1F5FBF; border-radius: 3px; background: rgba(31,95,191,.06)"></div>
+        
+        <button class="hot" aria-label="Contacteur -KM1" style="left: 180px; top: 240px; width: 130px; height: 50px"></button>
+          <div class="cm" role="menu" aria-label="Menu du symbole -KM1" style="left: 318px; top: 252px">
+            <div class="cmh"><span class="mono" style="font-weight: 600; color: #1B1F24">-KM1</span>Contacteur · LC1D09BD</div>
+            <div class="msep"></div>
+            <button class="mi" style="font-weight: 600">Propriétés…<span class="sc">Entrée</span></button>
+            <button class="mi">Changer d'article…</button>
+            <button class="mi" style="background: #E3ECFA">Aller à<span class="sc">›</span></button>
+            <div class="msep"></div>
+            <button class="mi">Couper<span class="sc">Ctrl+X</span></button>
+            <button class="mi">Copier<span class="sc">Ctrl+C</span></button>
+            <button class="mi">Dupliquer<span class="sc">Ctrl+D</span></button>
+            <div class="msep"></div>
+            <button class="mi">Pivoter 90°<span class="sc">R</span></button>
+            <button class="mi">Miroir<span class="sc">M</span></button>
+            <button class="mi">Renommer le repère<span class="sc">F2</span></button>
+            <button class="mi">Remplacer le symbole…</button>
+            <div class="msep"></div>
+            <button class="mi dang">Supprimer<span class="sc" style="color: #B42318">Suppr</span></button>
+          </div>
+          <div class="cm" role="menu" aria-label="Aller à" style="left: 564px; top: 352px; width: 240px">
+            <button class="mi">Bobine A1-A2<span class="sc">05.3</span></button>
+            <button class="mi">Contact 13-14<span class="sc">05.6</span></button>
+            <div class="msep"></div>
+            <button class="mi">Implantation armoire +A1</button>
+            <button class="mi">Ligne de nomenclature</button>
+          </div>
+        
+      </div>
+    </main>
+
+    <aside style="flex: 1 1 280px; max-width: 320px; background: #FFFFFF; border-left: 1px solid #D9DCE1; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box">
+      <div class="ph">Clic droit selon l'élément</div>
+      <p style="margin: 0; font-size: 12.5px; color: #59616B">Le menu change selon ce qui se trouve sous la souris. Version statique : menu du symbole -KM1 ouvert. Les autres menus sont décrits dans docs/ui/refonte-interface.md § 5.</p>
+      <button class="seg on">Symbole <span class="mono">-KM1</span></button>
+      <button class="seg ">Fil / potentiel <span class="mono">L1</span></button>
+      <button class="seg ">Zone vide du folio</button>
+      <button class="seg ">Folio dans l'arborescence</button>
+      <div class="ph" style="margin-top: 14px">Règles appliquées</div>
+      <div class="tip">L'élément visé est indiqué en tête du menu.</div>
+      <div class="tip">L'action principale en premier, en gras : double-clic = même action.</div>
+      <div class="tip">Raccourcis affichés à droite : on apprend en cliquant.</div>
+      <div class="tip">Groupes séparés : éditer · presse-papiers · transformer · supprimer.</div>
+      <div class="tip">« Supprimer » toujours en dernier, en rouge.</div>
+      <div class="tip" style="border-bottom: 0">Clavier : Maj+F10 ou touche Menu. Tablette : appui long.</div>
+    </aside>
+  </div>
+</div>
+
+</body>
+</html>

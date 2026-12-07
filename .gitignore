@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+dist/
+build/
+*.egg-info/
+
+# Miroir local de la collection QElectroTech (CC-BY 3.0, 188 Mo) :
+# référence de travail, non embarquée dans le noyau (décision « import facultatif »).
+docs/sources/
+
+# Espace de travail local de Claude Code (worktrees, brouillons) : jamais publié.
+.claude/

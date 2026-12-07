@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tableau — éditeur de pages</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="stylesheet" href="editeur.css">
+<script src="theme.js"></script>
+</head>
+<body class="demarrage">
+<header id="barre-titre">
+  <span class="logo" aria-hidden="true">tb</span>
+  <strong id="titre-accueil" data-t="a_accueil" hidden></strong>
+  <div id="titre-projet">
+    <select id="choix-projet" data-t-title="projet" hidden></select>
+    <button id="nom-projet" type="button" data-action="menu_projet" aria-haspopup="menu" aria-expanded="false" hidden></button>
+    <span class="tiret" aria-hidden="true">—</span>
+    <button id="page-precedente" class="pas" data-action="page_precedente" data-t-title="page_precedente">◀</button>
+    <select id="choix-page" data-t-title="page"></select>
+    <button id="page-suivante" class="pas" data-action="page_suivante" data-t-title="page_suivante">▶</button>
+  </div>
+  <nav id="barre-menus" role="menubar"></nav>
+  <span class="ressort"></span>
+  <div id="recherche-boite">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+    <input id="recherche" type="search" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="recherche-liste">
+    <kbd id="recherche-touche"></kbd>
+    <ul id="recherche-liste" role="listbox" hidden></ul>
+  </div>
+</header>
+<div id="barre-outils" role="toolbar" aria-orientation="horizontal"></div>
+<input id="fichier-dxf" type="file" accept=".dxf" hidden>
+<input id="fichier-xml" type="file" accept=".xml" hidden>
+<input id="fichier-projet-xml" type="file" accept=".xml" hidden>
+<div id="menus" hidden></div>
+<section id="accueil" aria-labelledby="accueil-titre" hidden>
+  <div class="accueil-cadre">
+    <section class="accueil-demarrer" aria-labelledby="accueil-titre">
+      <h1 id="accueil-titre"></h1>
+      <p class="accueil-sous" data-t="accueil_sous"></p>
+      <div id="accueil-actions"></div>
+      <button type="button" id="accueil-retour" class="accueil-retour" hidden></button>
+      <h2 id="accueil-profils-titre" class="accueil-rubrique" data-t="accueil_profils"></h2>
+      <ul id="accueil-profils"></ul>
+    </section>
+    <section class="accueil-projets" aria-labelledby="accueil-recents-titre">
+      <div class="accueil-tete"><h2 id="accueil-recents-titre" data-t="accueil_recents"></h2></div>
+      <p id="accueil-vide" class="accueil-vide" data-t="accueil_vide" hidden></p>
+      <div id="accueil-cartes"></div>
+      <div class="accueil-tete">
+        <h2 id="accueil-tous-titre" data-t="accueil_tous"></h2><span id="accueil-compte" class="accueil-compte"></span>
+        <span class="ressort"></span>
+        <input id="accueil-filtre" type="search" autocomplete="off" data-t-label="accueil_filtrer">
+      </div>
+      <div id="accueil-liste" class="accueil-liste"></div>
+    </section>
+  </div>
+</section>
+<main>
+  <aside id="gauche" class="panneau" data-t-label="panneau_gauche_nom">
+    <div class="onglets" role="tablist" id="onglets-gauche">
+      <button type="button" role="tab" id="onglet-projet" data-onglet="projet" aria-controls="volet-projet" data-t="onglet_projet"></button>
+      <button type="button" role="tab" id="onglet-navigateurs" data-onglet="navigateurs" aria-controls="volet-navigateurs" data-t="onglet_navigateurs"></button>
+      <button type="button" role="tab" id="onglet-macros" data-onglet="macros" aria-controls="volet-macros" data-t="onglet_macros"></button>
+      <span class="ressort"></span>
+      <button type="button" class="replier" data-action="panneau_gauche" data-icone="panneau_gauche"></button>
+    </div>
+    <section id="volet-projet" class="volet" role="tabpanel" aria-labelledby="onglet-projet">
+      <h2 class="titre-volet" data-t="pages_projet"></h2>
+      <ul id="arbre-pages" role="tree"></ul>
+      <button type="button" id="ajouter-page" class="ajout ecriture" data-action="nouvelle_page" data-t="nouvelle_page_plus"></button>
+      <h2 class="titre-volet" data-t="vues_projet"></h2>
+      <ul id="vues-projet"></ul>
+    </section>
+    <section id="volet-navigateurs" class="volet" role="tabpanel" aria-labelledby="onglet-navigateurs" hidden>
+      <section id="implantation" class="implantation-seul">
+        <h2 data-t="navigateur_implantation"></h2>
+        <span class="vues" data-nav="implantation"><button data-vue="arbre" data-t="vue_arbre"></button><button data-vue="liste" data-t="vue_liste"></button></span>
+        <div class="reglages">
+          <label><span data-t="echelle"></span> <input id="im-echelle" size="6" placeholder="1:5"></label>
+          <label><input id="im-cotes" type="checkbox"> <span data-t="cotes"></span></label>
+          <label><span data-t="vue"></span> <select id="im-vue"><option value="face" data-t="vue_face"></option>
+            <option value="porte" data-t="vue_porte"></option><option value="gauche" data-t="vue_gauche"></option>
+            <option value="droite" data-t="vue_droite"></option></select></label>
+        </div>
+        <button id="im-3d" data-action="vue_3d" data-t="vue_3d"></button> <button id="im-router" data-action="router_fils" data-t="router" class="ecriture"></button>
+        <button id="im-usinages" data-action="usinages" data-t="usinages"></button>
+        <p id="im-routage"></p>
+        <ul id="im-objets"></ul>
+        <ul id="im-appareils"></ul>
+        <div id="im-liste" class="liste-nav"></div>
+      </section>
+      <section id="nav-appareils">
+        <h2 data-t="appareils"></h2>
+        <span class="vues" data-nav="appareils"><button data-vue="arbre" data-t="vue_arbre"></button><button data-vue="liste" data-t="vue_liste"></button></span>
+        <input id="filtre" type="search">
+        <ul id="appareils"></ul>
+        <div id="appareils-liste" class="liste-nav"></div>
+      </section>
+      <details id="nav-cables" class="navigateur">
+        <summary data-t="navigateur_cables"></summary>
+        <div id="cables-liste" class="liste-nav"></div>
+      </details>
+      <details id="nav-fiches" class="navigateur">
+        <summary data-t="navigateur_fiches"></summary>
+        <div id="fiches-liste" class="liste-nav"></div>
+      </details>
+      <details id="nav-bus" class="navigateur">
+        <summary data-t="navigateur_bus"></summary>
+        <div id="bus-liste" class="liste-nav"></div>
+      </details>
+      <details id="nav-potentiels" class="navigateur">
+        <summary data-t="navigateur_potentiels"></summary>
+        <div id="potentiels" class="liste-nav"></div>
+      </details>
+    </section>
+    <section id="volet-macros" class="volet" role="tabpanel" aria-labelledby="onglet-macros" hidden>
+      <div id="macros">
+        <section class="champs ecriture">
+          <h2 class="titre-volet" data-t="macro_insertion"></h2>
+          <label><span data-t="macro"></span><select id="ma-macro"></select></label>
+          <label><span data-t="variante"></span><select id="ma-variante"></select></label>
+          <label><span data-t="jeu"></span><select id="ma-jeu"></select></label>
+          <label><span data-t="rotation_insertion"></span><select id="ma-rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+          <label class="case"><input type="checkbox" id="ma-miroir"> <span data-t="miroir_macro"></span></label>
+          <label class="case"><input type="checkbox" id="ma-bord"> <span data-t="inserer_bord"></span></label>
+          <label class="case"><input type="checkbox" id="ma-adresses" checked> <span data-t="reprendre_adresses"></span></label>
+          <p class="boutons"><button id="ma-inserer" data-t="inserer" class="principal ecriture-page"></button></p>
+        </section>
+        <h2 class="titre-volet" data-t="macros_inserees"></h2>
+        <ul id="ma-insertions"></ul>
+        <button id="ma-actualiser" data-t="actualiser_macros" class="ecriture"></button>
+      </div>
+    </section>
+  </aside>
+  <div id="poignee-gauche" class="poignee" role="separator" aria-orientation="vertical" aria-controls="gauche" tabindex="0"></div>
+  <div id="centre">
+  <div id="onglets-pages" role="tablist" hidden></div>
+  <section id="zone" tabindex="0" data-t-label="page"><div id="page"></div>
+    <div id="trace2d" hidden><span id="trace2d-etat"></span>
+      <label><span id="trace2d-z-libelle" data-t="trace2d_z"></span> <input id="trace2d-z" size="6" inputmode="decimal"></label>
+      <select id="trace2d-z-choix" aria-labelledby="trace2d-z-libelle"></select>
+      <button id="trace2d-valider" data-t="dessin_valider"></button>
+      <button id="trace2d-aligner" data-t="dessin_aligner"></button>
+      <button id="trace2d-annuler" data-t="dessin_annuler_point"></button>
+      <button id="trace2d-effacer" data-t="dessin_effacer"></button>
+      <button id="trace2d-quitter" data-t="dessin_quitter"></button></div>
+    <section id="vue-3d" hidden>
+      <header>
+        <strong data-t="vue_3d_titre"></strong> <span id="v3d-titre"></span>
+        <button id="v3d-router" data-t="router" class="ecriture"></button>
+        <button id="v3d-fils-bouton" data-t="fils_routes" aria-pressed="true"></button>
+        <button id="v3d-dessiner" data-t="dessiner_trace" class="ecriture"></button>
+        <button id="v3d-porte" data-t="ouvrir_porte"></button>
+        <button id="v3d-recentrer" data-t="recentrer"></button>
+        <button id="v3d-glb" data-t="exporter_glb"></button>
+        <button id="v3d-step" data-t="exporter_step"></button>
+        <button id="v3d-fermer" data-t="fermer"></button>
+      </header>
+      <div id="v3d-corps">
+        <div id="v3d-toile"></div>
+        <ul id="v3d-constats"></ul>
+        <section id="v3d-fils"><h3><span data-t="fils_routes"></span> <span id="v3d-routage"></span></h3><ul></ul></section>
+      </div>
+      <div id="v3d-dessin" hidden><span id="v3d-dessin-etat"></span>
+        <button id="v3d-dessin-valider" data-t="dessin_valider"></button>
+        <button id="v3d-dessin-aligner" data-t="dessin_aligner"></button>
+        <button id="v3d-dessin-annuler" data-t="dessin_annuler_point"></button>
+        <button id="v3d-dessin-effacer" data-t="dessin_effacer" class="ecriture"></button>
+        <button id="v3d-dessin-quitter" data-t="dessin_quitter"></button></div>
+      <p id="v3d-aide" data-t="aide_3d"></p>
+    </section>
+    <section id="vue-usinages" hidden>
+      <header>
+        <strong data-t="usinages_titre"></strong> <span id="vu-titre"></span>
+        <label><span data-t="piece_usinee"></span> <select id="vu-piece"></select></label>
+        <button id="vu-dxf" data-t="exporter_dxf_piece"></button>
+        <button id="vu-csv" data-t="exporter_csv_usinages"></button>
+        <button id="vu-zip" data-t="exporter_zip_usinages"></button>
+        <label><span data-t="machine_usinage"></span> <select id="vu-machine"></select></label>
+        <button id="vu-nc" data-t="exporter_nc_usinages"></button>
+        <button id="vu-fermer" data-t="fermer"></button>
+      </header>
+      <div id="vu-corps">
+        <div id="vu-plan"></div>
+        <div id="vu-cote"><ul id="vu-constats"></ul><table id="vu-liste" class="liste"></table></div>
+      </div>
+      <p id="vu-aide" data-t="aide_usinages"></p>
+    </section><div id="en-ligne" role="status" hidden></div>
+    <button type="button" id="rouvrir-gauche" class="rouvrir" data-action="panneau_gauche" data-icone="panneau_gauche" hidden></button>
+    <button type="button" id="rouvrir-droite" class="rouvrir" data-action="panneau_droit" data-icone="panneau_droit" hidden></button></section>
+  </div>
+  <div id="poignee-droite" class="poignee" role="separator" aria-orientation="vertical" aria-controls="droite" tabindex="0"></div>
+  <aside id="droite" class="panneau" data-t-label="panneau_droit_nom">
+    <section id="bloc-proprietes" class="bloc">
+      <h2 class="bloc-titre"><button type="button" class="bloc-bascule" aria-expanded="true" aria-controls="proprietes-corps"><span data-t="proprietes"></span></button>
+        <button type="button" class="replier" data-action="panneau_droit" data-icone="panneau_droit"></button></h2>
+      <div id="proprietes-corps" class="bloc-corps">
+        <section id="cable" hidden>
+          <h2><span data-t="cable"></span> <span id="cable-titre"></span></h2>
+          <p id="cable-info"></p>
+          <select id="cable-ordre"></select>
+          <ul id="cable-fiches"></ul>
+          <ul id="cable-conducteurs"></ul>
+          <button id="cable-affecter" data-t="affecter" class="ecriture"></button>
+          <button id="cable-changer-article" data-t="changer_article" class="ecriture"></button>
+          <button id="cable-blindage" data-t="blindage" class="ecriture ecriture-page" hidden></button>
+          <button id="cable-reglages" data-t="reglages_cable" class="ecriture"></button>
+          <button id="cable-article" data-t="creer_article"></button>
+          <button id="cable-fermer" data-t="fermer"></button>
+        </section>
+        <div id="proprietes"></div>
+      </div>
+    </section>
+    <section id="bloc-controles" class="bloc replie">
+      <h2 class="bloc-titre"><button type="button" class="bloc-bascule" aria-expanded="false" aria-controls="controles-corps"><span data-t="controles"></span>
+        <span id="controles-compte" class="compte"></span></button></h2>
+      <!-- Replié par défaut (la sélection garde le panneau) : déplié par son titre ou la barre d'état (#etat-controles) ;
+           l'état choisi est retenu (tableau.disposition). -->
+      <div id="controles-corps" class="bloc-corps" hidden>
+        <p id="barre-controles">
+          <label for="choix-controle" data-t="schema_controle"></label>
+          <select id="choix-controle"></select>
+          <button id="traduire" data-t="traduire" class="ecriture"></button>
+          <label class="ecriture"><span data-t="portee_traite"></span>
+            <select id="portee-traite"><option value="tous" data-t="portee_tous"></option><option value="schema" data-t="portee_schema"></option></select></label>
+          <label class="masquer-traites"><input type="checkbox" id="masquer-traites"> <span data-t="masquer_traites"></span></label>
+        </p>
+        <ul id="constats"></ul>
+      </div>
+    </section>
+  </aside>
+</main>
+<footer id="barre-etat">
+  <span id="mode" class="etat-mode" aria-live="polite"></span>
+  <span class="etat-sep" aria-hidden="true"></span>
+  <button type="button" id="etat-page" class="etat-bouton"></button>
+  <span id="etat-curseur" class="etat-texte mono"></span>
+  <button type="button" id="etat-accrochage" class="etat-bouton" aria-haspopup="menu" aria-expanded="false"></button>
+  <button type="button" id="etat-zoom" class="etat-bouton mono" aria-haspopup="menu" aria-expanded="false"></button>
+  <span class="etat-sep" aria-hidden="true"></span>
+  <span id="etat-outil" class="etat-texte"><span id="etat-outil-icone" aria-hidden="true"></span><strong id="etat-outil-nom"></strong><span id="aide"></span></span>
+  <span id="etat-selection" class="etat-texte mono" aria-live="polite"></span>
+  <button type="button" id="etat-controles" class="etat-bouton"></button>
+  <span id="etat-accueil" class="etat-texte" hidden></span>
+  <span id="etat-enregistrement" class="etat-texte" aria-live="polite" role="status"></span>
+  <button type="button" id="etat-langue" class="etat-bouton" aria-haspopup="menu" aria-expanded="false"></button>
+</footer>
+<div id="bulle" role="tooltip" hidden></div>
+<dialog id="nouvel-appareil" class="dialogue" aria-labelledby="nouvel-appareil-titre">
+  <form id="na-formulaire" class="dialogue-formulaire">
+  <header><h2 id="nouvel-appareil-titre" data-t="titre_nouvel_appareil"></h2><button type="button" class="dialogue-fermer" data-fermer data-t-label="fermer"></button></header>
+  <div class="dialogue-corps champs">
+    <p class="dialogue-aide" data-t="nouvel_appareil_aide"></p>
+    <label><span data-t="article"></span><input id="na-article" list="na-articles" autocomplete="off"></label>
+    <datalist id="na-articles"></datalist>
+    <label><span data-t="structure"></span><input id="na-structure" placeholder="=A1+S01"></label>
+    <label><span data-t="identifiant"></span><input id="na-identifiant" placeholder="-K2"></label>
+    <label><span data-t="libelle"></span><input id="na-libelle"></label>
+  </div>
+  <footer><button type="button" data-fermer data-t="fermer"></button><button type="submit" id="na-creer" class="principal ecriture" data-t="creer"></button></footer>
+  </form>
+</dialog>
+<dialog id="structures" class="dialogue" aria-labelledby="structures-titre">
+  <header><h2 id="structures-titre" data-t="structures"></h2><button type="button" class="dialogue-fermer" data-fermer data-t-label="fermer"></button></header>
+  <div class="dialogue-corps">
+    <ul id="structures-liste"></ul>
+  </div>
+  <footer><button id="st-ajouter" data-t="ajouter_structure" class="ecriture"></button><span class="ressort"></span><button type="button" data-fermer data-t="fermer"></button></footer>
+</dialog>
+<dialog id="revisions" class="dialogue large" aria-labelledby="revisions-titre">
+  <header><h2 id="revisions-titre" data-t="revisions"></h2><button type="button" class="dialogue-fermer" data-fermer data-t-label="fermer"></button></header>
+  <div class="dialogue-corps">
+    <section class="dialogue-section">
+      <h3 data-t="revision_projet"></h3>
+      <p id="rev-etat"></p>
+      <ul id="rev-liste"></ul>
+      <p class="ecriture boutons" id="rev-gerer">
+        <button id="rev-creer" data-t="creer_revision"></button>
+        <button id="rev-figer" data-t="figer_revision"></button>
+        <button id="rev-viser" data-t="viser_revision"></button>
+      </p>
+      <p class="ecriture boutons" id="rev-signer">
+        <button id="rev-verifier" data-t="verifier_revision"></button>
+        <button id="rev-valider" data-t="valider_revision"></button>
+      </p>
+    </section>
+    <section class="dialogue-section">
+      <h3 data-t="revision_page"></h3>
+      <p id="rev-page"></p>
+      <ul id="rev-page-liste"></ul>
+      <p class="ecriture boutons" id="rev-signer-page">
+        <button id="rev-verifier-page" data-t="verifier_page"></button>
+        <button id="rev-valider-page" data-t="valider_page"></button>
+      </p>
+      <p id="rev-verification-page"></p>
+      <p class="ecriture boutons"><button id="rev-proprietes-page" data-t="verification_page"></button></p>
+      <label class="ecriture case"><input id="rev-nuages" type="checkbox"> <span data-t="afficher_nuages"></span></label>
+    </section>
+    <section class="dialogue-section champs">
+      <h3 data-t="comparer"></h3>
+      <div class="ligne-champs">
+        <label><span data-t="comparer_de"></span><select id="rev-de"></select></label>
+        <label><span data-t="comparer_a"></span><select id="rev-a"></select></label>
+        <button id="rev-comparer" data-t="comparer"></button>
+      </div>
+    </section>
+  </div>
+  <footer><span class="ressort"></span><button type="button" data-fermer data-t="fermer"></button></footer>
+</dialog>
+<dialog id="rapports" class="dialogue" aria-labelledby="rapports-titre">
+  <header><h2 id="rapports-titre" data-t="rapports"></h2><button type="button" class="dialogue-fermer" data-fermer data-t-label="fermer"></button></header>
+  <div class="dialogue-corps">
+    <section class="dialogue-section">
+      <h3 data-t="rapports_projet"></h3>
+      <ul id="rapports-liste"></ul>
+    </section>
+    <section class="dialogue-section champs ecriture">
+      <h3 data-t="nouveau_rapport"></h3>
+      <label><span data-t="formulaire"></span><select id="ra-formulaire"></select></label>
+      <label><span data-t="premiere_page"></span><input id="ra-numero" placeholder="1"></label>
+      <label><span data-t="structure_pages"></span><input id="ra-structure" placeholder="=A1&amp;RAP"></label>
+      <label><span data-t="filtre_donnees"></span><input id="ra-filtre" placeholder="+S01"></label>
+      <p class="boutons"><button id="ra-ajouter" class="principal" data-t="ajouter_rapport"></button></p>
+    </section>
+  </div>
+  <footer><button id="ra-actualiser" data-t="actualiser" class="ecriture"></button><span class="ressort"></span><button type="button" data-fermer data-t="fermer"></button></footer>
+</dialog>
+<dialog id="bornier" aria-labelledby="bornier-titre">
+  <header>
+    <strong id="bornier-titre"></strong>
+    <button id="bornier-numeroter" data-t="renumeroter" class="ecriture"></button>
+    <button id="bornier-article" data-t="article_bornes" class="ecriture"></button>
+    <button id="bornier-proprietes" data-t="proprietes_bornes" class="ecriture"></button>
+    <button id="bornier-fermer" data-t="fermer"></button>
+  </header>
+  <div id="bornier-liste" class="liste-nav"></div>
+</dialog>
+<dialog id="edition-masse" aria-labelledby="em-titre">
+  <form id="em-formulaire">
+    <header><strong id="em-titre"></strong></header>
+    <p class="em-aide" data-t="em_aide"></p>
+    <label><input type="checkbox" data-champ="libelle"> <span data-t="libelle"></span> <input id="em-libelle"></label>
+    <label><input type="checkbox" data-champ="structure"> <span data-t="structure"></span> <input id="em-structure" placeholder="=A1+S01"></label>
+    <label><input type="checkbox" data-champ="propriete"> <span data-t="propriete_libre"></span>
+      <input id="em-prop-nom" list="em-proprietes" size="10"> = <input id="em-prop-valeur" size="10"></label>
+    <datalist id="em-proprietes"></datalist>
+    <label class="em-cable"><input type="checkbox" data-champ="longueur"> <span data-t="longueur_m"></span> <input id="em-longueur" size="6"></label>
+    <label><input type="checkbox" data-champ="article"> <span data-t="article"></span>
+      <input id="em-article" list="na-articles" autocomplete="off"></label>
+    <menu><button type="button" id="em-fermer" data-t="fermer"></button><button type="submit" id="em-appliquer" data-t="appliquer"></button></menu>
+  </form>
+</dialog>
+<dialog id="fiche" aria-labelledby="fiche-titre">
+  <header>
+    <strong id="fiche-titre"></strong>
+    <button id="fiche-apparier" data-t="apparier" hidden></button>
+    <button id="fiche-enficher" data-t="enficher" hidden></button>
+    <button id="fiche-fermer" data-t="fermer"></button>
+  </header>
+  <table>
+    <thead><tr>
+      <th data-t="rang"></th><th data-t="broche"></th><th data-t="type_col"></th>
+      <th data-t="exterieur"></th><th data-t="interieur"></th><th data-t="cable_conducteur"></th><th data-t="potentiel_col"></th>
+      <th data-t="placee"></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</dialog>
+<dialog id="automate" aria-labelledby="automate-titre">
+  <header>
+    <strong id="automate-titre"></strong>
+    <button id="automate-adresser" data-t="adresser" class="ecriture"></button>
+    <button id="automate-vue-ensemble" data-t="vue_ensemble_automate" class="ecriture"></button>
+    <button id="automate-station" data-t="station" class="ecriture"></button>
+    <button id="automate-article" data-t="changer_article" class="ecriture"></button>
+    <button id="automate-fermer" data-t="fermer"></button>
+  </header>
+  <table>
+    <thead><tr>
+      <th data-t="rang"></th><th data-t="point"></th><th data-t="signal"></th><th data-t="adresse"></th><th data-t="mnemonique"></th>
+      <th data-t="texte_fonction"></th><th data-t="bus"></th><th data-t="adresse_station"></th><th data-t="raccordement"></th>
+      <th data-t="potentiel_col"></th><th data-t="place"></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</dialog>
+<dialog id="accessoires" aria-labelledby="accessoires-titre">
+  <form id="accessoires-formulaire">
+    <header><strong id="accessoires-titre" data-t="accessoires_proposes"></strong></header>
+    <p class="em-aide" data-t="accessoires_aide"></p>
+    <ul id="accessoires-liste"></ul>
+    <menu><button type="button" id="accessoires-fermer" data-t="ne_pas_poser"></button><button type="submit" data-t="poser"></button></menu>
+  </form>
+</dialog>
+<dialog id="macro-creee" aria-labelledby="macro-creee-titre">
+  <header>
+    <strong id="macro-creee-titre"></strong>
+    <button id="macro-creee-profil" data-t="enregistrer_profil"></button>
+    <button id="macro-creee-telecharger" data-t="telecharger"></button>
+    <button id="macro-creee-fermer" data-t="fermer"></button>
+  </header>
+  <pre></pre>
+</dialog>
+<dialog id="comparaison" aria-labelledby="comparaison-titre">
+  <header>
+    <strong id="comparaison-titre"></strong>
+    <button id="comparaison-fermer" data-t="fermer"></button>
+  </header>
+  <table>
+    <thead><tr>
+      <th data-t="nature"></th><th data-t="type_objet"></th><th data-t="objet_col"></th>
+      <th data-t="propriete"></th><th data-t="avant"></th><th data-t="apres"></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</dialog>
+<dialog id="conflit" aria-labelledby="conflit-titre" aria-describedby="conflit-texte">
+  <header><strong id="conflit-titre" data-t="conflit_titre"></strong></header>
+  <p id="conflit-texte"></p>
+  <table>
+    <thead><tr>
+      <th data-t="conflit_identifiant"></th><th data-t="conflit_nom"></th><th data-t="conflit_courriel"></th>
+      <th data-t="conflit_cible"></th><th data-t="conflit_depuis"></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="conflit-erreur" role="alert"></p>
+  <menu><button type="button" id="conflit-fermer" data-t="conflit_fermer"></button><button type="button" id="conflit-reprendre" data-t="conflit_reprendre"></button></menu>
+</dialog>
+<dialog id="saisie" aria-labelledby="saisie-titre" aria-describedby="saisie-texte">
+  <form id="saisie-formulaire" method="dialog" novalidate>
+    <header><strong id="saisie-titre"></strong></header>
+    <p id="saisie-texte"></p>
+    <div id="saisie-champs"></div>
+    <p id="saisie-erreur" role="alert"></p>
+    <menu><button type="button" id="saisie-annuler" data-t="annuler"></button><button type="submit" id="saisie-ok" data-t="ok"></button></menu>
+  </form>
+</dialog>
+<dialog id="connexion" aria-labelledby="connexion-titre">
+  <form id="connexion-formulaire">
+    <h2 id="connexion-titre" data-t="connexion"></h2>
+    <label><span data-t="identifiant_connexion"></span><input id="connexion-identifiant" autocomplete="username" required></label>
+    <label><span data-t="mot_de_passe"></span><input id="connexion-mdp" type="password" autocomplete="current-password" required></label>
+    <p id="connexion-erreur" role="alert"></p>
+    <button type="submit" data-t="se_connecter"></button>
+    <button type="button" id="connexion-oidc" hidden></button>
+  </form>
+</dialog>
+<dialog id="atelier" class="atelier"></dialog>
+<dialog id="admin" aria-labelledby="admin-titre">
+  <header>
+    <strong id="admin-titre" data-t="admin_titre"></strong>
+    <button id="admin-affecter" data-t="admin_affecter"></button>
+    <button id="admin-fermer" data-t="fermer"></button>
+  </header>
+  <p class="em-aide" data-t="admin_aide"></p>
+  <table>
+    <thead><tr><th data-t="admin_utilisateur"></th><th data-t="admin_role"></th><th data-t="admin_portee"></th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+</dialog>
+<dialog id="raccourcis" aria-labelledby="raccourcis-titre">
+  <header>
+    <strong id="raccourcis-titre" data-t="a_raccourcis"></strong>
+    <button id="raccourcis-fermer" data-t="fermer"></button>
+  </header>
+  <div id="raccourcis-corps"></div>
+</dialog>
+<div id="message" role="status"></div>
+<div id="signal" role="status" aria-live="polite" hidden><span></span> <button id="signal-recharger" data-t="recharger" hidden></button></div>
+<script type="module" src="editeur.js"></script>
+</body>
+</html>

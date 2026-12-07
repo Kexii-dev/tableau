@@ -1,0 +1,53 @@
+# Macro de fenêtre « départ relais » : disjoncteur, relais et deux bornes.
+# Coordonnées relatives au point d'insertion (port 1 du disjoncteur), grille de 2,5 mm.
+# Variables (objets de remplacement) et jeux de valeurs : numéro du départ, libellé, tension et relais.
+# Deux variantes de représentation : A verticale (de haut en bas), B horizontale (de gauche à droite), chacune avec
+# son bord de macro (`cadre`), posé par « insérer aussi le bord de macro ».
+macros:
+  - code: depart-relais
+    type: fenetre
+    nom: {fr: Départ relais, de: Relaisabgang, en: Relay feeder}
+    description: {fr: "Disjoncteur, relais et deux bornes ; la bobine entre les bornes 1 et 2"}
+    variables:
+      - {nom: n, description: {fr: "Numéro du départ (repères -F, -K, -X)"}, defaut: "1"}
+      - {nom: libelle, description: {fr: Libellé du départ}, defaut: Départ}
+      - {nom: tension, description: {fr: Tension du départ}, defaut: "+24VDC"}
+      - {nom: relais, description: {fr: Article du relais}, defaut: "volta:RL-24-1W"}
+    jeux:
+      - nom: 24V
+        description: {fr: Commande en 24 V DC}
+        valeurs: {tension: "+24VDC", relais: "volta:RL-24-1W"}
+      - nom: 48V
+        description: {fr: Commande en 48 V DC}
+        valeurs: {tension: "+48VDC", relais: "volta:RL-48-1W"}
+    appareils:
+      - {identifiant: "-F{n}", article: "volta:MCB-C10-1P", libelle: "Protection {libelle}"}
+      - {identifiant: "-K{n}", article: "{relais}", libelle: "{libelle}"}
+      - identifiant: "-X{n}"
+        libelle: "Bornes {libelle}"
+        bornes: [{article: "acme:TB-2.5-GR", nombre: 2}]
+    variantes:
+      - code: A
+        nom: {fr: Verticale, de: Senkrecht, en: Vertical}
+        placements:
+          - {appareil: "-F{n}", x: 0, y: 0}                                       # 1 (0, 0) haut, 2 (0, 20) bas
+          - {appareil: "-X{n}", fonction: etage, designation: "1", x: -2.5, y: 30}  # (0, 30) – (0, 40)
+          - {appareil: "-K{n}", fonction: bobine, x: -5, y: 50}                    # A1 (0, 50), A2 (0, 70)
+          - {appareil: "-X{n}", fonction: etage, designation: "2", x: -2.5, y: 80}  # (0, 80) – (0, 90)
+        potentiels:
+          - {x: 0, y: 25, tension: "{tension}"}
+        objets:
+          - {type: texte, x: 10, y: 0, contenu: "{libelle}"}
+        cadre: {x: -10, y: -5, largeur: 45, hauteur: 100}                         # bord de macro gardé
+      - code: B
+        nom: {fr: Horizontale, de: Waagerecht, en: Horizontal}
+        placements:
+          - {appareil: "-F{n}", x: 0, y: 0, rotation: 270}                                       # 1 (0, 0) gauche, 2 (20, 0) droite
+          - {appareil: "-X{n}", fonction: etage, designation: "1", x: 30, y: 2.5, rotation: 270}  # (30, 0) – (40, 0)
+          - {appareil: "-K{n}", fonction: bobine, x: 50, y: 5, rotation: 270}                    # A1 (50, 0), A2 (70, 0)
+          - {appareil: "-X{n}", fonction: etage, designation: "2", x: 80, y: 2.5, rotation: 270}  # (80, 0) – (90, 0)
+        potentiels:
+          - {x: 25, y: 0, tension: "{tension}"}
+        objets:
+          - {type: texte, x: 0, y: 10, contenu: "{libelle}"}
+        cadre: {x: -5, y: -10, largeur: 100, hauteur: 30}

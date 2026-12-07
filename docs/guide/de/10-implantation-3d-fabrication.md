@@ -1,0 +1,124 @@
+# Aufbau, 3D und Fertigung {#implantation-3d-et-fabrication}
+
+Der Montageaufbau ist der massstäbliche Aufbau des Schaltschranks, wie der Montageaufbau (interaktiv) von EPLAN:
+Gehäuse, Montageplatte, Tragschienen, Kabelkanäle, Betriebsmittel in ihren echten Abmessungen. Daraus entstehen die
+Aufbauliste, die Drahtlängen, das 3D-Modell und die Bohrbilder.
+
+![Eine Montageaufbau-Seite](images/implantation.jpg)
+
+## Die Seite anlegen {#creer-la-page}
+
+**Datei › Neue Seite…**, Typ **Montageaufbau**: Wählen Sie das Strukturkennzeichen des Schaltschranks (`=A1+S01`), den
+Massstab (1:5) und die Ansicht (vorne, Tür, links, rechts). Tür und Seitenwände sind weitere Seiten desselben
+Schaltschranks. Die Ansicht «Schrankaufbau» im Projektbereich führt dorthin.
+
+## Gehäuse, Montageplatte und Tragschienen setzen {#poser-l-armoire-la-plaque-les-rails}
+
+Die Werkzeuge liegen unter **Einfügen › Montageaufbau** und in der Symbolleiste, wenn eine Montageaufbau-Seite geöffnet ist:
+
+| Werkzeug | Was man anklickt |
+|---|---|
+| Gehäuse | die linke obere Ecke, dann den Artikel (oder die Grösse) |
+| Montageplatte | **im Gehäuse**: Die Platte wird automatisch zentriert; ausserhalb eines Gehäuses ihre linke obere Ecke; dann den Artikel (oder die Grösse) |
+| Tür | die linke obere Ecke; sie übernimmt die Abmessungen des Gehäuses am Ort oder ihres Artikels |
+| Tragschiene, Kabelkanal, Routingpfad | den Anfang, dann die vorgeschlagene Länge und den Artikel; <kbd>R</kbd> wechselt vor dem Klick zwischen waagrecht und senkrecht |
+| Ausbruch, Sperrfläche, Verdrahtungsdurchbruch, Verlegebereich | die linke obere Ecke, dann die Grösse (ein Ausbruch kann rund sein oder eine freie Kontur haben) |
+| Kabeleinführung | die Mitte der Kabelverschraubung |
+
+**Fangen und Hilfslinien** (wie das Fangen in EPLAN Pro Panel). Beim Setzen folgt die Vorschau des Objekts dem
+Mauszeiger und rastet an den Kanten und Mitten benachbarter Objekte ein (Gehäuse, Montageplatte, Tragschienen,
+Kabelkanäle, Betriebsmittel), sobald sie in die Nähe kommt: Eine **gestrichelte Linie** zeigt die gefundene
+Ausrichtung, eine **Bemassung** den Abstand zum nächsten Nachbarn oder zum Rand der Platte. Das Ziehen eines
+gesetzten Objekts (oder einer Auswahl) rastet genauso ein. Mit gedrückter <kbd>Alt</kbd>-Taste setzen oder
+verschieben Sie ohne Fangen (nur das Raster der Statusleiste bleibt); ausserhalb des Setzens verschiebt
+<kbd>Alt</kbd> + Ziehen die Ansicht, wie die mittlere Maustaste.
+
+**Tragschienen, Kabelkanäle, Pfade.** Der Anfang rastet am Rand der Platte, am Ende oder an der Kante eines
+vorhandenen Profils ein: Drei Tragschienen beginnen nicht mehr bei 549,5, 552,5 und 555,5 mm. Die Vorschau schlägt
+die Länge bis zum gegenüberliegenden Rand der Platte vor, oder bis zur ersten Tragschiene oder zum ersten Kabelkanal
+im Weg («438,5 mm → P1»): Ein senkrechter Kabelkanal unter einem waagrechten reicht bis zum nächsten. Der Klick
+öffnet das Fenster mit dieser Länge und dem **Abstand zum vorherigen Profil** (dem oberen, bei einem senkrechten
+dem linken): Sie korrigieren das eine oder das andere über die Tastatur, <kbd>Eingabe</kbd> bestätigt. Ohne Platte
+oder Profil davor ist die vorgeschlagene Länge die zuletzt eingegebene.
+
+**Zentrieren, ausrichten, verteilen.** Rechtsklick auf eine Montageplatte › «Im Gehäuse zentrieren» zentriert eine
+nach Augenmass gesetzte Platte neu (was darauf liegt, folgt). Mehrere Objekte ausgewählt (<kbd>Umschalt</kbd> +
+Klick oder ein Rechteck): Rechtsklick › «Ausrichten und verteilen» oder **Bearbeiten › Ausrichten und verteilen**:
+links, rechts, oben oder unten ausrichten, horizontal oder vertikal zentrieren (am Rechteck, das die Auswahl
+umschliesst), horizontal oder vertikal verteilen (die beiden äussersten bleiben, die Abstände werden gleich;
+mindestens drei Objekte). Eine Tragschiene nimmt ihre Betriebsmittel mit. Jeder Befehl ist ein einziger Vorgang:
+<kbd>Strg+Z</kbd> macht ihn auf einmal rückgängig.
+
+Nach dem Setzen bleibt das Objekt ausgewählt und das Werkzeug schliesst sich, wie bei einem im Schaltplan gesetzten
+Symbol. Bei einem ausgewählten Objekt: Ziehen verschiebt es, <kbd>D</kbd> stellt seine Länge oder Grösse ein,
+<kbd>N</kbd> setzt Zubehör auf eine Tragschiene (Endhalter, Abschlussplatte), <kbd>Entf</kbd> löscht es.
+<kbd>R</kbd> oder <kbd>Tab</kbd> dreht eine Tragschiene, einen Kabelkanal oder einen Pfad um seinen Anfang zwischen
+waagrecht und senkrecht; eine Tragschiene nimmt ihre Betriebsmittel und ihr Zubehör mit, die sich mit ihr drehen.
+Gehäuse, Montageplatte und Ausbruch lassen sich nicht drehen, und nichts wird gespiegelt (<kbd>M</kbd>).
+«Vorgeschlagenes Zubehör…» (Rechtsklick) setzt das Zubehör, das der Artikel vorsieht.
+
+Der Artikel lässt sich nach dem Setzen ändern, wie in den Objekteigenschaften von EPLAN Pro Panel: Der Bereich
+**Eigenschaften** eines ausgewählten Objekts zeigt seinen Typ, seine Grösse und seinen Artikel, und die
+Schaltfläche **Artikel tauschen…** (auch per Rechtsklick) öffnet dieselbe Artikelauswahl wie beim Setzen; ein leeres
+Feld entfernt den Artikel. Die Abmessungen folgen dem Artikel wie beim Setzen: Eine Tragschiene oder ein Kabelkanal
+übernimmt die Profilbreite des Artikels (Länge und Achse bleiben, ebenso die Betriebsmittel); Gehäuse, Montageplatte
+und Tür übernehmen seine Grösse, die linke obere Ecke bleibt. Wird der Artikel entfernt, bleibt die Grösse.
+<kbd>Strg+Z</kbd> macht den Wechsel rückgängig. Eine ohne Artikel gesetzte Tragschiene bohrt nichts: Erhält sie
+ihren Artikel (zum Beispiel `TS35-7.5`), erscheinen ihre Gewindebohrungen in den Bearbeitungen, ohne sie neu zu
+setzen. Ein Pfad, ein Verlegebereich und eine Sperrfläche haben keinen Artikel.
+
+## Betriebsmittel platzieren {#placer-les-appareils}
+
+**Fenster › Navigatoren › Montageaufbau-Navigator** listet die Betriebsmittel des Schaltschranks, platzierte und nicht
+platzierte. Klicken Sie ein nicht platziertes Betriebsmittel an, dann die Seite: Auf einer Tragschiene rastet es
+ein; das Fangen richtet es auch an den Kanten und Mitten benachbarter Betriebsmittel aus (<kbd>Alt</kbd>: ohne
+Fangen). Eine Klemmleiste wird Klemme für Klemme platziert, eine nach der anderen.
+Im Betriebsmittel-Navigator tut Rechtsklick › «Im Montageaufbau platzieren» dasselbe.
+
+Ein platziertes Betriebsmittel: entlang der Tragschiene ziehen, <kbd>R</kbd> oder <kbd>Tab</kbd> dreht es um eine
+Vierteldrehung (<kbd>Umschalt+Tab</kbd> in die andere Richtung). Rechtsklick › «Im Schaltplan zeigen» führt zu
+seinem Symbol; vom Schaltplan aus führt «Gehe zu» zu seinem Aufbau.
+
+Der Montageaufbau-Navigator stellt auch **Massstab**, **Bemassung** und **Ansicht** der Seite ein.
+
+## Drähte routen {#router-les-fils}
+
+**Projekt › Drähte routen…** berechnet den Weg jedes Drahts und jedes Kabels durch die Kabelkanäle, von Anschluss
+zu Anschluss: Länge, durchlaufene Kabelkanäle. Das Ergebnis dient der Liste der gerouteten Drähte und der
+Konfektionierung. Nach einer Verschiebung wird das Routing als veraltet markiert: Routen Sie neu.
+
+- **Ansicht › Gezeichnete Strecken** zeigt auf der Seite die von Hand vorgegebenen Strecken.
+- **Einfügen › Montageaufbau › Verlegestrecke zeichnen** gibt den Weg eines Drahts Punkt für Punkt vor. Die Statusleiste
+  beschreibt die Tasten: Klick für einen Punkt, <kbd>Eingabe</kbd> zum Bestätigen, <kbd>Esc</kbd> zum Beenden.
+
+## 3D-Ansicht {#vue-3d}
+
+**Ansicht › 3D-Ansicht des Schaltschranks** öffnet den Schaltschrank in 3D: Ziehen dreht, Rechtsklick oder
+<kbd>Umschalt</kbd> + Ziehen verschiebt, das Mausrad zoomt. Die Schaltflächen öffnen die Tür, zeigen die gerouteten
+Drähte, zeichnen eine Strecke und exportieren das Modell (glTF `.glb` oder STEP `.step`). <kbd>Esc</kbd> schliesst
+die Ansicht.
+
+Ein Betriebsmittel auf einer Tragschiene sitzt auf der Vorderseite seiner Schiene, in der Tiefe seines Artikels
+(über der Schiene gemessen). Sein 3D-Modell, falls vorhanden, kann mit seinem Haken in die Schiene hineinragen: Das
+ist normal und keine Kollision (Kollisionen werden aus den Abmessungen des Artikels berechnet). Siehe
+[Artikel erstellen und importieren](19-atelier-articles.md).
+
+![Der Schaltschrank in 3D](images/vue-3d.jpg)
+
+## Bearbeitungen und Bohrbild {#usinages-et-plan-de-percage}
+
+**Ansicht › Bearbeitungen…** (oder **Datei › Exportieren › Bearbeitungen…**) zeigt die Bohrungen,
+Gewindebohrungen und Ausbrüche jedes Bauteils (Montageplatte, Tür, Seitenwände), bemasst ab der linken unteren Ecke.
+Ausgegeben werden:
+
+- das DXF des Bauteils, ein CSV, oder alles in einer `.zip`;
+- die Dateien der gewählten Maschine, in ihrem Koordinatensystem: ISO-G-Code, NC-DXF, CSV oder eine im Standard
+  einstellbare Zeilenvorlage. Die eigenen Formate von Rittal Perforex und Steinhauer werden nicht geschrieben; deren
+  Software liest das DXF ein.
+
+Die Befestigungen einer Tragschiene oder eines Kabelkanals werden gleichmässig zwischen der ersten und der letzten
+verteilt, die im Abstand `bout` von den Enden sitzen; der `pas` der Vorlage ist der grösste Abstand (Kabelkanal von
+400 mm: 30, 200, 370); `repartition: fixe` in der Vorlage hält einen festen Abstand ein, wie EPLAN.
+
+Eine Sperrfläche meldet jede Bohrung, die in sie hineinreicht; die einer Tragschiene oder eines Kabelkanals werden
+knapp aus der Fläche hinaus verschoben, wenn Platz ist.

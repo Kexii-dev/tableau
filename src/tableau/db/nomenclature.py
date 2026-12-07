@@ -1,0 +1,217 @@
+"""Nomenclature calculée (rapport « liste d'articles » d'EPLAN).
+
+Une **position** est une fonction principale portant des articles (`-K1`, `-X1:3`, la définition de
+bornier `-X1` et ses accessoires, la définition de câble `-W1`), ou un pont de bornes portant un
+article (`-X1:1/2`). Elle donne une ligne par article, puis une ligne par composant d'un ensemble et
+par accessoire de la liste fixe de l'article. Un **câble** se compte en mètres, comme dans EPLAN :
+quantité = longueur du câble (`proprietes["longueur"]`) × quantité de l'article, unité `m` ; un **câble
+confectionné** (longueur fixe, fiches comprises) se compte à la pièce, et ses fiches ne comptent pas à part
+(EPLAN : les fiches du module « In Stückliste unterdrücken »). Les objets
+d'implantation portant un article (pages d'implantation) sont aussi des positions, repérées par la structure
+de leur page et leur désignation (`=A1+S01 R1`) : un rail ou une goulotte en mètres (sa longueur), une
+plaque de montage ou une armoire à la pièce. `regrouper` additionne les quantités par article (liste d'articles récapitulative).
+
+Rien n'est stocké : la nomenclature se recalcule depuis les appareils.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from tableau.constats import Constat, avertissement, dans_les_langues, msg
+from tableau.db.bibliotheque import Article, OffreFournisseur, StatutOffre
+from tableau.db.depot_bibliotheque import article_par_cle
+from tableau.db.projets import Appareil, Projet, dans_structure, structure_de, texte_structure
+
+
+def texte_langue(textes: dict[str, str] | None, langue: str, defaut: str | None = None) -> str | None:
+    """Texte multilingue dans la langue voulue, sinon la langue par défaut, sinon la première ; tel qu'il
+    s'affiche (parties exclues de la traduction sans leurs accolades `{{…}}`, comme EPLAN)."""
+    from tableau.traduction import affichable
+
+    if not textes:
+        return None
+    return affichable(dans_les_langues(textes, langue, defaut))
+
+
+@dataclass
+class LigneNomenclature:
+    structure: str
+    repere: str
+    type: str
+    """`article`, `composant` (d'un ensemble) ou `accessoire`."""
+    quantite: float
+    unite: str | None = None
+    """`m` pour un câble (quantité = longueur) ; vide : pièces."""
+    article: str | None = None
+    fabricant: str | None = None
+    fabricant_nom: str | None = None
+    fabricant_court: str | None = None
+    reference: str | None = None
+    designation: str | None = None
+    categorie: str | None = None
+    version_article: int | None = None
+    identifiants: dict[str, str] = field(default_factory=dict)
+    libelle: str | None = None
+    """Libellé de l'appareil."""
+    proprietes: dict[str, Any] = field(default_factory=dict)
+    """Propriétés libres de l'appareil."""
+    fournisseur: str | None = None
+    fournisseur_nom: str | None = None
+    fournisseur_court: str | None = None
+    reference_fournisseur: str | None = None
+    prix: float | None = None
+    devise: str | None = None
+    rang: int = 1
+    """Rang de la ligne dans sa position (1 = première)."""
+    nb_lignes_position: int = 1
+    reperes: list[str] = field(default_factory=list)
+
+    @property
+    def premiere(self) -> bool:
+        return self.rang == 1
+
+    @property
+    def montant(self) -> float | None:
+        return None if self.prix is None else round(self.prix * self.quantite, 4)
+
+    def en_dict(self) -> dict[str, Any]:
+        d = {k: getattr(self, k) for k in self.__dataclass_fields__}
+        d.update(premiere=self.premiere, composee=self.nb_lignes_position > 1, montant=self.montant,
+                 reperes=", ".join(self.reperes) or self.repere)
+        return d
+
+
+@dataclass
+class Nomenclature:
+    lignes: list[LigneNomenclature]
+    constats: list[Constat]
+
+    def totaux(self) -> dict[str, float]:
+        t: dict[str, float] = {}
+        for l in self.lignes:
+            if l.article:
+                t[l.article] = t.get(l.article, 0) + l.quantite
+        return dict(sorted(t.items()))
+
+
+def _offre(article: Article) -> OffreFournisseur | None:
+    actives = sorted((o for o in article.offres if o.statut == StatutOffre.ACTIVE), key=lambda o: o.fournisseur.code)
+    return actives[0] if actives else None
+
+
+def _ligne(base: dict[str, Any], article: Article, quantite: float, type_: str, langue: str, defaut: str) -> LigneNomenclature:
+    l = LigneNomenclature(quantite=quantite, type=type_, **base)
+    l.article, l.fabricant, l.fabricant_nom, l.reference = article.cle, article.fabricant.code, article.fabricant.nom, article.reference
+    l.fabricant_court = article.fabricant.code_court or article.fabricant.nom
+    l.designation = texte_langue(article.designation, langue, defaut)
+    l.categorie, l.version_article = article.categorie, article.version
+    for i in article.identifiants:
+        l.identifiants.setdefault(i.schema, i.valeur)
+    offre = _offre(article)
+    if offre is not None:
+        l.fournisseur, l.fournisseur_nom = offre.fournisseur.code, offre.fournisseur.nom
+        l.fournisseur_court = offre.fournisseur.code_court or offre.fournisseur.nom
+        l.reference_fournisseur, l.prix, l.devise = offre.reference_fournisseur, offre.prix, offre.devise
+    return l
+
+
+def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | None = None, structure: str | None = None,
+             regrouper: bool = False) -> Nomenclature:
+    """Nomenclature du projet, ou des seuls appareils donnés, ou de ceux de la structure `structure`
+    (`+S01` : le lieu de montage S01 et ses niveaux inférieurs, voir `dans_structure`)."""
+    from tableau.db.depot_projets import fonction_externe, lire_structure
+
+    langue = projet.langue
+    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
+    profil = projet.profil
+    cache: dict[str, Article | None] = {}
+
+    def article(cle: str) -> Article | None:
+        if cle not in cache:
+            cache[cle] = article_par_cle(session, profil, cle)
+        return cache[cle]
+
+    choisis = list(appareils) if appareils is not None else list(projet.appareils)
+    if structure:
+        filtre = lire_structure(structure)
+        choisis = [a for a in choisis if dans_structure(a, filtre)]
+    choisis.sort(key=lambda a: a.repere)
+    lignes: list[LigneNomenclature] = []
+    constats: list[Constat] = []
+    def position(ap: Appareil | None, repere: str, articles: list[tuple[Article, float]], base: dict[str, Any] | None = None,
+                 metres: float | None = None) -> None:
+        from tableau.db.depot_cables import article_est_cable, article_est_confectionne, lire_longueur
+
+        if base is None:
+            base = dict(structure=texte_structure(ap), repere=repere, libelle=texte_langue(ap.libelle, langue, defaut),
+                        proprietes=dict(ap.proprietes))
+        position: list[LigneNomenclature] = []
+        for art, quantite in articles:
+            ligne = _ligne(base, art, quantite, "article", langue, defaut)
+            if metres is not None:  # rail, goulotte : compté en mètres (longueur posée)
+                ligne.quantite, ligne.unite = round(metres * quantite, 4), "m"
+            elif article_est_cable(art) and not article_est_confectionne(art):  # câble : compté en mètres (longueur du câble)
+                longueur = lire_longueur(ap.proprietes.get("longueur"))
+                if longueur is None:
+                    constats.append(avertissement("nomenclature.longueur", msg("nomenclature.longueur"), repere))
+                else:
+                    ligne.quantite, ligne.unite = round(longueur * quantite, 4), "m"
+            position.append(ligne)
+            for type_, liste in (("composant", art.composition), ("accessoire", art.accessoires)):
+                for x in liste or []:
+                    a = article(x["article"])
+                    if a is None:
+                        constats.append(avertissement("nomenclature.article", msg(f"nomenclature.article.{type_}", article=x["article"]), repere))
+                        continue
+                    position.append(_ligne(base, a, quantite * float(x.get("quantite", 1)), type_, langue, defaut))
+        for rang, l in enumerate(position, 1):
+            l.rang, l.nb_lignes_position = rang, len(position)
+            l.reperes = [l.repere]
+        lignes.extend(position)
+
+    for ap in choisis:
+        if ap.cable_id is not None:
+            continue  # fiche d'un câble confectionné : comptée avec le câble (EPLAN : « In Stückliste unterdrücken »)
+        for f in sorted(ap.principales, key=lambda f: f.ordre):
+            if f.articles and not fonction_externe(f):  # fonction externe : hors de la nomenclature (EPLAN)
+                position(ap, f.repere, [(af.article, af.quantite) for af in f.articles])
+        # Ponts de bornes portant un article (peigne, pont enfichable) : une position par pont.
+        for p in sorted(ap.ponts, key=lambda p: (p.borne_a.ordre, p.borne_b.ordre)):
+            if p.article is not None:
+                position(ap, f"{p.borne_a.repere}/{p.borne_b.designation}", [(p.article, p.quantite)])
+    if appareils is None:
+        # Objets d'implantation portant un article : plaque, armoire (pièce), rail, goulotte (mètres).
+        from tableau.db.depot_implantation import NOMS, positions_nomenclature
+
+        filtre = lire_structure(structure) if structure else {}
+        for page, o in positions_nomenclature(session, projet, filtre):
+            structure_page = "".join(r.texte for a, r in structure_de(page).items() if a != "&")
+            repere = f"{structure_page} {o.designation}".strip()
+            base = dict(structure=structure_page, repere=repere, libelle=f"{NOMS[o.type]} {o.designation}", proprietes={})
+            position(None, repere, [(o.article, 1)], base, round(o.longueur / 1000, 4) if o.type in ("rail", "goulotte") else None)
+    if regrouper:
+        lignes = _regrouper(lignes)
+    return Nomenclature(lignes, constats)
+
+
+def _regrouper(lignes: list[LigneNomenclature]) -> list[LigneNomenclature]:
+    """Une ligne par article **et par unité**, quantités additionnées, repères listés : un câble compté en mètres
+    (longueur saisie) et le même câble compté en pièces (longueur manquante) restent deux lignes, comme EPLAN ne
+    totalise que des quantités de même unité."""
+    groupes: dict[tuple[str | None, str | None], LigneNomenclature] = {}
+    for l in lignes:
+        cle = (l.article, l.unite)
+        g = groupes.get(cle)
+        if g is None:
+            g = groupes[cle] = LigneNomenclature(**{k: getattr(l, k) for k in l.__dataclass_fields__ if k != "reperes"},
+                                                 reperes=list(l.reperes))
+            g.rang = g.nb_lignes_position = 1
+        else:
+            g.quantite += l.quantite
+            g.reperes += [r for r in l.reperes if r not in g.reperes]
+    return sorted(groupes.values(), key=lambda l: (l.fabricant or "", l.reference or "", l.unite or ""))

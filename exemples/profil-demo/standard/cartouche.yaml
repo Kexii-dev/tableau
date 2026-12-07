@@ -1,0 +1,19 @@
+cartouches:
+  - code: a3-paysage
+    format: A3
+    orientation: paysage
+    grille: {colonnes: ["1", "2", "3", "4", "5", "6", "7", "8"], lignes: [A, B, C, D, E, F]}
+    champs:
+      - {code: titre, source: projet.titre}
+      - {code: indice, source: revision.indice}
+      # Révision de la page (indice propre à la page, comme la révision de page d'EPLAN) et sa vérification.
+      - {code: indice_page, source: page.revision.indice, libelle: {fr: Ind. page, de: Seitenindex, en: Page rev.}}
+      - {code: verifie, source: page.revision.verifie, libelle: {fr: Vérifié, de: Geprüft, en: Checked}}
+      - {code: valide, source: page.revision.valide, libelle: {fr: Validé, de: Freigegeben, en: Approved}}
+      - {code: structure, source: structure.texte}
+      - {code: page, source: page.numero}
+      - {code: total, source: page.page_x_sur_n}
+      - {code: echelle, source: page.echelle, libelle: {fr: Échelle, de: Massstab, en: Scale}}
+      # Marque de modification (Änderungsvermerk) : l'indice en cours tant que la page a changé depuis
+      # la dernière révision figée, vide sinon.
+      - {code: modification, source: page.modification, libelle: {fr: Modif., de: Änderung, en: Change}}

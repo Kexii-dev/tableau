@@ -1,0 +1,12 @@
+[Unit]
+Description=Tunnel Cloudflare pour tableau
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --config /etc/cloudflared/tableau.yml run tableau
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

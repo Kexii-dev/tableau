@@ -1,0 +1,7 @@
+# /etc/cloudflared/tableau.yml (root, 600) ; l'identifiant du tunnel est rempli au déploiement
+tunnel: tableau
+credentials-file: /etc/cloudflared/<ID>.json
+ingress:
+  - hostname: tableau.exemple.ch
+    service: http://127.0.0.1:3090
+  - service: http_status:404

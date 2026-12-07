@@ -1,0 +1,66 @@
+# Connections and potentials {#liaisons-et-potentiels}
+
+## Autoconnecting {#l-autoconnexion}
+
+As in EPLAN, a connection comes from **alignment**: two connection points facing each other, on the same row or the
+same column, with no other point between them, are connected. There is no wire to draw between two aligned symbols.
+Move a symbol: its connections follow or disappear with the alignment. While placing and moving,
+[alignment guides](04-symboles-et-appareils.md#reperes-d-alignement) show the aligned points, in green
+when the connection will be made.
+
+To change direction or branch off, place **connection symbols** (**Insert** menu):
+
+| Tool | Key | Use |
+|---|---|---|
+| Angle | <kbd>A</kbd> | a 90° bend |
+| T junction | <kbd>J</kbd> | one feed to two targets |
+| Double junction | <kbd>X</kbd> | a connected crossing |
+| Interruption point | <kbd>I</kbd> | the wire continues on another page |
+
+Before clicking, <kbd>R</kbd> rotates the symbol. On a placed T, <kbd>O</kbd> changes the **wiring order** (which
+target is wired first) and <kbd>D</kbd> its representation (as a T or as a dot).
+
+## Connection line {#ligne-de-liaison}
+
+When two points are not aligned, **Insert › Connection line** (<kbd>F</kbd>): click the first connection
+point, click elsewhere to make bends, then click the second point. A double-click or
+<kbd>Enter</kbd> finishes; <kbd>Esc</kbd> cancels. The line follows its point when the symbol moves.
+
+## Interruption points {#interruptions}
+
+An interruption point carries a **key** (often the name of the potential, `L1`, `24V`), asked for when it is placed.
+Two interruption points with the same key are connected, even on two pages: each one shows the cross-reference to the
+other (`/12.3`). To change the key: right-click › "Rename interruption point…".
+
+## Potentials {#potentiels}
+
+**Insert › Potential definition point** (<kbd>P</kbd>), then a click on a connection. The window asks for the name
+(empty: computed), the voltage (`+24VDC`, `230VAC`), the nature, the role (`L1`, `N`, `PE`, plus, minus, signal…), the
+colour (`RD`, `BU`, `BK`…) and the cross-section. The potential propagates to everything connected, through the
+terminals and the feed-through contacts.
+
+- **Window › Navigators › Potential navigator** lists them with their nature, their terminals and the pages
+  they pass through; a click takes you to the page. The ✎ button edits a potential (name, type, voltage, colour,
+  cross-section).
+- Right-click a wire › "Highlight potential": all the wires of the potential light up in the selection colour (blue).
+  <kbd>Esc</kbd> clears it.
+
+## Connection definition points {#definitions-de-liaison}
+
+**Insert › Connection definition point** (<kbd>L</kbd>), then a click on a segment: number, colour, cross-section,
+pair index. It applies to the connections that pass through this segment and takes precedence over the potential.
+Right-click › "External connection" leaves the connection out of the connection list and of the cable checks (it
+stays in the terminal strip).
+
+## Numbering connections {#numeroter-les-liaisons}
+
+**Project › Number connections…** sets the numbers according to the profile's format (per connection, per potential,
+per page and column, or source and target). Two modes:
+
+- "only connections without a number";
+- "renumber everything (automatic numbers are removed)": the numbers set manually stay.
+
+## Single-line diagram {#schema-unifilaire}
+
+On a single-line page, one symbol represents several conductors (a three-phase motor feeder drawn as a single line).
+Select the symbol and press <kbd>D</kbd> (or right-click › "Number of conductors…") to say how many.

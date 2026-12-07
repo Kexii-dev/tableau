@@ -1,0 +1,11 @@
+# Profil de démonstration : organisation fictive, valeurs génériques.
+# Sert d'exemple de format et de jeu de test au noyau.
+code: demo
+nom: Profil de démonstration
+version: "1"
+notes: Exemple fictif, sans valeur normative.
+organisation:
+  nom: Exemple SA
+  langues: [fr, de, en]
+  langue_defaut: fr
+  equipes: [Bureau d'études, Atelier]

@@ -1,0 +1,56 @@
+# Fiches (connecteurs), comme EPLAN : la définition de fiche est la fonction principale et porte l'article ;
+# chaque broche est une fonction du modèle de fonctions, désignée par son numéro : broche mâle (Stift),
+# broche femelle (Buchse) ou paire broche mâle/femelle (Stift-Buchse-Paar, deux points traversants).
+# Sans points dans le modèle, une broche prend les points de sa définition, désignés par son numéro.
+articles:
+  - fabricant: acme
+    reference: CON-M12-4M
+    designation: {fr: "Fiche M12 mâle, 4 broches", de: "Stecker M12 Stift, 4-polig", en: "M12 male connector, 4 pins"}
+    categorie: fiche/circulaire
+    attributs: {poles: 4, Un: 250 V, In: 4 A}
+    fonctions:
+      - {definition: definition_fiche, nom: fiche, principale: true}
+      - {definition: broche_male, nom: "1", designation: "1"}
+      - {definition: broche_male, nom: "2", designation: "2"}
+      - {definition: broche_male, nom: "3", designation: "3"}
+      - {definition: broche_male, nom: "4", designation: "4"}
+  - fabricant: acme
+    reference: CON-M12-4F
+    designation: {fr: "Embase M12 femelle, 4 broches", de: "Einbaubuchse M12, 4-polig", en: "M12 female receptacle, 4 pins"}
+    categorie: fiche/circulaire
+    attributs: {poles: 4, Un: 250 V, In: 4 A}
+    fonctions:
+      - {definition: definition_fiche, nom: fiche, principale: true}
+      - {definition: broche_femelle, nom: "1", designation: "1"}
+      - {definition: broche_femelle, nom: "2", designation: "2"}
+      - {definition: broche_femelle, nom: "3", designation: "3"}
+      - {definition: broche_femelle, nom: "4", designation: "4"}
+  - fabricant: acme
+    reference: CON-M12-4F-C
+    designation: {fr: "Fiche femelle M12 de câble, 4 broches (surmoulée)", de: "Kabeldose M12, 4-polig (umspritzt)", en: "M12 female cable connector, 4 pins (moulded)"}
+    categorie: fiche/circulaire
+    attributs: {poles: 4, Un: 250 V, In: 4 A}
+    notes: "Fiche surmoulée d'un câble confectionné : ne se commande pas seule (acme:CBL-M12-4-2M)."
+    fonctions:
+      - {definition: definition_fiche, nom: fiche, principale: true}
+      - {definition: broche_femelle, nom: "1", designation: "1"}
+      - {definition: broche_femelle, nom: "2", designation: "2"}
+      - {definition: broche_femelle, nom: "3", designation: "3"}
+      - {definition: broche_femelle, nom: "4", designation: "4"}
+  - fabricant: acme
+    reference: CON-HD-6PE
+    designation: {fr: "Connecteur industriel 6 pôles + PE", de: "Industriesteckverbinder 6-polig + PE", en: "Industrial connector 6 poles + PE"}
+    categorie: fiche/industriel
+    attributs: {poles: 7, Un: 500 V, In: 16 A}
+    dimensions: {largeur: 44, hauteur: 58, profondeur: 40}
+    offres:
+      - {fournisseur: grossiste, reference: "400 106 000", prix: 24.50, devise: CHF}
+    fonctions:
+      - {definition: definition_fiche, nom: fiche, principale: true}
+      - {definition: broche_paire, nom: "1", designation: "1"}
+      - {definition: broche_paire, nom: "2", designation: "2"}
+      - {definition: broche_paire, nom: "3", designation: "3"}
+      - {definition: broche_paire, nom: "4", designation: "4"}
+      - {definition: broche_paire, nom: "5", designation: "5"}
+      - {definition: broche_paire, nom: "6", designation: "6"}
+      - {definition: broche_paire, nom: PE, designation: PE}

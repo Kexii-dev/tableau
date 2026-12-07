@@ -1,0 +1,16 @@
+# Table de lettres simples, dans la lignée de l'IEC 81346-2:2009.
+lettres:
+  - {lettre: A, libelle: {fr: Ensembles et unités de traitement, de: Baugruppen, en: Assemblies}, categories_articles: [automate, routeur, switch]}
+  - {lettre: B, libelle: {fr: Capteurs, de: Sensoren, en: Sensors}, categories_articles: [capteur]}
+  - {lettre: F, libelle: {fr: Protection, de: Schutzeinrichtungen, en: Protection}, categories_articles: [disjoncteur_modulaire, fusible, parafoudre]}
+  - {lettre: G, libelle: {fr: Alimentations, de: Stromversorgungen, en: Power supplies}, categories_articles: [alimentation, batterie]}
+  - {lettre: H, libelle: {fr: Signalisation, de: Meldeeinrichtungen, en: Signalling}, categories_articles: [voyant]}
+  - {lettre: K, libelle: {fr: Relais et contacteurs, de: Relais und Schütze, en: Relays and contactors}, categories_articles: [relais, contacteur]}
+  - {lettre: M, libelle: {fr: Moteurs, de: Motoren, en: Motors}, categories_articles: [moteur]}
+  - {lettre: P, libelle: {fr: Mesure, de: Messgeräte, en: Measuring}, categories_articles: [compteur]}
+  - {lettre: Q, libelle: {fr: Appareils de puissance, de: Leistungsschaltgeräte, en: Power switching}, categories_articles: [interrupteur_principal]}
+  - {lettre: S, libelle: {fr: Commande manuelle, de: Schalter und Taster, en: Switches}, categories_articles: [bouton]}
+  - {lettre: T, libelle: {fr: Transformateurs, de: Transformatoren, en: Transformers}, categories_articles: [transformateur]}
+  - {lettre: U, libelle: {fr: Convertisseurs, de: Umsetzer, en: Converters}, categories_articles: [convertisseur]}
+  - {lettre: W, libelle: {fr: Câbles et antennes, de: Leitungen und Antennen, en: Cables and antennas}, categories_articles: [cable, antenne]}
+  - {lettre: X, libelle: {fr: Bornes et connecteurs, de: Klemmen und Steckverbinder, en: Terminals and connectors}, categories_articles: [borne, bornier, prise, fiche]}

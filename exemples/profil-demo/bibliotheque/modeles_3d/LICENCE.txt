@@ -1,0 +1,9 @@
+Modèles 3D d'article du profil de démonstration de tableau (Pro Panel, étape 4)
+
+relais-6.2.glb  relais d'interface 6,2 mm (volta:RL-24-1W), glTF binaire, mètres
+voyant-22.stl   voyant 22 mm (volta:LED-22-GN), STL binaire, mm
+
+Faits pour tableau par ses auteurs (géométrie simple, sans rapport avec un produit réel), produits par
+exemples/fabriquer_modeles_3d.py. Versés au domaine public : CC0 1.0 Universel
+(https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Libres de copie, de modification et de
+redistribution, sans condition.

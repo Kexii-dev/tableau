@@ -1,0 +1,93 @@
+articles:
+  - fabricant: acme
+    reference: TB-2.5-GR
+    designation: {fr: "Borne de passage 2,5 mm², grise", de: "Durchgangsklemme 2,5 mm², grau", en: "Feed-through terminal 2.5 mm², grey"}
+    categorie: borne/passage
+    attributs: {Un: 800 V, In: 24 A, section_max: 4 mm², nb_conducteurs: 2, couleur: GY}
+    dimensions: {largeur: 5.2, hauteur: 60, profondeur: 35}
+    fixation: rail_din_35
+    identifiants: {gtin: "4006381333931", interne: D-0001}
+    offres:
+      - {fournisseur: grossiste, reference: "100 200 301", prix: 0.85, devise: CHF, quantite_min: 50, valide_du: 2026-01-01}
+    fonctions:
+      - definition: borne
+        nom: {fr: etage, de: Etage, en: level}
+        principale: true
+        niveau: 1
+        points: [{marquage: "1", point: entree}, {marquage: "2", point: sortie}]
+    accessoires: [{article: "acme:MK-5"}]
+  - fabricant: acme
+    reference: TB-2.5-PE
+    designation: {fr: "Borne de terre 2,5 mm²", de: "Schutzleiterklemme 2,5 mm²", en: "Ground terminal 2.5 mm²"}
+    categorie: borne/terre
+    attributs: {section_max: 4 mm², couleur: GNYE}
+    dimensions: {largeur: 5.2, hauteur: 60, profondeur: 35}
+    fixation: rail_din_35
+    fonctions:
+      - definition: borne
+        nom: {fr: etage, de: Etage, en: level}
+        principale: true
+        points: [{marquage: "1", point: entree, nature: pe}, {marquage: "2", point: sortie, nature: pe}]
+  - fabricant: acme
+    reference: DTB-2.5
+    designation: {fr: "Borne à deux étages 2,5 mm²", de: "Doppelstockklemme 2,5 mm²", en: "Double-level terminal 2.5 mm²"}
+    categorie: borne/etages
+    attributs: {section_max: 4 mm², couleur: GY}
+    dimensions: {largeur: 5.2, hauteur: 70, profondeur: 50}
+    fixation: rail_din_35
+    fonctions:
+      - definition: borne
+        nom: etage1
+        principale: true
+        niveau: 1
+        points: [{marquage: "1", point: entree}, {marquage: "2", point: sortie}]
+      - definition: borne
+        nom: etage2
+        niveau: 2
+        points: [{marquage: "3", point: entree}, {marquage: "4", point: sortie}]
+  # Borne de passage à quatre points (deux par côté), dessinée par deux symboles : la borne principale
+  # (Hauptklemme d'EPLAN, points 1 et 2, porte l'article) et une borne auxiliaire du même étage (3 et 4).
+  - fabricant: acme
+    reference: TB-2.5-4P
+    designation: {fr: "Borne de passage 2,5 mm², 4 points", de: "Durchgangsklemme 2,5 mm², 4 Anschlüsse", en: "Feed-through terminal 2.5 mm², 4 points"}
+    categorie: borne/passage
+    attributs: {section_max: 4 mm², nb_conducteurs: 4, couleur: GY}
+    dimensions: {largeur: 5.2, hauteur: 80, profondeur: 35}
+    fixation: rail_din_35
+    fonctions:
+      - definition: borne
+        nom: principale
+        principale: true
+        niveau: 1
+        points: [{marquage: "1", point: entree}, {marquage: "2", point: sortie}]
+      - definition: borne
+        nom: auxiliaire
+        niveau: 1
+        points: [{marquage: "3", point: entree}, {marquage: "4", point: sortie}]
+  # Accessoires de rail (« Zubehör » d'EPLAN) : posés sur un rail en implantation, ils l'occupent de leur
+  # épaisseur (`largeur`, le long du rail) et se comptent à la pièce.
+  - fabricant: acme
+    reference: EP-2.5
+    designation: {fr: Plaque d'extrémité, de: Abschlussplatte, en: End plate}
+    categorie: accessoire/borne
+    dimensions: {largeur: 2.5, hauteur: 60, profondeur: 50}
+    fixation: rail_din_35
+  - fabricant: acme
+    reference: STOP-35
+    designation: {fr: Butée d'arrêt, de: Endklammer, en: End stop}
+    categorie: accessoire/rail
+    dimensions: {largeur: 10, hauteur: 35, profondeur: 30}
+    fixation: rail_din_35
+  - fabricant: acme
+    reference: MK-5
+    designation: {fr: Repère de borne, de: Klemmenbezeichnung, en: Terminal marker}
+    categorie: accessoire/reperage
+  - fabricant: acme
+    reference: BR-2
+    designation: {fr: Pont 2 pôles, de: Steckbrücke 2-polig, en: 2-pole jumper}
+    categorie: accessoire/pont
+  - fabricant: volta
+    reference: VR-30
+    designation: {fr: Varistance 30 V, de: Varistor 30 V, en: Varistor 30 V}
+    categorie: accessoire/protection
+    attributs: {Un: 30 V}

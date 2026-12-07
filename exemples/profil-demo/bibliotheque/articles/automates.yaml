@@ -1,0 +1,85 @@
+# Automates (API, PLC), comme EPLAN : la boîte d'automate (SPS-Kasten) est la fonction principale de la carte et
+# porte l'article ; chaque point de connexion automate (SPS-Anschluss) est une fonction du modèle de fonctions,
+# désignée (I0, Q0, L+…), d'un type de signal (entrée ou sortie TOR, entrée ou sortie analogique, alimentation
+# de carte), avec sa voie. Sans points dans le modèle, un point prend celui de sa définition, désigné comme lui.
+# L'attribut `adresse_depart` (automate compact) donne l'octet de départ : la carte est adressée à la création.
+articles:
+  - fabricant: acme
+    reference: CPU-4E2S
+    designation: {fr: "Automate compact 24 V DC, 4 entrées, 2 sorties", de: "Kompaktsteuerung 24 V DC, 4 Eingänge, 2 Ausgänge", en: "Compact PLC 24 V DC, 4 inputs, 2 outputs"}
+    categorie: automate/compact
+    attributs: {Us: 24 V DC, nb_entrees: 4, nb_sorties: 2, adresse_depart: 0}
+    dimensions: {largeur: 45, hauteur: 90, profondeur: 60}
+    fixation: rail_din_35
+    fonctions:
+      - {definition: boite_automate, nom: automate, principale: true}
+      - {definition: alimentation_automate, nom: L+, designation: L+}
+      - {definition: alimentation_automate, nom: M, designation: M}
+      - {definition: entree_tor, nom: I0, designation: I0, voie: "0"}
+      - {definition: entree_tor, nom: I1, designation: I1, voie: "1"}
+      - {definition: entree_tor, nom: I2, designation: I2, voie: "2"}
+      - {definition: entree_tor, nom: I3, designation: I3, voie: "3"}
+      - {definition: sortie_tor, nom: Q0, designation: Q0, voie: "0"}
+      - {definition: sortie_tor, nom: Q1, designation: Q1, voie: "1"}
+  - fabricant: acme
+    reference: AIO-2E2S
+    designation: {fr: "Module analogique 2 entrées, 2 sorties 0-10 V", de: "Analogmodul 2 Eingänge, 2 Ausgänge 0-10 V", en: "Analog module 2 inputs, 2 outputs 0-10 V"}
+    categorie: automate/module
+    attributs: {Us: 24 V DC, nb_entrees: 2, nb_sorties: 2}
+    dimensions: {largeur: 22.5, hauteur: 90, profondeur: 60}
+    fixation: rail_din_35
+    notes: "Module d'extension : son adresse de départ dépend de son emplacement (commande « adresser »)."
+    fonctions:
+      - {definition: boite_automate, nom: automate, principale: true}
+      - {definition: alimentation_automate, nom: L+, designation: L+}
+      - {definition: alimentation_automate, nom: M, designation: M}
+      - {definition: entree_analogique, nom: AI0, designation: AI0, voie: "0"}
+      - {definition: entree_analogique, nom: AI1, designation: AI1, voie: "1"}
+      - {definition: sortie_analogique, nom: AO0, designation: AO0, voie: "0"}
+      - {definition: sortie_analogique, nom: AO1, designation: AO1, voie: "1"}
+  - fabricant: acme
+    reference: BK-PN-8E
+    designation: {fr: "Coupleur de bus Profinet, 8 entrées TOR", de: "Profinet-Buskoppler, 8 digitale Eingänge", en: "Profinet bus coupler, 8 digital inputs"}
+    categorie: automate/coupleur
+    attributs: {Us: 24 V DC, nb_entrees: 8, bus: Profinet}
+    dimensions: {largeur: 45, hauteur: 90, profondeur: 60}
+    fixation: rail_din_35
+    notes: "Station décentralisée : deux ports Profinet (X1, X2) ; son adresse de station se saisit sur les points de bus."
+    fonctions:
+      - {definition: boite_automate, nom: automate, principale: true}
+      - {definition: alimentation_automate, nom: L+, designation: L+}
+      - {definition: alimentation_automate, nom: M, designation: M}
+      - {definition: bus_automate, nom: X1, designation: X1, voie: "1"}
+      - {definition: bus_automate, nom: X2, designation: X2, voie: "2"}
+      - {definition: entree_tor, nom: I0, designation: I0, voie: "0"}
+      - {definition: entree_tor, nom: I1, designation: I1, voie: "1"}
+      - {definition: entree_tor, nom: I2, designation: I2, voie: "2"}
+      - {definition: entree_tor, nom: I3, designation: I3, voie: "3"}
+      - {definition: entree_tor, nom: I4, designation: I4, voie: "4"}
+      - {definition: entree_tor, nom: I5, designation: I5, voie: "5"}
+      - {definition: entree_tor, nom: I6, designation: I6, voie: "6"}
+      - {definition: entree_tor, nom: I7, designation: I7, voie: "7"}
+  # Point multipolaire, comme EPLAN : une entrée analogique 4 fils (alimentation du capteur L+/M et signal +/-)
+  # est un point de connexion automate représenté en multipolaire, un point de connexion par conducteur ; le
+  # point garde une seule adresse. Les pôles sont les bornes de la carte (1 à 4, 5 à 8).
+  - fabricant: acme
+    reference: AI-2-4F
+    designation: {fr: "Module 2 entrées analogiques 4 fils 4-20 mA", de: "Modul 2 analoge Eingänge 4-Leiter 4-20 mA", en: "Module 2 analog inputs 4-wire 4-20 mA"}
+    categorie: automate/module
+    attributs: {Us: 24 V DC, nb_entrees: 2}
+    dimensions: {largeur: 22.5, hauteur: 90, profondeur: 60}
+    fixation: rail_din_35
+    fonctions:
+      - {definition: boite_automate, nom: automate, principale: true}
+      - {definition: alimentation_automate, nom: L+, designation: L+}
+      - {definition: alimentation_automate, nom: M, designation: M}
+      - definition: entree_analogique
+        nom: AI0
+        designation: AI0
+        voie: "0"
+        points: [{marquage: "1", point: point}, {marquage: "2", point: point}, {marquage: "3", point: point}, {marquage: "4", point: point}]
+      - definition: entree_analogique
+        nom: AI1
+        designation: AI1
+        voie: "1"
+        points: [{marquage: "5", point: point}, {marquage: "6", point: point}, {marquage: "7", point: point}, {marquage: "8", point: point}]

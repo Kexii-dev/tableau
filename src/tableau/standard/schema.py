@@ -1,0 +1,906 @@
+"""Schéma d'un profil et de son standard (modèle §1).
+
+C'est le format des données qu'une organisation fournit. Le noyau ne contient
+aucune de ces valeurs : il les lit, les contrôle et les applique.
+
+Les noms de champs suivent `docs/architecture/modele-de-donnees.md`.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from tableau.constats import Gravite
+
+# Texte multilingue : {"de": "...", "fr": "..."}
+Textes = dict[str, str]
+
+CODE = r"^[A-Za-z0-9][A-Za-z0-9_.\-]*$"
+"""Motif d'un code. Pydantic (`Field(pattern=CODE)`, moteur Rust) lit `$` comme la fin du texte ; en Python, `$`
+admet un saut de ligne final : toujours `re.fullmatch(CODE, …)`, jamais `re.match`."""
+
+
+class Modele(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+# --- Organisation ---------------------------------------------------------
+
+
+class Organisation(Modele):
+    nom: str
+    langues: list[str] = Field(min_length=1)
+    langue_defaut: str
+    equipes: list[str] = []
+
+    @model_validator(mode="after")
+    def _langue_defaut_connue(self) -> Organisation:
+        if self.langue_defaut not in self.langues:
+            raise ValueError(f"langue_defaut {self.langue_defaut!r} absente de langues {self.langues}")
+        return self
+
+
+# --- Repérage -------------------------------------------------------------
+
+
+class Prefixes(Modele):
+    fonction: str = "="
+    emplacement: str = "+"
+    produit: str = "-"
+    borne: str = ":"
+
+
+class SyntaxeAncienne(Modele):
+    """Ancienne syntaxe de repère, pour convertir les schémas repris (par exemple `21K5`)."""
+
+    code: str = Field(pattern=CODE)
+    gabarit: str
+    description: Textes = {}
+
+
+class RegleReperage(Modele):
+    syntaxe_produit: str = "-{lettre}{n}"
+    prefixes: Prefixes = Prefixes()
+    syntaxe_renvoi: str = "/{folio}.{colonne}"
+    portee_unicite: Literal["structure", "projet"] = "structure"
+    """Numérotation proposée par structure (`=`, `+`…) ou sur tout le projet."""
+    politique_deplacement: Literal["conserve", "renumerote"] = "conserve"
+    numerotation: Literal["premier_libre", "suivant_max"] = "premier_libre"
+    syntaxes_anciennes: list[SyntaxeAncienne] = []
+    sous_reperes: bool = True
+    """Repères subordonnés admis (IEC 81346, plusieurs niveaux de l'aspect produit, comme le « DT subordonné »
+    d'EPLAN) : `-W1-X1`, chaque niveau dans la syntaxe produit. Les fiches d'un câble confectionné se repèrent
+    ainsi sous leur câble."""
+    imbrication: list[Literal["appareils", "borniers", "fiches", "cables"]] = ["appareils", "borniers", "fiches", "cables"]
+    """Appareils **imbriqués** dans une boîte noire (onglet « Vererbung », groupe « Schachteln » des propriétés de projet
+    d'EPLAN : « Allgemeine Geräte », « Klemmenleisten », « Stecker », « Kabel ») : un appareil de ces catégories dont un
+    symbole est posé dans la boîte noire d'un autre appareil en prend le repère (`-H1` dans `-U1` : `-U1-H1`). Vide :
+    aucune imbrication. Il faut aussi `sous_reperes`."""
+    exemples_valides: list[str] = []
+    exemples_invalides: list[str] = []
+
+
+class LettreClasse(Modele):
+    lettre: str = Field(pattern=r"^[A-Z]{1,3}$")
+    libelle: Textes
+    edition_ref: str | None = None
+    categories_articles: list[str] = []
+
+
+OrdreNumerotationReperes = Literal["page", "structure", "lecture"]
+
+JETONS_REPERE = {"lettre", "n", "blatt", "seite", "folio", "colonne"}
+"""Jetons qu'une syntaxe de repère peut recevoir : la lettre de classe, le compteur, le numéro de page
+(`blatt`, `seite` ou `folio`, selon le nom choisi dans la syntaxe) et la colonne du folio."""
+
+
+class RegleNumerotationReperes(Modele):
+    """Numérotation d'ensemble des repères d'appareil (« Betriebsmittel nummerieren » d'EPLAN).
+
+    Le **format** du repère reste celui du repérage (`syntaxe_produit`) : la commande ne fait que
+    choisir l'ordre de parcours et le compteur, comme la configuration de numérotation d'EPLAN."""
+
+    ordre: OrdreNumerotationReperes = "structure"
+    """Parcours et portée du compteur : `page` (compteur remis à zéro à chaque page, pour une syntaxe
+    qui porte le numéro de folio), `structure` (par structure, comme `portee_unicite`) ou `lecture`
+    (un seul compteur par lettre sur tout le projet). Dans chaque groupe, les appareils sont pris
+    dans l'ordre de lecture : page, puis haut → bas, puis gauche → droite."""
+    debut: int = Field(default=1, ge=0)
+    pas: int = Field(default=1, ge=1)
+    conserver_manuels: bool = True
+    """Les repères posés à la main gardent leur numéro (« manuell vergebene BMK beibehalten »)."""
+    exclure_lettres: list[str] = []
+    """Lettres de classe laissées telles quelles (par exemple `W` pour garder les numéros de câble)."""
+
+
+# --- Conducteurs ----------------------------------------------------------
+
+
+class Couleur(Modele):
+    code: str = Field(pattern=r"^[A-Z]{2,6}$")
+    libelle: Textes
+    base_iec60757: str | None = None
+
+
+class PalierSection(Modele):
+    i_max: float = Field(gt=0)
+    section: float = Field(gt=0)
+
+
+class RegleSection(Modele):
+    """Soit une table (I ≤ i_max → section), soit une formule en `I`."""
+
+    table: list[PalierSection] | None = None
+    formule: str | None = None
+    sections_normalisees: list[float] | None = None
+
+    @model_validator(mode="after")
+    def _une_seule_forme(self) -> RegleSection:
+        if (self.table is None) == (self.formule is None):
+            raise ValueError("une règle de section a soit `table`, soit `formule`")
+        return self
+
+
+Nature = Literal["AC", "DC"]
+
+
+class RegleConducteur(Modele):
+    nature: Nature
+    role: str = Field(pattern=CODE)
+    couleur: str
+    ordre: int
+    libelle: Textes = {}
+
+
+class Conducteurs(Modele):
+    regles: list[RegleConducteur] = []
+    sections: dict[Nature, RegleSection] = {}
+    couleurs_supplementaires: list[Couleur] = []
+
+
+class RegleNomPotentiel(Modele):
+    gabarit: str = "{tension} {source}"
+
+
+# --- Liaisons (numérotation, comme « Verbindungen nummerieren » d'EPLAN) ----
+
+SchemaNumerotation = Literal["connexion", "reseau", "signal", "potentiel", "page_colonne", "depart_arrivee"]
+"""Portée (« Bereich » d'EPLAN) et forme du numéro : un numéro par connexion, par réseau (« Netz »), par signal, par
+potentiel ; ou un numéro tiré de la page et de la colonne, ou du départ et de l'arrivée."""
+
+GABARITS_NUMEROTATION: dict[str, str] = {
+    "connexion": "{n}",
+    "reseau": "{n}",
+    "signal": "{n}",
+    "potentiel": "{n}",
+    "page_colonne": "{page}{colonne}.{n}",
+    "depart_arrivee": "{depart}/{arrivee}",
+}
+"""Gabarit par défaut de chaque schéma de numérotation."""
+
+JETONS_NUMEROTATION = {"n", "page", "colonne", "ligne", "potentiel", "structure", "depart", "arrivee", "depart_appareil",
+                       "arrivee_appareil", "depart_point", "arrivee_point", "arrivee_page", "arrivee_colonne"}
+
+
+class FormatLiaisons(Modele):
+    """Format de numérotation : schéma, gabarit et premier numéro."""
+
+    type: SchemaNumerotation = "connexion"
+    gabarit: str | None = None
+    """Jetons : `{n}` (compteur), `{page}`, `{colonne}`, `{ligne}` (de la source), `{potentiel}`, `{structure}` ;
+    point de départ et d'arrivée : `{depart}`, `{arrivee}` (désignations `-K1:13`), `{depart_appareil}`,
+    `{arrivee_appareil}` (repères `-K1`), `{depart_point}`, `{arrivee_point}` (marquages `13`), `{arrivee_page}`,
+    `{arrivee_colonne}` ; `{colonne}` est le chemin du cadre (sa ligne en sens de report horizontal, NFPA). Défaut
+    selon le schéma : `{n}`, `{page}{colonne}.{n}` pour `page_colonne`,
+    `{depart}/{arrivee}` pour `depart_arrivee`."""
+    debut: int = Field(default=1, ge=0)
+
+    @property
+    def gabarit_effectif(self) -> str:
+        return self.gabarit if self.gabarit is not None else GABARITS_NUMEROTATION[self.type]
+
+
+PorteeGroupe = Literal["automate", "bornes", "fiches", "pe", "appareil", "generale"]
+"""Portée d'un groupe de formats (les « Verbindungsgruppen » d'EPLAN) : liaisons raccordées à un point de connexion
+automate, à une borne, à une broche de fiche, liaisons d'un potentiel de rôle PE, liaisons raccordées à un appareil
+choisi (`appareils`, motifs `-K*`), toutes les autres (`generale`)."""
+
+
+class GroupeFormat(FormatLiaisons):
+    """Groupe de formats (Formatgruppe d'EPLAN) : un format pour les liaisons d'une portée. Les groupes sont traités
+    dans l'ordre de la liste ; une liaison prend le premier groupe dont la portée la concerne, les autres le format
+    général."""
+
+    portee: PorteeGroupe
+    appareils: list[str] = []
+    """Portée `appareil` : identifiants ou repères des appareils (`-K*`, `=A1+S01-Q1` ; `*` et `?` admis)."""
+
+    @model_validator(mode="after")
+    def _appareils(self) -> GroupeFormat:
+        if self.portee == "appareil" and not self.appareils:
+            raise ValueError("groupe de formats de portée `appareil` : `appareils` (motifs des repères) requis")
+        if self.portee != "appareil" and self.appareils:
+            raise ValueError("`appareils` ne sert qu'à un groupe de formats de portée `appareil`")
+        return self
+
+
+class RegleNumerotationLiaisons(FormatLiaisons):
+    """Numérotation des liaisons : un numéro par connexion (`connexion`), le même numéro pour toutes
+    les connexions d'un réseau (`reseau`, « Netz » d'EPLAN : les connexions reliées par leurs points, arrêtées aux
+    bornes, aux broches et aux points des fonctions, sauf extension de réseau), d'un signal (`signal`) ou d'un
+    potentiel (`potentiel`), un numéro tiré de la page et de la colonne de la
+    source de la connexion (`page_colonne`, compteur `{n}` par page et colonne), ou un numéro formé des
+    désignations des deux bouts (`depart_arrivee`, comme les formats « Quelle / Ziel » d'EPLAN :
+    `-K1:13/-X1:2`).
+
+    `groupes` : groupes de formats par portée (Formatgruppen d'EPLAN), traités dans l'ordre ; le format de la règle
+    elle-même vaut pour les liaisons qu'aucun groupe ne prend (les « liaisons générales », numérotées en dernier).
+    `ecraser_bornes` : la désignation d'une borne prend le numéro de la première liaison qui y est raccordée
+    (option « Klemmenbezeichnungen überschreiben » d'EPLAN) ; `ecraser_interruptions` : la clé des interruptions prend
+    le numéro de la liaison qui y passe (toutes les interruptions de même clé ensemble).
+
+    `extension_reseau` : fonctions au-delà desquelles un réseau continue (« Netzerweiterung » d'EPLAN, pour la portée
+    `reseau`) : `bornes`, `fiches` (broches, et leur contrepartie appariée), ou un code de définition de fonction."""
+
+    groupes: list[GroupeFormat] = []
+    ecraser_bornes: bool = False
+    ecraser_interruptions: bool = False
+    extension_reseau: list[str] = []
+    exclure_types: list[Literal["liaison", "pont"]] = ["pont"]
+    """Types de connexion non numérotés (un pont câblé n'a pas de représentation où poser le numéro)."""
+    exclure_roles: list[str] = []
+    """Rôles de potentiel non numérotés (par exemple `PE`)."""
+
+    def formats(self) -> list[GroupeFormat]:
+        """Groupes de formats dans l'ordre de traitement, le format général en dernier (s'il n'est pas déjà donné par
+        un groupe `generale`)."""
+        groupes = list(self.groupes)
+        if not any(g.portee == "generale" for g in groupes):
+            groupes.append(GroupeFormat(portee="generale", type=self.type, gabarit=self.gabarit, debut=self.debut))
+        return groupes
+
+    @property
+    def par_potentiel(self) -> bool:
+        """Un format au moins numérote par potentiel, signal ou réseau (des numéros en double y sont voulus ; un réseau
+        et un signal sont des parties d'un potentiel)."""
+        return any(t in PORTEES_PARTAGEES for t in (self.type, *(g.type for g in self.groupes)))
+
+
+PORTEES_PARTAGEES = ("reseau", "signal", "potentiel")
+"""Portées où plusieurs connexions partagent un numéro."""
+
+
+RepresentationNoeud = Literal["point", "t"]
+
+
+class RegleLiaisons(Modele):
+    numerotation: RegleNumerotationLiaisons = RegleNumerotationLiaisons()
+    noeuds: RepresentationNoeud = "point"
+    """Représentation des dérivations en T : `point` (le point de connexion, « Als Punkt darstellen » d'EPLAN) ou
+    `t` (la dérivation dessinée en T, « mit Zielfestlegung »). Une double dérivation garde toujours son point (un
+    croisement sans point n'est pas relié, CEI 60617)."""
+
+
+class RegleRoutage(Modele):
+    """Routage des fils dans les goulottes et les chemins de routage (Pro Panel, comme les réglages « Verbindungen
+    routen » d'EPLAN). Longueurs en mm, sections en mm²."""
+
+    reserve: float = Field(default=100.0, ge=0)
+    """Réserve de raccordement ajoutée à **chaque extrémité** d'un fil (la « Anschlusspunkt-Zusatzlänge » d'EPLAN) ;
+    un article la remplace par sa `reserve_raccordement` ou celle d'un point (`raccordements`)."""
+    longueur_supplementaire: float = Field(default=0.0, ge=0)
+    """Longueur ajoutée une fois à chaque fil (le « globaler Längenzuschlag » d'EPLAN)."""
+    distance_max: float = Field(default=150.0, gt=0)
+    """Distance maximale (orthogonale, mm) d'un point de raccordement au bord de la goulotte ou au chemin de routage
+    le plus proche ; au-delà, la connexion est non routable."""
+    tolerance_goulottes: float = Field(default=5.0, ge=0)
+    """Écart franchi entre deux goulottes voisines (« Abstandstoleranz für angrenzende Kabelkanäle », 5 mm par défaut
+    dans EPLAN)."""
+    remplissage_max: float = Field(default=80.0, gt=0, le=100)
+    """Limite de remplissage d'une goulotte (% de la section utile ; « Füllgrenze », 80 % dans EPLAN)."""
+    remplissage_alerte: float = Field(default=70.0, gt=0, le=100)
+    """Seuil d'alerte de remplissage (« Warnung ab », 70 % dans EPLAN)."""
+    diametres: dict[float, float] = {}
+    """Section (mm²) → diamètre extérieur du fil (mm), en plus des valeurs typiques du noyau (fil souple H05V-K,
+    H07V-K)."""
+    embouts: dict[float, str] = {}
+    """Section (mm²) → embout de câblage à sertir (Aderendhülse) : repris dans la liste des fils routés."""
+    longueur_passage: float = Field(default=2.0, ge=0)
+    """Longueur ajoutée à un fil chaque fois qu'il traverse un passage de câblage (« Zusatzlänge
+    Verdrahtungsdurchbrüche » d'EPLAN, 2 mm par défaut) ; un passage la remplace par la sienne."""
+    rayon_facteur: float = Field(default=4.0, ge=0)
+    """Rayon de courbure minimal d'un fil ou d'un câble dont l'article n'en donne pas (`rayon_courbure`), en
+    multiple de son diamètre extérieur (4 × d par défaut, l'usage pour un conducteur souple ; 0 : aucun)."""
+    courbure_longueur: bool = False
+    """Rayon de courbure minimal pris en compte dans la longueur (« Minimalen Biegeradius bei Längenberechnung
+    berücksichtigen » d'EPLAN) : chaque coude est raccourci de 2·r·tan(θ/2) − r·θ (0,43 r pour un coude de 90°)."""
+    diagonale_section: float = Field(default=0.0, ge=0)
+    """Section (mm²) à partir de laquelle un fil rejoint son porteur **en diagonale**, en ligne droite, au lieu de
+    partir orthogonalement du point de raccordement (« Diagonaler Verbindungsverlauf ab Verbindungsquerschnitt »
+    d'EPLAN : une forte section se plie mal) ; un câble suit la plus forte section de ses conducteurs. 0 : jamais."""
+    trace_plage: Literal["diagonal", "orthogonal"] = "diagonal"
+    """Pose d'un fil dans une plage de routage, de son entrée à sa sortie (« Verlegeart im Verlegebereich » d'EPLAN) :
+    `diagonal`, au plus court (défaut, comme EPLAN), ou `orthogonal`, le long des axes (plus long, plus ordonné)."""
+
+    @model_validator(mode="after")
+    def _seuils(self) -> RegleRoutage:
+        if self.remplissage_alerte > self.remplissage_max:
+            raise ValueError("routage : le seuil d'alerte de remplissage dépasse la limite")
+        return self
+
+
+class UsinageRemplacement(Modele):
+    """Usinage de remplacement d'une exception de perçage : type et cotes (celles du type)."""
+
+    type: Literal["trou", "taraudage", "decoupe_ronde", "decoupe_rectangulaire"]
+    diametre: float | None = Field(default=None, gt=0)
+    largeur: float | None = Field(default=None, gt=0)
+    hauteur: float | None = Field(default=None, gt=0)
+    rayon: float | None = Field(default=None, ge=0)
+    filetage: str | None = None
+
+    @model_validator(mode="after")
+    def _cotes(self) -> UsinageRemplacement:
+        if self.type == "decoupe_rectangulaire" and not (self.largeur and self.hauteur):
+            raise ValueError("remplacement : découpe rectangulaire sans `largeur` ni `hauteur`")
+        if self.type in ("trou", "decoupe_ronde") and not self.diametre:
+            raise ValueError(f"remplacement : {self.type} sans `diametre`")
+        if self.type == "taraudage" and not self.filetage:
+            raise ValueError("remplacement : taraudage sans `filetage`")
+        return self
+
+
+class ExceptionPercage(Modele):
+    """Exception de perçage d'une machine (« Bohrausnahme » d'un format d'export NC d'EPLAN) : l'usinage d'origine
+    (type et cotes données ; une cote absente : toutes) que la machine ne sait pas faire est remplacé par `par`, ou
+    fait par le sous-programme `programme` de la machine (« NC-Programmersatz », par exemple le fraisage circulaire
+    d'un taraudage M20)."""
+
+    type: Literal["trou", "taraudage", "decoupe_ronde", "decoupe_rectangulaire", "decoupe_contour"]
+    diametre: float | None = Field(default=None, gt=0)
+    largeur: float | None = Field(default=None, gt=0)
+    hauteur: float | None = Field(default=None, gt=0)
+    rayon: float | None = Field(default=None, ge=0)
+    filetage: str | None = None
+    par: UsinageRemplacement | None = None
+    programme: str | None = Field(default=None, min_length=1, max_length=60)
+
+    @model_validator(mode="after")
+    def _un_remplacement(self) -> ExceptionPercage:
+        if (self.par is None) == (self.programme is None):
+            raise ValueError("exception de perçage : `par` (usinage de remplacement) ou `programme`, l'un des deux")
+        return self
+
+
+TYPES_LIGNES_NC = ("trou", "taraudage", "decoupe_ronde", "decoupe_rectangulaire", "decoupe_contour", "sommet", "programme")
+"""Usinages (et lignes de détail) qu'un gabarit de lignes de post-processeur sait écrire."""
+CHAMPS_GABARIT_NC = frozenset({
+    # fichier (en-tête, pied, nom de fichier)
+    "projet", "lieu", "piece", "type_piece", "largeur_piece", "hauteur_piece", "epaisseur", "nombre", "machine", "unite",
+    # usinage
+    "numero", "type", "x", "y", "diametre", "largeur", "hauteur", "rayon", "filetage", "pas", "profondeur", "z",
+    "programme", "outil", "source", "sommets",
+    # sommet d'un contour libre
+    "i", "sx", "sy"})
+"""Champs `{nom}` admis dans un gabarit de lignes (et dans le nom de fichier) d'un post-processeur."""
+
+
+def champs_gabarit(texte: str) -> set[str]:
+    """Champs `{nom}` d'un gabarit (`{{` et `}}` : accolades littérales)."""
+    import re
+
+    return {m.group(1) for m in re.finditer(r"\{\{|\}\}|\{([^{}]*)\}", texte) if m.group(1) is not None}
+
+
+class OutilMachine(Modele):
+    """Outil d'une machine d'usinage (onglet « Werkzeuge » d'une machine NC d'EPLAN) : `foret` (trou, découpe ronde
+    du même diamètre), `taraud` (taraudage de son `filetage`, pré-percé au foret `avant_trou` s'il est donné),
+    `fraise` (découpes rectangulaires, rondes et contours libres, au plus grand diamètre qui passe)."""
+
+    numero: int = Field(ge=0, le=9999)
+    """Numéro de l'outil dans le magasin de la machine (`T`)."""
+    type: Literal["foret", "taraud", "fraise"]
+    diametre: float = Field(gt=0)
+    filetage: str | None = None
+    pas: float | None = Field(default=None, gt=0)
+    """Pas du taraud (mm) ; défaut : pas gros métrique ISO du filetage."""
+    avant_trou: float | None = Field(default=None, gt=0)
+    vitesse: float | None = Field(default=None, gt=0)
+    """Vitesse de broche (tr/min, `S`)."""
+    avance: float | None = Field(default=None, gt=0)
+    """Avance (mm/min, `F`)."""
+    nom: str | None = None
+
+    @model_validator(mode="after")
+    def _taraud(self) -> OutilMachine:
+        if self.type == "taraud" and not self.filetage:
+            raise ValueError("outil : un taraud demande son `filetage`")
+        return self
+
+
+class GabaritNC(Modele):
+    """Post-processeur générique : lignes du fichier d'une pièce, à adapter au format de la machine. Chaque ligne est
+    un gabarit à champs `{x}`, `{y}`, `{diametre}`… (`CHAMPS_GABARIT_NC` ; `{{` et `}}` : accolades) ; `lignes`
+    donne la ou les lignes de chaque type d'usinage (un type absent : l'usinage n'est pas écrit et c'est signalé),
+    `sommet` celles de chaque sommet d'un contour libre (après la ligne de la découpe), `programme` celles d'un
+    usinage confié à un sous-programme de la machine."""
+
+    entete: list[str] = []
+    lignes: dict[Literal["trou", "taraudage", "decoupe_ronde", "decoupe_rectangulaire", "decoupe_contour", "sommet",
+                         "programme"], str | list[str]] = {}
+    pied: list[str] = []
+
+    @model_validator(mode="after")
+    def _champs(self) -> GabaritNC:
+        textes = [*self.entete, *self.pied, *(x for v in self.lignes.values() for x in ([v] if isinstance(v, str) else v))]
+        inconnus = set().union(*(champs_gabarit(t) for t in textes)) - CHAMPS_GABARIT_NC if textes else set()
+        if inconnus:
+            raise ValueError(f"gabarit NC : champ(s) inconnu(s) {', '.join(sorted(inconnus))} "
+                             f"(admis : {', '.join(sorted(CHAMPS_GABARIT_NC))})")
+        return self
+
+
+class MachineUsinage(Modele):
+    """Machine d'usinage et son post-processeur (Pro Panel, suite : formats machine), comme une machine NC configurée
+    d'EPLAN : le **format** du fichier qu'elle lit, l'**origine** et l'**orientation** de la pièce sur la machine,
+    l'**unité**, les **outils**, les **exceptions de perçage** (Bohrausnahmen).
+
+    Formats : `csv` (CSV générique), `dxf` (un DXF par pièce : calques TROUS, TARAUDAGES, DECOUPES, CONTOUR, comme
+    l'export « NC DXF » d'EPLAN ; les cotes restent celles de la pièce), `gcode` (ISO 6983 / RS-274 : cycles de
+    perçage G81 et de taraudage G84 ou G33.1, fraisage des découpes au centre de l'outil), `gabarit` (lignes à
+    adapter, `gabarit`). Les formats propres de Rittal Perforex BC / LC et de Steinhauer (.CNC) ne sont pas
+    documentés publiquement : `gabarit` les approche.
+
+    Repère de la machine : la pièce (repère usuel : coin bas gauche, x à droite, y en haut) est d'abord retournée
+    (`miroir` : x inversé, la porte usinée depuis l'intérieur), puis tournée de `rotation` degrés (sens
+    trigonométrique, la pièce reposée dans le quadrant positif), puis son coin `origine` devient le zéro, décalé de
+    `decalage` (position zéro de la machine, mm), enfin les cotes passent dans `unite`."""
+
+    libelle: Textes = {}
+    """Nom lisible de la machine, par langue (`{fr: Centre d'usinage, de: Bearbeitungszentrum, …}`), comme le nom d'un post-processeur
+    d'EPLAN (« Rittal Perforex BC », « Steinhauer ») : c'est lui que l'éditeur affiche ; à défaut, le nom de la clé."""
+    format: Literal["csv", "dxf", "gcode", "gabarit"] = "csv"
+    origine: Literal["bas_gauche", "haut_gauche", "bas_droite", "haut_droite", "centre"] = "bas_gauche"
+    decalage: tuple[float, float] = (0.0, 0.0)
+    rotation: Literal[0, 90, 180, 270] = 0
+    miroir: bool = False
+    unite: Literal["mm", "in"] = "mm"
+    decimales: int = Field(default=3, ge=0, le=6)
+    separateur_decimal: Literal[".", ","] = "."
+    """Séparateur décimal (le « CNC mit Dezimalpunkt / Dezimalkomma » du format Steinhauer d'EPLAN)."""
+    epaisseur: float = Field(default=2.0, gt=0)
+    """Épaisseur de la tôle (mm) : profondeur d'un usinage débouchant, plus `depassement`."""
+    depassement: float = Field(default=0.5, ge=0)
+    securite: float = Field(default=5.0, gt=0)
+    """Hauteur de sécurité au-dessus de la pièce (mm) : déplacements rapides et plan de retrait des cycles."""
+    taraudage: Literal["G84", "G33.1"] = "G84"
+    """Cycle de taraudage du G-code : G84 (ISO 6983, Fanuc, Siemens en mode ISO) ou G33.1 (LinuxCNC)."""
+    appel_programme: str = "M98 P{programme}"
+    """Ligne G-code d'appel du sous-programme d'une exception de perçage (`o{programme} call` pour LinuxCNC)."""
+    outils: list[OutilMachine] = []
+    exceptions: list[ExceptionPercage] = []
+    gabarit: GabaritNC | None = None
+    fichier: str = "{projet}{lieu}-{piece}"
+    """Nom du fichier d'une pièce (sans extension), comme « Dateinamen erzeugen » d'EPLAN : champs `{projet}`,
+    `{lieu}`, `{piece}`, `{type_piece}`, `{machine}`, `{nombre}` (numéro d'ordre)."""
+    extension: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]{1,10}$")
+    """Extension des fichiers ; défaut : celle du format (`csv`, `dxf`, `nc`, `txt`)."""
+    fin_de_ligne: Literal["lf", "crlf"] = "lf"
+    encodage: Literal["utf-8", "ascii", "cp1252"] = "utf-8"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _liste(cls, v):
+        return {"exceptions": v} if isinstance(v, list) else v
+
+    @model_validator(mode="after")
+    def _coherence(self) -> MachineUsinage:
+        if self.format == "gabarit" and self.gabarit is None:
+            raise ValueError("machine : le format `gabarit` demande son `gabarit` de lignes")
+        inconnus = (champs_gabarit(self.fichier) | champs_gabarit(self.appel_programme)) - CHAMPS_GABARIT_NC
+        if inconnus:
+            raise ValueError(f"machine : champ(s) inconnu(s) dans `fichier` ou `appel_programme` : {', '.join(sorted(inconnus))}")
+        numeros = [o.numero for o in self.outils]
+        if len(numeros) != len(set(numeros)):
+            raise ValueError("machine : deux outils du même numéro")
+        return self
+
+
+class RegleUsinage(Modele):
+    """Usinages des pièces (plaque de montage, porte, parois) tirés des gabarits de perçage des articles (Pro Panel,
+    étape 3). Longueurs en mm."""
+
+    distance_bord: float = Field(default=10.0, ge=0)
+    """Distance minimale entre un usinage et le bord de sa pièce (pli de la porte, cadre de la plaque) : plus près,
+    `implantation.usinage_bord`."""
+    ecart_min: float = Field(default=0.0, ge=0)
+    """Matière minimale entre deux usinages d'une même pièce : moins, `implantation.usinage_chevauchement` (0 : ils
+    ne doivent pas se recouvrir)."""
+    machines: dict[str, MachineUsinage] = {}
+    """Machines d'usinage (nom → machine : format de sortie et post-processeur, exceptions de perçage), comme les
+    machines NC configurées d'EPLAN (« COMPANY.NCLog.<type>.<machine> »). Une liste seule vaut `exceptions` (les
+    « Bohrausnahmen ») d'une machine au format CSV."""
+
+
+# --- Révision et cartouche ------------------------------------------------
+
+
+class EtapeVisa(Modele):
+    code: str = Field(pattern=CODE)
+    libelle: Textes = {}
+
+
+VISAS_DEFAUT = (
+    EtapeVisa(code="etabli", libelle={"fr": "Établi", "de": "Erstellt", "en": "Drawn"}),
+    EtapeVisa(code="verifie", libelle={"fr": "Vérifié", "de": "Geprüft", "en": "Checked"}),
+    EtapeVisa(code="approuve", libelle={"fr": "Approuvé", "de": "Freigegeben", "en": "Approved"}),
+)
+
+
+class RegleRevision(Modele):
+    """Indice `{majeur}.{mineur}` : 0.x en brouillon, 1.0 à la première validation, puis +0.1."""
+
+    format: str = "{majeur}.{mineur}"
+    majeur_brouillon: int = 0
+    premier_majeur: int = 1
+    brouillon_apres_validation: Literal["sans_indice", "mineur"] = "sans_indice"
+    visas: list[EtapeVisa] = list(VISAS_DEFAUT)
+    """Circuit de visas, dans l'ordre. Il est **proposé, pas imposé** : une révision non visée est signalée."""
+
+
+class RegleTraduction(Modele):
+    """Réglages de la traduction du projet (« Einstellungen: Übersetzung » d'EPLAN)."""
+
+    segment: Literal["entree", "phrase", "mot"] = "entree"
+    """Segment, comme EPLAN : `entree` (le texte entier est une clé), `phrase` (phrase par phrase), `mot` (phrase,
+    sinon mot par mot). Il règle aussi les segments exportés pour la traduction (liste des mots manquants)."""
+    separateurs: str = Field(default="", max_length=10)
+    """Séparateurs de mots supplémentaires (`-`, `/`), en segment `mot` seulement (« Zusätzliche Worttrenner »)."""
+    casse: bool = False
+    """Respecter la casse (« Gross-/Kleinschreibung beachten » d'EPLAN) : un segment n'est trouvé que si sa casse est
+    celle du dictionnaire ; sans (défaut, comme EPLAN), la recherche ignore la casse."""
+    casse_sortie: Literal["dictionnaire", "majuscules", "minuscules", "initiale"] = "dictionnaire"
+    """Casse des traductions écrites : celle du dictionnaire (défaut), majuscules, minuscules, ou première lettre en
+    majuscule, comme les réglages de sortie de la traduction d'EPLAN."""
+    a_la_saisie: bool = False
+    """Traduction à la saisie (« Bei Eingabe übersetzen » d'EPLAN, désactivée par défaut) : un texte multilingue saisi
+    (description de structure, libellé d'appareil ou de fonction, nom de page, texte libre) reçoit aussitôt les autres
+    langues du projet depuis le dictionnaire. Chaque projet peut la changer (`Projet.traduction_saisie`)."""
+
+    @model_validator(mode="after")
+    def _separateurs(self) -> RegleTraduction:
+        if self.separateurs and (self.segment != "mot" or any(c.isalnum() or c.isspace() for c in self.separateurs)):
+            raise ValueError("`separateurs` : des signes (`-`, `/`), en segment `mot` seulement")
+        return self
+
+
+class AffichageBornes(Modele):
+    """Textes d'une borne sur le schéma, comme l'affichage des bornes d'EPLAN (« BMK (sichtbar) », agencement des
+    propriétés) : sur une suite de bornes contiguës du même bornier, le repère complet n'est écrit qu'à la première."""
+
+    repere: Literal["premiere", "toutes"] = "premiere"
+    """`premiere` (défaut) : repère complet (`=A1+S01-X1:1`) à la première borne d'une suite contiguë du même bornier
+    sur la page, désignation seule (`:2`, `:3`) aux suivantes ; `toutes` : le repère complet à chaque borne."""
+    article: bool = False
+    """Référence d'article écrite à côté de la borne (défaut : non ; chaque symbole placé peut la montrer)."""
+    vertical: bool = False
+    """Textes de la borne écrits verticalement, lus de bas en haut (défaut : non ; réglable par symbole placé)."""
+
+
+class RegleAffichage(Modele):
+    """Affichage des textes de propriétés sur les pages de schéma."""
+
+    bornes: AffichageBornes = AffichageBornes()
+
+
+class GrilleFolio(Modele):
+    colonnes: list[str] = Field(min_length=1)
+    lignes: list[str] = Field(min_length=1)
+
+
+class ChampCartouche(Modele):
+    code: str = Field(pattern=CODE)
+    source: str
+    """Donnée liée, par exemple `projet.titre` ou `revision.indice` : jamais saisie à la main."""
+    libelle: Textes = {}
+
+
+class RepriseRepere(Modele):
+    """Reprise du repère (« BMK-Übernahme ») réglée par le cadre, comme les propriétés du Plotrahmen d'EPLAN."""
+
+    gost: bool = False
+    """« BMK-Übernahme: Suchrichtung GOST-konform » : la recherche part de la droite (au-dessous en sens alternatif et
+    sur une page de vue d'ensemble) au lieu de la gauche (au-dessus)."""
+    boites_seulement: bool = False
+    """« BMK-Übernahme: Nur aus Kästen » pour toute la page : un symbole sans repère ne reprend que celui de la boîte
+    noire qui le contient ; hors d'une boîte, rien à reprendre."""
+
+
+class GabaritCartouche(Modele):
+    code: str = Field(pattern=CODE)
+    format: Literal["A4", "A3", "A2", "A1", "A0"]
+    orientation: Literal["paysage", "portrait"] = "paysage"
+    grille: GrilleFolio
+    champs: list[ChampCartouche] = []
+    textes_fixes: dict[str, str] = {}
+    reprise: RepriseRepere | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Reprise du repère sur les pages de ce cadre (absente : IEC, depuis la gauche, toutes les fonctions)."""
+    sens_report: Literal["vertical", "horizontal"] = Field(default="vertical", exclude_if=lambda v: v == "vertical")
+    """Sens de report (« Berichtsrichtung » du cadre d'EPLAN, `FRAME_EVALUATION_DIRECTION`) : `vertical` (IEC, GOST :
+    un chemin par colonne) ou `horizontal` (d'ordinaire NFPA : un chemin par **ligne**) ; les renvois croisés, les
+    jetons de repère `{colonne}` et les lieux des messages donnent le chemin."""
+
+
+# --- Gabarits d'export (modèle §1, GabaritExport) ---------------------------
+
+CELLULE = r"^[A-Z]{1,3}[1-9][0-9]*$"
+
+
+class _Valeur(Modele):
+    """Soit `valeur` (expression, voir `expressions.evaluer_valeur`), soit `texte` (constante)."""
+
+    valeur: str | None = None
+    texte: str | None = None
+
+    @model_validator(mode="after")
+    def _une_forme(self):
+        if self.valeur is not None and self.texte is not None:
+            raise ValueError("soit `valeur` (expression), soit `texte` (constante)")
+        return self
+
+
+class ColonneExport(_Valeur):
+    entete: str
+    largeur: float | None = Field(default=None, gt=0)
+    format: str | None = None
+    """Format de nombre ou de date du tableur (`0`, `0.00`, `dd.mm.yyyy`)."""
+
+
+class CelluleExport(_Valeur):
+    cellule: str = Field(pattern=CELLULE)
+    fusion: str | None = Field(default=None, pattern=r"^[A-Z]{1,3}[1-9][0-9]*:[A-Z]{1,3}[1-9][0-9]*$")
+    gras: bool = False
+    taille: float | None = Field(default=None, gt=0)
+    format: str | None = None
+
+
+class TableauExport(Modele):
+    source: str = Field(pattern=CODE)
+    """Collection parcourue (`lignes`, `revisions`…) ; chaque élément est `ligne` dans les expressions."""
+    origine: str = Field(default="A1", pattern=CELLULE)
+    """Cellule de la ligne d'en-tête."""
+    entete: bool = True
+    entete_gras: bool = True
+    filtre: str | None = None
+    colonnes: list[ColonneExport] = Field(min_length=1)
+
+
+class FeuilleExport(Modele):
+    nom: str | None = None
+    nom_valeur: str | None = None
+    """Expression du nom de la feuille (31 caractères au plus en xlsx)."""
+    cellules: list[CelluleExport] = []
+    tableau: TableauExport | None = None
+    paysage: bool = False
+
+
+class GabaritExport(Modele):
+    code: str = Field(pattern=CODE)
+    type: str = Field(pattern=CODE)
+    """Source des données : `nomenclature`, `registre_noms`… (voir `tableau.exports.sources`)."""
+    libelle: Textes = {}
+    formats: list[Literal["xlsx", "csv"]] = Field(default=["xlsx"], min_length=1)
+    nom_fichier: str | None = None
+    """Expression du nom de fichier, sans extension."""
+    feuilles: list[FeuilleExport] = Field(min_length=1)
+    delimiteur: str = Field(default=";", min_length=1, max_length=1)
+    encodage: Literal["utf-8", "utf-8-sig", "cp1252"] = "utf-8-sig"
+    options: dict[str, str | int | float | bool] = {}
+    """Options de la source : `regrouper` (une position par repère sur plusieurs armoires), `optionnels`…"""
+
+
+# --- Formulaires de rapport (pages de rapport, comme les formulaires d'EPLAN) ---------
+
+
+class ColonneFormulaire(_Valeur):
+    entete: str
+    largeur: float = Field(default=1, gt=0)
+    """Part de la largeur utile de la page (les largeurs sont relatives)."""
+    alignement: Literal["gauche", "centre", "droite"] = "gauche"
+    lien: Literal["page"] | None = None
+    """`page` : la cellule porte un nom de page (`=A1+S01/21`) et renvoie à cette page (PDF navigable,
+    saut de page dans l'éditeur)."""
+
+
+class ChampFormulaire(_Valeur):
+    """Champ de l'en-tête de page : un libellé et une valeur (`groupe` donne la valeur du groupe courant)."""
+
+    libelle: str
+
+
+UsageFormulaire = Literal["rapport", "garde"]
+
+
+class Formulaire(Modele):
+    """Mise en page d'un rapport ou d'une page de garde sur des pages du projet. Comme dans EPLAN, le
+    formulaire dit **comment** les données s'écrivent (colonnes, en-tête, saut de page) ; le rapport du
+    projet dit **quoi** (filtre de structure) et **où** (structure et numéro des pages générées).
+
+    `usage: garde` est le formulaire de la **page de garde** (Deckblatt) : pas de tableau, un titre, les
+    champs de l'en-tête (titre, client, dates, visas…) et un logo facultatif, relus du projet à chaque
+    rendu (une page de garde n'est pas « générée » comme un rapport)."""
+
+    code: str = Field(pattern=CODE)
+    usage: UsageFormulaire = "rapport"
+    type: str = Field(pattern=CODE)
+    """Source des données, comme pour les gabarits d'export (`nomenclature`, `schema`, `projet`)."""
+    source: str | None = Field(default=None, pattern=CODE)
+    """Rapport : collection écrite, une ligne par élément (`ligne` dans les expressions)."""
+    libelle: Textes = {}
+    titre: str | None = None
+    """Expression du nom des pages générées ; à défaut le libellé du formulaire."""
+    cartouche: str | None = None
+    """Gabarit de cartouche des pages ; à défaut le premier du standard."""
+    filtre: str | None = None
+    tri: list[str] = []
+    """Expressions de tri, dans l'ordre ; à défaut l'ordre de la collection."""
+    groupe: str | None = None
+    """Expression : une nouvelle page à chaque changement de valeur (un plan par bornier, par câble)."""
+    entete: list[ChampFormulaire] = []
+    """Champs écrits en tête de page ; pour une page de garde, les données du projet qu'elle porte."""
+    colonnes: list[ColonneFormulaire] = []
+    hauteur_ligne: float = Field(default=5, gt=2)
+    taille_texte: float = Field(default=2.5, gt=0.5)
+    logo: str | None = None
+    """Page de garde : logo en SVG normalisé (même règle que la géométrie d'un symbole), placé en haut
+    à droite de la zone de dessin."""
+    dessin: Literal["plan_percage"] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Rapport : une **page dessinée** par groupe, avant ses pages de tableau. `plan_percage` (source `usinages`,
+    groupé par pièce) : le plan de perçage coté de la pièce, à l'échelle de la page, comme le Bohrplan d'EPLAN."""
+    options: dict[str, str | int | float | bool] = {}
+
+    @model_validator(mode="after")
+    def _usage(self) -> Formulaire:
+        if self.usage == "rapport":
+            if not self.source:
+                raise ValueError(f"formulaire {self.code} : `source` (collection écrite) attendue")
+            if not self.colonnes:
+                raise ValueError(f"formulaire {self.code} : au moins une colonne attendue")
+            if self.dessin == "plan_percage" and self.source != "usinages":
+                raise ValueError(f"formulaire {self.code} : `dessin: plan_percage` demande la source `usinages`")
+        elif self.colonnes:
+            raise ValueError(f"formulaire {self.code} : une page de garde n'a pas de colonnes (champs d'en-tête)")
+        return self
+
+
+# --- Automates ------------------------------------------------------------
+
+
+class FormatAdresse(Modele):
+    """Format d'adresse d'automate (réglages propres à l'automate d'EPLAN) : un gabarit par type de signal,
+    avec les jetons `{octet}` et `{bit}` (`%I{octet}.{bit}`, `E{octet}.{bit}`, `%IW{octet}`)."""
+
+    code: str = Field(pattern=CODE)
+    libelle: Textes = {}
+    entree_tor: str = "%I{octet}.{bit}"
+    sortie_tor: str = "%Q{octet}.{bit}"
+    entree_analogique: str = "%IW{octet}"
+    sortie_analogique: str = "%QW{octet}"
+    bits_par_octet: int = Field(default=8, ge=1, le=64)
+    """Points TOR par octet d'adresse."""
+    octets_analogique: int = Field(default=2, ge=1, le=8)
+    """Octets occupés par une voie analogique (un mot)."""
+
+
+class SystemeBus(Modele):
+    """Système de bus de terrain (« Bussystem » des données de bus d'EPLAN : PROFIBUS, PROFINET, AS-i…) et la
+    forme de l'adresse de station d'un port (« Bus-ID / Positionsnummer ») : un entier de `minimum` à
+    `maximum` (suivi au besoin d'un des `suffixes`, `A` ou `B` des esclaves AS-i étendus), une adresse IP
+    (`ip`) ou un texte libre (`texte`, sans contrôle)."""
+
+    code: str = Field(pattern=CODE)
+    libelle: Textes = {}
+    adresse: Literal["entier", "ip", "texte"] = "entier"
+    minimum: int = Field(default=0, ge=0)
+    maximum: int = Field(default=65535, ge=0)
+    suffixes: list[str] = []
+    """Suffixes admis après le numéro (`A`, `B` : esclaves AS-i en mode d'adressage étendu)."""
+    ethernet: bool = False
+    """Bus fondé sur Ethernet (PROFINET, EtherCAT, Modbus TCP…) : comme EPLAN, ses ports demandent un nom
+    d'interface de bus, et deux ports d'une carte ne se relient d'eux-mêmes que dans la même interface."""
+
+
+class RegleAutomates(Modele):
+    """Adressage des points de connexion automate (commande « adresser » d'EPLAN)."""
+
+    format: str | None = None
+    """Format d'adresse par défaut ; à défaut le premier de `formats` (CEI 61131-3 si la liste est vide)."""
+    formats: list[FormatAdresse] = []
+    systemes_bus: list[SystemeBus] = []
+    """Systèmes de bus de terrain : ceux du noyau (`tableau.standard.moteur.SYSTEMES_BUS`), complétés ou
+    remplacés (même code) par ceux-ci."""
+
+
+# --- Schémas de contrôle (Prüflaufschemata d'EPLAN) -------------------------
+
+
+ModeControle = Literal["hors_ligne", "en_ligne"]
+"""Quand une règle est vérifiée, comme dans les schémas de vérification d'EPLAN : `hors_ligne` au
+contrôle du projet, `en_ligne` à chaque saisie (l'« Online-Prüfung »)."""
+
+
+class ReglageControle(Modele):
+    """Réglage d'une règle de contrôle dans un schéma : activée ou non, sa gravité et son mode.
+
+    `code` est celui d'une règle du catalogue du noyau (`tableau.regles`). Sans `gravite`,
+    la règle garde celle qu'émet le noyau ; une règle absente du schéma reste active telle quelle.
+    `mode` : `hors_ligne` (défaut), `en_ligne`, ou les deux (`[hors_ligne, en_ligne]`) ; seule une
+    règle que le catalogue dit vérifiable en ligne peut l'être."""
+
+    code: str = Field(pattern=r"^[a-z0-9_]+(\.[a-z0-9_]+)*$")
+    actif: bool = True
+    gravite: Gravite | None = None
+    mode: list[ModeControle] = Field(default_factory=lambda: ["hors_ligne"], min_length=1)
+
+    @field_validator("mode", mode="before")
+    @classmethod
+    def _un_mode(cls, v):
+        return [v] if isinstance(v, str) else v
+
+    @field_validator("mode")
+    @classmethod
+    def _sans_doublon(cls, v: list[str]) -> list[str]:
+        return list(dict.fromkeys(v))
+
+
+class SchemaControle(Modele):
+    """Schéma de vérification nommé (« Prüflaufschema ») : la liste des règles réglées.
+
+    Comme dans EPLAN, le schéma est une donnée du standard ; le projet choisit celui qu'il suit
+    (`Projet.schema_controle`), à défaut `Standard.controle_defaut`."""
+
+    code: str = Field(pattern=CODE)
+    libelle: Textes = {}
+    description: Textes = {}
+    regles: list[ReglageControle] = []
+
+
+# --- Standard et profil ---------------------------------------------------
+
+
+class Standard(Modele):
+    reperage: RegleReperage = RegleReperage()
+    numerotation_reperes: RegleNumerotationReperes = RegleNumerotationReperes()
+    lettres: list[LettreClasse] = []
+    conducteurs: Conducteurs = Conducteurs()
+    potentiel: RegleNomPotentiel = RegleNomPotentiel()
+    liaisons: RegleLiaisons = RegleLiaisons()
+    routage: RegleRoutage = RegleRoutage()
+    """Routage des fils en 3D (Pro Panel)."""
+    usinage: RegleUsinage = RegleUsinage()
+    """Usinages des pièces : distance au bord, écart entre usinages (Pro Panel, étape 3)."""
+    revision: RegleRevision = RegleRevision()
+    automates: RegleAutomates = RegleAutomates()
+    traduction: RegleTraduction = RegleTraduction()
+    """Traduction du projet par le dictionnaire du profil : segment et séparateurs, comme EPLAN."""
+    affichage: RegleAffichage = RegleAffichage()
+    """Textes de propriétés des pages de schéma : repère et article des bornes, texte vertical."""
+    cartouches: list[GabaritCartouche] = []
+    exports: list[GabaritExport] = []
+    formulaires: list[Formulaire] = []
+    controles: list[SchemaControle] = []
+    """Schémas de vérification nommés ; sans aucun, toutes les règles s'appliquent telles quelles."""
+    controle_defaut: str | None = None
+    """Schéma de contrôle suivi par un projet qui n'en choisit pas."""
+
+
+class Profil(Modele):
+    code: str = Field(pattern=CODE)
+    nom: str
+    organisation: Organisation
+    version: str = Field(pattern=r"^[0-9][0-9A-Za-z.\-]*$")
+    """Numéro de la version du standard décrite par ces fichiers."""
+    notes: str | None = None
+    standard: Standard

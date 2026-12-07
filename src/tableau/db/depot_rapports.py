@@ -1,0 +1,334 @@
+"""Rapports en pages, comme dans EPLAN : un rapport du projet applique un formulaire du standard à une source
+(nomenclature, schéma, projet) et génère des pages de type `rapport` dans le projet.
+
+- Le **formulaire** (standard) dit comment écrire : colonnes, en-tête, tri, saut de page par groupe.
+- Le **rapport** (projet) dit quoi et où : filtre de structure des données, structure et premier numéro des pages.
+- Les pages générées gardent leur contenu calculé (`Page.contenu`) jusqu'à la prochaine génération
+  (« actualiser » dans EPLAN) : un rapport n'est pas recalculé à chaque affichage.
+- Une page de rapport n'est jamais éditée : on modifie le projet, puis on actualise.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections.abc import Mapping
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tableau.constats import dans_les_langues, msg
+from tableau.db.base import maintenant
+from tableau.db.depot import ErreurDepot
+from tableau.db.depot_projets import moteur_projet
+from tableau.db.depot_schemas import cadre_gabarit, creer_page, nom_page, pages
+from tableau.db.projets import Projet
+from tableau.db.schemas import Page, Rapport
+from tableau.expressions import ErreurExpression, evaluer_valeur
+from tableau.standard.schema import Formulaire
+
+# Mise en page des pages de rapport (mm), partagée avec le rendu (`tableau.schemas.rendu`).
+MARGE_INTERIEURE = 5.0
+HAUTEUR_TITRE = 9.0
+
+
+def formulaire(projet: Projet, code: str, usage: str = "rapport") -> Formulaire:
+    """Formulaire du standard, pour un rapport (`usage="rapport"`) ou une page de garde (`"garde"`)."""
+    formulaires = [x for x in moteur_projet(projet).standard.formulaires if x.usage == usage]
+    f = next((x for x in formulaires if x.code == code), None)
+    if f is None:
+        quoi = "formulaire" if usage == "rapport" else "formulaire de page de garde"
+        raise ErreurDepot(msg("refus.rapports.formulaire", quoi=quoi, code=code, valeur=[x.code for x in formulaires]))
+    return f
+
+
+def rapports(session: Session, projet: Projet) -> list[Rapport]:
+    return list(session.scalars(select(Rapport).where(Rapport.projet_id == projet.id).order_by(Rapport.ordre)))
+
+
+def ajouter_rapport(session: Session, projet: Projet, code_formulaire: str, numero: str, structure: str | None = None,
+                    filtre: str | None = None) -> Rapport:
+    """Ajoute un rapport au projet (sans générer ses pages)."""
+    from tableau.db.depot_projets import lire_structure
+
+    formulaire(projet, code_formulaire)
+    numero = str(numero).strip()
+    if not numero:
+        raise ErreurDepot(msg("refus.rapports.ajouter_rapport"))
+    lire_structure(structure)
+    lire_structure(filtre)
+    existants = rapports(session, projet)
+    r = Rapport(projet=projet, formulaire=code_formulaire, numero=numero, structure=structure or None, filtre=filtre or None,
+                ordre=max((x.ordre for x in existants), default=0) + 1)
+    session.add(r)
+    session.flush()
+    return r
+
+
+def supprimer_rapport(session: Session, rapport: Rapport) -> None:
+    """Supprime le rapport et ses pages."""
+    for p in list(rapport.pages):
+        session.delete(p)
+    session.delete(rapport)
+    session.flush()
+
+
+def numero_suivant(numero: str, k: int) -> str:
+    """k-ième numéro après `numero` : `1` → `2`, `10` → `11`, `R09` → `R10`."""
+    if k == 0:
+        return numero
+    m = re.match(r"^(.*?)(\d+)$", numero)
+    if not m:
+        return f"{numero}.{k}"
+    prefixe, chiffres = m.groups()
+    return f"{prefixe}{int(chiffres) + k:0{len(chiffres)}d}"
+
+
+def capacite(f: Formulaire, hauteur_zone: float) -> int:
+    """Nombre de lignes de données par page (zone = du haut du cadre au cartouche)."""
+    entete = len(f.entete) * f.hauteur_ligne + (2 if f.entete else 0)
+    utile = hauteur_zone - 2 * MARGE_INTERIEURE - HAUTEUR_TITRE - entete - f.hauteur_ligne
+    return max(1, math.floor(utile / f.hauteur_ligne + 1e-9))
+
+
+def texte_cellule(v: Any, decimal: str = ".") -> str:
+    """Texte d'une cellule de rapport ; un nombre au séparateur décimal `decimal` de la langue du projet (« 1,5 » en
+    français et en allemand, « 1.5 » en anglais), comme EPLAN écrit une propriété numérique."""
+    from tableau.exports.moteur import _simple
+
+    v = _simple(v, decimal)
+    if v is None:
+        return ""
+    if isinstance(v, float):
+        return f"{v:g}".replace(".", decimal)
+    if isinstance(v, datetime):
+        return v.strftime("%d.%m.%Y %H:%M")
+    if isinstance(v, date):
+        return v.strftime("%d.%m.%Y")
+    return str(v)
+
+
+def _cellule(ctx: Mapping[str, Any]):
+    """`texte_cellule` au séparateur décimal de la langue du projet du contexte."""
+    from tableau.exports.moteur import decimal_de
+
+    decimal = decimal_de(ctx)
+    return lambda v: texte_cellule(v, decimal)
+
+
+def _valeur(expr: str | None, texte: str | None, ctx: Mapping[str, Any], ou: str) -> Any:
+    from tableau.exports.moteur import decimal_de
+
+    if texte is not None:
+        return texte
+    if expr is None:
+        return None
+    try:
+        return evaluer_valeur(expr, ctx, decimal=decimal_de(ctx))
+    except ErreurExpression as exc:
+        raise ErreurDepot(msg("refus.rapports.valeur", ou=ou, exc=exc)) from exc
+
+
+def _cle_naturelle(v: Any) -> tuple:
+    if v is None:
+        return (2,)
+    if isinstance(v, bool):
+        return (0, int(v))
+    if isinstance(v, (int, float)):
+        return (0, v)
+    return (1, tuple((0, int(p), "") if p.isdigit() else (1, 0, p.lower()) for p in re.findall(r"\d+|\D+", str(v))))
+
+
+def reperes_element(e: Any) -> list[str]:
+    """Repères d'appareil d'un élément de la collection d'un rapport (`repere`, `reperes` : ligne de nomenclature,
+    appareil, bornier…) : ce qui relie une ligne de la page de rapport à ses appareils (aller à la ligne)."""
+    if not isinstance(e, Mapping):
+        return []
+    out = [e["repere"]] if isinstance(e.get("repere"), str) and e["repere"] else []
+    autres = e.get("reperes") or []
+    if isinstance(autres, str):  # ligne de nomenclature : repères listés en texte (`-X1:1, -X1:2`)
+        autres = [r.strip() for r in autres.split(",")]
+    out += [r for r in autres if isinstance(r, str) and r and r not in out]
+    return out
+
+
+def lignes_de_l_appareil(session: Session, projet: Projet, repere: str) -> list[dict[str, Any]]:
+    """Lignes des pages de rapport qui portent l'appareil `repere` (repère complet), nomenclatures d'abord, comme on
+    cherche la ligne d'un appareil dans la nomenclature : `page` (id), `nom`, `titre`, `formulaire`, `ligne` (rang dans
+    la page, depuis 0). Une ligne porte l'appareil, ou l'un de ses points désignés (`-X1:1` : une borne du bornier
+    `-X1`). Une page générée avant le lien des lignes à leurs appareils est lue à ses cellules."""
+    borne = moteur_projet(projet).reperage.regle.prefixes.borne
+
+    def porte(siens: list[str]) -> bool:  # l'appareil, ou l'une de ses bornes, broches… (`-X1:1`)
+        return any(r == repere or r.startswith(repere + borne) for r in siens if isinstance(r, str))
+
+    trouves = []
+    for pg in pages(session, projet):
+        c = pg.contenu or {}
+        if pg.type != "rapport" or not c.get("lignes"):
+            continue
+        liens = c.get("reperes")
+        for i, valeurs in enumerate(c["lignes"]):
+            siens = liens[i] if isinstance(liens, list) and i < len(liens) else valeurs
+            if porte(siens):
+                f = c.get("formulaire")
+                try:
+                    nomenclature = formulaire(projet, f).type == "nomenclature" if f else False
+                except ErreurDepot:
+                    nomenclature = False
+                trouves.append((0 if nomenclature else 1, {"page": str(pg.id), "nom": nom_page(pg), "titre": c.get("titre"),
+                                                          "formulaire": f, "ligne": i}))
+    return [x for _, x in sorted(trouves, key=lambda x: x[0])]
+
+
+def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
+    """Contenus des pages du rapport, sans rien écrire : une entrée par page."""
+    from tableau.exports.contexte import contexte
+
+    projet = rapport.projet
+    f = formulaire(projet, rapport.formulaire)
+    ctx = contexte(session, projet, f.type, rapport.filtre, f.options)
+    cellule = _cellule(ctx)
+    collection = ctx.get(f.source)
+    if collection is None:
+        raise ErreurDepot(msg("refus.rapports.calculer", code=f.code, source=f.source, type=f.type))
+    elements = []
+    premiers: dict[str | None, Any] = {}
+    """Groupe → premier élément de la collection qui y tombe (le dessin du groupe en part)."""
+    for i, e in enumerate(collection, 1):
+        c = {**ctx, "ligne": e}
+        if f.filtre and not _valeur(f.filtre, None, c, f"{f.code}, filtre, élément {i}"):
+            continue
+        cles = tuple(_cle_naturelle(_valeur(t, None, c, f"{f.code}, tri")) for t in f.tri)
+        groupe = cellule(_valeur(f.groupe, None, c, f"{f.code}, groupe")) if f.groupe else None
+        lignes = [cellule(_valeur(col.valeur, col.texte, c, f"{f.code}, colonne {col.entete!r}")) for col in f.colonnes]
+        elements.append((cles, groupe, lignes, reperes_element(e)))
+        premiers.setdefault(groupe, e)
+    if f.tri:
+        elements.sort(key=lambda x: x[0])
+
+    # Groupes, dans l'ordre d'apparition (le tri les a rendus contigus).
+    groupes: list[tuple[str | None, list[list[str]], list[list[str]]]] = []
+    for _cles, groupe, lignes, reperes in elements:
+        if not groupes or groupes[-1][0] != groupe:
+            groupes.append((groupe, [], []))
+        groupes[-1][1].append(lignes)
+        groupes[-1][2].append(reperes)
+
+    c = cadre_gabarit(projet, f.cartouche)
+    par_page = capacite(f, c.y_cartouche - c.y0)
+    langue = projet.langue
+    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
+    libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
+    colonnes = [{"entete": col.entete, "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
+                for col in f.colonnes]
+    contenus = []
+    for groupe, lignes, reperes in groupes:
+        cg = {**ctx, "groupe": groupe}
+        titre = cellule(_valeur(f.titre, None, cg, f"{f.code}, titre")) if f.titre else (
+            f"{libelle} {groupe}" if groupe else libelle)
+        entete = [[ch.libelle, cellule(_valeur(ch.valeur, ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))] for ch in f.entete]
+        morceaux = [(lignes[k:k + par_page], reperes[k:k + par_page]) for k in range(0, len(lignes), par_page)]
+        if f.dessin and (svg := _dessin(session, f.dessin, premiers.get(groupe), langue)):
+            contenus.append({"formulaire": f.code, "titre": titre, "groupe": groupe, "entete": entete, "colonnes": colonnes,
+                             "lignes": [], "suite": [1, 1], "hauteur_ligne": f.hauteur_ligne,
+                             "taille_texte": f.taille_texte, "dessin": svg})
+        for k, (morceau, siens) in enumerate(morceaux, 1):
+            contenus.append({"formulaire": f.code, "titre": titre, "groupe": groupe, "entete": entete, "colonnes": colonnes,
+                             "lignes": morceau, "suite": [k, len(morceaux)], "hauteur_ligne": f.hauteur_ligne,
+                             "taille_texte": f.taille_texte, "reperes": siens})
+    return contenus
+
+
+def _dessin(session: Session, dessin: str, ligne: Any, langue: str | None) -> str | None:
+    """Dessin d'un groupe de rapport (SVG) : `plan_percage`, le plan de perçage coté de la pièce de la ligne."""
+    import uuid
+
+    from tableau.db.depot_usinage import calculer as calculer_usinages
+    from tableau.exports.usinage import plan_svg
+
+    if dessin != "plan_percage" or not isinstance(ligne, Mapping) or not ligne.get("page_lieu"):
+        return None
+    page = session.get(Page, uuid.UUID(ligne["page_lieu"]))
+    if page is None:
+        return None
+    u = calculer_usinages(session, page)
+    if not any(pc.code == ligne.get("piece") for pc in u.pieces):
+        return None
+    return plan_svg(u, ligne["piece"], langue)
+
+
+# --- page de garde (Deckblatt) -------------------------------------------------------------------
+
+
+def calculer_garde(session: Session, page: Page) -> dict[str, Any] | None:
+    """Contenu d'une page de garde : titre et champs du formulaire, évalués sur le projet.
+
+    Comme la page de garde d'EPLAN, elle ne porte pas de données figées : son formulaire est relu à chaque
+    rendu, de sorte qu'un titre de projet ou un visa changé s'y voit tout de suite."""
+    from tableau.exports.contexte import contexte
+
+    if page.type != "garde" or not page.formulaire:
+        return None
+    projet = page.projet
+    f = formulaire(projet, page.formulaire, "garde")
+    ctx = contexte(session, projet, f.type, None, f.options)
+    cellule = _cellule(ctx)
+    langue = projet.langue
+    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
+    libelle = f.libelle.get(langue) or f.libelle.get(defaut) or f.code
+    titre = cellule(_valeur(f.titre, None, ctx, f"{f.code}, titre")) if f.titre else libelle
+    champs = [[ch.libelle, cellule(_valeur(ch.valeur, ch.texte, ctx, f"{f.code}, champ {ch.libelle!r}"))] for ch in f.entete]
+    return {"formulaire": f.code, "titre": titre, "champs": champs, "logo": f.logo,
+            "hauteur_ligne": f.hauteur_ligne, "taille_texte": f.taille_texte}
+
+
+def generer(session: Session, rapport: Rapport) -> list[Page]:
+    """(Re)génère les pages du rapport. Les numéros suivent le premier (`numero`) ; un numéro déjà pris par une
+    autre page est refusé. Un sommaire (source `projet`) se liste lui-même : on régénère jusqu'à stabilité."""
+    f = formulaire(rapport.projet, rapport.formulaire)
+    resultat: list[Page] = []
+    for _ in range(3):
+        avant = [(nom_page(p), (p.contenu or {}).get("lignes")) for p in sorted(rapport.pages, key=lambda p: p.ordre)]
+        contenus = calculer(session, rapport)
+        resultat = _ecrire_pages(session, rapport, f, contenus)
+        apres = [(nom_page(p), p.contenu["lignes"]) for p in resultat]
+        if f.type != "projet" or apres == avant:
+            break
+    rapport.genere_le = maintenant()
+    session.flush()
+    return resultat
+
+
+def _ecrire_pages(session: Session, rapport: Rapport, f: Formulaire, contenus: list[dict[str, Any]]) -> list[Page]:
+    projet = rapport.projet
+    for p in list(rapport.pages):
+        session.delete(p)
+    session.flush()
+    session.expire(rapport, ["pages"])
+    nouvelles = []
+    for k, contenu in enumerate(contenus):
+        p = creer_page(session, projet, numero_suivant(rapport.numero, k), nom=contenu["titre"], structure=rapport.structure,
+                       type_="rapport", cartouche=f.cartouche)
+        p.rapport = rapport
+        p.contenu = contenu
+        p.ordre = k
+        nouvelles.append(p)
+    session.flush()
+    return nouvelles
+
+
+def actualiser(session: Session, projet: Projet) -> dict[str, int]:
+    """Régénère tous les rapports du projet, sommaires en dernier (ils listent les pages des autres)."""
+    liste = rapports(session, projet)
+    sommaires = [r for r in liste if formulaire(projet, r.formulaire).type == "projet"]
+    nombre = {}
+    for r in [*(x for x in liste if x not in sommaires), *sommaires]:
+        nombre[f"{r.ordre}:{r.formulaire}"] = len(generer(session, r))
+    return nombre
+
+
+__all__ = ["actualiser", "ajouter_rapport", "calculer", "calculer_garde", "capacite", "formulaire", "generer", "numero_suivant",
+           "pages", "rapports", "supprimer_rapport"]

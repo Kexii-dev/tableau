@@ -1,0 +1,124 @@
+# Définitions de fonction : les « types » de fonction auxquels les articles se réfèrent.
+definitions:
+  - code: bobine
+    type: bobine
+    libelle: {fr: Bobine, de: Spule, en: Coil}
+    points_logiques: [{nom: A1, nature: commande}, {nom: A2, nature: commande}]
+  - code: contact_no
+    type: contact_no
+    role: auxiliaire
+    libelle: {fr: Contact à fermeture, de: Schliesser, en: NO contact}
+    points_logiques: [{nom: entree}, {nom: sortie}]
+  - code: contact_inverseur
+    type: contact_inverseur
+    role: auxiliaire
+    libelle: {fr: Contact inverseur, de: Wechsler, en: Changeover contact}
+    points_logiques: [{nom: commun}, {nom: repos}, {nom: travail}]
+  - code: pole
+    type: pole_puissance
+    libelle: {fr: Pôle de puissance, de: Hauptstrompfad, en: Power pole}
+    points_logiques: [{nom: entree, nature: puissance}, {nom: sortie, nature: puissance}]
+  - code: voyant
+    type: signalisation
+    libelle: {fr: Voyant lumineux, de: Leuchtmelder, en: Indicator light}
+    points_logiques: [{nom: X1, nature: commande}, {nom: X2, nature: commande}]
+  - code: borne
+    type: borne
+    libelle: {fr: Étage de borne, de: Klemmenetage, en: Terminal level}
+    points_logiques: [{nom: entree}, {nom: sortie}]
+  - code: definition_bornier
+    type: definition_bornier
+    libelle: {fr: Définition de bornier, de: Klemmenleistendefinition, en: Terminal strip definition}
+  - code: prise
+    type: prise
+    libelle: {fr: Prise de courant, de: Steckdose, en: Socket outlet}
+    nature_conducteurs: AC
+    points_logiques:
+      - {nom: L, nature: puissance, conducteur: L1}
+      - {nom: N, nature: puissance, conducteur: N}
+      - {nom: PE, nature: pe, conducteur: PE}
+  - code: alimentation_dc
+    type: alimentation
+    libelle: {fr: Alimentation continue, de: Gleichstromversorgung, en: DC power supply}
+    nature_conducteurs: DC
+    points_logiques:
+      - {nom: plus, nature: puissance, conducteur: plus}
+      - {nom: moins, nature: puissance, conducteur: moins}
+  - code: port_ethernet
+    type: port_reseau
+    libelle: {fr: Port Ethernet, de: Ethernet-Port, en: Ethernet port}
+    points_logiques: [{nom: port, nature: reseau}]
+  - code: boite_noire
+    type: boite_noire
+    libelle: {fr: Boîte noire, de: Black Box, en: Black box}
+    # Sans points logiques : les points de connexion viennent du modèle de fonctions de l'article
+    # (ou sont saisis) et se dessinent sur une boîte noire, faute de symbole.
+  - code: definition_cable
+    type: definition_cable
+    libelle: {fr: Définition de câble, de: Kabeldefinition, en: Cable definition}
+    # Fonction principale d'un câble : elle porte l'article et se dessine en trait en travers des liaisons.
+  - code: conducteur
+    type: conducteur
+    role: auxiliaire
+    libelle: {fr: Conducteur de câble, de: Ader, en: Cable conductor}
+  - code: blindage
+    type: blindage
+    role: auxiliaire
+    libelle: {fr: Blindage, de: Schirm, en: Shield}
+  - code: definition_fiche
+    type: definition_fiche
+    libelle: {fr: Définition de fiche, de: Steckerdefinition, en: Plug definition}
+    # Fonction principale d'une fiche (connecteur) : elle porte l'article ; les broches sont ses fonctions.
+  - code: broche_male
+    type: broche_male
+    role: auxiliaire
+    libelle: {fr: Broche mâle, de: Stift, en: Male pin}
+    points_logiques: [{nom: broche}]
+  - code: broche_femelle
+    type: broche_femelle
+    role: auxiliaire
+    libelle: {fr: Broche femelle, de: Buchse, en: Female pin}
+    points_logiques: [{nom: broche}]
+  - code: broche_paire
+    type: broche_paire
+    role: auxiliaire
+    libelle: {fr: Paire broche mâle/femelle, de: Stift-Buchse-Paar, en: Male/female pin pair}
+    # Deux points traversants (côté mâle, côté femelle) : le potentiel passe à travers, comme une borne.
+    points_logiques: [{nom: male}, {nom: femelle}]
+  - code: boite_automate
+    type: boite_automate
+    libelle: {fr: Boîte d'automate, de: SPS-Kasten, en: PLC box}
+    # Fonction principale d'une carte d'automate : elle porte l'article et se dessine en boîte noire ;
+    # les points de connexion automate de la carte sont ses autres fonctions.
+  - code: entree_tor
+    type: entree_binaire
+    role: auxiliaire
+    libelle: {fr: Entrée TOR d'automate, de: SPS-Anschluss digitaler Eingang, en: PLC digital input}
+    points_logiques: [{nom: point}]
+  - code: sortie_tor
+    type: sortie_binaire
+    role: auxiliaire
+    libelle: {fr: Sortie TOR d'automate, de: SPS-Anschluss digitaler Ausgang, en: PLC digital output}
+    points_logiques: [{nom: point}]
+  - code: entree_analogique
+    type: entree_analogique
+    role: auxiliaire
+    libelle: {fr: Entrée analogique d'automate, de: SPS-Anschluss analoger Eingang, en: PLC analog input}
+    points_logiques: [{nom: point}]
+  - code: sortie_analogique
+    type: sortie_analogique
+    role: auxiliaire
+    libelle: {fr: Sortie analogique d'automate, de: SPS-Anschluss analoger Ausgang, en: PLC analog output}
+    points_logiques: [{nom: point}]
+  - code: alimentation_automate
+    type: alimentation_automate
+    role: auxiliaire
+    libelle: {fr: Alimentation de carte d'automate, de: SPS-Kartenstromversorgung, en: PLC card power supply}
+    points_logiques: [{nom: point, nature: puissance}]
+  - code: bus_automate
+    type: bus_automate
+    role: auxiliaire
+    libelle: {fr: Point de bus d'automate, de: SPS-Busanschluss, en: PLC bus connection point}
+    # Port d'un bus de terrain (Profinet, Profibus, IO-Link, AS-i) : il porte le nom du bus et l'adresse
+    # de station de la carte sur ce bus.
+    points_logiques: [{nom: point}]

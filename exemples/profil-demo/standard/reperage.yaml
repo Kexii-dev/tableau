@@ -1,0 +1,19 @@
+reperage:
+  syntaxe_produit: "-{lettre}{n}"
+  prefixes: {fonction: "=", emplacement: "+", produit: "-", borne: ":"}
+  syntaxe_renvoi: "/{folio}.{colonne}"
+  portee_unicite: structure
+  politique_deplacement: conserve
+  numerotation: premier_libre
+  syntaxes_anciennes:
+    - code: folio-lettre-numero
+      gabarit: "{blatt}{lettre}{n}"
+      description: {fr: "Ancien repère dépendant du folio, par exemple 21K5"}
+  exemples_valides: ["-K5", "-X1", "-F12"]
+  exemples_invalides: ["21K5", "-I1", "K5", "-K"]
+numerotation_reperes:        # « Betriebsmittel nummerieren » : ordre et compteur, le format reste `syntaxe_produit`
+  ordre: structure           # page, structure ou lecture (ordre de lecture du projet)
+  debut: 1
+  pas: 1
+  conserver_manuels: true    # un repère saisi à la main garde son numéro
+  exclure_lettres: []

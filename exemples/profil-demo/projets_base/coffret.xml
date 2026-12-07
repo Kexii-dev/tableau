@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet-tableau format="1" profil="demo" version-standard="1" empreinte-standard="6aea17837b31b15908990339e245b1ee4b5e99f70378de48531a91ef69f9c620">
+  <projet code="BASE-COFFRET" titre="Coffret (projet de base)" langue="fr" nuages-revision="true" />
+  <structures>
+    <structure aspect="=" code="A1" ordre="0">
+      <description>
+        <texte langue="fr">Installation</texte>
+      </description>
+    </structure>
+    <structure aspect="+" code="S01" ordre="0">
+      <description>
+        <texte langue="fr">Coffret</texte>
+      </description>
+    </structure>
+  </structures>
+  <appareils />
+  <rapports>
+    <rapport id="R1" formulaire="sommaire" structure="=A1&amp;RAP" numero="1" ordre="1" />
+    <rapport id="R2" formulaire="nomenclature" structure="=A1&amp;RAP" numero="100" ordre="2" />
+  </rapports>
+  <pages>
+    <page id="P1" numero="0" structure="=A1+S01" type="garde" cartouche="a3-paysage" ordre="0" formulaire="garde">
+      <nom>
+        <texte langue="fr">Page de garde</texte>
+      </nom>
+    </page>
+    <page id="P2" numero="1" structure="=A1+S01" type="multipolaire" cartouche="a3-paysage" ordre="0">
+      <nom>
+        <texte langue="fr">Alimentation</texte>
+      </nom>
+    </page>
+    <page id="P3" numero="2" structure="=A1+S01" type="multipolaire" cartouche="a3-paysage" ordre="0">
+      <nom>
+        <texte langue="fr">Commande</texte>
+      </nom>
+    </page>
+  </pages>
+  <insertions />
+  <messages />
+</projet-tableau>

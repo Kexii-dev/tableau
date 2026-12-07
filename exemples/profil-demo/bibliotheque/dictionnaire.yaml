@@ -1,0 +1,22 @@
+# Dictionnaire de traduction du profil (Übersetzung d'EPLAN).
+# `langue` est celle du texte source ; `textes` donne les langues cibles. La clé est le texte
+# source normalisé (casse et espaces multiples indifférents).
+# Alimenté à la main, ou par `tableau dictionnaire exporter` puis `tableau dictionnaire importer`.
+traductions:
+  - {langue: fr, source: Alimentation 24 V, textes: {de: Stromversorgung 24 V, en: 24 V power supply}}
+  - {langue: fr, source: Protection 24 V, textes: {de: Absicherung 24 V, en: 24 V protection}}
+  - {langue: fr, source: Relais de commande, textes: {de: Steuerrelais, en: Control relay}}
+  - {langue: fr, source: Bornier de commande, textes: {de: Steuerklemmleiste, en: Control terminal strip}}
+  - {langue: fr, source: Automate, textes: {de: Steuerung, en: PLC}}
+  - {langue: fr, source: Module analogique, textes: {de: Analogbaugruppe, en: Analog module}}
+  - {langue: fr, source: Coupleur Profinet, textes: {de: Profinet-Buskoppler, en: Profinet bus coupler}}
+  - {langue: fr, source: Capteur de position, textes: {de: Positionssensor, en: Position sensor}}
+  - {langue: fr, source: Câble du capteur, textes: {de: Sensorleitung, en: Sensor cable}}
+  - {langue: fr, source: Fiche du coffret, textes: {de: Schrankstecker, en: Enclosure connector}}
+  - {langue: fr, source: Départ moteur, textes: {de: Motorabgang, en: Motor feeder}}
+  - {langue: fr, source: Moteur de ventilation, textes: {de: Lüftermotor, en: Fan motor}}
+  - {langue: fr, source: Moteur %0, textes: {de: Motor %0, en: Motor %0}}  # mot-clé à paramètre : « Moteur 3 » → « Motor 3 »
+  - {langue: fr, source: Armoire principale, textes: {de: Hauptschrank, en: Main enclosure}}
+  - {langue: fr, source: Puissance, textes: {de: Leistungsteil, en: Power}}
+  - {langue: fr, source: Commande, textes: {de: Steuerteil, en: Control}}
+  - {langue: fr, source: Arrêt d'urgence, textes: {de: Not-Halt, en: Emergency stop}}

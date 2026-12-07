@@ -1,0 +1,139 @@
+# Symbols and devices {#symboles-et-appareils}
+
+As in EPLAN, a distinction is made between the **device** (the relay `-K1`, with its part) and its **functions** (the
+coil, the contacts). Each function is drawn as a **symbol** on a page. A device can therefore appear on several
+pages; cross-references link its symbols (see [Cross-references](08-renvois-croises.md)).
+
+## Creating a device {#creer-un-appareil}
+
+**Insert › New device…**:
+
+- **Part**: type a part number, a designation or a manufacturer; the list offers the parts of the catalogue.
+  The part number alone (`MCB-C10-1P` for `volta:MCB-C10-1P`) is enough if only one manufacturer uses it; otherwise,
+  the message lists the possible codes.
+- **Structure**: for example `=A1+S01`.
+- **Device tag**: leave it empty, the next free one is suggested (`-K2`).
+- **Label**: the function text ("Pump 1").
+
+The device receives the functions of its part: a relay has a coil and contacts, a circuit breaker its poles, a PLC
+its inputs and outputs.
+
+## Placing a symbol {#poser-un-symbole}
+
+1. Open the **Navigators** tab of the left panel: each device shows its functions there. A placed function
+   shows the pages where it is (`/2`, `/4`): a click takes you there.
+2. Click a function that is not placed. If there are several possible symbols (or a symbol macro), the
+   "Symbol selection" window lets you choose.
+3. Click on the page to place the symbol. Before clicking: <kbd>Tab</kbd> changes the variant (A to H),
+   <kbd>R</kbd> rotates, <kbd>M</kbd> mirrors, <kbd>Esc</kbd> cancels.
+
+You can also **drag** a function from the navigator onto the page. A function without a symbol is placed as a
+**black box**.
+
+Connection points that face each other on the same line connect by themselves (see
+[Connections](05-liaisons-et-potentiels.md)).
+
+### Alignment guides {#reperes-d-alignement}
+
+While the symbol follows the pointer, each of its connection points carries a small circle, and a **dotted
+line** links it to the point on the page aligned with it (same row or same column) in the direction in which its
+connection leaves: port of another symbol, angle or T, interruption point, terminal, black box point, potential, end of
+a connection line.
+
+- **Green**: the two points face each other and nothing separates them, they **will connect** as soon as you click.
+- **Pink**: simple alignment (the target point does not face the symbol, or another point lies between the two).
+- No line: the point is aligned with nothing. A point offset by 2.5 mm does not connect.
+
+Very close to an alignment (a few pixels, less than half a grid step), the symbol **snaps** to it: useful with a
+5 or 10 mm grid. Elsewhere it follows the grid. Holding <kbd>Alt</kbd>: grid only, without guides or snapping
+(<kbd>Alt</kbd> + click still places). The guides also apply to a macro, an angle, a T, a double
+junction and an interruption point being placed.
+
+![Device navigator and schematic page](images/schema.jpg)
+
+## Changing a placed symbol {#modifier-un-symbole-pose}
+
+Click the symbol with the selection tool (<kbd>S</kbd>):
+
+- drag: move it (snapped to the grid), with the same [alignment guides](#reperes-d-alignement) and the
+  same snapping as when placing (<kbd>Alt</kbd> while dragging: grid only); a selection of several objects is
+  dragged as a block, with the guides of all its points;
+- <kbd>R</kbd> rotate, <kbd>M</kbd> mirror, <kbd>Tab</kbd> next variant (<kbd>Shift+Tab</kbd> the previous one);
+- <kbd>Del</kbd> delete it (the function stays in the device, not placed);
+- <kbd>Shift</kbd> + click adds an object to or removes it from the selection; a rectangle dragged in empty space
+  selects several objects.
+
+Right-clicking the symbol gives the rest:
+
+- "Properties…": the Properties panel (device tag, type, part, cross-references);
+- "Device properties…": label, structure, user-defined properties, part;
+- "Rename device tag…" (<kbd>F2</kbd>): refused if the device tag is already taken;
+- "Change part…";
+- "Exchange symbol…": another symbol of the same function (EPLAN's "Exchange symbol");
+- "Variant": A to H, depending on what the symbol allows;
+- "Go to": the other symbols of the same device, its panel layout, the navigator;
+- "External representation": the function is left out of the connection list, the checks and the parts list (a
+  device drawn for information, as in EPLAN);
+- "Text arrangement…": part number written or not, vertical text (read from bottom to top), each
+  "as in the standard", yes or no; "Put the texts back in their default place" cancels an offset;
+- "Shift texts": see below.
+
+## Overlapping texts {#textes-qui-se-chevauchent}
+
+The device tag, the part and the cross-references of a symbol are written to its right. When symbols are close
+together, these texts can overlap or run over a line (a connection, the neighbouring symbol): the
+"overlapping texts" check reports them (see [Checks](11-controles.md)).
+
+**Edit › Shift texts** repositions them automatically, the way you move the property arrangement in
+EPLAN: for each symbol in conflict, tableau tries places around it (to the right, sliding down or
+up, to the left, above, below; written vertically for a terminal) and keeps the nearest one that no longer touches
+anything. Without a selection, the whole page is processed; with a selection, only the chosen symbols. It is
+also available by right-clicking a symbol, a selection, the empty page or a page in the tree. It is a single
+operation: <kbd>Ctrl+Z</kbd> restores all the texts at once. A text for which no free place is found stays where it
+is; the number of remaining conflicts is shown in the status bar.
+
+## Numbering device tags {#numeroter-les-reperes}
+
+**Project › Number device tags…** gives device tags to the devices according to the profile's rule (per page, per
+structure or in reading order). Choose the pages (empty: the whole project) and the mode:
+
+- "only device tags to assign, off-syntax or duplicated";
+- "all device tags (except manually set ones)".
+
+A preview shows each change (`-K? → -K3`) before applying it. From the navigator, right-clicking a few devices
+numbers only those.
+
+## Changing several devices at once {#modifier-plusieurs-appareils-a-la-fois}
+
+In the device navigator, **List** view: choose rows (<kbd>Ctrl</kbd> + click),
+then **Edit › Bulk edit…**. Each field shows the common value or <<Different values>>; only the
+checked fields are written, on all the rows.
+
+## Copy, paste, duplicate {#copier-coller-dupliquer}
+
+<kbd>Ctrl+C</kbd> then <kbd>Ctrl+V</kbd> pastes at the pointer, <kbd>Ctrl+D</kbd> duplicates in place, <kbd>Ctrl+X</kbd>
+cuts. You can copy between pages and between projects of the same profile. What happens to the device tags of the
+pasted devices is set with **Edit › Insert mode…**:
+
+- "Do not change": the device tag stays;
+- "Number": the first free device tag (`-F1` becomes `-F23`);
+- "Number with “?” flag": `-F1` becomes `-?F23`, to be reworked later.
+
+## Black box and device tag adoption {#boite-noire-et-reprise-du-repere}
+
+- **Insert › Black box** (<kbd>B</kbd>): a box of any size for a device without a symbol. Once
+  placed: <kbd>D</kbd> its size, <kbd>N</kbd> a new connection point, <kbd>S</kbd> a symbol in the box.
+- **Insert › Adopt device tag** (<kbd>H</kbd>): a symbol without a device tag adopts the one of the symbol to its left,
+  or of the black box around it.
+
+## PLCs {#automates}
+
+A PLC card is a device (`-A1`). Right-click the device in the navigator › "Open card":
+the list of its points with address, symbolic address and function text. "Address" assigns the addresses in sequence,
+"Station" sets the CPU, the rack and the slot, "Overview…" places the overview of the card on a
+page. Bus ports are connected from the bus navigator.
+
+## Deleting a device {#supprimer-un-appareil}
+
+<kbd>Del</kbd> on a symbol deletes only that symbol. To delete the whole device, with all its symbols:
+right-click the device in the navigator › "Delete…".

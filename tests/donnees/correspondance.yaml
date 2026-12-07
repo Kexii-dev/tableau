@@ -1,0 +1,16 @@
+# Table de correspondance de test pour `tableau biblio importer --categories`.
+etim:
+  EC000042: disjoncteur_modulaire
+  EC001437: relais/interface
+eplan:
+  "1/3": borne
+fabricants:
+  BECK: acme
+attributs:
+  EF000008: dimensions.largeur
+  EF000040: dimensions.hauteur
+  EF000049: dimensions.profondeur
+  EF000005: In
+  EF001234: U_bobine
+fonctions:
+  "104/1/1": borne

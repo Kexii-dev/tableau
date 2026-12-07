@@ -1,0 +1,26 @@
+# PostgreSQL de développement pour tableau (local uniquement).
+services:
+  db:
+    image: postgres:17-alpine
+    # Les tests suppriment des schémas entiers (DROP SCHEMA … CASCADE) : avec toutes les tables,
+    # les 64 verrous par transaction par défaut ne suffisent plus (« out of shared memory »).
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    # Après une suite de tests, le point de contrôle d'arrêt dépasse les 10 s par défaut (et même 60 s) : tuée,
+    # la base se répare ensuite plusieurs minutes au démarrage et reste « unhealthy » (17/11/2026).
+    stop_grace_period: 5m
+    environment:
+      POSTGRES_DB: tableau
+      POSTGRES_USER: tableau
+      POSTGRES_PASSWORD: tableau-dev
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - tableau-db:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tableau -d tableau"]
+      interval: 2s
+      retries: 15
+      start_period: 5m
+volumes:
+  tableau-db:

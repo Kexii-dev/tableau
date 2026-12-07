@@ -1,0 +1,153 @@
+# Befehlszeile {#ligne-de-commande}
+
+Alles, was der Editor kann, geht auch mit dem Befehl `tableau`: um eine Datenbank vorzubereiten, eine wiederkehrende
+Aufgabe zu automatisieren oder ohne Browser zu arbeiten. Jeder Befehl hat seine Hilfe:
+
+```
+uv run tableau --help
+uv run tableau projet --help
+uv run tableau projet creer --help
+```
+
+## Gemeinsame Optionen {#options-communes}
+
+| Option | Zweck |
+|---|---|
+| `--db URL` | die Datenbank (sonst die Variable `TABLEAU_DB_URL`) |
+| `--acteur NOM` | Pflicht für jeden schreibenden Befehl: der Name, der ins Protokoll geschrieben wird; sobald die Rechteverwaltung aktiv ist, ein angemeldeter Benutzer, dessen Rechte geprüft werden |
+| `--langue fr`, `de`, `en` | die Sprache der Meldungen und der Hilfe |
+
+Sie stehen **vor** dem Befehl: `tableau --acteur moi projet creer …`.
+
+Ein Kennzeichen, das mit `-` beginnt, steht nach `--`, damit es nicht als Option gelesen wird:
+
+```
+uv run tableau --acteur moi symbole placer demo DEMO 1 100 60 --variante B -- -K1
+```
+
+## Die Befehle {#les-commandes}
+
+Jede Zeile nennt eine Gruppe und ihre Unterbefehle (`tableau projet creer`, `tableau projet lister`…). Die einzelnen
+Optionen stehen in `--help`.
+
+### Datenbank, Profil und Bibliothek {#base-profil-et-bibliotheque}
+
+| Befehl | Wozu |
+|---|---|
+| `db migrer` | die Tabellen anlegen oder aktualisieren |
+| `profil verifier`, `charger` | ein Profil auf der Festplatte prüfen; es in die Datenbank laden (Norm und Bibliothek) |
+| `biblio verifier`, `charger` | nur die Bibliothek prüfen; sie neu laden (Profil bereits geladen) |
+| `biblio chercher` | einen Artikel suchen (Bestellnummer, Kennung, Lieferanten-Bestellnummer) |
+| `biblio importer` | einen BMEcat- oder EDZ-Herstellerkatalog in eine Artikeldatei des Profils umwandeln; die EDZ-Datei (zip oder 7-Zip, die des EPLAN Data Portal) kann im heruntergeladenen zip von CADENAS PARTcommunity bleiben, dessen STEP-Modell gemeldet wird, zum Vernetzen mit `biblio step` |
+| `biblio step` | das 3D-STEP-Modell eines Herstellers vernetzen (benötigt das Extra `step`) |
+| `repere verifier`, `convertir` | Kennzeichen nach der Norm prüfen; alte Kennzeichen umwandeln |
+| `regles lister`, `schema` | der Katalog der Prüfregeln; das Prüfschema eines Profils |
+| `dictionnaire lister`, `exporter`, `importer` | das Übersetzungswörterbuch (siehe [Übersetzung](12-traduction.md)) |
+
+### Projekte {#projets}
+
+| Befehl | Wozu |
+|---|---|
+| `projet creer`, `lister`, `montrer`, `modifier` | ein Projekt anlegen, die Projekte auflisten, seinen Inhalt und seine Eigenschaften anzeigen |
+| `projet base lister`, `nouveau`, `enregistrer` | die Basisprojekte des Profils: von einem ausgehen, eines speichern |
+| `projet controler`, `schema-controle` | das Projekt prüfen; sein Prüfschema anzeigen oder ändern |
+| `message lister`, `traiter`, `rouvrir`, `nettoyer` | die Meldungen der Prüfung: als bearbeitet markieren, wieder öffnen, gegenstandslose Markierungen löschen |
+| `projet exporter-xml`, `importer-xml`, `fusionner-xml` | der XML-Austausch (siehe [Exportieren](13-exports.md)) |
+| `projet traduire` | fehlende Sprachen aus dem Wörterbuch ergänzen |
+| `structure ajouter` | ein Strukturkennzeichen hinzufügen |
+
+### Schaltplan {#schema}
+
+| Befehl | Wozu |
+|---|---|
+| `page ajouter`, `lister` | eine Seite anlegen (allpolig, Aufbau, Deckblatt…), die Seiten auflisten |
+| `page dessin` | eine freie Grafik platzieren (Text, Notiz, Rahmen, Linie, Rechteck, Kreis, Ellipse, Polylinie) |
+| `page verification` | geprüft / freigegeben der Seite |
+| `page dxf`, `importer-dxf` | Seiten als DXF exportieren; eine DXF auf eine Seite legen |
+| `appareil ajouter`, `article`, `modifier`, `supprimer` | die Betriebsmittel; `modifier` übernimmt die Massenbearbeitung (alles oder nichts) |
+| `appareil numeroter` | die Kennzeichen nach der Norm nummerieren |
+| `appareil externe`, `representations`, `vue-ensemble` | externe Darstellung, Paar-Querverweise, Übersichtsdarstellung |
+| `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
+| `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
+| `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
+| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten |
+| `potentiel lister`, `modifier` | die Potenziale |
+| `macro lister`, `inserer`, `inserees`, `actualiser` | ein Makro einfügen und seine Einfügungen verfolgen (siehe [Makros](07-macros.md)) |
+| `macro rattacher`, `oublier` | einen Inhalt mit seinem Makro verknüpfen oder davon lösen |
+| `macro creer`, `bord`, `bord-objets`, `bords`, `generer` | ein Makro aus einer Seite oder aus ihren Makrokästen erstellen |
+
+### Klemmen, Kabel, Stecker, SPS {#bornes-cables-fiches-automates}
+
+| Befehl | Wozu |
+|---|---|
+| `bornier bornes`, `montrer`, `numeroter`, `deplacer` | Klemmen hinzufügen, die Klemmleiste anzeigen, neu nummerieren, umsortieren |
+| `bornier pont`, `reserve`, `principale` | Brücken, Reserveklemmen, Hauptklemme |
+| `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
+| `cable ajouter`, `regler`, `montrer` | ein Kabel anlegen, seine Einstellungen, seine Adern |
+| `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |
+| `cable affecter`, `echanger`, `changer-article`, `article` | die Adern zuordnen, tauschen, den Artikel tauschen, konfektionierter Artikel |
+| `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | die Stecker und ihre Stifte |
+| `automate ajouter`, `regler`, `changer-article` | die SPS-Karten |
+| `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, Stationen und Bustopologie |
+| `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | Anschlüsse, Adressen, E/A-Liste |
+| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV |
+
+### Aufbau und Fertigung {#implantation-et-fabrication}
+
+| Befehl | Wozu |
+|---|---|
+| `implantation regler`, `montrer` | Massstab der Seite; Aufbau-Navigator |
+| `implantation objet`, `decoupe` | Gehäuse, Montageplatte, Tragschiene, Kabelkanal, Tür, Ausschnitt, Weg, Sperrfläche |
+| `implantation chemin`, `passage`, `plage`, `trace` | Routing-Einstellungen: Wege, Durchgänge, Bereiche, vorgegebene Verläufe |
+| `implantation placer`, `tourner`, `deplacer`, `retirer` | ein Betriebsmittel (oder eine Klemmleiste) platzieren und bearbeiten |
+| `implantation accessoires`, `accessoire` | vorgeschlagenes Tragschienenzubehör; Endhalter, Abschlussplatte, Trennplatte |
+| `implantation router` | die Drähte in den Kabelkanälen routen: Längen, Wege |
+| `implantation usinages` | Bohrplan, DXF, CSV, Maschinendateien |
+| `implantation exporter-3d` | 3D-Modell: glTF, STEP oder JSON-Szene |
+
+### Ausgaben {#sorties}
+
+| Befehl | Wozu |
+|---|---|
+| `nomenclature` | die berechnete Stückliste |
+| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer` | die Auswertungen als Seiten (siehe [Auswertungen](09-rapports-et-nomenclatures.md)) |
+| `exporter` | eine Liste nach einer Exportvorlage des Profils |
+| `pdf` | das PDF des Projekts |
+
+### Revisionen, Rückgängig, Mehrbenutzerbetrieb {#revisions-annulation-travail-a-plusieurs}
+
+| Befehl | Wozu |
+|---|---|
+| `revision creer`, `figer`, `viser`, `montrer` | eine Revision eröffnen, abschliessen und mit Visum versehen; die Revisionen auflisten |
+| `revision verifier`, `valider` | geprüft von und freigegeben von, auf einer abgeschlossenen Revision oder einer Seite |
+| `revision pages`, `nuages`, `comparer` | Seitenrevisionen, Revisionswolken, Vergleich zweier Revisionen oder zweier Projekte |
+| `annuler`, `retablir`, `historique` | der Rückgängig-Stapel (siehe [Rückgängig und Wiederherstellen](16-annuler.md)) |
+| `verrou lister`, `prendre`, `liberer`, `nettoyer` | die Sperren; `prendre --forcer` übernimmt die eines anderen, `nettoyer` löscht die abgelaufenen |
+
+### Benutzer und Server {#utilisateurs-et-serveur}
+
+| Befehl | Wozu |
+|---|---|
+| `utilisateur ajouter`, `lister`, `montrer`, `modifier` | einen Benutzer anmelden, anzeigen, umbenennen oder deaktivieren |
+| `utilisateur affecter`, `role`, `mot-de-passe` | eine Rolle zuweisen oder entziehen; das Anmeldepasswort |
+| `utilisateur delier-oidc` | die Verknüpfung mit dem Konto des Identitätsanbieters (OIDC) lösen: Realm gewechselt, Konto neu angelegt |
+| `role initialiser`, `lister`, `creer`, `modifier`, `supprimer` | die Rollen (siehe [Rechte](15-droits.md)) |
+| `droit lister` | der Katalog der Rechte |
+| `session lister`, `revoquer` | die Anmeldesitzungen am Editor; eine davon schliessen, die eines Benutzers oder die abgelaufenen |
+| `api` | den Server des Editors starten |
+
+## Beispiele {#exemples}
+
+```
+uv run tableau --acteur moi projet creer demo P1 "Projet un" --propriete client="Client exemple"
+uv run tableau --acteur moi structure ajouter demo P1 =A1 --description "Commande"
+uv run tableau --acteur moi page ajouter demo P1 1 --structure =A1+S01 --nom "Alimentation"
+uv run tableau --acteur moi appareil ajouter demo P1 --structure =A1+S01 --article volta:RL-24-1W
+uv run tableau --acteur moi appareil numeroter demo P1 --simuler
+uv run tableau --acteur moi liaisons numeroter demo P1
+uv run tableau projet controler demo P1
+uv run tableau pdf demo P1 --sortie P1.pdf
+```
+
+`--simuler` zeigt, was sich ändern würde, ohne etwas zu schreiben: zuerst ausprobieren, etwa vor einer Nummerierung
+oder einem Import.

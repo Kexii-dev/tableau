@@ -1,0 +1,204 @@
+articles:
+  - fabricant: volta
+    reference: RL-24-1W
+    designation: {fr: "Relais 24 V DC, 1 inverseur", de: "Relais 24 V DC, 1 Wechsler", en: "Relay 24 V DC, 1 changeover"}
+    categorie: relais/interface
+    attributs: {U_bobine: 24 V DC, In_contact: 6 A, P_dissipee: 0.5 W}
+    dimensions: {largeur: 6.2, hauteur: 90, profondeur: 70}
+    # Modèle 3D (Pro Panel, étape 4, comme la macro 3D d'un article d'EPLAN) : glTF binaire en mètres, y en haut, face
+    # avant vers +z ; posé par le coin bas gauche avant de sa boîte englobante (défaut de `origine`).
+    modele_3d: {fichier: modeles_3d/relais-6.2.glb}
+    fixation: rail_din_35
+    identifiants: {interne: D-0101}
+    offres:
+      - {fournisseur: direct, reference: RL24W, prix: 12.40, devise: CHF}
+      - {fournisseur: grossiste, reference: "100 500 101", prix: 13.10, devise: CHF}
+    fonctions:
+      - definition: bobine
+        nom: {fr: bobine, de: Spule, en: coil}
+        principale: true
+        points: [{marquage: A1, point: A1}, {marquage: A2, point: A2}]
+      - definition: contact_inverseur
+        nom: {fr: contact, de: Kontakt, en: contact}
+        points: [{marquage: "11", point: commun}, {marquage: "12", point: repos}, {marquage: "14", point: travail}]
+  - fabricant: volta
+    reference: RL-48-1W
+    designation: {fr: "Relais 48 V DC, 1 inverseur", de: "Relais 48 V DC, 1 Wechsler", en: "Relay 48 V DC, 1 changeover"}
+    categorie: relais/interface
+    attributs: {U_bobine: 48 V DC, In_contact: 6 A, P_dissipee: 0.5 W}
+    dimensions: {largeur: 6.2, hauteur: 90, profondeur: 70}
+    fixation: rail_din_35
+    fonctions:
+      - definition: bobine
+        nom: {fr: bobine, de: Spule, en: coil}
+        principale: true
+        points: [{marquage: A1, point: A1}, {marquage: A2, point: A2}]
+      - definition: contact_inverseur
+        nom: {fr: contact, de: Kontakt, en: contact}
+        points: [{marquage: "11", point: commun}, {marquage: "12", point: repos}, {marquage: "14", point: travail}]
+  - fabricant: volta
+    reference: MCB-C10-1P
+    designation: {fr: "Disjoncteur modulaire C10, 1P", de: "Leitungsschutzschalter C10, 1P", en: "Miniature circuit breaker C10, 1P"}
+    categorie: disjoncteur_modulaire
+    attributs: {In: 10 A, courbe: C, Icu: 6 kA, nb_poles: 1, Un: 230 V AC}
+    dimensions: {largeur: 17.5, hauteur: 85, profondeur: 69}
+    degagements: {haut: 30, bas: 30}
+    fixation: rail_din_35
+    fonctions:
+      - definition: pole
+        nom: pole-1
+        principale: true
+        points: [{marquage: "1", point: entree}, {marquage: "2", point: sortie}]
+  - fabricant: volta
+    reference: MCB-C16-3P
+    designation: {fr: "Disjoncteur modulaire C16, 3P", de: "Leitungsschutzschalter C16, 3P", en: "Miniature circuit breaker C16, 3P"}
+    categorie: disjoncteur_modulaire
+    attributs: {In: 16 A, courbe: C, Icu: 6 kA, nb_poles: 3, Un: 400 V AC}
+    dimensions: {largeur: 52.5, hauteur: 85, profondeur: 69}
+    degagements: {haut: 30, bas: 30}
+    fixation: rail_din_35
+    fonctions:
+      # Trois pôles : en multipolaire chacun a son symbole, en unifilaire un seul trait les représente.
+      - definition: pole
+        nom: pole-1
+        principale: true
+        points: [{marquage: "1", point: entree}, {marquage: "2", point: sortie}]
+      - definition: pole
+        nom: pole-2
+        points: [{marquage: "3", point: entree}, {marquage: "4", point: sortie}]
+      - definition: pole
+        nom: pole-3
+        points: [{marquage: "5", point: entree}, {marquage: "6", point: sortie}]
+  - fabricant: volta
+    reference: PS-24-5
+    designation: {fr: Alimentation 24 V DC 5 A, de: Stromversorgung 24 V DC 5 A, en: Power supply 24 V DC 5 A}
+    categorie: alimentation
+    attributs: {Ue: 100..240 V AC, Us: 24 V DC, Is: 5 A, rendement: 92 %}
+    dimensions: {largeur: 40, hauteur: 125, profondeur: 120}
+    degagements: {haut: 25, bas: 25}
+    fixation: rail_din_35
+    fonctions:
+      - definition: alimentation_dc
+        nom: {fr: sortie, de: Ausgang, en: output}
+        principale: true
+        points: [{marquage: "+", point: plus, groupe: DC Output}, {marquage: "-", point: moins, groupe: DC Output}]
+  # Alimentation à deux bornes « + » et deux bornes « - » : désignations en double, admises et signalées comme EPLAN
+  # (appareil.point_double) ; dessinée par le symbole alimentation-dc-2x, choisi d'office (un port par point).
+  - fabricant: volta
+    reference: PS-24-10-2X
+    designation: {fr: "Alimentation 24 V DC 10 A, 2 sorties", de: "Stromversorgung 24 V DC 10 A, 2 Ausgänge", en: "Power supply 24 V DC 10 A, 2 outputs"}
+    categorie: alimentation
+    attributs: {Ue: 100..240 V AC, Us: 24 V DC, Is: 10 A}
+    dimensions: {largeur: 50, hauteur: 125, profondeur: 120}
+    fixation: rail_din_35
+    fonctions:
+      - definition: alimentation_dc
+        nom: {fr: sortie, de: Ausgang, en: output}
+        principale: true
+        points:
+          - {marquage: "+", point: plus, groupe: DC Output}
+          - {marquage: "+", point: plus, groupe: DC Output}
+          - {marquage: "-", point: moins, groupe: DC Output}
+          - {marquage: "-", point: moins, groupe: DC Output}
+  - fabricant: acme
+    reference: RTR-4
+    designation: {fr: Routeur 4 ports, de: Router 4 Ports, en: 4-port router}
+    categorie: routeur
+    fixation: rack_19
+    hauteur_u: 1
+    dimensions: {largeur: 440, hauteur: 44, profondeur: 200}
+    fonctions:
+      - definition: port_ethernet
+        nom: E1
+        principale: true
+        points: [{marquage: E1, point: port}]
+      - definition: port_ethernet
+        nom: E2
+        points: [{marquage: E2, point: port}]
+  - fabricant: acme
+    reference: REL-4E2S
+    designation: {fr: "Module de relais d'interface 24 V DC, 4 entrées, 2 sorties", de: "Koppelrelaismodul 24 V DC, 4 Eingänge, 2 Ausgänge", en: "Interface relay module 24 V DC, 4 inputs, 2 outputs"}
+    categorie: relais/interface
+    attributs: {Us: 24 V DC}
+    dimensions: {largeur: 45, hauteur: 90, profondeur: 60}
+    fixation: rail_din_35
+    notes: "Sans symbole dans la bibliothèque : il se dessine en boîte noire."
+    fonctions:
+      - definition: boite_noire
+        nom: alimentation
+        principale: true
+        points: [{marquage: L+, point: L+, nature: puissance}, {marquage: M, point: M, nature: puissance}]
+      - definition: boite_noire
+        nom: es
+        points:
+          - {marquage: I0, point: I0}
+          - {marquage: I1, point: I1}
+          - {marquage: I2, point: I2}
+          - {marquage: I3, point: I3}
+          - {marquage: Q0, point: Q0}
+          - {marquage: Q1, point: Q1}
+  - fabricant: acme
+    reference: KIT-X10
+    designation: {fr: "Bornier prêt à poser, 10 bornes", de: "Klemmenleiste, 10 Klemmen", en: "Terminal strip kit, 10 terminals"}
+    categorie: bornier
+    est_ensemble: true
+    composition:
+      - {article: "acme:TB-2.5-GR", quantite: 10}
+      - {article: "acme:EP-2.5"}
+      - {article: "acme:STOP-35", quantite: 2}
+  # Alimentation vissée sur la plaque de montage (fixation `vis`) : son gabarit de perçage demande quatre taraudages M4
+  # à la plaque, comme un Bohrbild d'EPLAN Pro Panel (positions depuis le coin bas gauche de l'appareil vu de face).
+  - fabricant: volta
+    reference: PS-24-20
+    designation: {fr: "Alimentation 24 V DC 20 A, à visser", de: "Stromversorgung 24 V DC 20 A, Schraubbefestigung", en: "Power supply 24 V DC 20 A, screw mounting"}
+    categorie: alimentation
+    attributs: {Ue: 100..240 V AC, Us: 24 V DC, Is: 20 A}
+    dimensions: {largeur: 65, hauteur: 125, profondeur: 110}
+    degagements: {haut: 25, bas: 25}
+    fixation: vis
+    percage:
+      usinages:
+        - {type: taraudage, filetage: M4, x: 7.5, y: 7.5}
+        - {type: taraudage, filetage: M4, x: 57.5, y: 7.5}
+        - {type: taraudage, filetage: M4, x: 7.5, y: 117.5}
+        - {type: taraudage, filetage: M4, x: 57.5, y: 117.5}
+    fonctions:
+      - definition: alimentation_dc
+        nom: {fr: sortie, de: Ausgang, en: output}
+        principale: true
+        points: [{marquage: "+", point: plus, groupe: DC Output}, {marquage: "-", point: moins, groupe: DC Output}]
+  # Appareils montés en porte (fixation `porte`) : placés sur la vue de porte de l'implantation, comme dans
+  # EPLAN ; vus de côté par leur profondeur (qui entre dans l'armoire).
+  - fabricant: volta
+    reference: LED-22-GN
+    designation: {fr: "Voyant LED 22 mm, vert, 24 V", de: "LED-Leuchtmelder 22 mm, grün, 24 V", en: "LED indicator 22 mm, green, 24 V"}
+    categorie: commande/voyant
+    attributs: {Un: 24 V DC, couleur: GN}
+    dimensions: {largeur: 30, hauteur: 30, profondeur: 45}
+    # Modèle 3D : STL en mm ; `origine` z 40 (arrière de la collerette de 5 mm) sur la face avant de la porte : la
+    # collerette reste devant la porte, le corps derrière.
+    modele_3d: {fichier: modeles_3d/voyant-22.stl, origine: [0, 0, 40]}
+    fixation: porte
+    # Gabarit de perçage (Bohrbild) : découpe ronde de 22,5 mm au centre, comme les appareils de commande 22 mm.
+    percage:
+      usinages: [{type: decoupe_ronde, x: 15, y: 15, diametre: 22.5}]
+    fonctions:
+      - definition: voyant
+        nom: voyant
+        principale: true
+        points: [{marquage: X1, point: X1}, {marquage: X2, point: X2}]
+  - fabricant: volta
+    reference: PB-22-NO
+    designation: {fr: "Bouton-poussoir 22 mm, 1 F, vert", de: "Drucktaster 22 mm, 1 S, grün", en: "Push button 22 mm, 1 NO, green"}
+    categorie: commande/bouton
+    attributs: {couleur: GN}
+    dimensions: {largeur: 30, hauteur: 30, profondeur: 60}
+    fixation: porte
+    # Gabarit de perçage (Bohrbild) : découpe ronde de 22,5 mm au centre, comme les appareils de commande 22 mm.
+    percage:
+      usinages: [{type: decoupe_ronde, x: 15, y: 15, diametre: 22.5}]
+    fonctions:
+      - definition: contact_no
+        nom: {fr: contact, de: Kontakt, en: contact}
+        principale: true
+        points: [{marquage: "13", point: entree}, {marquage: "14", point: sortie}]

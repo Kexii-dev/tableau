@@ -1,0 +1,27 @@
+conducteurs:
+  regles:
+    - {nature: AC, role: L1, couleur: BN, ordre: 1}
+    - {nature: AC, role: L2, couleur: BK, ordre: 2}
+    - {nature: AC, role: L3, couleur: GY, ordre: 3}
+    - {nature: AC, role: N, couleur: BU, ordre: 4}
+    - {nature: AC, role: PE, couleur: GNYE, ordre: 5}
+    - {nature: DC, role: plus, couleur: RD, ordre: 1}
+    - {nature: DC, role: moins, couleur: BU, ordre: 2}
+    - {nature: DC, role: signal, couleur: BK, ordre: 3}
+  sections:
+    AC:
+      table:
+        - {i_max: 10, section: 1.5}
+        - {i_max: 16, section: 2.5}
+    DC:
+      formule: "ceil_norm(I/4)"
+potentiel:
+  gabarit: "{tension} {source}"
+liaisons:
+  numerotation:
+    type: connexion          # connexion, potentiel, page_colonne ou depart_arrivee
+    gabarit: "{n}"           # jetons : n, page, colonne, ligne, potentiel, structure, depart, arrivee…
+    debut: 1
+    exclure_types: [pont]
+revision:
+  format: "{majeur}.{mineur}"

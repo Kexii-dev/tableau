@@ -1,0 +1,25 @@
+# Routage des fils dans les goulottes (Pro Panel), comme les réglages « Verbindungen routen » d'EPLAN.
+routage:
+  reserve: 100                  # réserve de raccordement à chaque extrémité (mm)
+  longueur_supplementaire: 0    # ajoutée une fois à chaque fil (mm)
+  distance_max: 150             # distance maximale d'un point au bord d'une goulotte ou à un chemin de routage (mm)
+  tolerance_goulottes: 5        # écart franchi entre deux goulottes voisines (mm)
+  remplissage_max: 80           # limite de remplissage d'une goulotte (% de la section utile)
+  remplissage_alerte: 70        # seuil d'alerte (%)
+  # Embouts de câblage par section (code couleur de la DIN 46228-4) : repris dans la liste des fils routés.
+  embouts:
+    0.5: "embout 0,5 mm² blanc"
+    0.75: "embout 0,75 mm² gris"
+    1.0: "embout 1 mm² rouge"
+    1.5: "embout 1,5 mm² noir"
+    2.5: "embout 2,5 mm² bleu"
+    4.0: "embout 4 mm² gris"
+    6.0: "embout 6 mm² jaune"
+  # Pro Panel, suite : passages de câblage, rayons de courbure.
+  longueur_passage: 2           # ajoutée à un fil à chaque passage de câblage traversé (mm, comme EPLAN)
+  rayon_facteur: 0              # rayon de courbure minimal sans article : multiple du diamètre (0 : aucun, comme EPLAN)
+  courbure_longueur: false      # rayon de courbure pris en compte dans la longueur (chaque coude raccourci)
+  # Raccordement en diagonale à partir de cette section (mm² ; 0 : jamais, toujours orthogonal), comme le
+  # « Diagonaler Verbindungsverlauf ab Verbindungsquerschnitt » d'EPLAN : une forte section se plie mal.
+  diagonale_section: 16
+  trace_plage: diagonal         # pose dans les plages de routage : diagonal (au plus court) ou orthogonal

@@ -1,0 +1,28 @@
+# Macro de page « alimentation 24 V » : une page complète, alimentation -G1 et protection -F1 ;
+# le +24 V et le 0 V partent vers les autres pages par des interruptions.
+macros:
+  - code: page-alimentation
+    type: page
+    nom: {fr: Page d'alimentation 24 V, de: Seite Stromversorgung 24 V, en: 24 V power supply page}
+    appareils:
+      - {identifiant: "-G1", article: "volta:PS-24-5", libelle: "Alimentation 24 V"}
+      - {identifiant: "-F1", article: "volta:MCB-C10-1P", libelle: "Protection 24 V"}
+    variantes:
+      - code: A
+        pages:
+          - numero: 1
+            nom: {fr: Alimentation 24 V, de: Stromversorgung 24 V, en: 24 V power supply}
+            placements:
+              - {appareil: "-G1", fonction: sortie, x: 45, y: 30}    # + (50, 45), - (60, 45), vers le bas
+              - {appareil: "-F1", x: 50, y: 60}                      # 1 (50, 60), 2 (50, 80)
+            liaisons:
+              - {type: angle, x: 50, y: 100, rotation: 270}         # haut + droite
+              - {type: angle, x: 60, y: 120, rotation: 270}         # haut + droite, sous -G1:-
+            interruptions:
+              - {cle: "+24V", x: 200, y: 100, direction: gauche}
+              - {cle: "0V", x: 200, y: 120, direction: gauche}
+            potentiels:
+              - {x: 100, y: 100, tension: "+24VDC", nature: DC, role: plus}
+              - {x: 100, y: 120, tension: "0VDC", nature: DC, role: moins}
+            objets:
+              - {type: texte, x: 30, y: 230, contenu: "Alimentation 24 V DC"}

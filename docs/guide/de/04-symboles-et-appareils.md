@@ -1,0 +1,139 @@
+# Symbole und Betriebsmittel {#symboles-et-appareils}
+
+Wie in EPLAN unterscheidet man das **Betriebsmittel** (das Relais `-K1`, mit seinem Artikel) und seine **Funktionen** (die
+Spule, die Kontakte). Jede Funktion wird durch ein **Symbol** auf einer Seite dargestellt. Ein Betriebsmittel kann also
+auf mehreren Seiten erscheinen; die Querverweise verbinden seine Symbole (siehe [Querverweise](08-renvois-croises.md)).
+
+## Ein Betriebsmittel anlegen {#creer-un-appareil}
+
+**Einfügen › Neues Betriebsmittel…**:
+
+- **Artikel**: Geben Sie eine Artikelnummer, eine Bezeichnung oder einen Hersteller ein; die Liste schlägt die Artikel
+  des Katalogs vor. Die Artikelnummer allein (`MCB-C10-1P` für `volta:MCB-C10-1P`) genügt, wenn nur ein Hersteller sie
+  führt; sonst listet die Meldung die möglichen Codes auf.
+- **Struktur**: zum Beispiel `=A1+S01`.
+- **BMK**: Lassen Sie das Feld leer, das nächste freie wird vorgeschlagen (`-K2`).
+- **Bezeichnung**: der Funktionstext («Pumpe 1»).
+
+Das Betriebsmittel erhält die Funktionen seines Artikels: Ein Relais hat eine Spule und Kontakte, ein
+Leitungsschutzschalter seine Pole, eine SPS ihre Ein- und Ausgänge.
+
+## Ein Symbol platzieren {#poser-un-symbole}
+
+1. Öffnen Sie die Registerkarte **Navigatoren** im linken Bereich: Jedes Betriebsmittel zeigt dort seine Funktionen. Eine
+   platzierte Funktion zeigt die Seiten, auf denen sie steht (`/2`, `/4`): Ein Klick führt dorthin.
+2. Klicken Sie auf eine nicht platzierte Funktion. Gibt es mehrere mögliche Symbole (oder ein Symbolmakro), lässt Sie
+   das Fenster «Symbolauswahl» wählen.
+3. Klicken Sie auf die Seite, um das Symbol zu platzieren. Vor dem Klick: <kbd>Tab</kbd> wechselt die Variante (A bis H),
+   <kbd>R</kbd> dreht, <kbd>M</kbd> spiegelt, <kbd>Esc</kbd> bricht ab.
+
+Sie können eine Funktion auch aus dem Navigator auf die Seite **ziehen**. Eine Funktion ohne Symbol wird als
+**Black Box** platziert.
+
+Anschlusspunkte, die sich auf derselben Linie gegenüberstehen, verbinden sich von selbst (siehe
+[Verbindungen](05-liaisons-et-potentiels.md)).
+
+### Hilfslinien zum Ausrichten {#reperes-d-alignement}
+
+Während das Symbol dem Mauszeiger folgt, trägt jeder seiner Anschlusspunkte einen kleinen Kreis, und eine **gestrichelte
+Linie** verbindet ihn mit dem fluchtenden Punkt der Seite (gleiche Zeile oder gleiche Spalte) in der Richtung, in die
+seine Verbindung abgeht: Anschluss eines anderen Symbols, Winkel oder T, Unterbrechungspunkt, Klemme, Anschluss einer
+Black Box, Potenzial, Ende einer Verbindungslinie.
+
+- **Grün**: Die beiden Punkte stehen sich gegenüber und nichts trennt sie, sie **verbinden sich** beim Klick.
+- **Rosa**: blosse Ausrichtung (der Zielpunkt zeigt nicht zum Symbol, oder ein anderer Punkt liegt dazwischen).
+- Keine Linie: Der Punkt fluchtet mit nichts. Ein um 2,5 mm versetzter Punkt verbindet sich nicht.
+
+Ganz nahe an einer Flucht (wenige Pixel, weniger als eine halbe Rasterweite) **rastet** das Symbol dort ein: nützlich
+bei einem Raster von 5 oder 10 mm. Sonst folgt es dem Raster. <kbd>Alt</kbd> gedrückt: nur Raster, ohne Hilfslinien
+und Fangen (<kbd>Alt</kbd> + Klick platziert trotzdem). Die Hilfslinien gelten auch für ein Makro, einen Winkel, ein T,
+einen Doppelabzweig und einen Unterbrechungspunkt, die platziert werden.
+
+![Betriebsmittel-Navigator und Schaltplanseite](images/schema.jpg)
+
+## Ein platziertes Symbol ändern {#modifier-un-symbole-pose}
+
+Klicken Sie das Symbol mit dem Auswahlwerkzeug (<kbd>S</kbd>) an:
+
+- ziehen: es verschieben (am Raster gefangen), mit denselben [Hilfslinien](#reperes-d-alignement) und demselben Fangen
+  wie beim Platzieren (<kbd>Alt</kbd> beim Ziehen: nur Raster); eine Auswahl mehrerer Objekte wird als Block gezogen,
+  mit den Hilfslinien aller ihrer Punkte;
+- <kbd>R</kbd> drehen, <kbd>M</kbd> spiegeln, <kbd>Tab</kbd> nächste Variante (<kbd>Umschalt+Tab</kbd> die vorherige);
+- <kbd>Entf</kbd> es löschen (die Funktion bleibt im Betriebsmittel, nicht platziert);
+- <kbd>Umschalt</kbd> + Klick fügt ein Objekt zur Auswahl hinzu oder entfernt es; ein im leeren Bereich aufgezogenes
+  Rechteck wählt mehrere Objekte aus.
+
+Der Rechtsklick auf das Symbol bietet den Rest:
+
+- «Eigenschaften…»: der Bereich Eigenschaften (BMK, Typ, Artikel, Querverweise);
+- «Betriebsmitteleigenschaften…»: Bezeichnung, Struktur, freie Eigenschaften, Artikel;
+- «Kennzeichen umbenennen…» (<kbd>F2</kbd>): abgelehnt, wenn das BMK bereits vergeben ist;
+- «Artikel tauschen…»;
+- «Symbol tauschen…»: ein anderes Symbol derselben Funktion (wie «Symbol austauschen» in EPLAN);
+- «Variante»: A bis H, je nachdem, was das Symbol zulässt;
+- «Gehe zu»: die anderen Symbole desselben Betriebsmittels, sein Aufbau, der Navigator;
+- «Darstellungsart extern»: Die Funktion fällt aus der Verbindungsliste, den Prüfungen und der Stückliste heraus (ein
+  nur zur Information gezeichnetes Betriebsmittel, wie in EPLAN);
+- «Eigenschaftsanordnung…»: Artikelnummer geschrieben oder nicht, vertikaler Text (von unten nach oben gelesen), jeweils
+  «wie im Standard», ja oder nein; «Texte an ihre Standardposition zurücksetzen» hebt eine Verschiebung auf;
+- «Texte verschieben»: siehe unten.
+
+## Überlappende Texte {#textes-qui-se-chevauchent}
+
+BMK, Artikel und Querverweise eines Symbols werden rechts davon geschrieben. Wenn die Symbole eng stehen, können sich
+diese Texte überlappen oder über eine Linie laufen (eine Verbindung, das Nachbarsymbol): Die Prüfung
+«Überlappende Texte» meldet sie (siehe [Prüfungen](11-controles.md)).
+
+**Bearbeiten › Texte verschieben** ordnet sie automatisch neu an, so wie man in EPLAN die Eigenschaftsanordnung
+verschiebt: Für jedes Symbol im Konflikt probiert tableau Plätze um das Symbol herum aus (rechts, nach unten oder oben
+gleitend, links, darüber, darunter; bei einer Klemme vertikal geschrieben) und behält den nächstgelegenen, der nichts
+mehr berührt. Ohne Auswahl wird die ganze Seite bearbeitet; mit einer Auswahl nur die gewählten Symbole. Man findet
+den Befehl auch im Rechtsklick auf ein Symbol, eine Auswahl, die leere Seite oder eine Seite im Baum. Es ist ein
+einziger Vorgang: <kbd>Strg+Z</kbd> setzt alle Texte auf einmal zurück. Ein Text, für den kein Platz frei wird, bleibt
+wo er ist; die Zahl der verbleibenden Konflikte erscheint in der Statusleiste.
+
+## Betriebsmittel nummerieren {#numeroter-les-reperes}
+
+**Projekt › Betriebsmittel nummerieren…** vergibt BMK an die Betriebsmittel nach der Regel des Profils (pro Seite, pro
+Struktur oder in Lesereihenfolge). Wählen Sie die Seiten (leer: das ganze Projekt) und den Modus:
+
+- «nur zu vergebende BMK, ausserhalb der Syntax oder doppelt»;
+- «alle BMK (ausser manuell gesetzten)».
+
+Eine Vorschau zeigt jede Änderung (`-K? → -K3`), bevor sie angewendet wird. Im Navigator nummeriert der Rechtsklick auf
+einige Betriebsmittel nur diese.
+
+## Mehrere Betriebsmittel gleichzeitig ändern {#modifier-plusieurs-appareils-a-la-fois}
+
+Im Betriebsmittel-Navigator, Ansicht **Liste**: Wählen Sie Zeilen aus (<kbd>Strg</kbd> + Klick),
+dann **Bearbeiten › Massenbearbeitung…**. Jedes Feld zeigt den gemeinsamen Wert oder «Verschiedene Werte»; nur die
+markierten Felder werden geschrieben, in alle Zeilen.
+
+## Kopieren, einfügen, duplizieren {#copier-coller-dupliquer}
+
+<kbd>Strg+C</kbd> und dann <kbd>Strg+V</kbd> fügt am Mauszeiger ein, <kbd>Strg+D</kbd> dupliziert an Ort und Stelle,
+<kbd>Strg+X</kbd> schneidet aus. Man kopiert zwischen Seiten und zwischen Projekten desselben Profils. Was aus den BMK
+der eingefügten Betriebsmittel wird, stellen Sie unter **Bearbeiten › Einfügemodus…** ein:
+
+- «Nicht verändern»: das BMK bleibt;
+- «Nummerieren»: das erste freie BMK (`-F1` wird zu `-F23`);
+- «Nummerieren mit Merker »?«»: `-F1` wird zu `-?F23`, später nachzubearbeiten.
+
+## Black Box und BMK-Übernahme {#boite-noire-et-reprise-du-repere}
+
+- **Einfügen › Black Box** (<kbd>B</kbd>): eine Box frei wählbarer Grösse für ein Betriebsmittel ohne Symbol. Einmal
+  platziert: <kbd>D</kbd> ihre Grösse, <kbd>N</kbd> ein neuer Anschlusspunkt, <kbd>S</kbd> ein Symbol in der Box.
+- **Einfügen › BMK-Übernahme** (<kbd>H</kbd>): Ein Symbol ohne BMK übernimmt das des Symbols links davon oder das der
+  Black Box, die es umgibt.
+
+## SPS {#automates}
+
+Eine SPS-Karte ist ein Betriebsmittel (`-A1`). Rechtsklick auf das Betriebsmittel im Navigator › «Karte öffnen»:
+die Liste ihrer Anschlüsse mit Adresse, symbolischer Adresse und Funktionstext. «Adressieren» vergibt die Adressen
+fortlaufend, «Station» stellt CPU, Baugruppenträger und Steckplatz ein, «Übersicht…» setzt die Übersicht der Karte
+auf eine Seite. Die Busports werden im Bus-Navigator verbunden.
+
+## Ein Betriebsmittel löschen {#supprimer-un-appareil}
+
+<kbd>Entf</kbd> auf einem Symbol löscht nur dieses Symbol. Um das ganze Betriebsmittel mit allen seinen Symbolen zu
+löschen: Rechtsklick auf das Betriebsmittel im Navigator › «Löschen…».

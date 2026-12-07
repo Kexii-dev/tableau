@@ -1,0 +1,56 @@
+# Usinages des pièces de l'armoire (Pro Panel, étape 3) : plaque de montage, porte, parois, tirés des gabarits de
+# perçage des articles et des découpes posées à la main.
+usinage:
+  distance_bord: 15     # distance minimale d'un usinage au bord de sa pièce (pli de la porte, cadre de la plaque), mm
+  ecart_min: 2          # matière minimale entre deux usinages d'une même pièce, mm
+  # Machines d'usinage (Pro Panel, suite : formats machine), comme les machines NC configurées d'EPLAN : nom lisible
+  # par langue (`libelle`, celui que montre l'éditeur), format du fichier (csv, dxf, gcode, gabarit), origine et
+  # orientation de la pièce, unité, outils, et exceptions de perçage (« Bohrausnahmen ») : l'usinage d'origine (type
+  # et cotes) remplacé par un autre (`par`), ou fait par un sous-programme de la machine (`programme`).
+  # Export : `tableau implantation usinages … --machine NOM --nc FICHIER`.
+  machines:
+    # Le format .CNC de Steinhauer n'est pas documenté publiquement : ce gabarit de lignes n'est qu'un EXEMPLE à
+    # adapter au post-processeur de la machine (champs {x}, {y}, {diametre}…, séparateur décimal, extension).
+    steinhauer:
+      libelle: {fr: Steinhauer, de: Steinhauer, en: Steinhauer}
+      format: gabarit
+      extension: CNC
+      separateur_decimal: ","
+      decimales: 2
+      fin_de_ligne: crlf
+      encodage: cp1252
+      gabarit:
+        entete: ["; {projet}{lieu} {piece} {largeur_piece} x {hauteur_piece} mm"]
+        lignes:
+          trou: "BOHREN X={x} Y={y} D={diametre}"
+          taraudage: "GEWINDE X={x} Y={y} {filetage}"
+          decoupe_ronde: "KREIS X={x} Y={y} D={diametre}"
+          decoupe_rectangulaire: "RECHTECK X={x} Y={y} B={largeur} H={hauteur} R={rayon}"
+          decoupe_contour: "KONTUR X={x} Y={y}"
+          sommet: "  PUNKT X={sx} Y={sy}"
+          programme: "UP {programme} X={x} Y={y}"
+        pied: ["; ENDE"]
+      exceptions:
+        - {type: taraudage, filetage: M5, programme: "1105"}   # taraudage M5 fraisé par le sous-programme 1105
+    # Rittal Perforex : le format BC / LC n'est pas public ; le logiciel de la machine relit le DXF de chaque pièce.
+    perforex:
+      libelle: {fr: Rittal Perforex, de: Rittal Perforex, en: Rittal Perforex}
+      format: dxf
+      exceptions:
+        - {type: trou, diametre: 5.5, par: {type: trou, diametre: 6}}   # pas de foret de 5,5 : percé à 6
+    # Centre d'usinage à commande ISO (G-code, RS-274) : outils du magasin, porte usinée depuis l'intérieur.
+    fraiseuse:
+      libelle: {fr: Centre d'usinage, de: Bearbeitungszentrum, en: Machining centre}
+      format: gcode
+      origine: bas_gauche
+      epaisseur: 2.5
+      outils:
+        - {numero: 1, type: foret, diametre: 3.3, vitesse: 2500, avance: 150}
+        - {numero: 2, type: foret, diametre: 4.2, vitesse: 2200, avance: 150}
+        - {numero: 3, type: foret, diametre: 5.5, vitesse: 2000, avance: 150}
+        - {numero: 4, type: foret, diametre: 6, vitesse: 1800, avance: 150}
+        - {numero: 5, type: foret, diametre: 22.5, vitesse: 500, avance: 60}
+        - {numero: 10, type: taraud, diametre: 4, filetage: M4, avant_trou: 3.3, vitesse: 300}
+        - {numero: 11, type: taraud, diametre: 5, filetage: M5, avant_trou: 4.2, vitesse: 300}
+        - {numero: 20, type: fraise, diametre: 6, vitesse: 12000, avance: 600}
+        - {numero: 21, type: fraise, diametre: 3, vitesse: 15000, avance: 400}

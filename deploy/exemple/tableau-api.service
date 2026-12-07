@@ -1,0 +1,16 @@
+[Unit]
+Description=tableau (éditeur et API)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=tableau
+WorkingDirectory=/opt/tableau/app
+# TABLEAU_DB_URL (avec le mot de passe de la base) : /etc/tableau/api.env, root, 640, groupe tableau
+EnvironmentFile=/etc/tableau/api.env
+ExecStart=/usr/local/bin/uv run --frozen --no-sync tableau api --ecriture --authentification mot_de_passe --cookie-securise --hote 127.0.0.1 --port 3090 --hote-autorise tableau.exemple.ch
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

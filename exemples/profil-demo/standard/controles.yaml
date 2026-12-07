@@ -1,0 +1,66 @@
+# Schémas de vérification (Prüflaufschemata d'EPLAN) : la liste des règles réglées.
+# Une règle absente d'un schéma garde la gravité que le noyau lui donne (`tableau regles lister`) ;
+# `actif: false` l'éteint, `gravite:` la remplace. Un projet choisit son schéma
+# (`tableau projet schema-controle`), à défaut `controle_defaut`.
+# `mode:` dit quand la règle est vérifiée, comme dans EPLAN : `hors_ligne` (défaut, au contrôle du
+# projet), `en_ligne` (à chaque saisie, sur ce qu'elle touche) ou les deux. En ligne, une erreur
+# refuse la saisie (sauf message traité), un avertissement est signalé. Peuvent être en ligne les
+# règles de portée locale et certaines règles globales (potentiels, liaisons, câbles, doublons entre
+# cartes), calculées sur le seul périmètre de l'écriture (`tableau regles lister --en-ligne`).
+controle_defaut: complet
+controles:
+  - code: complet
+    libelle: {fr: Toutes les vérifications, de: Alle Prüfungen, en: All checks}
+    description:
+      fr: "Aucune gravité réglée : chaque règle garde celle que le noyau lui donne ; vérifiée aussi à la saisie : la ligne de liaison qui passe sur un point sans le raccorder."
+      de: Keine Schwere geändert; bei der Eingabe geprüft wird die Verbindungslinie über einem nicht verbundenen Anschluss.
+      en: "No severity changed: each rule keeps the core's; also checked on input: a connection line running over a point it does not connect."
+    regles:
+      - {code: schema.ligne_sur_point, mode: [hors_ligne, en_ligne]}
+
+  - code: etude
+    libelle: {fr: En cours d'étude, de: In Bearbeitung, en: Design in progress}
+    description:
+      fr: "Schéma de travail : les manques normaux d'un schéma en cours ne bloquent pas."
+      de: Arbeitsschema, laufende Lücken blockieren nicht.
+    regles:
+      # Un schéma en cours a forcément des points non raccordés et des appareils sans article.
+      - {code: schema.non_raccorde, actif: false}
+      - {code: appareil.article, actif: false}
+      - {code: automate.sans_adresse, actif: false}
+      - {code: implantation.non_place, actif: false}
+      - {code: fiche.non_placee, actif: false}
+      # Un repère en double gêne tout de suite : il reste une erreur, refusée dès la saisie.
+      - {code: reperage.doublon, gravite: erreur, mode: [hors_ligne, en_ligne]}
+      # Vérifiés en ligne pendant l'étude : ce qui se corrige au moment où on le saisit.
+      - {code: appareil.designation, mode: [hors_ligne, en_ligne]}
+      # Deux points de même désignation sur un appareil (deux « + ») : admis, signalé dès la saisie (P007004 d'EPLAN).
+      - {code: appareil.point_double, mode: [hors_ligne, en_ligne]}
+      - {code: fiche.doublon, mode: [hors_ligne, en_ligne]}
+      - {code: borne.principales, mode: [hors_ligne, en_ligne]}
+      - {code: borne.sans_principale, mode: [hors_ligne, en_ligne]}
+      - {code: automate.type_signal, mode: [hors_ligne, en_ligne]}
+      - {code: automate.hors_format, mode: [hors_ligne, en_ligne]}
+      - {code: schema.variante, mode: [hors_ligne, en_ligne]}
+      - {code: schema.ligne_sur_point, mode: [hors_ligne, en_ligne]}
+      # Deux représentations principales d'une fonction : la seconde se dessine en renvoi de paire.
+      - {code: schema.representation_doublon, mode: [hors_ligne, en_ligne]}
+      - {code: fiche.appariement, mode: [hors_ligne, en_ligne]}
+      - {code: implantation.chevauchement, mode: [hors_ligne, en_ligne]}
+      - {code: implantation.hors_plaque, mode: [hors_ligne, en_ligne]}
+      - {code: traduction.manquante, actif: false}
+
+  - code: livraison
+    libelle: {fr: Avant livraison, de: Vor der Lieferung, en: Before delivery}
+    description:
+      fr: "Schéma de validation : ce qui serait un simple avertissement devient bloquant."
+      de: Freigabeschema, Warnungen werden blockierend.
+    regles:
+      - {code: schema.non_raccorde, gravite: erreur}
+      - {code: cable.conducteur_manquant, gravite: erreur}
+      - {code: cable.section, gravite: erreur}
+      - {code: implantation.hors_plaque, gravite: erreur}
+      - {code: implantation.chevauchement, gravite: erreur}
+      - {code: automate.mnemonique_doublon, gravite: erreur}
+      - {code: revision.visa, gravite: erreur}
+      - {code: traduction.manquante, gravite: avertissement}

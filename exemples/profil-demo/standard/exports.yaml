@@ -1,0 +1,268 @@
+# Gabarits d'export (GabaritExport) : colonnes = expression → en-tête.
+exports:
+  - code: nomenclature
+    type: nomenclature
+    libelle: {fr: Nomenclature, de: Stückliste, en: Bill of materials}
+    formats: [xlsx, csv]
+    nom_fichier: '"Nomenclature_" + projet.code + texte(structure.filtre) + "_" + texte(revision.indice if revision else "")'
+    options: {regrouper: true}
+    feuilles:
+      - nom: Couverture
+        cellules:
+          - {cellule: A1, valeur: profil.organisation, gras: true, taille: 14}
+          - {cellule: A3, valeur: 'joindre(" — ", projet.titre, structure.filtre)', gras: true}
+          - {cellule: A4, texte: Nomenclature}
+        tableau:
+          source: revisions
+          origine: A6
+          colonnes:
+            - {entete: Indice, valeur: ligne.affichage}
+            - {entete: Date, valeur: ligne.date, format: dd.mm.yyyy, largeur: 12}
+            - {entete: Modification, valeur: ligne.description, largeur: 50}
+            - {entete: Établi, valeur: 'ligne.visas.etabli.par'}
+            - {entete: Vérifié, valeur: 'ligne.visas.verifie.par'}
+      - nom: Matériel
+        tableau:
+          source: lignes
+          colonnes:
+            - {entete: Repère, valeur: 'ligne.reperes', largeur: 18}
+            - {entete: Désignation, valeur: ligne.designation, largeur: 30}
+            - {entete: Quantité, valeur: ligne.quantite}
+            - {entete: Référence, valeur: 'joindre(" ", ligne.fabricant_nom, ligne.reference)', largeur: 22}
+            - {entete: Réf. fournisseur, valeur: ligne.reference_fournisseur}
+            - {entete: Fournisseur, valeur: ligne.fournisseur_nom}
+            - {entete: Unité, valeur: 'defaut(ligne.unite, "pce")'}
+  - code: liste-fils
+    type: schema
+    libelle: {fr: Liste de fils, de: Verbindungsliste, en: Wire list}
+    formats: [xlsx, csv]
+    nom_fichier: '"Fils_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Fils
+        tableau:
+          source: connexions
+          colonnes:
+            - {entete: N°, valeur: ligne.rang}
+            - {entete: Liaison, valeur: ligne.numero}
+            - {entete: De, valeur: ligne.de, largeur: 14}
+            - {entete: Vers, valeur: ligne.vers, largeur: 14}
+            - {entete: Potentiel, valeur: ligne.potentiel, largeur: 18}
+            - {entete: Couleur, valeur: ligne.couleur_libelle}
+            - {entete: Section, valeur: ligne.section}
+            - {entete: Page, valeur: ligne.page_de}
+  - code: etiquettes-fils
+    type: schema
+    libelle: {fr: Étiquettes de fils, de: Aderbeschriftung, en: Wire labels}
+    formats: [csv]
+    nom_fichier: '"Etiquettes_fils_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - tableau:
+          source: extremites
+          filtre: 'ligne.type == "liaison"'
+          colonnes:
+            - {entete: Liaison, valeur: ligne.numero}
+            - {entete: Ici, valeur: ligne.ici}
+            - {entete: Vers, valeur: ligne.texte}
+            - {entete: Couleur, valeur: ligne.couleur}
+            - {entete: Section, valeur: ligne.section}
+  - code: etiquettes-bornes
+    type: schema
+    libelle: {fr: Étiquettes de bornes, de: Klemmenbeschriftung, en: Terminal labels}
+    formats: [csv]
+    nom_fichier: '"Bornes_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - tableau:
+          source: bornes
+          colonnes:
+            - {entete: Bornier, valeur: ligne.bornier}
+            - {entete: Borne, valeur: ligne.borne}
+            - {entete: Texte, valeur: ligne.texte}
+            - {entete: Largeur_mm, valeur: ligne.largeur_mm}
+  - code: plan-bornier
+    type: schema
+    libelle: {fr: Plan de bornier, de: Klemmenplan, en: Terminal diagram}
+    formats: [xlsx]
+    nom_fichier: '"Plan_bornier_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Bornes
+        tableau:
+          source: bornes
+          colonnes:
+            - {entete: Bornier, valeur: ligne.bornier, largeur: 16}
+            - {entete: Rang, valeur: ligne.ordre}
+            - {entete: Borne, valeur: ligne.borne}
+            - {entete: Niveau, valeur: ligne.niveau}
+            - {entete: Extérieur, valeur: ligne.exterieur, largeur: 28}
+            - {entete: Intérieur, valeur: ligne.interieur, largeur: 28}
+            - {entete: Potentiel, valeur: ligne.potentiel, largeur: 18}
+            - {entete: Ponts, valeur: ligne.ponts, largeur: 18}
+            - {entete: Réserve, valeur: '"réserve" if ligne.reserve else ""'}
+            - {entete: Article, valeur: ligne.reference, largeur: 14}
+  - code: liste-de-cables
+    type: schema
+    libelle: {fr: Liste de câbles, de: Kabelübersicht, en: Cable overview}
+    formats: [xlsx]
+    nom_fichier: '"Cables_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Câbles
+        tableau:
+          source: cables
+          colonnes:
+            - {entete: Câble, valeur: ligne.cable, largeur: 16}
+            - {entete: Type, valeur: ligne.type, largeur: 16}
+            - {entete: Désignation, valeur: ligne.designation, largeur: 34}
+            - {entete: Conducteurs, valeur: ligne.nb_conducteurs}
+            - {entete: Section, valeur: ligne.section}
+            - {entete: Utilisés, valeur: ligne.conducteurs_utilises}
+            - {entete: Longueur (m), valeur: ligne.longueur}
+            - {entete: Source, valeur: ligne.source, largeur: 20}
+            - {entete: Lieu source, valeur: ligne.source_lieu}
+            - {entete: Cible, valeur: ligne.cible, largeur: 20}
+            - {entete: Lieu cible, valeur: ligne.cible_lieu}
+  - code: plan-de-cable
+    type: schema
+    libelle: {fr: Plan de câble, de: Kabelplan, en: Cable diagram}
+    formats: [xlsx]
+    nom_fichier: '"Plan_cable_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Conducteurs
+        tableau:
+          source: conducteurs
+          colonnes:
+            - {entete: Câble, valeur: ligne.cable, largeur: 16}
+            - {entete: Type, valeur: ligne.type, largeur: 16}
+            - {entete: Conducteur, valeur: ligne.conducteur}
+            - {entete: Couleur, valeur: ligne.couleur_libelle, largeur: 12}
+            - {entete: Section, valeur: ligne.section}
+            - {entete: De, valeur: ligne.de, largeur: 20}
+            - {entete: Vers, valeur: ligne.vers, largeur: 20}
+            - {entete: Liaison, valeur: ligne.numero}
+            - {entete: Potentiel, valeur: ligne.potentiel, largeur: 18}
+            - {entete: Blindage, valeur: '"blindage" if ligne.nature == "blindage" else ""'}
+            - {entete: Fiche de, valeur: 'joindre(":", ligne.de_fiche, ligne.de_broche)', largeur: 20}
+            - {entete: Fiche vers, valeur: 'joindre(":", ligne.vers_fiche, ligne.vers_broche)', largeur: 20}
+  - code: plan-de-fiche
+    type: schema
+    libelle: {fr: Plan de fiche, de: Steckerplan, en: Plug diagram}
+    formats: [xlsx]
+    nom_fichier: '"Plan_fiche_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Fiches
+        tableau:
+          source: fiches
+          colonnes:
+            - {entete: Fiche, valeur: ligne.fiche, largeur: 16}
+            - {entete: Type, valeur: ligne.reference, largeur: 16}
+            - {entete: Désignation, valeur: ligne.designation, largeur: 34}
+            - {entete: Broches, valeur: ligne.nb_broches}
+            - {entete: Placées, valeur: ligne.broches_placees}
+            - {entete: Raccordées, valeur: ligne.broches_raccordees}
+      - nom: Broches
+        tableau:
+          source: broches
+          colonnes:
+            - {entete: Fiche, valeur: 'joindre(" = ", ligne.fiche, ligne.fiche_appariee)', largeur: 16}
+            - {entete: Broche, valeur: ligne.broche}
+            - {entete: Type, valeur: ligne.type}
+            - {entete: Extérieur, valeur: ligne.exterieur, largeur: 28}
+            - {entete: Intérieur, valeur: ligne.interieur, largeur: 28}
+            - {entete: Potentiel, valeur: ligne.potentiel, largeur: 18}
+            - {entete: Câble extérieur, valeur: 'joindre(":", ligne.cable_exterieur, ligne.conducteur_exterieur)', largeur: 24}
+            - {entete: Câble intérieur, valeur: 'joindre(":", ligne.cable_interieur, ligne.conducteur_interieur)', largeur: 24}
+  - code: liste-affectation
+    type: schema
+    libelle: {fr: Liste d'affectation d'automate, de: Zuordnungsliste, en: PLC assignment list}
+    # Table des mnémoniques à importer dans le logiciel de l'automate : un point adressé par ligne.
+    formats: [csv, xlsx]
+    nom_fichier: '"Affectation_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Affectation
+        tableau:
+          source: points_automate
+          filtre: ligne.adresse
+          colonnes:
+            - {entete: Mnémonique, valeur: 'defaut(ligne.mnemonique, ligne.repere)', largeur: 24}
+            - {entete: Adresse, valeur: ligne.adresse, largeur: 10}
+            - {entete: Type, valeur: ligne.type_donnees}
+            - {entete: Commentaire, valeur: 'defaut(ligne.texte, "")', largeur: 40}
+            - {entete: Station, valeur: ligne.station, largeur: 12}
+            - {entete: Châssis, valeur: ligne.chassis, largeur: 8}
+            - {entete: Emplacement, valeur: ligne.emplacement, largeur: 10}
+            - {entete: Repère, valeur: ligne.repere, largeur: 18}
+  - code: configuration-automate
+    type: schema
+    libelle: {fr: Configuration automate, de: SPS-Konfiguration, en: PLC configuration}
+    # Structure de l'automate telle qu'EPLAN la montre dans le navigateur SPS : station, châssis, emplacement.
+    formats: [xlsx, csv]
+    nom_fichier: '"Configuration_automate_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Cartes
+        tableau:
+          source: automates
+          colonnes:
+            - {entete: Station, valeur: ligne.station, largeur: 12}
+            - {entete: Châssis, valeur: ligne.chassis, largeur: 8}
+            - {entete: Emplacement, valeur: ligne.emplacement, largeur: 10}
+            - {entete: Carte, valeur: ligne.carte, largeur: 18}
+            - {entete: Référence, valeur: ligne.reference, largeur: 16}
+            - {entete: Désignation, valeur: ligne.designation, largeur: 34}
+            - {entete: Adresse de départ, valeur: ligne.adresse_depart}
+            - {entete: Format, valeur: ligne.format}
+            - {entete: Points, valeur: ligne.nb_points}
+            - {entete: Bus, valeur: ligne.bus, largeur: 14}
+            - {entete: Adresse de station, valeur: ligne.adresse_station, largeur: 14}
+      - nom: Points
+        tableau:
+          source: points_automate
+          colonnes:
+            - {entete: Station, valeur: ligne.station, largeur: 12}
+            - {entete: Carte, valeur: ligne.carte, largeur: 18}
+            - {entete: Point, valeur: ligne.point}
+            - {entete: Signal, valeur: ligne.type}
+            - {entete: Adresse, valeur: ligne.adresse, largeur: 10}
+            - {entete: Mnémonique, valeur: ligne.mnemonique, largeur: 24}
+            - {entete: Texte de fonction, valeur: ligne.texte, largeur: 40}
+            - {entete: Bus, valeur: ligne.bus, largeur: 14}
+            - {entete: Adresse de station, valeur: ligne.adresse_station, largeur: 14}
+  - code: implantation
+    type: schema
+    libelle: {fr: Implantation, de: Aufbau, en: Panel layout}
+    formats: [xlsx]
+    nom_fichier: '"Implantation_" + projet.code + texte(structure.filtre)'
+    feuilles:
+      - nom: Appareils
+        tableau:
+          source: implantation
+          colonnes:
+            - {entete: Repère, valeur: ligne.repere, largeur: 18}
+            - {entete: Article, valeur: ligne.reference, largeur: 16}
+            - {entete: Désignation, valeur: ligne.designation, largeur: 34}
+            - {entete: Largeur (mm), valeur: ligne.largeur}
+            - {entete: Hauteur (mm), valeur: ligne.hauteur}
+            - {entete: Profondeur (mm), valeur: ligne.profondeur}
+            - {entete: Placé, valeur: '"oui" if ligne.place else "non"'}
+            - {entete: Page, valeur: ligne.page, largeur: 16}
+            - {entete: Rail, valeur: ligne.rail}
+      - nom: Rails et goulottes
+        tableau:
+          source: objets_implantation
+          filtre: ligne.longueur
+          colonnes:
+            - {entete: Désignation, valeur: ligne.designation}
+            - {entete: Type, valeur: ligne.nom, largeur: 14}
+            - {entete: Article, valeur: ligne.reference, largeur: 16}
+            - {entete: Longueur (mm), valeur: ligne.longueur}
+            - {entete: Longueur (m), valeur: ligne.longueur_m}
+            - {entete: Occupé (mm), valeur: ligne.occupe}
+            - {entete: Page, valeur: ligne.page, largeur: 16}
+      - nom: Accessoires de rail
+        tableau:
+          source: objets_implantation
+          filtre: ligne.rail
+          colonnes:
+            - {entete: Désignation, valeur: ligne.designation}
+            - {entete: Type, valeur: ligne.nom, largeur: 18}
+            - {entete: Rail, valeur: ligne.rail}
+            - {entete: Article, valeur: ligne.reference, largeur: 16}
+            - {entete: Épaisseur (mm), valeur: ligne.epaisseur}
+            - {entete: Page, valeur: ligne.page, largeur: 16}

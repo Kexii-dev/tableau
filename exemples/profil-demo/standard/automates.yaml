@@ -1,0 +1,17 @@
+# Adressage des automates (commande « adresser » d'EPLAN) : un gabarit d'adresse par type de signal,
+# jetons {octet} et {bit}. Une carte choisit son format (réglage `format`), à défaut celui-ci.
+automates:
+  format: cei
+  formats:
+    - code: cei
+      libelle: {fr: CEI 61131-3, de: IEC 61131-3, en: IEC 61131-3}
+      entree_tor: "%I{octet}.{bit}"
+      sortie_tor: "%Q{octet}.{bit}"
+      entree_analogique: "%IW{octet}"
+      sortie_analogique: "%QW{octet}"
+    - code: ea
+      libelle: {fr: Notation E/A, de: E/A-Notation, en: E/A notation}
+      entree_tor: "E{octet}.{bit}"
+      sortie_tor: "A{octet}.{bit}"
+      entree_analogique: "EW{octet}"
+      sortie_analogique: "AW{octet}"

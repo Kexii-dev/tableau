@@ -1,0 +1,46 @@
+# Makros {#macros}
+
+Ein Makro ist ein wiederverwendbares Stück Schaltplan aus dem Profil: ein Motorabgang, ein Sensoranschluss. Wie in
+EPLAN kann es **Varianten** (A, B…) und **Wertesätze** (24 V, 230 V) haben, die seine Texte und Artikel
+ausfüllen.
+
+## Ein Makro einfügen {#inserer-une-macro}
+
+1. **Einfügen › Makro einfügen…** öffnet die Registerkarte **Makros** im linken Bereich.
+2. Wählen Sie das **Makro**, seine **Variante** (Feld «Variante»), seinen **Wertesatz**, die **Drehung** und
+   bei Bedarf «Spiegeln (Makro gespiegelt)».
+3. Optionen: «Makrokasten mit einfügen» (der Rahmen des Makros bleibt auf der Seite) und «SPS-Adressen
+   übernehmen».
+4. «Einfügen», dann ein Klick auf die Seite: Das Makro wird ab seinem Einfügepunkt platziert.
+   <kbd>Esc</kbd> bricht ab.
+
+BMK, die im Projekt schon vergeben sind, werden beim Einfügen **neu nummeriert** (`-K1` wird `-K2`), und die
+Meldung sagt es.
+
+## Eingefügte Makros verfolgen {#suivre-les-macros-inserees}
+
+Jede Einfügung behält ihre Verbindung zu ihrem Makro. Die Liste «Eingefügte Makros» der Registerkarte Makros zeigt,
+ob sie aktuell oder veraltet ist (das Makro im Profil hat sich seither geändert). Rechtsklick auf eine Einfügung:
+
+- «Gehe zur Seite»;
+- «Aktualisieren»: fügt das neue Makro an derselben Stelle neu ein;
+- «Lösen…»: Der Inhalt bleibt, die Verbindung wird vergessen.
+
+«Makros aktualisieren» aktualisiert alle veralteten Einfügungen.
+
+## Ein Makro erstellen {#creer-une-macro}
+
+1. **Einfügen › Makrokasten** (<kbd>K</kbd>): Klicken Sie zwei Ecken um den zu übernehmenden Schaltplan, dann den
+   Einfügepunkt.
+2. Wählen Sie den Makrokasten: <kbd>E</kbd> gibt ihm Namen und Variante, <kbd>O</kbd> fügt Objekte von Hand hinzu
+   oder entfernt sie.
+3. <kbd>Eingabe</kbd> (oder Rechtsklick › «Makro erstellen») erstellt das Makro. Das Fenster, das sich öffnet, bietet
+   «Im Profil speichern» oder «Herunterladen» der Makrodatei an.
+
+Ein Inhalt, der vor dem Makro von Hand platziert wurde, kann ihm zugeordnet werden: Wählen Sie ihn aus, Rechtsklick ›
+«Einem Makro zuordnen…».
+
+## Symbolmakros {#macros-de-symbole}
+
+Ein Artikel kann **Symbolmakros** anbieten (ein gezeichnetes Betriebsmittel mit seinen Texten und Anschlüssen). Sie
+erscheinen im Fenster «Symbolauswahl», wenn Sie eine Funktion dieses Artikels platzieren.

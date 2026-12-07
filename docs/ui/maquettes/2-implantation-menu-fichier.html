@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Implantation armoire</title>
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1B1F24;background:#EEF0F3}
+a{color:#1F5FBF}a:hover{color:#174A96}
+.mb{background:none;border:0;font:inherit;font-size:13px;color:#1B1F24;padding:6px 10px;border-radius:4px;cursor:pointer;min-height:30px}
+.mb:hover{background:#E6E9EE}
+.mi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;font:inherit;font-size:13px;color:#1B1F24;padding:7px 12px;border-radius:5px;text-align:left;cursor:pointer}
+.mi:hover{background:#E3ECFA}
+.sc{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#59616B}
+.msep{height:1px;background:#E3E6EA;margin:4px 6px}
+.ph{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#59616B}
+.it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;font-size:12.5px}
+.mono{font-family:'JetBrains Mono',monospace}
+.dev{position:absolute;border:1px solid #6B7480;border-radius:2px;background:#E9ECF0;font-family:'JetBrains Mono',monospace;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-sizing:border-box;color:#1B1F24}
+</style>
+
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #EEF0F3; position: relative">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 12px; background: #FFFFFF; border-bottom: 1px solid #D9DCE1">
+    <div style="display: flex; align-items: center; gap: 8px; padding-right: 10px">
+      <div style="width: 26px; height: 26px; border-radius: 6px; background: #1F5FBF; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">TC</div>
+      <span style="font-size: 13px; font-weight: 600">TC-02 Station de pompage</span>
+      <span style="font-size: 12px; color: #59616B">— Implantation +A1</span>
+    </div>
+    <nav aria-label="Menu principal" style="display: flex; flex-wrap: wrap; gap: 2px">
+      <button class="mb" style="background: #E3ECFA; color: #123E80">Fichier</button>
+      <button class="mb">Édition</button>
+      <button class="mb">Affichage</button>
+      <button class="mb">Insertion</button>
+      <button class="mb">Projet</button>
+      <button class="mb">Outils</button>
+      <button class="mb">Fenêtre</button>
+      <button class="mb">Aide</button>
+    </nav>
+  </header>
+
+  <div role="menu" aria-label="Fichier" style="position: absolute; top: 40px; left: 268px; width: 300px; background: #FFFFFF; border: 1px solid #D0D4DA; border-radius: 8px; box-shadow: 0 10px 30px rgba(20,30,45,.18); padding: 6px; z-index: 10">
+    <button class="mi">Nouveau projet…<span class="sc">Ctrl+N</span></button>
+    <button class="mi">Nouveau folio<span class="sc">Ctrl+Maj+N</span></button>
+    <button class="mi">Ouvrir un projet…<span class="sc">Ctrl+O</span></button>
+    <button class="mi">Projets récents<span class="sc">›</span></button>
+    <div class="msep"></div>
+    <button class="mi">Enregistrer<span class="sc">Ctrl+S</span></button>
+    <button class="mi">Enregistrer comme modèle…</button>
+    <button class="mi">Historique des révisions…</button>
+    <div class="msep"></div>
+    <button class="mi">Importer (QElectroTech, DXF)…</button>
+    <button class="mi" style="background: #E3ECFA">Exporter<span class="sc">›</span></button>
+    <button class="mi">Imprimer / Tracer…<span class="sc">Ctrl+P</span></button>
+    <div class="msep"></div>
+    <button class="mi">Propriétés du projet…</button>
+    <button class="mi">Fermer le projet<span class="sc">Ctrl+W</span></button>
+  </div>
+  <div role="menu" aria-label="Exporter" style="position: absolute; top: 300px; left: 564px; width: 240px; background: #FFFFFF; border: 1px solid #D0D4DA; border-radius: 8px; box-shadow: 0 10px 30px rgba(20,30,45,.18); padding: 6px; z-index: 11">
+    <button class="mi">Dossier complet (PDF)</button>
+    <button class="mi">Nomenclature (Excel)</button>
+    <button class="mi">Liste des bornes (CSV)</button>
+    <button class="mi">Plan de perçage (DXF)</button>
+    <button class="mi">Modèle 3D (STEP)</button>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px; background: #F8F9FA; border-bottom: 1px solid #D9DCE1; font-size: 12.5px; color: #3A424C">
+    <span style="font-weight: 600">Vue :</span>
+    <span style="background: #FFFFFF; border: 1px solid #D9DCE1; border-radius: 6px; padding: 4px 10px">Face avant</span>
+    <span style="padding: 4px 10px">Plaque de montage</span>
+    <span style="padding: 4px 10px">3D</span>
+    <div style="width: 1px; height: 20px; background: #D5D9DF; margin: 0 6px"></div>
+    <span>Armoire 800 × 1200 × 300 mm</span>
+    <div style="flex: 1 1 auto"></div>
+    <span style="color: #59616B">Remplissage rails : 64 %</span>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <aside style="flex: 1 1 230px; max-width: 260px; background: #FFFFFF; border-right: 1px solid #D9DCE1; padding: 12px 8px; display: flex; flex-direction: column; gap: 3px">
+      <div class="ph" style="padding: 4px 8px">À placer · 5</div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span><span class="mono">-KM2</span><span style="color: #59616B">Contacteur P2</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span><span class="mono">-Q2</span><span style="color: #59616B">Disj. moteur P2</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span><span class="mono">-K10</span><span style="color: #59616B">Relais défaut</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span><span class="mono">-F5</span><span style="color: #59616B">Fusible 2 A</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span><span class="mono">-H1</span><span style="color: #59616B">Voyant porte</span></div>
+      <div class="ph" style="padding: 12px 8px 4px">Placés · 18</div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D8A4A"></span><span class="mono">-Q0</span><span style="color: #59616B">Interrupteur général</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D8A4A"></span><span class="mono">-G1</span><span style="color: #59616B">Alim. 24 V 5 A</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D8A4A"></span><span class="mono">-A1</span><span style="color: #59616B">Automate</span></div>
+      <div class="it" style="background: #E3ECFA"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D8A4A"></span><span class="mono" style="font-weight: 600">-KM1</span><span style="color: #3A424C">Contacteur P1</span></div>
+      <div class="it"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D8A4A"></span><span class="mono">-Q1</span><span style="color: #59616B">Disj. moteur P1</span></div>
+      <div class="it" style="color: #59616B">… 13 autres</div>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: 24px; display: flex; justify-content: center; align-items: flex-start; overflow: auto">
+      <div style="position: relative; width: 420px; height: 620px; background: #D3D7DD; border: 2px solid #8A929C; border-radius: 4px; flex: none; margin-left: 260px">
+        <div style="position: absolute; left: 20px; top: 20px; right: 20px; bottom: 20px; background: #F2EEE4; border: 1px solid #B9B2A2"></div>
+        <div style="position: absolute; left: 30px; top: 40px; width: 360px; height: 22px; background: repeating-linear-gradient(90deg,#9AA1AA 0 2px,#C9CED6 2px 10px); border: 1px solid #8A929C"></div>
+        <div style="position: absolute; left: 30px; top: 200px; width: 360px; height: 22px; background: repeating-linear-gradient(90deg,#9AA1AA 0 2px,#C9CED6 2px 10px); border: 1px solid #8A929C"></div>
+        <div style="position: absolute; left: 30px; top: 360px; width: 360px; height: 22px; background: repeating-linear-gradient(90deg,#9AA1AA 0 2px,#C9CED6 2px 10px); border: 1px solid #8A929C"></div>
+        <div style="position: absolute; left: 30px; top: 520px; width: 360px; height: 22px; background: repeating-linear-gradient(90deg,#9AA1AA 0 2px,#C9CED6 2px 10px); border: 1px solid #8A929C"></div>
+        <div style="position: absolute; left: 30px; top: 100px; width: 360px; height: 6px; background: #8A929C"></div>
+        <div style="position: absolute; left: 30px; top: 260px; width: 360px; height: 6px; background: #8A929C"></div>
+        <div style="position: absolute; left: 30px; top: 420px; width: 360px; height: 6px; background: #8A929C"></div>
+        <div class="dev" style="left: 40px; top: 120px; width: 50px; height: 70px">-Q0</div>
+        <div class="dev" style="left: 100px; top: 128px; width: 26px; height: 60px">-F1</div>
+        <div class="dev" style="left: 130px; top: 128px; width: 26px; height: 60px">-F2</div>
+        <div class="dev" style="left: 170px; top: 120px; width: 70px; height: 70px">-G1</div>
+        <div class="dev" style="left: 40px; top: 280px; width: 36px; height: 66px">-Q1</div>
+        <div class="dev" style="left: 80px; top: 280px; width: 40px; height: 72px; background: #E3ECFA; border: 2px solid #1F5FBF; color: #123E80; font-weight: 600">-KM1</div>
+        <div class="dev" style="left: 130px; top: 280px; width: 36px; height: 66px">-Q3</div>
+        <div class="dev" style="left: 170px; top: 280px; width: 40px; height: 72px">-KM3</div>
+        <div style="position: absolute; left: 220px; top: 280px; width: 80px; height: 72px; border: 1.5px dashed #C2410C; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A3412; text-align: center">Libre · 80 mm<br>-Q2 / -KM2</div>
+        <div class="dev" style="left: 40px; top: 440px; width: 150px; height: 70px">-A1 Automate</div>
+        <div class="dev" style="left: 200px; top: 440px; width: 40px; height: 70px">-A2</div>
+        <div style="position: absolute; left: 40px; top: 556px; width: 340px; height: 30px; display: flex; gap: 2px">
+          <div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div><div style="flex: 1; background: #C9CED6; border: 1px solid #8A929C"></div>
+        </div>
+        <div class="mono" style="position: absolute; left: 392px; top: 600px; font-size: 10px; color: #59616B">-X1</div>
+      </div>
+    </main>
+
+    <aside style="flex: 1 1 260px; max-width: 300px; background: #FFFFFF; border-left: 1px solid #D9DCE1; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px">
+      <div class="ph">Contrôles</div>
+      <div style="background: #EAF6EE; color: #1D6B3A; border-radius: 6px; padding: 8px 10px">Rail 2 : distances d'isolement respectées</div>
+      <div style="background: #FFF4E5; color: #8A4B0B; border-radius: 6px; padding: 8px 10px">5 appareils du schéma ne sont pas encore placés</div>
+      <div style="background: #FFF4E5; color: #8A4B0B; border-radius: 6px; padding: 8px 10px">Bilan thermique : 142 W dissipés — ventilation à vérifier</div>
+      <div class="ph" style="margin-top: 6px">Sélection</div>
+      <div><span class="mono" style="font-weight: 600">-KM1</span> · LC1D09BD</div>
+      <div style="color: #59616B">Rail 2 · X 50 mm · largeur 45 mm</div>
+      <a href="1-editeur-schema.html" style="font-weight: 500; text-align: center; border: 1px solid #D9DCE1; border-radius: 6px; padding: 8px; text-decoration: none">Voir dans le schéma (04.3) →</a>
+    </aside>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; gap: 18px; padding: 5px 14px; background: #FFFFFF; border-top: 1px solid #D9DCE1; font-size: 11.5px; color: #59616B">
+    <span class="mono">X 50 mm · Rail 2</span><span>Accrochage rail : activé</span><span>Zoom 25 %</span>
+    <div style="flex: 1 1 auto"></div><span style="color: #1D6B3A">● Enregistré</span>
+  </footer>
+</div>
+
+</body>
+</html>

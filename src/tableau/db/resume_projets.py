@@ -1,0 +1,95 @@
+"""Résumé des projets pour l'écran d'accueil de l'éditeur (docs/ui/refonte-interface.md, § 6) : nombre de pages,
+première page de schéma (aperçu en vignette), dernière modification (quand et par qui) et état de la révision.
+
+La dernière modification d'un projet est la plus récente de ses traces (`modifie_le` de `Trace`) : le projet, ses
+pages, ses appareils et les objets posés sur ses pages (symboles, liaisons, textes…). Une requête groupée par table,
+puis une seule pour l'auteur de chaque projet : la liste reste légère même avec beaucoup de projets."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from tableau.db.base import horodatage
+from tableau.db.projets import Appareil, Projet
+from tableau.db.schemas import (
+    BoiteNoire,
+    DefinitionCable,
+    DefinitionLiaison,
+    DefinitionPotentiel,
+    Interruption,
+    LigneLiaison,
+    ObjetGraphique,
+    ObjetImplantation,
+    Page,
+    PlacementImplantation,
+    PlacementSymbole,
+    SymboleLiaison,
+)
+
+OBJETS_DE_PAGE = (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
+                  DefinitionLiaison, DefinitionCable, ObjetGraphique, ObjetImplantation, PlacementImplantation)
+"""Objets posés sur une page dont la modification compte comme une modification du projet."""
+
+TYPES_SANS_APERCU = ("garde", "implantation")
+"""Pages qui ne servent pas d'aperçu s'il y a une page de schéma : la page de garde, l'implantation (et les pages de
+rapport, générées)."""
+
+
+def _naif(t: datetime) -> datetime:
+    """Comparables entre tables : SQLite rend des dates sans fuseau, PostgreSQL avec (toutes écrites en UTC)."""
+    return t.replace(tzinfo=None) if t.tzinfo else t
+
+
+def resumer_projets(session: Session, projets: list[Projet]) -> dict[uuid.UUID, dict[str, Any]]:
+    """Par projet : `nb_pages`, `premiere_page` (id de la première page de schéma, sinon la première page hors
+    rapport, sinon vide), `modifie_le` (ISO 8601 avec fuseau), `modifie_par`, `revision` (`indice` et `statut` de la
+    dernière révision, ou vide)."""
+    from tableau.db.depot_schemas import cle_page
+
+    ids = [p.id for p in projets]
+    if not ids:
+        return {}
+    derniere: dict[uuid.UUID, tuple[datetime, Any]] = {}
+
+    def retenir(projet_id: uuid.UUID, quand: datetime | None, requete_auteur) -> None:
+        if quand is not None and (projet_id not in derniere or _naif(quand) > _naif(derniere[projet_id][0])):
+            derniere[projet_id] = (quand, requete_auteur)
+
+    for p in projets:
+        retenir(p.id, p.modifie_le, select(Projet.modifie_par).where(Projet.id == p.id))
+    pages: dict[uuid.UUID, list[Page]] = {i: [] for i in ids}
+    for pg in session.scalars(select(Page).where(Page.projet_id.in_(ids))):
+        pages[pg.projet_id].append(pg)
+    for projet_id, quand in session.execute(select(Appareil.projet_id, func.max(Appareil.modifie_le))
+                                            .where(Appareil.projet_id.in_(ids)).group_by(Appareil.projet_id)):
+        retenir(projet_id, quand, select(Appareil.modifie_par).where(Appareil.projet_id == projet_id, Appareil.modifie_le == quand))
+    for projet_id, quand in session.execute(select(Page.projet_id, func.max(Page.modifie_le))
+                                            .where(Page.projet_id.in_(ids)).group_by(Page.projet_id)):
+        retenir(projet_id, quand, select(Page.modifie_par).where(Page.projet_id == projet_id, Page.modifie_le == quand))
+    for modele in OBJETS_DE_PAGE:
+        requete = (select(Page.projet_id, func.max(modele.modifie_le)).join(Page, modele.page_id == Page.id)
+                   .where(Page.projet_id.in_(ids)).group_by(Page.projet_id))
+        for projet_id, quand in session.execute(requete):
+            retenir(projet_id, quand, select(modele.modifie_par).join(Page, modele.page_id == Page.id)
+                    .where(Page.projet_id == projet_id, modele.modifie_le == quand))
+    resultat: dict[uuid.UUID, dict[str, Any]] = {}
+    for p in projets:
+        liste = sorted(pages[p.id], key=cle_page)
+        sans_rapport = [pg for pg in liste if pg.rapport_id is None and pg.type != "rapport"]
+        apercu = next((pg for pg in sans_rapport if pg.type not in TYPES_SANS_APERCU), None) or next(iter(sans_rapport), None)
+        quand, requete_auteur = derniere[p.id]
+        revision = p.revisions[-1] if p.revisions else None
+        resultat[p.id] = {
+            "nb_pages": len(liste),
+            "premiere_page": str(apercu.id) if apercu else None,
+            "modifie_le": horodatage(quand),
+            "modifie_par": session.scalar(requete_auteur.limit(1)),
+            "revision": {"indice": revision.indice or revision.base_indice, "statut": str(revision.statut.value)}
+            if revision else None,
+        }
+    return resultat

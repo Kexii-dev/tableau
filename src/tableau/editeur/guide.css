@@ -1,0 +1,77 @@
+/* Guide d'utilisation (tableau.guide, /guide/) : chargé après editeur.css, dont il reprend les variables des deux
+   thèmes. Aucune couleur ici : seulement var(--…) (docs/ui/guide-visuel.md). */
+
+body.guide { height: auto; min-height: 100vh; display: block; background: var(--fond); }
+
+.guide-tete { position: sticky; top: 0; z-index: 2; gap: var(--e3); padding: var(--e2) var(--e4); flex-wrap: nowrap; }
+.guide-tete .logo { flex: none; width: 26px; height: 26px; border-radius: var(--r-m); background: var(--accent); color: var(--sur-accent);
+  font-size: var(--t-s); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.guide-nom { font-size: var(--t-l); font-weight: 600; color: var(--texte); text-decoration: none; }
+.guide-recherche { margin-left: auto; flex: 0 1 320px; }
+.guide-recherche input { width: 100%; min-height: 32px; }
+
+.guide-corps { display: flex; align-items: flex-start; gap: var(--e6); max-width: 1280px; margin: 0 auto; padding: var(--e6) var(--e4); }
+
+.guide-sommaire { flex: 0 0 260px; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: var(--r-l); padding: var(--e2); }
+.guide-sommaire ol { list-style: none; margin: 0; padding: 0; }
+.guide-sommaire a { display: block; padding: 5px var(--e2); border-radius: var(--r-s); color: var(--texte); text-decoration: none; min-height: 28px; }
+.guide-sommaire a:hover { background: var(--survol); }
+.guide-sommaire a[aria-current=page] { background: var(--accent-fond); color: var(--accent-texte); font-weight: 600; }
+.guide-sommaire ul { margin: 2px 0 var(--e2) var(--e3); border-left: 2px solid var(--bord); }
+.guide-sommaire ul a { color: var(--texte-2); font-size: var(--t-s); min-height: 24px; padding: 3px var(--e2); }
+
+.guide-texte { display: block; flex: 1 1 auto; min-width: 0; max-width: 820px; background: var(--surface); border: 1px solid var(--bord);
+  border-radius: var(--r-l); padding: var(--e6) 40px; font-size: var(--t-l); line-height: 1.6; }
+.guide-texte h1 { font-size: var(--t-xl); font-weight: 600; margin: 0 0 var(--e4); }
+.guide-texte h2 { font-size: var(--t-l); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--texte);
+  margin: 32px 0 var(--e2); padding-top: var(--e2); border-top: 1px solid var(--bord); }
+.guide-texte h3 { font-size: var(--t-l); font-weight: 600; margin: var(--e6) 0 var(--e2); }
+.guide-texte :is(h2, h3) { scroll-margin-top: 64px; }
+.guide-texte p, .guide-texte li { max-width: 72ch; }
+.guide-texte ul { list-style: disc; padding-left: var(--e6); margin: var(--e2) 0; }
+.guide-texte ol { padding-left: var(--e6); margin: var(--e2) 0; }
+.guide-texte li { margin: 3px 0; }
+.guide-texte li > :is(p, pre) { margin: var(--e2) 0; }
+.guide-texte a { color: var(--lien); }
+.guide-texte code { font-family: var(--mono); font-size: var(--t-m); background: var(--surface-3); border-radius: var(--r-s); padding: 1px 4px; }
+.guide-texte pre { background: var(--surface-2); border: 1px solid var(--bord); border-radius: var(--r-m); padding: var(--e3) var(--e4);
+  overflow-x: auto; line-height: 1.5; }
+.guide-texte pre code { background: none; padding: 0; font-size: var(--t-s); }
+.guide-texte kbd { font: var(--t-s) var(--mono); padding: 1px 6px; background: var(--surface-3); border: 1px solid var(--bord);
+  border-bottom-width: 2px; border-radius: var(--r-s); white-space: nowrap; }
+.guide-texte .tableau { overflow-x: auto; margin: var(--e3) 0; }
+.guide-texte table { border-collapse: collapse; font-size: var(--t-m); line-height: 1.45; }
+.guide-texte th { text-align: left; background: var(--barre); font-weight: 600; }
+.guide-texte :is(th, td) { padding: 6px var(--e3); border: 1px solid var(--bord); vertical-align: top; }
+.guide-texte figure { margin: var(--e4) 0; }
+.guide-texte img { display: block; max-width: 100%; height: auto; border: 1px solid var(--bord); border-radius: var(--r-m); box-shadow: var(--ombre-page); }
+.guide-texte figcaption { margin-top: var(--e2); color: var(--texte-2); font-size: var(--t-s); }
+.guide-texte .note { margin: var(--e4) 0; padding: var(--e2) var(--e4); border-left: 3px solid var(--accent); background: var(--accent-fond);
+  border-radius: var(--r-s); color: var(--texte); }
+.guide-texte .note p { margin: var(--e1) 0; }
+
+.guide-langue { margin: 0 0 var(--e4); padding: var(--e2) var(--e3); background: var(--avert-fond); color: var(--avert); border-radius: var(--r-m); }
+
+.guide-suite { display: flex; gap: var(--e3); margin-top: 40px; padding-top: var(--e4); border-top: 1px solid var(--bord); }
+.guide-suite a { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; padding: var(--e3) var(--e4); border: 1px solid var(--bord);
+  border-radius: var(--r-m); text-decoration: none; color: var(--lien); font-weight: 600; }
+.guide-suite a:hover { background: var(--survol); }
+.guide-suite span { color: var(--texte-2); font-size: var(--t-s); font-weight: 400; }
+.guide-suite .suivant { text-align: right; }
+
+.guide-resultats { list-style: none; padding: 0; }
+.guide-resultats li { padding: var(--e3) 0; border-bottom: 1px solid var(--bord); max-width: none; }
+.guide-resultats p { margin: var(--e1) 0 0; color: var(--texte-2); font-size: var(--t-m); }
+.guide-resultats mark { background: var(--accent-fond); color: var(--accent-texte); border-radius: 2px; }
+
+@media (max-width: 900px) {
+  .guide-corps { flex-direction: column; padding: var(--e4); }
+  .guide-sommaire { position: static; flex: none; width: 100%; max-height: none; }
+  .guide-texte { padding: var(--e4); }
+}
+
+@media print {
+  .guide-tete, .guide-sommaire, .guide-suite { display: none; }
+  .guide-texte { border: none; max-width: none; }
+}

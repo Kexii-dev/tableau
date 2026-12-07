@@ -1,0 +1,115 @@
+# Implantation, 3D et fabrication
+
+L'implantation est le montage de l'armoire à l'échelle, comme l'implantation 2D d'EPLAN et Pro Panel : armoire,
+plaque de montage, rails, goulottes, appareils à leurs vraies dimensions. Elle donne la liste d'implantation, la
+longueur des fils, le modèle 3D et les plans de perçage.
+
+![Une page d'implantation](images/implantation.jpg)
+
+## Créer la page
+
+**Fichier › Nouvelle page…**, type **implantation** : choisissez la structure de l'armoire (`=A1+S01`), l'échelle
+(1:5) et la vue (face, porte, côté gauche, côté droit). La porte et les côtés sont d'autres pages de la même armoire.
+La vue « Implantation de l'armoire » du panneau Projet y mène.
+
+## Poser l'armoire, la plaque, les rails
+
+Les outils sont dans **Insertion › Implantation** et dans la barre d'outils quand une page d'implantation est ouverte :
+
+| Outil | Ce qu'on clique |
+|---|---|
+| Armoire | le coin haut gauche, puis l'article (ou la taille) |
+| Plaque | **dans l'armoire** : la plaque s'y centre d'office ; hors d'une armoire, son coin haut gauche ; puis l'article (ou la taille) |
+| Porte | le coin haut gauche ; elle prend les dimensions de l'armoire du lieu, ou de son article |
+| Rail, Goulotte, Chemin de routage | le début, puis la longueur proposée et l'article ; <kbd>R</kbd> passe d'horizontal à vertical avant le clic |
+| Découpe, Zone interdite, Passage de câblage, Plage de routage | le coin haut gauche, puis la taille (une découpe peut être ronde ou en contour libre) |
+| Entrée de câble | le centre du presse-étoupe |
+
+**Aimant et repères** (comme l'accrochage d'EPLAN Pro Panel). Pendant la pose, l'aperçu de l'objet suit le pointeur et
+s'accroche aux bords et aux milieux des objets voisins (armoire, plaque, rails, goulottes, appareils) dès qu'il en
+passe près : une **ligne pointillée** montre l'alignement trouvé, une **cote** l'écart au voisin le plus proche ou au
+bord de la plaque. Le glisser d'un objet posé (ou d'une sélection) s'accroche de même. Maintenir <kbd>Alt</kbd> pose
+ou déplace sans aimant (seule la grille de la barre d'état reste) ; hors d'une pose, <kbd>Alt</kbd> + glisser déplace
+la vue, comme le bouton du milieu.
+
+**Rails, goulottes, chemins.** Le début s'accroche au bord de la plaque, au bout ou au bord d'un profilé existant :
+trois rails ne commencent plus à 549,5, 552,5 et 555,5 mm. L'aperçu propose la longueur jusqu'au bord opposé de la
+plaque, ou jusqu'au premier rail ou goulotte rencontré (« 438,5 mm → P1 ») : une goulotte verticale posée sous une
+goulotte horizontale va toucher la suivante. Le clic ouvre la fenêtre avec cette longueur, et l'**écart au profilé
+précédent** (celui du dessus, ou de gauche pour un vertical) : on corrige l'un ou l'autre au clavier, <kbd>Entrée</kbd>
+valide. Sans plaque ni profilé devant, la longueur proposée est la dernière saisie.
+
+**Centrer, aligner, répartir.** Clic droit sur une plaque › **Centrer dans l'armoire** recentre une plaque posée à
+l'œil (ce qui est dessus suit). Plusieurs objets sélectionnés (<kbd>Maj</kbd> + clic, ou un rectangle) : clic droit ›
+**Aligner et répartir**, ou **Édition › Aligner et répartir** : aligner à gauche, à droite, en haut, en bas, centrer
+horizontalement ou verticalement (sur le rectangle qui englobe la sélection), répartir horizontalement ou
+verticalement (les deux extrêmes restent, les écarts deviennent égaux ; trois objets au moins). Un rail emmène ses
+appareils. Chaque commande est une seule opération : <kbd>Ctrl+Z</kbd> l'annule d'un coup.
+
+Posé, l'objet reste sélectionné et l'outil se referme, comme un symbole posé dans le schéma. Un objet sélectionné :
+glisser le déplace, <kbd>D</kbd> règle sa longueur ou sa taille, <kbd>N</kbd> pose un accessoire sur un rail (butée,
+plaque d'extrémité), <kbd>Suppr</kbd> le supprime. <kbd>R</kbd> ou <kbd>Tab</kbd> fait passer un rail, une goulotte
+ou un chemin d'horizontal à vertical autour de son début ; un rail emmène ses appareils et ses accessoires, qui
+tournent avec lui. Une armoire, une plaque, une découpe ne se tournent pas, et rien ne se retourne en miroir
+(<kbd>M</kbd>). « Accessoires proposés… » (clic droit) pose ceux que l'article prévoit.
+
+L'article se change après la pose, comme dans les propriétés de l'objet d'EPLAN Pro Panel : le panneau
+**Propriétés** d'un objet sélectionné montre son type, sa taille et son article, et le bouton **Changer l'article…**
+(aussi au clic droit) ouvre le même choix d'articles qu'à la pose ; un champ vide retire l'article. Les dimensions
+suivent l'article comme à la pose : un rail ou une goulotte prend la largeur de profil de l'article (sa longueur et
+son axe restent, ses appareils aussi) ; une armoire, une plaque, une porte prennent sa taille, coin haut gauche
+gardé. Retirer l'article garde la taille. <kbd>Ctrl+Z</kbd> annule le changement. Un rail posé sans article
+ne perce rien : lui donner son article (`TS35-7.5`, par exemple) fait paraître ses taraudages dans les usinages, sans
+le reposer. Un chemin, une plage de routage, une zone interdite n'ont pas d'article.
+
+## Placer les appareils
+
+**Fenêtre › Navigateurs › Navigateur d'implantation** liste les appareils de l'armoire, placés ou non. Cliquez un
+appareil non placé, puis la page : sur un rail, il s'y accroche ; l'aimant l'aligne aussi sur les bords et les milieux
+des appareils voisins (<kbd>Alt</kbd> : sans aimant). Un bornier se place borne par borne, à la suite.
+Depuis le navigateur d'appareils, clic droit › « Placer sur l'implantation » fait de même.
+
+Un appareil placé : glisser le long du rail, <kbd>R</kbd> ou <kbd>Tab</kbd> le tourne d'un quart de tour
+(<kbd>Maj+Tab</kbd> dans l'autre sens). Clic droit › « Voir dans le schéma » mène à son
+symbole ; depuis le schéma, « Aller à » mène à son implantation.
+
+Le navigateur d'implantation règle aussi l'**échelle**, les **cotes** et la **vue** de la page.
+
+## Router les fils
+
+**Projet › Router les fils…** calcule le chemin de chaque fil et de chaque câble dans les goulottes, d'un raccordement
+à l'autre : longueur, goulottes traversées. Le résultat sert à la liste des fils routés et à la confection.
+Après un déplacement, le routage est marqué périmé : routez à nouveau.
+
+- **Affichage › Tracés dessinés** montre sur la page les tracés imposés à la main.
+- **Insertion › Implantation › Dessiner le tracé** impose le chemin d'un fil, point par point. La barre d'état décrit
+  les touches : clic pour un point, <kbd>Entrée</kbd> pour valider, <kbd>Échap</kbd> pour quitter.
+
+## Vue 3D
+
+**Affichage › Vue 3D de l'armoire** ouvre l'armoire en 3D : glisser pour tourner, clic droit ou <kbd>Maj</kbd> +
+glisser pour déplacer, molette pour zoomer. Les boutons ouvrent la porte, montrent les fils routés, dessinent un tracé
+et exportent le modèle (glTF `.glb` ou STEP `.step`). <kbd>Échap</kbd> ferme la vue.
+
+Un appareil sur rail est posé sur la face avant de son rail, à la profondeur de son article (comptée au-dessus du
+rail). Son modèle 3D, s'il en a un, peut entrer dans le rail par son crochet : c'est normal, et ce n'est pas une
+collision (les collisions se calculent sur les dimensions de l'article). Voir
+[Créer et importer des articles](19-atelier-articles.md).
+
+![L'armoire en 3D](images/vue-3d.jpg)
+
+## Usinages et plan de perçage
+
+**Affichage › Usinages…** (ou **Fichier › Exporter › Usinages…**) montre les perçages, taraudages et découpes de
+chaque pièce (plaque, porte, côtés), cotés depuis le coin bas gauche. On en sort :
+
+- le DXF de la pièce, un CSV, ou tout dans un `.zip` ;
+- les fichiers de la machine choisie, dans son repère : G-code ISO, DXF NC, CSV, ou un gabarit de lignes réglable dans
+  le standard. Les formats propres de Rittal Perforex et de Steinhauer ne sont pas écrits ; leur logiciel relit le DXF.
+
+Les fixations d'un rail ou d'une goulotte se répartissent régulièrement entre la première et la dernière, posées à
+`bout` des extrémités, le `pas` du gabarit étant l'écart maximal (goulotte de 400 mm : 30, 200, 370) ;
+`repartition: fixe` dans le gabarit garde un pas constant, comme EPLAN.
+
+Une zone interdite signale tout perçage qui l'entame ; ceux d'un rail ou d'une goulotte sont déplacés juste hors de la
+zone quand il y a la place.

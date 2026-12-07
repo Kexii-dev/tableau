@@ -1,0 +1,43 @@
+# Traduction
+
+Il y a deux langues à ne pas confondre :
+
+- la **langue de l'interface** (menus, messages) : **Affichage › Langue**, propre à chaque utilisateur ;
+- la **langue du projet** : celle des textes dessinés sur les pages, des rapports et du PDF. Elle se choisit à la
+  création du projet.
+
+Les textes du projet (noms de pages, libellés des appareils, textes libres) sont **multilingues**, comme dans EPLAN :
+chacun peut porter une valeur en français, en allemand, en anglais. La page montre la valeur dans la langue du
+projet.
+
+## Traduire le projet
+
+**Outils › Traduire le projet** remplit les langues manquantes depuis le **dictionnaire du profil**. La fenêtre
+demande :
+
+- le **segment** : traduire l'entrée entière, phrase par phrase, ou mot par mot (par défaut : le réglage du
+  standard) ;
+- la **casse des traductions** : comme le dictionnaire, en majuscules, en minuscules, ou la première lettre en
+  majuscule ;
+- « respecter la casse » à la recherche dans le dictionnaire.
+
+Le message final donne le nombre de textes traduits et de segments absents du dictionnaire. Le bouton « Traduire »
+du bloc Contrôles fait la même chose.
+
+## Traduire à la saisie
+
+**Outils › Traduire à la saisie** (case à cocher) : chaque texte saisi reçoit aussitôt ses autres langues, s'il est
+dans le dictionnaire (« Bei Eingabe übersetzen » d'EPLAN).
+
+## Compléter le dictionnaire
+
+Les textes absents du dictionnaire s'exportent en CSV, se complètent (par un traducteur, dans un tableur), puis
+reviennent dans le dictionnaire du profil :
+
+```
+uv run tableau dictionnaire exporter demo DEMO --fichier a-traduire.csv --langue de
+uv run tableau dictionnaire importer exemples/profil-demo a-traduire.csv
+uv run tableau --acteur moi projet traduire demo DEMO
+```
+
+Après l'import, rechargez le profil (`uv run tableau --acteur moi profil charger exemples/profil-demo`) pour que le dictionnaire en base soit à jour.
