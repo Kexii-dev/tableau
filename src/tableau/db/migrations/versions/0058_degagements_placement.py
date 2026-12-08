@@ -1,15 +1,15 @@
 """Dégagements de montage propres à un appareil placé en implantation (`placement_implantation.degagements`) : ils
 remplacent ceux de l'article, comme la propriété « Einbauabstand » d'un placement d'EPLAN (reprise de l'article).
 
-Révision : 0056
-Précédente : 0052
+Révision : 0058
+Précédente : 0057
 Créée le : 2026-12-08 12:00:00.000000
 """
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = '0056'
+revision = '0058'
 down_revision = '0057'
 branch_labels = None
 depends_on = None
