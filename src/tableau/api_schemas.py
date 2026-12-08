@@ -22,7 +22,8 @@ macro depuis les bords d'un nom (`GET /bords_macro/{id}/macro`) ou d'une macro d
 (`GET /boites_noires/{id}/macro`), écrite dans le profil puis rechargée (`POST` sur les mêmes chemins, comme EPLAN
 écrit dans la bibliothèque de macros), et mise à jour des
 macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actualiser` (échange de variante, autre jeu de valeurs), `GET /insertions/{id}/choix`,
-`POST /projets/{id}/insertions/actualiser`, `DELETE /insertions/{id}`) ;
+`POST /projets/{id}/insertions/actualiser`, `DELETE /insertions/{id}`), objets de remplacement posés sur une page
+(`GET /pages/{id}/remplacements`) et objets d'une insertion (`GET /insertions/{id}/objets`) ;
 boîtes noires (`POST /pages/{id}/boites_noires`, `PATCH|DELETE /boites_noires/{id}` : position et taille)
 et leurs points de connexion d'appareil (`POST /boites_noires/{id}/points`, `PATCH|DELETE /points_appareil/{id}`) et
 symboles posés dedans (`POST /boites_noires/{id}/symboles`) ;
@@ -820,7 +821,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             "verrou_projet": tenu("projet", p.id),
             "historique": _historique(s, p.id, qui(s)),
             "rapports": [_rapport(r) for r in dr.rapports(s, p)],
-            "insertions": [_insertion(s, i) for i in dm.insertions(s, p)],
+            "insertions": (lambda cache: [_insertion(s, i, cache) for i in dm.insertions(s, p)])({}),
             "appareils": [{"id": str(ap.id), "repere": ap.repere, "libelle": _texte(ap.libelle, langue) if ap.libelle else "",
                            "identifiant": ap.identifiant, "structure": texte_structure(ap), "manuel": ap.repere_manuel,
                            "proprietes": ap.proprietes or {},
@@ -3115,8 +3116,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     # --- mise à jour des macros insérées -------------------------------------------------
 
-    def _insertion(s: Session, ins: InsertionMacro) -> dict[str, Any]:
-        from tableau.db.depot_macros import etat_insertion
+    def _insertion(s: Session, ins: InsertionMacro, cache: dict[str, bool] | None = None) -> dict[str, Any]:
+        from tableau.db.depot_macros import etat_insertion, remplacement
 
         return {"id": str(ins.id), "macro": ins.code, "type": ins.type, "variante": ins.variante, "jeu": ins.jeu,
                 "valeurs": dict(ins.valeurs), "structure": ins.structure, "version": ins.version,
@@ -3125,7 +3126,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 "page_id": str(ins.page_id) if ins.page_id else None,
                 "appareils": [e.get("repere") for e in ins.appareils],
                 "pages": [e.get("numero") for e in ins.pages], "rotation": ins.rotation or 0, "miroir": bool(ins.miroir),
-                "liee": str(ins.liee_a_id) if ins.liee_a_id else None}
+                "liee": str(ins.liee_a_id) if ins.liee_a_id else None,
+                # objet de remplacement posé (ancre sur la page d'insertion, au point d'insertion) et ses objets
+                "x": ins.x, "y": ins.y, "remplacement": remplacement(s, ins, cache),
+                "objets": [ident for _, ident in ins.objets]}
 
     @app.get("/projets/{ident}/insertions")
     def liste_insertions(ident: str, s: L) -> list[dict[str, Any]]:
@@ -3133,7 +3137,25 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         faites avant le lien vers la macro n'y figurent pas."""
         from tableau.db.depot_macros import insertions
 
-        return [_insertion(s, i) for i in insertions(s, objet(s, Projet, ident))]
+        cache: dict[str, bool] = {}
+        return [_insertion(s, i, cache) for i in insertions(s, objet(s, Projet, ident))]
+
+    @app.get("/pages/{ident}/remplacements")
+    def remplacements_page(ident: str, s: L) -> list[dict[str, Any]]:
+        """Objets de remplacement posés sur la page (Platzhalterobjekte d'EPLAN) : les macros de fenêtre ou de symbole
+        insérées là dont la macro a des jeux de valeurs ou des variables, avec leur ancre (`x`, `y` : point d'insertion),
+        leur jeu et leurs valeurs ; `POST /insertions/{id}/actualiser` (`jeu`, `valeurs`) leur affecte un autre jeu."""
+        from tableau.db.depot_macros import remplacements_page as remplacements
+
+        cache: dict[str, bool] = {}
+        return [_insertion(s, i, cache) for i in remplacements(s, objet(s, Page, ident))]
+
+    @app.get("/insertions/{ident}/objets")
+    def objets_insertion(ident: str, s: L) -> list[dict[str, str]]:
+        """Objets posés par la macro insérée encore présents (« Zugehörige Objekte auswählen » d'EPLAN) : `table`, `id`."""
+        from tableau.db.depot_macros import objets_associes
+
+        return [{"table": t, "id": i} for t, i in objets_associes(s, objet(s, InsertionMacro, ident))]
 
     @app.post("/insertions/{ident}/actualiser")
     def actualiser_insertion(ident: str, s: E, corps: B) -> dict[str, Any]:

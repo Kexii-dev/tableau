@@ -1694,6 +1694,7 @@ cli.macro.inserees.introuvable: macro missing from the profile
 cli.macro.inserees.variante: variant {variante}
 cli.macro.inserees.jeu: ', value set {jeu}'
 cli.macro.inserees.liee: ', linked to {insertion}'
+cli.macro.inserees.remplacement: ', placeholder object at ({x}; {y})'
 cli.macro.inserees.aucune: no macro inserted with a link in this project
 cli.macro.actualiser.aucune: no out-of-date insertion
 cli.macro.actualiser.conflit: '  conflict {cle} ({appareil}): project {projet!r}, macro {macro!r} → {choix}'
@@ -2305,6 +2306,8 @@ aide.macro.inserer.-numero: "page macro: number of the first page (default: foll
 aide.macro.inserer.-adresses: "PLC addresses of the macro: kept (default) or left empty"
 aide.macro.inserees: "inserted macros of the project: variant, value set, values, page, state (up to date, outdated)"
 aide.macro.inserees.-perimees: "only show the outdated insertions"
+aide.macro.inserees.-remplacements: "only show the placed placeholder objects (macros with value sets or variables)"
+aide.macro.inserees.-page: "only show the insertions of this page (full name or number)"
 aide.macro.actualiser: "update the outdated insertions to the macro of the profile"
 aide.macro.actualiser.-insertion: "start of the identifier of an insertion (default: all outdated ones)"
 aide.macro.actualiser.-modifications: "value changed in the project since the insertion: kept (default) or overwritten by the macro"

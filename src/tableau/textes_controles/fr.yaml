@@ -1695,6 +1695,7 @@ cli.macro.inserees.introuvable: macro absente du profil
 cli.macro.inserees.variante: variante {variante}
 cli.macro.inserees.jeu: ', jeu {jeu}'
 cli.macro.inserees.liee: ', liée à {insertion}'
+cli.macro.inserees.remplacement: ', objet de remplacement en ({x} ; {y})'
 cli.macro.inserees.aucune: aucune macro insérée avec un lien dans ce projet
 cli.macro.actualiser.aucune: aucune insertion périmée
 cli.macro.actualiser.conflit: '  conflit {cle} ({appareil}) : projet {projet!r}, macro {macro!r} → {choix}'
@@ -2306,6 +2307,8 @@ aide.macro.inserer.-numero: "macro de page : numéro de la première page (défa
 aide.macro.inserer.-adresses: "adresses automate de la macro : reprises (défaut) ou laissées vides"
 aide.macro.inserees: "macros insérées du projet : variante, jeu, valeurs, page, état (à jour, périmée)"
 aide.macro.inserees.-perimees: "n'afficher que les insertions périmées"
+aide.macro.inserees.-remplacements: "n'afficher que les objets de remplacement posés (macros à jeux de valeurs ou variables)"
+aide.macro.inserees.-page: "n'afficher que les insertions de cette page (nom complet ou numéro)"
 aide.macro.actualiser: "mettre à jour les insertions périmées sur la macro du profil"
 aide.macro.actualiser.-insertion: "début de l'identifiant d'une insertion (défaut : toutes les périmées)"
 aide.macro.actualiser.-modifications: "valeur changée dans le projet depuis l'insertion : gardée (défaut) ou écrasée par la macro"

@@ -1694,6 +1694,7 @@ cli.macro.inserees.introuvable: Makro nicht im Profil
 cli.macro.inserees.variante: Variante {variante}
 cli.macro.inserees.jeu: ', Wertesatz {jeu}'
 cli.macro.inserees.liee: ', verknüpft mit {insertion}'
+cli.macro.inserees.remplacement: ', Platzhalterobjekt bei ({x}; {y})'
 cli.macro.inserees.aucune: kein mit Verknüpfung eingefügtes Makro in diesem Projekt
 cli.macro.actualiser.aucune: keine veraltete Einfügung
 cli.macro.actualiser.conflit: '  Konflikt {cle} ({appareil}): Projekt {projet!r}, Makro {macro!r} → {choix}'
@@ -2305,6 +2306,8 @@ aide.macro.inserer.-numero: "Seitenmakro: Nummer der ersten Seite (Standard: ans
 aide.macro.inserer.-adresses: "SPS-Adressen des Makros: übernommen (Standard) oder leer gelassen"
 aide.macro.inserees: "eingefügte Makros des Projekts: Variante, Wertesatz, Werte, Seite, Zustand (aktuell, veraltet)"
 aide.macro.inserees.-perimees: "nur die veralteten Einfügungen anzeigen"
+aide.macro.inserees.-remplacements: "nur die platzierten Platzhalterobjekte anzeigen (Makros mit Wertesätzen oder Variablen)"
+aide.macro.inserees.-page: "nur die Einfügungen dieser Seite anzeigen (vollständiger Name oder Nummer)"
 aide.macro.actualiser: "die veralteten Einfügungen auf das Makro des Profils aktualisieren"
 aide.macro.actualiser.-insertion: "Anfang der Kennung einer Einfügung (Standard: alle veralteten)"
 aide.macro.actualiser.-modifications: "seit der Einfügung im Projekt geänderter Wert: behalten (Standard) oder durch das Makro überschrieben"

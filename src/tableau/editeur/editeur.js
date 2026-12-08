@@ -759,7 +759,7 @@ const T = {
     a_relier_ports: "Relier les ports…", a_delier_ports: "Délier les ports…", a_borne_principale: "Borne principale", a_borne_reserve: "Borne de réserve",
     a_borne_pont: "Pont vers la borne suivante…", a_borne_monter: "Monter", a_borne_descendre: "Descendre", a_renumeroter_bornier: "Renuméroter le bornier",
     a_proprietes_bornes: "Propriétés des bornes…", a_supprimer_borne: "Supprimer la borne…", a_supprimer_broche: "Supprimer la broche…", a_aller_insertion: "Aller à la page", a_actualiser_insertion: "Mettre à jour",
-    a_detacher_insertion: "Détacher…", a_changer_insertion: "Variante et jeu de valeurs…", changer_insertion_titre: "Macro posée {m}", changer_insertion_texte: "Échanger la variante (même représentation), choisir un autre jeu de valeurs ou changer les valeurs des variables : le contenu est reposé, repères et changements du projet gardés.", ins_variante: "Variante", ins_jeu: "Jeu de valeurs", ins_aucun_jeu: "— (valeurs par défaut)", ins_variable: "Variable {v}", ins_rien: "Rien n'a changé", macro_echange: "variante {a} → {b}", macro_jeu_change: "jeu {a} → {b}", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
+    a_detacher_insertion: "Détacher…", a_changer_insertion: "Variante et jeu de valeurs…", a_objets_insertion: "Sélectionner les objets associés", a_ancres_macro: "Objets de remplacement", sel_ancre_macro: "Objet de remplacement", objets_insertion_choisis: "Macro {m} : {n} objet(s) associé(s) sélectionné(s)", changer_insertion_titre: "Macro posée {m}", changer_insertion_texte: "Échanger la variante (même représentation), choisir un autre jeu de valeurs ou changer les valeurs des variables : le contenu est reposé, repères et changements du projet gardés.", ins_variante: "Variante", ins_jeu: "Jeu de valeurs", ins_aucun_jeu: "— (valeurs par défaut)", ins_variable: "Variable {v}", ins_rien: "Rien n'a changé", macro_echange: "variante {a} → {b}", macro_jeu_change: "jeu {a} → {b}", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
     a_fermer_autres_onglets: "Fermer les autres onglets", a_deplacer_onglet_gauche: "Déplacer à gauche", a_deplacer_onglet_droite: "Déplacer à droite",
     a_menu_projet: "Projet ouvert", a_nouveau_depuis_modele: "Nouveau projet depuis un modèle…", a_importer_projet_xml: "Projet XML…",
     a_copier_projet: "Nouveau projet depuis celui-ci…", a_exporter_projet_xml: "Exporter le projet XML",
@@ -1491,7 +1491,7 @@ const T = {
     a_relier_ports: "Ports verbinden…", a_delier_ports: "Ports trennen…", a_borne_principale: "Hauptklemme", a_borne_reserve: "Reserveklemme",
     a_borne_pont: "Brücke zur nächsten Klemme…", a_borne_monter: "Nach oben", a_borne_descendre: "Nach unten", a_renumeroter_bornier: "Klemmleiste neu nummerieren",
     a_proprietes_bornes: "Klemmeneigenschaften…", a_supprimer_borne: "Klemme löschen…", a_supprimer_broche: "Stift löschen…", a_aller_insertion: "Gehe zur Seite", a_actualiser_insertion: "Aktualisieren",
-    a_detacher_insertion: "Lösen…", a_changer_insertion: "Variante und Wertesatz…", changer_insertion_titre: "Platziertes Makro {m}", changer_insertion_texte: "Variante tauschen (gleiche Darstellungsart), einen anderen Wertesatz wählen oder die Werte der Variablen ändern: Der Inhalt wird neu platziert, BMK und Änderungen im Projekt bleiben.", ins_variante: "Variante", ins_jeu: "Wertesatz", ins_aucun_jeu: "— (Standardwerte)", ins_variable: "Variable {v}", ins_rien: "Nichts geändert", macro_echange: "Variante {a} → {b}", macro_jeu_change: "Wertesatz {a} → {b}", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
+    a_detacher_insertion: "Lösen…", a_changer_insertion: "Variante und Wertesatz…", a_objets_insertion: "Zugehörige Objekte auswählen", a_ancres_macro: "Platzhalterobjekte", sel_ancre_macro: "Platzhalterobjekt", objets_insertion_choisis: "Makro {m}: {n} zugehörige(s) Objekt(e) ausgewählt", changer_insertion_titre: "Platziertes Makro {m}", changer_insertion_texte: "Variante tauschen (gleiche Darstellungsart), einen anderen Wertesatz wählen oder die Werte der Variablen ändern: Der Inhalt wird neu platziert, BMK und Änderungen im Projekt bleiben.", ins_variante: "Variante", ins_jeu: "Wertesatz", ins_aucun_jeu: "— (Standardwerte)", ins_variable: "Variable {v}", ins_rien: "Nichts geändert", macro_echange: "Variante {a} → {b}", macro_jeu_change: "Wertesatz {a} → {b}", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
     a_fermer_autres_onglets: "Andere Tabs schliessen", a_deplacer_onglet_gauche: "Nach links verschieben", a_deplacer_onglet_droite: "Nach rechts verschieben",
     a_menu_projet: "Geöffnetes Projekt", a_nouveau_depuis_modele: "Neues Projekt aus Vorlage…", a_importer_projet_xml: "Projekt-XML…",
     a_copier_projet: "Neues Projekt daraus…", a_exporter_projet_xml: "Projekt-XML exportieren",
@@ -2220,7 +2220,7 @@ const T = {
     a_relier_ports: "Connect ports…", a_delier_ports: "Disconnect ports…", a_borne_principale: "Main terminal", a_borne_reserve: "Spare terminal",
     a_borne_pont: "Jumper to the next terminal…", a_borne_monter: "Move up", a_borne_descendre: "Move down", a_renumeroter_bornier: "Renumber terminal strip",
     a_proprietes_bornes: "Terminal properties…", a_supprimer_borne: "Delete terminal…", a_supprimer_broche: "Delete pin…", a_aller_insertion: "Go to the page", a_actualiser_insertion: "Update",
-    a_detacher_insertion: "Detach…", a_changer_insertion: "Variant and value set…", changer_insertion_titre: "Placed macro {m}", changer_insertion_texte: "Swap the variant (same representation type), choose another value set or change the values of the variables: the content is placed again, device tags and project changes are kept.", ins_variante: "Variant", ins_jeu: "Value set", ins_aucun_jeu: "— (default values)", ins_variable: "Variable {v}", ins_rien: "Nothing changed", macro_echange: "variant {a} → {b}", macro_jeu_change: "value set {a} → {b}", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
+    a_detacher_insertion: "Detach…", a_changer_insertion: "Variant and value set…", a_objets_insertion: "Select associated objects", a_ancres_macro: "Placeholder objects", sel_ancre_macro: "Placeholder object", objets_insertion_choisis: "Macro {m}: {n} associated object(s) selected", changer_insertion_titre: "Placed macro {m}", changer_insertion_texte: "Swap the variant (same representation type), choose another value set or change the values of the variables: the content is placed again, device tags and project changes are kept.", ins_variante: "Variant", ins_jeu: "Value set", ins_aucun_jeu: "— (default values)", ins_variable: "Variable {v}", ins_rien: "Nothing changed", macro_echange: "variant {a} → {b}", macro_jeu_change: "value set {a} → {b}", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
     a_fermer_autres_onglets: "Close other tabs", a_deplacer_onglet_gauche: "Move left", a_deplacer_onglet_droite: "Move right",
     a_menu_projet: "Open project", a_nouveau_depuis_modele: "New project from a template…", a_importer_projet_xml: "Project XML…",
     a_copier_projet: "New project from this one…", a_exporter_projet_xml: "Export project XML",
@@ -2429,6 +2429,7 @@ const ACTIONS = {
     visible: () => pasPossibles().includes(d), coche: () => pasGrille() === d, faire: () => reglerGrille({ pas: d }) }])),
   nuages: { cle: "nuages_revision", ecriture: true, ...SANS_PROJET, coche: () => !!etat.schema?.nuages?.afficher,
             faire: () => basculerNuages(!etat.schema?.nuages?.afficher) },
+  ancres_macro: { cle: "a_ancres_macro", ...SANS_PAGE, coche: () => etat.ancresMacro, faire: () => basculerAncresMacro() },
   traces_page: { cle: "traces_page", titre: "traces_page_titre", icone: "traces_page", ...IMPLANTATION, coche: () => !!etat.tracesPage,
                  faire: () => basculerTracesPage() },
   degagements: { cle: "degagements_montage", titre: "degagements_montage_titre", ...IMPLANTATION, coche: () => etat.degagements,
@@ -2771,6 +2772,7 @@ const ACTIONS = {
   actualiser_insertion: ctx("a_actualiser_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat === "perimee", faire: (o) => actualiserInsertion(o.insertion) }),
   changer_insertion: ctx("a_changer_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat !== "introuvable",
                                                    faire: (o) => changerInsertion(o.insertion) }),
+  objets_insertion: ctx("a_objets_insertion", { visible: (o) => o?.type === "ancre_macro", faire: (o) => choisirObjetsInsertion(o.insertion) }),
   detacher_insertion: ctx("a_detacher_insertion", { ecriture: true, danger: true, faire: (o) => detacherInsertion(o.insertion) }),
   // Panneaux du navigateur gauche (étape 4 : dialogues ouverts par le menu Projet)
   creer_appareil: boutonPanneau("#na-creer", "creer", () => nouvelAppareil(), { ecriture: true }),
@@ -2811,7 +2813,7 @@ const MENUS = [
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
     "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
-    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "vue_3d", "usinages", "|",
+    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "ancres_macro", "traces_page", "degagements", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
@@ -2914,6 +2916,8 @@ const MENUS_CONTEXTUELS = {
   // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "changer_insertion", "|", "detacher_insertion"],
+  // Ancre d'un objet de remplacement sur la page (Platzhalterobjekt d'EPLAN) : double-clic = affecter un jeu de valeurs
+  ancre_macro: () => ["changer_insertion", "objets_insertion", "|", "actualiser_insertion", "|", "detacher_insertion"],
   // Écran d'accueil : un projet (vignette, liste)
   projet: () => ["ouvrir_projet_objet", "|", "renommer_projet_objet", "copier_projet", "exporter_projet_xml", "|", "supprimer_projet_objet"],
 };
@@ -3035,6 +3039,7 @@ const etat = {
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,
   cable: null, debutCable: null, fiche: null, automate: null, implantation: null, aPlacer: null, vue3d: null, dessin: null,
   selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1", degagements: lireMemo("tableau.degagements") !== "0",
+  ancresMacro: lireMemo("tableau.ancres_macro") !== "0", ancreChoisie: null,
 };
 const $ = (s) => document.querySelector(s);
 const t = (cle, v = {}) => (T[etat.langue][cle] ?? T.fr[cle] ?? cle).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -5642,6 +5647,7 @@ async function afficherPage(ajuster) {
   }
   afficherTracesPage();
   afficherCommentaires();
+  afficherAncresMacro();
 }
 
 function svg() { return $("#page svg"); }
@@ -6674,6 +6680,10 @@ function marquerSelection() {
   s.querySelectorAll(".selection").forEach((e) => e.classList.remove("selection"));
   if (!etat.selection) etat.selectionPlus = [];
   for (const x of selectionCourante()) s.querySelector(`[data-id="${x.id}"]`)?.classList.add("selection");
+  if (etat.ancreChoisie) {  // l'ancre d'un objet de remplacement reste marquée tant que ses objets sont choisis
+    etat.ancreChoisie = null;
+    s.querySelectorAll("g.ancre-macro.choisie").forEach((a) => a.classList.remove("choisie"));
+  }
   if (etat.vue3d && etat.selection && etat.selection.id !== etat.vue3d.choisi) {
     if (etat.vue3d.scene?.elements.some((x) => x.id === etat.selection.id)) choisir3d(etat.selection.id);
   }
@@ -10682,6 +10692,74 @@ async function changerInsertion(i) {
   await actualiserInsertion(i, options);
 }
 
+// --- objets de remplacement posés (Platzhalterobjekt d'EPLAN) -------------------------------------------------------
+// Une macro de fenêtre ou de symbole insérée dont la macro a des jeux de valeurs ou des variables montre sur sa page une
+// ancre (en haut à gauche du point d'insertion), comme l'ancre d'EPLAN : objet d'édition, ni imprimé ni exporté, masquable
+// (Affichage › Objets de remplacement, comme le calque EPLAN322). Clic : les objets associés sont sélectionnés ;
+// double-clic : « Variante et jeu de valeurs… » (Wertesatz zuweisen) ; clic droit : son menu.
+
+const remplacementsPage = (id = etat.page) => (etat.schema?.insertions || []).filter((i) => i.remplacement && i.page_id === id);
+const insertionParId = (id) => (etat.schema?.insertions || []).find((i) => i.id === id);
+
+function afficherAncresMacro() {
+  const s = svg();
+  if (!s) return;
+  s.querySelector("g.ancres-macro")?.remove();
+  const liste = etat.ancresMacro ? remplacementsPage() : [];
+  if (!liste.length) return;
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "ancres-macro");
+  for (const i of liste) {
+    const a = document.createElementNS(NS, "g");
+    a.setAttribute("class", `ancre-macro${etat.ancreChoisie === i.id ? " choisie" : ""}`);
+    a.dataset.ancre = i.id;
+    // ancre de 4 mm, en haut à gauche du point d'insertion (EPLAN : au-dessus et à gauche de la zone)
+    a.setAttribute("transform", `translate(${i.x - 4.5} ${i.y - 4.5})`);
+    const titre = document.createElementNS(NS, "title");
+    titre.textContent = `${t("sel_ancre_macro")} · ${nomMacro(i.macro)} ${i.variante}${i.jeu ? " · " + t("ins_jeu") + " " + i.jeu : ""}`;
+    const fond = document.createElementNS(NS, "rect");
+    for (const [k, v] of [["x", -0.4], ["y", -0.4], ["width", 4.8], ["height", 4.8], ["rx", 0.6]]) fond.setAttribute(k, v);
+    fond.setAttribute("class", "ancre-fond");
+    const trait = document.createElementNS(NS, "path");
+    trait.setAttribute("class", "ancre-trait");
+    trait.setAttribute("d", "M2 1.3v2.7M1.2 2h1.6M.6 2.8a1.4 1.4 0 0 0 2.8 0M2 .5a.4.4 0 1 0 0 .8a.4.4 0 1 0 0-.8");
+    a.append(titre, fond, trait);
+    a.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || etat.outil !== "selection") return;
+      ev.stopPropagation();
+      choisirObjetsInsertion(i);
+    });
+    a.addEventListener("dblclick", (ev) => { ev.stopPropagation(); if (etat.ecriture) changerInsertion(i); });
+    g.append(a);
+  }
+  s.append(g);
+}
+
+/** « Zugehörige Objekte auswählen » d'EPLAN : les objets posés par la macro, encore présents sur la page, sélectionnés. */
+function choisirObjetsInsertion(i) {
+  const s = svg();
+  if (!s) return;
+  const choisis = (i.objets || []).map((id) => s.querySelector(`[data-id="${id}"]`)).filter((el) => el && CHEMINS[el.dataset.type])
+    .map((el) => ({ type: el.dataset.type, id: el.dataset.id }));
+  etat.selection = choisis[0] || null;
+  etat.selectionPlus = choisis.slice(1);
+  marquerSelection();
+  etat.ancreChoisie = i.id;
+  s.querySelectorAll("g.ancre-macro").forEach((a) => a.classList.toggle("choisie", a.dataset.ancre === i.id));
+  message(() => t("objets_insertion_choisis", { m: nomMacro(i.macro), n: choisis.length }));
+}
+
+function basculerAncresMacro() {
+  etat.ancresMacro = !etat.ancresMacro;
+  ecrireMemo("tableau.ancres_macro", etat.ancresMacro ? "1" : "0");
+  afficherAncresMacro();
+}
+
+function contexteAncre(i) {
+  return { type: "ancre_macro", insertion: i, page: pageCourante(), typePage: pageCourante()?.type,
+           entete: { titre: nomMacro(i.macro), sous: [t("sel_ancre_macro"), i.variante, i.jeu].filter(Boolean).join(" · "), mono: false } };
+}
+
 // --- affectation manuelle d'objets à un bord de macro (« Objekte dem Makrokasten zuordnen » d'EPLAN) ------------
 // O sur un bord sélectionné : on part de ce que le bord met dans sa macro ; un clic ajoute ou retire un objet de la
 // page, dedans ou hors du bord ; Entrée enregistre (le bord ne contient plus que les objets affectés), Échap annule.
@@ -13655,6 +13733,9 @@ function contexteDe(cible, ev = null) {
   if (cible.closest?.("#page")) {
     if (!etat.page) return null;
     if (etat.outil !== "selection") return contexteZone();  // outil armé : terminer l'outil, insérer, zoom
+    const ancre = cible.closest?.("[data-ancre]");
+    const ins = ancre && insertionParId(ancre.dataset.ancre);
+    if (ins) return { type: "ancre_macro", objet: contexteAncre(ins) };
     const com = cible.closest?.("[data-commentaire]");
     if (com && commentaireParId(com.dataset.commentaire)) {
       return { type: "commentaire", objet: contexteCommentaire(commentaireParId(com.dataset.commentaire)) };

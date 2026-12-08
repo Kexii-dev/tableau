@@ -297,7 +297,7 @@ rapports, API.
     tableau macro generer PROFIL PROJET NOM (--fichier F | --dans-profil [--remplacer])
                                         (macro NOM depuis ses bords de macro : une variante par bord, écrite dans F ou
                                          dans le profil, comme macro creer)
-    tableau macro inserees PROFIL PROJET [--perimees]   (macros insérées et leur état : à jour, périmée, macro absente)
+    tableau macro inserees PROFIL PROJET [--perimees] [--remplacements] [--page P]   (macros insérées et leur état : à jour, périmée, macro absente ; objets de remplacement posés)
     tableau macro actualiser PROFIL PROJET [INSERTION] [--modifications conserver|ecraser] [--simulation]
                              [--choix CLE=projet|macro]…
                                         (met les insertions périmées à jour sur la macro du profil ; sans INSERTION :
@@ -2717,16 +2717,23 @@ def cmd_macro_inserer(session, args) -> int:
 
 @_ecrire
 def cmd_macro_inserees(session, args) -> int:
-    from tableau.db.depot_macros import etat_insertion, insertions
+    from tableau.db.depot_macros import etat_insertion, insertions, remplacement
     from tableau.db.depot_schemas import nom_page
 
     etats = {"a_jour": tr("cli.macro.inserees.a_jour"), "perimee": tr("cli.macro.inserees.perimee"),
              "introuvable": tr("cli.macro.inserees.introuvable")}
     p = _projet(session, args)
     trouvees = insertions(session, p)
+    if getattr(args, "page", None):
+        page = _pages_cli(session, p, [args.page])[0]
+        trouvees = [i for i in trouvees if i.page_id == page.id]
+    cache: dict[str, bool] = {}
     for ins in trouvees:
         etat = etat_insertion(session, ins)
         if args.perimees and etat != "perimee":
+            continue
+        ancre = remplacement(session, ins, cache)
+        if getattr(args, "remplacements", False) and not ancre:
             continue
         ou = nom_page(ins.page) if ins.page is not None else (ins.structure or "")
         valeurs = ", ".join(f"{k}={v}" for k, v in sorted(ins.valeurs.items()))
@@ -2734,6 +2741,7 @@ def cmd_macro_inserees(session, args) -> int:
               + (tr("cli.macro.inserees.jeu", jeu=ins.jeu) if ins.jeu else "") + (tr("cli.symbole.miroir") if ins.miroir else "")
               + (f", {ins.rotation}°" if ins.rotation else "")
               + (tr("cli.macro.inserees.liee", insertion=str(ins.liee_a_id)[:8]) if ins.liee_a_id else "")
+              + (tr("cli.macro.inserees.remplacement", x=Nombre(ins.x), y=Nombre(ins.y)) if ancre else "")
               + f"  {ou:<14} v{ins.version}  {etats[etat]}" + (f"  [{valeurs}]" if valeurs else ""))
     if not trouvees:
         print(tr("cli.macro.inserees.aucune"))
@@ -5599,6 +5607,9 @@ def ajouter_commandes(s) -> None:
     for a in ("profil", "projet"):
         x.add_argument(a)
     x.add_argument("--perimees", action="store_true", help="n'afficher que les insertions périmées")
+    x.add_argument("--remplacements", action="store_true",
+                   help="n'afficher que les objets de remplacement posés (macros à jeux de valeurs ou variables)")
+    x.add_argument("--page", help="n'afficher que les insertions de cette page (nom complet ou numéro)")
     x.set_defaults(fn=cmd_macro_inserees)
     x = ma.add_parser("actualiser", help="mettre à jour les insertions périmées sur la macro du profil")
     for a in ("profil", "projet"):
