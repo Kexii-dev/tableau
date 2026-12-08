@@ -13635,7 +13635,7 @@ async function collerPages(o) {
   const cible = o?.type === "structure_pages" ? o.structure : o?.page?.structure ?? sources[0].structure ?? "";
   const copie = pp.mode === "copier";
   const v = await saisir({ titre: t("coller_pages_titre", { n: sources.length }),
-                           texte: (autre ? t("pages_autre_projet", { p: pp.codeProjet }) + " : " : "") + sources.map((p) => p.nom_complet).join(", "), champs: [
+                           texte: (autre ? t("pages_autre_projet", { p: pp.codeProjet }) + dp() : "") + sources.map((p) => p.nom_complet).join(", "), champs: [
     { nom: "structure", libelle: t("structure_cible"), valeur: cible, suggestions: structuresConnues(), aide: t("structure_cible_aide") },
     { nom: "numero", libelle: t("premier_numero"), valeur: "", motif: /^\d+$/, aide: t("premier_numero_aide") },
     { nom: "numeros", libelle: t("numeros_pages"), valeur: "", aide: t("numeros_pages_aide") },
