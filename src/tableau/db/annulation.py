@@ -687,7 +687,7 @@ def oublier_jusqua(session: Session, op: OperationAnnulation) -> int:
 # --- pile entière et libellés hors de l'éditeur ----------------------------------------------------------------
 
 VERBES = ("ajouter", "supprimer", "deplacer", "pivoter", "modifier", "coller", "couper", "dupliquer", "renommer",
-          "fusionner", "importer")
+          "fusionner", "importer", "numeroter", "copier")
 """Verbes des libellés (`annulation.verbe.<cle>` au catalogue, `op_<cle>` dans l'éditeur) ; un autre : « Modifier »."""
 
 

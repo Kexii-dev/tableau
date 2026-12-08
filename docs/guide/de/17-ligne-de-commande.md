@@ -63,6 +63,7 @@ Optionen stehen in `--help`.
 | `page ajouter`, `lister` | eine Seite anlegen (allpolig, Aufbau, Deckblatt…), die Seiten auflisten |
 | `page dessin` | eine freie Grafik platzieren (Text, Notiz, Rahmen, Linie, Rechteck, Kreis, Ellipse, Polylinie) |
 | `page verification` | geprüft / freigegeben der Seite |
+| `page modifier`, `numeroter`, `copier`, `deplacer` | Seiteneigenschaften (Nummer, Struktur, Typ, Plotrahmen…); Seiten nummerieren mit Vorschau (`--simuler`); Seiten mit Inhalt kopieren; Seiten verschieben (Struktur, Nummern) |
 | `page dxf`, `importer-dxf` | Seiten als DXF exportieren; eine DXF auf eine Seite legen |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | die Betriebsmittel; `modifier` übernimmt die Massenbearbeitung (alles oder nichts) |
 | `appareil numeroter` | die Kennzeichen nach der Norm nummerieren |

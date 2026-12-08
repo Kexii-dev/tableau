@@ -132,6 +132,10 @@ class RapportMacro:
     """Objets posés sur la page (collage du presse-papiers : l'éditeur les sélectionne)."""
     avertissements: list[str] = field(default_factory=list)
     """Ce qui n'a pas été fait comme demandé, sans refus (bord demandé pour une macro sans bord gardé), en `Texte`."""
+    par_identifiant: dict[str, Appareil] = field(default_factory=dict)
+    """Appareil du projet de chaque appareil de la macro (identifiant de la macro → appareil), créé ou repris
+    (`existants`) : la copie de pages (`depot_pages.copier_pages`) s'en sert pour reprendre, page après page, les
+    appareils déjà copiés."""
 
     def en_dict(self) -> dict[str, Any]:
         return {"macro": self.macro, "type": self.type, "variante": self.variante, "jeu": self.jeu,
@@ -662,7 +666,7 @@ def inserer_macro(session: Session, page_ou_projet: Page | Projet, code: str, x:
                   rotation: int = 0, liee: InsertionMacro | None = None, miroir: bool = False,
                   bord: bool = False, *, contenu: sb.Macro | None = None,
                   existants: Mapping[str, Appareil] | None = None,
-                  numerotation: Numerotation | None = None) -> RapportMacro:
+                  numerotation: Numerotation | None = None, numeros: list[str] | None = None) -> RapportMacro:
     """Insère la macro `code` du profil du projet.
 
     - Macro de fenêtre : sur la page donnée, au point (x, y) ; les appareils prennent la structure de la
@@ -689,7 +693,8 @@ def inserer_macro(session: Session, page_ou_projet: Page | Projet, code: str, x:
     `contenu` : macro déjà lue, hors du profil (le presse-papiers de l'éditeur, `coller`) : aucun lien d'insertion n'est
     gardé, ses textes ne sont pas des variables. `existants` : appareils du projet repris tels quels (identifiant de la
     macro → appareil), sans en créer ni renuméroter (coller ce qui a été coupé). `numerotation` : mode d'insertion des repères
-    (`Numerotation`, fenêtre « Einfügemodus » d'EPLAN)."""
+    (`Numerotation`, fenêtre « Einfügemodus » d'EPLAN). `numeros` : macro de page, numéro de chaque page créée (dans
+    l'ordre des pages de la macro), au lieu de `numero` plus le numéro relatif (copie de pages, numéros libres : `10a`)."""
     if adresses not in ADRESSES:
         raise ErreurDepot(msg("refus.macros.inserer_macro", liste=', '.join(ADRESSES)))
     page = page_ou_projet if isinstance(page_ou_projet, Page) else None
@@ -757,8 +762,10 @@ def inserer_macro(session: Session, page_ou_projet: Page | Projet, code: str, x:
                 except ValueError:
                     raise ErreurDepot(msg("refus.macros.inserer_macro.7", numero=numero)) from None
             numero = str(debut)
-            for pm in sorted(v.pages, key=lambda p: p.numero):
-                pg = creer_page(session, projet, str(debut + pm.numero - 1), pm.nom, _fusion(base, pm.structure), pm.type, pm.cartouche,
+            if numeros is not None and len(numeros) != len(v.pages):
+                raise ErreurDepot(msg("refus.macros.inserer_macro.numeros", n=len(numeros), pages=len(v.pages)))
+            for i, pm in enumerate(sorted(v.pages, key=lambda p: p.numero)):
+                pg = creer_page(session, projet, numeros[i] if numeros is not None else str(debut + pm.numero - 1), pm.nom, _fusion(base, pm.structure), pm.type, pm.cartouche,
                                 pm.echelle, pm.formulaire, pm.vue)
                 rapport.pages.append(pg)
                 relatifs.append(pm.numero)
@@ -767,6 +774,7 @@ def inserer_macro(session: Session, page_ou_projet: Page | Projet, code: str, x:
         if v.affectations:
             _affectations(session, projet, v.affectations, par_id)
             session.flush()
+        rapport.par_identifiant = dict(par_id)
         if mdb is None:  # presse-papiers : pas de lien vers une macro du profil
             rapport.poses = list(poses)
             return rapport
@@ -1906,7 +1914,7 @@ def _appareil_macro(ap: Appareil, page: Page, representees: set, appareils: list
 def creer_macro(session: Session, page: Page, code: str | None = None, zone: tuple[float, float, float, float] | None = None,
                 nom: str | None = None, *, insertion: tuple[float, float] | None = None, variante: str = "A",
                 type_: str | None = None, boite: BoiteNoire | None = None, description: Mapping[str, str] | None = None,
-                objets: Collection[uuid.UUID] | None = None) -> dict[str, Any]:
+                objets: Collection[uuid.UUID] | None = None, representees_en_plus: Collection[uuid.UUID] = ()) -> dict[str, Any]:
     """Macro tirée de la page (« Macro erstellen » d'EPLAN), prête à écrire dans un fichier du profil.
 
     Avec `zone` (x1, y1, x2, y2) : macro de fenêtre des objets dont le point d'ancrage est dans la zone
@@ -1919,7 +1927,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
     numérotation automatique ne sont pas repris. L'orientation d'un symbole s'écrit par sa lettre de
     variante (`variante: B`), comme EPLAN. `objets` : affectation manuelle d'un bord de macro (« Manuelle
     Objektzuordnung » d'EPLAN) : la macro prend ces objets de la page (identifiants), dedans ou hors de la zone, et rien
-    d'autre ; la zone reste le bord gardé dans la macro."""
+    d'autre ; la zone reste le bord gardé dans la macro. `representees_en_plus` : fonctions représentées ailleurs (autres
+    pages d'une copie de pages) dont les bornes d'un bornier de la macro sont reprises aussi."""
     dans_boite: list[PlacementSymbole] = []
     if boite is not None:
         from tableau.db.depot_boites_noires import symboles_de_boite
@@ -1962,7 +1971,7 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
         blindages = [d for d in page.blindages if pris(d, (d.x1, d.y1), (d.x2, d.y2))]
         objets_impl = [o for o in page.objets_implantation if pris(o, (o.x, o.y), (o.x + o.largeur, o.y + o.hauteur))]
         places_impl = [q for q in page.placements_implantation if pris(q, (q.x, q.y), (q.x + q.largeur, q.y + q.hauteur))]
-    representees = {r.fonction_id for r in [*placements, *boites, *places_impl]}
+    representees = {r.fonction_id for r in [*placements, *boites, *places_impl]} | set(representees_en_plus)
     appareils = sorted({r.fonction.appareil for r in [*placements, *boites, *traits, *blindages, *places_impl]}, key=lambda a: a.repere)
     doublons = {a.identifiant for a in appareils if sum(b.identifiant == a.identifiant for b in appareils) > 1}
     if doublons:

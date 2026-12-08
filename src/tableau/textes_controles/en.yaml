@@ -1291,7 +1291,6 @@ api.externe: 'externe expected'
 api.objets_ids: 'objets: identifiers expected'
 api.objets_un: 'objets: at least one object'
 api.types: 'types: list of categories expected'
-api.nom: 'nom expected'
 api.identifiant: 'identifiant expected'
 api.type_non_modifiable: 'type not modifiable'
 api.type_inconnu: 'unknown type'
@@ -2512,6 +2511,8 @@ annulation.verbe.dupliquer: Duplicate
 annulation.verbe.renommer: Rename
 annulation.verbe.fusionner: Merge
 annulation.verbe.importer: Import
+annulation.verbe.numeroter: Number
+annulation.verbe.copier: Copy
 annulation.type.placement: Symbol
 annulation.type.liaison: Connection point
 annulation.type.ligne_liaison: Connection line
@@ -2571,3 +2572,60 @@ refus.atelier.format_import: '{nom}: format not recognised (EDZ, BMEcat or EPLAN
 refus.atelier.jeton: 'the imported file is no longer in memory: drop it again'
 refus.atelier.step_absent: 'STEP read without preview: the conversion (OpenCASCADE, extra "step") is not installed on the server; the file will be kept as is and the part will keep its box'
 refus.atelier.modele: '3D model refused: {exc}'
+refus.pages.numero: 'page number refused: {numero!r} (at most {n} characters, without "/")'
+refus.pages.autre_projet: 'page {page} belongs to another project'
+refus.pages.appareil_pris: 'device tag already taken in the target structure: {liste} (rename it first, or leave the devices where they are)'
+refus.pages.type_contenu: 'page {page} holds schematic content: its type does not change from {avant} to {apres} (only an empty page or a page of free graphics changes type)'
+refus.pages.proprietes: 'page properties: an object name → value expected'
+refus.pages.debut_pas: 'whole start value (0 or more) and increment (1 or more) expected'
+refus.pages.sous_pages: 'subpages: {liste}, not {valeur}'
+refus.pages.conflit: 'page name already taken: {liste} (change the start value, the increment, the numbers or the structure)'
+refus.pages.aucune: no page chosen
+refus.pages.numeros: '{n} number(s) for {pages} page(s)'
+refus.pages.copier_rapport: 'report page {page} is not copied: it comes from its report'
+refus.macros.inserer_macro.numeros: '{n} page number(s) for {pages} page(s) of the macro'
+api.page_proprietes: 'a page property expected: {liste}'
+api.texte: '{cle}: text expected'
+cli.page.modifier.modifiee: 'page {avant} → {apres}'
+cli.page.appareils_suivent: '  devices that follow: {liste}'
+cli.page.lot.entete: '{titre}: {n} page(s), {changees} changed, {conflits} conflict(s)'
+cli.page.lot.conflit: ' (name already taken)'
+cli.page.numeroter.simulation: Preview of page numbering (nothing is written)
+cli.page.numeroter.applique: Pages numbered
+cli.page.copier.simulation: Preview of copying the pages (nothing is written)
+cli.page.copier.applique: Pages copied
+cli.page.copier.total: '{pages} page(s) copied, {appareils} device(s) created, {objets} object(s)'
+cli.page.deplacer.simulation: Preview of moving the pages (nothing is written)
+cli.page.deplacer.applique: Pages moved
+aide.page.modifier: "properties of a page: number, structure, type, frame, description… (page properties)"
+aide.page.modifier.-structure: "full structure of the page (=A1+S01&EFS; empty: none)"
+aide.page.modifier.-nom: "description (empty: cleared)"
+aide.page.modifier.-type: "page type (only on a page without schematic content)"
+aide.page.modifier.-cartouche: "frame (title block template of the standard)"
+aide.page.modifier.-formulaire: "title page: form of the standard"
+aide.page.modifier.-echelle: "panel layout page: 1:5"
+aide.page.modifier.-propriete: "free property (name= removes it)"
+aide.page.modifier.-sans_appareils: "the page's devices do not follow its structure"
+aide.page.numeroter: "number pages: start, increment, interval, subpages"
+aide.page.numeroter.-pages: "pages to number (=A1+S01/2 or 2); none: the whole project"
+aide.page.numeroter.-debut: "start value (default 1)"
+aide.page.numeroter.-pas: "increment (default 1)"
+aide.page.numeroter.-garder_intervalle: "keep the gaps between numbers (the increment is ignored)"
+aide.page.numeroter.-sans_texte: "remove the text before the number (A1 → 1)"
+aide.page.numeroter.-sous_pages: "subpages (10a, 10.1): retained, numbered consecutively, or converted into main pages"
+aide.page.numeroter.-continu: "number consecutively over the whole project (not per structure)"
+aide.page.numeroter.-simuler: "preview old → new, nothing is written"
+aide.page.copier: "copy pages with their content (copy pages, adapt structure)"
+aide.page.deplacer: "move pages: structure and numbers (cut, paste)"
+aide.page.copier.-pages: "pages (=A1+S01/2 or 2)"
+aide.page.copier.-structure: "target identifiers that replace those of each page (=A2, +S02)"
+aide.page.copier.-numero: "first number (default: copy appended to the structure, move: number kept)"
+aide.page.copier.-numeros: "number of each page, in the given order"
+aide.page.copier.-simuler: "preview of the target names, nothing is written"
+aide.page.deplacer.-pages: "pages (=A1+S01/2 or 2)"
+aide.page.deplacer.-structure: "target identifiers that replace those of each page (=A2, +S02)"
+aide.page.deplacer.-numero: "first number (default: copy appended to the structure, move: number kept)"
+aide.page.deplacer.-numeros: "number of each page, in the given order"
+aide.page.deplacer.-simuler: "preview of the target names, nothing is written"
+aide.page.copier.-appareils: "insert mode of the tags (default: renumbered if taken)"
+aide.page.deplacer.-sans_appareils: "the devices of the pages do not follow"

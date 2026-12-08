@@ -63,6 +63,7 @@ option are in `--help`.
 | `page ajouter`, `lister` | create a page (multi-line, panel layout, title page…), list them |
 | `page dessin` | place a free drawing (text, note, frame, line, rectangle, circle, ellipse, polyline) |
 | `page verification` | checked / approved of the page |
+| `page modifier`, `numeroter`, `copier`, `deplacer` | page properties (number, structure, type, frame…); number pages with preview (`--simuler`); copy pages with their content; move pages (structure, numbers) |
 | `page dxf`, `importer-dxf` | export pages to DXF; place a DXF on a page |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | devices; `modifier` does bulk editing (all or nothing) |
 | `appareil numeroter` | number device tags according to the standard |
