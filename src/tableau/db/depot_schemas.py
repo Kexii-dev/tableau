@@ -30,9 +30,10 @@ from tableau.constats import Constat, avertissement, dans_les_langues, erreur, e
 from tableau.db import journal as _journal  # noqa: F401
 from tableau.db.bibliotheque import Symbole
 from tableau.db.depot import ErreurDepot
-from tableau.db.depot_projets import appliquer_structure, fonction_externe, lire_structure, moteur_projet
+from tableau.db.depot_projets import appliquer_structure, fonction_externe, lire_structure, moteur_projet, repere_structure
 from tableau.db.projets import (
     ASPECTS,
+    ASPECTS_APPAREIL,
     Appareil,
     Fonction,
     TYPES_BROCHE,
@@ -836,6 +837,20 @@ TYPES_TEXTE = ("texte", "note", "cadre")
 """Objets graphiques qui portent un texte libre (multilingue)."""
 
 
+def lire_structure_cadre(session: Session, projet: Projet, texte: str | None) -> str:
+    """Structure d'un cadre de structure (« Strukturkasten » d'EPLAN) : un ou plusieurs aspects d'appareil
+    (`=A2+S02`, pas de `&`), repères créés au besoin ; rend le texte normalisé (aspects dans l'ordre d'écriture)."""
+    valeurs = lire_structure(texte)
+    if not valeurs:
+        raise ErreurDepot(msg("refus.schemas.cadre_structure"))
+    for aspect in valeurs:
+        if aspect not in ASPECTS_APPAREIL:
+            raise ErreurDepot(msg("refus.projets.appliquer_structure", aspect=aspect, liste=" ".join(ASPECTS_APPAREIL)))
+    for aspect, code in valeurs.items():
+        repere_structure(session, projet, aspect, code)
+    return "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs)
+
+
 def lire_textes(textes) -> dict[str, str]:
     """Texte multilingue saisi : `{langue: texte}`, langues et textes non vides, espaces de bord retirés."""
     if textes is None:
@@ -851,6 +866,13 @@ def modifier_texte(session: Session, objet: ObjetGraphique, contenu: str | None 
     et/ou `textes` (langues données remplacées, une langue vide retirée)."""
     verifier_modifiable(objet.page)
     langue = objet.page.projet.langue
+    if objet.type == "structure":  # cadre de structure : sa structure, pas un texte
+        if textes:
+            raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
+        if contenu is not None:
+            objet.contenu = lire_structure_cadre(session, objet.page.projet, contenu)
+        session.flush()
+        return objet
     if objet.type not in TYPES_TEXTE and (contenu or textes):
         raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
     multilingue = dict(objet.textes or {})
@@ -1033,6 +1055,8 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
     x, y = aligner(x), aligner(y)
     if type_ in ("texte", "note") and not (contenu or "").strip():
         raise ErreurDepot(msg("refus.schemas.ajouter_objet.7", type_=type_))
+    if type_ == "structure":
+        contenu = lire_structure_cadre(session, page.projet, contenu)
     if type_ == "ligne":
         if x2 is None or y2 is None:
             raise ErreurDepot(msg("refus.schemas.ajouter_objet.9"))
@@ -1044,7 +1068,7 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
     sommets = _points_polyligne(points) if type_ == "polyligne" else []
     if type_ == "polyligne" and not sommets:
         raise ErreurDepot(msg("refus.schemas.ajouter_objet.8"))
-    if type_ in ("cadre", "rectangle", "cercle", "ellipse"):
+    if type_ in ("cadre", "structure", "rectangle", "cercle", "ellipse"):
         largeur = largeur if largeur is not None else TAILLE_DEFAUT_OBJET[0]
         hauteur = largeur if type_ == "cercle" else (hauteur if hauteur is not None else TAILLE_DEFAUT_OBJET[1])
         if largeur <= 0 or hauteur <= 0:

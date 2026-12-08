@@ -22,6 +22,28 @@ the start screen (**File › Home**).
 **Project › Project properties…** shows the code, the profile and the language, and lets you change the title and the
 user-defined properties (customer, job number, location…). The title block and the reports read them.
 
+## Renaming or deleting a project {#renommer-ou-supprimer-un-projet}
+
+Like the "Organize" menu of EPLAN's project management:
+
+- **Project › Rename project…** (or right-click a project on the start screen) changes its **code**; it must stay
+  unique in the profile. The title is changed in the project properties.
+- **Project › Delete project…** (or right-click a project on the start screen) deletes the project **permanently**,
+  with all its pages, devices, revisions and reports. The window says what will disappear and asks you to **type the
+  project code again**: the deletion does not happen by mistake, and it cannot be undone. It takes the right "Delete a
+  project" (administrator by default); if another user is working in the project (holding a page), the deletion is
+  refused and names them. The log keeps a record of the deletion.
+
+To keep a copy first: right-click › **Export project XML**.
+
+## Switching to the active standard {#passer-au-standard-actif}
+
+A project follows the version of its profile's standard that was active when it was created. When a newer version is
+published, the project check reports it, and **Project › Switch to the active standard…** moves the project to it (like
+synchronizing the master data in EPLAN). The window first shows the current and the new version, and what would block:
+a title block, a title page or report form, or the project language missing from the new version. A missing check
+scheme is only a warning: the standard's one then applies.
+
 ## Structure identifiers {#reperes-de-structure}
 
 Structure identifiers follow the IEC 81346 standard, as in EPLAN: `==` functional assignment, `=` higher-level
@@ -30,6 +52,25 @@ mounting location `+`.
 
 **Project › Structure identifiers…** lists them with their description. "+ Structure identifier" adds one. Each
 page and each device carries its structure; a device without a structure takes the one of its page.
+
+In this list, as in EPLAN's structure identifier management:
+
+- **↑** and **↓** change the **order** of an identifier among those of its aspect; **Sort** orders them by code (`A2`
+  before `A10`). The page tree and the page order follow this order.
+- **✎** renames the identifier (everywhere it is used) or changes its description.
+- **✕** deletes an **unused** identifier (marked "unused"): no page, no device, no role and no structure box cites it.
+  **Delete unused** removes them all, after the list.
+
+Deleting or moving an identifier is undone with **Edit › Undo**.
+
+## Structure box {#cadre-de-structure}
+
+**Insert › Structure box** draws a dash-dot rectangle that carries a structure, like EPLAN's structure box: click two
+corners, then enter the structure (`=A2+S02`, without `&`). A device **created** inside the box (placed symbol,
+proposed identifier or one entered without a structure) takes this structure instead of the page's, for the given
+aspects. You no longer enter the structure device by device when a page shows part of another plant or location.
+<kbd>E</kbd> on the box changes its structure (devices already created keep theirs); renaming an identifier in the
+structure list updates the box.
 
 ## Adding a page {#ajouter-une-page}
 

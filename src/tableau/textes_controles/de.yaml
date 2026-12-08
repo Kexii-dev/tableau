@@ -1249,7 +1249,7 @@ refus.schemas.remplacer_symbole: "Symbol {symbole!r} nicht kompatibel mit der Fu
 refus.schemas.remplacer_symbole.ports: "Das Symbol {symbole} hat {n} Anschlüsse, mehr als {ancien} ({m}): Symbol nicht getauscht"
 refus.projets.modifier_projet.titre: "Projekttitel erwartet"
 refus.projets.modifier_projet.cle: "leerer Eigenschaftsname"
-refus.projets.modifier_projet.corps: "titre, proprietes oder traduction_saisie erwartet"
+refus.projets.modifier_projet.corps: "code, titre, proprietes oder traduction_saisie erwartet"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false oder null (Einstellung des Standards) erwartet"
 refus.pdf.pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert (wie in EPLAN); für das ZIP ohne PDF/A exportieren"
 refus.pdf.pdfa_police: "PDF/A: nicht eingebettete Schriftart(en): {liste}"
@@ -2729,3 +2729,44 @@ cli.remplacer.fait: 'ersetzt: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'abgelehnt: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} Wert(e) ersetzt, {r} abgelehnt'
 cli.remplacer.simulation: 'Simulation: nichts wird geschrieben'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'ungültiger Projektcode: {code!r} (Buchstaben, Ziffern, _, . und -)'
+refus.organiser.confirmation: 'Löschen nicht bestätigt: den Projektcode erneut eingeben ({code})'
+refus.organiser.verrou: 'Projekt {code} wird verwendet: {qui} hält {quoi}'
+refus.organiser.supprimer_profondeur: 'Projekt löschen: Tabelle {table} zu weit vom Projekt entfernt'
+refus.organiser.version: 'Version {numero!r} des Standards unbekannt oder nicht veröffentlicht im Profil {profil}'
+refus.organiser.passage: 'Wechsel auf Standard {vers} abgelehnt: {n} Problem(e), zuerst: {premier}'
+refus.organiser.repere_utilise: 'Strukturkennzeichen {repere} wird verwendet ({detail}): es lässt sich nicht löschen'
+refus.organiser.position: 'Position erwartet (ganze Zahl, 0: erste)'
+refus.organiser.confirmation_corps: 'confirmation: Projektcode erwartet'
+organiser.journal_suppression: 'Projekt und {n} Objekt(e) gelöscht'
+organiser.passage.langue: 'Projektsprache {langue} fehlt im Standard ({langues})'
+organiser.passage.cartouche: 'Schriftfeld {code} fehlt im Standard ({n} Seite(n))'
+organiser.passage.formulaire_garde: 'Formular des Deckblatts {code} fehlt im Standard'
+organiser.passage.formulaire_rapport: 'Auswertungsformular {code} fehlt im Standard'
+organiser.passage.schema_controle: 'Prüfschema {code} fehlt im Standard: das des Standards gilt'
+organiser.usage.page: 'Seiten'
+organiser.usage.appareil: 'Betriebsmittel'
+organiser.usage.routage_lieu: 'Routing'
+organiser.usage.trace_routage: 'Routingverbindungen'
+organiser.usage.role: 'Rollen'
+organiser.usage.cadre_structure: 'Strukturkästen'
+cli.projet.renomme: 'Projekt {ancien} umbenannt in {code}'
+cli.projet.supprimer.bilan: 'Projekt {code} «{titre}»: {pages} Seite(n), {appareils} Betriebsmittel, {revisions} Revision(en), {objets} Objekt(e) insgesamt'
+cli.projet.supprimer.confirmer: 'endgültiges Löschen: erneut mit --confirmer {code} aufrufen'
+cli.projet.supprime: 'Projekt {code} gelöscht ({objets} Objekt(e))'
+cli.projet.standard.a_jour: 'Projekt {code}: bereits auf Standard {vers}'
+cli.projet.standard.passe: 'Projekt {code}: Standard {de} → {vers}'
+cli.projet.standard.apercu: 'Projekt {code}: Standard {de} → {vers} (Vorschau, nichts wird geschrieben)'
+cli.projet.standard.bloquant: '  blockierend: {texte}'
+cli.projet.standard.avertissement: '  Warnung: {texte}'
+cli.structure.modifie: 'Strukturkennzeichen {repere}'
+cli.structure.supprime: 'Strukturkennzeichen {repere} gelöscht'
+cli.structure.inutilises: '{n} nicht verwendete(s) Kennzeichen: {liste}'
+cli.structure.inutilises_aucun: 'kein nicht verwendetes Strukturkennzeichen'
+cli.structure.ordre: 'Reihenfolge {aspect}: {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (nicht verwendet)'
+cli.structure.modifier.options: '--code oder --description erwartet'
+cli.structure.supprimer.options: 'REPERE oder --inutilises erwartet'
+refus.schemas.cadre_structure: 'Strukturkasten: Struktur erwartet (=A2+S02, ohne &)'

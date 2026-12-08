@@ -51,12 +51,16 @@ option are in `--help`.
 | Command | For |
 |---|---|
 | `projet creer`, `lister`, `montrer`, `modifier` | create a project, list them, see its content, its properties |
+| `projet renommer`, `supprimer` | change the project code; delete it permanently (`--confirmer CODE`) |
+| `projet standard` | switch the project to the active version of the standard (`--simuler`: preview) |
 | `projet base lister`, `nouveau`, `enregistrer` | the basic projects of the profile: start from one, write one |
 | `projet controler`, `schema-controle` | check the project; see or change its check scheme |
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | the check messages: mark as processed, reopen, clear markings whose object is gone |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | XML exchange (see [Exporting](13-exports.md)) |
 | `projet traduire` | fill in the missing languages from the dictionary |
 | `structure ajouter` | add a structure identifier |
+| `structure lister`, `modifier`, `supprimer` | identifiers in their order; rename, describe; delete an unused one (`--inutilises`: all) |
+| `structure deplacer`, `trier` | order of the identifiers of an aspect (the page order follows) |
 
 ### Schematic {#schema}
 

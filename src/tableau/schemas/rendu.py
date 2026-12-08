@@ -100,6 +100,7 @@ STYLE = """
 .cart .lib{fill:#555;font-size:2px}
 .port{fill:transparent;stroke:none}
 .cadre-emplacement{fill:none;stroke:#000;stroke-width:.35;stroke-dasharray:6 1.5 1 1.5}
+.cadre-structure{fill:none;stroke:#000;stroke-width:.5;stroke-dasharray:8 1.5 1 1.5 1 1.5}
 .boite-noire{fill:none;stroke:#000;stroke-width:.35;stroke-dasharray:6 1.5 1 1.5}
 .point-appareil{fill:#000}
 .cable{stroke:#000;stroke-width:.35}
@@ -623,6 +624,9 @@ def _objet_graphique(o) -> str:
     if o.type == "cadre":  # emplacement : rectangle en trait mixte portant son nom
         corps = (f'<rect class="cadre-emplacement" x="{o.x:g}" y="{o.y:g}" width="{w or 50:g}" height="{h or 30:g}"/>'
                  + (_texte_renvoi(o.x + 1, o.y + 3.5, texte, "rep", taille=3.5, url=url) if texte else ""))
+    elif o.type == "structure":  # cadre de structure (Strukturkasten) : trait mixte, sa structure en haut à gauche
+        corps = (f'<rect class="cadre-structure" x="{o.x:g}" y="{o.y:g}" width="{w or 50:g}" height="{h or 30:g}"/>'
+                 + _texte_renvoi(o.x + 1, o.y + 3.5, o.contenu or "", "rep", taille=3.5))
     elif o.type in ("texte", "note"):
         # Hauteur et angle du texte (EPLAN : « Schrifthöhe », « Winkel », sens trigonométrique) : la taille en style
         # (elle l'emporte sur la classe), la rotation autour du point d'ancrage (y du SVG vers le bas : angle opposé).

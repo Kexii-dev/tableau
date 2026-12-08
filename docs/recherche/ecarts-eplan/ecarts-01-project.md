@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 35 | 38 | 31 | 83 | 16 | 203 | 0 | 11 | 58 |
+| 39 | 36 | 29 | 83 | 16 | 203 | 0 | 7 | 58 |
 
 ## Écarts et points non vérifiés
 
@@ -32,20 +32,20 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-01-047 | Commandes « backstage » (informations, statistiques…) | Propriétés du projet | ◐ | C | pas d'onglets statistiques ni état |
 | E-01-062 | Projets de base récents | Liste des projets de base du profil | ◐ | C | pas de liste des derniers choisis |
 | E-01-063 | Date de création et créateur à la création | Remplis d'office (`cree_le`, `cree_par`) | ◐ | C | pas de saisie au choix |
-| E-01-064 | Copier un projet avec une portée | Copie entière sans révisions | ◐ | B | « Nouveau projet depuis celui-ci » ; pas de portées (sans rapports, en-tête seul, pages choisies) |
+| E-01-064 | Copier un projet avec une portée | Copie entière sans révisions | ◐ | B | « Nouveau projet depuis celui-ci » ; pas de portées (sans rapports, en-tête seul, pages choisies) ; reportée (lot B4) : portées de copie à définir (pages choisies, sans rapports) avec la copie de pages existante |
 | E-01-065 | Copier plusieurs projets | Absent | ❌ | C | — |
-| E-01-066 | Renommer un projet | Titre modifiable, code figé | ◐ | B | pas de changement de code de projet (`tableau projet modifier` : titre, propriétés) |
-| E-01-067 | Supprimer un projet | Droit `projet.supprimer` défini, aucune commande | ❌ | B | ni CLI ni route API ni menu (`droits.py` l. 47) |
+| E-01-066 | Renommer un projet | code modifiable | ✅ | B | lot B4 : `tableau projet renommer`, `PATCH /projets/{id}` (`code`), Projet › Renommer le projet… et clic droit sur l'accueil (`db/depot_organiser.py`) |
+| E-01-067 | Supprimer un projet | suppression confirmée, sous droit | ✅ | B | lot B4 : `tableau projet supprimer --confirmer CODE`, `DELETE /projets/{id}` (`confirmation`), Projet › Supprimer le projet… et clic droit sur l'accueil ; droit `projet.supprimer`, code retapé, refus si un autre tient un verrou, une entrée au journal, non annulable |
 | E-01-071 | Fichiers référencés dans le projet de base | Absent | ◐ | C | les documents liés restent des chemins |
 | E-01-093 | Filtre et saisie rapide des projets | Recherche Ctrl+K des projets | ◐ | C | pas de filtre sur les propriétés du projet |
-| E-01-094 | Menu « Organiser » (ouvrir, déplacer, renommer, copier, supprimer…) | Ouvrir, copier | ◐ | B | renommer et supprimer absents (E-01-066, E-01-067) |
+| E-01-094 | Menu « Organiser » (ouvrir, déplacer, renommer, copier, supprimer…) | ouvrir, renommer, copier, exporter, supprimer | ✅ | B | lot B4 : menu contextuel d'un projet de l'accueil (déplacer : sans objet, pas de dossiers de projets) |
 | E-01-095 | Menu « Extras » (liste des projets…) | Absent | ❌ | C | — |
 | E-01-096 | Données client lues de la gestion des articles | Absent | ❌ | C | — |
 | E-01-099 | Onglet statistiques | Absent | ❌ | C | — |
-| E-01-100 | Onglet structure (repérage étendu, schémas) | Voir E-03-004 | ◐ | B | pas de schéma de structure par projet |
+| E-01-100 | Onglet structure (repérage étendu, schémas) | Voir E-03-004 | ◐ | B | pas de schéma de structure par projet ; reportée (lot B4) : voir E-03-004 |
 | E-01-101 | Onglet état (dernières vérifications) | Absent | ❌ | C | contrôle recalculé à la demande, pas d'historique des passages |
-| E-01-202 | Onglet structure : choix de la structure | Voir E-03-004 | ◐ | B | pas de schéma de structure par projet |
-| E-01-203 | Fenêtres de structure des pages et des appareils | Absent | ❌ | B | pas de schéma (blocs, identifiant ou descriptif) ; voir E-03-011 |
+| E-01-202 | Onglet structure : choix de la structure | Voir E-03-004 | ◐ | B | pas de schéma de structure par projet ; reportée (lot B4) : voir E-03-004 |
+| E-01-203 | Fenêtres de structure des pages et des appareils | Absent | ❌ | B | pas de schéma (blocs, identifiant ou descriptif) ; voir E-03-011 ; reportée (lot B4) : voir E-03-011 |
 | E-01-204 | Structures étendues : signes et séparateurs | Signes `=`, `+`, `-`, `:` réglables | ◐ | C | `Prefixes`, `standard/schema.py` |
 | E-01-205 | Structures étendues : héritage | Imbrication par catégorie | ◐ | C | `reperage.imbrication` ; pas de cadre de structure (E-03-018) |
 | E-01-206 | Rapport d'informations du projet (HTML) | Absent | ❌ | C | — |
@@ -53,12 +53,12 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-01-111 | Groupes d'options de compression | Absent | ❌ | C | — |
 | E-01-113 | Nettoyer le projet (corriger les données) | Contrôles, pas de correction automatique | ◐ | C | `tableau projet controler` |
 | E-01-120 | Synchroniser les données d'un projet source | Le standard est partagé par le profil | ◐ | C | pas de copie de réglages d'un projet vers un autre (inutile tant que le standard est commun) |
-| E-01-121 | Synchroniser les données de base | Projet lié à une version du standard | ❌ | B | aucune commande pour passer un projet à une version plus récente du standard (`version_standard_id` fixé à la création) |
-| E-01-130 | Sauvegarder des projets | Export XML d'un projet ; sauvegarde de la base laissée au SGBD | ◐ | B | pas de commande de sauvegarde ni de lot de projets |
+| E-01-121 | Synchroniser les données de base | passage à la version active du standard | ✅ | B | lot B4 : `tableau projet standard [--simuler]`, `GET|POST /projets/{id}/standard`, Projet › Passer au standard actif… ; vérifie cartouches, formulaires, langue, schéma de vérification |
+| E-01-130 | Sauvegarder des projets | Export XML d'un projet ; sauvegarde de la base laissée au SGBD | ◐ | B | pas de commande de sauvegarde ni de lot de projets ; reportée (lot B4) : sauvegarde de lots de projets à décider avec le déploiement (archive de XML ou sauvegarde du SGBD) |
 | E-01-131 | Méthodes de sauvegarde | — | ◐ | C | pas de « sortir pour édition externe » |
 | E-01-132 | Fichiers référencés dans une sauvegarde | Documents liés copiés à l'export PDF | ◐ | C | pas dans l'export XML |
-| E-01-133 | Restaurer des projets | Import XML | ◐ | B | pas de restauration d'une sauvegarde complète |
-| E-01-140 | Zones de travail définies par filtres | Droits et lecture par structure | ◐ | B | `db/acces.py` ; pas de filtre sur les propriétés de page ni sur le métier, pas de choix « ma zone » |
+| E-01-133 | Restaurer des projets | Import XML | ◐ | B | pas de restauration d'une sauvegarde complète ; reportée (lot B4) : avec E-01-130 |
+| E-01-140 | Zones de travail définies par filtres | Droits et lecture par structure | ◐ | B | `db/acces.py` ; pas de filtre sur les propriétés de page ni sur le métier, pas de choix « ma zone » ; reportée (lot B4) : filtres de zone de travail à décider (métier, propriétés de page) |
 | E-01-141 | Définir ma zone | Absent | ❌ | C | suit E-01-140 |
 | E-01-142 | Portée des actions limitée à la zone | Lecture et écriture filtrées par structure | ◐ | C | lecture filtrée (inventaire § 1) |
 | E-01-143 | Table des zones | Absent | ❌ | C | — |

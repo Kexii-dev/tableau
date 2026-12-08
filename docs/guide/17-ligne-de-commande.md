@@ -51,12 +51,16 @@ chaque option est dans `--help`.
 | Commande | Pour |
 |---|---|
 | `projet creer`, `lister`, `montrer`, `modifier` | créer un projet, les lister, voir son contenu, ses propriétés |
+| `projet renommer`, `supprimer` | changer le code du projet ; le supprimer définitivement (`--confirmer CODE`) |
+| `projet standard` | passer le projet à la version active du standard (`--simuler` : aperçu) |
 | `projet base lister`, `nouveau`, `enregistrer` | les projets de base du profil : en partir, en écrire un |
 | `projet controler`, `schema-controle` | contrôler le projet ; voir ou changer son schéma de vérification |
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | les messages du contrôle : marquer traité, rouvrir, effacer les marquages sans objet |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | l'échange XML (voir [Exporter](13-exports.md)) |
 | `projet traduire` | remplir les langues manquantes depuis le dictionnaire |
 | `structure ajouter` | ajouter un repère de structure |
+| `structure lister`, `modifier`, `supprimer` | repères dans leur ordre ; renommer, décrire ; supprimer un inutilisé (`--inutilises` : tous) |
+| `structure deplacer`, `trier` | ordre des repères d'un aspect (l'ordre des pages suit) |
 
 ### Schéma
 
