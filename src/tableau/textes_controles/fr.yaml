@@ -3160,6 +3160,27 @@ implantation.fil_machine.court: 'fil {fil} : {longueur} mm, écrit à la longueu
 cli.confection.machine: '{nom} ({libelle}) : .{extension}, longueur {lmin:g} à {lmax:g} mm, section {smin:g} à {smax:g} mm²'
 cli.confection.aucune: 'aucune machine de fils au standard (routage.machines_fils)'
 cli.confection.ecrit: 'fils pour {machine} : {fichier} ({n} fil(s), {octets} octets)'
+refus.positions.depart: "numérotation des positions : valeur de départ {valeur!r} : nombre entier positif ou nul attendu"
+refus.positions.pas: "numérotation des positions : pas {valeur!r} : nombre entier d'au moins 1 attendu"
+refus.positions.reprise: "numérotation des positions : reprise {valeur!r} inconnue ({liste})"
+refus.positions.mode: "numérotation des positions : mode {valeur!r} inconnu ({liste})"
+refus.positions.numero: "numérotation des positions : numéro {valeur!r} de {cle} : nombre entier positif ou nul attendu"
+refus.positions.cle: "numérotation des positions : position {cle} inconnue de la nomenclature"
+cli.positions.ligne: "{avant} → {apres}  {cle}  ({reperes})"
+cli.positions.apercu: "aperçu : {n} position(s), {c} numéro(s) changé(s) ; rien n'est écrit"
+cli.positions.ecrit: "{n} position(s) numérotée(s), {c} numéro(s) changé(s)"
+cli.positions.efface: "numéros de position effacés : ils redeviennent calculés"
+cli.positions.reglage: "départ {depart}, pas {pas}, même numéro pour un même article : {identiques}, reprise : {reprise} ; {enregistres} numéro(s) enregistré(s)"
+aide.positions: "numéroter les positions de la nomenclature (Positionsnummerierung)"
+aide.positions.-depart: "valeur de départ (1)"
+aide.positions.-pas: "pas (1)"
+aide.positions.-par_position: "un numéro par position ; sinon le même numéro pour un même article"
+aide.positions.-reprise: "reprendre la numérotation à chaque structure, fonction (=) ou lieu (+)"
+aide.positions.-manquants: "garder les numéros enregistrés, numéroter les autres"
+aide.positions.-numero: "numéro saisi pour une position (clé de l'aperçu)"
+aide.positions.-simuler: "aperçu : rien n'est écrit"
+aide.positions.-effacer: "oublier les numéros enregistrés (numéros calculés)"
+aide.positions.-reglage: "afficher le réglage de la dernière numérotation"
 # --- lot V5-1 : section alternative de la connexion, type de potentiel des étages de borne
 refus.borniers.type_potentiel: 'type de potentiel inconnu : {valeur} (attendu : {liste}, ou indefini)'
 borne.type_potentiel: 'étage {repere} de type {type} sur le potentiel {potentiel} de rôle {role}'

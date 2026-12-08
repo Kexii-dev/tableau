@@ -132,7 +132,8 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
     pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN, `tableau.exports.pdfa`). `langue` : langue de sortie
     (« PDF-Ausgabesprache » d'EPLAN), l'une des langues du projet (`langues_du_projet`) ; les textes multilingues
     (pages, appareils, fonctions, textes libres, cartouche, signets) s'y dessinent, à défaut de traduction dans la
-    langue du projet ; défaut : la langue du projet. Les pages de rapport gardent le contenu généré."""
+    langue du projet ; défaut : la langue du projet. Les pages de rapport sont recalculées dans cette langue, sans
+    être écrites (`_rapports_dans_la_langue`) ; un rapport figé garde son contenu."""
     from tableau.db.traduction import langues_du_projet
 
     if langue is not None and langue != projet.langue:
@@ -144,6 +145,25 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
         finally:
             LANGUE_SORTIE.reset(jeton)
     return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa)
+
+
+def _rapports_dans_la_langue(session: Session, projet: Projet, sc, choisies: set) -> None:
+    """Contenu des pages de rapport exportées, recalculé dans la langue de sortie (EPLAN sort les rapports dans la
+    langue de sortie du PDF) sans rien écrire : `sc.rapports_sortie`. Un rapport figé garde son contenu (il ne suit
+    plus le projet), comme un rapport dont le recalcul ne donne plus le même nombre de pages (le projet a changé
+    depuis la génération : à actualiser) ou échoue."""
+    from tableau.db.depot_rapports import calculer, rapports
+
+    for rapport in rapports(session, projet):
+        pages = sorted(rapport.pages, key=lambda p: p.ordre)
+        if rapport.fige or not any(p.id in choisies for p in pages):
+            continue
+        try:
+            contenus = calculer(session, rapport)
+        except ErreurDepot:
+            continue
+        if len(contenus) == len(pages):
+            sc.rapports_sortie.update((p.id, c) for p, c in zip(pages, contenus, strict=True))
 
 
 def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa) -> bytes:
@@ -165,6 +185,8 @@ def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom
         choisies = [p for p in choisies if nom_page(p) in voulus or p.numero in voulus]
     if not choisies:
         raise ErreurDepot("export PDF : aucune page")
+    if projet.langue_sortie != projet.langue:
+        _rapports_dans_la_langue(session, projet, sc, {p.id for p in choisies})
     sortie = pypdf.PdfWriter()
     rangs: dict[str, int] = {}
     rangs_id: dict = {}

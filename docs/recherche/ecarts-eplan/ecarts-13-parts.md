@@ -1,6 +1,6 @@
 # Écarts EPLAN : articles et données de base (13-parts)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot B12 (articles et rapports) le même jour : E-13-041 et E-13-129 passées à ✅, E-13-085 à ◐, E-13-145 complétée (reste ◐), 7 lignes B reportées (raison dans la ligne).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot B12 (articles et rapports) le même jour : E-13-041 et E-13-129 passées à ✅, E-13-085 à ◐, E-13-145 complétée (reste ◐), 7 lignes B reportées (raison dans la ligne). Lot V5-4 : E-13-085 et E-13-145 passées à ✅ ; E-13-077 et E-13-080 restent reportées (taille).
 
 Remarque de fond : EPLAN copie les données de base dans chaque projet et les resynchronise ; tableau garde **une bibliothèque versionnée par profil** (YAML chargé en base, `src/tableau/db/bibliotheque.py`), lue en direct par les projets. Toutes les lignes de copie et de synchronisation sont donc « — » (choix de conception, pas un manque).
 
@@ -8,11 +8,11 @@ Remarque de fond : EPLAN copie les données de base dans chaque projet et les re
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 39 | 38 | 42 | 72 | 0 | 191 |
+| 41 | 36 | 42 | 72 | 0 | 191 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 9 | 71 |
+| 0 | 7 | 71 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -26,10 +26,10 @@ Remarque de fond : EPLAN copie les données de base dans chaque projet et les re
 | E-13-064 | Export des données d'articles (EDZ, XML) | fichiers YAML du profil | ◐ | B | les YAML sont lisibles et transmissibles ; pas d'écriture EDZ ni XML d'EPLAN ; **reportée (lot B12)** : format d'échange d'EPLAN non documenté publiquement (EDZ est lu, pas écrit) ; à décider avec le métier si un export vers EPLAN est utile |
 | E-13-077 | Navigateur de nomenclature | non | ❌ | B | nomenclature calculée (`tableau nomenclature`, rapports) et navigateur d'implantation, mais pas de navigateur d'articles du projet ; **reportée (lot B12)** : nouveau navigateur (arbre par article, liste par appareil, édition en place), plus d'une demi-journée |
 | E-13-080 | Articles du projet sans appareil (fournitures) | non | ❌ | B | `ArticleFonction` est toujours attaché à une fonction ; pas d'article de projet libre ; **reportée (lot B12)** : nouvel objet du projet (table, annulation, nomenclature, navigateur E-13-077), à faire avec le navigateur de nomenclature |
-| E-13-085 | Numéros de position (repères de nomenclature) | calculé | ◐ | B | lot B12 : `numero_position` de chaque ligne de nomenclature (`db/nomenclature.py`), 1, 2… dans l'ordre de la nomenclature, le même pour un même article ; colonne des formulaires, en tête de `tableau nomenclature`. Calculé, pas stocké : pas de dialogue (départ, pas, reprise par structure), pas de numéro saisi à la main |
+| E-13-085 | Numéros de position (repères de nomenclature) | dialogue de numérotation, numéros enregistrés | ✅ | B | lot B12 : `numero_position` de chaque ligne de nomenclature (`db/nomenclature.py`), colonne des formulaires, en tête de `tableau nomenclature` ; lot V5-4 : **Projet › Numéroter les positions…** (`numeroter_positions`) : départ, pas, même numéro pour un même article (sinon un par position), nouveau départ à chaque structure, `=` ou `+`, toutes ou seulement les positions sans numéro, aperçu dont la colonne cible reste modifiable ; numéros enregistrés dans `Projet.positions` (migration 0077, annulable), effacés par `effacer_positions` ; `POST /projets/{id}/numeroter-positions`, `GET`/`DELETE /projets/{id}/positions`, `tableau positions` ; sans numérotation : calculé comme avant. Pas de largeur de champ (zéros en tête), ni de liste des numéros sur le symbole (FUNC_ARTICLE_POSNR_LIST) |
 | E-13-129 | Échanger un article, trouver les articles abandonnés | changer d'article ✅, articles abandonnés ✅ | ✅ | B | « Changer d'article… », `bornier article`, `cable changer-article`, `automate changer-article` ; lot B12 : l'article de remplacement d'un article abandonné est proposé d'office (éditeur), le contrôle du projet signale les appareils qui portent un article abandonné (`appareil.article_abandonne`, 007024 d'EPLAN) |
 | E-13-144 | Fenêtre de gestion des articles et vues | atelier (liste + aperçu 3D + fiche) | ◐ | B | pas d'arbre par groupe de produits ni de vue tableau ; **reportée (lot B12)** : refonte de la liste de l'atelier (arbre, vue tableau à colonnes), à faire avec E-13-077 |
-| E-13-145 | Rechercher et filtrer dans la gestion des articles | recherche ✅, filtre par propriété ✅ | ◐ | B | `tableau biblio chercher`, recherche de l'atelier ; lot B12 : filtre par propriété (`In>=10;fabricant=acme`, opérateurs = != < <= > >= ~, attributs compris) dans l'atelier, l'API (`propriete`) et `tableau biblio articles --propriete` ; pas de schéma de filtre enregistré ni de critère « modèle de fonction » |
+| E-13-145 | Rechercher et filtrer dans la gestion des articles | recherche ✅, filtre par propriété ✅, schémas de filtre ✅ | ✅ | B | `tableau biblio chercher`, recherche de l'atelier ; lot B12 : filtre par propriété (`In>=10;fabricant=acme`, opérateurs = != < <= > >= ~, attributs compris) dans l'atelier, l'API (`propriete`) et `tableau biblio articles --propriete` ; lot V5-4 : critère « modèle de fonction » `fonction` (code, libellé ou nom d'une fonction du modèle, `= != ~`, `depot_bibliotheque.filtre_proprietes`), schémas de filtre nommés de l'atelier (recherche, origine, filtre par propriété) gardés par utilisateur dans son navigateur, par profil, comme le stockage par défaut d'EPLAN (pas d'export ni d'import des schémas, pas de recherche prolongée dans un portail) |
 | E-13-014 | Images d'aperçu des données de base | image d'article | ◐ | C | `Article.image` ; aperçus de macros et symboles en fichiers : non vérifié |
 | E-13-018 | Niveaux de l'arbre sous les articles (listes d'accessoires, gabarits) | intégrés à l'article | ◐ | C | perçage et accessoires sont dans l'article, pas des fiches à part partagées |
 | E-13-021 | Copier un article, coller des données | copier ✅ | ◐ | C | « Copier l'article ouvert » de l'atelier ; pas de collage de données de tableur |

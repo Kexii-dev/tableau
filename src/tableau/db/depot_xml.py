@@ -919,7 +919,8 @@ def importer_xml(session: Session, contenu: bytes | str, code: str | None = None
         projet = Projet(id=uuid.uuid4(), profil=p_cible, version_standard=version, code=code,
                         titre=titre or ep.get("titre") or code, langue=langue, proprietes=_dict(ep, "proprietes", "nom"),
                         schema_controle=ep.get("schema-controle"), nuages_revision=_bool(ep.get("nuages-revision"), None),
-                        traduction_saisie=_bool(ep.get("traduction-saisie"), None), notes=_texte(ep, "notes"))
+                        traduction_saisie=_bool(ep.get("traduction-saisie"), None), notes=_texte(ep, "notes"),
+                        positions=json.loads(t) if (t := _texte(ep, "positions")) else None)
         session.add(projet)
         for x in racine.findall("structures/structure"):
             aspect, c = _requis(x, "aspect"), _requis(x, "code")

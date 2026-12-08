@@ -411,9 +411,9 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
             out.append(f'<g class="cart" data-champ="{escape(ch.code)}">{_texte(x + 1, y + 2.5, libelle, "lib")}'
                        f'{_texte_propriete(x + 1, y + hauteur - 1.2, valeurs.get(ch.source, ""), "val")}</g>')
 
-    # Page de rapport : contenu généré (formulaire).
-    if page.contenu:
-        out.append(_rapport(page.contenu, c))
+    # Page de rapport : contenu généré (formulaire), ou recalculé dans la langue de sortie du PDF.
+    if contenu_rapport := sc.rapports_sortie.get(page.id) or page.contenu:
+        out.append(_rapport(contenu_rapport, c))
 
     # Page de garde : titre, champs du projet et logo, mis en page par le formulaire du standard.
     if page.type == "garde" and sc.gardes.get(page.id):
@@ -935,7 +935,7 @@ def lignes_fonction(f, page: Page, representation, sc: SchemaCalcule, *, court: 
 def contexte_bloc(f, page: Page) -> dict[str, Any]:
     """Ce que lit l'expression d'une propriété de bloc (`RACINES_BLOC`), dans la langue du projet."""
     ap, projet = f.appareil, page.projet
-    langue = projet.langue
+    langue = projet.langue_sortie
     art = f.articles[0].article if f.articles else None
     prop = {**(ap.proprietes or {}), **{k: v for k, v in (f.proprietes or {}).items() if v not in (None, "", {}, [])}}
     return {"repere": ap.repere + (f":{f.designation}" if f.designation else ""), "identifiant": ap.identifiant,
@@ -959,7 +959,7 @@ def valeur_bloc(f, page: Page, nom: str) -> str:
     bloc = next((b for b in reglage_affichage(page.projet).blocs if b.nom == nom), None)
     if bloc is None:
         return ""
-    decimal = "," if page.projet.langue in ("fr", "de") else "."
+    decimal = "," if page.projet.langue_sortie in ("fr", "de") else "."
     try:
         v = evaluer_valeur(bloc.valeur, contexte_bloc(f, page), decimal=decimal)
     except (ErreurExpression, ValueError, TypeError, ArithmeticError):

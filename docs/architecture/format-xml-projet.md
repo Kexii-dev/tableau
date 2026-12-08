@@ -26,6 +26,7 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
   <projet code="DEMO" titre="…" langue="fr" schema-controle="etude" nuages-revision="true" traduction-saisie="true">
     <proprietes><propriete nom="client">Exemple SA</propriete></proprietes>
     <notes>…</notes>
+    <positions>{"depart": 1, "identiques": true, "numeros": {…}, "pas": 1, "reprise": "aucune"}</positions>  <!-- numéros de position enregistrés (JSON), absents s'ils sont calculés -->
   </projet>
   <structures>
     <structure aspect="=" code="A1" ordre="0"><description><texte langue="fr">…</texte></description></structure>

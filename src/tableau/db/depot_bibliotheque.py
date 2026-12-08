@@ -573,7 +573,9 @@ def _nombre_filtre(texte: Any) -> float | None:
 def filtre_proprietes(expression: str | None):
     """Filtre par propriété de la gestion des articles (filtres d'EPLAN, comme la sélection d'articles) : conditions
     `nom op valeur` séparées par `;`, toutes vraies ; `op` parmi `=`, `!=`, `<`, `<=`, `>`, `>=`, `~` (contient).
-    `nom` : une propriété de l'article (`CHAMPS_FILTRE`) ou un attribut (`In>=10`, `Ue~24`, `poles=3`). Un attribut
+    `nom` : une propriété de l'article (`CHAMPS_FILTRE`), `fonction` (critère « modèle de fonction » d'EPLAN : code,
+    libellé ou nom d'une fonction du modèle de l'article, `fonction=contact_no`, `fonction~bobine` ; `=`, `!=`, `~`)
+    ou un attribut (`In>=10`, `Ue~24`, `poles=3`). Un attribut
     à plage (`24..60 V`) répond par sa borne utile (`>` : le maximum, `<` : le minimum). Rend une fonction
     `article → bool` ; expression illisible : `ErreurDepot`."""
     conditions = []
@@ -607,7 +609,22 @@ def filtre_proprietes(expression: str | None):
         n = None if isinstance(v, bool) else (float(v) if isinstance(v, (int, float)) else _nombre_filtre(v))
         return texte, n, n
 
+    def fonctions(a: Article) -> list[str]:
+        """Textes du modèle de fonctions de l'article : code et libellés de chaque définition, nom de la fonction."""
+        out = []
+        for g in a.fonctions or []:
+            d = g.definition
+            out += [d.code, *(d.libelle or {}).values(), g.nom]
+        return [t.lower() for t in out if t]
+
     def vrai(a: Article, nom: str, op: str, attendu: str) -> bool:
+        if nom == "fonction":  # critère « modèle de fonction » d'EPLAN : une fonction du modèle de l'article
+            textes, cible = fonctions(a), attendu.lower()
+            if op == "~":
+                return any(cible in t for t in textes)
+            if op in ("=", "!="):
+                return (cible in textes) == (op == "=")
+            return False
         v = valeurs(a, nom)
         if v is None:
             return op == "!="

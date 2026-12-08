@@ -1196,6 +1196,8 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .at-menu-entree.danger:hover, .at-menu-entree.danger:focus-visible { background: var(--erreur-fond); }
 .at-menu-entree[aria-disabled=true] { color: var(--texte-2); cursor: default; }
 .at-filtre { margin: 0 var(--e2) var(--e2); min-height: 28px; border: 1px solid var(--bord-champ); border-radius: var(--r-m); background: var(--surface); color: var(--texte); font: inherit; font-size: var(--t-s); }
+.at-schemas { display: flex; align-items: center; gap: var(--e1); margin-right: var(--e2); }
+.at-schemas .at-filtre { flex: 1; min-width: 0; margin-right: 0; }
 .at-badge { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: var(--r-s); background: var(--accent-fond); color: var(--texte); font-size: var(--t-xs); }
 .at-badge.surcharge { background: var(--avert); color: var(--surface); }
 .at-badge.masque { background: var(--surface-2); border: 1px solid var(--bord); color: var(--texte-2); }

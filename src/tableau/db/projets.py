@@ -104,6 +104,9 @@ class Projet(Trace, Base):
     """Traduction à la saisie (« Bei Eingabe übersetzen », réglage de projet d'EPLAN) : vrai ou faux ; vide : le réglage
     `traduction.a_la_saisie` du standard (`tableau.db.traduction.traduire_a_la_saisie`)."""
     notes: Mapped[str | None] = mapped_column(Text)
+    positions: Mapped[dict | None] = mapped_column()
+    """Numéros de position enregistrés (« Positionsnummerierung » d'EPLAN, `tableau.db.nomenclature.numeroter_positions`) :
+    réglage de la dernière numérotation et numéros attribués ; vide : numéros calculés (1, 2… dans l'ordre)."""
 
     profil: Mapped[Profil] = relationship()
     version_standard: Mapped[VersionStandard] = relationship()

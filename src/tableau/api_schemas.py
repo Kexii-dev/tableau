@@ -1280,6 +1280,37 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                       bool(corps.get("simuler", False)), pages_choisies, appareils)
         return r.en_dict()
 
+    @app.get("/projets/{ident}/positions")
+    def positions_projet(ident: str, s: L) -> dict[str, Any]:
+        """Réglage de la dernière numérotation des positions et nombre de numéros enregistrés."""
+        from tableau.db.nomenclature import reglage_positions
+
+        return reglage_positions(objet(s, Projet, ident))
+
+    @app.post("/projets/{ident}/numeroter-positions")
+    def numeroter_positions(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Numérotation des positions de la nomenclature (« Positionsnummerierung » d'EPLAN). Corps : `depart`, `pas`,
+        `identiques` (même numéro pour un même article), `reprise` (`aucune`, `structure`, `=`, `+`), `mode` (`tout`
+        ou `manquants`), `simuler` (aperçu), `numeros` (clé de position → numéro saisi)."""
+        from tableau.db.nomenclature import ReglagePositions, numeroter_positions as numeroter
+
+        p = projet_entier(s, ident)
+        reglage = ReglagePositions(**{k: corps[k] for k in ("depart", "pas", "identiques", "reprise") if corps.get(k) is not None})
+        numeros = corps.get("numeros") or {}
+        if not isinstance(numeros, dict):
+            raise refus_http(422, "api.liste", cle="numeros")
+        return numeroter(s, p, reglage, str(corps.get("mode") or "tout"), bool(corps.get("simuler", False)),
+                         numeros).en_dict()
+
+    @app.delete("/projets/{ident}/positions")
+    def effacer_positions(ident: str, s: E) -> dict[str, Any]:
+        """Oublie les numéros de position enregistrés : ils redeviennent calculés."""
+        from tableau.db.nomenclature import effacer_positions as effacer, reglage_positions
+
+        p = projet_entier(s, ident)
+        effacer(s, p)
+        return reglage_positions(p)
+
     def _liste(corps: dict[str, Any], cle: str) -> list[Any]:
         v = corps.get(cle)
         if isinstance(v, str):

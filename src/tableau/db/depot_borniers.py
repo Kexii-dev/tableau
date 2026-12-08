@@ -946,7 +946,7 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
 
     if sc is None:
         sc = calculer_schema(session, bornier.projet)
-    langue = bornier.projet.langue
+    langue = bornier.projet.langue_sortie
     defaut = bornier.projet.version_standard.contenu["organisation"]["langue_defaut"]
     index = index_automate(bornier.projet)
     ponts_de: dict[Any, list[dict[str, Any]]] = {}

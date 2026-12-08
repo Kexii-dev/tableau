@@ -3159,6 +3159,27 @@ implantation.fil_machine.court: 'Draht {fil}: {longueur} mm, mit der Mindestlän
 cli.confection.machine: '{nom} ({libelle}): .{extension}, Länge {lmin:g} bis {lmax:g} mm, Querschnitt {smin:g} bis {smax:g} mm²'
 cli.confection.aucune: 'keine Drahtmaschine im Standard (routage.machines_fils)'
 cli.confection.ecrit: 'Drähte für {machine}: {fichier} ({n} Draht/Drähte, {octets} Bytes)'
+refus.positions.depart: "Positionsnummerierung: Startwert {valeur!r}: ganze Zahl ab 0 erwartet"
+refus.positions.pas: "Positionsnummerierung: Schrittweite {valeur!r}: ganze Zahl ab 1 erwartet"
+refus.positions.reprise: "Positionsnummerierung: Neubeginn {valeur!r} unbekannt ({liste})"
+refus.positions.mode: "Positionsnummerierung: Modus {valeur!r} unbekannt ({liste})"
+refus.positions.numero: "Positionsnummerierung: Nummer {valeur!r} von {cle}: ganze Zahl ab 0 erwartet"
+refus.positions.cle: "Positionsnummerierung: Position {cle} nicht in der Stückliste"
+cli.positions.ligne: "{avant} → {apres}  {cle}  ({reperes})"
+cli.positions.apercu: "Vorschau: {n} Position(en), {c} Nummer(n) geändert; nichts wird geschrieben"
+cli.positions.ecrit: "{n} Position(en) nummeriert, {c} Nummer(n) geändert"
+cli.positions.efface: "Positionsnummern gelöscht: sie werden wieder berechnet"
+cli.positions.reglage: "Startwert {depart}, Schrittweite {pas}, gleiche Nummer für gleiche Artikel: {identiques}, Neubeginn: {reprise}; {enregistres} gespeicherte Nummer(n)"
+aide.positions: "Positionen der Stückliste nummerieren (Positionsnummerierung)"
+aide.positions.-depart: "Startwert (1)"
+aide.positions.-pas: "Schrittweite (1)"
+aide.positions.-par_position: "eine Nummer je Position; sonst gleiche Nummer für gleiche Artikel"
+aide.positions.-reprise: "Nummerierung bei jeder Struktur, Funktion (=) oder jedem Einbauort (+) neu beginnen"
+aide.positions.-manquants: "gespeicherte Nummern behalten, die anderen nummerieren"
+aide.positions.-numero: "eingegebene Nummer einer Position (Schlüssel der Vorschau)"
+aide.positions.-simuler: "Vorschau: nichts wird geschrieben"
+aide.positions.-effacer: "gespeicherte Nummern vergessen (berechnete Nummern)"
+aide.positions.-reglage: "Einstellungen der letzten Nummerierung anzeigen"
 # --- Los V5-1: alternativer Querschnitt der Verbindung, Potenzialtyp der Klemmenetagen
 refus.borniers.type_potentiel: 'Unbekannter Potenzialtyp: {valeur} (erwartet: {liste} oder indefini)'
 borne.type_potentiel: 'Etage {repere} vom Typ {type} auf dem Potenzial {potentiel} mit der Rolle {role}'

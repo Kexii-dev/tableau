@@ -145,7 +145,16 @@ const T = {
     bornes_modifiees: "{n} borne(s) modifiée(s)", texte_col: "Texte",
     numeroter_liaisons: "Numéroter les liaisons", 
     liaisons_numerotees: "{n} liaison(s) numérotée(s)",
-    numeroter_reperes: "Numéroter les repères", 
+    numeroter_reperes: "Numéroter les repères",
+    numeroter_positions: "Numéroter les positions", pos_depart: "Valeur de départ", pos_pas: "Pas",
+    pos_identiques: "Même numéro pour un même article", pos_reprise: "Nouveau départ de la numérotation",
+    pos_reprise_aucune: "non activé", pos_reprise_structure: "à chaque structure (=A1+S01)", pos_reprise_installation: "à chaque installation (=)",
+    pos_reprise_lieu: "à chaque lieu de montage (+)", pos_mode: "Numéroter",
+    pos_mode_tout: "toutes les positions", pos_mode_manquants: "seulement les positions sans numéro enregistré",
+    pos_effacer: "Effacer les numéros enregistrés (revenir aux numéros calculés)",
+    pos_apercu_texte: "{n} position(s), {c} numéro(s) changé(s). La colonne de droite reste modifiable.",
+    positions_appliquees: "{n} position(s) numérotée(s)", positions_effacees: "numéros de position effacés",
+    aucune_position: "aucune position dans la nomenclature",
     apercu_reperes: "{n} repère(s) à renuméroter, {c} conservé(s) :\n\n{liste}",
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
@@ -652,7 +661,7 @@ const T = {
     portee_controles: "Portée : {p}", portee_tout_projet: "Tout le projet", portee_controles_faite: "Contrôles limités à {p}",
     a_t: "Dérivation en T", a_potentiel: "Définition de potentiel", a_definition_liaison: "Définition de liaison", a_implantation: "Implantation",
     a_nouvel_appareil: "Nouvel appareil…", a_macro: "Insérer une macro…", a_structures: "Repères de structure…", a_revisions: "Révisions…",
-    a_rapports: "Rapports…", a_numeroter_reperes: "Numéroter les repères…", a_numeroter_liaisons: "Numéroter les liaisons…",
+    a_rapports: "Rapports…", a_numeroter_reperes: "Numéroter les repères…", a_numeroter_positions: "Numéroter les positions…", a_numeroter_liaisons: "Numéroter les liaisons…",
     a_creer_projet_base: "Créer un projet de base…", projet_base_aide: "Le projet (pages, structure, appareils, rapports) écrit dans le dossier du profil : « Nouveau projet depuis un modèle » le propose.",
     nom_projet_base: "Nom du projet de base", modele_base: "Projet de base {b} ({p})", modele_copie: "Copie de {c} — {t}",
     a_proprietes_projet: "Propriétés du projet…",
@@ -884,7 +893,16 @@ const T = {
     bornes_modifiees: "{n} Klemme(n) geändert", texte_col: "Text",
     numeroter_liaisons: "Verbindungen nummerieren", 
     liaisons_numerotees: "{n} Verbindung(en) nummeriert",
-    numeroter_reperes: "Betriebsmittel nummerieren", 
+    numeroter_reperes: "Betriebsmittel nummerieren",
+    numeroter_positions: "Positionen nummerieren", pos_depart: "Startwert", pos_pas: "Schrittweite",
+    pos_identiques: "Gleiche Nummer für gleiche Artikel", pos_reprise: "Neubeginn der Nummerierung",
+    pos_reprise_aucune: "nicht aktiviert", pos_reprise_structure: "bei jeder Struktur (=A1+S01)", pos_reprise_installation: "bei jeder Anlage (=)",
+    pos_reprise_lieu: "bei jedem Einbauort (+)", pos_mode: "Nummerieren",
+    pos_mode_tout: "alle Positionen", pos_mode_manquants: "nur Positionen ohne gespeicherte Nummer",
+    pos_effacer: "Gespeicherte Nummern löschen (zurück zu den berechneten Nummern)",
+    pos_apercu_texte: "{n} Position(en), {c} Nummer(n) geändert. Die rechte Spalte bleibt änderbar.",
+    positions_appliquees: "{n} Position(en) nummeriert", positions_effacees: "Positionsnummern gelöscht",
+    aucune_position: "keine Position in der Stückliste",
     apercu_reperes: "{n} BMK neu zu nummerieren, {c} behalten:\n\n{liste}",
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
@@ -1390,7 +1408,7 @@ const T = {
     portee_controles: "Bereich: {p}", portee_tout_projet: "Gesamtes Projekt", portee_controles_faite: "Prüfungen beschränkt auf {p}",
     a_t: "T-Verbindung", a_potentiel: "Potenzialdefinitionspunkt", a_definition_liaison: "Verbindungsdefinitionspunkt", a_implantation: "Montageaufbau",
     a_nouvel_appareil: "Neues Betriebsmittel…", a_macro: "Makro einfügen…", a_structures: "Strukturkennzeichen…", a_revisions: "Revisionen…",
-    a_rapports: "Auswertungen…", a_numeroter_reperes: "Betriebsmittel nummerieren…", a_numeroter_liaisons: "Verbindungen nummerieren…",
+    a_rapports: "Auswertungen…", a_numeroter_reperes: "Betriebsmittel nummerieren…", a_numeroter_positions: "Positionen nummerieren…", a_numeroter_liaisons: "Verbindungen nummerieren…",
     a_creer_projet_base: "Basisprojekt erstellen…", projet_base_aide: "Das Projekt (Seiten, Struktur, Betriebsmittel, Auswertungen) wird in den Profilordner geschrieben: »Neues Projekt aus Vorlage« bietet es an.",
     nom_projet_base: "Name des Basisprojekts", modele_base: "Basisprojekt {b} ({p})", modele_copie: "Kopie von {c} — {t}",
     a_proprietes_projet: "Projekteigenschaften…",
@@ -1620,6 +1638,15 @@ const T = {
     numeroter_liaisons: "Number connections",
     liaisons_numerotees: "{n} connection(s) numbered",
     numeroter_reperes: "Number device tags",
+    numeroter_positions: "Number items", pos_depart: "Start value", pos_pas: "Increment",
+    pos_identiques: "Same number for identical parts", pos_reprise: "Restart numbering",
+    pos_reprise_aucune: "not activated", pos_reprise_structure: "at each structure (=A1+S01)", pos_reprise_installation: "at each plant (=)",
+    pos_reprise_lieu: "at each mounting location (+)", pos_mode: "Number",
+    pos_mode_tout: "all items", pos_mode_manquants: "only items without a stored number",
+    pos_effacer: "Clear the stored numbers (back to calculated numbers)",
+    pos_apercu_texte: "{n} item(s), {c} number(s) changed. The right column can still be edited.",
+    positions_appliquees: "{n} item(s) numbered", positions_effacees: "item numbers cleared",
+    aucune_position: "no item in the bill of materials",
     apercu_reperes: "{n} device tag(s) to renumber, {c} kept:\n\n{liste}",
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
@@ -2125,7 +2152,7 @@ const T = {
     portee_controles: "Scope: {p}", portee_tout_projet: "Entire project", portee_controles_faite: "Checks limited to {p}",
     a_t: "T junction", a_potentiel: "Potential definition point", a_definition_liaison: "Connection definition point", a_implantation: "Panel layout",
     a_nouvel_appareil: "New device…", a_macro: "Insert macro…", a_structures: "Structure identifiers…", a_revisions: "Revisions…",
-    a_rapports: "Reports…", a_numeroter_reperes: "Number device tags…", a_numeroter_liaisons: "Number connections…",
+    a_rapports: "Reports…", a_numeroter_reperes: "Number device tags…", a_numeroter_positions: "Number items…", a_numeroter_liaisons: "Number connections…",
     a_creer_projet_base: "Create basic project…", projet_base_aide: "The project (pages, structure, devices, reports) is written to the profile folder: “New project from a template” offers it.",
     nom_projet_base: "Basic project name", modele_base: "Basic project {b} ({p})", modele_copie: "Copy of {c} — {t}",
     a_proprietes_projet: "Project properties…",
@@ -2506,6 +2533,8 @@ const ACTIONS = {
   ouvrir_implantation: { cle: "a_ouvrir_implantation", actif: () => !!pageImplantation() || peutCreerImplantation(), raison: "r_sans_implantation",
                          faire: () => (pageImplantation() ? choisirPage(pageImplantation().id) : nouvellePage({ type: "implantation" })) },
   numeroter_reperes: { cle: "a_numeroter_reperes", ecriture: true, ...SANS_PROJET, faire: () => numeroterReperes() },
+  // Numérotation des positions de la nomenclature (« Positionsnummerierung » d'EPLAN), lot V5-4.
+  numeroter_positions: { cle: "a_numeroter_positions", ecriture: true, ...SANS_PROJET, faire: () => numeroterPositions() },
   numeroter_liaisons: { cle: "a_numeroter_liaisons", ecriture: true, ...SANS_PROJET, faire: () => numeroterLiaisons() },
   // Câbles automatiques (« Kabel automatisch erzeugen », « Automatisch erzeugte Kabel löschen » d'EPLAN).
   generer_cables: { cle: "a_generer_cables", ecriture: true, ...SANS_PROJET, faire: () => genererCables() },
@@ -2847,7 +2876,7 @@ const MENUS = [
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
-    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "|", "generer_cables", "supprimer_cables_auto", "|",
+    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "numeroter_positions", "|", "generer_cables", "supprimer_cables_auto", "|",
     "router_fils", "bilan_thermique", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
     "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
@@ -4344,7 +4373,7 @@ async function ouvrirAtelierArticles() {
   if (!etat.atelier) etat.atelier = await import("./atelier.js");
   const c = etat.config || {};
   const ecriture = !!etat.ecriture && (!c.gestion_droits || !!c.droits?.includes("bibliotheque.ecrire"));
-  await etat.atelier.ouvrirAtelier($("#atelier"), { api, profil, langue: etat.langue, ecriture, message, confirmer });
+  await etat.atelier.ouvrirAtelier($("#atelier"), { api, profil, langue: etat.langue, ecriture, message, confirmer, saisir });
 }
 
 async function ouvrirAdministration() {
@@ -10162,6 +10191,51 @@ async function numeroterReperes(appareils) {
                         t("appliquer")))) return;
   const r = await ecrire(`/projets/${etat.projet}/numeroter-reperes`, "POST", corps);
   if (r) message(() => t("reperes_numerotes", { n: r.changements.length }));
+}
+
+// --- numérotation des positions de la nomenclature (« Positionsnummerierung » d'EPLAN) ----------------------------
+// Premier dialogue : réglage (départ, pas, même numéro pour un même article, nouveau départ par structure, toutes les
+// positions ou seulement les nouvelles) ; second : l'aperçu, une ligne par position (repères, article, numéro actuel)
+// dont le numéro proposé reste modifiable, comme la colonne cible de l'aperçu d'EPLAN. Les numéros sont enregistrés
+// avec le projet (annulable) et lus par la nomenclature et ses rapports (à actualiser).
+async function numeroterPositions() {
+  if (!etat.projet) return;
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  let reglage;
+  try { reglage = await api(`/projets/${etat.projet}/positions`); } catch (e) { message(e.message, true); return; }
+  const v = await saisir({ titre: t("numeroter_positions"), ok: t("apercu"), champs: [
+    { nom: "depart", libelle: t("pos_depart"), type: "nombre", valeur: reglage.depart, requis: true, motif: /^\d+$/ },
+    { nom: "pas", libelle: t("pos_pas"), type: "nombre", valeur: reglage.pas, requis: true, motif: /^[1-9]\d*$/ },
+    { nom: "identiques", libelle: t("pos_identiques"), type: "case", valeur: reglage.identiques },
+    { nom: "reprise", libelle: t("pos_reprise"), type: "liste", valeur: reglage.reprise, options: [
+      { valeur: "aucune", libelle: t("pos_reprise_aucune") }, { valeur: "structure", libelle: t("pos_reprise_structure") },
+      { valeur: "=", libelle: t("pos_reprise_installation") }, { valeur: "+", libelle: t("pos_reprise_lieu") }] },
+    { nom: "mode", libelle: t("pos_mode"), type: "liste", valeur: "tout", options: [
+      { valeur: "tout", libelle: t("pos_mode_tout") }, { valeur: "manquants", libelle: t("pos_mode_manquants") }] },
+    ...(reglage.enregistres ? [{ nom: "effacer", libelle: t("pos_effacer"), type: "case", valeur: false }] : [])] });
+  if (v === null) return;
+  if (v.effacer) {
+    if (await ecrire(`/projets/${etat.projet}/positions`, "DELETE")) message(() => t("positions_effacees"));
+    return;
+  }
+  const corps = { depart: Number(v.depart), pas: Number(v.pas), identiques: v.identiques, reprise: v.reprise, mode: v.mode };
+  let apercu;
+  try {
+    apercu = await api(`/projets/${etat.projet}/numeroter-positions`, { method: "POST", body: { ...corps, simuler: true } });
+  } catch (e) { message(e.message, true); return; }
+  if (!apercu.positions.length) { message(() => t("aucune_position")); return; }
+  const champs = apercu.positions.map((x, i) => {
+    const reps = x.reperes.length > 3 ? `${x.reperes.slice(0, 3).join(", ")}… (${x.reperes.length})` : x.reperes.join(", ");
+    return { nom: `p${i}`, libelle: `${x.avant ?? "—"} → · ${x.article || "—"} · ${reps}`, type: "nombre", valeur: x.apres,
+             requis: true, motif: /^\d+$/ };
+  });
+  const n = await saisir({ titre: t("numeroter_positions"), texte: t("pos_apercu_texte", { n: apercu.positions.length, c: apercu.changements }),
+                           ok: t("appliquer"), champs });
+  if (n === null) return;
+  const numeros = {};
+  apercu.positions.forEach((x, i) => { if (Number(n[`p${i}`]) !== x.apres) numeros[x.cle] = Number(n[`p${i}`]); });
+  const r = await ecrire(`/projets/${etat.projet}/numeroter-positions`, "POST", { ...corps, numeros });
+  if (r) message(() => t("positions_appliquees", { n: r.positions.length }));
 }
 
 // --- édition en masse des propriétés (navigateurs d'appareils et de câbles), comme EPLAN ----------------------
