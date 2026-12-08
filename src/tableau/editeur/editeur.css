@@ -667,6 +667,8 @@ svg [data-lien-page]:hover { text-decoration: underline; }
 #bornier #bornier-fermer { margin-left: auto; }
 #bornier tr.reserve td { color: var(--texte-2); font-style: italic; }
 #bornier tr.auxiliaire td:nth-child(5) { color: var(--texte-2); }
+/* Accessoire alignable dans la rangée (plaque d'extrémité, butée) : ligne grisée, comme l'éditeur de bornier d'EPLAN. */
+#bornier tr.accessoire td { background: var(--surface-3); color: var(--texte-2); }
 #bornier td button { font-size: var(--t-xs); min-height: 22px; padding: 0 var(--e1); margin-right: 2px; }
 svg [data-type="boite_noire"].selection > rect.boite-noire { stroke: var(--selection); }
 svg [data-type="point_appareil"].selection circle.point-appareil { fill: var(--selection); }
@@ -840,6 +842,8 @@ table.liste td button { font-size: var(--t-xs); min-height: 20px; padding: 0 var
 #structures-liste .code { font-weight: 600; min-width: 4em; }
 #structures-liste .desc { flex: 1; color: var(--texte-2); }
 #structures-liste button { min-height: 24px; padding: 0 6px; font-size: var(--t-xs); }
+#structures-liste button.danger:not(:disabled) { color: var(--danger); }
+#structures-liste .desc .etiquette { margin-left: var(--e2); }
 /* Visionneuse 3D (Pro Panel) : par-dessus la page, le navigateur d'implantation reste à côté. */
 #vue-3d { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: var(--fond-3d); }
 #vue-3d[hidden] { display: none; }

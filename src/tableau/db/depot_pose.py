@@ -92,16 +92,31 @@ def lettre_pour_definition(session: Session, projet, definition: DefinitionFonct
     return None
 
 
-def structure_page(page: Page) -> dict[str, str]:
-    """Structure que prend un appareil créé sur la page : celle de la page, sans le type de document (`&`)."""
-    return {a: r.code for a, r in structure_de(page).items() if a in ASPECTS_APPAREIL}
+def structure_page(page: Page, x: float | None = None, y: float | None = None) -> dict[str, str]:
+    """Structure que prend un appareil créé sur la page : celle de la page, sans le type de document (`&`) ; posé en
+    (x, y) dans un **cadre de structure** (« Strukturkasten » d'EPLAN, objet graphique `structure`), celle du cadre
+    l'emporte, aspect par aspect (le plus petit cadre qui contient le point, s'ils s'emboîtent)."""
+    from tableau.db.depot_projets import lire_structure
+
+    valeurs = {a: r.code for a, r in structure_de(page).items() if a in ASPECTS_APPAREIL}
+    if x is None or y is None:
+        return valeurs
+    cadres = [o for o in page.objets if o.type == "structure" and o.largeur and o.hauteur
+              and o.x <= x <= o.x + o.largeur and o.y <= y <= o.y + o.hauteur]
+    if cadres:
+        cadre = min(cadres, key=lambda o: o.largeur * o.hauteur)
+        try:
+            valeurs |= {a: c for a, c in lire_structure(cadre.contenu).items() if a in ASPECTS_APPAREIL}
+        except ErreurDepot:
+            pass  # cadre illisible (écrit à la main) : la structure de la page
+    return {a: valeurs[a] for a in ASPECTS if a in valeurs}
 
 
 def _texte_structure(valeurs: dict[str, str]) -> str:
     return "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs)
 
 
-def _lire_repere(page: Page, repere: str) -> tuple[dict[str, str], str]:
+def _lire_repere(page: Page, repere: str, x: float | None = None, y: float | None = None) -> tuple[dict[str, str], str]:
     """Structure et identifiant d'un repère saisi : `=A1+S01-K3`, `-K3` ou `K3` (préfixe ajouté) ; sans structure, celle
     de la page."""
     from tableau.db.depot_projets import decouper_repere, moteur_projet
@@ -113,7 +128,7 @@ def _lire_repere(page: Page, repere: str) -> tuple[dict[str, str], str]:
     if prefixe and prefixe not in texte:
         texte = prefixe + texte
     structure, identifiant = decouper_repere(page.projet, texte)
-    return structure or structure_page(page), identifiant
+    return structure or structure_page(page, x, y), identifiant
 
 
 def appareil_existant(session: Session, page: Page, structure: dict[str, str], identifiant: str) -> Appareil | None:
@@ -151,7 +166,7 @@ def proposer_repere(session: Session, page: Page, symbole: str | None = None, ar
     l = _lettre(session, page, sy, art, lettre)
     if l is None:
         raise ErreurDepot(msg("refus.pose.lettre", definition=sy.definition.code if sy is not None else article))
-    structure = structure_page(page)
+    structure = structure_page(page, x, y)
     identifiant = proposer_identifiant(session, page.projet, structure, art, l, page=page, x=x, y=y)
     moteur = moteur_projet(page.projet)
     if moteur.numerotation_reperes.a_la_pose == "marque":
@@ -206,7 +221,7 @@ def poser_symbole(session: Session, page: Page, x: float, y: float, symbole: str
     art = _article(session, page.projet.profil, article) if article else None
     ap = None
     if repere:
-        structure, identifiant = _lire_repere(page, repere)
+        structure, identifiant = _lire_repere(page, repere, x, y)
         ap = appareil_existant(session, page, structure, identifiant)
         if ap is not None and art is not None:
             raise ErreurDepot(msg("refus.pose.article_existant", repere=ap.repere))
@@ -219,7 +234,7 @@ def poser_symbole(session: Session, page: Page, x: float, y: float, symbole: str
             if not repere:
                 raise
         if not repere:
-            structure, identifiant = structure_page(page), proposition.identifiant
+            structure, identifiant = structure_page(page, x, y), proposition.identifiant
         manuel = proposition is None or identifiant != proposition.identifiant
         ap = ajouter_appareil(session, page.projet, identifiant, structure, article,
                               _lettre(session, page, sy, art, lettre),

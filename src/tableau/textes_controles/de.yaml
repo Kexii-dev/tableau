@@ -1249,7 +1249,7 @@ refus.schemas.remplacer_symbole: "Symbol {symbole!r} nicht kompatibel mit der Fu
 refus.schemas.remplacer_symbole.ports: "Das Symbol {symbole} hat {n} Anschlüsse, mehr als {ancien} ({m}): Symbol nicht getauscht"
 refus.projets.modifier_projet.titre: "Projekttitel erwartet"
 refus.projets.modifier_projet.cle: "leerer Eigenschaftsname"
-refus.projets.modifier_projet.corps: "titre, proprietes oder traduction_saisie erwartet"
+refus.projets.modifier_projet.corps: "code, titre, proprietes oder traduction_saisie erwartet"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false oder null (Einstellung des Standards) erwartet"
 refus.pdf.pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert (wie in EPLAN); für das ZIP ohne PDF/A exportieren"
 refus.pdf.pdfa_police: "PDF/A: nicht eingebettete Schriftart(en): {liste}"
@@ -2729,6 +2729,63 @@ cli.remplacer.fait: 'ersetzt: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'abgelehnt: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} Wert(e) ersetzt, {r} abgelehnt'
 cli.remplacer.simulation: 'Simulation: nichts wird geschrieben'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'ungültiger Projektcode: {code!r} (Buchstaben, Ziffern, _, . und -)'
+refus.organiser.confirmation: 'Löschen nicht bestätigt: den Projektcode erneut eingeben ({code})'
+refus.organiser.verrou: 'Projekt {code} wird verwendet: {qui} hält {quoi}'
+refus.organiser.supprimer_profondeur: 'Projekt löschen: Tabelle {table} zu weit vom Projekt entfernt'
+refus.organiser.version: 'Version {numero!r} des Standards unbekannt oder nicht veröffentlicht im Profil {profil}'
+refus.organiser.passage: 'Wechsel auf Standard {vers} abgelehnt: {n} Problem(e), zuerst: {premier}'
+refus.organiser.repere_utilise: 'Strukturkennzeichen {repere} wird verwendet ({detail}): es lässt sich nicht löschen'
+refus.organiser.position: 'Position erwartet (ganze Zahl, 0: erste)'
+refus.organiser.confirmation_corps: 'confirmation: Projektcode erwartet'
+organiser.journal_suppression: 'Projekt und {n} Objekt(e) gelöscht'
+organiser.passage.langue: 'Projektsprache {langue} fehlt im Standard ({langues})'
+organiser.passage.cartouche: 'Schriftfeld {code} fehlt im Standard ({n} Seite(n))'
+organiser.passage.formulaire_garde: 'Formular des Deckblatts {code} fehlt im Standard'
+organiser.passage.formulaire_rapport: 'Auswertungsformular {code} fehlt im Standard'
+organiser.passage.schema_controle: 'Prüfschema {code} fehlt im Standard: das des Standards gilt'
+organiser.usage.page: 'Seiten'
+organiser.usage.appareil: 'Betriebsmittel'
+organiser.usage.routage_lieu: 'Routing'
+organiser.usage.trace_routage: 'Routingverbindungen'
+organiser.usage.role: 'Rollen'
+organiser.usage.cadre_structure: 'Strukturkästen'
+cli.projet.renomme: 'Projekt {ancien} umbenannt in {code}'
+cli.projet.supprimer.bilan: 'Projekt {code} «{titre}»: {pages} Seite(n), {appareils} Betriebsmittel, {revisions} Revision(en), {objets} Objekt(e) insgesamt'
+cli.projet.supprimer.confirmer: 'endgültiges Löschen: erneut mit --confirmer {code} aufrufen'
+cli.projet.supprime: 'Projekt {code} gelöscht ({objets} Objekt(e))'
+cli.projet.standard.a_jour: 'Projekt {code}: bereits auf Standard {vers}'
+cli.projet.standard.passe: 'Projekt {code}: Standard {de} → {vers}'
+cli.projet.standard.apercu: 'Projekt {code}: Standard {de} → {vers} (Vorschau, nichts wird geschrieben)'
+cli.projet.standard.bloquant: '  blockierend: {texte}'
+cli.projet.standard.avertissement: '  Warnung: {texte}'
+cli.structure.modifie: 'Strukturkennzeichen {repere}'
+cli.structure.supprime: 'Strukturkennzeichen {repere} gelöscht'
+cli.structure.inutilises: '{n} nicht verwendete(s) Kennzeichen: {liste}'
+cli.structure.inutilises_aucun: 'kein nicht verwendetes Strukturkennzeichen'
+cli.structure.ordre: 'Reihenfolge {aspect}: {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (nicht verwendet)'
+cli.structure.modifier.options: '--code oder --description erwartet'
+cli.structure.supprimer.options: 'REPERE oder --inutilises erwartet'
+refus.schemas.cadre_structure: 'Strukturkasten: Struktur erwartet (=A2+S02, ohne &)'
+aide.projet.renommer: "den Projektcode ändern (Organisieren › Umbenennen in EPLAN)"
+aide.projet.supprimer: "das Projekt mit seinem ganzen Inhalt endgültig löschen (Recht projet.supprimer)"
+aide.projet.supprimer.-confirmer: "der erneut eingegebene Projektcode: ohne ihn nur die Übersicht"
+aide.projet.standard: "das Projekt auf die aktive Version des Standards seines Profils umstellen"
+aide.projet.standard.-version: "Nummer einer veröffentlichten Version (Standard: die aktive Version)"
+aide.projet.standard.-simuler: "Vorschau: was blockieren würde, nichts wird geschrieben"
+aide.structure.lister: "Strukturkennzeichen in ihrer Reihenfolge, nicht verwendete markiert"
+aide.structure.modifier: "ein Kennzeichen umbenennen (überall, wo es verwendet wird) oder seine Beschreibung ändern"
+aide.structure.modifier.-code: "neuer Code (ohne Aspektzeichen)"
+aide.structure.modifier.-description: "leer: gelöscht"
+aide.structure.supprimer: "ein nicht verwendetes Kennzeichen löschen, oder alle (--inutilises)"
+aide.structure.supprimer.-inutilises: "alle Kennzeichen, die keine Seite und kein Betriebsmittel verwendet"
+aide.structure.supprimer.-simuler: "mit --inutilises: sie auflisten, ohne sie zu löschen"
+aide.structure.deplacer: "ein Kennzeichen an eine Position unter denen seines Aspekts setzen (1: erste)"
+aide.structure.trier: "die Kennzeichen nach Code sortieren (natürliche Reihenfolge: A2 vor A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & oder #; Standard: alle"
 refus.implantation.portee: 'Geltungsbereich der Sperrfläche « {valeur} » unbekannt: {liste}'
 refus.implantation.regler_zone: '{designation} ist keine Sperrfläche'
 refus.implantation.zone_verrouillee: '{nom}: Platzierung im gesperrten Bereich {designation} abgelehnt (Sperrfläche für die Platzierung)'
@@ -2770,7 +2827,7 @@ refus.projets.representation: 'Darstellungsart {valeur!r}: {liste}'
 refus.projets.representation.blindage: 'ein Schirm hat die Darstellungsart normal oder extern, nicht grafisch'
 api.representation: 'representation erwartet (normale, externe, graphique)'
 api.definition: 'definition erwartet'
-api.avec: 'avec erwartet (ID des anderen Betriebsmittels)'
+api.avec_appareil: 'avec erwartet (ID des anderen Betriebsmittels)'
 cli.representation.graphique: grafisch
 cli.appareil.fonction.ajoutee: '{repere}: Funktion {nom} ({role}, nicht platziert), Anschlüsse {points}'
 cli.appareil.fonction.principale: Hauptfunktion
@@ -2792,3 +2849,51 @@ aide.appareil.echanger: "Kennzeichen zweier Betriebsmittel tauschen"
 aide.appareil.selection: "Geräteauswahl: Artikel, die zu den Funktionen des Betriebsmittels passen"
 annulation.verbe.echanger: BMK tauschen von
 annulation.verbe.nouvelle_fonction: Neue Funktion
+refus.borniers.accessoire.position: 'unbekannte Zubehörposition: {position} (avant, apres)'
+refus.borniers.accessoire.nombre: '1 bis 50 Zubehörteile pro Klemme'
+refus.borniers.accessoire.alignable: 'Artikel {article} ({categorie}) ist kein aneinanderreihbares Zubehör (Kategorie accessoire/… oder Attribut alignable)'
+refus.borniers.accessoire.index: '{repere}: unbekanntes Zubehör ({n} Zubehörteil(e))'
+refus.borniers.accessoire.bornier: '{repere} liegt auf einer anderen Klemmleiste'
+refus.borniers.ajouter_pont.terre: 'Brücke {type_} abgelehnt: {repere} ist eine Schutzleiterklemme (PE)'
+refus.borniers.ajouter_pont.accessoire: 'Brücke {type_} abgelehnt: zwischen {repere} und {repere2} liegt Zubehör (Drahtbrücke möglich)'
+refus.borniers.commuter_pont: 'nur eine Schaltbrücke wird geöffnet oder geschlossen (Brücke {type_})'
+refus.borniers.categorie: 'unbekannte Klemmenkategorie: {categorie} ({liste})'
+refus.borniers.booleen: '{cle}: wahr oder falsch erwartet'
+refus.borniers.adresse_automate: 'SPS-Adresse: Text mit höchstens 40 Zeichen'
+refus.borniers.ouverte: 'Klemme {borne} ({categorie}): nur eine Trenn- oder Schaltklemme wird geöffnet'
+refus.borniers.verrou: 'Klemme {borne}: Schaltsperre gesetzt, zuerst die Sperre aufheben'
+refus.borniers.schema.plage: 'ungültiger Nummernbereich: {plage}'
+refus.borniers.schema.taille: 'Nummerierungsschema: höchstens {n} Bezeichnungen'
+refus.borniers.schema.vide: 'Nummerierungsschema: Bezeichnungen erwartet (höchstens 20 Zeichen)'
+refus.borniers.schema.double: 'Nummerierungsschema: {designation} doppelt'
+refus.borniers.schema.court: 'Nummerierungsschema: {n} Bezeichnung(en) für {m} Klemme(n)'
+refus.borniers.schema.gardee: 'Nummerierungsschema: {designation} trägt bereits eine beibehaltene Klemme'
+refus.borniers.numeroter.pas: 'Schrittweite: positive ganze Zahl erwartet'
+refus.borniers.numeroter.prefixe: 'ungültiges Präfix: {prefixe!r} (10 Zeichen, ohne «:»)'
+cli.bornier.permuter.fait: '{repere}: innen und aussen bei {n} Klemme(n) vertauscht ({liste})'
+cli.bornier.accessoire.ajoute: '{repere}: Zubehör {article} {position} {n} Klemme(n) hinzugefügt ({liste})'
+cli.bornier.accessoire.avant: 'vor'
+cli.bornier.accessoire.apres: 'nach'
+cli.bornier.accessoire.retire: '{repere}: Zubehör {article} entfernt'
+cli.bornier.pont.commute: 'Brücke {a} – {b}: {etat}'
+cli.bornier.pont.ouvert: 'offen'
+cli.bornier.pont.ferme: 'geschlossen'
+cli.bornier.montrer.accessoire: '  {rang:>4} [{position}] Zubehör {article}{reference}'
+cli.bornier.montrer.etat: ' [{etat}]'
+aide.bornier.bornes.-motif: "Nummerierungsschema (L1;L2;L3;N;PE, 1-12, A1-A8): eine Klemme pro Bezeichnung, NOMBRE wird ignoriert"
+aide.bornier.numeroter.-garder_terre: "Schutzleiterklemmen (PE) behalten ihre Bezeichnung"
+aide.bornier.numeroter.-prefixe: "Präfix der Nummern (X: X1, X2…)"
+aide.bornier.numeroter.-pas: "Schrittweite zwischen zwei Nummern"
+aide.bornier.numeroter.-schema: "Tabelle der Bezeichnungen, der Reihe nach vergeben: L1;L2;L3;N;PE, 1-12, A1-A8"
+aide.bornier.numeroter.-bornes: "nur diese Klemmen: 1-4,7"
+aide.bornier.modifier.-categorie: "Klemmenkategorie: passage, sectionnable, commutation, diode, fusible, terre… (leer: die des Artikels)"
+aide.bornier.modifier.-ouverte: "Trennklemme geöffnet (Klemme geöffnet)"
+aide.bornier.modifier.-verrou: "Schaltsperre"
+aide.bornier.modifier.-adresse_automate: "eingegebene SPS-Adresse (leer: ermittelt)"
+aide.bornier.permuter: "innen und aussen der gewählten Klemmen vertauschen (standardmässig alle)"
+aide.bornier.permuter.-bornes: "Auswahl: 1-4,7; standardmässig alle"
+aide.bornier.accessoire: "aneinanderreihbares Zubehör (Abschlussplatte, Endklammer) vor oder nach Klemmen"
+aide.bornier.accessoire.-bornes: "Auswahl: 1-4,7; standardmässig alle"
+aide.bornier.retirer-accessoire: "aneinanderreihbares Zubehör einer Klemme entfernen (RANG: 1 = erstes)"
+aide.bornier.commuter: "Schaltbrücke öffnen oder schliessen"
+aide.bornier.commuter.-niveau: "Etage der Klemmen"

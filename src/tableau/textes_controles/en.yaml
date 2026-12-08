@@ -1249,7 +1249,7 @@ refus.schemas.remplacer_symbole: "symbol {symbole!r} incompatible with function 
 refus.schemas.remplacer_symbole.ports: "symbol {symbole} has {n} connection points, more than {ancien} ({m}): symbol not exchanged"
 refus.projets.modifier_projet.titre: "project title expected"
 refus.projets.modifier_projet.cle: "empty property name"
-refus.projets.modifier_projet.corps: "titre, proprietes or traduction_saisie expected"
+refus.projets.modifier_projet.corps: "code, titre, proprietes or traduction_saisie expected"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false or null (standard setting) expected"
 refus.pdf.pdfa_documents: "PDF/A: linked documents are not copied in this format (as in EPLAN); export without PDF/A for the zip"
 refus.pdf.pdfa_police: "PDF/A: font(s) not embedded: {liste}"
@@ -2729,6 +2729,63 @@ cli.remplacer.fait: 'replaced: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'refused: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} value(s) replaced, {r} refused'
 cli.remplacer.simulation: 'simulation: nothing is written'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'invalid project code: {code!r} (letters, digits, _, . and -)'
+refus.organiser.confirmation: 'deletion not confirmed: type the project code again ({code})'
+refus.organiser.verrou: 'project {code} is in use: {qui} holds {quoi}'
+refus.organiser.supprimer_profondeur: 'project deletion: table {table} too far from the project'
+refus.organiser.version: 'standard version {numero!r} unknown or not published in profile {profil}'
+refus.organiser.passage: 'switch to standard {vers} refused: {n} problem(s), first: {premier}'
+refus.organiser.repere_utilise: 'structure identifier {repere} is in use ({detail}): it cannot be deleted'
+refus.organiser.position: 'position expected (whole number, 0: first)'
+refus.organiser.confirmation_corps: 'confirmation: project code expected'
+organiser.journal_suppression: 'project and {n} object(s) deleted'
+organiser.passage.langue: 'project language {langue} missing from the standard ({langues})'
+organiser.passage.cartouche: 'title block {code} missing from the standard ({n} page(s))'
+organiser.passage.formulaire_garde: 'title page form {code} missing from the standard'
+organiser.passage.formulaire_rapport: 'report form {code} missing from the standard'
+organiser.passage.schema_controle: 'check scheme {code} missing from the standard: the standard''s one will apply'
+organiser.usage.page: 'pages'
+organiser.usage.appareil: 'devices'
+organiser.usage.routage_lieu: 'routing'
+organiser.usage.trace_routage: 'routing paths'
+organiser.usage.role: 'roles'
+organiser.usage.cadre_structure: 'structure boxes'
+cli.projet.renomme: 'project {ancien} renamed {code}'
+cli.projet.supprimer.bilan: 'project {code} "{titre}": {pages} page(s), {appareils} device(s), {revisions} revision(s), {objets} object(s) in all'
+cli.projet.supprimer.confirmer: 'permanent deletion: run again with --confirmer {code}'
+cli.projet.supprime: 'project {code} deleted ({objets} object(s))'
+cli.projet.standard.a_jour: 'project {code}: already on standard {vers}'
+cli.projet.standard.passe: 'project {code}: standard {de} → {vers}'
+cli.projet.standard.apercu: 'project {code}: standard {de} → {vers} (preview, nothing written)'
+cli.projet.standard.bloquant: '  blocking: {texte}'
+cli.projet.standard.avertissement: '  warning: {texte}'
+cli.structure.modifie: 'structure identifier {repere}'
+cli.structure.supprime: 'structure identifier {repere} deleted'
+cli.structure.inutilises: '{n} unused identifier(s): {liste}'
+cli.structure.inutilises_aucun: 'no unused structure identifier'
+cli.structure.ordre: 'order {aspect}: {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (unused)'
+cli.structure.modifier.options: '--code or --description expected'
+cli.structure.supprimer.options: 'REPERE or --inutilises expected'
+refus.schemas.cadre_structure: 'structure box: structure expected (=A2+S02, without &)'
+aide.projet.renommer: "change the project code (Organize › Rename in EPLAN)"
+aide.projet.supprimer: "delete the project and all its content permanently (right projet.supprimer)"
+aide.projet.supprimer.-confirmer: "the project code typed again: without it, only the summary"
+aide.projet.standard: "switch the project to the active version of its profile's standard"
+aide.projet.standard.-version: "number of a published version (default: the active version)"
+aide.projet.standard.-simuler: "preview: what would block, nothing is written"
+aide.structure.lister: "structure identifiers in their order, unused ones marked"
+aide.structure.modifier: "rename an identifier (everywhere it is used) or change its description"
+aide.structure.modifier.-code: "new code (without the aspect sign)"
+aide.structure.modifier.-description: "empty: cleared"
+aide.structure.supprimer: "delete an unused identifier, or all of them (--inutilises)"
+aide.structure.supprimer.-inutilises: "all identifiers that no page and no device uses"
+aide.structure.supprimer.-simuler: "with --inutilises: list them without deleting"
+aide.structure.deplacer: "move an identifier to a position among those of its aspect (1: first)"
+aide.structure.trier: "sort the identifiers by code (natural order: A2 before A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & or #; default: all"
 refus.implantation.portee: 'unknown area scope « {valeur} »: {liste}'
 refus.implantation.regler_zone: '{designation} is not a restricted area'
 refus.implantation.zone_verrouillee: '{nom}: placement refused in the locked area {designation} (area restricted for placement)'
@@ -2770,7 +2827,7 @@ refus.projets.representation: 'representation type {valeur!r}: {liste}'
 refus.projets.representation.blindage: 'a shield has a normal or external representation, not graphical'
 api.representation: 'representation expected (normale, externe, graphique)'
 api.definition: 'definition expected'
-api.avec: 'avec expected (id of the other device)'
+api.avec_appareil: 'avec expected (id of the other device)'
 cli.representation.graphique: graphical
 cli.appareil.fonction.ajoutee: '{repere}: function {nom} ({role}, unplaced), connection points {points}'
 cli.appareil.fonction.principale: main
@@ -2792,3 +2849,51 @@ aide.appareil.echanger: "exchange the tags of two devices"
 aide.appareil.selection: "device selection: parts that match the functions of the device"
 annulation.verbe.echanger: Exchange tags of
 annulation.verbe.nouvelle_fonction: New function
+refus.borniers.accessoire.position: 'unknown accessory position: {position} (avant, apres)'
+refus.borniers.accessoire.nombre: '1 to 50 accessories per terminal'
+refus.borniers.accessoire.alignable: 'part {article} ({categorie}) is not an alignable accessory (category accessoire/… or attribute alignable)'
+refus.borniers.accessoire.index: '{repere}: unknown accessory ({n} accessory(ies))'
+refus.borniers.accessoire.bornier: '{repere} is on another terminal strip'
+refus.borniers.ajouter_pont.terre: '{type_} jumper refused: {repere} is a ground terminal (PE)'
+refus.borniers.ajouter_pont.accessoire: '{type_} jumper refused: an accessory sits between {repere} and {repere2} (wire jumper possible)'
+refus.borniers.commuter_pont: 'only a switching jumper opens or closes ({type_} jumper)'
+refus.borniers.categorie: 'unknown terminal category: {categorie} ({liste})'
+refus.borniers.booleen: '{cle}: true or false expected'
+refus.borniers.adresse_automate: 'PLC address: text of at most 40 characters'
+refus.borniers.ouverte: 'terminal {borne} ({categorie}): only an isolating or switching terminal opens'
+refus.borniers.verrou: 'terminal {borne}: switching lock set, remove the lock first'
+refus.borniers.schema.plage: 'invalid numbering range: {plage}'
+refus.borniers.schema.taille: 'numbering scheme: at most {n} designations'
+refus.borniers.schema.vide: 'numbering scheme: designations expected (at most 20 characters)'
+refus.borniers.schema.double: 'numbering scheme: {designation} twice'
+refus.borniers.schema.court: 'numbering scheme: {n} designation(s) for {m} terminal(s)'
+refus.borniers.schema.gardee: 'numbering scheme: {designation} is already held by a kept terminal'
+refus.borniers.numeroter.pas: 'numbering step: positive integer expected'
+refus.borniers.numeroter.prefixe: 'invalid numbering prefix: {prefixe!r} (10 characters, no '':'')'
+cli.bornier.permuter.fait: '{repere}: internal and external swapped on {n} terminal(s) ({liste})'
+cli.bornier.accessoire.ajoute: '{repere}: accessory {article} added {position} {n} terminal(s) ({liste})'
+cli.bornier.accessoire.avant: 'before'
+cli.bornier.accessoire.apres: 'after'
+cli.bornier.accessoire.retire: '{repere}: accessory {article} removed'
+cli.bornier.pont.commute: 'jumper {a} – {b}: {etat}'
+cli.bornier.pont.ouvert: 'open'
+cli.bornier.pont.ferme: 'closed'
+cli.bornier.montrer.accessoire: '  {rang:>4} [{position}] accessory {article}{reference}'
+cli.bornier.montrer.etat: ' [{etat}]'
+aide.bornier.bornes.-motif: "numbering scheme (L1;L2;L3;N;PE, 1-12, A1-A8): one terminal per designation, NOMBRE ignored"
+aide.bornier.numeroter.-garder_terre: "ground terminals (PE) keep their designation"
+aide.bornier.numeroter.-prefixe: "number prefix (X: X1, X2…)"
+aide.bornier.numeroter.-pas: "step between two numbers"
+aide.bornier.numeroter.-schema: "table of designations handed out in order: L1;L2;L3;N;PE, 1-12, A1-A8"
+aide.bornier.numeroter.-bornes: "only these terminals: 1-4,7"
+aide.bornier.modifier.-categorie: "terminal category: passage, sectionnable, commutation, diode, fusible, terre… (empty: the part's)"
+aide.bornier.modifier.-ouverte: "isolating terminal opened (terminal opened)"
+aide.bornier.modifier.-verrou: "switching lock"
+aide.bornier.modifier.-adresse_automate: "PLC address entered (empty: determined)"
+aide.bornier.permuter: "swap internal and external of the chosen terminals (all by default)"
+aide.bornier.permuter.-bornes: "selection: 1-4,7; all by default"
+aide.bornier.accessoire: "alignable accessory (end plate, end clamp) before or after terminals"
+aide.bornier.accessoire.-bornes: "selection: 1-4,7; all by default"
+aide.bornier.retirer-accessoire: "remove an alignable accessory from a terminal (RANG: 1 = first)"
+aide.bornier.commuter: "open or close a switching jumper"
+aide.bornier.commuter.-niveau: "level of the terminals"

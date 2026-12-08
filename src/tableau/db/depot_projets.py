@@ -174,11 +174,28 @@ def modifier_repere_structure(session: Session, projet: Projet, aspect: str, cod
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure", nouveau_code=nouveau_code))
         if any(x.aspect == aspect and x.code == nouveau_code for x in projet.structures):
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure.2", aspect=aspect, nouveau_code=nouveau_code))
+        _renommer_dans_cadres(session, projet, aspect, r.code, nouveau_code)
         r.code = nouveau_code
     if description is not None:
         r.description = ({projet.langue: description} if description else {}) if isinstance(description, str) else dict(description)
     session.flush()
     return r
+
+
+def _renommer_dans_cadres(session: Session, projet: Projet, aspect: str, ancien: str, nouveau: str) -> None:
+    """Les cadres de structure (Strukturkasten) qui portent le repère renommé le suivent (ils le désignent par son
+    texte)."""
+    from tableau.db.schemas import ObjetGraphique, Page
+
+    for o in session.scalars(select(ObjetGraphique).join(Page).where(Page.projet_id == projet.id,
+                                                                      ObjetGraphique.type == "structure")):
+        try:
+            valeurs = lire_structure(o.contenu)
+        except ErreurDepot:
+            continue
+        if valeurs.get(aspect) == ancien:
+            valeurs[aspect] = nouveau
+            o.contenu = "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs)
 
 
 def appliquer_structure(session: Session, objet, projet: Projet, structure: str | Mapping[str, str] | None,
@@ -524,11 +541,20 @@ def verifier_nombre(nombre: int) -> None:
         raise ErreurDepot(msg("refus.projets.nombre_max", nombre=nombre, valeur=NOMBRE_MAX))
 
 
-def ajouter_bornes(session: Session, bornier: Appareil, article: str, nombre: int, debut: int | None = None) -> list[Fonction]:
+def ajouter_bornes(session: Session, bornier: Appareil, article: str, nombre: int, debut: int | None = None,
+                   motif: str | None = None) -> list[Fonction]:
     """Ajoute `nombre` bornes au bornier, numérotées à la suite (`-X1:1`, `-X1:2`…), après les bornes existantes.
 
+    `motif` : schéma de numérotation (`L1;L2;L3;N;PE`, `1-12`, `A1-A8` : `depot_borniers.lire_schema_numerotation`),
+    une borne par désignation (`nombre` est alors ignoré), comme « Neue Funktionen » d'EPLAN d'après un motif.
     Chaque borne est une fonction principale de désignation propre, avec son article (comme EPLAN).
     Le bornier reçoit sa définition de bornier s'il n'en a pas (`assurer_definition_bornier`)."""
+    designations_motif = None
+    if motif:
+        from tableau.db.depot_borniers import lire_schema_numerotation
+
+        designations_motif = lire_schema_numerotation(motif)
+        nombre = len(designations_motif)
     verifier_nombre(nombre)
     if any(f.articles and f.type not in TYPES_BORNIER for f in bornier.fonctions):
         raise ErreurDepot(msg("refus.projets.ajouter_bornes", repere=bornier.repere))
@@ -542,7 +568,7 @@ def ajouter_bornes(session: Session, bornier: Appareil, article: str, nombre: in
     ordre = 1 + max((x.ordre for x in bornier.fonctions), default=-1)
     designees = {f.designation for f in bornier.fonctions}
     for i in range(nombre):
-        designation = str(n + i)
+        designation = designations_motif[i] if designations_motif else str(n + i)
         if designation in designees:
             raise ErreurDepot(msg("refus.projets.ajouter_bornes.3", repere=bornier.repere, designation=designation))
         designees.add(designation)

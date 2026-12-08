@@ -1250,7 +1250,7 @@ refus.schemas.remplacer_symbole: "symbole {symbole!r} incompatible avec la fonct
 refus.schemas.remplacer_symbole.ports: "le symbole {symbole} a {n} points de connexion, plus que {ancien} ({m}) : symbole non remplacé"
 refus.projets.modifier_projet.titre: "titre du projet attendu"
 refus.projets.modifier_projet.cle: "nom de propriété vide"
-refus.projets.modifier_projet.corps: "titre, proprietes ou traduction_saisie attendus"
+refus.projets.modifier_projet.corps: "code, titre, proprietes ou traduction_saisie attendus"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie : true, false ou null (réglage du standard) attendu"
 refus.pdf.pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format (comme EPLAN) ; exporter sans PDF/A pour le zip"
 refus.pdf.pdfa_police: "PDF/A : police(s) non incorporée(s) : {liste}"
@@ -2730,6 +2730,63 @@ cli.remplacer.fait: 'remplacé : {nom} {champ} : {avant} → {apres}'
 cli.remplacer.refuse: 'refusé : {nom} {champ} : {raison}'
 cli.remplacer.bilan: '{n} valeur(s) remplacée(s), {r} refusée(s)'
 cli.remplacer.simulation: 'simulation : rien n''est écrit'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'code de projet invalide : {code!r} (lettres, chiffres, _, . et -)'
+refus.organiser.confirmation: 'suppression non confirmée : retaper le code du projet ({code})'
+refus.organiser.verrou: 'projet {code} en cours d''utilisation : {qui} tient {quoi}'
+refus.organiser.supprimer_profondeur: 'suppression du projet : table {table} trop éloignée du projet'
+refus.organiser.version: 'version {numero!r} du standard inconnue ou non publiée dans le profil {profil}'
+refus.organiser.passage: 'passage au standard {vers} refusé : {n} problème(s), d''abord : {premier}'
+refus.organiser.repere_utilise: 'repère de structure {repere} utilisé ({detail}) : il ne se supprime pas'
+refus.organiser.position: 'position attendue (nombre entier, 0 : premier)'
+refus.organiser.confirmation_corps: 'confirmation : code du projet attendu'
+organiser.journal_suppression: 'suppression du projet et de {n} objet(s)'
+organiser.passage.langue: 'langue du projet {langue} absente du standard ({langues})'
+organiser.passage.cartouche: 'cartouche {code} absent du standard ({n} page(s))'
+organiser.passage.formulaire_garde: 'formulaire de page de garde {code} absent du standard'
+organiser.passage.formulaire_rapport: 'formulaire de rapport {code} absent du standard'
+organiser.passage.schema_controle: 'schéma de vérification {code} absent du standard : celui du standard s''appliquera'
+organiser.usage.page: 'pages'
+organiser.usage.appareil: 'appareils'
+organiser.usage.routage_lieu: 'routage'
+organiser.usage.trace_routage: 'tracés'
+organiser.usage.role: 'rôles'
+organiser.usage.cadre_structure: 'cadres de structure'
+cli.projet.renomme: 'projet {ancien} renommé {code}'
+cli.projet.supprimer.bilan: 'projet {code} « {titre} » : {pages} page(s), {appareils} appareil(s), {revisions} révision(s), {objets} objet(s) en tout'
+cli.projet.supprimer.confirmer: 'suppression définitive : relancer avec --confirmer {code}'
+cli.projet.supprime: 'projet {code} supprimé ({objets} objet(s))'
+cli.projet.standard.a_jour: 'projet {code} : déjà sur le standard {vers}'
+cli.projet.standard.passe: 'projet {code} : standard {de} → {vers}'
+cli.projet.standard.apercu: 'projet {code} : standard {de} → {vers} (aperçu, rien n''est écrit)'
+cli.projet.standard.bloquant: '  bloquant : {texte}'
+cli.projet.standard.avertissement: '  avertissement : {texte}'
+cli.structure.modifie: 'repère de structure {repere}'
+cli.structure.supprime: 'repère de structure {repere} supprimé'
+cli.structure.inutilises: '{n} repère(s) inutilisé(s) : {liste}'
+cli.structure.inutilises_aucun: 'aucun repère de structure inutilisé'
+cli.structure.ordre: 'ordre {aspect} : {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (inutilisé)'
+cli.structure.modifier.options: '--code ou --description attendu'
+cli.structure.supprimer.options: 'REPERE ou --inutilises attendu'
+refus.schemas.cadre_structure: 'cadre de structure : structure attendue (=A2+S02, sans &)'
+aide.projet.renommer: "changer le code du projet (Organiser › Renommer d'EPLAN)"
+aide.projet.supprimer: "supprimer définitivement le projet et tout son contenu (droit projet.supprimer)"
+aide.projet.supprimer.-confirmer: "le code du projet retapé : sans lui, seulement le bilan"
+aide.projet.standard: "passer le projet à la version active du standard de son profil"
+aide.projet.standard.-version: "numéro d'une version publiée (défaut : la version active)"
+aide.projet.standard.-simuler: "aperçu : ce qui bloquerait, rien n'est écrit"
+aide.structure.lister: "repères de structure dans leur ordre, inutilisés signalés"
+aide.structure.modifier: "renommer un repère (partout où il sert) ou changer sa description"
+aide.structure.modifier.-code: "nouveau code (sans le signe d'aspect)"
+aide.structure.modifier.-description: "vide : effacée"
+aide.structure.supprimer: "supprimer un repère inutilisé, ou tous (--inutilises)"
+aide.structure.supprimer.-inutilises: "tous les repères qu'aucune page ni aucun appareil n'utilise"
+aide.structure.supprimer.-simuler: "avec --inutilises : les lister sans les supprimer"
+aide.structure.deplacer: "placer un repère à un rang parmi ceux de son aspect (1 : premier)"
+aide.structure.trier: "trier les repères par code (ordre naturel : A2 avant A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & ou # ; défaut : tous"
 refus.implantation.portee: 'portée de zone « {valeur} » inconnue : {liste}'
 refus.implantation.regler_zone: '{designation} n''est pas une zone interdite'
 refus.implantation.zone_verrouillee: '{nom} : placement refusé dans la zone verrouillée {designation} (zone interdite au placement)'
@@ -2771,7 +2828,7 @@ refus.projets.representation: 'type de représentation {valeur!r} : {liste}'
 refus.projets.representation.blindage: 'un blindage est de représentation normale ou externe, pas graphique'
 api.representation: 'representation attendue (normale, externe, graphique)'
 api.definition: 'definition attendue'
-api.avec: 'avec attendu (id de l''autre appareil)'
+api.avec_appareil: 'avec attendu (id de l''autre appareil)'
 cli.representation.graphique: graphique
 cli.appareil.fonction.ajoutee: '{repere} : fonction {nom} ({role}, non placée), points {points}'
 cli.appareil.fonction.principale: principale
@@ -2793,3 +2850,51 @@ aide.appareil.echanger: "échanger les repères de deux appareils"
 aide.appareil.selection: "sélection d'appareils : articles qui conviennent aux fonctions de l'appareil"
 annulation.verbe.echanger: Échanger les repères de
 annulation.verbe.nouvelle_fonction: Nouvelle fonction
+refus.borniers.accessoire.position: 'position d''accessoire inconnue : {position} (avant, apres)'
+refus.borniers.accessoire.nombre: 'de 1 à 50 accessoires par borne'
+refus.borniers.accessoire.alignable: 'l''article {article} ({categorie}) n''est pas un accessoire alignable (catégorie accessoire/… ou attribut alignable)'
+refus.borniers.accessoire.index: '{repere} : accessoire inconnu ({n} accessoire(s))'
+refus.borniers.accessoire.bornier: '{repere} est sur un autre bornier'
+refus.borniers.ajouter_pont.terre: 'pont {type_} refusé : {repere} est une borne de terre (PE)'
+refus.borniers.ajouter_pont.accessoire: 'pont {type_} refusé : un accessoire est intercalé entre {repere} et {repere2} (pont câblé possible)'
+refus.borniers.commuter_pont: 'seul un pont commutable s''ouvre ou se ferme (pont {type_})'
+refus.borniers.categorie: 'catégorie de borne inconnue : {categorie} ({liste})'
+refus.borniers.booleen: '{cle} : vrai ou faux attendu'
+refus.borniers.adresse_automate: 'adresse automate : texte de 40 caractères au plus'
+refus.borniers.ouverte: 'borne {borne} ({categorie}) : seule une borne sectionnable ou de commutation s''ouvre'
+refus.borniers.verrou: 'borne {borne} : verrou de commutation posé, retirer d''abord le verrou'
+refus.borniers.schema.plage: 'plage de numérotation invalide : {plage}'
+refus.borniers.schema.taille: 'schéma de numérotation : {n} désignations au plus'
+refus.borniers.schema.vide: 'schéma de numérotation : désignations attendues (20 caractères au plus)'
+refus.borniers.schema.double: 'schéma de numérotation : {designation} en double'
+refus.borniers.schema.court: 'schéma de numérotation : {n} désignation(s) pour {m} borne(s)'
+refus.borniers.schema.gardee: 'schéma de numérotation : {designation} est déjà portée par une borne gardée'
+refus.borniers.numeroter.pas: 'pas de numérotation : entier positif attendu'
+refus.borniers.numeroter.prefixe: 'préfixe de numérotation invalide : {prefixe!r} (10 caractères, sans « : »)'
+cli.bornier.permuter.fait: '{repere} : intérieur et extérieur permutés sur {n} borne(s) ({liste})'
+cli.bornier.accessoire.ajoute: '{repere} : accessoire {article} ajouté {position} {n} borne(s) ({liste})'
+cli.bornier.accessoire.avant: 'avant'
+cli.bornier.accessoire.apres: 'après'
+cli.bornier.accessoire.retire: '{repere} : accessoire {article} retiré'
+cli.bornier.pont.commute: 'pont {a} – {b} : {etat}'
+cli.bornier.pont.ouvert: 'ouvert'
+cli.bornier.pont.ferme: 'fermé'
+cli.bornier.montrer.accessoire: '  {rang:>4} [{position}] accessoire {article}{reference}'
+cli.bornier.montrer.etat: ' [{etat}]'
+aide.bornier.bornes.-motif: "schéma de numérotation (L1;L2;L3;N;PE, 1-12, A1-A8) : une borne par désignation, NOMBRE ignoré"
+aide.bornier.numeroter.-garder_terre: "les bornes de terre (PE) gardent leur désignation"
+aide.bornier.numeroter.-prefixe: "préfixe des numéros (X : X1, X2…)"
+aide.bornier.numeroter.-pas: "pas entre deux numéros"
+aide.bornier.numeroter.-schema: "table de désignations remises dans l'ordre : L1;L2;L3;N;PE, 1-12, A1-A8"
+aide.bornier.numeroter.-bornes: "seulement ces bornes : 1-4,7"
+aide.bornier.modifier.-categorie: "catégorie de borne : passage, sectionnable, commutation, diode, fusible, terre… (vide : celle de l'article)"
+aide.bornier.modifier.-ouverte: "borne sectionnable ouverte (« Klemme geöffnet »)"
+aide.bornier.modifier.-verrou: "verrou de commutation (« Schaltsperre »)"
+aide.bornier.modifier.-adresse_automate: "adresse automate saisie (vide : recherchée)"
+aide.bornier.permuter: "permuter intérieur et extérieur des bornes choisies (toutes par défaut)"
+aide.bornier.permuter.-bornes: "sélection : 1-4,7 ; toutes par défaut"
+aide.bornier.accessoire: "accessoire alignable (plaque d'extrémité, butée) avant ou après des bornes"
+aide.bornier.accessoire.-bornes: "sélection : 1-4,7 ; toutes par défaut"
+aide.bornier.retirer-accessoire: "retirer un accessoire alignable d'une borne (RANG : 1 = premier)"
+aide.bornier.commuter: "ouvrir ou fermer un pont commutable"
+aide.bornier.commuter.-niveau: "étage des bornes"

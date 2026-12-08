@@ -84,7 +84,12 @@ rapports en pages (`GET|POST /projets/{id}/rapports`, `POST /projets/{id}/rappor
 `POST /rapports/{id}/generer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
 
 projet et structure, comme EPLAN : création d'un projet `POST /profils/{code}/projets` (droit `projet.creer`),
-repères de structure `POST /projets/{id}/structures` et `PATCH /projets/{id}/structures/{repère}` (renommer, décrire) ;
+code du projet `PATCH /projets/{id}` (`code`), suppression `GET /projets/{id}/suppression` (bilan) puis
+`DELETE /projets/{id}` (`confirmation` : le code retapé, droit `projet.supprimer`), passage au standard actif
+`GET|POST /projets/{id}/standard` ; repères de structure `POST /projets/{id}/structures` et
+`PATCH /projets/{id}/structures/{repère}` (renommer, décrire), `DELETE /projets/{id}/structures/{repère}` (inutilisé),
+`POST /projets/{id}/structures-inutilisees`, `POST /projets/{id}/structures/{repère}/deplacer`,
+`POST /projets/{id}/structures-trier` ;
 révisions du projet : `POST /projets/{id}/revisions` (ouvrir), `POST /revisions/{id}/figer` (constats avec leur état
 traité), `POST /revisions/{id}/viser`.
 
@@ -763,6 +768,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             return None if v is None else {"detenteur": v.detenteur, "pris_le": horodatage(v.pris_le),
                                            "a_moi": v.detenteur == qui(s)}
 
+        from tableau.db.depot_organiser import reperes_utilises
+
+        utilises = reperes_utilises(s, p)
         return {
             "projet": {"id": str(p.id), "code": p.code, "titre": p.titre, "langue": langue,
                        "cartouches": [c.code for c in dp.moteur_projet(p).standard.cartouches],
@@ -771,7 +779,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                  for v in dp.moteur_projet(p).standard.revision.visas],
                        "formulaires": [{"code": f.code, "libelle": _texte_interface(f.libelle, langue) if f.libelle else f.code,
                                         "usage": f.usage} for f in dp.moteur_projet(p).standard.formulaires]},
-            "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else ""}
+            "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else "",
+                            "rang": r.ordre, "utilise": r.id in utilises}
                            for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code))],
             "pages": [{"id": str(x.id), "nom_complet": ds.nom_page(x), "numero": x.numero, "nom": _texte(x.nom, langue) if x.nom else "",
                        "type": x.type, "structure": texte_structure(x), "rang": sc.rang_page.get(x.id),
@@ -1381,6 +1390,88 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                          corps.get("description") if "description" in corps else None)
         return {"structure": r.texte}
 
+    @app.delete("/projets/{ident}/structures/{repere}")
+    def supprimer_repere_structure(ident: str, repere: str, s: E) -> dict[str, Any]:
+        """Supprime un repère de structure **inutilisé** (ni page, ni appareil, ni routage, ni rôle, ni cadre de
+        structure) ; 422 sinon, avec ce qui l'utilise. Comme `tableau structure supprimer`."""
+        from tableau.db.depot_organiser import supprimer_repere_structure as supprimer
+
+        p = objet(s, Projet, ident)
+        lu = dp.lire_structure(repere)
+        if len(lu) != 1:
+            raise refus_http(422, "api.un_repere_structure", repere=repere)
+        ((aspect, c),) = lu.items()
+        supprimer(s, p, aspect, c)
+        return {"supprime": f"{aspect}{c}"}
+
+    @app.post("/projets/{ident}/structures-inutilisees")
+    def supprimer_structures_inutilisees(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Supprime tous les repères de structure inutilisés (`simuler` : la liste seulement). Comme
+        `tableau structure supprimer --inutilises`."""
+        from tableau.db.depot_organiser import supprimer_reperes_inutilises
+
+        simuler = bool(corps.get("simuler"))
+        return {"simulation": simuler,
+                "structures": supprimer_reperes_inutilises(s, objet(s, Projet, ident), simuler=simuler)}
+
+    @app.post("/projets/{ident}/structures/{repere}/deplacer")
+    def deplacer_repere_structure(ident: str, repere: str, s: E, corps: B) -> dict[str, Any]:
+        """Ordre des repères d'un aspect (glisser dans la gestion des structures d'EPLAN) : corps `position` (rang
+        parmi ceux de l'aspect, 0 : premier). L'ordre des pages suit."""
+        from tableau.db.depot_organiser import deplacer_repere_structure as deplacer
+
+        p = objet(s, Projet, ident)
+        lu = dp.lire_structure(repere)
+        if len(lu) != 1:
+            raise refus_http(422, "api.un_repere_structure", repere=repere)
+        position = nombre(corps, "position")
+        if position != int(position):
+            raise ErreurDepot(msg("refus.organiser.position"))
+        ((aspect, c),) = lu.items()
+        return {"structure": f"{aspect}{c}", "rang": deplacer(s, p, aspect, c, int(position))}
+
+    @app.post("/projets/{ident}/structures-trier")
+    def trier_structures(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Trie les repères par code (ordre naturel), d'un aspect (`aspect`) ou de tous."""
+        from tableau.db.depot_organiser import trier_reperes_structure
+
+        trier_reperes_structure(s, objet(s, Projet, ident), corps.get("aspect") or None)
+        return {"trie": corps.get("aspect") or "tous"}
+
+    @app.get("/projets/{ident}/suppression")
+    def apercu_suppression(ident: str, s: L) -> dict[str, Any]:
+        """Ce que supprimerait la suppression du projet (pages, appareils, révisions, objets), pour la confirmation."""
+        from tableau.db.depot_organiser import bilan_suppression
+
+        return bilan_suppression(s, objet(s, Projet, ident)).en_dict()
+
+    @app.delete("/projets/{ident}")
+    def supprimer_projet(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Supprime **définitivement** le projet et tout son contenu (droit `projet.supprimer`). Corps : `confirmation`,
+        le code du projet retapé (sinon 422). 409 si un autre utilisateur y tient un verrou. Non annulable. Comme
+        `tableau projet supprimer --confirmer CODE`."""
+        from tableau.db.depot_organiser import supprimer_projet as supprimer
+
+        if not isinstance(corps.get("confirmation"), str):
+            raise ErreurDepot(msg("refus.organiser.confirmation_corps"))
+        return supprimer(s, objet(s, Projet, ident), corps["confirmation"]).en_dict() | {"supprime": True}
+
+    @app.get("/projets/{ident}/standard")
+    def apercu_standard(ident: str, s: L, version: str | None = None) -> dict[str, Any]:
+        """Passage du projet à la version active du standard (ou `version`) : de, vers, ce qui bloquerait."""
+        from tableau.db.depot_organiser import _version_visee, verifier_passage
+
+        p = objet(s, Projet, ident)
+        return verifier_passage(s, p, _version_visee(s, p, version)).en_dict()
+
+    @app.post("/projets/{ident}/standard")
+    def passer_standard(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Passe le projet à la version active du standard de son profil (corps `version` : une autre version
+        publiée) ; 422 si un code cité par le projet manque. Comme `tableau projet standard`."""
+        from tableau.db.depot_organiser import passer_standard as passer
+
+        return passer(s, objet(s, Projet, ident), corps.get("version") or None).en_dict()
+
     @app.post("/projets/{ident}/pages")
     def nouvelle_page(ident: str, s: E, corps: B) -> dict[str, str]:
         """Corps : `numero`, `nom`, `structure`, `type` (multipolaire), `cartouche`, `echelle` (page d'implantation :
@@ -1399,7 +1490,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.post("/appareils/{ident}/bornes")
     def nouvelles_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
         fs = dp.ajouter_bornes(s, objet(s, Appareil, ident), str(corps["article"]),
-                               int(nombre(corps, "nombre")) if "nombre" in corps else 1)
+                               int(nombre(corps, "nombre")) if "nombre" in corps else 1, motif=corps.get("motif") or None)
         return {"ids": [str(f.id) for f in fs]}
 
     @app.delete("/fonctions/{ident}")
@@ -2372,7 +2463,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         fonctions de borne) ou `selection` (`1-4,7` ; vide : toutes), et `valeurs` : `texte` (texte de fonction ; vide :
         effacé), `reserve` (booléen), `proprietes` (`{nom: valeur}`, vide : retirée), `article` (les étages suivent
         l'article), `points` (désignations de tous les points de chaque borne, `["1", "2"]` ou `"1¶2"`, comme
-        « Anschlussbezeichnungen (alle) »)."""
+        « Anschlussbezeichnungen (alle) »), `categorie` (passage, sectionnable…), `ouverte` et `verrou` (borne
+        sectionnable ouverte, verrou de commutation), `adresse_automate` (saisie ; vide : recherchée)."""
         from tableau.db.depot_borniers import modifier_bornes
 
         valeurs = corps.get("valeurs")
@@ -2385,9 +2477,56 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def numeroter(ident: str, s: E, corps: B) -> dict[str, Any]:
         from tableau.db.depot_borniers import numeroter_bornes
 
-        changements = numeroter_bornes(s, objet(s, Appareil, ident), int(nombre_facultatif(corps, "debut") or 1),
-                                       bool(corps.get("garder_reserves", False)))
+        ap = objet(s, Appareil, ident)
+        choix = _bornes_choisies(s, ident, corps) if (corps.get("bornes") or corps.get("selection")) else None
+        changements = numeroter_bornes(s, ap, int(nombre_facultatif(corps, "debut") or 1),
+                                       bool(corps.get("garder_reserves", False)), str(corps.get("prefixe") or ""),
+                                       int(nombre_facultatif(corps, "pas") or 1), bool(corps.get("garder_terre", False)),
+                                       corps.get("schema") or None, choix)
         return {"changements": [{"avant": a, "apres": n} for a, n in changements]}
+
+    @app.post("/appareils/{ident}/bornes/permuter")
+    def permuter_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Intérieur / extérieur permuter » d'EPLAN : `bornes` (ids) ou `selection` (`1-4,7` ; vide : toutes)."""
+        from tableau.db.depot_borniers import permuter_cotes
+
+        return {"ids": [str(g[0].id) for g in permuter_cotes(s, _bornes_choisies(s, ident, corps))]}
+
+    @app.post("/appareils/{ident}/bornes/accessoires")
+    def accessoires_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Accessoire alignable (plaque d'extrémité, butée, cloison) avant ou après chaque borne choisie : `bornes` (ids)
+        ou `selection`, `article`, facultatifs `position` (`avant`, `apres` : défaut) et `nombre` (1)."""
+        from tableau.db.depot_borniers import ajouter_accessoire
+
+        if not corps.get("article"):
+            raise ErreurDepot(msg("refus.api_schemas.article_des_bornes"))
+        bornes = ajouter_accessoire(s, _bornes_choisies(s, ident, corps), str(corps["article"]), str(corps.get("position") or "apres"),
+                                    int(nombre_facultatif(corps, "nombre") or 1))
+        return {"ids": [str(g[0].id) for g in bornes]}
+
+    @app.delete("/bornes/{ident}/accessoires/{index}")
+    def retirer_un_accessoire(ident: str, index: int, s: E) -> dict[str, Any]:
+        """Retire l'accessoire alignable de rang `index` (0 = premier) de la borne."""
+        from tableau.db.depot_borniers import retirer_accessoire
+
+        return {"id": ident, "retire": retirer_accessoire(s, objet(s, Fonction, ident), index)}
+
+    @app.post("/bornes/{ident}/accessoires/{index}/deplacer")
+    def deplacer_un_accessoire(ident: str, index: int, s: E, corps: B) -> dict[str, Any]:
+        """Détache l'accessoire de sa borne et l'attache à la borne `cible` (id), `position` facultative (`avant`, `apres`)."""
+        from tableau.db.depot_borniers import deplacer_accessoire
+
+        cible = objet(s, Fonction, str(corps.get("cible") or ""))
+        return {"id": str(cible.id), "deplace": deplacer_accessoire(s, objet(s, Fonction, ident), index, cible,
+                                                                     corps.get("position") or None)}
+
+    @app.patch("/ponts/{ident}")
+    def commuter_un_pont(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Pont commutable : `ouvert` (vrai : ouvert, ne relie plus les bornes ; faux : fermé)."""
+        from tableau.db.depot_borniers import commuter_pont
+
+        p = commuter_pont(s, objet(s, Pont, ident), bool(corps.get("ouvert")))
+        return {"id": str(p.id), "ouvert": bool((p.proprietes or {}).get("ouvert"))}
 
     # --- écriture : page ---------------------------------------------------------------
 
@@ -2857,7 +2996,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         from tableau.db.depot_reperes import echanger_reperes as echanger
 
         if not corps.get("avec"):
-            raise refus_http(422, "api.avec")
+            raise refus_http(422, "api.avec_appareil")
         a, b = objet(s, Appareil, ident), objet(s, Appareil, str(corps["avec"]))
         _verbe(s, "echanger")
         ra, rb = echanger(s, a, b)
@@ -3149,13 +3288,18 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         et/ou `proprietes` (`{"client": "ACME", "commande": ""}` : fusionnées ; une valeur vide retire la propriété),
         et/ou `traduction_saisie` (traduction à la saisie, « Bei Eingabe übersetzen » d'EPLAN : `true`, `false`, ou `null`
         pour suivre le standard). Comme `tableau projet modifier`."""
-        if "titre" not in corps and "proprietes" not in corps and "traduction_saisie" not in corps:
+        if not {"titre", "proprietes", "traduction_saisie", "code"} & set(corps):
             raise ErreurDepot(msg("refus.projets.modifier_projet.corps"))
         if corps.get("proprietes") is not None and not isinstance(corps["proprietes"], dict):
             raise ErreurDepot(msg("refus.projets.modifier_projet.corps"))
         if "traduction_saisie" in corps and corps["traduction_saisie"] not in (True, False, None):
             raise ErreurDepot(msg("refus.projets.modifier_projet.traduction_saisie"))
-        p = dp.modifier_projet(s, objet(s, Projet, ident), corps.get("titre") if "titre" in corps else None,
+        p = objet(s, Projet, ident)
+        if "code" in corps:  # Organiser › Renommer d'EPLAN : le code du projet
+            from tableau.db.depot_organiser import renommer_projet
+
+            renommer_projet(s, p, str(corps.get("code") or ""))
+        p = dp.modifier_projet(s, p, corps.get("titre") if "titre" in corps else None,
                                corps.get("proprietes"), traduction_saisie=corps.get("traduction_saisie", dp.INCHANGE))
         return {"id": ident, "code": p.code, "titre": p.titre, "proprietes": p.proprietes,
                 "traduction_saisie": _traduction_saisie(p)}

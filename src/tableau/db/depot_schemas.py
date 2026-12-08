@@ -30,9 +30,10 @@ from tableau.constats import Constat, avertissement, dans_les_langues, erreur, e
 from tableau.db import journal as _journal  # noqa: F401
 from tableau.db.bibliotheque import Symbole
 from tableau.db.depot import ErreurDepot
-from tableau.db.depot_projets import appliquer_structure, fonction_externe, lire_structure, moteur_projet
+from tableau.db.depot_projets import appliquer_structure, fonction_externe, lire_structure, moteur_projet, repere_structure
 from tableau.db.projets import (
     ASPECTS,
+    ASPECTS_APPAREIL,
     Appareil,
     Fonction,
     TYPES_BROCHE,
@@ -836,6 +837,20 @@ TYPES_TEXTE = ("texte", "note", "cadre")
 """Objets graphiques qui portent un texte libre (multilingue)."""
 
 
+def lire_structure_cadre(session: Session, projet: Projet, texte: str | None) -> str:
+    """Structure d'un cadre de structure (« Strukturkasten » d'EPLAN) : un ou plusieurs aspects d'appareil
+    (`=A2+S02`, pas de `&`), repères créés au besoin ; rend le texte normalisé (aspects dans l'ordre d'écriture)."""
+    valeurs = lire_structure(texte)
+    if not valeurs:
+        raise ErreurDepot(msg("refus.schemas.cadre_structure"))
+    for aspect in valeurs:
+        if aspect not in ASPECTS_APPAREIL:
+            raise ErreurDepot(msg("refus.projets.appliquer_structure", aspect=aspect, liste=" ".join(ASPECTS_APPAREIL)))
+    for aspect, code in valeurs.items():
+        repere_structure(session, projet, aspect, code)
+    return "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs)
+
+
 def lire_textes(textes) -> dict[str, str]:
     """Texte multilingue saisi : `{langue: texte}`, langues et textes non vides, espaces de bord retirés."""
     if textes is None:
@@ -851,6 +866,13 @@ def modifier_texte(session: Session, objet: ObjetGraphique, contenu: str | None 
     et/ou `textes` (langues données remplacées, une langue vide retirée)."""
     verifier_modifiable(objet.page)
     langue = objet.page.projet.langue
+    if objet.type == "structure":  # cadre de structure : sa structure, pas un texte
+        if textes:
+            raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
+        if contenu is not None:
+            objet.contenu = lire_structure_cadre(session, objet.page.projet, contenu)
+        session.flush()
+        return objet
     if objet.type not in TYPES_TEXTE and (contenu or textes):
         raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
     multilingue = dict(objet.textes or {})
@@ -1033,6 +1055,8 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
     x, y = aligner(x), aligner(y)
     if type_ in ("texte", "note") and not (contenu or "").strip():
         raise ErreurDepot(msg("refus.schemas.ajouter_objet.7", type_=type_))
+    if type_ == "structure":
+        contenu = lire_structure_cadre(session, page.projet, contenu)
     if type_ == "ligne":
         if x2 is None or y2 is None:
             raise ErreurDepot(msg("refus.schemas.ajouter_objet.9"))
@@ -1044,7 +1068,7 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
     sommets = _points_polyligne(points) if type_ == "polyligne" else []
     if type_ == "polyligne" and not sommets:
         raise ErreurDepot(msg("refus.schemas.ajouter_objet.8"))
-    if type_ in ("cadre", "rectangle", "cercle", "ellipse"):
+    if type_ in ("cadre", "structure", "rectangle", "cercle", "ellipse"):
         largeur = largeur if largeur is not None else TAILLE_DEFAUT_OBJET[0]
         hauteur = largeur if type_ == "cercle" else (hauteur if hauteur is not None else TAILLE_DEFAUT_OBJET[1])
         if largeur <= 0 or hauteur <= 0:
@@ -1757,7 +1781,8 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
                 pt.id for pt in f.points if pt.id in bornes)
         groupes: dict[str, list[uuid.UUID]] = {}
         if f.definition is not None and f.definition.type in TYPES_TRAVERSANTS:
-            groupes["borne"] = [pt.id for pt in f.points]
+            if not f.proprietes.get("ouverte"):  # borne sectionnable ouverte (« Klemme geöffnet ») : côtés séparés
+                groupes["borne"] = [pt.id for pt in f.points]
         else:
             for pt in f.points:
                 if pt.point_logique:
@@ -2116,7 +2141,7 @@ def point_pont(f: Fonction, representes) -> PointConnexion | None:
 
 
 def _ponts(projet: Projet, bornes: Mapping[uuid.UUID, graphe.Borne]) -> tuple[list[tuple], list[tuple]]:
-    """Liaisons internes dues aux ponts (tous types), et paires de points des ponts câblés.
+    """Liaisons internes dues aux ponts (tous types, sauf un pont commutable ouvert), et paires de points des ponts câblés.
 
     Les bornes reliées par des ponts forment un groupe : tous leurs points représentés sont reliés,
     même si une borne intermédiaire n'est pas représentée."""
@@ -2131,6 +2156,8 @@ def _ponts(projet: Projet, bornes: Mapping[uuid.UUID, graphe.Borne]) -> tuple[li
     fil: list[tuple] = []
     for ap in projet.appareils:
         for p in ap.ponts:
+            if p.type == "commutable" and (p.proprietes or {}).get("ouvert"):
+                continue  # pont commutable ouvert : ne relie pas
             fonctions[p.borne_a_id], fonctions[p.borne_b_id] = p.borne_a, p.borne_b
             groupes[racine(p.borne_b_id)] = racine(p.borne_a_id)
             if p.type == "fil":
@@ -2139,7 +2166,10 @@ def _ponts(projet: Projet, bornes: Mapping[uuid.UUID, graphe.Borne]) -> tuple[li
                     fil.append((a.id, b.id))
     par_groupe: dict[uuid.UUID, list[uuid.UUID]] = {}
     for fid, f in fonctions.items():
-        par_groupe.setdefault(racine(fid), []).extend(pt.id for pt in f.points if pt.id in bornes)
+        points = sorted(f.points, key=lambda pt: pt.ordre)
+        if f.proprietes.get("ouverte"):  # borne ouverte : le pont ne relie que son premier point, pas les deux côtés
+            points = points[:1]
+        par_groupe.setdefault(racine(fid), []).extend(pt.id for pt in points if pt.id in bornes)
     liaisons = [paire for ids in par_groupe.values() for paire in zip(ids, ids[1:])]
     return liaisons, fil
 
