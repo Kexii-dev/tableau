@@ -2,24 +2,24 @@
 
 D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test ni serveur lancé).
 
-Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (depuis un article, ou vide), puis on pose ses fonctions depuis le navigateur d'appareils ; un symbole ne se pose jamais seul (`POST /pages/{id}/placements` exige `fonction`, `src/tableau/api_schemas.py`). EPLAN permet aussi de travailler **symbole d'abord** par son centre d'insertion : on pose un symbole, l'appareil naît avec un repère proposé. C'est l'écart le plus visible de ce fichier (lignes A). Les lignes qui décrivent l'API .NET ou les actions d'EPLAN sont « — » : tableau expose les mêmes fonctions par son API HTTP et sa CLI.
+Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (depuis un article, ou vide), puis on pose ses fonctions depuis le navigateur d'appareils ; un symbole ne se pose jamais seul (`POST /pages/{id}/placements` exige `fonction`, `src/tableau/api_schemas.py`). EPLAN permet aussi de travailler **symbole d'abord** par son centre d'insertion : on pose un symbole, l'appareil naît avec un repère proposé. C'était l'écart le plus visible de ce fichier (lignes A) ; comblé par le lot « pose symbole d'abord » (`tableau.db.depot_pose`, centre d'insertion de l'éditeur). Les lignes qui décrivent l'API .NET ou les actions d'EPLAN sont « — » : tableau expose les mêmes fonctions par son API HTTP et sa CLI.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 37 | 47 | 56 | 27 | 1 | 168 |
+| 40 | 44 | 56 | 27 | 1 | 168 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 2 | 14 | 88 |
+| 0 | 13 | 88 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-04-001 | Centre d'insertion : une entrée pour symboles, appareils, macros | navigateur d'appareils + onglet Macros | ◐ | A | pas de vue unique où l'on parcourt la bibliothèque de symboles, les articles et les macros pour poser ; le symbole n'est choisi qu'après la fonction (« Sélection de symboles », `editeur.js` l. 4617). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_d_einfuegezentrum.htm) |
-| E-04-076 | Ajouter des fonctions de quatre façons (symbole, macro, appareil, navigateur) | macro ✅, appareil depuis article ✅, navigateur ◐ | ◐ | A | manque l'ajout **par symbole** (poser un symbole crée la fonction et l'appareil) ; ajout d'une fonction seule seulement par un symbole dans une boîte noire. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xfctdefbrowsergui_h_funktioneneinfuegen.htm) |
+| E-04-001 | Centre d'insertion : une entrée pour symboles, appareils, macros | centre d'insertion (onglet Insertion de l'éditeur) | ✅ | A | onglet **Insertion** du panneau gauche : symboles de la bibliothèque du type de la page (par définition de fonction), articles (par catégorie), macros (par type), recherche et favoris ; un clic arme la pose (symbole d'abord, article → appareil avec l'article, macro → insertion) ; Insertion › Symbole…, Insertion › Centre d'insertion… (`src/tableau/editeur/editeur.js`, `armerSymbole`). Pas de fil d'Ariane (E-04-002). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_d_einfuegezentrum.htm) |
+| E-04-076 | Ajouter des fonctions de quatre façons (symbole, macro, appareil, navigateur) | par symbole ✅, macro ✅, appareil depuis article ✅, navigateur ◐ | ✅ | A | poser un symbole sans appareil crée la fonction et l'appareil (`tableau.db.depot_pose.poser_symbole`, `POST /pages/{id}/placements` sans `fonction`, `tableau symbole placer` sans repère) ; repère existant : fonction libre de l'article reprise, sinon fonction auxiliaire ajoutée. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xfctdefbrowsergui_h_funktioneneinfuegen.htm) |
 | E-04-002 | Fil d'Ariane et navigation clavier du centre d'insertion | non | ❌ | C | dépend de E-04-001 |
 | E-04-003 | Poser par glisser, double-clic, Entrée ; pose répétée jusqu'à Échap | glisser du navigateur, clic | ◐ | B | glisser-déposer d'une fonction ou d'un appareil (guide 04) ; pas de pose répétée du même objet |
 | E-04-005 | Liste des derniers objets insérés | non | ❌ | C | aucun « récent » hors projets récents |
@@ -33,7 +33,7 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-013 | Tuiles d'aperçu et table d'informations | non | ❌ | C | la sélection de symboles est une liste sans aperçu |
 | E-04-153 | Raccourcis Ins, Alt+Ins, M | non | ❌ | C | dépend de E-04-001 |
 | E-04-155 | Affectations dans la gestion des étiquettes | non | ❌ | C | |
-| E-04-018 | Appareils généraux et spéciaux ; appareil général posé par la sélection de symboles | appareils créés depuis le navigateur | ◐ | B | repère proposé (suivant libre) à la création ; pas de création par la pose d'un symbole (cf. E-04-076) |
+| E-04-018 | Appareils généraux et spéciaux ; appareil général posé par la sélection de symboles | appareils créés depuis le navigateur ou à la pose d'un symbole | ✅ | B | repère proposé à la création et à la pose (numérotation en ligne, `depot_pose`) |
 | E-04-021 | Fenêtre « repère complet » | renommer + structure | ◐ | C | « Renommer le repère… » et structure dans « Propriétés de l'appareil » ; pas de fenêtre qui recompose le repère complet champ par champ |
 | E-04-022 | Repère proposé, « trouver un nouveau repère » (Ctrl+N) | proposé à la création | ◐ | C | repère vide → suivant libre (guide 04) ; pas de commande sur un repère déjà saisi |
 | E-04-023 | Sous-classes d'identifiants | lettres de classe seulement | ❌ | C | `LettreClasse` du standard, sans sous-classe |
@@ -84,7 +84,7 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-088 | Affecter les données d'une fonction du navigateur à un composant | non | ❌ | C | |
 | E-04-090 | Autres entrées du menu du navigateur | numéroter, supprimer, aller à | ◐ | C | pas de marque de révision ni de liste de résultats |
 | E-04-091 | Appareils mécaniques en implantation | articles placés en implantation | ◐ | C | `implantation placer` place l'article d'un appareil ; pas de définition « mécanique » |
-| E-04-092 | Deux approches de travail (appareil d'abord / schéma d'abord) | appareil d'abord seulement | ◐ | B | cf. E-04-076 ; pas d'import d'une liste d'appareils prévue |
+| E-04-092 | Deux approches de travail (appareil d'abord / schéma d'abord) | appareil d'abord et symbole d'abord (E-04-076) | ◐ | B | pas d'import d'une liste d'appareils prévue |
 | E-04-094 | Liste d'appareils surveillée (pré-planification) | non | ❌ | C | |
 | E-04-095 | Édition de la liste d'appareils | non | ❌ | C | |
 | E-04-096 | Modules et groupes d'appareils | ensembles d'articles | ◐ | C | `Article.est_ensemble`, `composition` ; pas de groupe d'appareils |

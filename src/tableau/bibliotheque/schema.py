@@ -1118,6 +1118,8 @@ class AppareilImplantationMacro(Modele):
     rail: str | None = None
     article: int = Field(default=0, ge=0)
     """Rang de l'article placé (0 : l'article principal ; 1, 2… : articles supplémentaires de la fonction)."""
+    degagements: Degagements | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Dégagements de montage propres au placement (vus de face avant rotation) ; absent : ceux de l'article."""
 
 
 class ContenuMacro(Modele):
@@ -1241,6 +1243,21 @@ class EntreeDictionnaire(Modele):
     ne_pas_traduire: bool = Field(default=False, exclude_if=lambda v: not v)
     """Mot à ne pas traduire (« Nicht zu übersetzende Wörter » d'EPLAN) : repris tel quel dans toutes les langues,
     jamais signalé manquant ni exporté. Sans `textes`."""
+
+
+# --- Surcharges et masquage (gestion des articles de l'atelier) ------------------------------------------
+
+
+class SurchargeArticle(Modele):
+    """Article d'un autre fichier du profil modifié dans l'atelier (gestion des articles d'EPLAN) : **copie complète**
+    écrite dans `articles/atelier.yaml`, qui remplace la définition d'origine au chargement. Le fichier d'origine (saisi
+    à la main, importé d'un catalogue) n'est jamais réécrit. `empreinte_origine` : celle de l'original au moment de la
+    surcharge ; l'original changé depuis (catalogue réimporté) est signalé, la surcharge l'emporte toujours."""
+
+    article: Article
+    origine: str | None = Field(default=None, max_length=300)
+    """Fichier d'origine, relatif à `bibliotheque/` (indicatif : l'original est retrouvé par sa clé)."""
+    empreinte_origine: str | None = Field(default=None, max_length=64)
 
 
 # --- Bibliothèque ---------------------------------------------------------------

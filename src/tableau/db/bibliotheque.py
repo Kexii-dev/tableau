@@ -113,6 +113,9 @@ class Article(Versionne, Trace, Base):
     """Câble confectionné : fiches comprises, [{"nom": "X1", "article": "fab:ref"}]."""
     pe_multiples: Mapped[bool] = mapped_column(Boolean, default=False)
     """Câble : plusieurs conducteurs PE admis (« Mehrere PE-Adern zulässig » d'EPLAN), repris par le câble posé."""
+    masque: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    """Masqué (gestion des articles de l'atelier, `masques` de `articles/atelier.yaml`) ou retiré des fichiers mais
+    encore employé par un projet : gardé pour les projets, plus proposé à la sélection (recherche, liste)."""
 
     fabricant: Mapped[Fabricant] = relationship()
     identifiants: Mapped[list[IdentifiantArticle]] = relationship(back_populates="article", cascade="all, delete-orphan")

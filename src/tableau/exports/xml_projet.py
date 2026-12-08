@@ -373,6 +373,8 @@ def _pages(racine: ET.Element, session: Session, projet: Projet, ids: _Ids, rapp
                         _sous(ilot, "sommet", x=float(px), y=float(py))
             elif balise in ("objet-implantation", "accessoire-implantation"):
                 _dict(eo, "proprietes", "propriete", "nom", o.proprietes)
+            elif balise == "placement-implantation":  # dégagements de montage propres au placement (sinon l'article)
+                _json(eo, "degagements", o.degagements)
             elif balise == "bord-macro":
                 _dict(eo, "description", "texte", "langue", o.description)
                 if o.attribution_manuelle:  # objets affectés à la main : leurs identifiants dans le fichier

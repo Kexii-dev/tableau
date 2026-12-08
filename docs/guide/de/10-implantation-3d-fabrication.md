@@ -81,6 +81,29 @@ seinem Symbol; vom Schaltplan aus führt «Gehe zu» zu seinem Aufbau.
 
 Der Montageaufbau-Navigator stellt auch **Massstab**, **Bemassung** und **Ansicht** der Seite ein.
 
+### Einbauabstände {#degagements-de-montage}
+
+Ein Artikel kann freien Raum um sich verlangen (oben, unten, links, rechts, in mm), für die Wärme oder den Zugang:
+das sind seine **Einbauabstände**, aus den Herstellerdaten (EDZ) übernommen oder in der Artikelwerkstatt erfasst. Im
+Montageaufbau:
+
+- **Ansicht › Einbauabstände** zeigt oder verbirgt das blau schraffierte Band um die Betriebsmittel, die welche haben
+  (nur im Editor, nicht gedruckt). Beim Platzieren zeigt die gestrichelte Linie die des zu platzierenden
+  Betriebsmittels.
+- **Beim Platzieren** auf einer Tragschiene setzt sich ein Betriebsmittel hinter das letzte, im Abstand des grösseren
+  der beiden gegenüberliegenden Einbauabstände; das Fangen rastet ein Betriebsmittel auch am Rand des Einbauabstands
+  seines Nachbarn ein. Ragt ein Nachbar oder ein Kabelkanal in einen Einbauabstand, werden beide rot umrandet und die
+  Statusleiste sagt es.
+- **Die Prüfung** «Betriebsmittel im Einbauabstand» (`implantation.degagement`, einstellbar unter **Extras ›
+  Prüfungen und Prüfschema…**) meldet ein Betriebsmittel, ein Schienenzubehör oder einen Kabelkanal im Einbauabstand eines
+  Betriebsmittels. Zwei Einbauabstände dürfen sich überlappen: der freie Raum wird geteilt.
+- Rechtsklick auf ein platziertes Betriebsmittel › **Einbauabstände…**: eigene Einbauabstände dieser Platzierung, in
+  der Vorderansicht vor der Drehung (sie drehen sich mit), oder die des Artikels (Kästchen angekreuzt).
+  <kbd>Strg+Z</kbd> macht es rückgängig.
+- **3D-Ansicht**: die Schaltfläche **Einbauabstände** zeigt sie als transparente blaue Körper.
+
+In der Befehlszeile: `tableau implantation degagements PROFIL PROJEKT SEITE --haut 20 --gauche 10 -- -K1`.
+
 ## Drähte routen {#router-les-fils}
 
 **Projekt › Drähte routen…** berechnet den Weg jedes Drahts und jedes Kabels durch die Kabelkanäle, von Anschluss

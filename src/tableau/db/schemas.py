@@ -656,6 +656,10 @@ class PlacementImplantation(Trace, Base):
     rang_article: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     """Article placé (EPLAN place chaque article d'un appareil séparément) : rang dans la liste ordonnée des
     articles de la fonction, 0 pour l'article principal, 1, 2… pour les articles supplémentaires."""
+    degagements: Mapped[dict | None] = mapped_column()
+    """Dégagements de montage propres au placement (`{haut, bas, gauche, droite}` en mm, vus de face **avant
+    rotation**, comme ceux de l'article) : ils remplacent ceux de l'article (EPLAN : le dégagement est une propriété du
+    placement, reprise de l'article). None : ceux de l'article (`tableau.db.depot_implantation.degagements_effectifs`)."""
 
     page: Mapped[Page] = relationship(back_populates="placements_implantation")
     fonction: Mapped[Fonction] = relationship(back_populates="implantations")

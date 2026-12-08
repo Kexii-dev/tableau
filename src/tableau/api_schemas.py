@@ -55,7 +55,8 @@ import `POST /profils/{code}/projets.xml?code_projet=NOUVEAU` (corps : le fichie
 un projet existant `POST /projets/{id}/projet.xml` (`?pages_existantes=refuser|ajouter|ecraser`, `?simuler=true`) ;
 implantation 2D (navigateur d'implantation `GET|PATCH /pages/{id}/implantation` : échelle, cotes, appareils du lieu de
 montage placés ou non ; `POST /pages/{id}/implantation` place un appareil ou une fonction, `POST /pages/{id}/objets_implantation`
-pose une armoire, une plaque, un rail ou une goulotte, `PATCH|DELETE /placements_implantation/{id}` (dont `rotation` : 0, 90, 180, 270),
+pose une armoire, une plaque, un rail ou une goulotte, `PATCH|DELETE /placements_implantation/{id}` (dont `rotation` : 0, 90, 180, 270, et `degagements` : dégagements de
+montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'article),
 `POST /objets_implantation/{id}/accessoires` pose un accessoire de rail (butée, plaque d'extrémité, séparateur),
 `PATCH|DELETE /accessoires_implantation/{id}`, pose assistée (`centrer`, `longueur: "auto"` à la pose ;
 `POST /objets_implantation/{id}/centrer`, `GET /pages/{id}/implantation/longueur_libre`, `POST /pages/{id}/implantation/aligner`),
@@ -352,8 +353,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                              "constats": [_constat(c) for c in exc.constats]}, status_code=422)
 
     from tableau.db.acces import ErreurDroit
-    from tableau.db.depot_ecriture_profil import ErreurExiste
+    from tableau.db.depot_ecriture_profil import ErreurExiste, ErreurUtilise
     from tableau.db.verrous import ErreurVerrou
+
+    @app.exception_handler(ErreurUtilise)
+    def _refus_utilise(_request: Request, exc: ErreurUtilise) -> JSONResponse:
+        """Gestion des articles : l'article à masquer ou supprimer est employé par des projets (409, `utilise` : leurs
+        codes) ; l'éditeur demande confirmation, puis rejoue la demande avec `confirmer`."""
+        return JSONResponse({"detail": texte_erreur(exc), "constats": [], "utilise": exc.projets}, status_code=409)
 
     @app.exception_handler(ErreurExiste)
     def _refus_existe(_request: Request, exc: ErreurExiste) -> JSONResponse:
@@ -2381,6 +2388,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                        nombre(corps, "x"), nombre(corps, "y"), int(corps.get("rotation") or 0),
                                        corps.get("variante") or None, miroir=bool(corps.get("miroir", False)))
         conducteurs = corps.get("conducteurs")
+        if not corps.get("fonction"):  # pose « symbole d'abord » : fonction et appareil créés à la pose, comme EPLAN
+            from tableau.db.depot_pose import poser_symbole
+
+            return poser_symbole(s, page, nombre(corps, "x"), nombre(corps, "y"), corps.get("symbole") or None,
+                                 corps.get("repere") or None, corps.get("article") or None, corps.get("lettre") or None,
+                                 corps.get("texte"), corps.get("variante") or None, int(corps.get("rotation") or 0),
+                                 bool(corps.get("miroir", False)), int(conducteurs) if conducteurs not in (None, "") else None,
+                                 corps.get("type_representation") or None)
         return ds.placer(s, page, objet(s, Fonction, str(corps["fonction"])), nombre(corps, "x"), nombre(corps, "y"),
                          corps.get("symbole"), int(corps.get("rotation", 0)), bool(corps.get("miroir", False)),
                          int(conducteurs) if conducteurs not in (None, "") else None, corps.get("variante"),
@@ -2392,8 +2407,28 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         `rotation` et `miroir`, `conducteurs` (représentation unifilaire : nombre de conducteurs de la barre oblique),
         `type_representation` (`principale` ou `paire` : renvoi de paire ; vue d'ensemble sur une page `vue_ensemble`) ;
         `macro` : code d'une macro de symbole choisie dans la sélection de symboles (sa représentation est posée pour la
-        fonction, `rotation` la tourne entière, `miroir` la retourne)."""
+        fonction, `rotation` la tourne entière, `miroir` la retourne).
+
+        **Pose « symbole d'abord »** (sans `fonction`, comme EPLAN) : `symbole` (code) et/ou `article` ; facultatifs :
+        `repere` (défaut : proposé par la numérotation en ligne, `GET /pages/{id}/repere_propose` ; repère existant :
+        le symbole devient une fonction de cet appareil), `lettre` (si la définition n'en donne pas), `texte` (texte de
+        fonction). Appareil, fonction et symbole sont une seule écriture, annulée d'un coup (`tableau.db.depot_pose`)."""
         return ok(placer_fonction(s, objet(s, Page, ident), corps))
+
+    @app.get("/pages/{ident}/repere_propose")
+    def repere_propose(ident: str, s: L, symbole: str | None = None, article: str | None = None, x: float = 0.0,
+                       y: float = 0.0, lettre: str | None = None) -> dict[str, Any]:
+        """Repère proposé par la numérotation en ligne pour un symbole (ou un article) posé en (`x`, `y`) : `repere`,
+        `identifiant`, `structure`, `lettre`. Sans lettre de classe connue : `repere` vide et `raison` (le repère est à
+        saisir). Comme la boîte « Propriétés (éléments) » d'EPLAN à la pose."""
+        from tableau.db.depot_pose import proposer_repere
+
+        page = objet(s, Page, ident)
+        try:
+            return proposer_repere(s, page, symbole or None, article or None, x, y, lettre or None).en_dict()
+        except ErreurDepot as exc:
+            return {"repere": None, "identifiant": None, "structure": None, "lettre": None, "existe": False,
+                    "raison": texte_erreur(exc)}
 
     @app.post("/pages/{ident}/points_pose")
     def points_pose(ident: str, request: Request, corps: B) -> dict[str, Any]:
@@ -2412,6 +2447,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             try:
                 if corps.get("code"):
                     macro(s, page, corps, x0, y0)
+                elif not corps.get("fonction"):  # symbole d'abord : pose d'essai sur un appareil provisoire
+                    from tableau.db.depot_pose import apercu_symbole
+
+                    apercu_symbole(s, page, x0, y0, corps.get("symbole") or None, corps.get("article") or None,
+                                   corps.get("variante") or None, int(corps.get("rotation") or 0),
+                                   bool(corps.get("miroir", False)))
                 else:
                     placer_fonction(s, page, {**corps, "x": x0, "y": y0})
                 s.flush()
@@ -3034,6 +3075,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if isinstance(o, (PlacementSymbole, SymboleLiaison, PlacementImplantation)) and any(
                 k in corps for k in ("rotation", "miroir", "variante")):
             ds.tourner(s, o, corps.get("rotation"), corps.get("miroir"), corps.get("variante"))
+        if isinstance(o, PlacementImplantation) and "degagements" in corps:
+            # dégagements de montage propres au placement ({haut, bas, gauche, droite}, vus de face avant rotation ;
+            # un côté absent garde sa valeur) ; null : ceux de l'article (Einbauabstand du placement d'EPLAN)
+            di.regler_degagements(s, o, corps["degagements"])
         if isinstance(o, SymboleLiaison) and "cibles" in corps:
             ds.regler_cibles(s, o, corps["cibles"] or None)
         if isinstance(o, SymboleLiaison) and "representation" in corps:

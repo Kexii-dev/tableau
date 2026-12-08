@@ -8,18 +8,18 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 24 | 24 | 49 | 25 | 1 | 123 |
+| 26 | 23 | 48 | 25 | 1 | 123 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 2 | 3 | 69 |
+| 0 | 3 | 69 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-05-011 | Démarche de dessin : charger, trouver, poser le symbole, saisir l'appareil | appareil d'abord | ◐ | A | on crée l'appareil puis on pose ses fonctions ; impossible de poser d'abord un symbole trouvé dans la bibliothèque. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xsbgui_k_vorgehensweise.htm) |
-| E-05-012 | Poser un même symbole plusieurs fois (un nouvel appareil à chaque clic) | non | ❌ | A | une fonction se pose une fois ; pas de pose en série d'un symbole qui crée chaque fois un appareil au repère suivant. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xsbgui_h_symboleplatzieren.htm) |
+| E-05-011 | Démarche de dessin : charger, trouver, poser le symbole, saisir l'appareil | symbole d'abord ou appareil d'abord | ✅ | A | centre d'insertion : choisir le symbole, le poser, la boîte de propriétés propose le repère (modifiable) et le texte de fonction ; appareil d'abord inchangé. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xsbgui_k_vorgehensweise.htm) |
+| E-05-012 | Poser un même symbole plusieurs fois (un nouvel appareil à chaque clic) | pose en série | ✅ | A | l'outil reste armé après la pose : chaque clic pose le même symbole avec le repère suivant, Échap termine (`poserNouveau` de l'éditeur). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xsbgui_h_symboleplatzieren.htm) |
 | E-05-001 | Symbole : dessin, points de connexion, emplacements de propriétés | SVG + ports | ◐ | C | pas d'emplacements de propriétés dans le symbole : repère, article, renvois sont placés par le noyau à droite du symbole (guide 04) |
 | E-05-002 | Un symbole pour zéro, une ou plusieurs fonctions | zéro (angle, T) ou une | ◐ | C | `Symbole.definition` unique ; un disjoncteur-moteur = plusieurs fonctions se dessine par une macro de symbole |
 | E-05-004 | Bibliothèques livrées (IEC, unifilaire, fluide, NFPA, GOST…) | profil de démonstration | ◐ | B | quelques symboles de démonstration et renvois IEC 60617 (`iec60617`) ; pas de bibliothèque complète livrée |

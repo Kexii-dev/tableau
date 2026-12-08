@@ -78,7 +78,7 @@ VERIFIABLES_EN_LIGNE = frozenset({
     "macro.bord_double", "macro.bord_vide", "macro.bord_symbole", "macro.bord_reference",
     # page d'implantation touchée : ce qui y est posé
     "implantation.chevauchement", "implantation.hors_plaque", "implantation.rail_plein", "implantation.dimensions",
-    "implantation.vue", "implantation.depassement",
+    "implantation.vue", "implantation.depassement", "implantation.degagement",
     # lieu de montage d'une page d'implantation touchée : son modèle 3D (Pro Panel)
     "implantation.collision", "implantation.profondeur", "implantation.porte", "implantation.vue_cote",
     # réseau de routage du lieu de montage (Pro Panel, étape 2) ; le routage lui-même demande le schéma : hors ligne
@@ -157,6 +157,7 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("traduction", "traduction", A, "libellé du standard sans traduction", "Stammdatentext ohne Übersetzung", "standard text without translation", "standard"),
     # --- bibliothèque --------------------------------------------------------------------
     _r("bibliotheque.doublon", "bibliotheque", E, "élément de bibliothèque en double", "Doppeltes Stammdatenelement", "duplicate library item", "bibliotheque"),
+    _r("bibliotheque.surcharge", "bibliotheque", A, "surcharge ou masque d'article à revoir", "Zu prüfende Artikelüberschreibung oder -ausblendung", "part override or hiding to review", "bibliotheque"),
     _r("bibliotheque.reference", "bibliotheque", E, "référence inconnue", "Unbekannte Referenz", "unknown reference", "bibliotheque"),
     _r("bibliotheque.identifiant", "bibliotheque", E, "identifiant d'article invalide", "Ungültige Artikelkennung", "invalid part number", "bibliotheque"),
     _r("bibliotheque.composition", "bibliotheque", E, "composition d'ensemble invalide", "Ungültige Baugruppen-Zusammensetzung", "invalid assembly composition", "bibliotheque"),
@@ -335,6 +336,8 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("implantation.non_place", "implantation", I, "article non placé", "Artikel nicht platziert", "part not placed"),
     _r("implantation.vue", "implantation", A, "appareil placé dans une autre vue que sa fixation",
        "Betriebsmittel in einer Ansicht platziert, die nicht zur Befestigung passt", "device placed in a view that does not match its mounting"),
+    _r("implantation.degagement", "implantation", A, "appareil dans un dégagement de montage", "Betriebsmittel im Einbauabstand",
+       "device within a mounting clearance"),
     _r("implantation.depassement", "implantation", A, "dépasse de la porte ou de l'armoire", "Ragt über Tür oder Gehäuse hinaus", "protrudes beyond the door or the enclosure"),
     # Pro Panel (modèle 3D tiré de l'implantation)
     _r("implantation.collision", "implantation", A, "collision en 3D", "Kollision im 3D-Aufbau", "3D collision"),

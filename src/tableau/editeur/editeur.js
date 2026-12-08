@@ -63,8 +63,8 @@
 
 import { PAS_ANGLE, PAS_TENSION, borner as bornerCourbe, construire as construireCourbe, collisions as collisionsCourbe, echantillonner,
   points as pointsCourbe, sensEffectif } from "./courbe_trace.js";
-import { PROFIL_DEFAUT, RAYON_AIMANT, aimanter, armoireSous, ecarts as ecartsAimant, longueurLibre, positionCentree,
-  profilPrecedent } from "./aimant_implantation.js";
+import { PROFIL_DEFAUT, RAYON_AIMANT, aimanter, armoireSous, ecarts as ecartsAimant, empietements, longueurLibre, positionCentree,
+  profilPrecedent, tournerDegagements, zoneDegagement } from "./aimant_implantation.js";
 import { RAYON_AIMANT_SCHEMA, aimanter as aimanterSchema, placer as placerPoints, reperes as reperesSchema } from "./aimant_schema.js";
 
 const T = {
@@ -367,6 +367,11 @@ const T = {
     dessin_depart: "Bout de départ", dessin_arrivee: "Bout d'arrivée",
     dessin_aligne: "P{p} : aligné tangentiellement, courbure {k}", dessin_aligne_fait: "P{p} aligné tangentiellement sur {o}",
     dessin_sans_arete: "aucune arête d'objet sous le curseur", dessin_aligner_point: "Ajouter d'abord un point de passage",
+    degagements_montage: "Dégagements de montage", degagements_montage_titre: "Montrer autour des appareils placés leurs dégagements de montage (hachure bleue ; affichage de l'éditeur, pas imprimé)",
+    a_degagements_appareil: "Dégagements de montage…", degagements_titre: "Dégagements de montage {r}", degagement_haut: "Haut (mm)",
+    degagement_bas: "Bas (mm)", degagement_gauche: "Gauche (mm)", degagement_droite: "Droite (mm)", degagements_article: "Ceux de l'article",
+    degagements_aide: "Espace à laisser libre autour de l'appareil, vu de face avant rotation (il tourne avec l'appareil). Propres à ce placement, ou ceux de l'article.",
+    empietement_degagement: "Dégagement de montage : {n} trop près", degagements_3d: "Dégagements", degagements_3d_titre: "Montrer les dégagements de montage des appareils en volumes transparents",
     traces_page: "Tracés dessinés", traces_page_titre: "Afficher sur la page les tracés dessinés du lieu de montage (affichage de l'éditeur, pas imprimé) ; clic sur un tracé : l'ouvrir dans l'outil « Dessiner le tracé »",
     traces_page_survol: "{f} · {mm} mm · clic : modifier le tracé", traces_page_aucun: "aucun tracé dessiné dans ce lieu de montage",
     aide_trace: "Tracé dessiné vu de face : clic : ajouter un point (accroché aux raccordements, aux goulottes, chemins, passages et plages ; sinon libre, à la profondeur réglée) · Ctrl + clic : insérer · glisser un point : le déplacer · Suppr : supprimer le point choisi · Retour arrière : annuler le dernier point · Échap : quitter · Origine, Fin : courbure · Tab, Maj + Tab : tangente · A : alignement tangentiel sur l'arête d'un objet (Maj + clic : sens inverse) · clic sur le raccordement d'arrivée ou Entrée : valider · Alt + glisser : déplacer la vue",
@@ -662,6 +667,16 @@ const T = {
     accueil_revision_en_cours: "Révision {i} en cours", accueil_revision_brouillon: "Révision en cours", accueil_version: "tableau {v}",
     accueil_col_projet: "Projet", accueil_col_modifie: "Modifié", accueil_col_pages: "Pages", accueil_col_appareils: "Appareils",
     accueil_col_revision: "Révision",
+    // Pose « symbole d'abord » et centre d'insertion
+    a_inserer_symbole: "Symbole…", a_centre_insertion: "Centre d'insertion…", onglet_insertion: "Insertion",
+    centre_insertion: "Centre d'insertion", ci_rechercher: "Chercher un symbole, un article ou une macro", ci_genre: "Afficher",
+    ci_symboles: "Symboles", ci_articles: "Articles", ci_macros: "Macros", ci_favoris: "Favoris", ci_categorie: "Catégorie",
+    ci_toutes: "Toutes", ci_favori: "Favori (ajouter ou retirer)", ci_vide: "Rien à afficher",
+    ci_aide: "Cliquer sur un symbole ou un article, puis sur la page : l'appareil est créé à la pose avec le repère suivant. Chaque clic pose le suivant ; Échap termine.",
+    ci_page_schema: "Ouvrir une page de schéma pour poser un symbole", ci_proprietes: "Propriétés : {s}", ci_repere: "Repère",
+    ci_repere_aide: "Proposé par la numérotation ; un repère existant ajoute la fonction à cet appareil", ci_texte_fonction: "Texte de fonction",
+    ci_pose: "{r} posé · cliquer pour le suivant, Échap termine",
+    aide_poser_symbole: "Cliquer sur la page pour poser {f} (nouvel appareil, repère proposé) · variante {v} (admises : {va}) · Tab variante suivante · R tourner · M miroir · Échap termine",
   },
   de: {
     nouvelle_page: "+ Seite", supprimer_page: "Seite löschen", selection: "Auswahl", angle: "Winkel", t: "T",
@@ -959,6 +974,11 @@ const T = {
     dessin_depart: "Anfang", dessin_arrivee: "Ende",
     dessin_aligne: "P{p}: tangential ausgerichtet, Krümmung {k}", dessin_aligne_fait: "P{p} tangential an {o} ausgerichtet",
     dessin_sans_arete: "keine Objektkante unter dem Cursor", dessin_aligner_point: "Zuerst einen Stützpunkt setzen",
+    degagements_montage: "Einbauabstände", degagements_montage_titre: "Die Einbauabstände um die platzierten Betriebsmittel anzeigen (blaue Schraffur; nur im Editor, nicht gedruckt)",
+    a_degagements_appareil: "Einbauabstände…", degagements_titre: "Einbauabstände {r}", degagement_haut: "Oben (mm)",
+    degagement_bas: "Unten (mm)", degagement_gauche: "Links (mm)", degagement_droite: "Rechts (mm)", degagements_article: "Die des Artikels",
+    degagements_aide: "Freizuhaltender Raum um das Betriebsmittel, Vorderansicht vor der Drehung (er dreht sich mit). Eigene der Platzierung oder die des Artikels.",
+    empietement_degagement: "Einbauabstand: {n} zu nah", degagements_3d: "Einbauabstände", degagements_3d_titre: "Die Einbauabstände der Betriebsmittel als transparente Körper anzeigen",
     traces_page: "Gezeichnete Strecken", traces_page_titre: "Gezeichnete Verlegestrecken des Montageorts auf der Seite anzeigen (nur im Editor, nicht gedruckt); Klick auf eine Strecke: im Werkzeug «Verlegestrecke zeichnen» öffnen",
     traces_page_survol: "{f} · {mm} mm · Klick: Strecke bearbeiten", traces_page_aucun: "keine gezeichnete Verlegestrecke in diesem Montageort",
     aide_trace: "Gezeichnete Verlegestrecke in der Vorderansicht: Klick: Punkt hinzufügen (gefangen an Anschlusspunkten, Kabelkanälen, Routingpfaden, Durchbrüchen und Verlegebereichen; sonst frei, in der eingestellten Tiefe) · Strg + Klick: einfügen · Punkt ziehen: verschieben · Entf: gewählten Punkt löschen · Rücktaste: letzten Punkt zurücknehmen · Esc: beenden · Pos1, Ende: Krümmung · Tab, Umschalt + Tab: Tangente · A: tangential an einer Objektkante ausrichten (Umschalt + Klick: Gegenrichtung) · Klick auf den Zielanschluss oder Enter: übernehmen · Alt + ziehen: Ansicht verschieben",
@@ -1254,6 +1274,15 @@ const T = {
     accueil_revision_en_cours: "Revision {i} in Arbeit", accueil_revision_brouillon: "Revision in Arbeit", accueil_version: "tableau {v}",
     accueil_col_projet: "Projekt", accueil_col_modifie: "Geändert", accueil_col_pages: "Seiten", accueil_col_appareils: "Betriebsmittel",
     accueil_col_revision: "Revision",
+    a_inserer_symbole: "Symbol…", a_centre_insertion: "Einfügezentrum…", onglet_insertion: "Einfügen",
+    centre_insertion: "Einfügezentrum", ci_rechercher: "Symbol, Artikel oder Makro suchen", ci_genre: "Anzeigen",
+    ci_symboles: "Symbole", ci_articles: "Artikel", ci_macros: "Makros", ci_favoris: "Favoriten", ci_categorie: "Kategorie",
+    ci_toutes: "Alle", ci_favori: "Favorit (hinzufügen oder entfernen)", ci_vide: "Nichts anzuzeigen",
+    ci_aide: "Auf ein Symbol oder einen Artikel klicken, dann auf die Seite: das Betriebsmittel wird beim Platzieren mit dem nächsten BMK erzeugt. Jeder Klick platziert das nächste; Esc beendet.",
+    ci_page_schema: "Eine Schaltplanseite öffnen, um ein Symbol zu platzieren", ci_proprietes: "Eigenschaften: {s}", ci_repere: "BMK",
+    ci_repere_aide: "Von der Nummerierung vorgeschlagen; ein bestehendes BMK fügt die Funktion diesem Betriebsmittel hinzu", ci_texte_fonction: "Funktionstext",
+    ci_pose: "{r} platziert · klicken für das nächste, Esc beendet",
+    aide_poser_symbole: "Auf die Seite klicken, um {f} zu platzieren (neues Betriebsmittel, BMK vorgeschlagen) · Variante {v} (zulässig: {va}) · Tab nächste Variante · R drehen · M spiegeln · Esc beendet",
   },
   en: {
     nouvelle_page: "+ Page", supprimer_page: "Delete page", selection: "Selection", angle: "Angle", t: "T",
@@ -1452,9 +1481,9 @@ const T = {
     recherche_page_seule: "Open page only", recherche_categories: "Search in", recherche_jokers: "Placeholders: * several characters, ? one character",
     a_chercher: "Find", recherche_bilan: "{n} result(s)", recherche_tronquee: "{n} results (list cut)", recherche_choisis: "{n} selected",
     cat_repere: "Device tags", cat_libelle: "Function texts", cat_proprietes: "Properties", cat_automate: "PLC addresses", cat_texte: "Free texts",
-    cat_liaison: "Connection numbers", cat_potentiel: "Potentials", cat_page: "Pages", cat_revision: "Revisions",
+    cat_liaison: "Connection numbers", cat_potentiel: "Potentials", cat_page: "Page names", cat_revision: "Revisions",
     rch_identifiant: "Device tag", rch_libelle: "Text", rch_proprietes: "Property", rch_contenu: "Text", rch_textes: "Text", rch_numero: "Connection number",
-    rch_nom: "Name", rch_cle: "Interruption point", rch_adresse: "Address", rch_mnemonique: "Symbolic address", rch_description: "Description",
+    rch_nom: "Name", rch_cle: "Interruption point", rch_adresse: "Address", rch_mnemonique: "Symbolic address", rch_description: "Revision description",
     resultat_choisir: "Select for replace", resultat_non_modifiable: "Not modifiable: {r}", resultat_aller: "Go to the object",
     remplacer_par: "Replace with", remplacer_portee: "Replace in", remplacer_choisis: "the selected results ({n})", remplacer_tous: "all results",
     remplacer_bilan: "{n} value(s) replaced, {r} refused (Ctrl+Z undoes)", remplacer_refuse: "Refused: {r}",
@@ -1553,6 +1582,11 @@ const T = {
     dessin_depart: "Start", dessin_arrivee: "End",
     dessin_aligne: "P{p}: aligned tangentially, curvature {k}", dessin_aligne_fait: "P{p} aligned tangentially to {o}",
     dessin_sans_arete: "no object edge under the cursor", dessin_aligner_point: "Add a control point first",
+    degagements_montage: "Mounting clearances", degagements_montage_titre: "Show the mounting clearances around the placed devices (blue hatching; editor display, not printed)",
+    a_degagements_appareil: "Mounting clearances…", degagements_titre: "Mounting clearances {r}", degagement_haut: "Top (mm)",
+    degagement_bas: "Bottom (mm)", degagement_gauche: "Left (mm)", degagement_droite: "Right (mm)", degagements_article: "Those of the part",
+    degagements_aide: "Space to keep free around the device, front view before rotation (it turns with the device). Specific to this placement, or those of the part.",
+    empietement_degagement: "Mounting clearance: {n} too close", degagements_3d: "Clearances", degagements_3d_titre: "Show the mounting clearances of the devices as transparent volumes",
     traces_page: "Drawn tracks", traces_page_titre: "Show the drawn routing tracks of the mounting location on the page (editor display, not printed); click a track: open it in the “Draw routing track” tool",
     traces_page_survol: "{f} · {mm} mm · click: edit the track", traces_page_aucun: "no drawn routing track in this mounting location",
     aide_trace: "Drawn routing track in front view: click: add a point (snapped to connection points, wire ducts, routing paths, wiring openings and routing ranges; otherwise free, at the set depth) · Ctrl + click: insert · drag a point: move it · Delete: remove the chosen point · Backspace: undo the last point · Esc: quit · Home, End: curvature · Tab, Shift + Tab: tangent · A: align tangentially to an object edge (Shift + click: reverse direction) · click the target connection point or Enter: confirm · Alt + drag: pan",
@@ -1844,6 +1878,15 @@ const T = {
     accueil_revision_en_cours: "Revision {i} in progress", accueil_revision_brouillon: "Revision in progress", accueil_version: "tableau {v}",
     accueil_col_projet: "Project", accueil_col_modifie: "Modified", accueil_col_pages: "Pages", accueil_col_appareils: "Devices",
     accueil_col_revision: "Revision",
+    a_inserer_symbole: "Symbol…", a_centre_insertion: "Insert center…", onglet_insertion: "Insert",
+    centre_insertion: "Insert center", ci_rechercher: "Search a symbol, part or macro", ci_genre: "Show",
+    ci_symboles: "Symbols", ci_articles: "Parts", ci_macros: "Macros", ci_favoris: "Favorites", ci_categorie: "Category",
+    ci_toutes: "All", ci_favori: "Favorite (add or remove)", ci_vide: "Nothing to show",
+    ci_aide: "Click a symbol or a part, then the page: the device is created on placement with the next DT. Each click places the next one; Esc ends.",
+    ci_page_schema: "Open a schematic page to place a symbol", ci_proprietes: "Properties: {s}", ci_repere: "DT",
+    ci_repere_aide: "Proposed by numbering; an existing DT adds the function to that device", ci_texte_fonction: "Function text",
+    ci_pose: "{r} placed · click for the next one, Esc ends",
+    aide_poser_symbole: "Click on the page to place {f} (new device, DT proposed) · variant {v} (allowed: {va}) · Tab next variant · R rotate · M mirror · Esc ends",
   },
 };
 
@@ -1993,6 +2036,8 @@ const ACTIONS = {
             faire: () => basculerNuages(!etat.schema?.nuages?.afficher) },
   traces_page: { cle: "traces_page", titre: "traces_page_titre", icone: "traces_page", ...IMPLANTATION, coche: () => !!etat.tracesPage,
                  faire: () => basculerTracesPage() },
+  degagements: { cle: "degagements_montage", titre: "degagements_montage_titre", ...IMPLANTATION, coche: () => etat.degagements,
+                 faire: () => basculerDegagements() },
   vue_3d: { cle: "a_vue_3d", court: "vue_3d", icone: "vue_3d", ...IMPLANTATION, faire: () => ouvrirVue3d() },
   page_precedente: { cle: "a_page_precedente", touche: "PageUp", actif: () => indicePage() > 0, raison: "r_premiere_page",
                      faire: () => changerPage(-1) },
@@ -2036,6 +2081,9 @@ const ACTIONS = {
   nouvel_appareil: { cle: "a_nouvel_appareil", ecriture: true, icone: "nouvel_appareil", ...SANS_PROJET,
                      faire: () => ouvrirDialogue("#nouvel-appareil", "#na-article") },
   macro: { cle: "a_macro", ecriture: true, icone: "macro", ...SANS_PROJET, faire: () => montrerOnglet("macros", "#ma-macro") },
+  // Pose « symbole d'abord » (Einfügezentrum, Symbolauswahl d'EPLAN) : le centre d'insertion, ouvert sur les symboles.
+  inserer_symbole: { cle: "a_inserer_symbole", ecriture: "page", ...SANS_PAGE, faire: () => ouvrirCentreInsertion("symboles") },
+  centre_insertion: { cle: "a_centre_insertion", ecriture: true, ...SANS_PROJET, faire: () => ouvrirCentreInsertion() },
   // Projet
   structures: { cle: "a_structures", ...SANS_PROJET, faire: () => ouvrirDialogue("#structures") },
   revisions: { cle: "a_revisions", ...SANS_PROJET, faire: () => ouvrirDialogue("#revisions") },
@@ -2143,6 +2191,8 @@ const ACTIONS = {
   accessoires_proposes: ctx("a_accessoires_proposes", { ecriture: "page", visible: (o) => o?.type === "implantation" || (o?.type === "objet_implantation" && o.objet === "rail"),
                                                         faire: (o) => accessoiresProposes(o) }),
   dimensions_objet: ctxTouche("a_dimensions_objet", "d", ["objet_implantation"]),
+  // Dégagements de montage d'un appareil placé (Einbauabstand du placement d'EPLAN) : propres au placement, ou ceux de l'article.
+  degagements_appareil: ctx("a_degagements_appareil", { ecriture: "page", visible: deType("implantation"), faire: (o) => reglerDegagements(o) }),
   // Propriétés de l'objet › article (Pro Panel) : l'article d'un rail, d'une goulotte, d'une plaque… après la pose.
   article_objet: ctx("a_article_objet", { ecriture: "page",
                                           visible: (o) => o?.type === "objet_implantation" && !SANS_ARTICLE_IMPLANTATION.includes(o.objet),
@@ -2270,7 +2320,7 @@ const MENUS = [
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
     "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
-    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "vue_3d", "usinages", "|",
+    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
@@ -2280,7 +2330,7 @@ const MENUS = [
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
                                      "outil_trace"], ...IMPLANTATION }, "|",
-    "nouvel_appareil", "macro"] },
+    "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "creer_projet_base"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", "atelier_articles", "|", "administration"] },
@@ -2323,8 +2373,8 @@ const MENUS_CONTEXTUELS = {
   // Textes et dessin libre
   objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
-  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "vue_3d", "|", "pivoter", "|",
-                       "supprimer_selection"],
+  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil",
+                       "vue_3d", "|", "pivoter", "|", "supprimer_selection"],
   objet_implantation: () => ["dimensions_objet", "article_objet", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
@@ -2472,7 +2522,7 @@ const etat = {
   outil: "selection", fonction: null, rotation: 0, variante: "A", selection: null, glisse: null, zoom: 1, decalage: [20, 20],
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,
   cable: null, debutCable: null, fiche: null, automate: null, implantation: null, aPlacer: null, vue3d: null, dessin: null,
-  selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1",
+  selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1", degagements: lireMemo("tableau.degagements") !== "0",
 };
 const $ = (s) => document.querySelector(s);
 const t = (cle, v = {}) => (T[etat.langue][cle] ?? T.fr[cle] ?? cle).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -2594,6 +2644,7 @@ async function appelApi(chemin, options = {}) {
     e.cible_id = corps?.cible_id ?? null;
     e.utilisateur = corps?.utilisateur ?? null;
     e.existe = !!corps?.existe;  // écriture dans le profil : déjà dans le fichier, à confirmer (409)
+    e.utilise = corps?.utilise ?? null;  // gestion des articles : projets qui emploient l'article, à confirmer (409)
     throw e;
   }
   return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
@@ -3658,6 +3709,7 @@ async function choisirPage(id) {
   afficherRevisionPage();
   rafraichirBarres();
   afficherArbrePages();
+  afficherCentreInsertion();  // symboles de la bibliothèque du type de la page
   await afficherPage(true);
   afficherProprietes();
   await chargerImplantation();
@@ -4703,6 +4755,7 @@ async function afficherPage(ajuster) {
   if (etat.selection) marquerSelection();
   if (etat.affectation) marquerAffectation();
   marquerFautifs();
+  appliquerDegagements();
   if (etat.trace2d) {  // tracé dessiné en cours : redessiné sur la page rechargée, quitté sur une autre page
     if (String(etat.trace2d.page) === String(etat.page)) dessinerTrace2d(); else choisirOutil("selection");
   }
@@ -4766,6 +4819,8 @@ function aide() {
     : !etat.ecriture ? t("aide_lecture") : etat.outil === "placer" && etat.fonction?.macro
     ? t("aide_placer_macro", { f: etat.fonction.libelle, m: etat.fonction.macro, r: etat.rotation })
       + t("miroir_macro_aide", { m: t(etat.fonction.miroir ? "oui" : "non") })
+    : etat.outil === "placer" && etat.fonction?.nouveau
+    ? t("aide_poser_symbole", { f: etat.fonction.libelle, v: etat.variante, va: (etat.fonction.variantes || ["A"]).join(" ") })
     : etat.outil === "placer"
     ? t("aide_placer", { f: etat.fonction?.libelle, v: etat.variante, va: (etat.fonction?.variantes || ["A"]).join(" ") })
     : etat.affectation ? t("aide_affectation_bord", { b: etat.affectation.nom, n: etat.affectation.objets.size })
@@ -4866,6 +4921,189 @@ function focaliserPage() {
 
 function armerBoiteNoire(ap, f) { armerPlacement(ap, f, "boite_noire"); }
 
+// --- pose « symbole d'abord » et centre d'insertion (Einfügezentrum d'EPLAN) ----------------------------------------
+// On choisit un symbole (ou un article) dans le centre d'insertion, on clique sur la page : la boîte de propriétés
+// s'ouvre avec le repère proposé par la numérotation en ligne (`GET /pages/{id}/repere_propose`), modifiable, et le
+// texte de fonction ; à la validation, appareil, fonction et symbole sont créés en une écriture (un seul Ctrl+Z).
+// L'outil reste armé : chaque clic pose le même symbole avec le repère suivant ; Échap termine (pose en série).
+
+/** Corps commun de la pose d'essai et de la pose : symbole et/ou article. */
+const corpsNouveau = (f) => ({ ...(f.symbole ? { symbole: f.symbole } : {}), ...(f.article ? { article: f.article } : {}) });
+
+/** Arme la pose d'un symbole (ou d'un article) sans appareil préalable, sur la page de schéma courante. */
+function armerSymbole({ symbole = null, article = null, libelle = "", variantes = ["A"] }) {
+  if (!pageSchema(pageCourante())) { message(() => t("ci_page_schema"), true); return; }
+  if (!pageLibre()) return;
+  choisirOutil("placer");
+  etat.fonction = { nouveau: true, symbole, article, libelle, variantes: variantes.length ? variantes : ["A"], points: [] };
+  etat.variante = etat.fonction.variantes[0];
+  aide();
+  focaliserPage();
+}
+
+/** Clic sur la page avec un symbole armé : propriétés (repère proposé, texte de fonction), puis la pose. Annuler la
+ *  boîte ne pose rien et garde l'outil armé. */
+async function poserNouveau(x, y) {
+  const f = etat.fonction;
+  let prop = {};
+  try {
+    prop = await api(`/pages/${etat.page}/repere_propose?${new URLSearchParams({ x, y, ...corpsNouveau(f) })}`);
+  } catch { prop = {}; }
+  const v = await saisir({ titre: t("ci_proprietes", { s: f.libelle }), texte: prop.raison || "", champs: [
+    { nom: "repere", libelle: t("ci_repere"), valeur: prop.repere || "", requis: true, aide: t("ci_repere_aide") },
+    { nom: "texte", libelle: t("ci_texte_fonction"), valeur: "" }] });
+  if (v === null || etat.fonction !== f) return;
+  const r = await ecrire(`/pages/${etat.page}/placements`, "POST",
+                         { x, y, variante: etat.variante, repere: v.repere, ...(v.texte ? { texte: v.texte } : {}), ...corpsNouveau(f) });
+  if (r) {
+    etat.selection = { type: "placement", id: r.id };
+    marquerSelection();
+    message(() => t("ci_pose", { r: v.repere }));
+  }
+  aide();
+}
+
+const MEMO_FAVORIS = "tableau.favoris_insertion";
+
+function favorisInsertion() {
+  try {
+    const l = JSON.parse(lireMemo(MEMO_FAVORIS) || "[]");
+    return new Set(Array.isArray(l) ? l : []);
+  } catch { return new Set(); }
+}
+
+function basculerFavori(cle) {
+  const f = favorisInsertion();
+  if (f.has(cle)) f.delete(cle); else f.add(cle);
+  ecrireMemo(MEMO_FAVORIS, JSON.stringify([...f]));
+  afficherCentreInsertion();
+}
+
+/** Articles du profil pour le centre d'insertion (chargés une fois par profil). */
+async function articlesProfil() {
+  if (etat.articlesProfil?.profil !== etat.profil) {
+    let liste = [];
+    try { liste = etat.profil ? await api(`/profils/${etat.profil}/articles?limite=500`) : []; } catch { liste = []; }
+    etat.articlesProfil = { profil: etat.profil, liste };
+  }
+  return etat.articlesProfil.liste;
+}
+
+/** Éléments du centre d'insertion : { cle (genre:code), genre, code, libelle, categorie, …ce qu'il faut pour poser }.
+ *  Symboles : ceux de la bibliothèque de la page courante (multipolaire, unifilaire, vue d'ensemble), classés par
+ *  définition de fonction ; articles : par catégorie ; macros : par type. */
+function elementsCentre() {
+  const type = pageCourante()?.type;
+  const voulues = type === "unifilaire" ? ["unifilaire"] : type === "vue_ensemble" ? ["vue_ensemble", "multipolaire"] : ["multipolaire"];
+  const symboles = (etat.symbolesProfil?.profil === etat.profil ? etat.symbolesProfil.liste : [])
+    .filter((sy) => voulues.includes(sy.representation || "multipolaire"))
+    .map((sy) => ({ cle: `symbole:${sy.code}`, genre: "symboles", code: sy.code, libelle: libelleSymbole(sy),
+                    categorie: texteLangue(sy.definition_libelle) || sy.definition || "", variantes: sy.variantes || ["A"] }));
+  const articles = (etat.articlesProfil?.profil === etat.profil ? etat.articlesProfil.liste : [])
+    .map((a) => ({ cle: `article:${a.cle}`, genre: "articles", code: a.cle,
+                   libelle: texteLangue(a.designation) ? `${texteLangue(a.designation)} (${a.cle})` : a.cle,
+                   categorie: (a.categorie || "").split("/")[0] }));
+  const macros = (etat.macros || []).map((m) => ({ cle: `macro:${m.code}`, genre: "macros", code: m.code,
+                                                   libelle: texteLangue(m.nom) ? `${texteLangue(m.nom)} (${m.code})` : m.code,
+                                                   categorie: t(m.type === "page" ? "macro_page" : "macro_fenetre") }));
+  return [...symboles, ...articles, ...macros];
+}
+
+/** Liste du centre d'insertion, filtrée par genre, catégorie et texte cherché (nom, code, catégorie). */
+function afficherCentreInsertion() {
+  const ul = $("#ci-liste");
+  if (!ul) return;
+  const genre = $("#ci-genre").value || "symboles";
+  const favoris = favorisInsertion();
+  const tous = elementsCentre();
+  const duGenre = genre === "favoris" ? tous.filter((e) => favoris.has(e.cle)) : tous.filter((e) => e.genre === genre);
+  // Catégories du genre choisi (liste refaite quand elles changent, le choix gardé).
+  const choix = $("#ci-categorie"), garde = choix.value;
+  const categories = [...new Set(duGenre.map((e) => e.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const cle = [genre, etat.langue, ...categories].join("\n");
+  if (choix.dataset.cle !== cle) {
+    choix.replaceChildren(new Option(t("ci_toutes"), ""), ...categories.map((c) => new Option(c, c)));
+    choix.value = categories.includes(garde) ? garde : "";
+    choix.dataset.cle = cle;
+  }
+  const cherche = $("#ci-filtre").value.trim().toLowerCase();
+  const liste = duGenre.filter((e) => (!choix.value || e.categorie === choix.value)
+    && (!cherche || `${e.libelle} ${e.code} ${e.categorie}`.toLowerCase().includes(cherche)));
+  ul.replaceChildren();
+  for (const e of liste) {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    li.tabIndex = 0;
+    li.dataset.cle = e.cle;
+    const etoile = document.createElement("button");
+    etoile.type = "button";
+    etoile.className = "ci-favori";
+    etoile.textContent = favoris.has(e.cle) ? "★" : "☆";
+    etoile.setAttribute("aria-pressed", String(favoris.has(e.cle)));
+    etoile.setAttribute("aria-label", t("ci_favori"));
+    etoile.title = t("ci_favori");
+    etoile.onclick = (ev) => { ev.stopPropagation(); basculerFavori(e.cle); };
+    const nom = document.createElement("span");
+    nom.textContent = e.libelle;
+    const cat = document.createElement("small");
+    cat.textContent = genre === "favoris" ? `${t(`ci_${e.genre}`)} · ${e.categorie}` : e.categorie;
+    li.append(etoile, nom, cat);
+    li.onclick = () => lancerInsertion(e);
+    li.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); lancerInsertion(e); } };
+    ul.append(li);
+  }
+  if (!liste.length) {
+    const li = document.createElement("li");
+    li.className = "vide";
+    li.textContent = t("ci_vide");
+    ul.append(li);
+  }
+}
+
+/** Lance la pose de l'élément choisi : symbole → pose d'abord ; article → appareil créé avec l'article à la pose ;
+ *  macro → l'insertion de macro existante (onglet Macros). */
+async function lancerInsertion(e) {
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  if (e.genre === "macros") {
+    $("#ma-macro").value = e.code;
+    choisirMacro();
+    await armerMacro();
+    return;
+  }
+  armerSymbole(e.genre === "symboles" ? { symbole: e.code, libelle: e.libelle, variantes: e.variantes }
+    : { article: e.code, libelle: e.libelle });
+}
+
+/** Symboles et articles du profil chargés (une fois par profil), puis la liste du centre d'insertion. */
+async function chargerCentreInsertion() {
+  await Promise.all([symbolesProfil(), articlesProfil()]);
+  afficherCentreInsertion();
+}
+
+/** Ouvre le centre d'insertion (onglet du panneau gauche), sur un genre s'il est donné. */
+async function ouvrirCentreInsertion(genre = null) {
+  if (genre) $("#ci-genre").value = genre;
+  montrerOnglet("insertion", "#ci-filtre");
+  await chargerCentreInsertion();
+}
+
+function brancherCentreInsertion() {
+  $("#ci-filtre").addEventListener("input", afficherCentreInsertion);
+  $("#ci-genre").onchange = afficherCentreInsertion;
+  $("#ci-categorie").onchange = afficherCentreInsertion;
+  $("#onglet-insertion").addEventListener("click", () => chargerCentreInsertion().catch(() => {}));
+  // Flèche bas depuis la recherche : la liste ; flèches dans la liste : élément suivant ou précédent.
+  $("#ci-filtre").addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); $("#ci-liste li[tabindex]")?.focus(); }
+  });
+  $("#ci-liste").addEventListener("keydown", (ev) => {
+    const li = ev.target.closest?.("li");
+    if (!li || !["ArrowDown", "ArrowUp"].includes(ev.key)) return;
+    ev.preventDefault();
+    (ev.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling)?.focus();
+  });
+}
+
 function cible(ev) {
   const objet = ev.target.closest("[data-type]");
   return { objet, type: objet?.dataset.type, id: objet?.dataset.id };
@@ -4950,6 +5188,10 @@ async function appui(ev) {
       appuiTrace2d(ev);
       return;
     case "placer":
+      if (etat.fonction?.nouveau) {  // symbole d'abord : propriétés, pose, et l'outil reste armé (pose en série)
+        await poserNouveau(x, y);
+        return;
+      }
       if (etat.fonction) {
         const f = etat.fonction;
         const r = await ecrire(`${p}/placements`, "POST", f.macro  // macro de symbole : tournée par R
@@ -7004,7 +7246,8 @@ const TAILLES_POSE = { armoire: "600 × 800", plaque: "500 × 700", porte: "600 
 const MEMO_TAILLE_POSE = { decoupe: "tableau.taille_decoupe", zone_interdite: "tableau.taille_zone", passage: "tableau.taille_passage",
                            plage: "tableau.taille_plage" };
 
-/** Rectangles de la page d'implantation (mm réels) : objets et appareils placés, sauf les ids de `exclus`. */
+/** Rectangles de la page d'implantation (mm réels) : objets et appareils placés, sauf les ids de `exclus` ; un appareil
+ *  porte ses dégagements de montage vus sur la page (`dg`). */
 function rectsImplantation(exclus = new Set()) {
   const g = svg()?.querySelector("g.impl");
   if (!g) return [];
@@ -7012,7 +7255,14 @@ function rectsImplantation(exclus = new Set()) {
     .filter((el) => !exclus.has(el.dataset.id))
     .map((el) => ({ id: el.dataset.id, type: el.dataset.type === "implantation" ? "appareil" : el.dataset.objet,
                     x: +el.dataset.x, y: +el.dataset.y, l: +el.dataset.largeur, h: +el.dataset.hauteur, rail: el.dataset.rail || null,
-                    designation: el.dataset.designation || el.dataset.appareil || "" }));
+                    designation: el.dataset.designation || el.dataset.appareil || "", dg: lireDegagements(el.dataset.degagements) }));
+}
+
+/** `data-degagements` (« haut bas gauche droite ») → { haut, bas, gauche, droite } ; null sans dégagement. */
+function lireDegagements(texte) {
+  if (!texte) return null;
+  const [haut, bas, gauche, droite] = texte.split(" ").map(Number);
+  return { haut, bas, gauche, droite };
 }
 
 /** Rayon de l'aimant en mm réels : RAYON_AIMANT px à l'écran, au zoom et à l'échelle de la page ; 25 mm au plus (vue
@@ -7073,13 +7323,15 @@ function aimantDeplacement(els) {
   for (const r of bouge) for (const o of tous) if (suitDans(o, r)) ids.add(o.id);
   const voisins = tous.filter((r) => !ids.has(r.id));
   const x0 = Math.min(...bouge.map((r) => r.x)), y0 = Math.min(...bouge.map((r) => r.y));
-  const b0 = { x: x0, y: y0, l: Math.max(...bouge.map((r) => r.x + r.l)) - x0, h: Math.max(...bouge.map((r) => r.y + r.h)) - y0 };
+  const b0 = { x: x0, y: y0, l: Math.max(...bouge.map((r) => r.x + r.l)) - x0, h: Math.max(...bouge.map((r) => r.y + r.h)) - y0,
+               dg: bouge.length === 1 ? bouge[0].dg : null };  // un appareil seul : l'aimant tient compte de ses dégagements
   return {
     decaler(ev, [dx, dy]) {
       if (ev.altKey) raccourciClavier.alt = false;  // Alt tenu pour l'aimant : pas la barre de menus au relâché
       const a = accrocher({ ...b0, x: b0.x + dx, y: b0.y + dy }, voisins, ev.altKey);
       const boite = { ...b0, x: a.x, y: a.y };
       dessinerReperes(a.guides, ev.altKey ? [] : ecartsAimant(boite, voisins));
+      if (bouge.length === 1 && bouge[0].type === "appareil") dessinerEmpietements(boite, voisins);
       return [Math.round((a.x - b0.x) * 10) / 10, Math.round((a.y - b0.y) * 10) / 10];
     },
   };
@@ -7124,9 +7376,12 @@ function calculerPose(ev) {
   }
   // appareil, entrée de câble : centrés sur le pointeur ; les autres : leur coin haut gauche
   const centre = outil === "implanter" || outil === "entree_cable";
-  const a = accrocher({ x: centre ? rx - l / 2 : rx, y: centre ? ry - h / 2 : ry, l, h }, rects, libre);
-  const boite = { x: a.x, y: a.y, l, h };
-  return { x: a.x, y: a.y, boite, guides: a.guides, cotes: libre ? [] : ecartsAimant(boite, rects) };
+  // appareil : ses dégagements de montage (rotation comprise) comptent pour l'aimant et l'aperçu des empiètements
+  const dg = outil === "implanter" && etat.aPlacer?.degagements ? tournerDegagements(etat.aPlacer.degagements, etat.rotation) : null;
+  const a = accrocher({ x: centre ? rx - l / 2 : rx, y: centre ? ry - h / 2 : ry, l, h, dg }, rects, libre);
+  const boite = { x: a.x, y: a.y, l, h, dg };
+  return { x: a.x, y: a.y, boite, guides: a.guides, cotes: libre ? [] : ecartsAimant(boite, rects),
+           empietements: outil === "implanter" ? empietements(boite, rects) : [] };
 }
 
 /** Aperçu de la pose (fantôme accroché, repères, cotes ; longueur proposée d'un profilé et ce qui l'arrête). */
@@ -7138,8 +7393,13 @@ function dessinerPose(pose) {
   f.setAttribute("class", "fantome fantome-implantation");
   f.setAttribute("stroke", "var(--selection)");
   f.setAttribute("stroke-width", 0.35 * e);
-  const { x, y, l, h } = pose.boite;
+  const { x, y, l, h, dg } = pose.boite;
   f.innerHTML = `<rect x="${x}" y="${y}" width="${l}" height="${h}"/>`;
+  if (dg && Object.values(dg).some((v) => v > 0)) {  // dégagements de l'appareil à poser : tireté autour
+    const z = zoneDegagement(pose.boite);
+    f.insertAdjacentHTML("beforeend", `<rect class="fantome-degagement" x="${z.x}" y="${z.y}" width="${z.l}" height="${z.h}" `
+      + `stroke-dasharray="${2 * e} ${1.5 * e}" stroke-width="${0.25 * e}"/>`);
+  }
   if (pose.longueur) {  // longueur proposée, et ce qui l'arrête
     const tx = document.createElementNS(NS, "text");
     for (const [k, v] of Object.entries({ x: x + l / 2, y: y + h / 2, "font-size": 2.5 * e, "text-anchor": "middle", "dominant-baseline": "middle",
@@ -7150,6 +7410,28 @@ function dessinerPose(pose) {
   }
   g.append(f);
   dessinerReperes(pose.guides || [], pose.cotes || []);
+  if (pose.empietements) dessinerEmpietements(pose.boite, null, pose.empietements);
+}
+
+/** Empiètements de dégagement pendant la pose ou le déplacement d'un appareil (comme la vérification de collision à la
+ *  pose d'EPLAN, qui compte les dégagements) : l'appareil et le voisin en cause cerclés de la couleur d'alerte, le
+ *  voisin nommé dans la barre d'état. Le contrôle `implantation.degagement` le dit ensuite dans les constats. */
+function dessinerEmpietements(boite, voisins, liste = empietements(boite, voisins)) {
+  const g = svg()?.querySelector("g.reperes-aimant") || (() => {
+    const r = document.createElementNS(NS, "g");
+    r.setAttribute("class", "reperes-aimant");
+    svg()?.querySelector("g.impl")?.append(r);
+    return r;
+  })();
+  if (!g) return;
+  const e = echellePage() || 1;
+  for (const { r } of liste) {
+    g.insertAdjacentHTML("beforeend", `<rect class="empietement" x="${r.x}" y="${r.y}" width="${r.l}" height="${r.h}" stroke-width="${0.5 * e}"/>`);
+  }
+  if (liste.length) {
+    g.insertAdjacentHTML("beforeend", `<rect class="empietement" x="${boite.x}" y="${boite.y}" width="${boite.l}" height="${boite.h}" stroke-width="${0.5 * e}"/>`);
+    message(() => t("empietement_degagement", { n: liste.map(({ r }) => r.designation || r.type).join(", ") }));
+  }
 }
 
 // --- repères d'alignement et aimant du schéma (lignes d'aide de l'accrochage d'EPLAN) ---------------------------
@@ -7208,7 +7490,8 @@ function pointsAPoser() {
   let corps = null;
   if (etat.outil === "placer" && etat.fonction) {
     const f = etat.fonction;
-    corps = f.macro ? { fonction: f.id, macro: f.macro, rotation: etat.rotation, miroir: !!f.miroir }
+    corps = f.nouveau ? { variante: etat.variante, ...corpsNouveau(f) }  // symbole d'abord : pose d'essai sans appareil
+      : f.macro ? { fonction: f.id, macro: f.macro, rotation: etat.rotation, miroir: !!f.miroir }
       : { fonction: f.id, variante: etat.variante, ...(f.symbole ? { symbole: f.symbole } : {}) };
   } else if (etat.outil === "macro" && etat.macro) {
     const m = etat.macro;
@@ -7551,9 +7834,9 @@ function cleAideImplanter(fixation) {
   return !fixation || fixation.startsWith("rail") ? "aide_implanter" : "aide_implanter_libre";
 }
 
-function armerImplantation(cle, id, libelle, largeur, hauteur, rang = null, fixation = null) {
+function armerImplantation(cle, id, libelle, largeur, hauteur, rang = null, fixation = null, degagements = null) {
   choisirOutil("implanter");
-  etat.aPlacer = { cle, id, libelle, largeur, hauteur, rang, fixation, cle_unite: rang === null ? null : `${id}:${rang}` };
+  etat.aPlacer = { cle, id, libelle, largeur, hauteur, rang, fixation, degagements, cle_unite: rang === null ? null : `${id}:${rang}` };
   aide();
   afficherImplantation();
 }
@@ -7603,7 +7886,8 @@ function afficherImplantation() {
     li.firstChild.textContent = ap.repere + (ap.libelle ? ` — ${ap.libelle}` : "");
     const libres = ap.fonctions.filter((f) => !f.placements.length && f.largeur);
     if ((ap.bornier || ap.fonctions.some((f) => f.plusieurs)) && libres.length > 1 && ecriturePage()) {
-      const b = bouton(t("placer_tout"), () => armerImplantation("appareil", ap.id, ap.repere, libres[0].largeur, libres[0].hauteur));
+      const b = bouton(t("placer_tout"), () => armerImplantation("appareil", ap.id, ap.repere, libres[0].largeur, libres[0].hauteur, null, null,
+                                                                   libres[0].degagements));
       b.className = "placer-tout";
       li.append(b);
     }
@@ -7664,7 +7948,7 @@ async function choisirImplantation(x, f) {
   const ici = f.placements.filter((q) => q.page === x.id);
   if (ici.length) { etat.selection = { type: "implantation", id: ici[0].id }; marquerSelection(); return; }
   if (f.placements.length) { etat.selection = { type: "implantation", id: f.placements[0].id }; await choisirPage(f.placements[0].page); return; }
-  if (f.largeur && pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation);
+  if (f.largeur && pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation, f.degagements);
 }
 
 // Vue liste du navigateur d'implantation : une ligne par fonction à placer (appareil, borne), colonnes et tri au choix ;
@@ -7753,6 +8037,7 @@ async function ouvrirVue3d() {
     const { creerVisionneuse } = await import("./visionneuse3d.js");
     $("#vue-3d").hidden = false;
     etat.vue3d = { visionneuse: await creerVisionneuse($("#v3d-toile"), { surSelection: (e) => selection3d(e) }), choisi: null, scene: null };
+    etat.vue3d.visionneuse.montrerDegagements($("#v3d-degagements").getAttribute("aria-pressed") === "true");
   }
   try {
     await chargerVue3d(false);
@@ -9036,6 +9321,7 @@ async function affecterCable() {
 async function chargerMacros() {
   try { etat.macros = etat.profil ? await api(`/profils/${etat.profil}/macros`) : []; } catch { etat.macros = []; }
   remplirMacros();
+  chargerCentreInsertion().catch(() => {});
 }
 
 /** Liste des macros (nom et type dans la langue de l'interface), variantes et jeux ; refaite au changement de langue,
@@ -9900,6 +10186,35 @@ async function basculerExterne(f) {
   if (f) await ecrire(`/fonctions/${f.id}/externe`, "PATCH", { externe: !f.externe });
 }
 
+/** Affichage › Dégagements de montage (page d'implantation ; « Einbauabstände » de la vue d'EPLAN) : la couche des
+ *  dégagements (`g.degagements` de la page) montrée ou cachée, retenu par navigateur web ; montrée par défaut. */
+function basculerDegagements() {
+  etat.degagements = !etat.degagements;
+  ecrireMemo("tableau.degagements", etat.degagements ? "1" : "0");
+  appliquerDegagements();
+}
+
+function appliquerDegagements() {
+  svg()?.querySelector("g.impl g.degagements")?.toggleAttribute("hidden", !etat.degagements);
+}
+
+/** Dégagements de montage d'un appareil placé : propres au placement (vus de face avant rotation), ou ceux de l'article
+ *  (case cochée). Comme EPLAN, où le dégagement est une propriété du placement reprise de l'article. */
+async function reglerDegagements(o) {
+  const el = svg()?.querySelector(`g.impl [data-type="implantation"][data-id="${o.id}"]`);
+  if (!el) return;
+  const [haut, bas, gauche, droite] = (el.dataset.degagementsSource || "0 0 0 0").split(" ");
+  const propres = !!el.dataset.degagementsPropres;
+  const champ = (nom, valeur) => ({ nom, libelle: t(`degagement_${nom}`), valeur: nombreSaisi(+valeur), type: "nombre" });
+  const v = await saisir({ titre: t("degagements_titre", { r: el.dataset.appareil || "" }), texte: t("degagements_aide"),
+                           champs: [champ("haut", haut), champ("bas", bas), champ("gauche", gauche), champ("droite", droite),
+                                    { nom: "article", libelle: t("degagements_article"), type: "case", valeur: !propres }] });
+  if (v === null) return;
+  const corps = v.article ? { degagements: null }
+    : { degagements: Object.fromEntries(["haut", "bas", "gauche", "droite"].map((k) => [k, nombre(v[k]) ?? 0])) };
+  await ecrire(`/placements_implantation/${o.id}`, "PATCH", corps);
+}
+
 /** Affichage › Tracés dessinés (page d'implantation) : affichage de l'éditeur, retenu par navigateur web. */
 function basculerTracesPage() {
   etat.tracesPage = !etat.tracesPage;
@@ -9915,6 +10230,7 @@ function changerLangue(langue) {
   afficherMode();
   choisirOutil(etat.outil);
   remplirMacros();
+  afficherCentreInsertion();
   etat.atelier?.retraduireAtelier?.(langue);
   // Tout ce qui porte du texte se redessine dans la nouvelle langue : panneaux (macros, rapports, révisions),
   // navigateurs, contrôles et la page elle-même.
@@ -11041,7 +11357,7 @@ function rafraichirBarres() {
 
 const DISPOSITION = { gauche: 260, droite: 300, onglet: "projet", blocs: {} };
 const LARGEURS = { gauche: [200, 480], droite: [240, 520] };
-const ONGLETS = ["projet", "navigateurs", "macros", "resultats"];
+const ONGLETS = ["projet", "navigateurs", "macros", "insertion", "resultats"];
 
 /** Disposition retenue par navigateur web (largeurs, onglet, sections repliées) ; illisible : celle par défaut. */
 function lireDisposition() {
@@ -12073,7 +12389,7 @@ async function placerSurImplantation(ap) {
   const x = etat.implantation;
   const f = x?.appareils.find((a) => a.id === ap.id || a.repere === ap.repere)?.fonctions.find((g) => !g.placements.length && g.largeur);
   if (!f) { message(() => t("rien_a_implanter", { r: ap.repere }), true); return; }
-  if (pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation);
+  if (pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation, f.degagements);
 }
 
 async function supprimerAppareils(ids) {
@@ -12799,6 +13115,7 @@ window.addEventListener("pagehide", () => {
   if (etat.verrou_page) rendre(`/pages/${etat.verrou_page}/verrou`);
 });
 $("#ma-macro").onchange = choisirMacro;
+brancherCentreInsertion();
 $("#rev-nuages").onchange = (e) => basculerNuages(e.target.checked);
 $("#comparaison-fermer").onclick = () => $("#comparaison").close();
 $("#macro-creee-fermer").onclick = () => $("#macro-creee").close();
@@ -12835,6 +13152,11 @@ $("#v3d-fils-bouton").onclick = () => {
   if (etat.vue3d?.scene) listeFils(etat.vue3d.scene);
 };
 $("#v3d-recentrer").onclick = () => etat.vue3d?.visionneuse.recentrer();
+$("#v3d-degagements").onclick = () => {
+  const b = $("#v3d-degagements"), oui = b.getAttribute("aria-pressed") === "false";
+  b.setAttribute("aria-pressed", String(oui));
+  etat.vue3d?.visionneuse.montrerDegagements(oui);
+};
 $("#v3d-dessiner").onclick = () => commencerDessin();
 $("#v3d-dessin-valider").onclick = () => validerDessin().catch((e) => message(e.message, true));
 $("#v3d-dessin-annuler").onclick = () => etat.vue3d?.visionneuse.retirerPoint();

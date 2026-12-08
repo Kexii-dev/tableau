@@ -173,6 +173,9 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 + f"@{q.x:g},{q.y:g}/{q.largeur:g}x{q.hauteur:g}"
                 + (f"/{q.rotation:g}°" if q.rotation else "")  # absente des instantanés antérieurs : pas de faux écart
                 + (f"/{q.rail.designation}" if q.rail else "")
+                # dégagements propres au placement (absents des instantanés antérieurs : pas de faux écart)
+                + ("/dg " + " ".join(f"{float(q.degagements.get(k) or 0):g}" for k in ("haut", "bas", "gauche", "droite"))
+                   if q.degagements is not None else "")
                 for q in p.placements_implantation)
         if p.accessoires_implantation:
             page["accessoires_implantation"] = sorted(

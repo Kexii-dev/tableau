@@ -25,7 +25,7 @@ Une même clé (`lettres`, `exports`…) ne peut être définie que dans un seul
 |---|---|---|
 | `reperage` | `syntaxe_produit` (`-{lettre}{n}`), `prefixes`, `syntaxe_renvoi` (`/{folio}.{colonne}`), `portee_unicite` (`structure` ou `projet`), `politique_deplacement`, `numerotation` (`premier_libre`, `suivant_max`), `syntaxes_anciennes` (pour convertir `21K5` → `-K5`), `sous_reperes` (repères subordonnés admis, IEC 81346 : `-W1-X1`, chaque niveau dans la syntaxe produit ; vrai par défaut : les fiches d'un câble confectionné se repèrent sous lui, comme le DT subordonné d'EPLAN), `imbrication` (catégories d'appareils imbriqués dans une boîte noire, groupe « Schachteln » de l'onglet « Vererbung » d'EPLAN : `appareils`, `borniers`, `fiches`, `cables` ; toutes par défaut, vide : aucune ; `-H1` posé dans la boîte `-U1` devient `-U1-H1`) | RegleReperage |
 | `numerotation_reperes` | numérotation d'ensemble des repères d'appareil : `ordre`, `debut`, `pas`, `conserver_manuels`, `exclure_lettres` (voir [plus bas](#numérotation-des-repères-dappareil)) | RegleNumerotationReperes |
-| `lettres` | `lettre`, `libelle`, `edition_ref`, `categories_articles` (proposition de la lettre d'après l'article) | LettreClasse |
+| `lettres` | `lettre`, `libelle`, `edition_ref`, `categories_articles` (proposition de la lettre d'après l'article), `definitions` (codes ou types de définitions de fonction : lettre d'un appareil créé à la pose d'un symbole, comme l'affectation des lettres aux définitions de fonction d'EPLAN ; à défaut, la lettre des articles du profil qui utilisent la définition) | LettreClasse |
 | `conducteurs` | `regles` (nature AC/DC, rôle, couleur IEC 60757, ordre), `sections` (table ou formule ; `sections_normalisees` : sections que la formule arrondit vers le haut, à défaut celles d'IEC 60228), `couleurs_supplementaires` | Conducteurs |
 | `potentiel` | `gabarit` du nom de potentiel, jetons `{tension}` et `{source}` | RegleNomPotentiel |
 | `liaisons` | `numerotation` : `type`, `gabarit`, `debut`, `groupes`, `ecraser_bornes`, `ecraser_interruptions`, `extension_reseau`, `exclure_types`, `exclure_roles` (voir [plus bas](#numérotation-des-liaisons)) ; `noeuds` : dérivations en T dessinées en `point` (défaut) ou en `t` (réglage « Als Punkt darstellen » / « mit Zielfestlegung » d'EPLAN ; une double dérivation garde toujours son point) ; valeur par défaut : chaque T peut avoir la sienne (`representation` du symbole de liaison) | RegleLiaisons |
@@ -61,7 +61,52 @@ Comme EPLAN, qui écrit une macro créée dans sa bibliothèque de macros et un 
   (`tableau.bibliotheque.atelier`) ;
 - projet de base (« Basisprojekt erstellen ») : `projets_base/<nom>.xml` (pas de rechargement).
 
-Un élément déjà écrit n'est remplacé qu'après confirmation ; un élément défini dans un autre fichier, ou dans un fichier écrit à la main, n'est jamais réécrit (ses commentaires resteraient perdus). Droit `bibliotheque.ecrire`. Refus clairs : profil **en lecture seule** (aucun dossier connu, dossier absent ou protégé en écriture sur le disque), dossier d'un autre profil, version **publiée** dont les fichiers du standard ont changé depuis (elle ne se rechargerait plus). Si la bibliothèque ne se recharge pas, le fichier est remis dans son état d'avant. Les fichiers écrits sont à versionner comme le reste du profil.
+Un élément déjà écrit n'est remplacé qu'après confirmation ; un élément défini dans un autre fichier, ou dans un fichier écrit à la main, n'est jamais réécrit (ses commentaires resteraient perdus) : pour un article, la gestion des articles écrit à la place une **surcharge** ou un **masque** dans `atelier.yaml` ([ci-dessous](#gestion-des-articles--surcharges-et-masques)). Droit `bibliotheque.ecrire`. Refus clairs : profil **en lecture seule** (aucun dossier connu, dossier absent ou protégé en écriture sur le disque), dossier d'un autre profil, version **publiée** dont les fichiers du standard ont changé depuis (elle ne se rechargerait plus). Si la bibliothèque ne se recharge pas, le fichier est remis dans son état d'avant. Les fichiers écrits sont à versionner comme le reste du profil.
+
+### Gestion des articles : surcharges et masques
+
+Comme la gestion des articles d'EPLAN (« Artikelverwaltung » : nouveau, copier, modifier, supprimer, quel que soit
+l'article), l'atelier ouvre en modification **tout** article du profil. Les fichiers saisis à la main ou importés d'un
+catalogue n'étant jamais réécrits, `bibliotheque/articles/atelier.yaml` — et lui seul — porte deux listes de plus :
+
+```yaml
+surcharges:                          # article d'un autre fichier, modifié dans l'atelier
+  - origine: articles/bornes.yaml    # indicatif ; l'original est retrouvé par sa clé
+    empreinte_origine: 3f9c0a1b2d4e5f60
+    article:                         # copie COMPLÈTE de l'article (même format que `articles`)
+      fabricant: acme
+      reference: TB-2.5-GR
+      designation: {fr: Borne grise maison}
+      categorie: borne/passage
+      # …
+masques:                             # articles retirés de la sélection
+  - acme:TB-2.5-PE
+```
+
+- **Surcharge** : au chargement, elle **remplace** l'article de même clé, à sa place (le fichier d'origine reste tel
+  quel). « Revenir à l'original » la retire. Une surcharge d'un article de `atelier.yaml` lui-même, ou deux surcharges
+  du même article, sont des erreurs ; une surcharge sans original (l'article a disparu de son fichier) reste un
+  article et est signalée. `empreinte_origine` est l'empreinte de l'original au moment de la surcharge : un original
+  changé depuis (catalogue réimporté) est signalé (`bibliotheque.surcharge`, avertissement), la surcharge l'emporte
+  toujours.
+- Décision : **copie complète** plutôt que les seuls champs modifiés. Le formulaire de l'atelier édite l'article
+  entier ; une copie se valide par le même schéma que `articles`, se lit seule et ne demande aucune règle de fusion
+  pour les listes imbriquées (fonctions et points, perçage, accessoires, offres), où « champ modifié » serait ambigu.
+  Le prix est de ne pas suivre les changements ultérieurs de l'original : l'empreinte les signale.
+- **Masque** : l'article reste dans la bibliothèque (un projet qui l'emploie ne casse pas, ses données restent à
+  jour) mais n'est plus proposé à la sélection : marqué `masque` en base (migration 0057), absent de la recherche
+  (`tableau biblio chercher`, `GET /profils/{code}/articles`, sauf `masques=true`). Un masque inconnu est signalé et
+  ignoré. Les masques entrent dans l'empreinte de la bibliothèque.
+- **Supprimer** : un article propre à `atelier.yaml` en est retiré (avec son modèle 3D `modeles_3d/atelier/…` et son
+  dessin) ; un article d'un autre fichier est masqué. Un article employé par un projet (fonction, pont de bornier,
+  objet ou accessoire d'implantation) n'est masqué ou supprimé qu'après confirmation, comme EPLAN qui signale
+  l'article employé : il reste en base pour le projet, **masqué** (règle générale du chargement : un article retiré
+  des fichiers mais encore employé est gardé et masqué).
+- Droit `bibliotheque.ecrire` ; la publication fige le standard, pas la bibliothèque : ces écritures restent
+  possibles sur un profil publié tant que les fichiers du standard n'ont pas changé.
+- Commandes : atelier (liste « Gestion des articles », menu contextuel), `GET /profils/{code}/atelier/gestion`,
+  `POST /profils/{code}/atelier/gestion/{supprimer|masquer|afficher|original}`, `tableau biblio articles`,
+  `tableau biblio supprimer|masquer|afficher|original PROFIL CLE`.
 
 ## Versions
 
@@ -172,7 +217,7 @@ Comme les macros d'EPLAN : un extrait de projet, copié à l'insertion. Un fichi
 - `objets` : `type` (`texte`, `note`, `cadre`, et les formes du dessin libre `ligne`, `rectangle`, `cercle`, `ellipse`, `polyligne`), `x`, `y`, `largeur`, `hauteur`, `contenu`, `textes` (texte multilingue `{fr: …, de: …}`, repris tel quel à l'insertion), `lien` (hyperlien d'un texte, d'une note ou d'un cadre : site, courriel ou document, comme EPLAN) ;
 - `traits_cable` : définitions de câble tracées en travers des liaisons : `appareil` (le câble), `x1`, `y1`, `x2`, `y2` ;
 - `blindages` : symboles de blindage du câble `appareil` (`conducteur` : désignation du blindage s'il y en a plusieurs), `x1`, `y1`, `x2`, `y2`, `raccord` (`debut`, `fin` (défaut) ou vide), `direction` du point de blindage ;
-- page d'implantation, en **mm réels** (comme toutes les coordonnées d'implantation ; hors grille) : `objets_implantation` (`type` `armoire`, `plaque`, `rail` ou `goulotte`, `designation` (`R1`), `x`, `y`, `longueur` et `vertical` pour un rail ou une goulotte, `largeur`, `hauteur`, `article`, et pour un rail `accessoires` : liste de `{type` (`butee`, `plaque_extremite`, `separateur`), `designation`, `position` le long du rail, `largeur` (épaisseur), `article`, `de` : `rail` ou l'appareil de la macro (`-G1`, `-X1:3`) quand l'accessoire vient de la liste d'accessoires de son article`}` ; `type` aussi `porte`, `decoupe` (avec `forme` : `ronde`, diamètre `largeur`, ou `contour`, sommets `points` depuis `x`, `y` ; absente : rectangulaire), `zone_interdite`, `entree_cable` et `chemin` : chemin de routage, avec `longueur`, `vertical`, `z` et `z2` ; `passage` : passage de câblage, avec `z`, `z2`, `capacite`, `longueur_supplementaire` ; `plage` : plage de routage, avec `largeur`, `hauteur`, `z`, `z2`) et `appareils_implantation` (`appareil`, `designation` de la fonction placée pour une borne, `x`, `y`, `rotation` (0, 90, 180, 270), `rail` : désignation d'un rail de la macro, `article` : rang de l'article placé, 0 par défaut).
+- page d'implantation, en **mm réels** (comme toutes les coordonnées d'implantation ; hors grille) : `objets_implantation` (`type` `armoire`, `plaque`, `rail` ou `goulotte`, `designation` (`R1`), `x`, `y`, `longueur` et `vertical` pour un rail ou une goulotte, `largeur`, `hauteur`, `article`, et pour un rail `accessoires` : liste de `{type` (`butee`, `plaque_extremite`, `separateur`), `designation`, `position` le long du rail, `largeur` (épaisseur), `article`, `de` : `rail` ou l'appareil de la macro (`-G1`, `-X1:3`) quand l'accessoire vient de la liste d'accessoires de son article`}` ; `type` aussi `porte`, `decoupe` (avec `forme` : `ronde`, diamètre `largeur`, ou `contour`, sommets `points` depuis `x`, `y` ; absente : rectangulaire), `zone_interdite`, `entree_cable` et `chemin` : chemin de routage, avec `longueur`, `vertical`, `z` et `z2` ; `passage` : passage de câblage, avec `z`, `z2`, `capacite`, `longueur_supplementaire` ; `plage` : plage de routage, avec `largeur`, `hauteur`, `z`, `z2`) et `appareils_implantation` (`appareil`, `designation` de la fonction placée pour une borne, `x`, `y`, `rotation` (0, 90, 180, 270), `rail` : désignation d'un rail de la macro, `article` : rang de l'article placé, 0 par défaut, `degagements` : `{haut, bas, gauche, droite}` propres au placement, sinon ceux de l'article).
 
 `affectations` (au niveau de la variante, appliquées une fois tout posé, pages comprises) : conducteurs des câbles de la macro affectés aux connexions, comme « Adern zuordnen » : `cable`, `conducteur` (désignation), `de` et `vers` (bouts de la connexion dans la macro : `-X1:3` pour la borne, la broche ou le point automate 3 de -X1, sinon `-K1:A1` pour le point A1), `automatique` (une réaffectation « tout » la remplace). La connexion doit être coupée par un trait du câble.
 
@@ -250,6 +295,7 @@ Comme « Betriebsmittel nummerieren » d'EPLAN : `tableau appareil numeroter PRO
 | `pas` | incrément du compteur | `1` |
 | `conserver_manuels` | un repère **posé à la main** garde son numéro (« manuell vergebene BMK beibehalten ») | `true` |
 | `exclure_lettres` | lettres de classe laissées telles quelles (`W` pour garder les numéros de câble) | `[]` |
+| `a_la_pose` | numérotation en ligne, à la pose d'un symbole sans appareil (« à l'insertion d'un symbole » d'EPLAN) : `numero` (le suivant libre) ou `marque` (`-?K3`, attribué ensuite par la numérotation des repères manquants) ; pas de repère vide | `numero` |
 
 Dans chaque groupe, les appareils sont pris dans l'**ordre de lecture** : page du projet, puis de haut en bas, puis de gauche à droite, d'après leur première représentation (symbole, boîte noire, trait de câble, appareil implanté) ; les appareils non représentés viennent après, par repère. Un repère conservé tient sa place : le compteur le saute.
 

@@ -75,6 +75,26 @@ schematic, "Go to" leads to its panel layout.
 
 The panel layout navigator also sets the **scale**, the **dimensions** and the **view** of the page.
 
+### Mounting clearances {#degagements-de-montage}
+
+A part can ask for free space around it (top, bottom, left, right, in mm), for heat or access: these are its
+**mounting clearances** (EPLAN's "Einbauabstände"), taken from the manufacturer data (EDZ) or entered in the part
+workshop. In the panel layout:
+
+- **View › Mounting clearances** shows or hides the blue hatched band around the devices that have some (editor
+  display, not printed). While placing, the dashed outline of the device being placed shows its own.
+- **When placing** on a rail, a device goes after the last one at the distance of the larger of the two facing
+  clearances; snapping also catches a device on the edge of its neighbour's clearance. If a neighbour or a wire duct
+  enters a clearance, both are outlined in red and the status bar says so.
+- **The check** "device within a mounting clearance" (`implantation.degagement`, adjustable in **Tools › Checks and check scheme…**)
+  reports a device, a rail accessory or a wire duct within the clearance of a device. Two clearances may overlap: the
+  free space is shared.
+- Right-click a placed device › **Mounting clearances…**: clearances of this placement only, front view before rotation
+  (they turn with the device), or those of the part (box ticked). <kbd>Ctrl+Z</kbd> undoes it.
+- **3D view**: the **Clearances** button shows them as transparent blue volumes.
+
+On the command line: `tableau implantation degagements PROFILE PROJECT PAGE --haut 20 --gauche 10 -- -K1`.
+
 ## Routing the wires {#router-les-fils}
 
 **Project › Route wires…** computes the path of each wire and each cable through the wire ducts, from one connection

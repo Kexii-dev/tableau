@@ -75,13 +75,14 @@ Maus über eine Schaltfläche: Der Tooltip nennt ihren Namen und ihre Taste.
 
 ## Der linke Bereich {#le-panneau-gauche}
 
-Vier Registerkarten:
+Fünf Registerkarten:
 
 - **Projekt**: der Seitenbaum, gegliedert nach Strukturkennzeichen, die Schaltfläche «+ Neue Seite» und die Ansichten
   des Projekts (Schaltschrankaufbau, Auswertungen).
 - **Navigatoren**: die Betriebsmittel (als Baum oder als Liste), je nach Seite der Aufbaunavigator, dann die
   Navigatoren für Kabel, Stecker, Busse und Potenziale.
 - **Makros**: ein Makro aus dem Profil einfügen und die bereits eingefügten Makros verfolgen.
+- **Einfügen**: das Einfügezentrum (Symbole, Artikel, Makros, Favoriten); siehe [Zuerst das Symbol platzieren](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
 - **Suchergebnisse**: im Projekt suchen und ersetzen (siehe oben).
 
 **Fenster › Navigatoren** öffnet direkt einen Navigator. **Fenster › Linker Bereich** und

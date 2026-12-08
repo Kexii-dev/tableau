@@ -353,7 +353,7 @@ def test_editeur_panneau_resultats_et_champ_ordre():
     for x in ('id="re-terme"', 'id="re-casse"', 'id="re-mot"', 'id="re-page"', 'id="re-liste"', 'data-action="remplacer_projet"',
               *(f'id="re-cat-{c}"' for c in CATEGORIES)):
         assert x in volet, x
-    assert 'const ONGLETS = ["projet", "navigateurs", "macros", "resultats"];' in js
+    assert 'const ONGLETS = ["projet", "navigateurs", "macros", "insertion", "resultats"];' in js
     assert "/rechercher?" in _fonction(js, "chercherDansProjet")
     remplacer_js = _fonction(js, "remplacerDansProjet")
     assert 'enOperation("remplacer"' in remplacer_js and "/remplacer`" in remplacer_js

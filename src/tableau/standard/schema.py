@@ -87,6 +87,10 @@ class LettreClasse(Modele):
     libelle: Textes
     edition_ref: str | None = None
     categories_articles: list[str] = []
+    definitions: list[str] = []
+    """Définitions de fonction (code ou type) de cette lettre, comme l'affectation des lettres d'identification aux
+    définitions de fonction d'EPLAN : un symbole posé sans appareil (« pose d'abord ») prend cette lettre. À défaut,
+    la lettre vient des articles du profil dont le modèle de fonctions utilise la définition (`depot_pose`)."""
 
 
 OrdreNumerotationReperes = Literal["page", "structure", "lecture"]
@@ -113,6 +117,11 @@ class RegleNumerotationReperes(Modele):
     """Les repères posés à la main gardent leur numéro (« manuell vergebene BMK beibehalten »)."""
     exclure_lettres: list[str] = []
     """Lettres de classe laissées telles quelles (par exemple `W` pour garder les numéros de câble)."""
+    a_la_pose: Literal["numero", "marque"] = "numero"
+    """Numérotation en ligne (« Online-Nummerierung » d'EPLAN, réglage « à l'insertion d'un symbole ») : le repère
+    proposé quand un symbole est posé sans appareil prend le numéro suivant (`numero`) ou le numéro suivant marqué « ? »
+    (`marque`, `-?K3`, attribué ensuite par la numérotation des repères manquants). « Laisser vide » d'EPLAN n'existe
+    pas : toute fonction appartient à un appareil repéré."""
 
 
 # --- Conducteurs ----------------------------------------------------------

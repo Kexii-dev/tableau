@@ -26,7 +26,11 @@
 - **Contrôles** : appareil placé plusieurs fois, chevauchement (appareils entre eux, appareil et goulotte,
   appareil et accessoire), appareil hors de la plaque, article sans dimensions, rail plein ou appareil (ou
   accessoire) qui dépasse du rail, appareils non placés du lieu de montage, dimensions de l'article changées
-  depuis le placement (rotation comprise).
+  depuis le placement (rotation comprise), appareil, accessoire ou goulotte dans les **dégagements de montage** d'un
+  appareil (`implantation.degagement`).
+- **Dégagements de montage** (« Einbauabstände » d'EPLAN) : ceux de l'article (`degagements` : haut, bas, gauche,
+  droite), ou ceux du placement qui les remplacent (`regler_degagements`) ; ils tournent avec l'appareil, écartent la
+  pose après le dernier occupant d'un rail (le plus grand des deux dégagements en regard) et se dessinent (hachure).
 - **Nomenclature** : l'article d'un rail ou d'une goulotte est compté à la longueur, en mètres (comme un
   câble) ; celui d'une plaque, d'une armoire ou d'un accessoire de rail, à la pièce.
 - **Un placement par article** (comme le navigateur d'implantation d'EPLAN, qui coche chaque article d'un
@@ -71,7 +75,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tableau.constats import LANGUE, Constat, avertissement, info, msg
+from tableau.constats import LANGUE, Constat, Nombre, avertissement, info, msg
 from tableau.db import journal as _journal  # noqa: F401  (branche le journal automatique)
 from tableau.db.bibliotheque import Article
 from tableau.db.depot import ErreurDepot
@@ -683,6 +687,91 @@ def profondeurs_plage(props: dict[str, Any] | None) -> tuple[float, float]:
     return (float(z) if z is not None else Z_PLAGE[0]), (float(z2) if z2 is not None else Z_PLAGE[1])
 
 
+# --- dégagements de montage --------------------------------------------------------------------------
+# Comme les « Einbauabstände » d'EPLAN (données de montage de l'article, propriété du placement) : l'espace à laisser
+# libre autour d'un appareil (tenue thermique, accès). Ils viennent de l'article (`degagements`, importés des EDZ) ou du
+# placement qui les remplace (`PlacementImplantation.degagements`), vus de face avant rotation, et tournent avec
+# l'appareil. Ils s'appliquent à la pose après le dernier occupant d'un rail, se dessinent en implantation et en 3D, et
+# sont contrôlés (`implantation.degagement`) : un appareil, un accessoire ou une goulotte ne doit pas y entrer ; deux
+# dégagements peuvent se recouvrir (l'espace libre se partage). Vues de côté : sans dégagement (ils sont de face).
+
+COTES = ("haut", "bas", "gauche", "droite")
+_TOUR = ("haut", "droite", "bas", "gauche")
+"""Côtés dans le sens des aiguilles d'une montre : à 90°, le haut de l'article passe à droite (rendu de la page)."""
+_LIBELLE_COTE = {"haut": "implantation.cote.haut", "bas": "implantation.cote.bas", "gauche": "implantation.cote.gauche",
+                 "droite": "implantation.cote.droite"}
+
+
+def degagements_article(article: Article | None) -> dict[str, float]:
+    """Dégagements de l'article (0 sur les côtés qu'il ne donne pas)."""
+    d = (article.degagements or {}) if article is not None else {}
+    return {k: float(d.get(k) or 0) for k in COTES}
+
+
+def degagements_source(q: PlacementImplantation) -> dict[str, float]:
+    """Dégagements du placement avant rotation : les siens, sinon ceux de son article."""
+    if q.degagements is not None:
+        return {k: float(q.degagements.get(k) or 0) for k in COTES}
+    return degagements_article(article_de(q.fonction, q.rang_article or 0))
+
+
+def tourner_degagements(d: dict[str, float], rotation: int) -> dict[str, float]:
+    """Dégagements vus de face d'un appareil tourné de `rotation` (0, 90, 180, 270)."""
+    k = (int(rotation or 0) // 90) % 4
+    return {_TOUR[(i + k) % 4]: d[c] for i, c in enumerate(_TOUR)}
+
+
+def degagements_effectifs(q: PlacementImplantation | AccessoireImplantation) -> dict[str, float]:
+    """Dégagements vus sur la page (rotation comprise) d'un appareil placé ; 0 pour un accessoire ou en vue de côté."""
+    if not isinstance(q, PlacementImplantation) or q.fonction is None or (q.page is not None and vue(q.page) in VUES_COTE):
+        return dict.fromkeys(COTES, 0.0)
+    return tourner_degagements(degagements_source(q), q.rotation or 0)
+
+
+def degagements_unite(f: Fonction, rang: int, rotation: Any, vue_: str) -> dict[str, float]:
+    """Dégagements vus sur la page d'un article de fonction à poser (rotation comprise)."""
+    if vue_ in VUES_COTE:
+        return dict.fromkeys(COTES, 0.0)
+    return tourner_degagements(degagements_article(article_de(f, rang)), lire_rotation(rotation))
+
+
+def zone_degagement(q: PlacementImplantation) -> tuple[float, float, float, float] | None:
+    """Rectangle (x0, y0, x1, y1) de l'appareil et de ses dégagements ; None sans dégagement."""
+    d = degagements_effectifs(q)
+    if not any(d.values()):
+        return None
+    return q.x - d["gauche"], q.y - d["haut"], q.x + q.largeur + d["droite"], q.y + q.hauteur + d["bas"]
+
+
+def lire_degagements(valeurs: Any) -> dict[str, float]:
+    """`{haut, bas, gauche, droite}` (mm ≥ 0 ; « 12,5 » admis) ; un côté absent vaut 0."""
+    if not isinstance(valeurs, dict) or set(valeurs) - set(COTES):
+        raise ErreurDepot(msg("refus.implantation.degagements", liste=", ".join(COTES)))
+    d: dict[str, float] = {}
+    for k in COTES:
+        v = valeurs.get(k)
+        try:
+            n = 0.0 if v in (None, "") else float(str(v).replace(",", "."))
+        except ValueError:
+            raise ErreurDepot(msg("refus.implantation.degagements.nombre", cote=k)) from None
+        if not (0 <= n < 10000):
+            raise ErreurDepot(msg("refus.implantation.degagements.nombre", cote=k))
+        d[k] = _mm(n)
+    return d
+
+
+def regler_degagements(session: Session, q: PlacementImplantation, valeurs: dict[str, Any] | None) -> None:
+    """Dégagements propres au placement (vus de face avant rotation, comme ceux de l'article) ; un côté non donné garde
+    sa valeur actuelle. None : ceux de l'article de nouveau."""
+    verifier_implantation(q.page)
+    if valeurs is None:
+        q.degagements = None
+    else:
+        lus = lire_degagements(valeurs)
+        q.degagements = degagements_source(q) | {k: v for k, v in lus.items() if k in valeurs}
+    session.flush()
+
+
 # --- placement d'appareils ------------------------------------------------------------------------
 
 
@@ -716,19 +805,22 @@ def _en_bout(rail: ObjetImplantation, q) -> bool:
     return fin >= rf - TOLERANCE and debut > rd + TOLERANCE
 
 
-def _fin_du_rail(rail: ObjetImplantation, sauf: Any = None) -> float:
+def _fin_du_rail(rail: ObjetImplantation, sauf: Any = None, avant: float = 0.0) -> float:
     """Position le long du rail après son dernier appareil ou accessoire (son début s'il est vide), sans compter
-    une butée posée au bout du rail."""
+    une butée posée au bout du rail. Dégagements de montage (comme EPLAN, qui les applique à la pose) : l'écart au
+    dernier est le plus grand de son dégagement de sortie (à droite, ou en bas sur un rail vertical) et de `avant`, le
+    dégagement d'entrée de ce qu'on pose (deux dégagements peuvent se recouvrir, pas un dégagement et un appareil)."""
     autres = [q for q in occupants(rail) if q is not sauf and not _en_bout(rail, q)]
+    cote = "droite" if rail.horizontal else "bas"
     if rail.horizontal:
-        return max((q.x + q.largeur for q in autres), default=rail.x)
-    return max((q.y + q.hauteur for q in autres), default=rail.y)
+        return max((q.x + q.largeur + max(degagements_effectifs(q)[cote], avant) for q in autres), default=rail.x)
+    return max((q.y + q.hauteur + max(degagements_effectifs(q)[cote], avant) for q in autres), default=rail.y)
 
 
 def _position(p: PlacementImplantation, page: Page, x: float | None, y: float | None,
-              rail: ObjetImplantation | None) -> tuple[float, float, ObjetImplantation | None]:
+              rail: ObjetImplantation | None, dg: dict[str, float] | None = None) -> tuple[float, float, ObjetImplantation | None]:
     """Position de l'appareil (largeur et hauteur de `p`) : sur le rail donné, ou sur le rail sous son centre,
-    sinon libre en (x, y)."""
+    sinon libre en (x, y). `dg` : dégagements effectifs de `p` (sinon les siens), pour la pose après le dernier."""
     if rail is None and x is not None and y is not None:
         rail = rail_sous(page, x + p.largeur / 2, y + p.hauteur / 2, p.largeur, p.hauteur)
     if rail is not None:
@@ -736,9 +828,13 @@ def _position(p: PlacementImplantation, page: Page, x: float | None, y: float | 
             raise ErreurDepot(msg("refus.implantation.position.2", designation=rail.designation))
         if rail.type != "rail":
             raise ErreurDepot(msg("refus.implantation.position.3", designation=rail.designation))
+        fin = 0.0
+        if (x is None) if rail.horizontal else (y is None):
+            dg = dg if dg is not None else degagements_effectifs(p)
+            fin = _fin_du_rail(rail, p, dg["gauche" if rail.horizontal else "haut"])
         if rail.horizontal:  # centré sur le rail, glisse en x
-            return _mm(x if x is not None else _fin_du_rail(rail, p)), _mm(rail.y + rail.hauteur / 2 - p.hauteur / 2), rail
-        return _mm(rail.x + rail.largeur / 2 - p.largeur / 2), _mm(y if y is not None else _fin_du_rail(rail, p)), rail
+            return _mm(x if x is not None else fin), _mm(rail.y + rail.hauteur / 2 - p.hauteur / 2), rail
+        return _mm(rail.x + rail.largeur / 2 - p.largeur / 2), _mm(y if y is not None else fin), rail
     if x is None or y is None:
         raise ErreurDepot(msg("refus.implantation.position"))
     return _mm(x), _mm(y), None
@@ -782,7 +878,7 @@ def placer_fonction(session: Session, page: Page, f: Fonction, x: float | None =
     r = lire_rotation(rotation)
     l, h = encombrement(dims, r)
     p = PlacementImplantation(largeur=l, hauteur=h, rotation=r, rang_article=rang)
-    p.x, p.y, rail = _position(p, page, x, y, rail)
+    p.x, p.y, rail = _position(p, page, x, y, rail, degagements_unite(f, rang, r, vue(page)))
     session.add(p)
     p.page, p.fonction, p.rail = page, f, rail
     session.flush()
@@ -834,11 +930,16 @@ def placer_appareil(session: Session, page: Page, cible: Appareil | Fonction, x:
             poses.append(placer_fonction(session, page, f, x, y, rail, rotation, r))
             continue
         q = poses[-1]
+        # le suivant après le précédent, à l'écart de leurs dégagements (le plus grand des deux, comme EPLAN)
+        suivant = degagements_unite(f, r, rotation, v)
+        dq = degagements_effectifs(q)
         if q.rail is not None:
-            suite = (q.x + q.largeur, None) if q.rail.horizontal else (None, q.y + q.hauteur)
+            ecart = max(dq["droite"], suivant["gauche"]) if q.rail.horizontal else max(dq["bas"], suivant["haut"])
+            suite = (q.x + q.largeur + ecart, None) if q.rail.horizontal else (None, q.y + q.hauteur + ecart)
             poses.append(placer_fonction(session, page, f, *suite, rail=q.rail, rotation=rotation, rang=r))
         else:
-            poses.append(placer_fonction(session, page, f, q.x + q.largeur, q.y, rotation=rotation, rang=r))
+            poses.append(placer_fonction(session, page, f, q.x + q.largeur + max(dq["droite"], suivant["gauche"]), q.y,
+                                         rotation=rotation, rang=r))
     return poses
 
 
@@ -977,8 +1078,8 @@ def _position_proposee(rail: ObjetImplantation, a: AccessoireImplantation, sourc
         return rf - epaisseur  # suivante : au bout du rail
     if isinstance(source, Fonction):
         siens = [q for q in autres if isinstance(q, PlacementImplantation) and q.fonction.appareil_id == source.appareil_id]
-        if siens:
-            return max(debut_fin(q)[1] for q in siens)
+        if siens:  # juste après l'appareil, hors de son dégagement
+            return max(debut_fin(q)[1] + degagements_effectifs(q)["droite" if rail.horizontal else "bas"] for q in siens)
     return None
 
 
@@ -1262,6 +1363,7 @@ def controler_page_implantation(page: Page) -> list[Constat]:
             if _recouvrement(a, g):
                 c.append(avertissement("implantation.chevauchement", msg("implantation.chevauchement.chevauche_goulotte",
                                                                          nom_occupant=nom_occupant(a), designation=g.designation), ou))
+    c += _controle_degagements(qs, accessoires, [o for o in objets if o.type == "goulotte"], ou)
     plaques = [o for o in objets if o.type == "plaque"]
     if plaques:
         for a in [*qs, *accessoires, *(o for o in objets if o.type in ("rail", "goulotte"))]:
@@ -1300,6 +1402,46 @@ def controler_page_implantation(page: Page) -> list[Constat]:
             if abs(l - a.largeur) > TOLERANCE or abs(h - a.hauteur) > TOLERANCE:
                 c.append(info("implantation.dimensions", msg("implantation.dimensions",
                                                              repere_place=repere_place(a), largeur=a.largeur, hauteur=a.hauteur, l=l, h=h), ou))
+    return c
+
+
+def empietement(q: PlacementImplantation, b) -> tuple[str, float, float] | None:
+    """`b` (appareil placé, accessoire, goulotte : son corps, pas ses dégagements) entre dans les dégagements de `q`
+    sans chevaucher `q` lui-même (le chevauchement est un autre contrôle) : (côté, écart, dégagement requis) du côté le
+    plus en défaut ; None sinon."""
+    zone = zone_degagement(q)
+    if zone is None or b is q:
+        return None
+    x0, y0, x1, y1 = zone
+    dx = min(x1, b.x + b.largeur) - max(x0, b.x)
+    dy = min(y1, b.y + b.hauteur) - max(y0, b.y)
+    if dx <= TOLERANCE or dy <= TOLERANCE or _recouvrement(q, b):
+        return None
+    d = degagements_effectifs(q)
+    ecarts = {"droite": b.x - (q.x + q.largeur), "gauche": q.x - (b.x + b.largeur),
+              "bas": b.y - (q.y + q.hauteur), "haut": q.y - (b.y + b.hauteur)}
+    defauts = [(cote, e) for cote, e in ecarts.items() if e > -TOLERANCE and d[cote] - e > TOLERANCE]
+    if not defauts:
+        return None
+    cote, e = max(defauts, key=lambda x: (d[x[0]] - x[1]) / d[x[0]])
+    return cote, _mm(max(e, 0.0)), d[cote]
+
+
+def _controle_degagements(qs: list[PlacementImplantation], accessoires: list, goulottes: list, ou: str) -> list[Constat]:
+    """`implantation.degagement` : un appareil placé, un accessoire de rail ou une goulotte dans les dégagements de
+    montage d'un appareil (« Einbauabstand » d'EPLAN, compté par sa vérification de collision). Deux dégagements peuvent
+    se recouvrir : seul le corps de l'autre compte."""
+    c: list[Constat] = []
+    for q in qs:
+        if zone_degagement(q) is None:
+            continue
+        for b in [*qs, *accessoires, *goulottes]:
+            e = empietement(q, b)
+            if e is not None:
+                cote, ecart, requis = e
+                c.append(avertissement("implantation.degagement", msg(
+                    "implantation.degagement", nom=nom_occupant(b), repere_place=repere_place(q),
+                    cote=msg(_LIBELLE_COTE[cote]), ecart=Nombre(ecart), requis=Nombre(requis)), ou))
     return c
 
 
@@ -1400,6 +1542,14 @@ def _accessoire(a: AccessoireImplantation) -> dict[str, Any]:
             "forme": None, "points": None}
 
 
+def _degagements_place(q: PlacementImplantation) -> dict[str, Any]:
+    """Dégagements d'un appareil placé pour l'API : `degagements` (vus de face avant rotation), `degagements_propres`
+    (ceux du placement, sinon de l'article), `degagements_article`, `degagements_effectifs` (sur la page)."""
+    return {"degagements": degagements_source(q), "degagements_propres": q.degagements is not None,
+            "degagements_article": degagements_article(article_de(q.fonction, q.rang_article or 0)),
+            "degagements_effectifs": degagements_effectifs(q)}
+
+
 def lire_page(session: Session, page: Page) -> dict[str, Any]:
     """Navigateur d'implantation d'une page : échelle, objets, et les appareils de son lieu de montage avec leurs
     fonctions placables, placées (ici ou ailleurs) ou non."""
@@ -1420,9 +1570,11 @@ def lire_page(session: Session, page: Page) -> dict[str, Any]:
                     "nom_affiche": nom_affiche(f, LANGUE.get()), "designation": f.designation, "article": art.cle if art else None,
                     "reference": art.reference if art else None, "principal": rang == 0, "plusieurs": plusieurs,
                     "fixation": art.fixation if art else None, "largeur": d[0] if d else None, "hauteur": d[1] if d else None,
+                    "degagements": degagements_article(art) if v not in VUES_COTE else dict.fromkeys(COTES, 0.0),
                     "placements": [{"id": str(q.id), "page": str(q.page_id), "nom_page": nom_page(q.page), "x": q.x, "y": q.y,
                                     "largeur": q.largeur, "hauteur": q.hauteur, "rotation": q.rotation or 0, "vue": vue(q.page),
-                                    "rail": q.rail.designation if q.rail else None} for q in _ordre(placements_article(f, rang, famille))],
+                                    "rail": q.rail.designation if q.rail else None, **_degagements_place(q)}
+                                   for q in _ordre(placements_article(f, rang, famille))],
                 })
         appareils.append({"id": str(ap.id), "repere": ap.repere, "libelle": texte_langue(ap.libelle, langue) or "",
                           "bornier": est_bornier(ap), "fonctions": fonctions,

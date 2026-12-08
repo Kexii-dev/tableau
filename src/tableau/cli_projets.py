@@ -147,6 +147,10 @@ rapports, API.
                                         (accessoires de rail proposés par la liste d'accessoires de l'article du rail
                                          R1 ou de l'appareil placé -K1 ; --poser : les poser, ceux des --article seuls)
     tableau implantation tourner PROFIL PROJET PAGE ROTATION -- REPERE   (0, 90, 180, 270)
+    tableau implantation degagements PROFIL PROJET PAGE [--haut H] [--bas B] [--gauche G] [--droite D] [--article] -- REPERE
+                                        (dégagements de montage de l'appareil placé : sans option, les montrer ;
+                                         --haut… : propres au placement, vus de face avant rotation ; --article :
+                                         reprendre ceux de l'article)
     tableau implantation accessoire PROFIL PROJET RAIL TYPE [--position P] [--article A] [--largeur L]
                                         (accessoire posé sur le rail : butee, plaque_extremite, separateur)
     tableau implantation deplacer PROFIL PROJET PAGE X Y -- CIBLE       (CIBLE : -K1, -X1:3 ou objet R1, G1…)
@@ -1619,6 +1623,32 @@ def cmd_implantation_tourner(session, args) -> int:
 
 
 @_ecrire
+def cmd_implantation_degagements(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import COTES, degagements_effectifs, degagements_source, regler_degagements
+    from tableau.db.schemas import PlacementImplantation
+
+    p, pg = _page_implantation(session, args)
+    valeurs = {k: getattr(args, k) for k in COTES if getattr(args, k) is not None}
+    if args.article and valeurs:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_degagements.2"))
+    for q in _cible_implantation(session, p, pg, args.cible):
+        if not isinstance(q, PlacementImplantation):
+            raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_degagements", cible=args.cible))
+        if args.article:
+            regler_degagements(session, q, None)
+        elif valeurs:
+            regler_degagements(session, q, valeurs)
+        d, e = degagements_source(q), degagements_effectifs(q)
+        print(tr("cli.implantation.degagements.ligne", repere=q.fonction.repere,
+                 source=tr("cli.implantation.degagements.propres" if q.degagements is not None else "cli.implantation.degagements.article"),
+                 **{k: Nombre(d[k]) for k in COTES})
+              + (tr("cli.implantation.degagements.tourne", rotation=q.rotation, **{f"{k}2": Nombre(e[k]) for k in COTES})
+                 if q.rotation else ""))
+    return 0
+
+
+@_ecrire
 def cmd_implantation_accessoire(session, args) -> int:
     from tableau.db.depot_implantation import NOMS, ajouter_accessoire, rail_par_designation
 
@@ -1918,10 +1948,48 @@ def _texte_orientation(p) -> str:
               miroir=msg("cli.symbole.miroir") if p.miroir else "")
 
 
+def _symbole_d_abord(session, args) -> bool:
+    """`symbole placer` pose un symbole sans appareil préalable (`depot_pose`) : avec `--article`, sans repère, ou avec un
+    repère inconnu ou dont la fonction principale n'est pas de la définition du symbole (le symbole s'ajoute alors à
+    l'appareil, comme EPLAN). Sinon, chemin « appareil d'abord » inchangé."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_boites_noires import fonction_de
+    from tableau.db.depot_projets import appareil_par_repere
+
+    if args.macro or args.fonction:
+        return False
+    if args.article:
+        return True
+    if not args.repere:
+        if not args.symbole:
+            raise ErreurDepot(msg("refus.pose.quoi"))
+        return True
+    if not args.symbole:
+        return False
+    try:
+        f = fonction_de(appareil_par_repere(_projet(session, args), args.repere), None)
+    except ErreurDepot:
+        return True
+    from tableau.db.depot_pose import symbole_par_code
+    from tableau.db.depot_schemas import page_par_nom
+
+    sy = symbole_par_code(session, page_par_nom(session, _projet(session, args), args.page), args.symbole)
+    return f.definition_id != sy.definition_id
+
+
 @_ecrire
 def cmd_symbole_placer(session, args) -> int:
-    from tableau.db.depot_schemas import nom_page, placer
+    from tableau.db.depot_schemas import nom_page, page_par_nom, placer
 
+    if _symbole_d_abord(session, args):
+        from tableau.db.depot_pose import poser_symbole
+
+        page = page_par_nom(session, _projet(session, args), args.page)
+        p = poser_symbole(session, page, args.x, args.y, args.symbole, args.repere, args.article, args.lettre, args.texte,
+                          args.variante, conducteurs=args.conducteurs, type_representation="paire" if args.paire else None)
+        print(tr("cli.symbole.placer.pose", repere=p.fonction.repere, nom=p.fonction.nom, symbole=p.symbole.code, genre="",
+                 page=nom_page(page), x=Nombre(p.x), y=Nombre(p.y), orientation=_texte_orientation(p)))
+        return 0
     page, f = _boite_de(session, args)
     if args.macro:  # macro de symbole choisie dans la sélection de symboles
         from tableau.db.depot_macros import poser_macro_symbole
@@ -4188,6 +4256,15 @@ def ajouter_commandes(s) -> None:
     x.add_argument("rotation", type=int)
     x.add_argument("cible")
     x.set_defaults(fn=cmd_implantation_tourner, ecrit=True)
+    x = im.add_parser("degagements", help="dégagements de montage d'un appareil placé : les montrer, ou les régler")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("haut", "bas", "gauche", "droite"):
+        x.add_argument(f"--{a}", type=float, help=f"dégagement {a} propre au placement (mm, vu de face avant rotation)")
+    x.add_argument("--article", action="store_true", help="reprendre les dégagements de l'article")
+    x.add_argument("cible")
+    x.set_defaults(fn=cmd_implantation_degagements,
+                   ecrit=lambda a: a.article or any(getattr(a, k) is not None for k in ("haut", "bas", "gauche", "droite")))
     x = im.add_parser("accessoire", help="poser une butée d'extrémité, une plaque d'extrémité ou un séparateur sur un rail")
     for a in ("profil", "projet", "rail", "type"):
         x.add_argument(a)
@@ -4316,12 +4393,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.add_argument("code", nargs="?")
     x.set_defaults(fn=cmd_symbole_variantes)
-    x = sy.add_parser("placer", help="représenter une fonction par un symbole de la bibliothèque")
+    x = sy.add_parser("placer", help="représenter une fonction par un symbole de la bibliothèque, ou poser un symbole "
+                                     "sans appareil (fonction et appareil créés, repère suivant proposé, comme EPLAN)")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)
     x.add_argument("x", type=float)
     x.add_argument("y", type=float)
-    x.add_argument("repere")
+    x.add_argument("repere", nargs="?")
+    x.add_argument("--article", help="symbole d'abord : appareil créé avec cet article (fabricant:référence)")
+    x.add_argument("--lettre", help="symbole d'abord : lettre de classe du repère proposé, si la définition n'en donne pas")
+    x.add_argument("--texte", help="symbole d'abord : texte de fonction")
     x.add_argument("--fonction", help="nom de la fonction (défaut : la fonction principale)")
     x.add_argument("--symbole", help="code du symbole (défaut : le premier de la définition)")
     x.add_argument("--variante", default="A", help="A B C D : 0, 90, 180, 270° ; E F G H : les mêmes en miroir")

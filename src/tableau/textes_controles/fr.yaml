@@ -88,6 +88,9 @@ bibliotheque.composition: un ensemble ne se contient pas lui-même
 bibliotheque.definition.point_avec: point avec `conducteur` sans `nature_conducteurs`
 bibliotheque.definition.role_absent: rôle {nature_conducteurs}/{conducteur} absent du standard
 bibliotheque.doublon: '{quoi} : en double'
+bibliotheque.masque_inconnu: 'article masqué {cle} inconnu de la bibliothèque (masques de articles/atelier.yaml) : ignoré'
+bibliotheque.surcharge_sans_original: 'surcharge de {cle} : l''original ({origine}) n''est plus défini ; la surcharge reste l''article'
+bibliotheque.surcharge_original_modifie: 'surcharge de {cle} : l''original ({origine}) a changé depuis ; la surcharge l''emporte toujours (la revoir, ou revenir à l''original)'
 bibliotheque.fiche.broche_designation: broche {nom} sans désignation
 bibliotheque.fiche.broche_double: broche {d} en double
 bibliotheque.fiche.broche_hors: broche hors d'une fiche (aucune définition de fiche)
@@ -266,6 +269,11 @@ implantation.chemin.plage: 'plage de routage {designation} reliée à aucune gou
 implantation.chevauchement.chevauche_goulotte: '{nom_occupant} chevauche la goulotte {designation}'
 implantation.chevauchement.se_chevauchent: '{nom_occupant} et {nom_occupant2} se chevauchent'
 implantation.collision: '{nom} et {nom2} s''interpénètrent en 3D ({mm} mm en profondeur)'
+implantation.cote.bas: 'en dessous'
+implantation.cote.droite: 'à droite'
+implantation.cote.gauche: 'à gauche'
+implantation.cote.haut: 'au-dessus'
+implantation.degagement: '{nom} dans le dégagement de montage de {repere_place} : {ecart} mm {cote}, {requis} mm requis'
 implantation.depassement.armoire: '{nom} dépasse de l''armoire {liste}'
 implantation.depassement.porte: '{nom} dépasse de la porte {liste}'
 implantation.dimensions: '{repere_place} : placé en {largeur:g} × {hauteur:g} mm, article en {l:g} × {h:g} mm (replacer l''appareil)'
@@ -366,6 +374,8 @@ potentiel.contradiction: '{champ} contradictoire : {liste}'
 potentiel.gabarit: 'jetons inconnus {liste} (admis : tension, source)'
 projet.standard: 'le projet suit la version {numero} du standard (active : {numero2})'
 projet.vide: projet sans appareil
+refus.implantation.degagements: 'dégagements de montage : côtés {liste} seulement'
+refus.implantation.degagements.nombre: 'dégagement {cote} : un nombre de 0 à 9999 mm est attendu'
 refus.implantation.passage.vue: 'passage de câblage : sur une vue de face (plaque de montage) seulement'
 refus.implantation.plage.article: 'plage de routage : sans article'
 refus.implantation.plage.vue: 'plage de routage : sur une vue de face (plaque de montage) seulement'
@@ -378,6 +388,13 @@ refus.implantation.regler_plage: '{designation} n''est pas une plage de routage'
 refus.implantation.regler_plage.2: 'plage de routage : réglage {nom} inconnu ({liste})'
 refus.implantation.regler_plage.3: 'plage de routage {designation} : sans profondeur (z et z2 égaux)'
 refus.implantation.regler_plage.4: 'plage de routage : {nom} numérique attendu (mm)'
+refus.pose.article_existant: '{repere} existe déjà : un article se pose sur un appareil neuf ; donner un autre repère ou poser un symbole'
+refus.pose.article_sans_symbole: '{repere} : aucune fonction de l''article n''a de symbole pour une page {type}'
+refus.pose.lettre: 'lettre de classe inconnue pour la définition {definition} : donner le repère (ou la lettre)'
+refus.pose.quoi: 'donner le symbole ou l''article à poser'
+refus.pose.repere_vide: 'repère vide : toute fonction appartient à un appareil repéré'
+refus.pose.symbole: 'symbole inconnu : {symbole!r}'
+refus.pose.texte: 'texte de fonction trop long (300 caractères au plus)'
 refus.routage.trace.absent: 'aucun tracé imposé pour {cle}'
 refus.routage.trace.cle: 'tracé imposé : {cle} n''est ni une connexion ni un câble routé dans ce lieu de montage'
 refus.routage.trace.fige: 'tracé figé : {cle} doit d''abord être routé (routage à jour)'
@@ -761,6 +778,8 @@ refus.cli_projets.cmd_exporter: gabarit d'export {gabarit!r} absent du standard 
 refus.cli_projets.cmd_fiche_apparier: fiche femelle attendue (ou --retirer)
 refus.cli_projets.cmd_implantation_accessoires: '{cible} : un rail ou un appareil placé propose des accessoires'
 refus.cli_projets.cmd_implantation_decoupe: 'découpe : --forme ou --points attendu'
+refus.cli_projets.cmd_implantation_degagements: '{cible} : seul un appareil placé a des dégagements de montage'
+refus.cli_projets.cmd_implantation_degagements.2: '--article ou --haut, --bas, --gauche, --droite : pas les deux'
 refus.cli_projets.cmd_implantation_tourner: '{cible} : seul un appareil placé se tourne'
 refus.cli_projets.cmd_implantation_usinages: '--svg : donner la pièce (--piece P1)'
 refus.cli_projets.cmd_macro_bord_objets: 'bord de macro {nom}{valeur} : {valeur2}'
@@ -1317,6 +1336,10 @@ cli.biblio.step.modele: '{chemin} : {sommets} sommets, {triangles} triangles, bo
 cli.ecrit: 'écrit : {fichier}'
 cli.ecrit_octets: 'écrit : {fichier} ({octets} octets)'
 cli.biblio.chercher.total: '{n} article(s)'
+cli.biblio.gestion.ligne: '{cle}  [{nature}]  {fichier}{etat}  {designation}'
+cli.biblio.gestion.fait: '{action} : {cle} ({fichier}) ; bibliothèque {chargement}'
+cli.biblio.gestion.projets: '  employé par : {projets}'
+cli.biblio.gestion.masque: ' (masqué)'
 cli.biblio.importer.defini_dans: '  (défini dans {fichier}, non réécrit)'
 cli.biblio.importer.bilan: '{format} : {compte}{fabricants}{fournisseurs}{images}'
 cli.biblio.importer.fabricants: ' ; fabricant(s) ajouté(s) : {liste}'
@@ -1513,6 +1536,10 @@ cli.projet.fusionner_xml.bilan: 'projet {projet} : {appareils} appareil(s) ajout
 cli.projet.fusionner_xml.fusionne: fusionné
 cli.oui: oui
 cli.non: non
+cli.implantation.degagements.article: 'de l''article'
+cli.implantation.degagements.ligne: '{repere} : dégagements de montage {source} : haut {haut} mm, bas {bas} mm, gauche {gauche} mm, droite {droite} mm'
+cli.implantation.degagements.propres: 'propres au placement'
+cli.implantation.degagements.tourne: ' ; tourné de {rotation}°, sur la page : haut {haut2}, bas {bas2}, gauche {gauche2}, droite {droite2} mm'
 cli.implantation.regler.page: 'page {page} : échelle {echelle}, cotes {cotes}, vue {vue}'
 cli.implantation.objet.pose: '{nom} {designation} posé(e) en ({x}, {y}) : {largeur} × {hauteur} mm'
 cli.implantation.passage.passage: 'passage de câblage {designation} : {largeur} × {hauteur} mm, z {z} → {z2} mm, capacité {capacite} mm²'
@@ -1920,6 +1947,18 @@ aide.biblio.importer.-sortie: "nom du fichier produit dans bibliotheque/catalogu
 aide.biblio.step: "mailler un modèle 3D STEP de fabricant (OpenCASCADE, extra `step`)"
 aide.biblio.step.-fichier: "fichier .stp / .step"
 aide.biblio.step.-sortie: "glTF binaire (.glb) à écrire"
+aide.biblio.articles: "gestion des articles : articles du profil, masqués compris, avec leur fichier"
+aide.biblio.articles.-texte: "recherche (référence, désignation, identifiant…)"
+aide.biblio.supprimer: "supprimer un article : retiré de articles/atelier.yaml, ou masqué s'il est défini dans un autre fichier (jamais réécrit)"
+aide.biblio.supprimer.-cle: "fabricant:référence"
+aide.biblio.supprimer.-confirmer: "article employé par un projet : le faire quand même (il reste en base pour le projet, masqué)"
+aide.biblio.masquer: "masquer un article d'un autre fichier : plus proposé à la sélection"
+aide.biblio.masquer.-cle: "fabricant:référence"
+aide.biblio.masquer.-confirmer: "article employé par un projet : le faire quand même (il reste en base pour le projet, masqué)"
+aide.biblio.afficher: "rendre un article masqué à la sélection"
+aide.biblio.afficher.-cle: "fabricant:référence"
+aide.biblio.original: "revenir à l'original : retirer la surcharge de l'article"
+aide.biblio.original.-cle: "fabricant:référence"
 aide.regles: "catalogue des règles de contrôle et schémas de vérification"
 aide.regles.lister: "catalogue des règles connues du noyau"
 aide.regles.lister.-en_ligne: "seulement les règles vérifiables en ligne (à la saisie)"
@@ -2080,6 +2119,12 @@ aide.page.importer-dxf.-echelle: "facteur appliqué après conversion des unité
 aide.page.importer-dxf.-calque: "calque du DXF à importer (répétable) ; défaut : tous"
 aide.page.importer-dxf.-simuler: "rapport seulement, rien n'est écrit"
 aide.implantation: "implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
+aide.implantation.degagements: "dégagements de montage d'un appareil placé : les montrer, ou les régler"
+aide.implantation.degagements.-article: "reprendre les dégagements de l'article"
+aide.implantation.degagements.-bas: "dégagement bas propre au placement (mm, vu de face avant rotation)"
+aide.implantation.degagements.-droite: "dégagement droite propre au placement (mm, vu de face avant rotation)"
+aide.implantation.degagements.-gauche: "dégagement gauche propre au placement (mm, vu de face avant rotation)"
+aide.implantation.degagements.-haut: "dégagement haut propre au placement (mm, vu de face avant rotation)"
 aide.implantation.regler: "échelle et cotes d'une page d'implantation"
 aide.implantation.regler.-echelle: "1:5, 1:10… ; vide : 1:1"
 aide.implantation.regler.-vue: "vue dessinée (porte : appareils montés en porte)"
@@ -2181,7 +2226,7 @@ aide.boite-noire.supprimer.-fonction: "fonction de la boîte (défaut : la fonct
 aide.boite-noire.supprimer.-sans_contenu: "la boîte seule : ce qui est posé dedans reste"
 aide.symbole: "symboles placés et variantes A à H, comme EPLAN"
 aide.symbole.variantes: "variantes admises par les symboles du profil"
-aide.symbole.placer: "représenter une fonction par un symbole de la bibliothèque"
+aide.symbole.placer: "représenter une fonction par un symbole de la bibliothèque, ou poser un symbole sans appareil (fonction et appareil créés, repère suivant proposé, comme EPLAN)"
 aide.symbole.placer.-fonction: "nom de la fonction (défaut : la fonction principale)"
 aide.symbole.placer.-symbole: "code du symbole (défaut : le premier de la définition)"
 aide.symbole.placer.-variante: "A B C D : 0, 90, 180, 270° ; E F G H : les mêmes en miroir"
@@ -2190,6 +2235,9 @@ aide.symbole.placer.-paire: "renvoi de paire (seconde représentation, sans conn
 aide.symbole.placer.-macro: "macro de symbole du profil (sélection de symboles) : sa représentation, pour cette fonction"
 aide.symbole.placer.-rotation: "avec --macro : macro tournée entière"
 aide.symbole.placer.-miroir: "avec --macro : macro retournée entière (avant la rotation)"
+aide.symbole.placer.-article: "symbole d'abord : appareil créé avec cet article (fabricant:référence)"
+aide.symbole.placer.-lettre: "symbole d'abord : lettre de classe du repère proposé, si la définition n'en donne pas"
+aide.symbole.placer.-texte: "symbole d'abord : texte de fonction"
 aide.symbole.reprendre: "symbole sans repère : il reprend le repère de son voisin (BMK-Übernahme d'EPLAN)"
 aide.symbole.reprendre.-symbole: "code du symbole"
 aide.symbole.reprendre.-definition: "définition de la fonction créée (défaut : celle du symbole)"
@@ -2580,7 +2628,6 @@ refus.atelier.profil_croise: 'profil dessiné : les côtés {a} et {b} se croise
 refus.atelier.gabarit: 'gabarit inconnu {code!r} (gabarits : {liste})'
 refus.atelier.trop_fin: 'modèle trop fin : {n} sommets, au plus {max}'
 refus.atelier.invalide: 'article invalide, {lieu} : {raison}'
-refus.atelier.ailleurs: 'article {cle} défini dans {fichier} du profil : jamais réécrit depuis l''atelier (le modifier dans ce fichier, ou choisir une autre référence)'
 refus.atelier.fabricant: 'fabricant {fabricant!r} inconnu du profil : le choisir dans la liste ou donner son nom pour le créer'
 refus.atelier.format_modele: 'modèle 3D : format {format!r} non pris en charge (glb, stl, stp, step)'
 refus.atelier.trop_gros: 'fichier de {n} octets, au plus {max} admis'
@@ -2588,6 +2635,16 @@ refus.atelier.format_import: '{nom} : format non reconnu (EDZ, BMEcat ou XML d''
 refus.atelier.jeton: 'le fichier importé n''est plus en mémoire : le déposer à nouveau'
 refus.atelier.step_absent: 'STEP lu sans aperçu : la conversion (OpenCASCADE, extra « step ») n''est pas installée sur le serveur ; le fichier sera gardé tel quel et l''article gardera sa boîte'
 refus.atelier.modele: 'modèle 3D refusé : {exc}'
+refus.atelier.surcharge_a_confirmer: 'article {cle} défini dans {fichier} : ce fichier n''est jamais réécrit ; confirmer pour enregistrer une surcharge dans {atelier}, qui l''emporte sur l''original (réversible : revenir à l''original)'
+refus.atelier.surcharge_existe: 'article {cle} (défini dans {fichier}) déjà surchargé dans {atelier} : confirmer pour remplacer la surcharge'
+refus.atelier.employe: 'article {cle} employé par {n} projet(s) ({projets}) : confirmer ; il reste en base pour ces projets, mais n''est plus proposé'
+refus.atelier.article_inconnu: 'article {cle} inconnu de la bibliothèque du profil sur disque'
+refus.atelier.pas_dans_atelier: 'article {cle} absent de {fichier} : rien à supprimer'
+refus.atelier.masquer_propre: 'article {cle} propre à {fichier} : le supprimer plutôt que le masquer'
+refus.atelier.deja_masque: 'article {cle} déjà masqué'
+refus.atelier.pas_masque: 'article {cle} n''est pas masqué'
+refus.atelier.sans_surcharge: 'article {cle} sans surcharge : il est déjà l''original'
+refus.atelier.action: 'action de gestion des articles inconnue {action!r} (supprimer, masquer, afficher, original)'
 
 # Rechercher et remplacer (« Suchen », « Ersetzen » d'EPLAN), propriétés affichées près du symbole (« Anzeige »)
 refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste} ou prop.<nom>, chacune une fois'

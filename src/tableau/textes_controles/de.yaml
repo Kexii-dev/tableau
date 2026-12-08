@@ -87,6 +87,9 @@ bibliotheque.composition: "Ein Artikelset enthält sich nicht selbst"
 bibliotheque.definition.point_avec: "Anschluss mit `conducteur` ohne `nature_conducteurs`"
 bibliotheque.definition.role_absent: "Rolle {nature_conducteurs}/{conducteur} fehlt im Standard"
 bibliotheque.doublon: "{quoi}: doppelt"
+bibliotheque.masque_inconnu: 'Ausgeblendeter Artikel {cle} in den Stammdaten unbekannt (masques in articles/atelier.yaml): ignoriert'
+bibliotheque.surcharge_sans_original: 'Überschreibung von {cle}: das Original ({origine}) ist nicht mehr definiert; die Überschreibung bleibt der Artikel'
+bibliotheque.surcharge_original_modifie: 'Überschreibung von {cle}: das Original ({origine}) wurde seither geändert; die Überschreibung gilt weiterhin (prüfen oder zum Original zurückkehren)'
 bibliotheque.fiche.broche_designation: "Pin {nom} ohne Bezeichnung"
 bibliotheque.fiche.broche_double: "Pin {d} doppelt"
 bibliotheque.fiche.broche_hors: "Pin ausserhalb eines Steckers (keine Steckerdefinition)"
@@ -265,6 +268,11 @@ implantation.chemin.plage: 'Verlegebereich {designation} mit keinem Kabelkanal, 
 implantation.chevauchement.chevauche_goulotte: "{nom_occupant} überlappt den Kabelkanal {designation}"
 implantation.chevauchement.se_chevauchent: "{nom_occupant} und {nom_occupant2} überlappen sich"
 implantation.collision: "{nom} und {nom2} durchdringen sich in 3D ({mm} mm in der Tiefe)"
+implantation.cote.bas: "darunter"
+implantation.cote.droite: "rechts"
+implantation.cote.gauche: "links"
+implantation.cote.haut: "darüber"
+implantation.degagement: "{nom} im Einbauabstand von {repere_place}: {ecart} mm {cote}, {requis} mm erforderlich"
 implantation.depassement.armoire: "{nom} ragt über den Schaltschrank {liste} hinaus"
 implantation.depassement.porte: "{nom} ragt über die Tür {liste} hinaus"
 implantation.dimensions: "{repere_place}: platziert mit {largeur:g} × {hauteur:g} mm, Artikel mit {l:g} × {h:g} mm (Betriebsmittel neu platzieren)"
@@ -365,6 +373,8 @@ potentiel.contradiction: "{champ} widersprüchlich: {liste}"
 potentiel.gabarit: "Unbekannte Platzhalter {liste} (zulässig: tension, source)"
 projet.standard: "Das Projekt folgt der Version {numero} des Standards (aktiv: {numero2})"
 projet.vide: "Projekt ohne Betriebsmittel"
+refus.implantation.degagements: "Einbauabstände: nur die Seiten {liste}"
+refus.implantation.degagements.nombre: "Einbauabstand {cote}: Zahl von 0 bis 9999 mm erwartet"
 refus.implantation.passage.vue: 'Verdrahtungsdurchbruch: nur auf einer Frontansicht (Montageplatte)'
 refus.implantation.plage.article: 'Verlegebereich: ohne Artikel'
 refus.implantation.plage.vue: 'Verlegebereich: nur auf einer Frontansicht (Montageplatte)'
@@ -377,6 +387,13 @@ refus.implantation.regler_plage: '{designation} ist kein Verlegebereich'
 refus.implantation.regler_plage.2: 'Verlegebereich: unbekannte Einstellung {nom} ({liste})'
 refus.implantation.regler_plage.3: 'Verlegebereich {designation}: ohne Tiefe (z und z2 gleich)'
 refus.implantation.regler_plage.4: 'Verlegebereich: numerischer Wert für {nom} erwartet (mm)'
+refus.pose.article_existant: '{repere} existiert bereits: ein Artikel wird auf ein neues Betriebsmittel gesetzt; ein anderes BMK angeben oder ein Symbol platzieren'
+refus.pose.article_sans_symbole: '{repere}: keine Funktion des Artikels hat ein Symbol für eine Seite {type}'
+refus.pose.lettre: 'Kennbuchstabe für die Funktionsdefinition {definition} unbekannt: das BMK (oder den Kennbuchstaben) angeben'
+refus.pose.quoi: 'das zu platzierende Symbol oder den Artikel angeben'
+refus.pose.repere_vide: 'leeres BMK: jede Funktion gehört zu einem Betriebsmittel mit BMK'
+refus.pose.symbole: 'Symbol unbekannt: {symbole!r}'
+refus.pose.texte: 'Funktionstext zu lang (höchstens 300 Zeichen)'
 refus.routage.trace.absent: 'keine Verlegestreckenvorgabe für {cle}'
 refus.routage.trace.cle: 'Verlegestreckenvorgabe: {cle} ist weder eine Verbindung noch ein Kabel dieses Montageorts'
 refus.routage.trace.fige: 'fixierte Verlegestrecke: {cle} muss zuerst geroutet sein (Routing aktuell)'
@@ -760,6 +777,8 @@ refus.cli_projets.cmd_exporter: Exportvorlage {gabarit!r} nicht im Standard {num
 refus.cli_projets.cmd_fiche_apparier: Buchse erwartet (oder --retirer)
 refus.cli_projets.cmd_implantation_accessoires: '{cible}: eine Schiene oder ein platziertes Betriebsmittel bietet Zubehör an'
 refus.cli_projets.cmd_implantation_decoupe: 'Ausschnitt: --forme oder --points erwartet'
+refus.cli_projets.cmd_implantation_degagements: '{cible}: nur ein platziertes Betriebsmittel hat Einbauabstände'
+refus.cli_projets.cmd_implantation_degagements.2: '--article oder --haut, --bas, --gauche, --droite: nicht beides'
 refus.cli_projets.cmd_implantation_tourner: '{cible}: nur ein platziertes Betriebsmittel kann gedreht werden'
 refus.cli_projets.cmd_implantation_usinages: '--svg: das Teil angeben (--piece P1)'
 refus.cli_projets.cmd_macro_bord_objets: 'Makrokasten {nom}{valeur}: {valeur2}'
@@ -1316,6 +1335,10 @@ cli.biblio.step.modele: '{chemin}: {sommets} Eckpunkte, {triangles} Dreiecke, Qu
 cli.ecrit: 'geschrieben: {fichier}'
 cli.ecrit_octets: 'geschrieben: {fichier} ({octets} Bytes)'
 cli.biblio.chercher.total: '{n} Artikel'
+cli.biblio.gestion.ligne: '{cle}  [{nature}]  {fichier}{etat}  {designation}'
+cli.biblio.gestion.fait: '{action}: {cle} ({fichier}); Stammdaten {chargement}'
+cli.biblio.gestion.projets: '  verwendet in: {projets}'
+cli.biblio.gestion.masque: ' (ausgeblendet)'
 cli.biblio.importer.defini_dans: '  (definiert in {fichier}, nicht überschrieben)'
 cli.biblio.importer.bilan: '{format}: {compte}{fabricants}{fournisseurs}{images}'
 cli.biblio.importer.fabricants: '; Hersteller hinzugefügt: {liste}'
@@ -1512,6 +1535,10 @@ cli.projet.fusionner_xml.bilan: 'Projekt {projet}: {appareils} Betriebsmittel hi
 cli.projet.fusionner_xml.fusionne: zusammengeführt
 cli.oui: ja
 cli.non: nein
+cli.implantation.degagements.article: 'des Artikels'
+cli.implantation.degagements.ligne: '{repere}: Einbauabstände {source}: oben {haut} mm, unten {bas} mm, links {gauche} mm, rechts {droite} mm'
+cli.implantation.degagements.propres: 'der Platzierung'
+cli.implantation.degagements.tourne: '; um {rotation}° gedreht, auf der Seite: oben {haut2}, unten {bas2}, links {gauche2}, rechts {droite2} mm'
 cli.implantation.regler.page: 'Seite {page}: Massstab {echelle}, Bemassung {cotes}, Ansicht {vue}'
 cli.implantation.objet.pose: '{nom} {designation} platziert bei ({x}, {y}): {largeur} × {hauteur} mm'
 cli.implantation.passage.passage: 'Verdrahtungsdurchbruch {designation}: {largeur} × {hauteur} mm, z {z} → {z2} mm, Kapazität {capacite} mm²'
@@ -1919,6 +1946,18 @@ aide.biblio.importer.-sortie: "Name der erzeugten Datei in bibliotheque/catalogu
 aide.biblio.step: "ein STEP-3D-Modell des Herstellers vernetzen (OpenCASCADE, Extra `step`)"
 aide.biblio.step.-fichier: "Datei .stp / .step"
 aide.biblio.step.-sortie: "zu schreibendes binäres glTF (.glb)"
+aide.biblio.articles: "Artikelverwaltung: Artikel des Profils, ausgeblendete eingeschlossen, mit ihrer Datei"
+aide.biblio.articles.-texte: "Suche (Bestellnummer, Bezeichnung, Kennung…)"
+aide.biblio.supprimer: "einen Artikel löschen: aus articles/atelier.yaml entfernt, oder ausgeblendet, wenn er in einer anderen Datei definiert ist (nie überschrieben)"
+aide.biblio.supprimer.-cle: "Hersteller:Bestellnummer"
+aide.biblio.supprimer.-confirmer: "von einem Projekt verwendeter Artikel: trotzdem ausführen (er bleibt für das Projekt in der Datenbank, ausgeblendet)"
+aide.biblio.masquer: "einen Artikel aus einer anderen Datei ausblenden: nicht mehr zur Auswahl angeboten"
+aide.biblio.masquer.-cle: "Hersteller:Bestellnummer"
+aide.biblio.masquer.-confirmer: "von einem Projekt verwendeter Artikel: trotzdem ausführen (er bleibt für das Projekt in der Datenbank, ausgeblendet)"
+aide.biblio.afficher: "einen ausgeblendeten Artikel wieder zur Auswahl anbieten"
+aide.biblio.afficher.-cle: "Hersteller:Bestellnummer"
+aide.biblio.original: "zum Original zurückkehren: die Überschreibung des Artikels entfernen"
+aide.biblio.original.-cle: "Hersteller:Bestellnummer"
 aide.regles: "Katalog der Prüfregeln und Prüfschemas"
 aide.regles.lister: "Katalog der dem Kern bekannten Regeln"
 aide.regles.lister.-en_ligne: "nur die online prüfbaren Regeln (bei der Eingabe)"
@@ -2079,6 +2118,12 @@ aide.page.importer-dxf.-echelle: "Faktor nach der Umrechnung der Einheiten in mm
 aide.page.importer-dxf.-calque: "zu importierende DXF-Ebene (wiederholbar); Standard: alle"
 aide.page.importer-dxf.-simuler: "nur Bericht, nichts wird geschrieben"
 aide.implantation: "2D-Montageaufbau: Massstab, Schaltschrank, Montageplatte, Tragschienen, Kabelkanäle, platzierte Betriebsmittel"
+aide.implantation.degagements: "Einbauabstände eines platzierten Betriebsmittels: anzeigen oder einstellen"
+aide.implantation.degagements.-article: "die Einbauabstände des Artikels übernehmen"
+aide.implantation.degagements.-bas: "Einbauabstand unten der Platzierung (mm, Vorderansicht vor der Drehung)"
+aide.implantation.degagements.-droite: "Einbauabstand rechts der Platzierung (mm, Vorderansicht vor der Drehung)"
+aide.implantation.degagements.-gauche: "Einbauabstand links der Platzierung (mm, Vorderansicht vor der Drehung)"
+aide.implantation.degagements.-haut: "Einbauabstand oben der Platzierung (mm, Vorderansicht vor der Drehung)"
 aide.implantation.regler: "Massstab und Bemassung einer Montageaufbauseite"
 aide.implantation.regler.-echelle: "1:5, 1:10…; leer: 1:1"
 aide.implantation.regler.-vue: "gezeichnete Ansicht (Tür: in der Tür montierte Betriebsmittel)"
@@ -2180,7 +2225,7 @@ aide.boite-noire.supprimer.-fonction: "Funktion der Box (Standard: die Hauptfunk
 aide.boite-noire.supprimer.-sans_contenu: "nur die Box: was darin gesetzt ist, bleibt"
 aide.symbole: "platzierte Symbole und Varianten A bis H, wie EPLAN"
 aide.symbole.variantes: "von den Symbolen des Profils zugelassene Varianten"
-aide.symbole.placer: "eine Funktion durch ein Symbol der Bibliothek darstellen"
+aide.symbole.placer: "eine Funktion durch ein Symbol der Bibliothek darstellen, oder ein Symbol ohne Betriebsmittel platzieren (Funktion und Betriebsmittel werden erzeugt, nächstes BMK vorgeschlagen, wie EPLAN)"
 aide.symbole.placer.-fonction: "Name der Funktion (Standard: die Hauptfunktion)"
 aide.symbole.placer.-symbole: "Code des Symbols (Standard: das erste der Definition)"
 aide.symbole.placer.-variante: "A B C D: 0, 90, 180, 270°; E F G H: dieselben gespiegelt"
@@ -2189,6 +2234,9 @@ aide.symbole.placer.-paire: "Paarverweis (zweite Darstellung, ohne Verbindung)"
 aide.symbole.placer.-macro: "Symbolmakro des Profils (Symbolauswahl): seine Darstellung, für diese Funktion"
 aide.symbole.placer.-rotation: "mit --macro: ganzes Makro gedreht"
 aide.symbole.placer.-miroir: "mit --macro: ganzes Makro gespiegelt (vor der Drehung)"
+aide.symbole.placer.-article: "Symbol zuerst: Betriebsmittel mit diesem Artikel erzeugt (Hersteller:Bestellnummer)"
+aide.symbole.placer.-lettre: "Symbol zuerst: Kennbuchstabe des vorgeschlagenen BMK, wenn die Definition keinen liefert"
+aide.symbole.placer.-texte: "Symbol zuerst: Funktionstext"
 aide.symbole.reprendre: "Symbol ohne BMK: es übernimmt das BMK seines Nachbarn (BMK-Übernahme von EPLAN)"
 aide.symbole.reprendre.-symbole: "Code des Symbols"
 aide.symbole.reprendre.-definition: "Definition der erstellten Funktion (Standard: die des Symbols)"
@@ -2579,7 +2627,6 @@ refus.atelier.profil_croise: 'gezeichnetes Profil: die Seiten {a} und {b} kreuze
 refus.atelier.gabarit: 'unbekannte Vorlage {code!r} (Vorlagen: {liste})'
 refus.atelier.trop_fin: 'Modell zu fein: {n} Eckpunkte, höchstens {max}'
 refus.atelier.invalide: 'ungültiger Artikel, {lieu}: {raison}'
-refus.atelier.ailleurs: 'Artikel {cle} in {fichier} des Profils definiert: von der Artikelwerkstatt nie überschrieben (in dieser Datei ändern oder eine andere Bestellnummer wählen)'
 refus.atelier.fabricant: 'Hersteller {fabricant!r} im Profil unbekannt: aus der Liste wählen oder seinen Namen angeben, um ihn anzulegen'
 refus.atelier.format_modele: '3D-Modell: Format {format!r} nicht unterstützt (glb, stl, stp, step)'
 refus.atelier.trop_gros: 'Datei mit {n} Bytes, höchstens {max} zulässig'
@@ -2587,6 +2634,16 @@ refus.atelier.format_import: '{nom}: Format nicht erkannt (EDZ, BMEcat oder EPLA
 refus.atelier.jeton: 'die importierte Datei ist nicht mehr im Speicher: erneut ablegen'
 refus.atelier.step_absent: 'STEP ohne Vorschau gelesen: die Umwandlung (OpenCASCADE, Extra «step») ist auf dem Server nicht installiert; die Datei wird unverändert behalten und der Artikel behält seinen Quader'
 refus.atelier.modele: '3D-Modell abgelehnt: {exc}'
+refus.atelier.surcharge_a_confirmer: 'Artikel {cle} in {fichier} definiert: diese Datei wird nie überschrieben; bestätigen, um eine Überschreibung in {atelier} zu speichern, die das Original ersetzt (umkehrbar: zum Original zurückkehren)'
+refus.atelier.surcharge_existe: 'Artikel {cle} (in {fichier} definiert) bereits in {atelier} überschrieben: bestätigen, um die Überschreibung zu ersetzen'
+refus.atelier.employe: 'Artikel {cle} wird in {n} Projekt(en) verwendet ({projets}): bestätigen; er bleibt für diese Projekte erhalten, wird aber nicht mehr angeboten'
+refus.atelier.article_inconnu: 'Artikel {cle} in den Stammdaten des Profils auf der Festplatte unbekannt'
+refus.atelier.pas_dans_atelier: 'Artikel {cle} nicht in {fichier}: nichts zu löschen'
+refus.atelier.masquer_propre: 'Artikel {cle} gehört zu {fichier}: löschen statt ausblenden'
+refus.atelier.deja_masque: 'Artikel {cle} bereits ausgeblendet'
+refus.atelier.pas_masque: 'Artikel {cle} ist nicht ausgeblendet'
+refus.atelier.sans_surcharge: 'Artikel {cle} ohne Überschreibung: er ist bereits das Original'
+refus.atelier.action: 'Unbekannte Aktion der Artikelverwaltung {action!r} (supprimer, masquer, afficher, original)'
 
 # Suchen und Ersetzen, angezeigte Eigenschaften beim Symbol (Anzeige)
 refus.textes.proprietes: 'Symboltexte: angezeigte Eigenschaften erwartet aus {liste} oder prop.<Name>, jede einmal'

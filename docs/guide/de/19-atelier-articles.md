@@ -8,7 +8,9 @@ Artikel in 3D, mit wenigen Parametern oder indem Sie sein Seitenprofil zeichnen.
 Sie öffnen sie über **Extras › Artikelwerkstatt…**, mit oder ohne geöffnetes Projekt (ohne Projekt: das erste Profil der
 Datenbank). Das Fenster hat drei Spalten:
 
-- links die **Artikel** des Profils (Suche nach Bestellnummer oder Bezeichnung);
+- links die **Artikelverwaltung**: alle Artikel des Profils, aus welcher Datei auch immer (Suche nach Bestellnummer
+  oder Bezeichnung, Filter nach Herkunft), mit ihren Befehlen per Rechtsklick (siehe
+  [Artikel verwalten](#gerer-les-articles-modifier-supprimer-masquer));
 - in der Mitte die **3D-Vorschau** und, bei einem gezeichneten Profil, der Editor des Seitenprofils;
 - rechts das **Datenblatt** des Artikels mit fünf Registern: Form, Artikel, Anschlüsse, Bohrbild, Zubehör; unten
   «Prüfen» und «Im Profil speichern».
@@ -52,7 +54,7 @@ des Herstellers oder eine **Vorlage**, die das Modell zeichnet (Liste «Vorlage�
 - **Aus einer Herstellerdatei (EDZ, BMEcat)…**: siehe [Eine Herstellerdatei importieren](#importer-un-fichier-du-fabricant);
 - **Aus einem 3D-Modell (STEP, glb, STL)…**: ein neuer Artikel in den Abmessungen des Modells;
 - **Geöffneten Artikel kopieren**: gleiche Daten und gleiches 3D-Modell; Sie geben eine neue Bestellnummer ein (Register
-  Artikel) und speichern. So leiten Sie einen Artikel aus einer anderen Datei des Profils ab;
+  Artikel) und speichern: ein neuer Artikel, vom geöffneten abgeleitet;
 - dann die **Vorlagen** (siehe [Einen Artikel ohne Datei zeichnen](#dessiner-un-article-sans-fichier)).
 
 ## Wo der Artikel gespeichert wird {#ou-l-article-est-ecrit}
@@ -76,8 +78,55 @@ Sicherheitsregeln:
 - der Artikel wird **vor dem Schreiben geprüft**; lädt die Bibliothek nicht neu, wird alles zurückgesetzt;
 - ein Artikel, der schon in `atelier.yaml` steht, wird erst nach Bestätigung ersetzt;
 - ein Artikel, der in **einer anderen Datei** des Profils definiert ist (von Hand erfasst, aus einem Katalog
-  importiert), wird aus der Werkstatt **nie überschrieben**: Sein Datenblatt öffnet sich nur zum Lesen; speichern Sie
-  ihn unter einer anderen Bestellnummer, um einen neuen Artikel daraus abzuleiten.
+  importiert): diese Datei wird **nie überschrieben**; die Änderung wird als **Überschreibung** in `atelier.yaml`
+  gespeichert (siehe unten).
+
+## Artikel verwalten: ändern, löschen, ausblenden {#gerer-les-articles-modifier-supprimer-masquer}
+
+Wie die Artikelverwaltung von EPLAN zeigt die linke Liste **alle** Artikel des Profils, und jeder öffnet sich zum
+Bearbeiten, woher er auch stammt. Ein Kennzeichen nennt die Herkunft: **Werkstatt** (von der Werkstatt geschrieben),
+**überschrieben** (Artikel aus einer anderen Datei, hier geändert), **ausgeblendet** (durchgestrichen). Der Tooltip
+nennt die Datei. Die Liste **Filter** darüber zeigt nur die Artikel der Werkstatt, die aus anderen Dateien, die
+überschriebenen oder die ausgeblendeten.
+
+Rechtsklick auf einen Artikel (oder **Umschalt+F10**, Menütaste; **Entf** zum Löschen):
+
+| Befehl | Wirkung |
+|---|---|
+| **Öffnen** (Doppelklick) | öffnet das Datenblatt zum Bearbeiten |
+| **Kopieren** | öffnet das Datenblatt als neuen Artikel, unter einer anderen Bestellnummer zu speichern |
+| **Zum Original zurückkehren…** | überschriebener Artikel: entfernt die Überschreibung; die Definition seiner Datei gilt wieder |
+| **Wieder einblenden** | ausgeblendeter Artikel: wird wieder zur Auswahl angeboten |
+| **Löschen…** / **Ausblenden…** | siehe unten (immer zuletzt, in Rot) |
+
+Dieselben Befehle stehen oben im geöffneten Datenblatt, das auch die Herkunft des Artikels nennt.
+
+**Einen Artikel aus einer anderen Datei ändern.** Öffnen, ändern, speichern. Die Werkstatt fragt nach: Die
+Ursprungsdatei bleibt unberührt, der geänderte Artikel wird vollständig in `atelier.yaml` geschrieben (Liste
+`surcharges`) und ersetzt das Original beim Laden, überall wo der Artikel verwendet wird. Ändert sich das Original
+später (Katalog neu importiert, Datei korrigiert), meldet das Laden es («das Original wurde seit der Überschreibung
+geändert»): Überschreibung prüfen oder zum Original zurückkehren.
+
+**Löschen.** Ein Artikel der Werkstatt wird aus `atelier.yaml` entfernt, mit seinem 3D-Modell und seiner Zeichnung.
+Ein Artikel aus einer anderen Datei kann dort nicht entfernt werden: Der Befehl heisst **Ausblenden…**; der Artikel
+kommt in die Liste `masques` von `atelier.yaml`. Er bleibt geladen, wird aber **nicht mehr angeboten**: weder in der
+Artikelsuche noch in «Artikel tauschen» noch in `tableau biblio chercher`. **Wieder einblenden** macht es rückgängig.
+
+**Von einem Projekt verwendeter Artikel.** Vor dem Ausblenden oder Löschen prüft die Werkstatt, ob Projekte ihn
+verwenden (Betriebsmittel, Klemme, Brücke, Objekt oder Zubehör des Aufbaus). Wenn ja, nennt sie diese und fragt ein
+zweites Mal nach. Die Projekte gehen nicht kaputt: Der Artikel bleibt für sie in der Datenbank, ausgeblendet.
+
+In der Befehlszeile:
+
+```
+tableau biblio articles demo --filtre surcharge          # die Liste, mit der Datei jedes Artikels
+tableau --acteur DR biblio masquer demo acme:TB-2.5-PE --confirmer
+tableau --acteur DR biblio afficher demo acme:TB-2.5-PE
+tableau --acteur DR biblio supprimer demo maison:BP-ESSAI
+tableau --acteur DR biblio original demo acme:TB-2.5-GR  # Überschreibung entfernen
+```
+
+Das Format dieser beiden Listen beschreibt das Profilformat (`docs/architecture/format-profil.md` im Repository).
 
 ## Das Datenblatt ausfüllen {#remplir-la-fiche}
 

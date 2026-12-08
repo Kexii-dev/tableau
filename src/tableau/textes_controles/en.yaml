@@ -87,6 +87,9 @@ bibliotheque.composition: "an assembly does not contain itself"
 bibliotheque.definition.point_avec: "point with `conducteur` without `nature_conducteurs`"
 bibliotheque.definition.role_absent: "role {nature_conducteurs}/{conducteur} missing from the standard"
 bibliotheque.doublon: "{quoi}: duplicated"
+bibliotheque.masque_inconnu: 'hidden part {cle} unknown to the library (masques in articles/atelier.yaml): ignored'
+bibliotheque.surcharge_sans_original: 'override of {cle}: the original ({origine}) is no longer defined; the override remains the part'
+bibliotheque.surcharge_original_modifie: 'override of {cle}: the original ({origine}) has changed since; the override still wins (review it, or revert to the original)'
 bibliotheque.fiche.broche_designation: "pin {nom} without designation"
 bibliotheque.fiche.broche_double: "pin {d} duplicated"
 bibliotheque.fiche.broche_hors: "pin outside a plug (no plug definition)"
@@ -265,6 +268,11 @@ implantation.chemin.plage: 'routing range {designation} connected to no wire duc
 implantation.chevauchement.chevauche_goulotte: "{nom_occupant} overlaps wire duct {designation}"
 implantation.chevauchement.se_chevauchent: "{nom_occupant} and {nom_occupant2} overlap"
 implantation.collision: "{nom} and {nom2} interpenetrate in 3D ({mm} mm in depth)"
+implantation.cote.bas: "below"
+implantation.cote.droite: "to the right"
+implantation.cote.gauche: "to the left"
+implantation.cote.haut: "above"
+implantation.degagement: "{nom} within the mounting clearance of {repere_place}: {ecart} mm {cote}, {requis} mm required"
 implantation.depassement.armoire: "{nom} protrudes from the enclosure {liste}"
 implantation.depassement.porte: "{nom} protrudes from the door {liste}"
 implantation.dimensions: "{repere_place}: placed at {largeur:g} × {hauteur:g} mm, part is {l:g} × {h:g} mm (place the device again)"
@@ -365,6 +373,8 @@ potentiel.contradiction: "{champ} contradictory: {liste}"
 potentiel.gabarit: "unknown tokens {liste} (allowed: tension, source)"
 projet.standard: "the project follows version {numero} of the standard (active: {numero2})"
 projet.vide: "project without devices"
+refus.implantation.degagements: "mounting clearances: only the sides {liste}"
+refus.implantation.degagements.nombre: "clearance {cote}: a number from 0 to 9999 mm is expected"
 refus.implantation.passage.vue: 'wiring opening: on a front view (mounting plate) only'
 refus.implantation.plage.article: 'routing range: without a part'
 refus.implantation.plage.vue: 'routing range: on a front view (mounting plate) only'
@@ -377,6 +387,13 @@ refus.implantation.regler_plage: '{designation} is not a routing range'
 refus.implantation.regler_plage.2: 'routing range: unknown setting {nom} ({liste})'
 refus.implantation.regler_plage.3: 'routing range {designation}: no depth (z and z2 equal)'
 refus.implantation.regler_plage.4: 'routing range: numeric {nom} expected (mm)'
+refus.pose.article_existant: '{repere} already exists: a part is placed on a new device; give another DT or place a symbol'
+refus.pose.article_sans_symbole: '{repere}: no function of the part has a symbol for a {type} page'
+refus.pose.lettre: 'unknown identifying letter for function definition {definition}: give the DT (or the letter)'
+refus.pose.quoi: 'give the symbol or the part to place'
+refus.pose.repere_vide: 'empty DT: every function belongs to a device with a DT'
+refus.pose.symbole: 'unknown symbol: {symbole!r}'
+refus.pose.texte: 'function text too long (300 characters at most)'
 refus.routage.trace.absent: 'no routing track specification for {cle}'
 refus.routage.trace.cle: 'routing track specification: {cle} is neither a connection nor a cable of this mounting location'
 refus.routage.trace.fige: 'fixed routing track: {cle} must be routed first (routing up to date)'
@@ -760,6 +777,8 @@ refus.cli_projets.cmd_exporter: export template {gabarit!r} not found in standar
 refus.cli_projets.cmd_fiche_apparier: female plug expected (or --retirer)
 refus.cli_projets.cmd_implantation_accessoires: '{cible}: a rail or a placed device offers accessories'
 refus.cli_projets.cmd_implantation_decoupe: 'cutout: --forme or --points expected'
+refus.cli_projets.cmd_implantation_degagements: '{cible}: only a placed device has mounting clearances'
+refus.cli_projets.cmd_implantation_degagements.2: '--article or --haut, --bas, --gauche, --droite: not both'
 refus.cli_projets.cmd_implantation_tourner: '{cible}: only a placed device can be rotated'
 refus.cli_projets.cmd_implantation_usinages: '--svg: give the part (--piece P1)'
 refus.cli_projets.cmd_macro_bord_objets: 'macro box {nom}{valeur}: {valeur2}'
@@ -1316,6 +1335,10 @@ cli.biblio.step.modele: '{chemin}: {sommets} vertices, {triangles} triangles, bo
 cli.ecrit: 'written: {fichier}'
 cli.ecrit_octets: 'written: {fichier} ({octets} bytes)'
 cli.biblio.chercher.total: '{n} part(s)'
+cli.biblio.gestion.ligne: '{cle}  [{nature}]  {fichier}{etat}  {designation}'
+cli.biblio.gestion.fait: '{action}: {cle} ({fichier}); library {chargement}'
+cli.biblio.gestion.projets: '  used by: {projets}'
+cli.biblio.gestion.masque: ' (hidden)'
 cli.biblio.importer.defini_dans: '  (defined in {fichier}, not rewritten)'
 cli.biblio.importer.bilan: '{format}: {compte}{fabricants}{fournisseurs}{images}'
 cli.biblio.importer.fabricants: '; manufacturer(s) added: {liste}'
@@ -1512,6 +1535,10 @@ cli.projet.fusionner_xml.bilan: 'project {projet}: {appareils} device(s) added, 
 cli.projet.fusionner_xml.fusionne: merged
 cli.oui: 'yes'
 cli.non: 'no'
+cli.implantation.degagements.article: 'of the part'
+cli.implantation.degagements.ligne: '{repere}: mounting clearances {source}: top {haut} mm, bottom {bas} mm, left {gauche} mm, right {droite} mm'
+cli.implantation.degagements.propres: 'of the placement'
+cli.implantation.degagements.tourne: '; rotated by {rotation}°, on the page: top {haut2}, bottom {bas2}, left {gauche2}, right {droite2} mm'
 cli.implantation.regler.page: 'page {page}: scale {echelle}, dimensions {cotes}, view {vue}'
 cli.implantation.objet.pose: '{nom} {designation} placed at ({x}, {y}): {largeur} × {hauteur} mm'
 cli.implantation.passage.passage: 'wiring opening {designation}: {largeur} × {hauteur} mm, z {z} → {z2} mm, capacity {capacite} mm²'
@@ -1919,6 +1946,18 @@ aide.biblio.importer.-sortie: "name of the file produced in bibliotheque/catalog
 aide.biblio.step: "mesh a manufacturer STEP 3D model (OpenCASCADE, extra `step`)"
 aide.biblio.step.-fichier: ".stp / .step file"
 aide.biblio.step.-sortie: "binary glTF (.glb) to write"
+aide.biblio.articles: "parts management: parts of the profile, hidden ones included, with their file"
+aide.biblio.articles.-texte: "search (part number, description, identifier…)"
+aide.biblio.supprimer: "delete a part: removed from articles/atelier.yaml, or hidden if defined in another file (never rewritten)"
+aide.biblio.supprimer.-cle: "manufacturer:part number"
+aide.biblio.supprimer.-confirmer: "part used by a project: do it anyway (it stays in the database for the project, hidden)"
+aide.biblio.masquer: "hide a part from another file: no longer offered for selection"
+aide.biblio.masquer.-cle: "manufacturer:part number"
+aide.biblio.masquer.-confirmer: "part used by a project: do it anyway (it stays in the database for the project, hidden)"
+aide.biblio.afficher: "offer a hidden part for selection again"
+aide.biblio.afficher.-cle: "manufacturer:part number"
+aide.biblio.original: "revert to the original: remove the override of the part"
+aide.biblio.original.-cle: "manufacturer:part number"
 aide.regles: "catalogue of check rules and check schemes"
 aide.regles.lister: "catalogue of the rules known to the core"
 aide.regles.lister.-en_ligne: "only the rules that can be checked online (on input)"
@@ -2079,6 +2118,12 @@ aide.page.importer-dxf.-echelle: "factor applied after converting the units into
 aide.page.importer-dxf.-calque: "DXF layer to import (repeatable); default: all"
 aide.page.importer-dxf.-simuler: "report only, nothing is written"
 aide.implantation: "2D panel layout: scale, enclosure, mounting panel, rails, wire ducts, placed devices"
+aide.implantation.degagements: "mounting clearances of a placed device: show or set them"
+aide.implantation.degagements.-article: "take the clearances of the part again"
+aide.implantation.degagements.-bas: "bottom clearance of the placement (mm, front view before rotation)"
+aide.implantation.degagements.-droite: "right clearance of the placement (mm, front view before rotation)"
+aide.implantation.degagements.-gauche: "left clearance of the placement (mm, front view before rotation)"
+aide.implantation.degagements.-haut: "top clearance of the placement (mm, front view before rotation)"
 aide.implantation.regler: "scale and dimensions of a panel layout page"
 aide.implantation.regler.-echelle: "1:5, 1:10…; empty: 1:1"
 aide.implantation.regler.-vue: "drawn view (door: devices mounted in the door)"
@@ -2180,7 +2225,7 @@ aide.boite-noire.supprimer.-fonction: "function of the box (default: the main fu
 aide.boite-noire.supprimer.-sans_contenu: "the box only: what is placed in it remains"
 aide.symbole: "placed symbols and variants A to H, as in EPLAN"
 aide.symbole.variantes: "variants allowed by the symbols of the profile"
-aide.symbole.placer: "represent a function by a symbol of the library"
+aide.symbole.placer: "represent a function by a library symbol, or place a symbol without a device (function and device created, next DT proposed, as in EPLAN)"
 aide.symbole.placer.-fonction: "name of the function (default: the main function)"
 aide.symbole.placer.-symbole: "symbol code (default: the first of the definition)"
 aide.symbole.placer.-variante: "A B C D: 0, 90, 180, 270°; E F G H: the same mirrored"
@@ -2189,6 +2234,9 @@ aide.symbole.placer.-paire: "pair cross-reference (second representation, withou
 aide.symbole.placer.-macro: "symbol macro of the profile (symbol selection): its representation, for this function"
 aide.symbole.placer.-rotation: "with --macro: whole macro rotated"
 aide.symbole.placer.-miroir: "with --macro: whole macro mirrored (before the rotation)"
+aide.symbole.placer.-article: "symbol first: device created with this part (manufacturer:reference)"
+aide.symbole.placer.-lettre: "symbol first: identifying letter of the proposed DT, if the definition gives none"
+aide.symbole.placer.-texte: "symbol first: function text"
 aide.symbole.reprendre: "symbol without device tag: it takes over the device tag of its neighbour (DT takeover in EPLAN)"
 aide.symbole.reprendre.-symbole: "symbol code"
 aide.symbole.reprendre.-definition: "definition of the created function (default: that of the symbol)"
@@ -2579,7 +2627,6 @@ refus.atelier.profil_croise: 'drawn profile: sides {a} and {b} cross (simple out
 refus.atelier.gabarit: 'unknown template {code!r} (templates: {liste})'
 refus.atelier.trop_fin: 'model too fine: {n} vertices, at most {max}'
 refus.atelier.invalide: 'invalid part, {lieu}: {raison}'
-refus.atelier.ailleurs: 'part {cle} defined in {fichier} of the profile: never rewritten from the part workshop (edit it in that file, or choose another part number)'
 refus.atelier.fabricant: 'manufacturer {fabricant!r} unknown to the profile: pick it from the list or give its name to create it'
 refus.atelier.format_modele: '3D model: format {format!r} not supported (glb, stl, stp, step)'
 refus.atelier.trop_gros: 'file of {n} bytes, at most {max} allowed'
@@ -2587,6 +2634,16 @@ refus.atelier.format_import: '{nom}: format not recognised (EDZ, BMEcat or EPLAN
 refus.atelier.jeton: 'the imported file is no longer in memory: drop it again'
 refus.atelier.step_absent: 'STEP read without preview: the conversion (OpenCASCADE, extra "step") is not installed on the server; the file will be kept as is and the part will keep its box'
 refus.atelier.modele: '3D model refused: {exc}'
+refus.atelier.surcharge_a_confirmer: 'part {cle} defined in {fichier}: that file is never rewritten; confirm to save an override in {atelier}, which wins over the original (reversible: revert to the original)'
+refus.atelier.surcharge_existe: 'part {cle} (defined in {fichier}) already overridden in {atelier}: confirm to replace the override'
+refus.atelier.employe: 'part {cle} used by {n} project(s) ({projets}): confirm; it stays in the database for these projects, but is no longer offered'
+refus.atelier.article_inconnu: 'part {cle} unknown to the profile library on disk'
+refus.atelier.pas_dans_atelier: 'part {cle} not in {fichier}: nothing to delete'
+refus.atelier.masquer_propre: 'part {cle} belongs to {fichier}: delete it rather than hide it'
+refus.atelier.deja_masque: 'part {cle} already hidden'
+refus.atelier.pas_masque: 'part {cle} is not hidden'
+refus.atelier.sans_surcharge: 'part {cle} has no override: it is already the original'
+refus.atelier.action: 'unknown part management action {action!r} (supprimer, masquer, afficher, original)'
 
 # Find and replace, properties displayed next to the symbol (Display tab)
 refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste} or prop.<name>, each once'

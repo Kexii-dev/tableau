@@ -645,6 +645,11 @@ svg .fantome.cadre-collage { fill: none; stroke: var(--selection); stroke-width:
 svg .reperes-aimant { pointer-events: none; }
 svg .reperes-aimant line { stroke: var(--aimant); fill: none; }
 svg .reperes-aimant text { fill: var(--aimant); stroke: var(--papier); paint-order: stroke; font-family: var(--mono); }
+/* Dégagements de montage : couche masquable (Affichage › Dégagements de montage), tireté de l'appareil à poser,
+   empiètement d'un dégagement pendant la pose ou le déplacement (comme la vérification de collision d'EPLAN) */
+svg g.impl g.degagements[hidden] { display: none; }
+svg .fantome .fantome-degagement { fill: none; }
+svg .reperes-aimant rect.empietement { fill: none; stroke: var(--erreur); }
 svg .fantome.fantome-implantation rect { fill: var(--selection); fill-opacity: .08; }
 /* Schéma : repères d'alignement des points de connexion (pose, déplacement) ; verts : les points se relieront. */
 svg .reperes-schema line { stroke-width: .25; stroke-dasharray: 1.5 1; }
@@ -688,6 +693,16 @@ svg [data-type="definition_cable"].selection line.cable { stroke: var(--selectio
 #ma-insertions li button { min-height: 24px; padding: 0 6px; }
 #ma-insertions .perimee a { color: var(--avert); font-weight: 600; }
 #ma-insertions .introuvable a { color: var(--erreur); }
+/* Centre d'insertion : symboles, articles, macros ; un clic arme la pose. */
+.centre-insertion #ci-filtre { width: 100%; }
+.ci-liste { list-style: none; margin: var(--e1) 0; padding: 0; font-size: var(--t-s); }
+.ci-liste li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--e1); align-items: center; padding: 2px var(--e1);
+  border-radius: 4px; cursor: pointer; }
+.ci-liste li:hover, .ci-liste li:focus-visible { background: var(--accent-fond); }
+.ci-liste li small { grid-column: 2; color: var(--texte-2); }
+.ci-liste li.vide { display: block; color: var(--texte-2); cursor: default; }
+.ci-liste .ci-favori { min-height: 24px; padding: 0 4px; border: 0; background: none; color: var(--avert); grid-row: span 2; }
+.aide-volet { font-size: var(--t-xs); color: var(--texte-2); }
 #appareils .ouvrir-fiche { font-size: var(--t-xs); padding: 0 var(--e1); margin-left: var(--e1); }
 #fiche #fiche-fermer { margin-left: auto; }
 #fiche tr.libre td { color: var(--texte-2); }
@@ -1153,6 +1168,18 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .at-menu-entree:hover, .at-menu-entree:focus-visible { background: var(--accent-fond); outline: none; }
 .at-menu-titre { font-weight: 600; }
 .at-menu-detail { font-size: var(--t-xs); color: var(--texte-2); }
+.at-menu.contextuel { min-width: 220px; }
+.at-menu.contextuel .at-menu-titre { font-weight: 400; }
+.at-menu.contextuel .principal .at-menu-titre { font-weight: 600; }
+.at-menu-entree.danger { color: var(--erreur); }
+.at-menu-entree.danger:hover, .at-menu-entree.danger:focus-visible { background: var(--erreur-fond); }
+.at-menu-entree[aria-disabled=true] { color: var(--texte-2); cursor: default; }
+.at-filtre { margin: 0 var(--e2) var(--e2); min-height: 28px; border: 1px solid var(--bord-champ); border-radius: var(--r-m); background: var(--surface); color: var(--texte); font: inherit; font-size: var(--t-s); }
+.at-badge { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: var(--r-s); background: var(--accent-fond); color: var(--texte); font-size: var(--t-xs); }
+.at-badge.surcharge { background: var(--avert); color: var(--surface); }
+.at-badge.masque { background: var(--surface-2); border: 1px solid var(--bord); color: var(--texte-2); }
+.at-articles li.masque .at-cle, .at-articles li.masque .at-designation { color: var(--texte-2); text-decoration: line-through; }
+.at-tete-ligne { display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; }
 
 /* --- Mouvement réduit : pas d'animation ni de transition ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {

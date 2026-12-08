@@ -65,6 +65,7 @@
       <button type="button" role="tab" id="onglet-projet" data-onglet="projet" aria-controls="volet-projet" data-t="onglet_projet"></button>
       <button type="button" role="tab" id="onglet-navigateurs" data-onglet="navigateurs" aria-controls="volet-navigateurs" data-t="onglet_navigateurs"></button>
       <button type="button" role="tab" id="onglet-macros" data-onglet="macros" aria-controls="volet-macros" data-t="onglet_macros"></button>
+      <button type="button" role="tab" id="onglet-insertion" data-onglet="insertion" aria-controls="volet-insertion" data-t="onglet_insertion"></button>
       <button type="button" role="tab" id="onglet-resultats" data-onglet="resultats" aria-controls="volet-resultats" data-t="onglet_resultats"></button>
       <span class="ressort"></span>
       <button type="button" class="replier" data-action="panneau_gauche" data-icone="panneau_gauche"></button>
@@ -136,6 +137,19 @@
         <button id="ma-actualiser" data-t="actualiser_macros" class="ecriture"></button>
       </div>
     </section>
+    <!-- Centre d'insertion (Einfügezentrum d'EPLAN) : symboles, articles et macros ; un clic lance la pose. -->
+    <section id="volet-insertion" class="volet" role="tabpanel" aria-labelledby="onglet-insertion" hidden>
+      <h2 class="titre-volet" data-t="centre_insertion"></h2>
+      <div class="champs centre-insertion">
+        <input id="ci-filtre" type="search" autocomplete="off" data-t-label="ci_rechercher">
+        <label><span data-t="ci_genre"></span><select id="ci-genre">
+          <option value="symboles" data-t="ci_symboles"></option><option value="articles" data-t="ci_articles"></option>
+          <option value="macros" data-t="ci_macros"></option><option value="favoris" data-t="ci_favoris"></option></select></label>
+        <label><span data-t="ci_categorie"></span><select id="ci-categorie"></select></label>
+      </div>
+      <ul id="ci-liste" class="ci-liste" role="listbox" data-t-label="centre_insertion"></ul>
+      <p id="ci-aide" class="aide-volet" data-t="ci_aide"></p>
+    </section>
     <section id="volet-resultats" class="volet" role="tabpanel" aria-labelledby="onglet-resultats" hidden>
       <h2 class="titre-volet" data-t="titre_resultats"></h2>
       <form id="re-formulaire" class="champs" role="search">
@@ -180,6 +194,7 @@
         <strong data-t="vue_3d_titre"></strong> <span id="v3d-titre"></span>
         <button id="v3d-router" data-t="router" class="ecriture"></button>
         <button id="v3d-fils-bouton" data-t="fils_routes" aria-pressed="true"></button>
+        <button id="v3d-degagements" data-t="degagements_3d" data-t-title="degagements_3d_titre" aria-pressed="false"></button>
         <button id="v3d-dessiner" data-t="dessiner_trace" class="ecriture"></button>
         <button id="v3d-porte" data-t="ouvrir_porte"></button>
         <button id="v3d-recentrer" data-t="recentrer"></button>

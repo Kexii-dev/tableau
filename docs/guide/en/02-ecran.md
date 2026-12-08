@@ -70,13 +70,14 @@ its name and its key.
 
 ## The left panel {#le-panneau-gauche}
 
-Four tabs:
+Five tabs:
 
 - **Project**: the page tree, sorted by structure identifier, the "+ New page" button and the project views
   (panel layout, reports).
 - **Navigators**: the devices (as a tree or a list), and depending on the page the panel layout navigator, then the
   cable, plug, bus and potential navigators.
 - **Macros**: insert a macro from the profile and keep track of the macros already inserted.
+- **Insert**: the insert center (symbols, parts, macros, favorites); see [Placing the symbol first](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
 - **Results**: find and replace in the project (see above).
 
 **Window › Navigators** opens a navigator directly. **Window › Left panel** and

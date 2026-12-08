@@ -51,6 +51,31 @@ dérivation et une interruption à poser.
 
 ![Navigateur d'appareils et page de schéma](images/schema.jpg)
 
+## Poser un symbole d'abord
+
+Comme dans EPLAN, on peut aussi partir du **symbole** : l'appareil et sa fonction naissent à la pose.
+
+1. **Insertion › Symbole…** (ou **Insertion › Centre d'insertion…**) ouvre l'onglet **Insertion** du panneau gauche :
+   le centre d'insertion liste les **symboles** de la bibliothèque du type de la page, les **articles** et les
+   **macros**, avec une recherche, un filtre par catégorie (définition de fonction, catégorie d'article, type de
+   macro) et vos **favoris** (l'étoile ☆ devant chaque ligne).
+2. Cliquez un symbole, puis la page. Avant de cliquer : <kbd>Tab</kbd>, <kbd>R</kbd> et <kbd>M</kbd> changent la
+   variante, comme pour une fonction.
+3. La fenêtre **Propriétés** s'ouvre avec le **repère proposé** par la numérotation : la lettre de la définition du
+   symbole (une bobine : `K`), puis le numéro suivant libre dans la structure de la page (`=A1+S01-K3`). Modifiez-le
+   si besoin et saisissez le texte de fonction ; **OK** pose le symbole.
+4. L'outil reste armé : **chaque clic pose le même symbole avec le repère suivant** (`-K4`, `-K5`…). <kbd>Échap</kbd>
+   termine.
+
+Un **repère qui existe déjà** ajoute le symbole à cet appareil : un contact posé avec `-K1` devient un contact de
+`-K1` (la fonction encore libre de son article si elle existe, sinon une fonction auxiliaire). Un **article** choisi
+dans le centre crée l'appareil avec cet article et pose sa fonction principale ; une **macro** s'insère comme depuis
+l'onglet **Macros**.
+
+L'appareil, sa fonction et le symbole sont une seule opération : **Édition › Annuler** les retire ensemble. Si le
+profil ne sait pas quelle lettre donner à la définition, le repère est à saisir. En ligne de commande :
+`tableau symbole placer demo P1 21 100 50 --symbole bobine --texte "Pompe 1"` (sans repère : proposé).
+
 ## Modifier un symbole posé
 
 Cliquez le symbole avec l'outil de sélection (<kbd>S</kbd>) :
