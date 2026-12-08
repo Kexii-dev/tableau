@@ -21,7 +21,11 @@
   sinon `5`) ; sous-pages (`10a`, `10.1` : même numéro principal) gardées (`10a`, `10b` → `3a`, `3b`), numérotées à la
   suite dans leur style (`3a`, `3b`, `3c` ; `3.1`, `3.2`) ou changées en pages principales (`3`, `4`). L'aperçu donne
   avant → après et marque les noms qui tomberaient sur une autre page (`conflit`) : rien n'est écrit tant qu'il en
-  reste un, comme l'aperçu d'EPLAN qui n'accepte la numérotation que sans astérisque. Les pages de rapport se
+  reste un, comme l'aperçu d'EPLAN qui n'accepte la numérotation que sans astérisque. Il marque aussi les pages qui
+  changeraient de nom mais ne peuvent pas être écrites (`bloquee` : verrou d'un autre utilisateur, droit ; mêmes
+  vérifications qu'à l'écriture, `raison_bloquee`) : la validation serait refusée en bloc, l'éditeur ne la propose
+  donc pas et offre de retirer ces pages. Une page verrouillée dont le nom ne change pas ne gêne pas (elle n'est
+  pas écrite). L'aperçu du déplacement fait de même ; la copie n'écrit pas les pages copiées. Les pages de rapport se
   numérotent par leur rapport (structure et premier numéro) : elles sont laissées de côté.
 
 - **Copier des pages** (`planifier_copie`, `copier_pages`, « Seiten kopieren » puis « Einfügen » avec la fenêtre
@@ -271,14 +275,45 @@ class LignePage:
     structure: str
     numero: str
     conflit: bool = False
+    bloquee: str | None = None
+    """Pourquoi la page ne pourra pas être écrite (verrou d'un autre utilisateur, page de rapport, droit), ou rien."""
 
     @property
     def apres(self) -> str:
         return f"{self.structure}/{self.numero}"
 
+    @property
+    def change(self) -> bool:
+        return self.apres != nom_page(self.page)
+
     def en_dict(self) -> dict[str, Any]:
         return {"id": str(self.page.id), "avant": nom_page(self.page), "apres": self.apres, "structure": self.structure,
-                "numero": self.numero, "conflit": self.conflit, "change": self.apres != nom_page(self.page)}
+                "numero": self.numero, "conflit": self.conflit, "change": self.change, "bloquee": self.bloquee}
+
+
+def raison_bloquee(page: Page) -> str | None:
+    """Pourquoi l'écriture de la page serait refusée, ou rien : les mêmes vérifications qu'à l'écriture (verrou d'un
+    autre utilisateur sur la page ou le projet, page de rapport, droit d'écrire la page dans sa structure). L'aperçu
+    les fait d'avance, pour ne pas montrer une numérotation que la validation refuserait."""
+    from sqlalchemy.orm import object_session
+
+    from tableau.db.acces import verifier_droit
+    from tableau.droits import droit_pour_table
+
+    try:
+        verifier_modifiable(page)
+        if (session := object_session(page)) is not None:
+            verifier_droit(session, droit_pour_table(Page.__tablename__), objet=page)
+    except ErreurDepot as e:
+        return str(e)
+    return None
+
+
+def _bloquees(lignes: list[LignePage]) -> list[LignePage]:
+    """Marque les lignes dont la page change de nom mais ne pourra pas être écrite (`raison_bloquee`)."""
+    for x in lignes:
+        x.bloquee = raison_bloquee(x.page) if x.change else None
+    return lignes
 
 
 def _decouper(numero: str) -> tuple[str, int | None, str]:
@@ -362,7 +397,7 @@ def planifier_numerotation(session: Session, projet: Projet, pages: Iterable[Pag
             fin = suffixe
         lignes.append(LignePage(p, structure, f"{prefixe if garder_texte else ''}{n}{fin}"))
     ids = {x.page.id for x in lignes}
-    return _conflits(lignes, [p for p in pages_du_projet(session, projet) if p.id not in ids])
+    return _bloquees(_conflits(lignes, [p for p in pages_du_projet(session, projet) if p.id not in ids]))
 
 
 def numeroter_pages(session: Session, projet: Projet, pages: Iterable[Page] | None = None, **options: Any) -> list[LignePage]:
@@ -373,10 +408,12 @@ def numeroter_pages(session: Session, projet: Projet, pages: Iterable[Page] | No
 
 
 def _ecrire_noms(session: Session, lignes: list[LignePage], suivre: bool = False) -> list[tuple[str, str]]:
-    """Écrit les noms d'arrivée (numéro, structure) d'un aperçu sans conflit. Rend les appareils qui ont suivi."""
+    """Écrit les noms d'arrivée (numéro, structure) d'un aperçu sans conflit. Rend les appareils qui ont suivi. Seules
+    les pages dont le nom change sont écrites (et vérifiées : une page verrouillée qui garde son nom ne gêne pas)."""
     conflits = [x.apres for x in lignes if x.conflit]
     if conflits:
         raise ErreurDepot(msg("refus.pages.conflit", liste=", ".join(dict.fromkeys(conflits))))
+    lignes = [x for x in lignes if x.change]
     for x in lignes:
         verifier_modifiable(x.page)
         if len(x.numero) > LONGUEUR_NUMERO:
@@ -464,8 +501,8 @@ def planifier_deplacement(session: Session, projet: Projet, pages: Iterable[Page
     """Aperçu du déplacement (couper, coller) : les numéros restent s'ils sont libres à l'arrivée."""
     sources = _verifier_pages(pages, projet)
     ids = {p.id for p in sources}
-    return _planifier(session, projet, sources, structure, numero, pas, numeros, True,
-                      [p for p in pages_du_projet(session, projet) if p.id not in ids])
+    return _bloquees(_planifier(session, projet, sources, structure, numero, pas, numeros, True,
+                                [p for p in pages_du_projet(session, projet) if p.id not in ids]))
 
 
 def deplacer_pages(session: Session, projet: Projet, pages: Iterable[Page], structure: str | Mapping[str, str] | None = None,

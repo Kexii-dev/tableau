@@ -3026,7 +3026,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Numéroter les pages (« Seiten nummerieren » d'EPLAN) : `pages` (ids ou noms ; absent : tout le projet),
         `debut` (1), `pas` (1), `garder_intervalle`, `garder_texte` (vrai), `sous_pages` (`garder`, `numeroter`,
         `principales`), `par_structure` (vrai), `simuler` (aperçu : rien n'est écrit). Rend les lignes avant → après
-        (`conflit` : le nom tomberait sur une autre page ; rien n'est écrit tant qu'il en reste)."""
+        (`conflit` : le nom tomberait sur une autre page ; rien n'est écrit tant qu'il en reste ; `bloquee` : la page
+        changerait de nom mais ne peut pas être écrite, verrou d'un autre utilisateur ou droit, avec la raison : la
+        validation serait refusée)."""
         from tableau.db import depot_pages as dpg
 
         p = objet(s, Projet, ident)
@@ -3045,7 +3047,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             _verbe(s, "numeroter")
             lignes = dpg.numeroter_pages(s, p, pages, **options)
         return {"simulation": simuler, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes),
-                "changees": sum(x.en_dict()["change"] for x in lignes)}
+                "bloquees": sum(x.bloquee is not None for x in lignes), "changees": sum(x.change for x in lignes)}
 
     def _plan_copie(s: Session, ident: str, corps: dict[str, Any]) -> tuple[Projet, list[Page], dict[str, Any]]:
         p = objet(s, Projet, ident)
@@ -3080,7 +3082,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         p, pages, plan = _plan_copie(s, ident, corps)
         if corps.get("simuler"):
             lignes = dpg.planifier_deplacement(s, p, pages, **plan)
-            return {"simulation": True, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes)}
+            return {"simulation": True, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes),
+                    "bloquees": sum(x.bloquee is not None for x in lignes)}
         _verbe(s, "deplacer")
         r = dpg.deplacer_pages(s, p, pages, **plan, suivre=corps.get("suivre", True) is not False)
         return {"simulation": False} | r.en_dict()

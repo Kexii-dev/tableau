@@ -2663,6 +2663,7 @@ cli.page.modifier.modifiee: 'Seite {avant} → {apres}'
 cli.page.appareils_suivent: '  mitgenommene Betriebsmittel: {liste}'
 cli.page.lot.entete: '{titre}: {n} Seite(n), {changees} geändert, {conflits} Konflikt(e)'
 cli.page.lot.conflit: ' (Name schon vergeben)'
+cli.page.lot.bloquee: ' (kann nicht geschrieben werden: {raison})'
 cli.page.numeroter.simulation: Vorschau der Seitennummerierung (nichts wird geschrieben)
 cli.page.numeroter.applique: Seiten nummeriert
 cli.page.copier.simulation: Vorschau des Kopierens der Seiten (nichts wird geschrieben)

@@ -153,6 +153,31 @@ def test_numeroter_une_selection_et_conflit(session, projet):
     assert [p.numero for p in pages(session, projet)] == ["1", "5", "6"]
 
 
+def test_apercu_signale_les_pages_verrouillees_par_un_autre(session, projet):
+    """Recette du 08/12 : l'aperçu marque la page qu'un autre verrouille (la validation serait refusée en bloc) ; une
+    page verrouillée qui garde son nom ne gêne pas ; le déplacement fait de même."""
+    from tableau.db.depot_pages import planifier_deplacement
+    from tableau.db.verrous import ErreurVerrou, prendre
+
+    ps = _pages_numeros(session, projet, ["1", "2", "5"])
+    prendre(session, ps[2], "paul")
+    lignes = planifier_numerotation(session, projet, debut=1)
+    assert [x.bloquee is not None for x in lignes] == [False, False, True]
+    assert "paul" in lignes[2].bloquee and lignes[2].en_dict()["bloquee"] == lignes[2].bloquee
+    with pytest.raises(ErreurVerrou, match="paul"):
+        numeroter_pages(session, projet, debut=1)
+    assert [p.numero for p in pages(session, projet)] == ["1", "2", "5"]  # rien n'est écrit
+    # la page verrouillée garde son nom : pas bloquée, et la numérotation passe
+    lignes = planifier_numerotation(session, projet, ps[:2], debut=3)
+    assert not any(x.bloquee for x in lignes)
+    prendre(session, ps[0], "paul")
+    lignes = planifier_numerotation(session, projet, debut=1, garder_intervalle=True)  # 1, 2, 5 : rien ne change
+    assert not any(x.change or x.bloquee for x in lignes)
+    numeroter_pages(session, projet, debut=1, garder_intervalle=True)
+    assert planifier_deplacement(session, projet, [ps[2]], structure="=A9")[0].bloquee
+    assert not planifier_deplacement(session, projet, [ps[1]], structure="=A9")[0].bloquee
+
+
 # --- copier des pages --------------------------------------------------------------------------------------------
 
 
@@ -239,6 +264,27 @@ def test_api_proprietes_numeroter_copier_deplacer_et_annuler(base):  # noqa: F81
     assert lecture.post(f"/projets/{projet}/numeroter-pages", json={"debut": 1}).status_code == 403
 
 
+def test_api_apercu_numeroter_et_deplacer_signale_le_verrou_d_un_autre(base):  # noqa: F811
+    url, projet = base
+    c = TestClient(creer_app(url, acteur="DR", ecriture=True))
+    paul = TestClient(creer_app(url, acteur="paul", ecriture=True))
+    ids = [c.post(f"/projets/{projet}/pages", json={"numero": n, "structure": "=A1+S01"}).json()["id"] for n in ("1", "2", "3")]
+    assert paul.post(f"/pages/{ids[2]}/verrou", json={"duree": 10}).status_code == 200
+    a = c.post(f"/projets/{projet}/numeroter-pages", json={"debut": 10, "simuler": True}).json()
+    assert a["bloquees"] == 1 and a["conflits"] == 0
+    assert [x["bloquee"] is not None for x in a["lignes"]] == [False, False, True] and "paul" in a["lignes"][2]["bloquee"]
+    assert c.post(f"/projets/{projet}/numeroter-pages", json={"debut": 10}).status_code == 409  # refus en bloc
+    # sans la page bloquée (bouton « Retirer les pages bloquées » de l'éditeur) : écrit
+    a = c.post(f"/projets/{projet}/numeroter-pages", json={"pages": ids[:2], "debut": 10, "simuler": True}).json()
+    assert a["bloquees"] == 0
+    assert c.post(f"/projets/{projet}/numeroter-pages", json={"pages": ids[:2], "debut": 10}).status_code == 200
+    # paul n'est pas bloqué par son propre verrou
+    a = paul.post(f"/projets/{projet}/numeroter-pages", json={"pages": [ids[2]], "debut": 30, "simuler": True}).json()
+    assert a["bloquees"] == 0
+    a = c.post(f"/projets/{projet}/deplacer-pages", json={"pages": ids[1:], "structure": "=A3", "simuler": True}).json()
+    assert a["bloquees"] == 1 and [x["id"] for x in a["lignes"] if x["bloquee"]] == [ids[2]]
+
+
 def test_cli_pages(base, capsys):  # noqa: F811
     from tableau.cli import main
 
@@ -270,6 +316,54 @@ def test_editeur_menus_des_pages(registre):  # noqa: F811
     assert _ids(ctx["structure_pages"])[:2] == ["coller_pages", "numeroter_pages"]
     projet = next(m for m in registre["menus"] if m["cle"] == "menu_projet")
     assert "numeroter_pages" in _ids(projet["entrees"])
-    for cle in ("op_numeroter", "op_copier", "proprietes_page_titre", "apercu_conflit", "coller_pages_titre"):
+    for cle in ("op_numeroter", "op_copier", "proprietes_page_titre", "apercu_conflit", "apercu_bloquee",
+                "apercu_retirer_bloquees", "coller_pages_titre"):
         assert all(T[x].get(cle) for x in ("fr", "de", "en")), cle
     assert T["de"]["a_numeroter_pages"] == "Seiten nummerieren…" and T["de"]["a_copier_pages"] == "Seiten kopieren"
+
+
+def test_editeur_apercu_bloquees_retirer_puis_ecrire():
+    """L'aperçu marque `×` les pages bloquées et ne propose pas l'écriture : son bouton les retire et refait l'aperçu
+    sans elles (les numéros donnés page par page suivent) ; avec un conflit, seulement « OK »."""
+    from .test_ui_barres_panneaux import _fonction, _js, _node
+
+    js = _js()
+    code = "\n".join(_fonction(js, n) for n in ("texteApercuPages", "confirmerApercuPages", "apercuPagesEcrivable"))
+    r = _node(code + """
+const t = (k, o) => k + (o ? JSON.stringify(o) : "");
+const vus = [], envoyes = [];
+let reponses;
+const saisir = async (x) => { vus.push({ ok: x.ok, annuler: x.annuler, texte: x.texte }); return {}; };
+const message = () => {};
+const api = async (chemin, o) => { envoyes.push(o.body); return reponses.shift(); };
+const ligne = (id, bloquee = null, conflit = false) => ({ id, avant: id, apres: id + "'", change: true, bloquee, conflit });
+(async () => {
+  reponses = [{ lignes: [ligne("a"), ligne("b", "verrouillée par paul")], conflits: 0, bloquees: 1 },
+              { lignes: [ligne("a")], conflits: 0, bloquees: 0 }];
+  const corps = await apercuPagesEcrivable("/x", { pages: ["a", "b"], numeros: ["7", "8"] }, false, "Écrire");
+  reponses = [{ lignes: [ligne("a", null, true), ligne("b", "verrou")], conflits: 1, bloquees: 1 }];
+  const refus = await apercuPagesEcrivable("/x", { debut: 1 }, false, "Écrire");
+  console.log(JSON.stringify({ corps, refus, vus, envoyes }));
+})();
+""")
+    assert r["corps"] == {"pages": ["a"], "numeros": ["7"]}
+    assert r["envoyes"][1] == {"pages": ["a"], "numeros": ["7"], "simuler": True}
+    premier, second, conflit = r["vus"]
+    assert premier["ok"].startswith("apercu_retirer_bloquees") and "× b" in premier["texte"] and "verrouillée par paul" in premier["texte"]
+    assert "apercu_bloquee" in premier["texte"] and premier["annuler"]
+    assert second["ok"] == "Écrire"
+    assert conflit["ok"] == "ok" and conflit["annuler"] is None and r["refus"] is None
+
+
+def test_editeur_resultats_relances_apres_annulation():
+    """Recette du 08/12 : après remplacer puis Ctrl+Z, l'onglet Résultats relance sa recherche (annuler, rétablir,
+    modification ou verrou reçus en direct), sans prendre le focus."""
+    from .test_ui_barres_panneaux import _fonction, _js
+
+    js = _js()
+    assert "relancerRecherche()" in _fonction(js, "rejouer")
+    actualiser = _fonction(js, "actualiser")
+    assert actualiser.index("relancerRecherche()") > actualiser.index("await recharger()")
+    relance = _fonction(js, "relancerRecherche")
+    assert "resultats.options?.terme" in relance and "chercherDansProjet(resultats.options, [], true)" in relance
+    assert "focus({ preventScroll: true })" in relance and "rang >= 0" in relance

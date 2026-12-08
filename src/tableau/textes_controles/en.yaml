@@ -2663,6 +2663,7 @@ cli.page.modifier.modifiee: 'page {avant} → {apres}'
 cli.page.appareils_suivent: '  devices that follow: {liste}'
 cli.page.lot.entete: '{titre}: {n} page(s), {changees} changed, {conflits} conflict(s)'
 cli.page.lot.conflit: ' (name already taken)'
+cli.page.lot.bloquee: ' (cannot be written: {raison})'
 cli.page.numeroter.simulation: Preview of page numbering (nothing is written)
 cli.page.numeroter.applique: Pages numbered
 cli.page.copier.simulation: Preview of copying the pages (nothing is written)

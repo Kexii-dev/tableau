@@ -99,7 +99,11 @@ Strukturkennzeichen, `=A1+S01&EFS`; leer: keine), **Name**, **Seitentyp**, **Plo
 - **Strukturorientiert** (angekreuzt): jede Struktur beginnt beim Startwert; sonst läuft die Nummerierung über das
   ganze Projekt.
 - **Vorschau des Ergebnisses**: die Liste alt → neu. Ein Name, der auf eine andere Seite fiele, ist mit `*`
-  markiert: nichts wird geschrieben, solange einer bleibt (Startwert, Schrittweite oder Auswahl ändern).
+  markiert: nichts wird geschrieben, solange einer bleibt (Startwert, Schrittweite oder Auswahl ändern). Eine Seite,
+  deren Name sich ändern würde, die Sie aber nicht schreiben können (von einer Kollegin gesperrt, ausserhalb Ihrer
+  Rechte), ist mit `×` und dem Grund markiert: die Vorschau bietet das Schreiben nicht an, ihre Schaltfläche
+  **Gesperrte Seiten entfernen** zeigt die Vorschau ohne sie neu. Eine gesperrte Seite, deren Name bleibt, stört
+  nicht. In beiden Fällen erscheint die Vorschau immer, auch wenn sie abgewählt ist.
 
 ## Seiten kopieren oder verschieben {#copier-ou-deplacer-des-pages}
 
@@ -114,7 +118,8 @@ anpassen» fragt:
 - bei einer Kopie den **Einfügemodus** der Betriebsmittelkennzeichen: neu nummerieren, wenn vergeben (Standard),
   nicht verändern, nummerieren, nummerieren mit Merker «?» (wie [Einfügen](04-symboles-et-appareils.md)).
 
-Die Vorschau zeigt die Zielnamen. **Kopieren** erzeugt den Inhalt der Seiten neu: Symbole, Verbindungen, Texte,
+Die Vorschau zeigt die Zielnamen (beim Verschieben ist eine von einer Kollegin gesperrte Seite mit `×` markiert und
+kann wie beim Nummerieren entfernt werden). **Kopieren** erzeugt den Inhalt der Seiten neu: Symbole, Verbindungen, Texte,
 Betriebsmittel mit ihren Artikeln. In derselben Struktur wird ein schon vergebenes Kennzeichen neu nummeriert
 (`-K1` → `-K2`); in einer anderen Struktur bleibt es (`=A2-K1`). Ein Betriebsmittel, das auf mehreren kopierten
 Seiten dargestellt ist, wird nur einmal erzeugt. **Verschieben** (ausschneiden, einfügen) ändert Struktur und Nummer
