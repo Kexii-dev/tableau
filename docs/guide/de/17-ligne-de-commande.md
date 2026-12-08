@@ -81,7 +81,7 @@ Optionen stehen in `--help`.
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
 | `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern) |
 | `potentiel lister`, `modifier` | die Potenziale |
-| `macro lister`, `inserer`, `inserees`, `actualiser` | ein Makro einfügen und seine Einfügungen verfolgen (siehe [Makros](07-macros.md)) |
+| `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | ein Makro einfügen und seine Einfügungen verfolgen, Variante oder Wertesatz tauschen (siehe [Makros](07-macros.md)) |
 | `macro rattacher`, `oublier` | einen Inhalt mit seinem Makro verknüpfen oder davon lösen |
 | `macro creer`, `bord`, `bord-objets`, `bords`, `generer` | ein Makro aus einer Seite oder aus ihren Makrokästen erstellen |
 

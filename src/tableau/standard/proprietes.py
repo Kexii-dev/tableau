@@ -51,13 +51,13 @@ def _au_type(d: DefinitionPropriete, valeur: Any) -> Any:
         raise ValueError(msg("refus.proprietes.booleen", nom=d.nom, valeur=valeur))
     if d.type in ("nombre", "entier"):
         if isinstance(valeur, bool):
-            raise ValueError(msg(f"refus.proprietes.{d.type}", nom=d.nom, valeur=valeur))
+            raise ValueError((msg("refus.proprietes.entier", nom=d.nom, valeur=valeur) if d.type == "entier" else msg("refus.proprietes.nombre", nom=d.nom, valeur=valeur)))
         if isinstance(valeur, (int, float)):
             n = valeur
         else:
             t = str(valeur).strip().replace(" ", "").replace("'", "")
             if not re.fullmatch(r"[+-]?\d+([.,]\d+)?", t):
-                raise ValueError(msg(f"refus.proprietes.{d.type}", nom=d.nom, valeur=valeur))
+                raise ValueError((msg("refus.proprietes.entier", nom=d.nom, valeur=valeur) if d.type == "entier" else msg("refus.proprietes.nombre", nom=d.nom, valeur=valeur)))
             n = float(t.replace(",", "."))
         if d.type == "entier":
             if float(n) != int(n):
