@@ -432,7 +432,7 @@ reperage.syntaxe.jetons_inconnus: "unknown tokens {liste} in syntaxe_produit (al
 reperage.syntaxe.repere_hors: "DT outside syntax {syntaxe_produit!r}"
 reperage.syntaxe.syntaxe_produit: "syntaxe_produit must contain {{lettre}} and {{n}} (outside the optional part)"
 reperage.syntaxe.syntaxe_produit_commence: "syntaxe_produit does not start with prefix {produit!r}"
-revision.format: "the format must contain {{majeur}} and {{mineur}}"
+revision.format: "the format must contain {{majeur}}, and at most {{mineur}} besides"
 revision.visa: "revision {valeur}: approval(s) {liste} missing"
 routage.liste.etat.non_routable: not routable
 routage.liste.etat.perime: out of date
@@ -1044,6 +1044,7 @@ refus.revisions_pages.signer: 'unknown step: {etape!r} (verifie or valide)'
 refus.revisions_pages.signer.2: '{quoi}: only a frozen revision can be checked and approved (freeze it first)'
 refus.revisions_pages.signer.3: '{quoi}: already {participe} by {deja}'
 refus.revisions_pages.signer.4: '{quoi}: check it before approving it'
+refus.revisions_pages.texte: "description or reason for change: {n} characters at most"
 refus.routage.page_implantation: 'page {nom_page}: page of type {type}, not a panel layout page'
 refus.routage.reglages: 'unknown routing setting: {k} ({liste})'
 refus.routage.reglages.2: 'routing: {k} must be positive'
@@ -1254,7 +1255,7 @@ refus.schemas.remplacer_symbole: "symbol {symbole!r} incompatible with function 
 refus.schemas.remplacer_symbole.ports: "symbol {symbole} has {n} connection points, more than {ancien} ({m}): symbol not exchanged"
 refus.projets.modifier_projet.titre: "project title expected"
 refus.projets.modifier_projet.cle: "empty property name"
-refus.projets.modifier_projet.corps: "titre, proprietes or traduction_saisie expected"
+refus.projets.modifier_projet.corps: "code, titre, proprietes or traduction_saisie expected"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false or null (standard setting) expected"
 refus.pdf.pdfa_documents: "PDF/A: linked documents are not copied in this format (as in EPLAN); export without PDF/A for the zip"
 refus.pdf.pdfa_police: "PDF/A: font(s) not embedded: {liste}"
@@ -1924,6 +1925,8 @@ cli.revision.diff.aucun: no diff
 cli.revision.diff.premiere: first frozen revision
 cli.revision.diff.resume: '{ajouts} addition(s), {modifications} change(s), {suppressions} deletion(s)'
 cli.revision.comparer.etat_courant: '{code} (current state)'
+cli.revision.motif: "reason: {motif}"
+cli.revision.decrire.fait: "page {page} ({indice}): {description}"
 cli.page.importer_dxf.calques_doubles: 'layer(s) {liste} of a tableau export imported: the page frame and title block are doubled (choose the layers)'
 cli.page.importer_dxf.cotes: '{n} dimension(s) or leader(s) exploded into graphic elements'
 cli.page.importer_dxf.hachures: '{n} hatch(es): solid → filled area, patterned → lines of the pattern'
@@ -2475,6 +2478,12 @@ aide.revision.comparer.-de: "start index (empty: the current state)"
 aide.revision.comparer.-a: "end index (empty: the current state)"
 aide.revision.comparer.-autre_projet: "compare with another project"
 aide.revision.comparer.-autre_profil: "profile of the other project (default: the same)"
+aide.revision.figer.-motif: "reason for change of the revised pages"
+aide.revision.decrire: "description and reason for change of a revised page"
+aide.revision.decrire.-page: "page (=A1+S01/1)"
+aide.revision.decrire.-indice: "revision concerned (default: the last frozen one)"
+aide.revision.decrire.-description: "description of the page modification (empty: that of the revision)"
+aide.revision.decrire.-motif: "reason for change (empty: cleared)"
 aide.exporter: "export according to an export template of the standard"
 aide.exporter.-structure: "structure filter (+S01)"
 aide.rapport: "reports as pages (forms of the standard)"
@@ -2601,6 +2610,7 @@ annulation.type.accessoire_implantation: Accessory
 annulation.type.bord_macro: Macro box
 annulation.type.page: Page
 annulation.type.autre: Object
+annulation.type.commentaire: "Comment"
 cli.annulation.annuler: 'Undone: {texte}'
 cli.annulation.retablir: 'Redone: {texte}'
 cli.annulation.pile_videe: 'undo list cleared up to this action'
@@ -2682,6 +2692,7 @@ refus.pages.copier_rapport: 'report page {page} is not copied: it comes from its
 refus.macros.inserer_macro.numeros: '{n} page number(s) for {pages} page(s) of the macro'
 api.page_proprietes: 'a page property expected: {liste}'
 api.texte: '{cle}: text expected'
+api.pages_revision: "pages: object {{page: {{description, motif}}}} expected"
 cli.page.modifier.modifiee: 'page {avant} → {apres}'
 cli.page.appareils_suivent: '  devices that follow: {liste}'
 cli.page.lot.entete: '{titre}: {n} page(s), {changees} changed, {conflits} conflict(s)'
@@ -2726,6 +2737,20 @@ aide.page.deplacer.-numeros: "number of each page, in the given order"
 aide.page.deplacer.-simuler: "preview of the target names, nothing is written"
 aide.page.copier.-appareils: "insert mode of the tags (default: renumbered if taken)"
 aide.page.deplacer.-sans_appareils: "the devices of the pages do not follow"
+aide.commentaire: "review comments on pages, import of the annotations of a reviewed PDF"
+aide.commentaire.ajouter: "place a comment on a page"
+aide.commentaire.ajouter.-x: "mm from the left edge"
+aide.commentaire.ajouter.-y: "mm from the top edge"
+aide.commentaire.ajouter.-points: "further vertices of a polygon: x,y;x,y"
+aide.commentaire.lister: "comments of the project"
+aide.commentaire.lister.-page: "limit to one page (=A1+S01/1)"
+aide.commentaire.modifier: "change the text or the review state of a comment"
+aide.commentaire.repondre: "reply to a comment"
+aide.commentaire.supprimer: "delete a comment, or all those of the project, of a page or of a state"
+aide.commentaire.supprimer.-tous: "all comments of the project"
+aide.commentaire.supprimer.-page: "those of this page (=A1+S01/1)"
+aide.commentaire.importer: "take over the annotations of a reviewed PDF as comments"
+aide.commentaire.importer.-remplacer: "first delete the comments imported from a PDF"
 
 # Find and replace, properties displayed next to the symbol (Display tab)
 refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste} or prop.<name>, each once'
@@ -2733,6 +2758,16 @@ refus.textes.valeur: 'symbol texts: {nom} expects {liste}'
 refus.recherche.terme: 'find: the search term is empty'
 refus.recherche.categories: 'find: unknown categories {inconnues} (expected: {liste})'
 refus.recherche.resultat: 'replace: unknown result {id}'
+refus.commentaires.texte: "comment text: {n} characters at most"
+refus.commentaires.texte_vide: "comment without text: enter a text"
+refus.commentaires.statut: "unknown review state: {statut} ({liste})"
+refus.commentaires.nombre: "comment: {nom} must be a number (mm)"
+refus.commentaires.polygone: "polygon comment: at least three vertices, [[x, y], …] in mm"
+refus.commentaires.forme: "unknown comment shape: {forme} ({liste})"
+refus.commentaires.taille: "rectangle comment: positive width and height"
+refus.commentaires.pdf_extra: "import of PDF comments: install the \"pdf\" extra (pypdf)"
+refus.commentaires.pdf_illisible: "unreadable PDF: {erreur}"
+refus.commentaires.inconnu: "unknown comment: {ident}"
 recherche.refus.revision_figee: 'frozen revision: it no longer changes'
 recherche.refus.revision_ouverte: 'revision: its description is set in Project › Revisions'
 recherche.refus.page_rapport: 'report page: named by its report'
@@ -2752,6 +2787,79 @@ cli.remplacer.fait: 'replaced: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'refused: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} value(s) replaced, {r} refused'
 cli.remplacer.simulation: 'simulation: nothing is written'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'invalid project code: {code!r} (letters, digits, _, . and -)'
+refus.organiser.confirmation: 'deletion not confirmed: type the project code again ({code})'
+refus.organiser.verrou: 'project {code} is in use: {qui} holds {quoi}'
+refus.organiser.supprimer_profondeur: 'project deletion: table {table} too far from the project'
+refus.organiser.version: 'standard version {numero!r} unknown or not published in profile {profil}'
+refus.organiser.passage: 'switch to standard {vers} refused: {n} problem(s), first: {premier}'
+refus.organiser.repere_utilise: 'structure identifier {repere} is in use ({detail}): it cannot be deleted'
+refus.organiser.position: 'position expected (whole number, 0: first)'
+refus.organiser.confirmation_corps: 'confirmation: project code expected'
+organiser.journal_suppression: 'project and {n} object(s) deleted'
+organiser.passage.langue: 'project language {langue} missing from the standard ({langues})'
+organiser.passage.cartouche: 'title block {code} missing from the standard ({n} page(s))'
+organiser.passage.formulaire_garde: 'title page form {code} missing from the standard'
+organiser.passage.formulaire_rapport: 'report form {code} missing from the standard'
+organiser.passage.schema_controle: 'check scheme {code} missing from the standard: the standard''s one will apply'
+organiser.usage.page: 'pages'
+organiser.usage.appareil: 'devices'
+organiser.usage.routage_lieu: 'routing'
+organiser.usage.trace_routage: 'routing paths'
+organiser.usage.role: 'roles'
+organiser.usage.cadre_structure: 'structure boxes'
+cli.projet.renomme: 'project {ancien} renamed {code}'
+cli.projet.supprimer.bilan: 'project {code} "{titre}": {pages} page(s), {appareils} device(s), {revisions} revision(s), {objets} object(s) in all'
+cli.projet.supprimer.confirmer: 'permanent deletion: run again with --confirmer {code}'
+cli.projet.supprime: 'project {code} deleted ({objets} object(s))'
+cli.projet.standard.a_jour: 'project {code}: already on standard {vers}'
+cli.projet.standard.passe: 'project {code}: standard {de} → {vers}'
+cli.projet.standard.apercu: 'project {code}: standard {de} → {vers} (preview, nothing written)'
+cli.projet.standard.bloquant: '  blocking: {texte}'
+cli.projet.standard.avertissement: '  warning: {texte}'
+cli.structure.modifie: 'structure identifier {repere}'
+cli.structure.supprime: 'structure identifier {repere} deleted'
+cli.structure.inutilises: '{n} unused identifier(s): {liste}'
+cli.structure.inutilises_aucun: 'no unused structure identifier'
+cli.structure.ordre: 'order {aspect}: {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (unused)'
+cli.structure.modifier.options: '--code or --description expected'
+cli.structure.supprimer.options: 'REPERE or --inutilises expected'
+refus.schemas.cadre_structure: 'structure box: structure expected (=A2+S02, without &)'
+aide.projet.renommer: "change the project code (Organize › Rename in EPLAN)"
+aide.projet.supprimer: "delete the project and all its content permanently (right projet.supprimer)"
+aide.projet.supprimer.-confirmer: "the project code typed again: without it, only the summary"
+aide.projet.standard: "switch the project to the active version of its profile's standard"
+aide.projet.standard.-version: "number of a published version (default: the active version)"
+aide.projet.standard.-simuler: "preview: what would block, nothing is written"
+aide.structure.lister: "structure identifiers in their order, unused ones marked"
+aide.structure.modifier: "rename an identifier (everywhere it is used) or change its description"
+aide.structure.modifier.-code: "new code (without the aspect sign)"
+aide.structure.modifier.-description: "empty: cleared"
+aide.structure.supprimer: "delete an unused identifier, or all of them (--inutilises)"
+aide.structure.supprimer.-inutilises: "all identifiers that no page and no device uses"
+aide.structure.supprimer.-simuler: "with --inutilises: list them without deleting"
+aide.structure.deplacer: "move an identifier to a position among those of its aspect (1: first)"
+aide.structure.trier: "sort the identifiers by code (natural order: A2 before A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & or #; default: all"
+cli.commentaire.forme.texte: "text"
+cli.commentaire.forme.rectangle: "rectangle"
+cli.commentaire.forme.polygone: "polygon"
+cli.commentaire.statut.aucun: "no state"
+cli.commentaire.statut.en_cours: "in progress"
+cli.commentaire.statut.accepte: "accepted"
+cli.commentaire.statut.rejete: "rejected"
+cli.commentaire.statut.annule: "cancelled"
+cli.commentaire.statut.termine: "completed"
+cli.commentaire.introuvable: "no comment starts with {id}"
+cli.commentaire.ambigu: "several comments start with {id}: give more characters"
+cli.commentaire.ajoute: "comment {id} placed on {page}"
+cli.commentaire.aucun: "no comments"
+cli.commentaire.supprimer.quoi: "give a comment identifier, or --tous, --page, --statut"
+cli.commentaire.supprimes: "{n} comment(s) deleted"
+cli.commentaire.importes: "{importes} comment(s) imported, {sautes} already imported, {hors_projet} outside the project pages, {supprimes} replaced"
 refus.implantation.portee: 'unknown area scope « {valeur} »: {liste}'
 refus.implantation.regler_zone: '{designation} is not a restricted area'
 refus.implantation.zone_verrouillee: '{nom}: placement refused in the locked area {designation} (area restricted for placement)'
@@ -2784,6 +2892,37 @@ aide.implantation.legende.-y: "window legend: top left corner (real mm; empty: t
 aide.implantation.placer.-largeur: "part without dimensions: entered width (mm, before rotation)"
 aide.implantation.placer.-hauteur: "part without dimensions: entered height (mm, before rotation)"
 aide.implantation.objet.-portee: "restricted area: drilling (default), placement (locked area) or both"
+refus.reperes.echanger.meme: 'exchanging tags needs two different devices'
+refus.reperes.echanger.projets: 'the two devices are not in the same project'
+refus.reperes.echanger.imbrique: '{repere} is nested in a black box: its tag follows the box'
+refus.reperes.echanger.subordonne: 'one tag is subordinate to the other ({a}, {b}): no exchange'
+refus.projets.nouvelle_fonction.type: 'function definition {code} ({type}): use “tableau {commande}”'
+refus.projets.representation: 'representation type {valeur!r}: {liste}'
+refus.projets.representation.blindage: 'a shield has a normal or external representation, not graphical'
+api.representation: 'representation expected (normale, externe, graphique)'
+api.definition: 'definition expected'
+api.avec_appareil: 'avec expected (id of the other device)'
+cli.representation.graphique: graphical
+cli.appareil.fonction.ajoutee: '{repere}: function {nom} ({role}, unplaced), connection points {points}'
+cli.appareil.fonction.principale: main
+cli.appareil.fonction.auxiliaire: auxiliary
+cli.appareil.echanger.fait: 'tags exchanged: {a} ↔ {b}'
+cli.appareil.selection.besoins: '{repere}: functions {besoins}'
+cli.appareil.selection.aucun: '  no matching part'
+cli.appareil.selection.exacte: exact
+cli.appareil.selection.couvre: contains
+cli.appareil.selection.groupe: group
+cli.appareil.selection.en_trop: '+{n} free function(s)'
+cli.appareil.selection.actuel: ' (current)'
+aide.appareil.representation: "representation type of the functions of a device: normal, external or graphical"
+aide.appareil.representation.-fonction: "name or designation of the function (default: all of the device)"
+aide.appareil.fonction: "add an unplaced function of any function definition"
+aide.appareil.fonction.-nom: "function name (default: the definition code)"
+aide.appareil.fonction.-designation: "designation that tells it apart from the other functions of the device"
+aide.appareil.echanger: "exchange the tags of two devices"
+aide.appareil.selection: "device selection: parts that match the functions of the device"
+annulation.verbe.echanger: Exchange tags of
+annulation.verbe.nouvelle_fonction: New function
 refus.borniers.accessoire.position: 'unknown accessory position: {position} (avant, apres)'
 refus.borniers.accessoire.nombre: '1 to 50 accessories per terminal'
 refus.borniers.accessoire.alignable: 'part {article} ({categorie}) is not an alignable accessory (category accessoire/… or attribute alignable)'

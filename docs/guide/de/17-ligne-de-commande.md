@@ -51,12 +51,16 @@ Optionen stehen in `--help`.
 | Befehl | Wozu |
 |---|---|
 | `projet creer`, `lister`, `montrer`, `modifier` | ein Projekt anlegen, die Projekte auflisten, seinen Inhalt und seine Eigenschaften anzeigen |
+| `projet renommer`, `supprimer` | den Projektcode ändern; das Projekt endgültig löschen (`--confirmer CODE`) |
+| `projet standard` | das Projekt auf die aktive Version des Standards umstellen (`--simuler`: Vorschau) |
 | `projet base lister`, `nouveau`, `enregistrer` | die Basisprojekte des Profils: von einem ausgehen, eines speichern |
 | `projet controler`, `schema-controle` | das Projekt prüfen; sein Prüfschema anzeigen oder ändern |
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | die Meldungen der Prüfung: als bearbeitet markieren, wieder öffnen, gegenstandslose Markierungen löschen |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | der XML-Austausch (siehe [Exportieren](13-exports.md)) |
 | `projet traduire` | fehlende Sprachen aus dem Wörterbuch ergänzen |
 | `structure ajouter` | ein Strukturkennzeichen hinzufügen |
+| `structure lister`, `modifier`, `supprimer` | Kennzeichen in ihrer Reihenfolge; umbenennen, beschreiben; ein nicht verwendetes löschen (`--inutilises`: alle) |
+| `structure deplacer`, `trier` | Reihenfolge der Kennzeichen eines Aspekts (die Seitenreihenfolge folgt) |
 
 ### Schaltplan {#schema}
 
@@ -70,6 +74,7 @@ Optionen stehen in `--help`.
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | die Betriebsmittel; `modifier` übernimmt die Massenbearbeitung (alles oder nichts) |
 | `appareil numeroter` | die Kennzeichen nach der Norm nummerieren |
 | `appareil externe`, `representations`, `vue-ensemble` | externe Darstellung, Paar-Querverweise, Übersichtsdarstellung |
+| `appareil representation`, `fonction`, `echanger`, `selection` | Darstellungsart normal, extern oder grafisch, nicht platzierte Funktion, zwei Kennzeichen tauschen, Geräteauswahl |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
 | `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
@@ -129,6 +134,8 @@ Optionen stehen in `--help`.
 | `revision creer`, `figer`, `viser`, `montrer` | eine Revision eröffnen, abschliessen und mit Visum versehen; die Revisionen auflisten |
 | `revision verifier`, `valider` | geprüft von und freigegeben von, auf einer abgeschlossenen Revision oder einer Seite |
 | `revision pages`, `nuages`, `comparer` | Seitenrevisionen, Revisionswolken, Vergleich zweier Revisionen oder zweier Projekte |
+| `revision decrire` | Beschreibung und Änderungsgrund einer revidierten Seite |
+| `commentaire ajouter`, `lister`, `modifier`, `repondre`, `supprimer`, `importer` | Kommentare; `importer` übernimmt die Kommentare eines geprüften PDF |
 | `annuler`, `retablir`, `historique` | der Rückgängig-Stapel (siehe [Rückgängig und Wiederherstellen](16-annuler.md)) |
 | `rechercher`, `remplacer` | Text im Projekt suchen und in einem einzigen rückgängig machbaren Vorgang ersetzen (siehe [Im Projekt suchen und ersetzen](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | die Sperren; `prendre --forcer` übernimmt die eines anderen, `nettoyer` löscht die abgelaufenen |

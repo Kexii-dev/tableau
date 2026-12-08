@@ -51,12 +51,16 @@ option are in `--help`.
 | Command | For |
 |---|---|
 | `projet creer`, `lister`, `montrer`, `modifier` | create a project, list them, see its content, its properties |
+| `projet renommer`, `supprimer` | change the project code; delete it permanently (`--confirmer CODE`) |
+| `projet standard` | switch the project to the active version of the standard (`--simuler`: preview) |
 | `projet base lister`, `nouveau`, `enregistrer` | the basic projects of the profile: start from one, write one |
 | `projet controler`, `schema-controle` | check the project; see or change its check scheme |
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | the check messages: mark as processed, reopen, clear markings whose object is gone |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | XML exchange (see [Exporting](13-exports.md)) |
 | `projet traduire` | fill in the missing languages from the dictionary |
 | `structure ajouter` | add a structure identifier |
+| `structure lister`, `modifier`, `supprimer` | identifiers in their order; rename, describe; delete an unused one (`--inutilises`: all) |
+| `structure deplacer`, `trier` | order of the identifiers of an aspect (the page order follows) |
 
 ### Schematic {#schema}
 
@@ -70,6 +74,7 @@ option are in `--help`.
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | devices; `modifier` does bulk editing (all or nothing) |
 | `appareil numeroter` | number device tags according to the standard |
 | `appareil externe`, `representations`, `vue-ensemble` | external representation, pair cross-references, overview |
+| `appareil representation`, `fonction`, `echanger`, `selection` | normal, external or graphical representation, unplaced function, exchange two tags, device selection |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
@@ -129,6 +134,8 @@ option are in `--help`.
 | `revision creer`, `figer`, `viser`, `montrer` | open, freeze and sign off a revision; list them |
 | `revision verifier`, `valider` | checked by and approved by, on a frozen revision or a page |
 | `revision pages`, `nuages`, `comparer` | page revisions, clouds, comparison of two revisions or two projects |
+| `revision decrire` | description and reason for change of a revised page |
+| `commentaire ajouter`, `lister`, `modifier`, `repondre`, `supprimer`, `importer` | review comments; `importer` takes over the annotations of a reviewed PDF |
 | `annuler`, `retablir`, `historique` | the undo stack (see [Undo and redo](16-annuler.md)) |
 | `rechercher`, `remplacer` | find a text in the project, replace it in a single undoable operation (see [Finding and replacing in the project](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | locks; `prendre --forcer` takes over someone else's, `nettoyer` clears the expired ones |

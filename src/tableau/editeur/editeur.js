@@ -66,6 +66,7 @@ import { PAS_ANGLE, PAS_TENSION, borner as bornerCourbe, construire as construir
 import { PROFIL_DEFAUT, RAYON_AIMANT, aimanter, armoireSous, ecarts as ecartsAimant, empietements, longueurLibre, positionCentree,
   profilPrecedent, tournerDegagements, zoneDegagement } from "./aimant_implantation.js";
 import { RAYON_AIMANT_SCHEMA, aimanter as aimanterSchema, placer as placerPoints, reperes as reperesSchema } from "./aimant_schema.js";
+import { compilerRecherche } from "./recherche_insertion.js";
 
 const T = {
   fr: {
@@ -483,6 +484,21 @@ const T = {
     modifier_structure: "Modifier le repère", code_structure: "Code (après {a})",
     code_structure_aide: "Renommé partout où il sert (pages, appareils)",
     structures_ajoutees: "repère(s) {s}", structure_modifiee: "repère {s} modifié",
+    structure_inutilisee: "inutilisé", monter_structure: "Monter", descendre_structure: "Descendre",
+    supprimer_structure: "Supprimer le repère", r_structure_utilisee: "Repère utilisé (pages, appareils…) : il ne se supprime pas",
+    supprimer_structure_texte: "Supprimer le repère de structure {s} ?", structure_supprimee: "repère {s} supprimé",
+    trier_structures: "Trier", structures_triees: "Repères triés par code",
+    nettoyer_structures: "Supprimer les inutilisés", aucune_structure_inutilisee: "Aucun repère inutilisé",
+    nettoyer_structures_texte: "Supprimer les {n} repère(s) qu'aucune page ni aucun appareil n'utilise ?\n{s}",
+    structures_supprimees: "{n} repère(s) supprimé(s)",
+    a_renommer_projet: "Renommer le projet…", projet_renomme: "Projet renommé {c}",
+    a_supprimer_projet: "Supprimer le projet…", r_droit_supprimer_projet: "Droit « Supprimer un projet » requis",
+    supprimer_projet_texte: "Le projet {c} « {t} » sera supprimé définitivement : {p} page(s), {a} appareil(s), {r} révision(s), {n} objet(s) en tout. Cette suppression ne s'annule pas.",
+    supprimer_projet_confirmation: "Retaper le code du projet ({c}) pour confirmer", projet_supprime: "Projet {c} supprimé",
+    a_passer_standard: "Passer au standard actif…", standard_a_jour: "Le projet suit déjà le standard actif ({v})",
+    standard_passage: "Standard du projet : {de} → {vers}", standard_passe: "Projet passé au standard {v}",
+    a_cadre_structure: "Cadre de structure", cadre_structure_aide: "Les appareils créés dans le cadre prennent cette structure à la place de celle de la page (aspects donnés seulement, sans &).",
+    aide_cadre_structure: "Cliquer le coin haut gauche, puis le coin opposé, puis saisir la structure · Échap annule",
     nouvelle_page_titre: "Nouvelle page", structure_aide: "Repères existants proposés ; un repère nouveau se crée dans le panneau Structures",
     seulement_implantation: "page d'implantation seulement", seulement_garde: "page de garde seulement",
     page_existe: "la page {p} existe déjà",
@@ -539,9 +555,36 @@ const T = {
     a_remplacer_symbole: "Remplacer le symbole…", nouveau_symbole: "Nouveau symbole", r_un_symbole: "Aucun autre symbole pour cette fonction",
     symbole_remplace: "{r} : symbole {a} remplacé par {b}", symbole_remplace_a: "{r} : symbole {a} remplacé par {b}, variante A (variante {v} non admise)",
     a_renommer_repere: "Renommer le repère…", repere_identifiant: "Repère (dans sa structure)", repere_renomme: "{a} renommé {n}",
+    a_echanger_reperes: "Échanger les repères", reperes_echanges: "Repères échangés : {a} ↔ {b}", r_deux_appareils: "Choisir deux appareils",
+    op_echanger: "Échanger les repères de", op_nouvelle_fonction: "Nouvelle fonction",
+    a_nouvelle_fonction: "Nouvelle fonction…", nf_definition: "Définition de fonction", nf_nom: "Nom (vide : celui de la définition)",
+    nf_designation: "Désignation (facultative)", fonction_ajoutee: "{r} : fonction {f} ajoutée, non placée", graphique_court: "graph.",
+    a_selection_appareils: "Sélection d'appareils…", sa_article: "Article", sa_exacte: "mêmes fonctions", sa_couvre: "+{n} fonction(s) libre(s)",
+    sa_groupe: "même groupe", sa_besoins: "Fonctions de l'appareil : {b}", sa_aucun: "Aucun article ne convient aux fonctions de {r}",
+    sa_actuel: "actuel", a_representation_graphique: "Représentation graphique", prop_graphique: "Représentation graphique",
     op_renommer: "Renommer", a_exporter_pdf_page: "PDF de la page",
     a_annuler_quoi: "Annuler : {o}", a_retablir_quoi: "Rétablir : {o}", r_rien_a_annuler: "Rien à annuler",
     r_rien_a_retablir: "Rien à rétablir", annule: "Annulé : {o}", retabli: "Rétabli : {o}",
+    commentaire: "Commentaire", commentaire_rectangle: "Commentaire en rectangle", commentaire_polygone: "Commentaire en polygone",
+    aide_commentaire: "Cliquer où poser le commentaire · Échap annule", aide_commentaire_rectangle: "Cliquer deux coins · Échap annule",
+    aide_commentaire_polygone: "Cliquer les sommets · double-clic ou Entrée termine · Échap annule",
+    a_commentaire: "Commentaire", a_commentaires_menu: "Commentaires", a_commentaires: "Commentaires…",
+    a_importer_commentaires: "Commentaires d'un PDF relu…", importer_commentaires_titre: "Reprendre les annotations d'un PDF relu comme commentaires",
+    a_supprimer_commentaires: "Supprimer les commentaires…", r_sans_commentaire: "Aucun commentaire dans le projet",
+    a_commentaire_proprietes: "Propriétés du commentaire…", a_commentaire_repondre: "Répondre…", a_commentaire_aller: "Aller au commentaire",
+    a_commentaire_supprimer: "Supprimer le commentaire", a_etat_relecture: "État de relecture", sel_commentaire: "Commentaire",
+    commentaires_titre: "Commentaires", commentaire_texte: "Texte", commentaire_de: "Commentaire de {a}",
+    commentaire_dates: "Créé le {c} · modifié le {m}", commentaire_pdf: "importé d'un PDF", commentaire_reponse: "Réponse",
+    etat_relecture: "État de relecture", tous_etats: "Tous", commentaires_resume: "{n} commentaire(s) sur {t}", n_reponses: "{n} réponse(s)",
+    aucun_commentaire: "Aucun commentaire", commentaires_importes: "{i} commentaire(s) importé(s), {s} déjà importé(s), {h} hors des pages du projet",
+    remplacer_commentaires_pdf: "Remplacer les commentaires importés d'un PDF auparavant (sinon : ajouter)",
+    confirmer_supprimer_commentaires: "Supprimer les {n} commentaire(s) {q} ?", commentaires_etat: "à l'état « {e} »", commentaires_projet: "du projet",
+    commentaires_supprimes: "{n} commentaire(s) supprimé(s)", polygone_trois_sommets: "Un polygone a trois sommets au moins",
+    relecture_aucun: "Sans état", relecture_en_cours: "En cours", relecture_accepte: "Accepté", relecture_rejete: "Rejeté",
+    relecture_annule: "Annulé", relecture_termine: "Terminé",
+    decrire_page: "Description de la modification…", decrire_page_aide: "Vide : la description de la révision ({d}).",
+    description_page: "Description de la modification de la page", motif_modification: "Motif de la modification",
+    page_decrite: "page {p} : description de la modification enregistrée", motif_page: "motif : {m}",
     op_ajouter: "Ajouter", op_supprimer: "Supprimer", op_deplacer: "Déplacer", op_pivoter: "Pivoter", op_modifier: "Modifier",
     op_coller: "Coller", op_couper: "Couper", op_dupliquer: "Dupliquer", op_page: "la page {p}",
     op_fusionner: "Fusionner", op_importer: "Importer", op_numeroter: "Numéroter", op_copier: "Copier", op_cli: "{o} (ligne de commande)",
@@ -609,7 +652,7 @@ const T = {
     actualiser_rapports_titre: "Regénère les pages de tous les rapports d'après le schéma", outils_page_type: "Outils de la page ({p})",
     barre_schema: "schéma", barre_implantation: "implantation", barre_garde: "page de garde", barre_rapport: "rapport",
     g_fichiers: "Projet et pages", g_historique: "Historique", g_selection: "Sélection", g_liaisons: "Liaisons", g_appareils: "Appareils et macros",
-    g_dessin: "Dessin libre", g_effacer: "Effacer", g_vue: "Vue", g_montage: "Armoire et plaque", g_cablage: "Rails et câblage", g_fils: "Fils",
+    g_dessin: "Dessin libre", g_relecture: "Relecture", g_effacer: "Effacer", g_vue: "Vue", g_montage: "Armoire et plaque", g_cablage: "Rails et câblage", g_fils: "Fils",
     barre_etat: "Barre d'état", poignee_gauche: "Largeur du panneau du projet", poignee_droite: "Largeur du panneau des propriétés",
     largeur_px: "{l} pixels", etat_aucune_page: "Aucune page", etat_page: "{p} · {i}/{n}", etat_page_titre: "Pages du projet : clic pour les voir",
     etat_accrochage: "Accrochage {d} mm", etat_accrochage_titre: "Les points posés s'accrochent à une grille de {d} mm",
@@ -720,7 +763,8 @@ const T = {
     centre_insertion: "Centre d'insertion", ci_rechercher: "Chercher un symbole, un article ou une macro", ci_genre: "Afficher",
     ci_symboles: "Symboles", ci_articles: "Articles", ci_macros: "Macros", ci_favoris: "Favoris", ci_categorie: "Catégorie",
     ci_toutes: "Toutes", ci_favori: "Favori (ajouter ou retirer)", ci_vide: "Rien à afficher",
-    ci_aide: "Cliquer sur un symbole ou un article, puis sur la page : l'appareil est créé à la pose avec le repère suivant. Chaque clic pose le suivant ; Échap termine.",
+    ci_aide: "Cliquer sur un symbole ou un article (ou Entrée), puis sur la page, ou le glisser sur la page : l'appareil est créé à la pose avec le repère suivant. Chaque clic pose le suivant ; Échap termine.",
+    ci_tout: "Tout", ci_aide_recherche: "Espace : et · | : ou · -mot : sans · * ? : jokers · \"texte exact\"",
     ci_page_schema: "Ouvrir une page de schéma pour poser un symbole", ci_proprietes: "Propriétés : {s}", ci_repere: "Repère",
     ci_repere_aide: "Proposé par la numérotation ; un repère existant ajoute la fonction à cet appareil", ci_texte_fonction: "Texte de fonction",
     ci_pose: "{r} posé · cliquer pour le suivant, Échap termine",
@@ -1140,6 +1184,21 @@ const T = {
     modifier_structure: "Kennzeichen ändern", code_structure: "Code (nach {a})",
     code_structure_aide: "Überall umbenannt, wo es verwendet wird (Seiten, Betriebsmittel)",
     structures_ajoutees: "Kennzeichen {s}", structure_modifiee: "Kennzeichen {s} geändert",
+    structure_inutilisee: "nicht verwendet", monter_structure: "Nach oben", descendre_structure: "Nach unten",
+    supprimer_structure: "Kennzeichen löschen", r_structure_utilisee: "Kennzeichen wird verwendet (Seiten, Betriebsmittel…): es lässt sich nicht löschen",
+    supprimer_structure_texte: "Strukturkennzeichen {s} löschen?", structure_supprimee: "Kennzeichen {s} gelöscht",
+    trier_structures: "Sortieren", structures_triees: "Kennzeichen nach Code sortiert",
+    nettoyer_structures: "Nicht verwendete löschen", aucune_structure_inutilisee: "Kein nicht verwendetes Kennzeichen",
+    nettoyer_structures_texte: "Die {n} Kennzeichen löschen, die keine Seite und kein Betriebsmittel verwendet?\n{s}",
+    structures_supprimees: "{n} Kennzeichen gelöscht",
+    a_renommer_projet: "Projekt umbenennen…", projet_renomme: "Projekt umbenannt in {c}",
+    a_supprimer_projet: "Projekt löschen…", r_droit_supprimer_projet: "Recht «Projekt löschen» erforderlich",
+    supprimer_projet_texte: "Das Projekt {c} «{t}» wird endgültig gelöscht: {p} Seite(n), {a} Betriebsmittel, {r} Revision(en), {n} Objekt(e) insgesamt. Das Löschen lässt sich nicht rückgängig machen.",
+    supprimer_projet_confirmation: "Projektcode ({c}) zur Bestätigung erneut eingeben", projet_supprime: "Projekt {c} gelöscht",
+    a_passer_standard: "Auf aktiven Standard umstellen…", standard_a_jour: "Das Projekt folgt bereits dem aktiven Standard ({v})",
+    standard_passage: "Standard des Projekts: {de} → {vers}", standard_passe: "Projekt auf Standard {v} umgestellt",
+    a_cadre_structure: "Strukturkasten", cadre_structure_aide: "Im Kasten erzeugte Betriebsmittel erhalten diese Struktur statt derjenigen der Seite (nur die angegebenen Aspekte, ohne &).",
+    aide_cadre_structure: "Linke obere Ecke, dann die Gegenecke klicken, dann die Struktur eingeben · Esc bricht ab",
     nouvelle_page_titre: "Neue Seite", structure_aide: "Vorhandene Kennzeichen vorgeschlagen; ein neues entsteht im Bereich Strukturen",
     seulement_implantation: "nur Montageaufbau-Seite", seulement_garde: "nur Deckblatt",
     page_existe: "Seite {p} gibt es schon",
@@ -1196,9 +1255,36 @@ const T = {
     a_remplacer_symbole: "Symbol tauschen…", nouveau_symbole: "Neues Symbol", r_un_symbole: "Kein anderes Symbol für diese Funktion",
     symbole_remplace: "{r}: Symbol {a} durch {b} ersetzt", symbole_remplace_a: "{r}: Symbol {a} durch {b} ersetzt, Variante A (Variante {v} nicht zulässig)",
     a_renommer_repere: "Kennzeichen umbenennen…", repere_identifiant: "Kennzeichen (in seiner Struktur)", repere_renomme: "{a} umbenannt in {n}",
+    a_echanger_reperes: "BMK tauschen", reperes_echanges: "Kennzeichen getauscht: {a} ↔ {b}", r_deux_appareils: "Zwei Betriebsmittel wählen",
+    op_echanger: "BMK tauschen von", op_nouvelle_fonction: "Neue Funktion",
+    a_nouvelle_fonction: "Neue Funktion…", nf_definition: "Funktionsdefinition", nf_nom: "Name (leer: der der Funktionsdefinition)",
+    nf_designation: "Bezeichnung (optional)", fonction_ajoutee: "{r}: Funktion {f} hinzugefügt, nicht platziert", graphique_court: "graf.",
+    a_selection_appareils: "Geräteauswahl…", sa_article: "Artikel", sa_exacte: "gleiche Funktionen", sa_couvre: "+{n} freie Funktion(en)",
+    sa_groupe: "gleiche Gruppe", sa_besoins: "Funktionen des Betriebsmittels: {b}", sa_aucun: "Kein Artikel passt zu den Funktionen von {r}",
+    sa_actuel: "aktuell", a_representation_graphique: "Darstellungsart grafisch", prop_graphique: "Grafische Darstellung",
     op_renommer: "Umbenennen", a_exporter_pdf_page: "PDF der Seite",
     a_annuler_quoi: "Rückgängig: {o}", a_retablir_quoi: "Wiederherstellen: {o}", r_rien_a_annuler: "Nichts rückgängig zu machen",
     r_rien_a_retablir: "Nichts wiederherzustellen", annule: "Rückgängig gemacht: {o}", retabli: "Wiederhergestellt: {o}",
+    commentaire: "Kommentar", commentaire_rectangle: "Kommentar als Rechteck", commentaire_polygone: "Kommentar als Polygon",
+    aide_commentaire: "Klicken, wo der Kommentar hin soll · Esc bricht ab", aide_commentaire_rectangle: "Zwei Ecken klicken · Esc bricht ab",
+    aide_commentaire_polygone: "Eckpunkte klicken · Doppelklick oder Enter beendet · Esc bricht ab",
+    a_commentaire: "Kommentar", a_commentaires_menu: "Kommentare", a_commentaires: "Kommentare…",
+    a_importer_commentaires: "Kommentare aus einem geprüften PDF…", importer_commentaires_titre: "Die Kommentare eines geprüften PDF als Kommentare übernehmen",
+    a_supprimer_commentaires: "Kommentare löschen…", r_sans_commentaire: "Keine Kommentare im Projekt",
+    a_commentaire_proprietes: "Eigenschaften des Kommentars…", a_commentaire_repondre: "Antworten…", a_commentaire_aller: "Zum Kommentar gehen",
+    a_commentaire_supprimer: "Kommentar löschen", a_etat_relecture: "Status", sel_commentaire: "Kommentar",
+    commentaires_titre: "Kommentare", commentaire_texte: "Text", commentaire_de: "Kommentar von {a}",
+    commentaire_dates: "Erstellt am {c} · geändert am {m}", commentaire_pdf: "aus einem PDF importiert", commentaire_reponse: "Antwort",
+    etat_relecture: "Status", tous_etats: "Alle", commentaires_resume: "{n} Kommentar(e) von {t}", n_reponses: "{n} Antwort(en)",
+    aucun_commentaire: "Keine Kommentare", commentaires_importes: "{i} Kommentar(e) importiert, {s} bereits importiert, {h} ausserhalb der Projektseiten",
+    remplacer_commentaires_pdf: "Früher aus einem PDF importierte Kommentare überschreiben (sonst: hinzufügen)",
+    confirmer_supprimer_commentaires: "{n} Kommentar(e) {q} löschen?", commentaires_etat: "mit Status «{e}»", commentaires_projet: "des Projekts",
+    commentaires_supprimes: "{n} Kommentar(e) gelöscht", polygone_trois_sommets: "Ein Polygon hat mindestens drei Eckpunkte",
+    relecture_aucun: "Kein Status", relecture_en_cours: "In Bearbeitung", relecture_accepte: "Angenommen", relecture_rejete: "Abgelehnt",
+    relecture_annule: "Abgebrochen", relecture_termine: "Abgeschlossen",
+    decrire_page: "Beschreibung der Seitenänderung…", decrire_page_aide: "Leer: die Beschreibung der Revision ({d}).",
+    description_page: "Beschreibung der Seitenänderung", motif_modification: "Änderungsgrund",
+    page_decrite: "Seite {p}: Beschreibung der Änderung gespeichert", motif_page: "Grund: {m}",
     op_ajouter: "Hinzufügen", op_supprimer: "Löschen", op_deplacer: "Verschieben", op_pivoter: "Drehen", op_modifier: "Ändern",
     op_coller: "Einfügen", op_couper: "Ausschneiden", op_dupliquer: "Duplizieren", op_page: "Seite {p}",
     op_fusionner: "Zusammenführen", op_importer: "Importieren", op_numeroter: "Nummerieren", op_copier: "Kopieren", op_cli: "{o} (Befehlszeile)",
@@ -1266,7 +1352,7 @@ const T = {
     actualiser_rapports_titre: "Erzeugt die Seiten aller Auswertungen aus dem Schaltplan neu", outils_page_type: "Seitenwerkzeuge ({p})",
     barre_schema: "Schaltplan", barre_implantation: "Montageaufbau", barre_garde: "Deckblatt", barre_rapport: "Auswertung",
     g_fichiers: "Projekt und Seiten", g_historique: "Verlauf", g_selection: "Auswahl", g_liaisons: "Verbindungen", g_appareils: "Betriebsmittel und Makros",
-    g_dessin: "Grafik", g_effacer: "Löschen", g_vue: "Ansicht", g_montage: "Schrank und Montageplatte", g_cablage: "Schienen und Verdrahtung",
+    g_dessin: "Grafik", g_relecture: "Prüfung", g_effacer: "Löschen", g_vue: "Ansicht", g_montage: "Schrank und Montageplatte", g_cablage: "Schienen und Verdrahtung",
     g_fils: "Leiter", barre_etat: "Statusleiste", poignee_gauche: "Breite des Projektbereichs", poignee_droite: "Breite des Eigenschaftenbereichs",
     largeur_px: "{l} Pixel", etat_aucune_page: "Keine Seite", etat_page: "{p} · {i}/{n}", etat_page_titre: "Seiten des Projekts: Klick zum Anzeigen",
     etat_accrochage: "Fang {d} mm", etat_accrochage_titre: "Gesetzte Punkte rasten in einem Raster von {d} mm ein", etat_curseur: "X {x} · Y {y} mm",
@@ -1374,7 +1460,8 @@ const T = {
     centre_insertion: "Einfügezentrum", ci_rechercher: "Symbol, Artikel oder Makro suchen", ci_genre: "Anzeigen",
     ci_symboles: "Symbole", ci_articles: "Artikel", ci_macros: "Makros", ci_favoris: "Favoriten", ci_categorie: "Kategorie",
     ci_toutes: "Alle", ci_favori: "Favorit (hinzufügen oder entfernen)", ci_vide: "Nichts anzuzeigen",
-    ci_aide: "Auf ein Symbol oder einen Artikel klicken, dann auf die Seite: das Betriebsmittel wird beim Platzieren mit dem nächsten BMK erzeugt. Jeder Klick platziert das nächste; Esc beendet.",
+    ci_aide: "Auf ein Symbol oder einen Artikel klicken (oder Enter), dann auf die Seite, oder auf die Seite ziehen: das Betriebsmittel wird beim Platzieren mit dem nächsten BMK erzeugt. Jeder Klick platziert das nächste; Esc beendet.",
+    ci_tout: "Alle", ci_aide_recherche: "Leerzeichen: und · |: oder · -Wort: ohne · * ?: Platzhalter · \"genauer Begriff\"",
     ci_page_schema: "Eine Schaltplanseite öffnen, um ein Symbol zu platzieren", ci_proprietes: "Eigenschaften: {s}", ci_repere: "BMK",
     ci_repere_aide: "Von der Nummerierung vorgeschlagen; ein bestehendes BMK fügt die Funktion diesem Betriebsmittel hinzu", ci_texte_fonction: "Funktionstext",
     ci_pose: "{r} platziert · klicken für das nächste, Esc beendet",
@@ -1794,6 +1881,21 @@ const T = {
     modifier_structure: "Edit the identifier", code_structure: "Code (after {a})",
     code_structure_aide: "Renamed wherever it is used (pages, devices)",
     structures_ajoutees: "identifier(s) {s}", structure_modifiee: "identifier {s} modified",
+    structure_inutilisee: "unused", monter_structure: "Move up", descendre_structure: "Move down",
+    supprimer_structure: "Delete identifier", r_structure_utilisee: "Identifier in use (pages, devices…): it cannot be deleted",
+    supprimer_structure_texte: "Delete structure identifier {s}?", structure_supprimee: "identifier {s} deleted",
+    trier_structures: "Sort", structures_triees: "Identifiers sorted by code",
+    nettoyer_structures: "Delete unused", aucune_structure_inutilisee: "No unused identifier",
+    nettoyer_structures_texte: "Delete the {n} identifier(s) that no page and no device uses?\n{s}",
+    structures_supprimees: "{n} identifier(s) deleted",
+    a_renommer_projet: "Rename project…", projet_renomme: "Project renamed {c}",
+    a_supprimer_projet: "Delete project…", r_droit_supprimer_projet: "Right “Delete a project” required",
+    supprimer_projet_texte: "Project {c} “{t}” will be deleted permanently: {p} page(s), {a} device(s), {r} revision(s), {n} object(s) in all. This deletion cannot be undone.",
+    supprimer_projet_confirmation: "Type the project code ({c}) again to confirm", projet_supprime: "Project {c} deleted",
+    a_passer_standard: "Switch to the active standard…", standard_a_jour: "The project already follows the active standard ({v})",
+    standard_passage: "Project standard: {de} → {vers}", standard_passe: "Project switched to standard {v}",
+    a_cadre_structure: "Structure box", cadre_structure_aide: "Devices created inside the box take this structure instead of the page's (given aspects only, without &).",
+    aide_cadre_structure: "Click the top left corner, then the opposite corner, then enter the structure · Esc cancels",
     nouvelle_page_titre: "New page", structure_aide: "Existing identifiers proposed; a new identifier is created in the Structures panel",
     seulement_implantation: "panel layout page only", seulement_garde: "title page only",
     page_existe: "page {p} already exists",
@@ -1850,9 +1952,36 @@ const T = {
     a_remplacer_symbole: "Exchange symbol…", nouveau_symbole: "New symbol", r_un_symbole: "No other symbol for this function",
     symbole_remplace: "{r}: symbol {a} replaced by {b}", symbole_remplace_a: "{r}: symbol {a} replaced by {b}, variant A (variant {v} not allowed)",
     a_renommer_repere: "Rename device tag…", repere_identifiant: "Tag (within its structure)", repere_renomme: "{a} renamed {n}",
+    a_echanger_reperes: "Exchange device tags", reperes_echanges: "Tags exchanged: {a} ↔ {b}", r_deux_appareils: "Choose two devices",
+    op_echanger: "Exchange tags of", op_nouvelle_fonction: "New function",
+    a_nouvelle_fonction: "New function…", nf_definition: "Function definition", nf_nom: "Name (empty: the definition's)",
+    nf_designation: "Designation (optional)", fonction_ajoutee: "{r}: function {f} added, unplaced", graphique_court: "graph.",
+    a_selection_appareils: "Device selection…", sa_article: "Part", sa_exacte: "same functions", sa_couvre: "+{n} free function(s)",
+    sa_groupe: "same group", sa_besoins: "Functions of the device: {b}", sa_aucun: "No part matches the functions of {r}",
+    sa_actuel: "current", a_representation_graphique: "Graphical representation", prop_graphique: "Graphical representation",
     op_renommer: "Rename", a_exporter_pdf_page: "Page PDF",
     a_annuler_quoi: "Undo: {o}", a_retablir_quoi: "Redo: {o}", r_rien_a_annuler: "Nothing to undo",
     r_rien_a_retablir: "Nothing to redo", annule: "Undone: {o}", retabli: "Redone: {o}",
+    commentaire: "Comment", commentaire_rectangle: "Rectangle comment", commentaire_polygone: "Polygon comment",
+    aide_commentaire: "Click where to place the comment · Esc cancels", aide_commentaire_rectangle: "Click two corners · Esc cancels",
+    aide_commentaire_polygone: "Click the vertices · double-click or Enter finishes · Esc cancels",
+    a_commentaire: "Comment", a_commentaires_menu: "Comments", a_commentaires: "Comments…",
+    a_importer_commentaires: "Comments from a reviewed PDF…", importer_commentaires_titre: "Take over the annotations of a reviewed PDF as comments",
+    a_supprimer_commentaires: "Delete comments…", r_sans_commentaire: "No comments in the project",
+    a_commentaire_proprietes: "Comment properties…", a_commentaire_repondre: "Reply…", a_commentaire_aller: "Go to the comment",
+    a_commentaire_supprimer: "Delete comment", a_etat_relecture: "Review state", sel_commentaire: "Comment",
+    commentaires_titre: "Comments", commentaire_texte: "Text", commentaire_de: "Comment by {a}",
+    commentaire_dates: "Created {c} · modified {m}", commentaire_pdf: "imported from a PDF", commentaire_reponse: "Reply",
+    etat_relecture: "Review state", tous_etats: "All", commentaires_resume: "{n} comment(s) of {t}", n_reponses: "{n} reply(ies)",
+    aucun_commentaire: "No comments", commentaires_importes: "{i} comment(s) imported, {s} already imported, {h} outside the project pages",
+    remplacer_commentaires_pdf: "Overwrite the comments imported from a PDF before (otherwise: add)",
+    confirmer_supprimer_commentaires: "Delete the {n} comment(s) {q}?", commentaires_etat: "in state \"{e}\"", commentaires_projet: "of the project",
+    commentaires_supprimes: "{n} comment(s) deleted", polygone_trois_sommets: "A polygon has at least three vertices",
+    relecture_aucun: "No state", relecture_en_cours: "In progress", relecture_accepte: "Accepted", relecture_rejete: "Rejected",
+    relecture_annule: "Cancelled", relecture_termine: "Completed",
+    decrire_page: "Description of page modification…", decrire_page_aide: "Empty: the description of the revision ({d}).",
+    description_page: "Description of the page modification", motif_modification: "Reason for change",
+    page_decrite: "page {p}: description of the modification saved", motif_page: "reason: {m}",
     op_ajouter: "Add", op_supprimer: "Delete", op_deplacer: "Move", op_pivoter: "Rotate", op_modifier: "Change",
     op_coller: "Paste", op_couper: "Cut", op_dupliquer: "Duplicate", op_page: "page {p}",
     op_fusionner: "Merge", op_importer: "Import", op_numeroter: "Number", op_copier: "Copy", op_cli: "{o} (command line)",
@@ -1919,7 +2048,7 @@ const T = {
     actualiser_rapports_titre: "Regenerates the pages of every report from the schematic", outils_page_type: "Page tools ({p})",
     barre_schema: "schematic", barre_implantation: "panel layout", barre_garde: "title page", barre_rapport: "report",
     g_fichiers: "Project and pages", g_historique: "History", g_selection: "Selection", g_liaisons: "Connections", g_appareils: "Devices and macros",
-    g_dessin: "Graphics", g_effacer: "Erase", g_vue: "View", g_montage: "Enclosure and plate", g_cablage: "Rails and wiring", g_fils: "Wires",
+    g_dessin: "Graphics", g_relecture: "Review", g_effacer: "Erase", g_vue: "View", g_montage: "Enclosure and plate", g_cablage: "Rails and wiring", g_fils: "Wires",
     barre_etat: "Status bar", poignee_gauche: "Width of the project panel", poignee_droite: "Width of the properties panel",
     largeur_px: "{l} pixels", etat_aucune_page: "No page", etat_page: "{p} · {i}/{n}", etat_page_titre: "Project pages: click to show them",
     etat_accrochage: "Snap {d} mm", etat_accrochage_titre: "Placed points snap to a {d} mm grid", etat_curseur: "X {x} · Y {y} mm",
@@ -2026,7 +2155,8 @@ const T = {
     centre_insertion: "Insert center", ci_rechercher: "Search a symbol, part or macro", ci_genre: "Show",
     ci_symboles: "Symbols", ci_articles: "Parts", ci_macros: "Macros", ci_favoris: "Favorites", ci_categorie: "Category",
     ci_toutes: "All", ci_favori: "Favorite (add or remove)", ci_vide: "Nothing to show",
-    ci_aide: "Click a symbol or a part, then the page: the device is created on placement with the next DT. Each click places the next one; Esc ends.",
+    ci_aide: "Click a symbol or a part (or press Enter), then the page, or drag it onto the page: the device is created on placement with the next DT. Each click places the next one; Esc ends.",
+    ci_tout: "All", ci_aide_recherche: "Space: and · |: or · -word: without · * ?: placeholders · \"exact term\"",
     ci_page_schema: "Open a schematic page to place a symbol", ci_proprietes: "Properties: {s}", ci_repere: "DT",
     ci_repere_aide: "Proposed by numbering; an existing DT adds the function to that device", ci_texte_fonction: "Function text",
     ci_pose: "{r} placed · click for the next one, Esc ends",
@@ -2042,10 +2172,11 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
                   point_appareil: "points_appareil", definition_cable: "definitions_cable", blindage: "blindages",
                   implantation: "placements_implantation", objet_implantation: "objets_implantation",
                   accessoire_implantation: "accessoires_implantation", bord_macro: "bords_macro" };
-const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne"];
+const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
 const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte",
                      "cable", "blindage", "reprise", "coller",
-                     "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN];
+                     "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN,
+                     "commentaire", "commentaire_rectangle", "commentaire_polygone"];
 const OUTILS_IMPLANTATION = ["implanter", "rail", "goulotte", "chemin", "armoire", "plaque", "porte", "decoupe", "zone_interdite",
                              "entree_cable", "passage", "plage", "trace"];
 /** Objets d'implantation qui pivotent (R, Tab) : horizontal ↔ vertical autour de leur début (`orienter` du serveur). */
@@ -2070,6 +2201,15 @@ const projetOuvert = () => !!etat.projet;
 /** Écriture hors de tout projet (créer, importer un projet) : l'éditeur en écriture et, droits gérés, `projet.creer`
  *  parmi les droits du compte — pas les droits du projet ouvert (`etat.ecriture`), revue du 21/11 b, n° 25. */
 const ecritureGlobale = () => !!etat.config?.ecriture && (!etat.config.gestion_droits || !!etat.config.droits?.includes("projet.creer"));
+const projetCourant = () => etat.projets?.find((x) => x.id === etat.projet) || null;
+
+/** Droit de supprimer ce projet : pour tout, ou par un rôle donné pour ce projet (le serveur tranche, 403 sinon). */
+function peutSupprimerProjet(p) {
+  const c = etat.config;
+  if (!p || !c?.ecriture) return false;
+  return !c.gestion_droits || !!c.droits?.includes("projet.supprimer")
+    || (c.portees || []).some((x) => x.projet === p.id && !x.structure && x.droits?.includes("projet.supprimer"));
+}
 const pageOuverte = () => !!pageCourante() && !surAccueil();  // l'écran d'accueil cache la page
 const surImplantation = () => pageCourante()?.type === "implantation";
 /** Page de schéma (ni rapport, ni garde, ni implantation) : ses textes se contrôlent et se décalent. */
@@ -2215,6 +2355,8 @@ const ACTIONS = {
   outil_cercle: outil("cercle", "c"),
   outil_polyligne: outil("polyligne", "y"),
   outil_bord_macro: outil("bord_macro", "k"),
+  // Cadre de structure (« Strukturkasten » d'EPLAN) : un rectangle qui donne sa structure aux appareils créés dedans.
+  outil_cadre_structure: outil("cadre_structure", null, { cle: "a_cadre_structure" }),
   outil_armoire: outilImplantation("armoire"),
   outil_plaque: outilImplantation("plaque"),
   outil_rail: outilImplantation("rail"),
@@ -2247,6 +2389,11 @@ const ACTIONS = {
   supprimer_cables_auto: { cle: "a_supprimer_cables_auto", ecriture: true, ...SANS_PROJET, faire: () => supprimerCablesAuto() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
+  renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
+  passer_standard: { cle: "a_passer_standard", ecriture: true, ...SANS_PROJET, faire: () => passerStandard() },
+  supprimer_projet: { cle: "a_supprimer_projet", ecriture: true, danger: true,
+                      actif: () => projetOuvert() && peutSupprimerProjet(projetCourant()), raison: "r_droit_supprimer_projet",
+                      faire: () => supprimerProjet(projetCourant()) },
   creer_projet_base: { cle: "a_creer_projet_base", ecriture: true, ...SANS_PROJET, faire: () => creerProjetBase() },
   // Outils
   controles: { cle: "a_controles", ...SANS_PROJET, faire: () => montrerControles("#choix-controle") },
@@ -2254,6 +2401,20 @@ const ACTIONS = {
   traduction_saisie: { cle: "a_traduction_saisie", ecriture: true, ...SANS_PROJET, coche: () => !!etat.schema?.traduction_saisie?.active,
                        faire: () => basculerTraductionSaisie(!etat.schema?.traduction_saisie?.active) },
   comparer_revisions: { cle: "a_comparer", ...SANS_PROJET, faire: () => comparerDialogue() },
+  // Commentaires de relecture (Kommentare d'EPLAN) : fenêtre, import des annotations d'un PDF relu, suppression d'un coup
+  commentaires: { cle: "a_commentaires", ...SANS_PROJET, faire: () => ouvrirCommentaires() },
+  importer_commentaires: { cle: "a_importer_commentaires", titre: "importer_commentaires_titre", ecriture: true, ...SANS_PROJET,
+                           faire: () => $("#fichier-commentaires").click() },
+  supprimer_commentaires: { cle: "a_supprimer_commentaires", ecriture: true, ...SANS_PROJET,
+                            actif: () => !!etat.schema?.commentaires?.length, raison: "r_sans_commentaire", faire: () => supprimerCommentaires() },
+  outil_commentaire: outil("commentaire", null, { icone: "commentaire" }),
+  outil_commentaire_rectangle: outil("commentaire_rectangle", null, { icone: "commentaire" }),
+  outil_commentaire_polygone: outil("commentaire_polygone", null, { icone: "commentaire" }),
+  commentaire_proprietes: ctx("a_commentaire_proprietes", { faire: (o) => proprietesCommentaire(o.commentaire) }),
+  commentaire_repondre: ctx("a_commentaire_repondre", { ecriture: true, faire: (o) => repondreCommentaire(o.commentaire) }),
+  commentaire_aller: ctx("a_commentaire_aller", { visible: (o) => o?.commentaire?.page !== etat.page, faire: (o) => allerAuCommentaire(o.commentaire) }),
+  commentaire_supprimer: ctx("a_commentaire_supprimer", { ecriture: true, danger: true,
+                                                          faire: (o) => ecrire(`/commentaires/${o.id}`, "DELETE") }),
   atelier_articles: { cle: "a_atelier", faire: () => ouvrirAtelierArticles() },
   administration: { cle: "a_administration",
                     visible: () => !!(etat.config?.ecriture && etat.config.gestion_droits && etat.config.droits?.includes("administration")),
@@ -2308,6 +2469,15 @@ const ACTIONS = {
   // L'ancien clic droit du panneau des appareils (représentation externe) : une case du menu contextuel de la fonction.
   representation_externe: { cle: "a_representation_externe", ecriture: true, coche: (o) => !!o?.f?.externe, actif: (o) => !!o?.f,
                             raison: "r_sans_fonction", faire: (o) => basculerExterne(o.f), contexte: true },
+  // Type de représentation « graphique » (dessin seul, évalué comme une externe), comme EPLAN.
+  representation_graphique: { cle: "a_representation_graphique", ecriture: true, coche: (o) => !!o?.f?.graphique, actif: (o) => !!o?.f && o.f.type !== "blindage",
+                              raison: "r_sans_fonction", faire: (o) => basculerGraphique(o.f), contexte: true },
+  // « BMK tauschen » d'EPLAN : deux appareils (navigateur, ou deux symboles de la page) échangent leurs repères complets.
+  echanger_reperes: ctx("a_echanger_reperes", { ecriture: true, actif: (o) => o?.ids?.length === 2, raison: "r_deux_appareils",
+                                                faire: (o) => echangerReperes(o.ids) }),
+  nouvelle_fonction: ctx("a_nouvelle_fonction", { ecriture: true, visible: (o) => o?.genre === "appareil", faire: (o) => nouvelleFonction(o.ap) }),
+  selection_appareils: ctx("a_selection_appareils", { ecriture: true, visible: (o) => !!o?.ap && !o.ap.cable && !o.ap.fiche && !o.ap.automate,
+                                                      faire: (o) => selectionAppareils(o.ap) }),
   proprietes: ctx("a_proprietes", { faire: (o) => montrerProprietes(o) }),
   modifier_appareil: ctx("a_modifier_appareil", { ecriture: true, actif: (o) => !!o?.ap, raison: "r_sans_appareil",
                                                    faire: (o) => ouvrirEditionMasse([o.ap.id], !!o.ap.cable) }),
@@ -2325,7 +2495,7 @@ const ACTIONS = {
   representation_noeud: ctxTouche("a_representation_noeud", "d", ["liaison"], { visible: (o) => o?.type === "liaison" && o.noeud === "t" }),
   ordre_noeud: ctxTouche("a_ordre_noeud", "o", ["liaison"]),
   cle_interruption: ctx("a_cle_interruption", { ecriture: "page", visible: deType("interruption"), faire: (o) => modifierInterruption(o) }),
-  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre"].includes(o.objet) }),
+  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure"].includes(o.objet) }),
   style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
   modifier_point: ctxTouche("a_modifier_point", "e", ["point_appareil"]),
@@ -2456,6 +2626,10 @@ const ACTIONS = {
                                               faire: (o) => supprimerBorneOuBroche(o, o.f?.type?.startsWith("broche_") ? "broche" : "borne") }),
   ouvrir_projet_objet: ctx("a_ouvrir", { faire: (o) => ouvrirDepuisAccueil(o.projet.id) }),
   copier_projet: ctx("a_copier_projet", { ecriture: true, faire: (o) => nouveauDepuisModele(o.projet.id) }),
+  // Organiser (gestion de projets d'EPLAN) : renommer (code), supprimer définitivement (droit projet.supprimer).
+  renommer_projet_objet: ctx("a_renommer_projet", { actif: () => !!etat.config?.ecriture, raison: "r_lecture", faire: (o) => renommerProjet(o.projet) }),
+  supprimer_projet_objet: ctx("a_supprimer_projet", { danger: true, actif: (o) => peutSupprimerProjet(o?.projet),
+                                                      raison: "r_droit_supprimer_projet", faire: (o) => supprimerProjet(o.projet) }),
   exporter_projet_xml: ctx("a_exporter_projet_xml", { faire: (o) => { window.location.href = `/projets/${o.projet.id}/projet.xml`; } }),
   aller_insertion: ctx("a_aller_insertion", { actif: (o) => !!o?.insertion?.page_id, raison: "r_sans_page", faire: (o) => choisirPage(o.insertion.page_id) }),
   actualiser_insertion: ctx("a_actualiser_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat === "perimee", faire: (o) => actualiserInsertion(o.insertion) }),
@@ -2468,11 +2642,14 @@ const ACTIONS = {
   actualiser_rapports: boutonPanneau("#ra-actualiser", "actualiser", () => actualiserRapports(),
                                      { ecriture: true, icone: "actualiser", titre: "actualiser_rapports_titre" }),
   ajouter_structure: boutonPanneau("#st-ajouter", "ajouter_structure", () => ajouterStructure(), { ecriture: true }),
+  trier_structures: boutonPanneau("#st-trier", "trier_structures", () => trierStructures(), { ecriture: true }),
+  nettoyer_structures: boutonPanneau("#st-nettoyer", "nettoyer_structures", () => nettoyerStructures(), { ecriture: true }),
   creer_revision: boutonPanneau("#rev-creer", "creer_revision", () => creerRevision(), { ecriture: true }),
   figer_revision: boutonPanneau("#rev-figer", "figer_revision", () => figerRevision(), { ecriture: true }),
   viser_revision: boutonPanneau("#rev-viser", "viser_revision", () => viserRevision(), { ecriture: true }),
   verifier_revision: boutonPanneau("#rev-verifier", "verifier_revision", () => signerRevision("verifie", false), { ecriture: true }),
   valider_revision: boutonPanneau("#rev-valider", "valider_revision", () => signerRevision("valide", false), { ecriture: true }),
+  decrire_page: boutonPanneau("#rev-decrire-page", "decrire_page", () => decrireRevisionPage(), { ecriture: true }),
   verifier_page: boutonPanneau("#rev-verifier-page", "verifier_page", () => signerRevision("verifie", true), { ecriture: true }),
   valider_page: boutonPanneau("#rev-valider-page", "valider_page", () => signerRevision("valide", true), { ecriture: true }),
   verification_page: boutonPanneau("#rev-proprietes-page", "verification_page", () => verificationPage(), { ecriture: true }),
@@ -2487,7 +2664,7 @@ const MENUS = [
   { cle: "menu_fichier", entrees: [
     "nouveau_projet", "nouveau_depuis_modele", "ouvrir_projet", { cle: "a_projets_recents", sous: () => entreesProjetsRecents() }, "accueil", "|",
     "nouvelle_page", "supprimer_page", "|",
-    { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml"] },
+    { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml", "importer_commentaires"] },
     { cle: "a_exporter", sous: ["exporter_pdf", "exporter_pdf_page", "exporter_dxf", { cle: "a_exporter_listes", sous: () => entreesListes() }, "|",
                                  "exporter_glb", "exporter_step", "usinages"] }, "|",
     "deconnexion"] },
@@ -2502,15 +2679,16 @@ const MENUS = [
   { cle: "menu_insertion", entrees: [
     "outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_boite_noire", "outil_reprise", "outil_cable",
     "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
-    "outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "|",
+    "outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
+    { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "|", "generer_cables", "supprimer_cables_auto", "|",
-    "router_fils", "|", "proprietes_projet", "creer_projet_base"] },
-  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", "atelier_articles", "|", "administration"] },
+    "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
     { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_potentiels"] }, "|",
@@ -2526,11 +2704,11 @@ const ALLER_A = { cle: "a_aller_a", sous: (o) => entreesAllerA(o) };
 const VARIANTE = { cle: "a_variante", sous: (o) => entreesVariantes(o), actif: (o) => (o?.variantes?.length ?? 0) > 1, raison: "r_une_variante" };
 const INSERER = { cle: "a_inserer", sous: (o) => entreesInsertion(o), actif: (o) => !!o?.typePage && o.typePage !== "rapport", raison: "r_page_rapport" };
 const POTENTIEL = ["potentiel_proprietes", "surligner_potentiel", "potentiel_navigateur", "numeroter_liaisons"];
-const APPAREIL_PAGE = ["proprietes", "modifier_appareil", "renommer_repere", "changer_article"];
+const APPAREIL_PAGE = ["proprietes", "modifier_appareil", "renommer_repere", "changer_article", "selection_appareils"];
 const MENUS_CONTEXTUELS = {
   // Page : symboles, boîtes noires et bords de macro
   placement: () => [...APPAREIL_PAGE, "|", ALLER_A, "renvois_croises", "|", "couper", "copier", "dupliquer", "|", "remplacer_symbole", VARIANTE, "pivoter", "miroir",
-                    "variante_suivante", "renvoi_paire", "nb_conducteurs", "representation_externe", "|", "disposition_textes", "decaler_textes", "|",
+                    "variante_suivante", "renvoi_paire", "nb_conducteurs", "representation_externe", "representation_graphique", "|", "disposition_textes", "decaler_textes", "|",
                     "supprimer_selection"],
   boite_noire: () => [...APPAREIL_PAGE, "|", ALLER_A, "renvois_croises", "|", "couper", "copier", "dupliquer", "|", "taille_boite", "point_boite", "symbole_boite",
                       "creer_macro", "renvoi_paire", "representation_externe", "|", "supprimer_selection"],
@@ -2556,8 +2734,11 @@ const MENUS_CONTEXTUELS = {
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
-  selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
+  selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "echanger_reperes", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
                              "supprimer_selection"],
+  // Commentaire de relecture (page ou fenêtre des commentaires)
+  commentaire: () => ["commentaire_proprietes", "commentaire_repondre", "commentaire_aller", "|",
+                      { cle: "a_etat_relecture", sous: (o) => entreesStatutCommentaire(o) }, "|", "commentaire_supprimer"],
   // Zone vide de la page
   page_vide: () => ["quitter_outil", "|", "proprietes_page", "verification_page", "|", "coller", "tout_selectionner", "|", INSERER, "decaler_textes", "|",
                     "zoom_ajuster", "zoom_avant", "zoom_arriere", "|", "page_precedente", "page_suivante"],
@@ -2572,9 +2753,10 @@ const MENUS_CONTEXTUELS = {
   // Navigateurs
   appareil: () => ["ouvrir_bornier", "ouvrir_cable_appareil", "ouvrir_fiche", "ouvrir_automate", "modifier_appareil", "renommer_repere", "|",
                    { cle: "a_aller_au_symbole", sous: (o) => entreesAllerA(o) }, "|", "placer_page", "placer_implantation",
-                   "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "numeroter_selection", "|", "supprimer_appareil"],
-  appareils: () => ["edition_masse_objets", "numeroter_selection", "|", "supprimer_appareil"],
-  fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "|", "supprimer_borne"],
+                   "nouvelle_fonction", "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "selection_appareils",
+                   "numeroter_selection", "|", "supprimer_appareil"],
+  appareils: () => ["edition_masse_objets", "numeroter_selection", "echanger_reperes", "|", "supprimer_appareil"],
+  fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "representation_graphique", "|", "supprimer_borne"],
   implantation_nav: () => ["choisir_implantation", "dimensions_pose", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
   cable: () => ["ouvrir_cable", "modifier_appareil", "|", ALLER_A, "|", "affecter_cable", "changer_article_cable", "reglages_cable", "|",
                 "supprimer_appareil"],
@@ -2589,7 +2771,7 @@ const MENUS_CONTEXTUELS = {
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "|", "detacher_insertion"],
   // Écran d'accueil : un projet (vignette, liste)
-  projet: () => ["ouvrir_projet_objet", "|", "copier_projet", "exporter_projet_xml"],
+  projet: () => ["ouvrir_projet_objet", "|", "renommer_projet_objet", "copier_projet", "exporter_projet_xml", "|", "supprimer_projet_objet"],
 };
 // --- barre d'outils (étape 3) : groupes d'actions du registre selon le type de page ---------------------------------
 // Chaque bouton lit son action : libellé (`cle`, ou `court` pour un bouton à texte), touche, icône (`icone` → ICONES),
@@ -2609,8 +2791,10 @@ const BARRES_OUTILS = {
                                   "outil_potentiel", "outil_definition_liaison"],
       familles: [{ cle: "fam_points_liaison", ids: ["outil_angle", "outil_t", "outil_double"] },
                  { cle: "fam_points_definition", ids: ["outil_potentiel", "outil_definition_liaison"] }] },
-    { groupe: "g_appareils", ids: ["outil_cable", "outil_reprise", "outil_boite_noire", "outil_bord_macro", "nouvel_appareil", "macro"] },
-    GROUPE_DESSIN, { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE], principale: "exporter_pdf" },
+    { groupe: "g_appareils", ids: ["outil_cable", "outil_reprise", "outil_boite_noire", "outil_bord_macro", "outil_cadre_structure", "nouvel_appareil", "macro"] },
+    GROUPE_DESSIN,
+    { groupe: "g_relecture", ids: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] },
+    { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE], principale: "exporter_pdf" },
   implantation: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_montage", ids: ["outil_armoire", "outil_plaque", "outil_porte", "outil_decoupe", "outil_zone_interdite"] },
     { groupe: "g_cablage", ids: ["outil_rail", "outil_goulotte", "outil_chemin", "outil_passage", "outil_plage", "outil_entree_cable"] },
@@ -2650,7 +2834,9 @@ const ICONES = {
   texte: '<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
   ligne: '<path d="M6.1 17.9L17.9 6.1"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/>',
   rectangle: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+  cadre_structure: '<rect x="3.5" y="4.5" width="17" height="15" rx="1" stroke-dasharray="5 1.6 .6 1.6 .6 1.6"/><path d="M7 9.5h4M7 12h4M14.5 8v5M12 10.5h5"/>',
   cercle: '<circle cx="12" cy="12" r="7.5"/>',
+  commentaire: `<path d="M4 5h16v10h-9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>`,
   polyligne: `<path d="M4 18l5-9.5 5 6L20 5.5"/><circle cx="4" cy="18" r="1.5" ${PLEIN}/><circle cx="9" cy="8.5" r="1.5" ${PLEIN}/><circle cx="14" cy="14.5" r="1.5" ${PLEIN}/><circle cx="20" cy="5.5" r="1.5" ${PLEIN}/>`,
   supprimer: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.85 12.1A1.5 1.5 0 0 0 8.85 20.5h6.3a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v5.5M14 11v5.5"/>',
   zoom_avant: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.9-4.9M7.5 10.5h6M10.5 7.5v6"/>',
@@ -3775,13 +3961,49 @@ function afficherStructures() {
     li.innerHTML = '<span class="code"></span><span class="desc"></span>';
     li.querySelector(".code").textContent = r.texte;
     li.querySelector(".desc").textContent = r.description || "";
+    if (!r.utilise) li.querySelector(".desc").append(Object.assign(document.createElement("span"), { className: "etiquette neutre", textContent: t("structure_inutilisee") }));
     if (etat.ecriture) {
+      // Ordre parmi les repères de l'aspect (glisser dans la gestion des structures d'EPLAN) : l'ordre des pages suit.
+      const freres = liste.filter((x) => x.aspect === r.aspect);
+      const rang = freres.indexOf(r);
+      const haut = bouton("↑", () => deplacerStructure(r, rang - 1), t("monter_structure"));
+      const bas = bouton("↓", () => deplacerStructure(r, rang + 1), t("descendre_structure"));
+      haut.disabled = rang <= 0;
+      bas.disabled = rang >= freres.length - 1;
       const b = bouton("✎", () => modifierStructure(r), t("modifier_structure"));
-      b.className = "ecriture";
-      li.append(b);
+      const sup = bouton("✕", () => supprimerStructure(r), r.utilise ? t("r_structure_utilisee") : t("supprimer_structure"));
+      sup.disabled = !!r.utilise;
+      sup.classList.add("danger");
+      for (const x of [haut, bas, b, sup]) { x.classList.add("ecriture"); x.setAttribute("aria-label", `${x.title} ${r.texte}`); }
+      li.append(haut, bas, b, sup);
     }
     ul.append(li);
   }
+}
+
+async function deplacerStructure(r, position) {
+  await ecrire(`/projets/${etat.projet}/structures/${encodeURIComponent(r.texte)}/deplacer`, "POST", { position });
+}
+
+async function supprimerStructure(r) {
+  if (!(await confirmer(t("supprimer_structure_texte", { s: r.texte }), t("supprimer")))) return;
+  const res = await ecrire(`/projets/${etat.projet}/structures/${encodeURIComponent(r.texte)}`, "DELETE");
+  if (res) message(() => t("structure_supprimee", { s: res.supprime }));
+}
+
+async function trierStructures() {
+  if (await ecrire(`/projets/${etat.projet}/structures-trier`, "POST", {})) message(() => t("structures_triees"));
+}
+
+/** Supprimer les repères inutilisés : la liste d'abord (simulation), puis la confirmation. */
+async function nettoyerStructures() {
+  let apercu;
+  try { apercu = await api(`/projets/${etat.projet}/structures-inutilisees`, { method: "POST", body: { simuler: true } }); }
+  catch (e) { message(e.message, true); return; }
+  if (!apercu.structures.length) { message(() => t("aucune_structure_inutilisee")); return; }
+  if (!(await confirmer(t("nettoyer_structures_texte", { n: apercu.structures.length, s: apercu.structures.join(" ") }), t("supprimer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/structures-inutilisees`, "POST", {});
+  if (r) message(() => t("structures_supprimees", { n: r.structures.length }));
 }
 
 async function ajouterStructure() {
@@ -4027,6 +4249,7 @@ async function chargerSchema() {
   afficherAppareils();
   afficherRapports();
   afficherRevisions();
+  if ($("#commentaires")?.open) afficherListeCommentaires();
   afficherInsertions();
   afficherControles();
   afficherEnLigne();
@@ -4144,11 +4367,11 @@ function afficherAppareils() {
       const choisie = etat.fonction?.id === f.id || (f.type === "definition_cable" && etat.outil === "cable" && etat.cable === ap.id);
       d.className = "fn" + (choisie ? " choisie" : "") + (symboles.length || f.type === "definition_cable" ? "" : " sans-symbole");
       d.innerHTML = `<span></span><span class="place"></span>`;
-      d.firstChild.textContent = nomFonction(f) + (f.externe ? ` (${t("externe_court")})` : "");
+      d.firstChild.textContent = nomFonction(f) + (f.externe ? ` (${t("externe_court")})` : f.graphique ? ` (${t("graphique_court")})` : "");
       if (!symboles.length) d.title = t(f.symboles.length ? "sans_symbole_page" : "sans_symbole_bn");
       // Type de représentation « externe », comme EPLAN : connexions hors de la liste de liaisons, du navigateur et
       // des contrôles, article hors de la nomenclature. Une case du menu contextuel de la fonction (clic droit).
-      if (f.externe) d.classList.add("externe");
+      if (f.externe || f.graphique) d.classList.add("externe");
       d._contexte = () => (f.type === "definition_cable" ? contexteAppareil(ap) : contexteFonction(ap, f));
       const place = d.lastChild;
       for (const pl of f.placements) {
@@ -4201,7 +4424,7 @@ function contexteAppareil(ap, choisis = [ap]) {
 function contexteFonction(ap, f) {
   const p = pageCourante();
   return { type: "fonction", objet: { type: "fonction", ap, f, typePage: p?.rapport ? "rapport" : p?.type, page: p,
-           entete: { titre: `${ap.repere}${f.designation ? ":" + f.designation : ""}`, sous: nomAffiche(f) + (f.externe ? ` (${t("externe_court")})` : "") } } };
+           entete: { titre: `${ap.repere}${f.designation ? ":" + f.designation : ""}`, sous: nomAffiche(f) + (f.externe ? ` (${t("externe_court")})` : f.graphique ? ` (${t("graphique_court")})` : "") } } };
 }
 
 // Vue liste du navigateur d'appareils : une ligne par appareil, colonnes au choix (propriétés libres comprises),
@@ -4963,6 +5186,7 @@ async function afficherPage(ajuster) {
     if (String(etat.trace2d.page) === String(etat.page)) dessinerTrace2d(); else choisirOutil("selection");
   }
   afficherTracesPage();
+  afficherCommentaires();
 }
 
 function svg() { return $("#page svg"); }
@@ -5219,7 +5443,7 @@ function afficherCentreInsertion() {
   const genre = $("#ci-genre").value || "symboles";
   const favoris = favorisInsertion();
   const tous = elementsCentre();
-  const duGenre = genre === "favoris" ? tous.filter((e) => favoris.has(e.cle)) : tous.filter((e) => e.genre === genre);
+  const duGenre = genre === "favoris" ? tous.filter((e) => favoris.has(e.cle)) : genre === "tout" ? tous : tous.filter((e) => e.genre === genre);
   // Catégories du genre choisi (liste refaite quand elles changent, le choix gardé).
   const choix = $("#ci-categorie"), garde = choix.value;
   const categories = [...new Set(duGenre.map((e) => e.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -5229,9 +5453,10 @@ function afficherCentreInsertion() {
     choix.value = categories.includes(garde) ? garde : "";
     choix.dataset.cle = cle;
   }
-  const cherche = $("#ci-filtre").value.trim().toLowerCase();
-  const liste = duGenre.filter((e) => (!choix.value || e.categorie === choix.value)
-    && (!cherche || `${e.libelle} ${e.code} ${e.categorie}`.toLowerCase().includes(cherche)));
+  // Recherche avec opérateurs, comme l'Einfügezentrum d'EPLAN (recherche_insertion.js) : espace ET, | OU, -mot NON,
+  // * et ? jokers, "terme exact" ; casse et accents ignorés.
+  const convient = compilerRecherche($("#ci-filtre").value);
+  const liste = duGenre.filter((e) => (!choix.value || e.categorie === choix.value) && convient(`${e.libelle} ${e.code} ${e.categorie}`));
   ul.replaceChildren();
   for (const e of liste) {
     const li = document.createElement("li");
@@ -5249,8 +5474,14 @@ function afficherCentreInsertion() {
     const nom = document.createElement("span");
     nom.textContent = e.libelle;
     const cat = document.createElement("small");
-    cat.textContent = genre === "favoris" ? `${t(`ci_${e.genre}`)} · ${e.categorie}` : e.categorie;
+    cat.textContent = genre === "favoris" || genre === "tout" ? `${t(`ci_${e.genre}`)} · ${e.categorie}` : e.categorie;
     li.append(etoile, nom, cat);
+    // Glisser sur la page (E-04-003) : le symbole ou l'article s'y pose sous le pointeur, puis l'outil reste armé.
+    li.draggable = true;
+    li.ondragstart = (ev) => {
+      ev.dataTransfer.setData(MIME_GLISSER, JSON.stringify({ genre: "insertion", cle: e.cle }));
+      ev.dataTransfer.effectAllowed = "copy";
+    };
     li.onclick = () => lancerInsertion(e);
     li.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); lancerInsertion(e); } };
     ul.append(li);
@@ -5351,9 +5582,18 @@ function fantome(ev) {
     s.append(g);
     return;
   }
+  if (["commentaire_rectangle", "commentaire_polygone"].includes(etat.outil) && etat.dessin) {
+    const [x1, y1] = etat.dessin.debut;
+    g.setAttribute("stroke", "#c77700");
+    g.innerHTML = etat.outil === "commentaire_rectangle"
+      ? `<rect x="${Math.min(x1, x)}" y="${Math.min(y1, y)}" width="${Math.abs(x - x1)}" height="${Math.abs(y - y1)}" stroke-dasharray="2 1"/>`
+      : `<polyline points="${[...etat.dessin.points, [x, y], [x1, y1]].map(([px, py]) => `${px},${py}`).join(" ")}" stroke-dasharray="2 1"/>`;
+    s.append(g);
+    return;
+  }
   if (OUTILS_DESSIN.includes(etat.outil) && etat.dessin) {
     const [x1, y1] = etat.dessin.debut;
-    g.innerHTML = etat.outil === "rectangle"
+    g.innerHTML = etat.outil === "rectangle" || etat.outil === "cadre_structure"
       ? `<rect x="${Math.min(x1, x)}" y="${Math.min(y1, y)}" width="${Math.abs(x - x1)}" height="${Math.abs(y - y1)}"/>`
       : etat.outil === "cercle"
       ? `<circle cx="${x1}" cy="${y1}" r="${Math.hypot(x - x1, y - y1)}"/>`
@@ -5693,11 +5933,16 @@ async function appui(ev) {
     }
     case "bord_macro":
       return await poserBordMacro(x, y);
+    case "commentaire":  // commentaire de relecture (Kommentar d'EPLAN) : texte, rectangle, polygone
+    case "commentaire_rectangle":
+    case "commentaire_polygone":
+      return await poserCommentaire(x, y, ev);
     // Dessin libre : deux clics (ligne, rectangle, cercle) ou une suite de clics (polyligne).
     case "ligne":
     case "rectangle":
     case "cercle":
     case "polyligne":
+    case "cadre_structure":
       return await poserDessin(x, y, ev);
     case "supprimer":
       if (CHEMINS[c.type]) await ecrire(`/${CHEMINS[c.type]}/${c.id}`, "DELETE");
@@ -5784,9 +6029,16 @@ async function poserDessin(x, y, ev) {
   if (etat.outil === "ligne") {
     if (x1 === x && y1 === y) return;
     Object.assign(corps, { x2: x, y2: y });
-  } else if (etat.outil === "rectangle") {
+  } else if (etat.outil === "rectangle" || etat.outil === "cadre_structure") {
     Object.assign(corps, { x: Math.min(x1, x), y: Math.min(y1, y), largeur: Math.abs(x - x1), hauteur: Math.abs(y - y1) });
     if (!corps.largeur || !corps.hauteur) return;
+    if (etat.outil === "cadre_structure") {  // sa structure : celle des appareils qui y naîtront (sans &)
+      const v = await saisir({ titre: t("a_cadre_structure").replace(/…$/, ""), texte: t("cadre_structure_aide"), champs: [
+        { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
+          valeur: (pageCourante()?.structure || "").replace(/&[A-Za-z0-9_.]+/, ""), aide: t("repere_structure_aide") }] });
+      if (v === null) return;
+      Object.assign(corps, { type: "structure", contenu: v.structure });
+    }
   } else {  // cercle : premier clic au centre, second sur le cercle
     const r = Math.round(Math.hypot(x - x1, y - y1) / 2.5) * 2.5;
     if (!r) return;
@@ -6074,6 +6326,14 @@ async function toucheBoiteNoire(k, sel, el) {
     if (v.repere_affiche) Object.assign(corps, { repere_affiche: v.repere_affiche, fonction_affichee: v.fonction_affichee || null });
     if (await ecrire(`/${CHEMINS[sel.type]}/${sel.id}`, "PATCH", corps) && v.repere_affiche)
       message(() => t("paire_autre_repere", { r: v.repere_affiche }));
+    return true;
+  }
+  // Cadre de structure : sa structure (les appareils déjà créés dedans gardent la leur).
+  if (sel.type === "objet" && k === "e" && el?.dataset.objet === "structure") {
+    const v = await saisir({ titre: t("a_cadre_structure").replace(/…$/, ""), texte: t("cadre_structure_aide"), champs: [
+      { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
+        valeur: el.querySelector("text")?.textContent || "", aide: t("repere_structure_aide") }] });
+    if (v !== null) await ecrire(`/objets/${sel.id}`, "PATCH", { contenu: v.structure });
     return true;
   }
   // Texte, note ou cadre : texte et hyperlien (site, courriel ou document, comme l'hyperlien d'EPLAN).
@@ -6420,6 +6680,7 @@ async function clavier(ev) {
     return;
   }
   if (ev.key === "Enter" && etat.outil === "polyligne") { ev.preventDefault(); return terminerPolyligne(); }
+  if (ev.key === "Enter" && etat.outil === "commentaire_polygone" && etat.dessin) { ev.preventDefault(); return terminerCommentairePolygone(); }
   if (ev.key === "Enter" && etat.outil === "ligne_liaison" && etat.debutCable) { ev.preventDefault(); return terminerLigneLiaison(); }
   if (ev.key === "PageUp") { ev.preventDefault(); return changerPage(-1); }
   if (ev.key === "PageDown") { ev.preventDefault(); return changerPage(1); }
@@ -6919,6 +7180,55 @@ async function renommerRepere(ap) {
   if (!v || !v.identifiant.trim() || v.identifiant.trim() === ap.identifiant) return;
   const r = await enOperation("renommer", () => ecrire(`/appareils/${ap.id}`, "PATCH", { identifiant: v.identifiant.trim() }));
   if (r) message(() => t("repere_renomme", { a: ap.repere, n: r.repere }));
+}
+
+/** Échanger les repères de deux appareils (« BMK tauschen » d'EPLAN), en une opération. */
+async function echangerReperes(ids) {
+  if (ids?.length !== 2) { message(() => t("r_deux_appareils"), true); return; }
+  const r = await enOperation("echanger", () => ecrire(`/appareils/${ids[0]}/echanger`, "POST", { avec: ids[1] }));
+  if (r) message(() => t("reperes_echanges", { a: r.repere, b: r.repere_avec }));
+}
+
+/** Définitions de fonction du profil (chargées une fois par profil). */
+async function definitionsProfil() {
+  if (etat.definitionsProfil?.profil !== etat.profil) {
+    let liste = [];
+    try { liste = etat.profil ? await api(`/profils/${etat.profil}/definitions`) : []; } catch { liste = []; }
+    etat.definitionsProfil = { profil: etat.profil, liste };
+  }
+  return etat.definitionsProfil.liste;
+}
+
+/** Navigateur d'appareils › Nouvelle fonction… : fonction non placée d'une définition quelconque (« Neu » d'EPLAN),
+ *  posée ensuite comme les autres (glisser, Placer sur la page). */
+async function nouvelleFonction(ap) {
+  const defs = (await definitionsProfil()).filter((d) => d.creable);
+  if (!defs.length) return;
+  const v = await saisir({ titre: `${t("a_nouvelle_fonction")} ${ap.repere}`, champs: [
+    { nom: "definition", libelle: t("nf_definition"), type: "liste", valeur: defs[0].code,
+      options: defs.map((d) => ({ valeur: d.code, libelle: texteLangue(d.libelle) ? `${texteLangue(d.libelle)} (${d.code})` : d.code })) },
+    { nom: "nom", libelle: t("nf_nom"), valeur: "" },
+    { nom: "designation", libelle: t("nf_designation"), valeur: "" }] });
+  if (!v?.definition) return;
+  const r = await enOperation("nouvelle_fonction", () => ecrire(`/appareils/${ap.id}/fonctions`, "POST",
+    { definition: v.definition, ...(v.nom ? { nom: v.nom } : {}), ...(v.designation ? { designation: v.designation } : {}) }));
+  if (r) message(() => t("fonction_ajoutee", { r: ap.repere, f: r.nom + (r.designation ? `:${r.designation}` : "") }));
+}
+
+/** Sélection d'appareils (« Geräteauswahl » d'EPLAN) : les articles dont le modèle de fonctions convient aux fonctions
+ *  de l'appareil, les plus proches d'abord ; l'article choisi s'affecte comme « Changer d'article ». */
+async function selectionAppareils(ap) {
+  const r = await api(`/appareils/${ap.id}/selection`);
+  if (!r.articles.length) { message(() => t("sa_aucun", { r: ap.repere }), true); return; }
+  const genre = (x) => (x.correspondance === "exacte" ? t("sa_exacte") : x.correspondance === "couvre" ? t("sa_couvre", { n: x.en_trop }) : t("sa_groupe"));
+  const v = await saisir({ titre: `${t("a_selection_appareils")} ${ap.repere}`,
+    texte: t("sa_besoins", { b: Object.entries(r.besoins).map(([k, n]) => `${k} × ${n}`).join(", ") }), champs: [
+      { nom: "article", libelle: t("sa_article"), type: "liste", valeur: r.actuel || r.articles[0].article,
+        options: r.articles.map((x) => ({ valeur: x.article, libelle: [x.article, x.designation, genre(x), x.article === r.actuel ? t("sa_actuel") : ""]
+          .filter(Boolean).join(" · ") })) }] });
+  if (!v?.article || v.article === r.actuel) return;
+  const w = await ecrire(`/projets/${etat.projet}/appareils`, "PATCH", { appareils: [ap.id], valeurs: { article: v.article } });
+  if (w) message(() => [t("modifies_n", { n: w.modifies.length }), ...(w.articles || []).map(texteRapportArticle)].join(" — "));
 }
 
 /** PDF d'une seule page (Fichier › Exporter, menu de la page). */
@@ -9387,6 +9697,16 @@ async function deposerSurPage(ev) {
   let charge;
   try { charge = JSON.parse(ev.dataTransfer.getData(MIME_GLISSER)); } catch { return; }
   const p = `/pages/${etat.page}`;
+  if (charge.genre === "insertion") {  // centre d'insertion : symbole ou article posé là, macro armée
+    const e = elementsCentre().find((x) => x.cle === charge.cle);
+    if (!e) return;
+    await lancerInsertion(e);
+    if (e.genre !== "macros" && etat.fonction?.nouveau) {
+      const [x, y] = coordonnees(ev);
+      await poserNouveau(x, y);
+    }
+    return;
+  }
   if (pageCourante()?.type === "implantation") {
     const fonctions = etat.implantation?.appareils.flatMap((a) => a.fonctions) || [];
     const f = charge.genre === "implantation" ? charge
@@ -10140,7 +10460,8 @@ function afficherRevisionPage() {
   $("#rev-page").textContent = texte;
   for (const e of [...(info?.historique || [])].reverse()) {
     const li = document.createElement("li");
-    li.textContent = `${e.affichage} · ${e.revision || e.revision_numero} · ${e.date} · ${e.description}` + signatures(e);
+    li.textContent = `${e.affichage} · ${e.revision || e.revision_numero} · ${e.date} · ${e.description}`
+      + (e.motif ? ` · ${t("motif_page", { m: e.motif })}` : "") + signatures(e);
     li.title = e.champs.join(", ");
     ul.append(li);
   }
@@ -10206,8 +10527,13 @@ async function creerRevision() {
 async function figerRevision() {
   const b = brouillonOuvert();
   if (!b) { message(() => t("aucun_brouillon"), true); return; }
-  if (!(await confirmer(t("confirmer_figer", { i: b.indice || `(${b.base_indice || "—"})`, d: b.description }), t("figer_revision")))) return;
-  const r = await ecrire(`/revisions/${b.id}/figer`, "POST", {});
+  // Comme la fenêtre « Beschreibung der Seitenänderung » d'EPLAN : le motif des pages révisées ; la description de
+  // chaque page se reprend ensuite (Révisions › Description de la modification…), à défaut celle de la révision.
+  const v = await saisir({ titre: t("figer_revision"), ok: t("figer_revision"),
+    texte: t("confirmer_figer", { i: b.indice || `(${b.base_indice || "—"})`, d: b.description }),
+    champs: [{ nom: "motif", libelle: t("motif_modification") }] });
+  if (v === null) return;
+  const r = await ecrire(`/revisions/${b.id}/figer`, "POST", v.motif.trim() ? { motif: v.motif } : {});
   if (!r) return;
   const n = (g) => r.constats.filter((c) => c.gravite === g).length;
   const traites = r.constats.filter((c) => c.traite).length;
@@ -10234,6 +10560,214 @@ async function viserRevision() {
   // Le visa est celui de l'utilisateur connecté, du jour (l'API refuse les initiales d'un autre).
   const r = await ecrire(`/revisions/${v.revision}/viser`, "POST", { etape: v.etape });
   if (r) message(() => t("visa_appose", { e: visas.find((e) => e.code === v.etape)?.libelle || v.etape, i: nom(r) }));
+}
+
+/** Description et motif de la modification de la page dans sa dernière révision figée (« Revisionsdaten nachbearbeiten »
+ *  d'EPLAN : lignes de page, indice figé, description et motif libres). Vide : la description revient à celle de la révision. */
+async function decrireRevisionPage() {
+  const page = pageCourante();
+  const info = (etat.schema.nuages?.indices_pages || {})[page?.id];
+  if (!info) { message(() => t("rien_a_signer"), true); return; }
+  const e = info.derniere;
+  const v = await saisir({ titre: `${t("decrire_page")} ${page.nom_complet || page.numero} (${e.affichage})`,
+    texte: t("decrire_page_aide", { d: e.description_revision || "" }), champs: [
+      { nom: "description", libelle: t("description_page"), valeur: e.description_page || "" },
+      { nom: "motif", libelle: t("motif_modification"), valeur: e.motif || "" }] });
+  if (v === null) return;
+  if (await ecrire(`/revisions/${e.revision_id}/pages/${page.id}`, "PATCH", v))
+    message(() => t("page_decrite", { p: page.nom_complet || page.numero }));
+}
+
+// --- commentaires de relecture (Kommentare d'EPLAN) -------------------------------------------------------------
+// Texte, rectangle ou polygone posés sur la page, avec auteur, état de relecture et réponses ; ils ne font pas partie
+// du schéma (pas de nuage de révision). Dessinés par l'éditeur par-dessus le rendu du serveur.
+
+const STATUTS_COMMENTAIRE = ["aucun", "en_cours", "accepte", "rejete", "annule", "termine"];
+const OUTILS_COMMENTAIRE = ["commentaire", "commentaire_rectangle", "commentaire_polygone"];
+const commentairesPage = (id = etat.page) => (etat.schema?.commentaires || []).filter((c) => c.page === id);
+const commentaireParId = (id) => (etat.schema?.commentaires || []).find((c) => c.id === id);
+
+function afficherCommentaires() {
+  const s = svg();
+  if (!s) return;
+  s.querySelector("g.commentaires")?.remove();
+  const liste = commentairesPage();
+  if (!liste.length) return;
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "commentaires");
+  for (const c of liste) {
+    const a = document.createElementNS(NS, "g");
+    a.setAttribute("class", `commentaire statut-${c.statut}`);
+    a.dataset.commentaire = c.id;
+    const titre = document.createElementNS(NS, "title");
+    titre.textContent = texteCommentaire(c);
+    a.append(titre);
+    const forme = c.forme === "rectangle" ? document.createElementNS(NS, "rect")
+      : c.forme === "polygone" ? document.createElementNS(NS, "polygon") : null;
+    if (c.forme === "rectangle") {
+      for (const [k, v] of [["x", c.x], ["y", c.y], ["width", c.largeur], ["height", c.hauteur]]) forme.setAttribute(k, v);
+    } else if (forme) {
+      forme.setAttribute("points", [[c.x, c.y], ...(c.points || [])].map(([x, y]) => `${x},${y}`).join(" "));
+    }
+    if (forme) { forme.setAttribute("class", "commentaire-forme"); a.append(forme); }
+    // Bulle au point du commentaire (coin d'un rectangle, premier sommet d'un polygone) : la cible du clic.
+    const bulle = document.createElementNS(NS, "path");
+    bulle.setAttribute("class", "commentaire-bulle");
+    bulle.setAttribute("d", `M${c.x} ${c.y}h6v4h-3.5l-1.5 1.8v-1.8h-1z`);
+    a.append(bulle);
+    a.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || etat.outil !== "selection") return;
+      ev.stopPropagation();
+    });
+    a.addEventListener("dblclick", (ev) => { ev.stopPropagation(); proprietesCommentaire(c); });
+    g.append(a);
+  }
+  s.append(g);
+}
+
+function texteCommentaire(c) {
+  return [`${c.auteur} · ${t(`relecture_${c.statut}`)} · ${heureLocale(c.cree_le)}`, c.texte,
+          ...(c.reponses || []).map((r) => `↳ ${r.auteur} ${heureLocale(r.le)}${dp()}${r.texte}`)].filter(Boolean).join("\n");
+}
+
+function contexteCommentaire(c) {
+  return { type: "commentaire", id: c.id, commentaire: c,
+           entete: { titre: t("commentaire_de", { a: c.auteur }), sous: (c.texte || t(`commentaire_${c.forme}`)).slice(0, 60) } };
+}
+
+/** Pose d'un commentaire : texte au clic ; rectangle en deux clics ; polygone en clics successifs (double-clic ou
+ *  Entrée termine). Comme EPLAN, le texte d'un commentaire texte est saisi d'abord, celui d'une forme après. */
+async function poserCommentaire(x, y, ev) {
+  if (etat.outil === "commentaire") {
+    const v = await saisir({ titre: t("commentaire"), champs: [{ nom: "texte", libelle: t("commentaire_texte"), requis: true }] });
+    if (v?.texte) await ecrire(`/pages/${etat.page}/commentaires`, "POST", { forme: "texte", x, y, texte: v.texte });
+    return;
+  }
+  if (etat.outil === "commentaire_polygone") {
+    etat.dessin ??= { debut: [x, y], points: [[x, y]] };
+    if (!ev?.detail || ev.detail < 2) {
+      if (etat.dessin.points.at(-1)[0] !== x || etat.dessin.points.at(-1)[1] !== y) etat.dessin.points.push([x, y]);
+      aide();
+      return;
+    }
+    return terminerCommentairePolygone();
+  }
+  if (!etat.dessin) { etat.dessin = { debut: [x, y], points: [[x, y]] }; aide(); return; }
+  const [x1, y1] = etat.dessin.debut;
+  etat.dessin = null;
+  const corps = { forme: "rectangle", x: Math.min(x1, x), y: Math.min(y1, y), largeur: Math.abs(x - x1), hauteur: Math.abs(y - y1) };
+  if (!corps.largeur || !corps.hauteur) return;
+  await texteDeForme(corps);
+}
+
+async function terminerCommentairePolygone() {
+  const points = etat.dessin?.points || [];
+  etat.dessin = null;
+  if (points.length < 3) { message(() => t("polygone_trois_sommets"), true); return; }
+  const [[x, y], ...suite] = points;
+  await texteDeForme({ forme: "polygone", x, y, points: suite });
+}
+
+async function texteDeForme(corps) {
+  const v = await saisir({ titre: t(`commentaire_${corps.forme}`), champs: [{ nom: "texte", libelle: t("commentaire_texte") }] });
+  if (v === null) return;
+  await ecrire(`/pages/${etat.page}/commentaires`, "POST", { ...corps, texte: v.texte });
+}
+
+/** Propriétés d'un commentaire, comme EPLAN : auteur et dates affichés, texte et état modifiables, réponses listées ;
+ *  une réponse s'ajoute une à une. */
+async function proprietesCommentaire(c) {
+  if (!c) return;
+  const reponses = (c.reponses || []).map((r) => `↳ ${r.auteur} · ${heureLocale(r.le)}${dp()}${r.texte}`).join("\n");
+  const v = await saisir({ titre: t("commentaire_de", { a: c.auteur }),
+    texte: [t("commentaire_dates", { c: heureLocale(c.cree_le), m: heureLocale(c.modifie_le) })
+            + (c.origine === "pdf" ? ` · ${t("commentaire_pdf")}` : ""), reponses].filter(Boolean).join("\n\n"),
+    champs: [
+      { nom: "texte", libelle: t("commentaire_texte"), valeur: c.texte },
+      { nom: "statut", libelle: t("etat_relecture"), type: "liste", valeur: c.statut,
+        options: STATUTS_COMMENTAIRE.map((s) => ({ valeur: s, libelle: t(`relecture_${s}`) })) },
+      { nom: "reponse", libelle: t("commentaire_reponse") }] });
+  if (v === null || !etat.ecriture) return;
+  const corps = Object.fromEntries(["texte", "statut"].filter((k) => v[k] !== c[k]).map((k) => [k, v[k]]));
+  if (Object.keys(corps).length && !(await ecrire(`/commentaires/${c.id}`, "PATCH", corps))) return;
+  if (v.reponse.trim()) await ecrire(`/commentaires/${c.id}/reponses`, "POST", { texte: v.reponse });
+}
+
+async function repondreCommentaire(c) {
+  const v = await saisir({ titre: t("a_commentaire_repondre"), texte: texteCommentaire(c),
+                           champs: [{ nom: "texte", libelle: t("commentaire_reponse"), requis: true }] });
+  if (v?.texte) await ecrire(`/commentaires/${c.id}/reponses`, "POST", { texte: v.texte });
+}
+
+function entreesStatutCommentaire(o) {
+  const raison = raisonPage();
+  return STATUTS_COMMENTAIRE.map((s) => ({ libelle: t(`relecture_${s}`), groupe: "relecture", coche: o?.commentaire?.statut === s,
+    actif: !raison, raison, faire: () => (o.commentaire.statut === s ? null : ecrire(`/commentaires/${o.id}`, "PATCH", { statut: s })) }));
+}
+
+/** Fenêtre des commentaires (navigateur des commentaires d'EPLAN) : tous ceux du projet, filtrés par état ; un clic
+ *  ouvre la page du commentaire, le double-clic ses propriétés, le clic droit son menu. */
+function afficherListeCommentaires() {
+  const ul = $("#com-liste");
+  if (!ul) return;
+  const filtre = $("#com-filtre").value;
+  const liste = (etat.schema?.commentaires || []).filter((c) => !filtre || c.statut === filtre);
+  ul.innerHTML = "";
+  $("#com-etat").textContent = t("commentaires_resume", { n: liste.length, t: (etat.schema?.commentaires || []).length });
+  for (const c of liste) {
+    const li = document.createElement("li");
+    li.tabIndex = 0;
+    li.textContent = `${c.page_nom} · ${c.auteur} · [${t(`relecture_${c.statut}`)}] · ${c.texte || t(`commentaire_${c.forme}`)}`
+      + (c.reponses?.length ? ` (${t("n_reponses", { n: c.reponses.length })})` : "");
+    li.title = texteCommentaire(c);
+    li._contexte = () => ({ type: "commentaire", objet: contexteCommentaire(c) });
+    li.addEventListener("click", () => allerAuCommentaire(c));
+    li.addEventListener("dblclick", () => proprietesCommentaire(c));
+    li.addEventListener("keydown", (ev) => { if (ev.key === "Enter") allerAuCommentaire(c); });
+    ul.append(li);
+  }
+  if (!liste.length) ul.innerHTML = `<li>${t("aucun_commentaire")}</li>`;
+}
+
+async function allerAuCommentaire(c) {
+  if (etat.page !== c.page) await choisirPage(c.page);
+  const el = svg()?.querySelector(`[data-commentaire="${c.id}"]`);
+  el?.classList.add("surligne");
+  setTimeout(() => el?.classList.remove("surligne"), 1500);
+}
+
+async function importerCommentairesPdf(fichier) {
+  if (!etat.projet || !fichier) return;
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const dejaPdf = (etat.schema?.commentaires || []).some((c) => c.origine === "pdf");
+  let remplacer = false;
+  if (dejaPdf) {  // EPLAN demande s'il faut ajouter ou écraser
+    const v = await saisir({ titre: t("a_importer_commentaires"), champs: [
+      { nom: "remplacer", libelle: t("remplacer_commentaires_pdf"), type: "case", valeur: false }] });
+    if (v === null) return;
+    remplacer = v.remplacer;
+  }
+  try {
+    const r = await api(`/projets/${etat.projet}/commentaires.pdf?remplacer=${remplacer}`, { method: "POST", body: fichier, type: "application/pdf" });
+    await recharger();
+    message(() => t("commentaires_importes", { i: r.importes, s: r.sautes, h: r.hors_projet }), r.hors_projet > 0);
+    if (r.importes) ouvrirCommentaires();
+  } catch (e) { message(e.message, true); afficherEnLigne(); }
+}
+
+async function supprimerCommentaires() {
+  const filtre = $("#com-filtre")?.value || "";
+  const n = (etat.schema?.commentaires || []).filter((c) => !filtre || c.statut === filtre).length;
+  if (!n) { message(() => t("aucun_commentaire"), true); return; }
+  const quoi = filtre ? t("commentaires_etat", { e: t(`relecture_${filtre}`) }) : t("commentaires_projet");
+  if (!(await confirmer(t("confirmer_supprimer_commentaires", { n, q: quoi }), t("supprimer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/commentaires${filtre ? `?statut=${filtre}` : ""}`, "DELETE");
+  if (r) message(() => t("commentaires_supprimes", { n: r.supprimes }));
+}
+
+function ouvrirCommentaires() {
+  afficherListeCommentaires();
+  ouvrirDialogue("#commentaires", "#com-filtre");
 }
 
 /** Traduction à la saisie du projet (« Bei Eingabe übersetzen » d'EPLAN) : un texte saisi reçoit aussitôt ses autres langues. */
@@ -10530,6 +11064,62 @@ async function proprietesProjet() {
   message(() => t("projet_modifie", { c: r.code }));
 }
 
+/** Projet › Renommer le projet… (Organiser › Renommer d'EPLAN) : son code ; le titre se change dans les propriétés. */
+async function renommerProjet(p) {
+  if (!p) return;
+  const v = await saisir({ titre: `${t("a_renommer_projet").replace(/…$/, "")} ${p.code}`, ok: t("op_renommer"), champs: [
+    { nom: "code", libelle: t("code_projet"), valeur: p.code, requis: true, motif: /^[\w.-]+$/ }],
+    valider: (x) => (x.code !== p.code && etat.projets.some((q) => q.profil === p.profil && q.code === x.code) ? t("projet_existe", { c: x.code }) : null) });
+  if (v === null || v.code === p.code) return;
+  let r;
+  try { r = await api(`/projets/${p.id}`, { method: "PATCH", body: { code: v.code } }); }
+  catch (e) { message(texteRefus(e), true); return; }
+  p.code = r.code;
+  options($("#choix-projet"), etat.projets, (x) => x.id, (x) => `${x.code} — ${x.titre}`);
+  $("#choix-projet").value = etat.projet || "";
+  afficherTitreProjet();
+  if (surAccueil()) afficherAccueil();
+  message(() => t("projet_renomme", { c: r.code }));
+}
+
+/** Supprimer un projet (Organiser › Supprimer d'EPLAN) : bilan de ce qui disparaît, puis le code du projet retapé ;
+ *  définitif, non annulable. Le projet ouvert supprimé : retour à l'accueil. */
+async function supprimerProjet(p) {
+  if (!p) return;
+  let b;
+  try { b = await api(`/projets/${p.id}/suppression`); } catch (e) { message(e.message, true); return; }
+  const v = await saisir({ titre: `${t("a_supprimer_projet").replace(/…$/, "")} ${p.code}`, ok: t("supprimer"), danger: true,
+    texte: t("supprimer_projet_texte", { c: p.code, t: p.titre, p: b.pages, a: b.appareils, r: b.revisions, n: b.objets }),
+    champs: [{ nom: "confirmation", libelle: t("supprimer_projet_confirmation", { c: p.code }), requis: true }],
+    valider: (x) => (x.confirmation.trim() === p.code ? null : t("supprimer_projet_confirmation", { c: p.code })) });
+  if (v === null) return;
+  try { await api(`/projets/${p.id}`, { method: "DELETE", body: { confirmation: v.confirmation.trim() } }); }
+  catch (e) { message(texteRefus(e), true); return; }
+  ecrireMemo("tableau.projets_recents", JSON.stringify(projetsRecents().filter((x) => x !== p.id)));
+  if (p.id === etat.projet) {  // le projet ouvert n'existe plus : l'éditeur repart de l'accueil
+    location.replace(location.pathname);
+    return;
+  }
+  etat.projets = etat.projets.filter((x) => x.id !== p.id);
+  options($("#choix-projet"), etat.projets, (x) => x.id, (x) => `${x.code} — ${x.titre}`);
+  $("#choix-projet").value = etat.projet || "";
+  if (surAccueil()) afficherAccueil();
+  message(() => t("projet_supprime", { c: p.code }));
+}
+
+/** Projet › Passer au standard actif… (« Stammdaten synchronisieren » d'EPLAN) : de quelle version vers laquelle, ce
+ *  qui bloquerait (cartouche, formulaire, langue absents), puis le passage. */
+async function passerStandard() {
+  let r;
+  try { r = await api(`/projets/${etat.projet}/standard`); } catch (e) { message(e.message, true); return; }
+  if (r.a_jour) { message(() => t("standard_a_jour", { v: r.vers })); return; }
+  const lignes = [t("standard_passage", { de: r.de, vers: r.vers }), ...r.bloquants.map((x) => `✕ ${x}`), ...r.avertissements.map((x) => `⚠ ${x}`)];
+  if (r.bloquants.length) { await saisir({ titre: t("a_passer_standard").replace(/…$/, ""), annuler: null, ok: t("fermer"), texte: lignes.join("\n") }); return; }
+  if ((await saisir({ titre: t("a_passer_standard").replace(/…$/, ""), ok: t("appliquer"), texte: lignes.join("\n") })) === null) return;
+  const res = await ecrire(`/projets/${etat.projet}/standard`, "POST", {});
+  if (res?.applique) message(() => t("standard_passe", { v: res.vers }));
+}
+
 // Outils › Comparer des révisions : les deux états dans une fenêtre, puis la comparaison.
 async function comparerDialogue() {
   const figees = (etat.schema?.nuages?.revisions || []).filter((r) => r.statut === "figee" && r.indice);
@@ -10549,6 +11139,11 @@ function selectionNavigateurs() {
 /** Clic droit sur une fonction du panneau des appareils : représentation externe ou normale (comme EPLAN). */
 async function basculerExterne(f) {
   if (f) await ecrire(`/fonctions/${f.id}/externe`, "PATCH", { externe: !f.externe });
+}
+
+/** Représentation graphique d'une fonction (case du menu contextuel) : graphique ↔ normale. */
+async function basculerGraphique(f) {
+  if (f) await ecrire(`/fonctions/${f.id}/representation`, "PATCH", { representation: f.graphique ? "normale" : "graphique" });
 }
 
 /** Affichage › Dégagements de montage (page d'implantation ; « Einbauabstände » de la vue d'EPLAN) : la couche des
@@ -10724,6 +11319,7 @@ const AIDE_FENETRES = {
   accessoires: "10-implantation-3d-fabrication#poser-l-armoire-la-plaque-les-rails",
   "macro-creee": "07-macros#creer-une-macro",
   comparaison: "14-revisions-et-travail-a-plusieurs#comparer-deux-revisions",
+  commentaires: "14-revisions-et-travail-a-plusieurs#commentaires-de-relecture",
   conflit: "14-revisions-et-travail-a-plusieurs#travailler-a-plusieurs",
   admin: "15-droits#gerer-depuis-l-editeur",
   raccourcis: "02-ecran#raccourcis-clavier",
@@ -12143,7 +12739,7 @@ function afficherProprietes() {
       corps.append(lignesProprietes([["prop_repere", ap.repere, true], ["libelle", ap.libelle], ["structure", ap.structure, true],
         ["prop_fonction", nomFonction(f)], ["prop_representation", t(`sel_${pl.type || "placement"}`)],
         ["page", page ? `/${page.numero} · ${page.nom_complet}` : null, true], ["prop_points", (f.points || []).join(" "), true],
-        ["prop_externe", f.externe ? t("oui") : null]]));
+        ["prop_externe", f.externe ? t("oui") : null], ["prop_graphique", f.graphique ? t("oui") : null]]));
     } else if (proprietes.onglet === "renvois") {
       const ul = document.createElement("ul");
       ul.className = "prop-renvois";
@@ -12412,6 +13008,10 @@ function contexteDe(cible, ev = null) {
   if (cible.closest?.("#page")) {
     if (!etat.page) return null;
     if (etat.outil !== "selection") return contexteZone();  // outil armé : terminer l'outil, insérer, zoom
+    const com = cible.closest?.("[data-commentaire]");
+    if (com && commentaireParId(com.dataset.commentaire)) {
+      return { type: "commentaire", objet: contexteCommentaire(commentaireParId(com.dataset.commentaire)) };
+    }
     let el = cible.closest("[data-type]");
     if (el && (!CHEMINS[el.dataset.type] || !el.dataset.id)) el = null;  // cadre, rapport, garde, nuage, pont : la page
     if (el) {
@@ -13737,6 +14337,8 @@ $("#rev-nuages").onchange = (e) => basculerNuages(e.target.checked);
 $("#comparaison-fermer").onclick = () => $("#comparaison").close();
 $("#macro-creee-fermer").onclick = () => $("#macro-creee").close();
 $("#fichier-dxf").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; importerDxf(f); };
+$("#fichier-commentaires").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; importerCommentairesPdf(f); };
+$("#com-filtre").onchange = () => afficherListeCommentaires();
 // Adresse #projet=…&page=… changée à la main (barre d'adresse, lien collé, retour du navigateur) : suivie aussitôt.
 window.addEventListener("hashchange", suivreAdresse);
 $("#fichier-xml").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; fusionnerXml(f); };

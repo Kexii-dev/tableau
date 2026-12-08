@@ -58,6 +58,13 @@ rapports, API.
     tableau appareil externe PROFIL PROJET [--fonction F] -- REPERE oui|non
                              (type de représentation externe, comme EPLAN : connexions hors de la liste de liaisons,
                               du navigateur et des contrôles, article hors de la nomenclature, appareil non contrôlé)
+    tableau appareil representation PROFIL PROJET [--fonction F] -- REPERE normale|externe|graphique
+                             (type de représentation ; graphique : dessin seul, évalué comme une externe)
+    tableau appareil fonction PROFIL PROJET [--nom N] [--designation D] -- REPERE DEFINITION
+                             (fonction non placée d'une définition quelconque, posée ensuite depuis le navigateur)
+    tableau appareil echanger PROFIL PROJET -- REPERE AUTRE   (échanger les repères complets de deux appareils)
+    tableau appareil selection PROFIL PROJET -- REPERE        (sélection d'appareils : articles dont le modèle de
+                             fonctions convient aux fonctions de l'appareil — mêmes, plus, ou même groupe)
     tableau appareil modifier PROFIL PROJET [--libelle L] [--structure S] [--propriete cle=valeur]… [--longueur M]
                              [--article A] -- REPERE…
                              (édition en masse des propriétés, comme EPLAN : mêmes valeurs sur tous les appareils
@@ -571,6 +578,53 @@ def cmd_projet_modifier(session, args) -> int:
 
 
 @_ecrire
+def cmd_projet_renommer(session, args) -> int:
+    from tableau.db.depot_organiser import renommer_projet
+
+    p = _projet(session, args)
+    ancien = p.code
+    renommer_projet(session, p, args.code)
+    print(tr("cli.projet.renomme", ancien=ancien, code=p.code))
+    return 0
+
+
+@_ecrire
+def cmd_projet_supprimer(session, args) -> int:
+    from tableau.db.depot_organiser import bilan_suppression, supprimer_projet
+
+    p = _projet(session, args)
+    print(tr("cli.projet.supprimer.bilan", **bilan_suppression(session, p).en_dict()))
+    if args.confirmer is None:
+        print(tr("cli.projet.supprimer.confirmer", code=p.code), file=sys.stderr)
+        return 1
+    code = p.code
+    b = supprimer_projet(session, p, args.confirmer)
+    print(tr("cli.projet.supprime", code=code, objets=b.total))
+    return 0
+
+
+@_ecrire
+def cmd_projet_standard(session, args) -> int:
+    from tableau.db.depot_organiser import passer_standard
+
+    p = _projet(session, args)
+    r = passer_standard(session, p, args.version, simuler=True)
+    for b in r.bloquants:
+        print(tr("cli.projet.standard.bloquant", texte=b.texte()))
+    for a in r.avertissements:
+        print(tr("cli.projet.standard.avertissement", texte=a.texte()))
+    if r.de == r.vers:
+        print(tr("cli.projet.standard.a_jour", code=p.code, vers=r.vers))
+        return 0
+    if args.simuler:
+        print(tr("cli.projet.standard.apercu", code=p.code, de=r.de, vers=r.vers))
+        return 0
+    passer_standard(session, p, args.version)
+    print(tr("cli.projet.standard.passe", code=p.code, de=r.de, vers=r.vers))
+    return 0
+
+
+@_ecrire
 def cmd_projet_lister(session, args) -> int:
     from sqlalchemy import select
 
@@ -773,6 +827,85 @@ def cmd_structure_ajouter(session, args) -> int:
     return 0
 
 
+def _un_repere(texte: str) -> tuple[str, str]:
+    from tableau.db.depot_projets import lire_structure
+
+    lu = lire_structure(texte)
+    if len(lu) != 1:
+        raise ValueError(msg("api.un_repere_structure", repere=texte))
+    return next(iter(lu.items()))
+
+
+@_ecrire
+def cmd_structure_lister(session, args) -> int:
+    from tableau.db.depot_organiser import usages_repere
+    from tableau.db.projets import ASPECTS
+
+    p = _projet(session, args)
+    for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code)):
+        print(tr("cli.structure.ligne", rang=r.ordre + 1, repere=r.texte, description=(r.description or {}).get(p.langue, ""),
+                 usage="" if usages_repere(session, r) else tr("cli.structure.inutilise")))
+    return 0
+
+
+@_ecrire
+def cmd_structure_modifier(session, args) -> int:
+    from tableau.db.depot_projets import modifier_repere_structure
+
+    if args.code is None and args.description is None:
+        raise SystemExit(tr("cli.structure.modifier.options"))
+    aspect, code = _un_repere(args.repere)
+    r = modifier_repere_structure(session, _projet(session, args), aspect, code, args.code, args.description)
+    print(tr("cli.structure.modifie", repere=r.texte))
+    return 0
+
+
+@_ecrire
+def cmd_structure_supprimer(session, args) -> int:
+    from tableau.db.depot_organiser import supprimer_repere_structure, supprimer_reperes_inutilises
+
+    p = _projet(session, args)
+    if args.inutilises:
+        liste = supprimer_reperes_inutilises(session, p, simuler=args.simuler)
+        print(tr("cli.structure.inutilises", n=len(liste), liste=" ".join(liste)) if liste
+              else tr("cli.structure.inutilises_aucun"))
+        return 0
+    if not args.repere:
+        raise SystemExit(tr("cli.structure.supprimer.options"))
+    aspect, code = _un_repere(args.repere)
+    supprimer_repere_structure(session, p, aspect, code)
+    print(tr("cli.structure.supprime", repere=f"{aspect}{code}"))
+    return 0
+
+
+def _ordre_aspect(p, aspect: str) -> str:
+    return " ".join(r.texte for r in sorted((r for r in p.structures if r.aspect == aspect), key=lambda r: (r.ordre, r.code)))
+
+
+@_ecrire
+def cmd_structure_deplacer(session, args) -> int:
+    from tableau.db.depot_organiser import deplacer_repere_structure
+
+    p = _projet(session, args)
+    aspect, code = _un_repere(args.repere)
+    deplacer_repere_structure(session, p, aspect, code, args.position - 1)
+    print(tr("cli.structure.ordre", aspect=aspect, liste=_ordre_aspect(p, aspect)))
+    return 0
+
+
+@_ecrire
+def cmd_structure_trier(session, args) -> int:
+    from tableau.db.depot_organiser import trier_reperes_structure
+    from tableau.db.projets import ASPECTS
+
+    p = _projet(session, args)
+    trier_reperes_structure(session, p, args.aspect)
+    for a in [args.aspect] if args.aspect else ASPECTS:
+        if any(r.aspect == a for r in p.structures):
+            print(tr("cli.structure.ordre", aspect=a, liste=_ordre_aspect(p, a)))
+    return 0
+
+
 @_ecrire
 def cmd_appareil_ajouter(session, args) -> int:
     from tableau.db.depot_projets import ajouter_appareil
@@ -819,6 +952,70 @@ def cmd_appareil_externe(session, args) -> int:
         f"{f.nom}{':' + f.designation if f.designation else ''} "
         f"{tr('cli.representation.externe') if fonction_externe(f) or f.proprietes.get('externe') else tr('cli.representation.normale')}"
         for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_representation(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, regler_representation, representation_fonction
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    fonctions = [f for f in ap.fonctions if args.fonction in (None, f.nom, f.designation)]
+    if not fonctions:
+        raise ValueError(msg("cli.appareil.externe.fonction_absente", fonction=args.fonction, repere=ap.repere))
+    for f in fonctions:
+        regler_representation(session, f, args.representation)
+    noms = {"normale": msg("cli.representation.normale"), "externe": msg("cli.representation.externe"),
+            "graphique": msg("cli.representation.graphique")}
+    print(f"{ap.repere}{deux_points()}" + ", ".join(
+        f"{f.nom}{':' + f.designation if f.designation else ''} {traduit(noms[representation_fonction(f)])}"
+        for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_fonction(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, nouvelle_fonction
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    f = nouvelle_fonction(session, ap, args.definition, args.nom, args.designation)
+    print(tr("cli.appareil.fonction.ajoutee", repere=ap.repere, nom=f.nom + (":" + f.designation if f.designation else ""),
+             points=" ".join(pt.marquage for pt in f.points) or "-",
+             role=msg("cli.appareil.fonction.principale") if f.est_principale else msg("cli.appareil.fonction.auxiliaire")))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_echanger(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_reperes import echanger_reperes
+
+    p = _projet(session, args)
+    a, b = appareil_par_repere(p, args.repere), appareil_par_repere(p, args.autre)
+    avant_a, avant_b = a.repere, b.repere
+    echanger_reperes(session, a, b)
+    print(tr("cli.appareil.echanger.fait", a=avant_a, b=avant_b))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_selection(session, args) -> int:
+    from tableau.constats import LANGUE
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_selection import selection_appareils
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    r = selection_appareils(session, ap, LANGUE.get())
+    print(tr("cli.appareil.selection.besoins", repere=ap.repere,
+             besoins=", ".join(f"{k}×{n}" for k, n in sorted(r["besoins"].items())) or "-"))
+    if not r["articles"]:
+        print(tr("cli.appareil.selection.aucun"))
+    genres = {"exacte": msg("cli.appareil.selection.exacte"), "couvre": msg("cli.appareil.selection.couvre"),
+              "groupe": msg("cli.appareil.selection.groupe")}
+    for x in r["articles"]:
+        print(f"  {x['article']:<28} {traduit(genres[x['correspondance']]):<12} "
+              + (tr("cli.appareil.selection.en_trop", n=x["en_trop"]) if x["en_trop"] else "") + f" {x['designation']}".rstrip()
+              + (tr("cli.appareil.selection.actuel") if x["article"] == r["actuel"] else ""))
     return 0
 
 
@@ -3508,7 +3705,7 @@ def cmd_revision_figer(session, args) -> int:
 
     p = _projet(session, args)
     r = revision_par_indice(p)
-    constats = figer_revision(session, r)
+    constats = figer_revision(session, r, motif=args.motif)
     print(tr("cli.revision.figer.figee", indice=r.indice or r.numero, resume=resume_diff(r.diff)))
     if r.pages:
         print(tr("cli.revision.figer.pages", n=len(r.pages), liste=", ".join(f"{e.nom} {e.affichage}" for e in r.pages)))
@@ -3544,7 +3741,9 @@ def cmd_revision_montrer(session, args) -> int:
         if r.pages and args.indice:
             for e in r.pages:
                 print(tr("cli.revision.montrer.page", page=e.nom, indice=e.affichage)
-                      + (f"{deux_points()}{', '.join(e.champs)}" if e.champs else ""))
+                      + (f"{deux_points()}{', '.join(e.champs)}" if e.champs else "")
+                      + (f"  « {e.description} »" if e.description else "")
+                      + (f"  ({tr('cli.revision.motif', motif=e.motif)})" if e.motif else ""))
         if r.diff and args.indice:
             for cle in ("ajoutes", "modifies", "supprimes"):
                 for d in r.diff.get(cle, []):
@@ -3615,8 +3814,127 @@ def cmd_revision_pages(session, args) -> int:
             r = e.revision
             sig = "".join(f", {traduit(nom)} {texte_signature(par, le)}" for nom, par, le in (
                 (msg("cli.revision.verifiee"), e.verifie_par, e.verifie_le), (msg("cli.revision.validee"), e.valide_par, e.valide_le)) if par)
-            print(f"  {e.affichage}  " + tr("cli.revision.pages.revision", indice=r.indice or r.numero) + f"  {r.date_revision}  {r.description}"
+            print(f"  {e.affichage}  " + tr("cli.revision.pages.revision", indice=r.indice or r.numero) + f"  {r.date_revision}  {e.description_affichee}"
+                  + (f"  ({tr('cli.revision.motif', motif=e.motif)})" if e.motif else "")
                   + (f"  [{', '.join(e.champs)}]" if e.champs else "") + sig)
+    return 0
+
+
+@_ecrire
+def cmd_revision_decrire(session, args) -> int:
+    """Description et motif de la modification d'une page dans une révision figée (« Revisionsdaten nachbearbeiten »
+    d'EPLAN) ; droit `revision.figer`."""
+    from tableau.db.revisions_pages import modifier_donnees_page
+
+    r, page = _revision_et_page(session, args)
+    e = modifier_donnees_page(session, r, page, args.description, args.motif)
+    print(tr("cli.revision.decrire.fait", page=e.nom, indice=e.affichage, description=e.description_affichee)
+          + (f"  ({tr('cli.revision.motif', motif=e.motif)})" if e.motif else ""))
+    return 0
+
+
+# --- commentaires ------------------------------------------------------------------------------
+
+
+_FORMES_COMMENTAIRE = {"texte": "cli.commentaire.forme.texte", "rectangle": "cli.commentaire.forme.rectangle",
+                       "polygone": "cli.commentaire.forme.polygone"}
+_STATUTS_COMMENTAIRE = {"aucun": "cli.commentaire.statut.aucun", "en_cours": "cli.commentaire.statut.en_cours",
+                        "accepte": "cli.commentaire.statut.accepte", "rejete": "cli.commentaire.statut.rejete",
+                        "annule": "cli.commentaire.statut.annule", "termine": "cli.commentaire.statut.termine"}
+
+
+def _commentaire_ligne(c) -> str:
+    from tableau.db.commentaires import en_dict
+
+    d = en_dict(c)
+    ligne = (f"{d['id'][:8]}  {d['page_nom']}  {tr(_FORMES_COMMENTAIRE[d['forme']])}  {d['auteur']}  "
+             f"[{tr(_STATUTS_COMMENTAIRE[d['statut']])}]  {d['texte']}")
+    for rep in d["reponses"]:
+        ligne += f"\n    ↳ {rep['auteur']} {rep['le'][:16]}{deux_points()}{rep['texte']}"
+    return ligne
+
+
+def _commentaire(session, args):
+    from tableau.db.commentaires import commentaires
+
+    projet = _projet(session, args)
+    trouves = [c for c in commentaires(session, projet) if str(c.id).startswith(args.id)]
+    if len(trouves) != 1:
+        raise ValueError(msg("cli.commentaire.introuvable" if not trouves else "cli.commentaire.ambigu", id=args.id))
+    return trouves[0]
+
+
+@_ecrire
+def cmd_commentaire_ajouter(session, args) -> int:
+    from tableau.db.commentaires import ajouter_commentaire
+    from tableau.db.depot_schemas import page_par_nom
+
+    projet = _projet(session, args)
+    points = [[float(v) for v in p.split(",")] for p in args.points.split(";")] if args.points else None
+    c = ajouter_commentaire(session, page_par_nom(session, projet, args.page), args.texte, args.x, args.y, args.forme,
+                            args.largeur, args.hauteur, points, args.statut)
+    print(tr("cli.commentaire.ajoute", id=str(c.id)[:8], page=args.page))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_lister(session, args) -> int:
+    from tableau.db.commentaires import commentaires
+    from tableau.db.depot_schemas import page_par_nom
+
+    projet = _projet(session, args)
+    page = page_par_nom(session, projet, args.page) if args.page else None
+    liste = commentaires(session, projet, page, args.statut)
+    if not liste:
+        print(tr("cli.commentaire.aucun"))
+    for c in liste:
+        print(_commentaire_ligne(c))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_modifier(session, args) -> int:
+    from tableau.db.commentaires import modifier_commentaire
+
+    c = modifier_commentaire(session, _commentaire(session, args), args.texte, args.statut)
+    print(_commentaire_ligne(c))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_repondre(session, args) -> int:
+    from tableau.db.commentaires import repondre
+
+    print(_commentaire_ligne(repondre(session, _commentaire(session, args), args.texte)))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_supprimer(session, args) -> int:
+    from tableau.db.commentaires import supprimer_commentaire, supprimer_commentaires
+    from tableau.db.depot_schemas import page_par_nom
+
+    if args.id:
+        supprimer_commentaire(session, _commentaire(session, args))
+        n = 1
+    elif args.tous or args.statut or args.page:
+        projet = _projet(session, args)
+        n = supprimer_commentaires(session, projet, page_par_nom(session, projet, args.page) if args.page else None, args.statut)
+    else:
+        raise ValueError(msg("cli.commentaire.supprimer.quoi"))
+    print(tr("cli.commentaire.supprimes", n=n))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_importer(session, args) -> int:
+    """Annotations d'un PDF relu → commentaires (« Kommentare importieren » d'EPLAN)."""
+    from pathlib import Path
+
+    from tableau.db.commentaires import importer_pdf
+
+    r = importer_pdf(session, _projet(session, args), Path(args.fichier).read_bytes(), args.remplacer)
+    print(tr("cli.commentaire.importes", **r))
     return 0
 
 
@@ -4147,6 +4465,21 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--traduction-saisie", choices=("oui", "non", "standard"),
                    help="traduction à la saisie (« Bei Eingabe übersetzen ») ; standard : suivre le réglage du standard")
     x.set_defaults(fn=cmd_projet_modifier, ecrit=True)
+    x = projet.add_parser("renommer", help="changer le code du projet (Organiser › Renommer d'EPLAN)")
+    for a in ("profil", "projet", "code"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_projet_renommer, ecrit=True)
+    x = projet.add_parser("supprimer", help="supprimer définitivement le projet et tout son contenu (droit projet.supprimer)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--confirmer", metavar="CODE", help="le code du projet retapé : sans lui, seulement le bilan")
+    x.set_defaults(fn=cmd_projet_supprimer, ecrit=True)
+    x = projet.add_parser("standard", help="passer le projet à la version active du standard de son profil")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--version", help="numéro d'une version publiée (défaut : la version active)")
+    x.add_argument("--simuler", action="store_true", help="aperçu : ce qui bloquerait, rien n'est écrit")
+    x.set_defaults(fn=cmd_projet_standard, ecrit=True)
     x = projet.add_parser("lister", help="projets d'un profil")
     x.add_argument("profil")
     x.set_defaults(fn=cmd_projet_lister)
@@ -4264,6 +4597,33 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a)
     x.add_argument("--description")
     x.set_defaults(fn=cmd_structure_ajouter, ecrit=True)
+    x = st.add_parser("lister", help="repères de structure dans leur ordre, inutilisés signalés")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_structure_lister)
+    x = st.add_parser("modifier", help="renommer un repère (partout où il sert) ou changer sa description")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--code", help="nouveau code (sans le signe d'aspect)")
+    x.add_argument("--description", help="vide : effacée")
+    x.set_defaults(fn=cmd_structure_modifier, ecrit=True)
+    x = st.add_parser("supprimer", help="supprimer un repère inutilisé, ou tous (--inutilises)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("repere", nargs="?")
+    x.add_argument("--inutilises", action="store_true", help="tous les repères qu'aucune page ni aucun appareil n'utilise")
+    x.add_argument("--simuler", action="store_true", help="avec --inutilises : les lister sans les supprimer")
+    x.set_defaults(fn=cmd_structure_supprimer, ecrit=True)
+    x = st.add_parser("deplacer", help="placer un repère à un rang parmi ceux de son aspect (1 : premier)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("position", type=int)
+    x.set_defaults(fn=cmd_structure_deplacer, ecrit=True)
+    x = st.add_parser("trier", help="trier les repères par code (ordre naturel : A2 avant A10)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("aspect", nargs="?", help="==, =, ++, +, & ou # ; défaut : tous")
+    x.set_defaults(fn=cmd_structure_trier, ecrit=True)
 
     app = s.add_parser("appareil", help="appareils : création, propriétés, numérotation des repères").add_subparsers(dest="action", required=True)
     x = app.add_parser("ajouter", help="créer un appareil (depuis un article, ou vide)")
@@ -4302,6 +4662,26 @@ def ajouter_commandes(s) -> None:
     x.add_argument("externe", choices=("oui", "non"))
     x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
     x.set_defaults(fn=cmd_appareil_externe, ecrit=True)
+    x = app.add_parser("representation", help="type de représentation des fonctions d'un appareil : normale, externe ou graphique")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("representation", choices=("normale", "externe", "graphique"))
+    x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
+    x.set_defaults(fn=cmd_appareil_representation, ecrit=True)
+    x = app.add_parser("fonction", help="ajouter une fonction non placée d'une définition quelconque")
+    for a in ("profil", "projet", "repere", "definition"):
+        x.add_argument(a)
+    x.add_argument("--nom", help="nom de la fonction (défaut : le code de la définition)")
+    x.add_argument("--designation", help="désignation qui la distingue des autres fonctions de l'appareil")
+    x.set_defaults(fn=cmd_appareil_fonction, ecrit=True)
+    x = app.add_parser("echanger", help="échanger les repères de deux appareils")
+    for a in ("profil", "projet", "repere", "autre"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_echanger, ecrit=True)
+    x = app.add_parser("selection", help="sélection d'appareils : articles qui conviennent aux fonctions de l'appareil")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_selection)
     x = app.add_parser("modifier", help="édition en masse : mêmes valeurs sur plusieurs appareils ou câbles (tout ou rien)")
     x.add_argument("profil")
     x.add_argument("projet")
@@ -5288,7 +5668,16 @@ def ajouter_commandes(s) -> None:
     x = rev.add_parser("figer", help="figer la révision ouverte")
     x.add_argument("profil")
     x.add_argument("projet")
+    x.add_argument("--motif", help="motif de la modification des pages révisées")
     x.set_defaults(fn=cmd_revision_figer, ecrit=True)
+    x = rev.add_parser("decrire", help="description et motif de la modification d'une page révisée")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("page", help="page (=A1+S01/1)")
+    x.add_argument("--indice", help="révision visée (défaut : la dernière figée)")
+    x.add_argument("--description", help="description de la modification de la page (vide : celle de la révision)")
+    x.add_argument("--motif", help="motif de la modification (vide : effacé)")
+    x.set_defaults(fn=cmd_revision_decrire, ecrit=True)
     x = rev.add_parser("viser", help="apposer un visa (établi, vérifié…) sur une révision (--indice ; défaut : la dernière)")
     for a in ("profil", "projet", "etape"):
         x.add_argument(a)
@@ -5329,6 +5718,48 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--autre-projet", help="comparer avec un autre projet")
     x.add_argument("--autre-profil", help="profil de l'autre projet (défaut : le même)")
     x.set_defaults(fn=cmd_revision_comparer)
+
+    com = s.add_parser("commentaire", help="commentaires de relecture des pages, import des annotations d'un PDF relu").add_subparsers(dest="action", required=True)
+    x = com.add_parser("ajouter", help="poser un commentaire sur une page")
+    for a in ("profil", "projet", "page", "texte"):
+        x.add_argument(a)
+    x.add_argument("--forme", default="texte", choices=["texte", "rectangle", "polygone"])
+    x.add_argument("--x", type=float, default=20.0, help="mm depuis le bord gauche")
+    x.add_argument("--y", type=float, default=20.0, help="mm depuis le bord haut")
+    x.add_argument("--largeur", type=float)
+    x.add_argument("--hauteur", type=float)
+    x.add_argument("--points", help="sommets suivants d'un polygone : x,y;x,y")
+    x.add_argument("--statut", default="aucun", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_ajouter, ecrit=True)
+    x = com.add_parser("lister", help="commentaires du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--page", help="limiter à une page (=A1+S01/1)")
+    x.add_argument("--statut", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_lister)
+    x = com.add_parser("modifier", help="changer le texte ou l'état de relecture d'un commentaire")
+    for a in ("profil", "projet", "id"):
+        x.add_argument(a)
+    x.add_argument("--texte")
+    x.add_argument("--statut", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_modifier, ecrit=True)
+    x = com.add_parser("repondre", help="répondre à un commentaire")
+    for a in ("profil", "projet", "id", "texte"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_commentaire_repondre, ecrit=True)
+    x = com.add_parser("supprimer", help="supprimer un commentaire, ou tous ceux du projet, d'une page ou d'un état")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("id", nargs="?")
+    x.add_argument("--tous", action="store_true", help="tous les commentaires du projet")
+    x.add_argument("--page", help="ceux de cette page (=A1+S01/1)")
+    x.add_argument("--statut", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_supprimer, ecrit=True)
+    x = com.add_parser("importer", help="reprendre les annotations d'un PDF relu comme commentaires")
+    for a in ("profil", "projet", "fichier"):
+        x.add_argument(a)
+    x.add_argument("--remplacer", action="store_true", help="supprimer d'abord les commentaires importés d'un PDF")
+    x.set_defaults(fn=cmd_commentaire_importer, ecrit=True)
 
     x = s.add_parser("exporter", help="exporter selon un gabarit d'export du standard")
     for a in ("profil", "projet", "gabarit"):

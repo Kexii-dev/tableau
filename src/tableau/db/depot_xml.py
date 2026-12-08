@@ -871,7 +871,8 @@ def _reste(imp: _Import, racine: ET.Element, projet: Projet) -> None:
             r.pages.append(imp.poser(y, RevisionPage(page_revisee=page, nom=_requis(y, "nom"),
                                       indice=y.get("indice"), base_indice=y.get("base-indice"), champs=_json(y, "champs", []),
                                       verifie_par=y.get("verifie-par"), verifie_le=_jour(y.get("verifie-le"), "révision de page"),
-                                      valide_par=y.get("valide-par"), valide_le=_jour(y.get("valide-le"), "révision de page"))))
+                                      valide_par=y.get("valide-par"), valide_le=_jour(y.get("valide-le"), "révision de page"),
+                                      description=_texte(y, "description") or None, motif=_texte(y, "motif") or None)))
 
 
 def importer_xml(session: Session, contenu: bytes | str, code: str | None = None, profil: str | None = None,

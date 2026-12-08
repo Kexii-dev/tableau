@@ -174,11 +174,28 @@ def modifier_repere_structure(session: Session, projet: Projet, aspect: str, cod
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure", nouveau_code=nouveau_code))
         if any(x.aspect == aspect and x.code == nouveau_code for x in projet.structures):
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure.2", aspect=aspect, nouveau_code=nouveau_code))
+        _renommer_dans_cadres(session, projet, aspect, r.code, nouveau_code)
         r.code = nouveau_code
     if description is not None:
         r.description = ({projet.langue: description} if description else {}) if isinstance(description, str) else dict(description)
     session.flush()
     return r
+
+
+def _renommer_dans_cadres(session: Session, projet: Projet, aspect: str, ancien: str, nouveau: str) -> None:
+    """Les cadres de structure (Strukturkasten) qui portent le repère renommé le suivent (ils le désignent par son
+    texte)."""
+    from tableau.db.schemas import ObjetGraphique, Page
+
+    for o in session.scalars(select(ObjetGraphique).join(Page).where(Page.projet_id == projet.id,
+                                                                      ObjetGraphique.type == "structure")):
+        try:
+            valeurs = lire_structure(o.contenu)
+        except ErreurDepot:
+            continue
+        if valeurs.get(aspect) == ancien:
+            valeurs[aspect] = nouveau
+            o.contenu = "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs)
 
 
 def appliquer_structure(session: Session, objet, projet: Projet, structure: str | Mapping[str, str] | None,
@@ -384,13 +401,66 @@ def ajouter_fonction(session: Session, appareil: Appareil, definition: str, nom:
     return f
 
 
+TYPES_DEDIES = {"borne": "bornier bornes", "definition_bornier": "bornier bornes", "definition_cable": "cable",
+                "conducteur": "cable", "blindage": "cable blindage", "definition_fiche": "fiche broches",
+                "broche_male": "fiche broches", "broche_femelle": "fiche broches", "broche_paire": "fiche broches"}
+"""Types de fonction qui ont leur propre commande de création (bornier, câble, fiche) : pas de fonction non placée
+quelconque de ces types (leurs règles — étages, conducteurs, brochage — n'y seraient pas)."""
+
+
+def nouvelle_fonction(session: Session, appareil: Appareil, definition: str, nom: str | None = None,
+                      designation: str | None = None) -> Fonction:
+    """Fonction **non placée** d'une définition quelconque, créée depuis le navigateur d'appareils (« Neu » du
+    navigateur d'EPLAN, fenêtre des définitions de fonction) : ses points viennent de la définition ; elle est
+    principale si sa définition l'est et que l'appareil n'a pas encore de fonction principale, sinon auxiliaire. Les
+    bornes, conducteurs, broches ont leur commande (`TYPES_DEDIES`). On la pose ensuite depuis le navigateur."""
+    d = _definition(session, appareil.projet.profil, definition)
+    if d.type in TYPES_DEDIES:
+        raise ErreurDepot(msg("refus.projets.nouvelle_fonction.type", code=d.code, type=d.type, commande=TYPES_DEDIES[d.type]))
+    nom = (nom or "").strip() or None
+    designation = (designation or "").strip() or None
+    principale = d.role == "principale" and not any(f.est_principale for f in appareil.fonctions)
+    return ajouter_fonction(session, appareil, d.code, nom, designation, principale)
+
+
+REPRESENTATIONS = ("normale", "externe", "graphique")
+"""Types de représentation d'une fonction (Darstellungsart d'EPLAN) que tableau distingue."""
+
+
+def representation_fonction(f: Fonction) -> str:
+    """`graphique`, `externe` ou `normale` (`proprietes["graphique"]`, `proprietes["externe"]`)."""
+    pr = f.proprietes or {}
+    return "graphique" if pr.get("graphique") else "externe" if pr.get("externe") else "normale"
+
+
+def regler_representation(session: Session, f: Fonction, representation: str) -> None:
+    """Type de représentation d'une fonction : `normale`, `externe` ou `graphique`, comme EPLAN. Une fonction
+    **graphique** (dessin seul) est évaluée comme une externe — hors de la liste de liaisons, des contrôles, de la
+    nomenclature (« both behave the same in the evaluation ») ; elle s'en distingue par son origine (un dessin, pas
+    la représentation d'un appareil d'une autre installation) et son marquage « graph. ». Un blindage n'a que
+    normale ou externe (`depot_cables.regler_blindage_fonction`)."""
+    if representation not in REPRESENTATIONS:
+        raise ErreurDepot(msg("refus.projets.representation", valeur=representation, liste=", ".join(REPRESENTATIONS)))
+    if f.type == "blindage":
+        if representation == "graphique":
+            raise ErreurDepot(msg("refus.projets.representation.blindage"))
+        regler_externe(session, f, representation == "externe")
+        return
+    proprietes = {k: v for k, v in (f.proprietes or {}).items() if k not in ("externe", "graphique")}
+    if representation != "normale":
+        proprietes[representation] = True
+    f.proprietes = proprietes
+    session.flush()
+
+
 def fonction_externe(f: Fonction) -> bool:
     """Fonction de type de représentation « externe » (Darstellungsart d'EPLAN, `proprietes["externe"]`) : ses
     connexions sont externes (hors de la liste de liaisons, du navigateur des connexions et des contrôles de câble,
     toujours dans le bornier), son article sort de la nomenclature et un appareil dont toutes les fonctions sont
     externes n'est pas contrôlé, comme EPLAN (« They are not taken into account in test runs »). Le blindage a sa
     propre règle (`depot_cables.blindage_externe` : externe relié aux deux bouts)."""
-    return f.type != "blindage" and bool((f.proprietes or {}).get("externe"))
+    pr = f.proprietes or {}
+    return f.type != "blindage" and bool(pr.get("externe") or pr.get("graphique"))
 
 
 def regler_externe(session: Session, f: Fonction, externe: bool) -> None:
@@ -401,7 +471,7 @@ def regler_externe(session: Session, f: Fonction, externe: bool) -> None:
 
         regler_blindage_fonction(session, f, externe=externe)
         return
-    proprietes = {k: v for k, v in (f.proprietes or {}).items() if k != "externe"}
+    proprietes = {k: v for k, v in (f.proprietes or {}).items() if k not in ("externe", "graphique")}
     if externe:
         proprietes["externe"] = True
     f.proprietes = proprietes
@@ -711,9 +781,13 @@ def revision_par_indice(projet: Projet, indice: str | None = None) -> Revision:
     return r
 
 
-def figer_revision(session: Session, revision: Revision) -> list[Constat]:
+def figer_revision(session: Session, revision: Revision, pages: dict[str, dict] | None = None,
+                   motif: str | None = None) -> list[Constat]:
     """Fige la révision : instantané du projet, diff avec la précédente révision figée et **révisions de
     page** (chaque page modifiée depuis reçoit son indice suivant, `tableau.db.revisions_pages`).
+
+    `pages` (id ou nom de page → `{"description", "motif"}`) et `motif` (motif commun) : description et motif de la
+    modification de chaque page, comme la fenêtre « Beschreibung der Seitenänderung » d'EPLAN.
 
     Une révision de **validation** est refusée tant qu'il reste une erreur non traitée (gestion des
     messages, `tableau.db.messages`) ; un brouillon se fige toujours."""
@@ -735,7 +809,7 @@ def figer_revision(session: Session, revision: Revision) -> list[Constat]:
     precedente = next((r for r in reversed(projet.revisions) if r.statut is StatutRevision.FIGEE and r.numero < revision.numero), None)
     revision.instantane = instantane(session, projet)
     revision.diff = comparer(precedente.instantane if precedente else None, revision.instantane)
-    figer_pages(session, revision, precedente.instantane if precedente else None, revision.instantane)
+    figer_pages(session, revision, precedente.instantane if precedente else None, revision.instantane, pages, motif)
     revision.statut = StatutRevision.FIGEE
     revision.figee_le = maintenant()
     session.flush()
@@ -764,7 +838,7 @@ def viser(session: Session, revision: Revision, etape: str, initiales: str | Non
 
 __all__ = [
     "ajouter_appareil", "ajouter_article", "ajouter_bornes", "ajouter_fonction", "appareil_par_repere", "appliquer_structure",
-    "assurer_definition_bornier", "creer_bornier", "creer_projet", "definition_du_bornier", "decouper_repere", "figer_revision", "fonction_externe", "regler_externe", "lire_structure", "modifier_appareil", "modifier_repere_structure", "moteur_projet", "nouvelle_revision",
+    "assurer_definition_bornier", "creer_bornier", "creer_projet", "definition_du_bornier", "decouper_repere", "figer_revision", "fonction_externe", "nouvelle_fonction", "regler_externe", "regler_representation", "representation_fonction", "lire_structure", "modifier_appareil", "modifier_repere_structure", "moteur_projet", "nouvelle_revision",
     "projet_par_code", "proposer_identifiant", "repere_structure", "revision_par_indice", "supprimer_appareil",
     "supprimer_borne_ou_broche", "supprimer_fonction", "viser",
 ]

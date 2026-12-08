@@ -433,7 +433,7 @@ reperage.syntaxe.jetons_inconnus: 'jetons inconnus {liste} dans syntaxe_produit 
 reperage.syntaxe.repere_hors: repère hors syntaxe {syntaxe_produit!r}
 reperage.syntaxe.syntaxe_produit: syntaxe_produit doit contenir {{lettre}} et {{n}} (hors partie optionnelle)
 reperage.syntaxe.syntaxe_produit_commence: syntaxe_produit ne commence pas par le préfixe {produit!r}
-revision.format: le format doit contenir {{majeur}} et {{mineur}}
+revision.format: le format doit contenir {{majeur}}, et en plus {{mineur}} seulement
 revision.visa: 'révision {valeur} : visa(s) {liste} manquant(s)'
 routage.liste.etat.non_routable: non routable
 routage.liste.etat.perime: périmé
@@ -1045,6 +1045,7 @@ refus.revisions_pages.signer: 'étape inconnue : {etape!r} (verifie ou valide)'
 refus.revisions_pages.signer.2: '{quoi} : seule une révision figée se vérifie et se valide (la figer d''abord)'
 refus.revisions_pages.signer.3: '{quoi} : déjà {participe} par {deja}'
 refus.revisions_pages.signer.4: '{quoi} : la vérifier avant de la valider'
+refus.revisions_pages.texte: "description ou motif de modification : {n} caractères au plus"
 refus.routage.page_implantation: 'page {nom_page} : page de type {type}, pas une page d''implantation'
 refus.routage.reglages: 'réglage de routage inconnu : {k} ({liste})'
 refus.routage.reglages.2: 'routage : {k} positif attendu'
@@ -1255,7 +1256,7 @@ refus.schemas.remplacer_symbole: "symbole {symbole!r} incompatible avec la fonct
 refus.schemas.remplacer_symbole.ports: "le symbole {symbole} a {n} points de connexion, plus que {ancien} ({m}) : symbole non remplacé"
 refus.projets.modifier_projet.titre: "titre du projet attendu"
 refus.projets.modifier_projet.cle: "nom de propriété vide"
-refus.projets.modifier_projet.corps: "titre, proprietes ou traduction_saisie attendus"
+refus.projets.modifier_projet.corps: "code, titre, proprietes ou traduction_saisie attendus"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie : true, false ou null (réglage du standard) attendu"
 refus.pdf.pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format (comme EPLAN) ; exporter sans PDF/A pour le zip"
 refus.pdf.pdfa_police: "PDF/A : police(s) non incorporée(s) : {liste}"
@@ -1925,6 +1926,8 @@ cli.revision.diff.aucun: aucun diff
 cli.revision.diff.premiere: première révision figée
 cli.revision.diff.resume: '{ajouts} ajout(s), {modifications} modification(s), {suppressions} suppression(s)'
 cli.revision.comparer.etat_courant: '{code} (état courant)'
+cli.revision.motif: "motif : {motif}"
+cli.revision.decrire.fait: "page {page} ({indice}) : {description}"
 cli.page.importer_dxf.calques_doubles: 'calque(s) {liste} d''un export de tableau importé(s) : le cadre et le cartouche de la page sont doublés (choisir les calques)'
 cli.page.importer_dxf.cotes: '{n} cote(s) ou renvoi(s) éclaté(s) en éléments graphiques'
 cli.page.importer_dxf.hachures: '{n} hachure(s) : pleine → surface remplie, à motif → lignes du motif'
@@ -2476,6 +2479,12 @@ aide.revision.comparer.-de: "indice de départ (vide : l'état courant)"
 aide.revision.comparer.-a: "indice d'arrivée (vide : l'état courant)"
 aide.revision.comparer.-autre_projet: "comparer avec un autre projet"
 aide.revision.comparer.-autre_profil: "profil de l'autre projet (défaut : le même)"
+aide.revision.figer.-motif: "motif de la modification des pages révisées"
+aide.revision.decrire: "description et motif de la modification d'une page révisée"
+aide.revision.decrire.-page: "page (=A1+S01/1)"
+aide.revision.decrire.-indice: "révision visée (défaut : la dernière figée)"
+aide.revision.decrire.-description: "description de la modification de la page (vide : celle de la révision)"
+aide.revision.decrire.-motif: "motif de la modification (vide : effacé)"
 aide.exporter: "exporter selon un gabarit d'export du standard"
 aide.exporter.-structure: "filtre de structure (+S01)"
 aide.rapport: "rapports en pages (formulaires du standard)"
@@ -2602,6 +2611,7 @@ annulation.type.accessoire_implantation: Accessoire
 annulation.type.bord_macro: Bord de macro
 annulation.type.page: Page
 annulation.type.autre: Objet
+annulation.type.commentaire: "Commentaire"
 cli.annulation.annuler: 'Annulé : {texte}'
 cli.annulation.retablir: 'Rétabli : {texte}'
 cli.annulation.pile_videe: 'pile d''annulation vidée jusqu''à cette opération'
@@ -2683,6 +2693,7 @@ refus.pages.copier_rapport: 'la page de rapport {page} ne se copie pas : elle na
 refus.macros.inserer_macro.numeros: '{n} numéro(s) de page pour {pages} page(s) de la macro'
 api.page_proprietes: 'une propriété de page attendue : {liste}'
 api.texte: '{cle} : texte attendu'
+api.pages_revision: "pages : objet {{page: {{description, motif}}}} attendu"
 cli.page.modifier.modifiee: 'page {avant} → {apres}'
 cli.page.appareils_suivent: '  appareils qui suivent : {liste}'
 cli.page.lot.entete: '{titre} : {n} page(s), {changees} changée(s), {conflits} conflit(s)'
@@ -2727,6 +2738,20 @@ aide.page.deplacer.-numeros: "numéro de chaque page, dans l'ordre donné"
 aide.page.deplacer.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
 aide.page.copier.-appareils: "mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)"
 aide.page.deplacer.-sans_appareils: "les appareils des pages ne suivent pas"
+aide.commentaire: "commentaires de relecture des pages, import des annotations d'un PDF relu"
+aide.commentaire.ajouter: "poser un commentaire sur une page"
+aide.commentaire.ajouter.-x: "mm depuis le bord gauche"
+aide.commentaire.ajouter.-y: "mm depuis le bord haut"
+aide.commentaire.ajouter.-points: "sommets suivants d'un polygone : x,y;x,y"
+aide.commentaire.lister: "commentaires du projet"
+aide.commentaire.lister.-page: "limiter à une page (=A1+S01/1)"
+aide.commentaire.modifier: "changer le texte ou l'état de relecture d'un commentaire"
+aide.commentaire.repondre: "répondre à un commentaire"
+aide.commentaire.supprimer: "supprimer un commentaire, ou tous ceux du projet, d'une page ou d'un état"
+aide.commentaire.supprimer.-tous: "tous les commentaires du projet"
+aide.commentaire.supprimer.-page: "ceux de cette page (=A1+S01/1)"
+aide.commentaire.importer: "reprendre les annotations d'un PDF relu comme commentaires"
+aide.commentaire.importer.-remplacer: "supprimer d'abord les commentaires importés d'un PDF"
 
 # Rechercher et remplacer (« Suchen », « Ersetzen » d'EPLAN), propriétés affichées près du symbole (« Anzeige »)
 refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste} ou prop.<nom>, chacune une fois'
@@ -2734,6 +2759,16 @@ refus.textes.valeur: 'textes du symbole : {nom} attend {liste}'
 refus.recherche.terme: 'rechercher : le terme cherché est vide'
 refus.recherche.categories: 'rechercher : catégories inconnues {inconnues} (attendu : {liste})'
 refus.recherche.resultat: 'remplacer : résultat inconnu {id}'
+refus.commentaires.texte: "texte de commentaire : {n} caractères au plus"
+refus.commentaires.texte_vide: "commentaire sans texte : saisir un texte"
+refus.commentaires.statut: "état de relecture inconnu : {statut} ({liste})"
+refus.commentaires.nombre: "commentaire : {nom} doit être un nombre (mm)"
+refus.commentaires.polygone: "commentaire en polygone : trois sommets au moins, [[x, y], …] en mm"
+refus.commentaires.forme: "forme de commentaire inconnue : {forme} ({liste})"
+refus.commentaires.taille: "commentaire en rectangle : largeur et hauteur positives"
+refus.commentaires.pdf_extra: "import des commentaires d'un PDF : installer l'extra « pdf » (pypdf)"
+refus.commentaires.pdf_illisible: "PDF illisible : {erreur}"
+refus.commentaires.inconnu: "commentaire inconnu : {ident}"
 recherche.refus.revision_figee: 'révision figée : elle ne change plus'
 recherche.refus.revision_ouverte: 'révision : sa description se règle dans Projet › Révisions'
 recherche.refus.page_rapport: 'page de rapport : nommée par son rapport'
@@ -2753,6 +2788,79 @@ cli.remplacer.fait: 'remplacé : {nom} {champ} : {avant} → {apres}'
 cli.remplacer.refuse: 'refusé : {nom} {champ} : {raison}'
 cli.remplacer.bilan: '{n} valeur(s) remplacée(s), {r} refusée(s)'
 cli.remplacer.simulation: 'simulation : rien n''est écrit'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'code de projet invalide : {code!r} (lettres, chiffres, _, . et -)'
+refus.organiser.confirmation: 'suppression non confirmée : retaper le code du projet ({code})'
+refus.organiser.verrou: 'projet {code} en cours d''utilisation : {qui} tient {quoi}'
+refus.organiser.supprimer_profondeur: 'suppression du projet : table {table} trop éloignée du projet'
+refus.organiser.version: 'version {numero!r} du standard inconnue ou non publiée dans le profil {profil}'
+refus.organiser.passage: 'passage au standard {vers} refusé : {n} problème(s), d''abord : {premier}'
+refus.organiser.repere_utilise: 'repère de structure {repere} utilisé ({detail}) : il ne se supprime pas'
+refus.organiser.position: 'position attendue (nombre entier, 0 : premier)'
+refus.organiser.confirmation_corps: 'confirmation : code du projet attendu'
+organiser.journal_suppression: 'suppression du projet et de {n} objet(s)'
+organiser.passage.langue: 'langue du projet {langue} absente du standard ({langues})'
+organiser.passage.cartouche: 'cartouche {code} absent du standard ({n} page(s))'
+organiser.passage.formulaire_garde: 'formulaire de page de garde {code} absent du standard'
+organiser.passage.formulaire_rapport: 'formulaire de rapport {code} absent du standard'
+organiser.passage.schema_controle: 'schéma de vérification {code} absent du standard : celui du standard s''appliquera'
+organiser.usage.page: 'pages'
+organiser.usage.appareil: 'appareils'
+organiser.usage.routage_lieu: 'routage'
+organiser.usage.trace_routage: 'tracés'
+organiser.usage.role: 'rôles'
+organiser.usage.cadre_structure: 'cadres de structure'
+cli.projet.renomme: 'projet {ancien} renommé {code}'
+cli.projet.supprimer.bilan: 'projet {code} « {titre} » : {pages} page(s), {appareils} appareil(s), {revisions} révision(s), {objets} objet(s) en tout'
+cli.projet.supprimer.confirmer: 'suppression définitive : relancer avec --confirmer {code}'
+cli.projet.supprime: 'projet {code} supprimé ({objets} objet(s))'
+cli.projet.standard.a_jour: 'projet {code} : déjà sur le standard {vers}'
+cli.projet.standard.passe: 'projet {code} : standard {de} → {vers}'
+cli.projet.standard.apercu: 'projet {code} : standard {de} → {vers} (aperçu, rien n''est écrit)'
+cli.projet.standard.bloquant: '  bloquant : {texte}'
+cli.projet.standard.avertissement: '  avertissement : {texte}'
+cli.structure.modifie: 'repère de structure {repere}'
+cli.structure.supprime: 'repère de structure {repere} supprimé'
+cli.structure.inutilises: '{n} repère(s) inutilisé(s) : {liste}'
+cli.structure.inutilises_aucun: 'aucun repère de structure inutilisé'
+cli.structure.ordre: 'ordre {aspect} : {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (inutilisé)'
+cli.structure.modifier.options: '--code ou --description attendu'
+cli.structure.supprimer.options: 'REPERE ou --inutilises attendu'
+refus.schemas.cadre_structure: 'cadre de structure : structure attendue (=A2+S02, sans &)'
+aide.projet.renommer: "changer le code du projet (Organiser › Renommer d'EPLAN)"
+aide.projet.supprimer: "supprimer définitivement le projet et tout son contenu (droit projet.supprimer)"
+aide.projet.supprimer.-confirmer: "le code du projet retapé : sans lui, seulement le bilan"
+aide.projet.standard: "passer le projet à la version active du standard de son profil"
+aide.projet.standard.-version: "numéro d'une version publiée (défaut : la version active)"
+aide.projet.standard.-simuler: "aperçu : ce qui bloquerait, rien n'est écrit"
+aide.structure.lister: "repères de structure dans leur ordre, inutilisés signalés"
+aide.structure.modifier: "renommer un repère (partout où il sert) ou changer sa description"
+aide.structure.modifier.-code: "nouveau code (sans le signe d'aspect)"
+aide.structure.modifier.-description: "vide : effacée"
+aide.structure.supprimer: "supprimer un repère inutilisé, ou tous (--inutilises)"
+aide.structure.supprimer.-inutilises: "tous les repères qu'aucune page ni aucun appareil n'utilise"
+aide.structure.supprimer.-simuler: "avec --inutilises : les lister sans les supprimer"
+aide.structure.deplacer: "placer un repère à un rang parmi ceux de son aspect (1 : premier)"
+aide.structure.trier: "trier les repères par code (ordre naturel : A2 avant A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & ou # ; défaut : tous"
+cli.commentaire.forme.texte: "texte"
+cli.commentaire.forme.rectangle: "rectangle"
+cli.commentaire.forme.polygone: "polygone"
+cli.commentaire.statut.aucun: "sans état"
+cli.commentaire.statut.en_cours: "en cours"
+cli.commentaire.statut.accepte: "accepté"
+cli.commentaire.statut.rejete: "rejeté"
+cli.commentaire.statut.annule: "annulé"
+cli.commentaire.statut.termine: "terminé"
+cli.commentaire.introuvable: "aucun commentaire ne commence par {id}"
+cli.commentaire.ambigu: "plusieurs commentaires commencent par {id} : donner plus de caractères"
+cli.commentaire.ajoute: "commentaire {id} posé sur {page}"
+cli.commentaire.aucun: "aucun commentaire"
+cli.commentaire.supprimer.quoi: "donner l'identifiant d'un commentaire, ou --tous, --page, --statut"
+cli.commentaire.supprimes: "{n} commentaire(s) supprimé(s)"
+cli.commentaire.importes: "{importes} commentaire(s) importé(s), {sautes} déjà importé(s), {hors_projet} hors des pages du projet, {supprimes} remplacé(s)"
 refus.implantation.portee: 'portée de zone « {valeur} » inconnue : {liste}'
 refus.implantation.regler_zone: '{designation} n''est pas une zone interdite'
 refus.implantation.zone_verrouillee: '{nom} : placement refusé dans la zone verrouillée {designation} (zone interdite au placement)'
@@ -2785,6 +2893,37 @@ aide.implantation.legende.-y: "légende de fenêtre : coin haut gauche (mm réel
 aide.implantation.placer.-largeur: "article sans dimensions : largeur saisie (mm, avant rotation)"
 aide.implantation.placer.-hauteur: "article sans dimensions : hauteur saisie (mm, avant rotation)"
 aide.implantation.objet.-portee: "zone interdite : perçage (défaut), placement (zone verrouillée) ou les deux"
+refus.reperes.echanger.meme: 'il faut deux appareils différents pour échanger leurs repères'
+refus.reperes.echanger.projets: 'les deux appareils ne sont pas dans le même projet'
+refus.reperes.echanger.imbrique: '{repere} est imbriqué dans une boîte noire : son repère suit celui de la boîte'
+refus.reperes.echanger.subordonne: 'un repère est subordonné à l''autre ({a}, {b}) : pas d''échange'
+refus.projets.nouvelle_fonction.type: 'définition {code} ({type}) : utiliser « tableau {commande} »'
+refus.projets.representation: 'type de représentation {valeur!r} : {liste}'
+refus.projets.representation.blindage: 'un blindage est de représentation normale ou externe, pas graphique'
+api.representation: 'representation attendue (normale, externe, graphique)'
+api.definition: 'definition attendue'
+api.avec_appareil: 'avec attendu (id de l''autre appareil)'
+cli.representation.graphique: graphique
+cli.appareil.fonction.ajoutee: '{repere} : fonction {nom} ({role}, non placée), points {points}'
+cli.appareil.fonction.principale: principale
+cli.appareil.fonction.auxiliaire: auxiliaire
+cli.appareil.echanger.fait: 'repères échangés : {a} ↔ {b}'
+cli.appareil.selection.besoins: '{repere} : fonctions {besoins}'
+cli.appareil.selection.aucun: '  aucun article ne convient'
+cli.appareil.selection.exacte: exacte
+cli.appareil.selection.couvre: couvre
+cli.appareil.selection.groupe: groupe
+cli.appareil.selection.en_trop: '+{n} fonction(s) libre(s)'
+cli.appareil.selection.actuel: ' (actuel)'
+aide.appareil.representation: "type de représentation des fonctions d'un appareil : normale, externe ou graphique"
+aide.appareil.representation.-fonction: "nom ou désignation de la fonction (défaut : toutes celles de l'appareil)"
+aide.appareil.fonction: "ajouter une fonction non placée d'une définition quelconque"
+aide.appareil.fonction.-nom: "nom de la fonction (défaut : le code de la définition)"
+aide.appareil.fonction.-designation: "désignation qui la distingue des autres fonctions de l'appareil"
+aide.appareil.echanger: "échanger les repères de deux appareils"
+aide.appareil.selection: "sélection d'appareils : articles qui conviennent aux fonctions de l'appareil"
+annulation.verbe.echanger: Échanger les repères de
+annulation.verbe.nouvelle_fonction: Nouvelle fonction
 refus.borniers.accessoire.position: 'position d''accessoire inconnue : {position} (avant, apres)'
 refus.borniers.accessoire.nombre: 'de 1 à 50 accessoires par borne'
 refus.borniers.accessoire.alignable: 'l''article {article} ({categorie}) n''est pas un accessoire alignable (catégorie accessoire/… ou attribut alignable)'

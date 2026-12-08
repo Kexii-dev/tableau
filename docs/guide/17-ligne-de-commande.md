@@ -51,12 +51,16 @@ chaque option est dans `--help`.
 | Commande | Pour |
 |---|---|
 | `projet creer`, `lister`, `montrer`, `modifier` | créer un projet, les lister, voir son contenu, ses propriétés |
+| `projet renommer`, `supprimer` | changer le code du projet ; le supprimer définitivement (`--confirmer CODE`) |
+| `projet standard` | passer le projet à la version active du standard (`--simuler` : aperçu) |
 | `projet base lister`, `nouveau`, `enregistrer` | les projets de base du profil : en partir, en écrire un |
 | `projet controler`, `schema-controle` | contrôler le projet ; voir ou changer son schéma de vérification |
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | les messages du contrôle : marquer traité, rouvrir, effacer les marquages sans objet |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | l'échange XML (voir [Exporter](13-exports.md)) |
 | `projet traduire` | remplir les langues manquantes depuis le dictionnaire |
 | `structure ajouter` | ajouter un repère de structure |
+| `structure lister`, `modifier`, `supprimer` | repères dans leur ordre ; renommer, décrire ; supprimer un inutilisé (`--inutilises` : tous) |
+| `structure deplacer`, `trier` | ordre des repères d'un aspect (l'ordre des pages suit) |
 
 ### Schéma
 
@@ -70,6 +74,7 @@ chaque option est dans `--help`.
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | les appareils ; `modifier` fait l'édition en masse (tout ou rien) |
 | `appareil numeroter` | numéroter les repères selon le standard |
 | `appareil externe`, `representations`, `vue-ensemble` | représentation externe, renvois de paire, vue d'ensemble |
+| `appareil representation`, `fonction`, `echanger`, `selection` | représentation normale, externe ou graphique, fonction non placée, échanger deux repères, sélection d'appareils |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
@@ -129,6 +134,8 @@ chaque option est dans `--help`.
 | `revision creer`, `figer`, `viser`, `montrer` | ouvrir, figer et viser une révision ; les lister |
 | `revision verifier`, `valider` | vérifié par et validé par, sur une révision figée ou une page |
 | `revision pages`, `nuages`, `comparer` | révisions de page, nuages, comparaison de deux révisions ou de deux projets |
+| `revision decrire` | description et motif de la modification d'une page révisée |
+| `commentaire ajouter`, `lister`, `modifier`, `repondre`, `supprimer`, `importer` | commentaires de relecture ; `importer` reprend les annotations d'un PDF relu |
 | `annuler`, `retablir`, `historique` | la pile d'annulation (voir [Annuler et rétablir](16-annuler.md)) |
 | `rechercher`, `remplacer` | chercher un texte dans le projet, le remplacer en une seule opération annulable (voir [Rechercher et remplacer dans le projet](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | les verrous ; `prendre --forcer` reprend celui d'un autre, `nettoyer` efface les expirés |

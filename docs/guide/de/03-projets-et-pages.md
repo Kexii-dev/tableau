@@ -22,6 +22,29 @@ die Startseite (**Datei › Startseite**).
 **Projekt › Projekteigenschaften…** zeigt Code, Profil und Sprache und erlaubt, den Titel und die freien
 Eigenschaften (Kunde, Auftragsnummer, Ort…) zu ändern. Das Schriftfeld und die Auswertungen lesen sie.
 
+## Ein Projekt umbenennen oder löschen {#renommer-ou-supprimer-un-projet}
+
+Wie das Menü «Organisieren» der Projektverwaltung von EPLAN:
+
+- **Projekt › Projekt umbenennen…** (oder Rechtsklick auf ein Projekt der Startseite) ändert seinen **Code**; er muss
+  im Profil eindeutig bleiben. Der Titel wird in den Projekteigenschaften geändert.
+- **Projekt › Projekt löschen…** (oder Rechtsklick auf ein Projekt der Startseite) löscht das Projekt **endgültig**,
+  mit allen Seiten, Betriebsmitteln, Revisionen und Auswertungen. Das Fenster zeigt, was verschwindet, und verlangt,
+  den **Projektcode erneut einzugeben**: Das Löschen geschieht nicht aus Versehen und lässt sich nicht rückgängig
+  machen. Nötig ist das Recht «Projekt löschen» (standardmässig Administrator); arbeitet ein anderer Benutzer im
+  Projekt (er hält eine Seite), wird das Löschen unter Nennung seines Namens abgelehnt. Das Protokoll hält das Löschen
+  fest.
+
+Um vorher eine Kopie zu behalten: Rechtsklick › **Projekt-XML exportieren**.
+
+## Auf den aktiven Standard umstellen {#passer-au-standard-actif}
+
+Ein Projekt folgt der Version des Standards seines Profils, die bei seiner Erstellung aktiv war. Wird eine neuere
+Version veröffentlicht, meldet es die Projektprüfung, und **Projekt › Auf aktiven Standard umstellen…** stellt das
+Projekt um (wie das Synchronisieren der Stammdaten in EPLAN). Das Fenster zeigt zuerst die aktuelle und die neue
+Version und was blockieren würde: ein Schriftfeld, ein Formular für Deckblatt oder Auswertung oder die Projektsprache,
+die in der neuen Version fehlen. Ein fehlendes Prüfschema ist nur eine Warnung: dann gilt das des Standards.
+
 ## Strukturkennzeichen {#reperes-de-structure}
 
 Die Strukturkennzeichen folgen der Norm IEC 81346, wie in EPLAN: `==` Funktionale Zuordnung, `=` Anlage,
@@ -30,6 +53,26 @@ Die Strukturkennzeichen folgen der Norm IEC 81346, wie in EPLAN: `==` Funktional
 
 **Projekt › Strukturkennzeichen…** listet sie mit ihrer Beschreibung auf. «+ Strukturkennzeichen» fügt eines hinzu.
 Jede Seite und jedes Betriebsmittel trägt seine Struktur; ein Betriebsmittel ohne Struktur übernimmt die seiner Seite.
+
+In dieser Liste, wie in der Strukturkennzeichenverwaltung von EPLAN:
+
+- **↑** und **↓** ändern die **Reihenfolge** eines Kennzeichens unter denen seines Aspekts; **Sortieren** ordnet sie
+  nach Code (`A2` vor `A10`). Der Seitenbaum und die Reihenfolge der Seiten folgen dieser Reihenfolge.
+- **✎** benennt das Kennzeichen um (überall, wo es verwendet wird) oder ändert seine Beschreibung.
+- **✕** löscht ein **nicht verwendetes** Kennzeichen (markiert «nicht verwendet»): keine Seite, kein Betriebsmittel,
+  keine Rolle und kein Strukturkasten nennt es. **Nicht verwendete löschen** entfernt sie alle, nach der Liste.
+
+Löschen oder Verschieben eines Kennzeichens lässt sich mit **Bearbeiten › Rückgängig** zurücknehmen.
+
+## Strukturkasten {#cadre-de-structure}
+
+**Einfügen › Strukturkasten** zeichnet ein strichpunktiertes Rechteck, das eine Struktur trägt, wie der Strukturkasten
+von EPLAN: zwei Ecken klicken, dann die Struktur eingeben (`=A2+S02`, ohne `&`). Ein im Kasten **erzeugtes**
+Betriebsmittel (gesetztes Symbol, vorgeschlagenes oder ohne Struktur eingegebenes Kennzeichen) erhält diese Struktur
+statt derjenigen der Seite, für die angegebenen Aspekte. So muss die Struktur nicht Betriebsmittel für Betriebsmittel
+eingegeben werden, wenn eine Seite einen Teil einer anderen Anlage oder eines anderen Orts zeigt. <kbd>E</kbd> auf dem
+Kasten ändert seine Struktur (bereits erzeugte Betriebsmittel behalten ihre); ein in der Strukturliste umbenanntes
+Kennzeichen wird im Kasten nachgeführt.
 
 ## Eine Seite hinzufügen {#ajouter-une-page}
 

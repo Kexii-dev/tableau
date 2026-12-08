@@ -286,6 +286,19 @@ def creer_app(url: str | None = None, acteur: str | None = None, ecriture: bool 
                         headers={"Cache-Control": "private, max-age=31536000, immutable",
                                  "X-Content-Type-Options": "nosniff"})
 
+    @app.get("/profils/{code}/definitions")
+    def definitions(code: str, s: S) -> list[dict[str, Any]]:
+        """Définitions de fonction du profil (la fenêtre des définitions de fonction d'EPLAN, pour « Nouvelle
+        fonction… » du navigateur d'appareils) : code, type, rôle, libellé, points logiques ; `creable` : faux pour les
+        types qui ont leur propre commande (bornes, câbles, fiches : `depot_projets.TYPES_DEDIES`)."""
+        from tableau.db.bibliotheque import DefinitionFonction
+        from tableau.db.depot_projets import TYPES_DEDIES
+
+        requete = select(DefinitionFonction).where(DefinitionFonction.profil_id == profil(s, code).id)
+        return [{"code": d.code, "type": d.type, "role": d.role, "libelle": d.libelle or {},
+                 "points": [p["nom"] for p in d.points_logiques or []], "creable": d.type not in TYPES_DEDIES}
+                for d in s.scalars(requete.order_by(DefinitionFonction.code))]
+
     @app.get("/profils/{code}/symboles")
     def symboles(code: str, s: S, representation: str | None = None) -> list[dict[str, Any]]:
         """Symboles de la bibliothèque du profil (code, nom multilingue, représentation, définition de fonction), par

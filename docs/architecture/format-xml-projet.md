@@ -107,7 +107,7 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
     <revision numero="1" indice="1.0" base-indice="…" evenement="validation" date="2026-11-15" figee-le="…"
               verifie-par="AB" verifie-le="2026-11-16" valide-par="CD" valide-le="2026-11-17">
       <description>…</description> <visas>{JSON}</visas> <instantane>{JSON}</instantane> <diff>{JSON}</diff>
-      <revision-page page="P2" nom="=A1+S01/1" indice="1.0" verifie-par="AB" verifie-le="2026-11-16"><champs>{JSON}</champs></revision-page>
+      <revision-page page="P2" nom="=A1+S01/1" indice="1.0" verifie-par="AB" verifie-le="2026-11-16"><champs>{JSON}</champs> <description>…</description> <motif>…</motif></revision-page>
     </revision>
   </revisions>
 </projet-tableau>
@@ -132,7 +132,7 @@ Liens particuliers :
 - `objet/@boite` : texte ou graphique libre d'une boîte noire de la même page (il la suit et disparaît avec elle).
 - `objet/textes` : texte multilingue d'un texte, d'une note ou d'un cadre (`<textes><texte langue="de">Not-Halt</texte></textes>`), à côté du texte saisi `contenu`.
 - `message/@schema` : message traité pour ce seul schéma de vérification ; absent, pour tous.
-- `revision-page` : révision de page (indice propre à la page, champs changés, vérifié et validé) ; `@page` désigne la page du fichier, `@nom` son nom au figeage (une page disparue depuis n'a plus de `@page`).
+- `revision-page` : révision de page (indice propre à la page, champs changés, vérifié et validé, description et motif de la modification de la page, facultatifs) ; `@page` désigne la page du fichier, `@nom` son nom au figeage (une page disparue depuis n'a plus de `@page`).
 - `bord-macro` : bord de macro (Makrokasten d'EPLAN) avec le nom de la macro, sa variante (A à P), son type (`fenetre` ou `symbole`) et son point d'insertion (`insertion-x`, `insertion-y`, en mm sur la page) ; `usage="referencant"` pour un bord référençant (absent : définissant) ; `attribution-manuelle="true"` et l'élément `objets` (JSON, `[table, "ref:<identifiant>"]`) pour les objets affectés à la main.
 - `ligne-liaison/sommet` : coudes d'une ligne de liaison dessinée, du premier bout vers le second ; `liaison/@type` : `angle`, `t` ou `double` (un autre type est refusé à l'import).
 - `insertion/@rotation` : macro tournée entière à l'insertion (0, 90, 180, 270) ; `insertion/@miroir="true"` : macro retournée ; `insertion/@liee` : insertion de la même macro dont celle-ci pose une autre représentation (implantation d'une macro de schéma), écrite après elle.

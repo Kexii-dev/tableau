@@ -86,7 +86,12 @@ rapports en pages (`GET|POST /projets/{id}/rapports`, `POST /projets/{id}/rappor
 `POST /rapports/{id}/generer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
 
 projet et structure, comme EPLAN : création d'un projet `POST /profils/{code}/projets` (droit `projet.creer`),
-repères de structure `POST /projets/{id}/structures` et `PATCH /projets/{id}/structures/{repère}` (renommer, décrire) ;
+code du projet `PATCH /projets/{id}` (`code`), suppression `GET /projets/{id}/suppression` (bilan) puis
+`DELETE /projets/{id}` (`confirmation` : le code retapé, droit `projet.supprimer`), passage au standard actif
+`GET|POST /projets/{id}/standard` ; repères de structure `POST /projets/{id}/structures` et
+`PATCH /projets/{id}/structures/{repère}` (renommer, décrire), `DELETE /projets/{id}/structures/{repère}` (inutilisé),
+`POST /projets/{id}/structures-inutilisees`, `POST /projets/{id}/structures/{repère}/deplacer`,
+`POST /projets/{id}/structures-trier` ;
 révisions du projet : `POST /projets/{id}/revisions` (ouvrir), `POST /revisions/{id}/figer` (constats avec leur état
 traité), `POST /revisions/{id}/viser`.
 
@@ -111,6 +116,11 @@ révisions de page, vérifié et validé, comme EPLAN : `GET /projets/{id}/revis
 `GET /pages/{id}/revisions` (indice de la page, indice en cours, historique), vérifié / validé de la page saisis à tout
 moment (`GET|PATCH /pages/{id}/verification`), `POST /revisions/{id}/verifier` et
 `POST /revisions/{id}/valider` (corps facultatif : `page`, `par`, `le` ; droits `revision.verifier`, `revision.valider`).
+Description et motif de la modification de chaque page révisée (lot B3) : corps facultatif de `POST /revisions/{id}/figer`
+(`motif`, `pages` : `{page: {description, motif}}`), `PATCH /revisions/{id}/pages/{page}` ensuite.
+Commentaires de relecture : `GET|DELETE /projets/{id}/commentaires`, `POST /pages/{id}/commentaires`,
+`PATCH|DELETE /commentaires/{id}`, `POST /commentaires/{id}/reponses`, import des annotations d'un PDF relu
+`POST /projets/{id}/commentaires.pdf` (corps `application/pdf`, `?remplacer=true`).
 
 variantes de symbole A à H, comme EPLAN : `POST /pages/{id}/placements` et `PATCH /placements/{id}` acceptent
 `variante` (A à D tournées de 0, 90, 180, 270°, E à H les mêmes en miroir) à la place de `rotation` et `miroir` ;
@@ -765,6 +775,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             return None if v is None else {"detenteur": v.detenteur, "pris_le": horodatage(v.pris_le),
                                            "a_moi": v.detenteur == qui(s)}
 
+        from tableau.db.depot_organiser import reperes_utilises
+
+        utilises = reperes_utilises(s, p)
         return {
             "projet": {"id": str(p.id), "code": p.code, "titre": p.titre, "langue": langue,
                        "cartouches": [c.code for c in dp.moteur_projet(p).standard.cartouches],
@@ -773,7 +786,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                  for v in dp.moteur_projet(p).standard.revision.visas],
                        "formulaires": [{"code": f.code, "libelle": _texte_interface(f.libelle, langue) if f.libelle else f.code,
                                         "usage": f.usage} for f in dp.moteur_projet(p).standard.formulaires]},
-            "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else ""}
+            "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else "",
+                            "rang": r.ordre, "utilise": r.id in utilises}
                            for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code))],
             "pages": [{"id": str(x.id), "nom_complet": ds.nom_page(x), "numero": x.numero, "nom": _texte(x.nom, langue) if x.nom else "",
                        "type": x.type, "structure": texte_structure(x), "rang": sc.rang_page.get(x.id),
@@ -797,6 +811,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                           "designation": f.designation, "principale": f.est_principale,
                                           "definition": f.definition.code if f.definition else None, "type": f.type,
                                           "externe": bool((f.proprietes or {}).get("externe")),
+                                          "graphique": bool((f.proprietes or {}).get("graphique")),
                                           "symboles": [{"code": sy.code, "nom": sy.nom or {}, "representation": sy.representation,
                                                         "variantes": list(sy.admises)}
                                                        for sy in ds.symboles_proposes(s, f)],
@@ -826,7 +841,13 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             "controles": _controles(p),
             "nuages": _depuis_schema(p, sc),
             "traduction_saisie": _traduction_saisie(p),
+            "commentaires": _commentaires(s, p),
         }
+
+    def _commentaires(s: Session, p: Projet) -> list[dict[str, Any]]:
+        from tableau.db.commentaires import commentaires, en_dict
+
+        return [en_dict(c) for c in commentaires(s, p)]
 
     def _traduction_saisie(p: Projet) -> dict[str, Any]:
         """Traduction à la saisie : `projet` (réglage du projet, vide : celui du standard) et `active`."""
@@ -966,13 +987,18 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return _revision(dp.nouvelle_revision(s, objet(s, Projet, ident), str(corps.get("description") or ""), evenement, le))
 
     @app.post("/revisions/{ident}/figer")
-    def figer_revision(ident: str, s: E) -> dict[str, Any]:
+    def figer_revision(ident: str, s: E, corps: BF) -> dict[str, Any]:
         """Fige la révision ouverte (droit `revision.figer`) : instantané, diff, révisions de page. Renvoie la révision et
-        les constats du projet, chacun avec son état traité (gestion des messages). Comme `tableau revision figer`."""
+        les constats du projet, chacun avec son état traité (gestion des messages). Comme `tableau revision figer`.
+        Corps facultatif : `motif` (motif de la modification des pages révisées) et `pages` (id ou nom de page →
+        `{"description", "motif"}`), comme la fenêtre « Beschreibung der Seitenänderung » d'EPLAN."""
         from tableau.db.projets import Revision
 
         r = objet(s, Revision, ident)
-        constats = dp.figer_revision(s, r)
+        pages = corps.get("pages") or None
+        if pages is not None and not (isinstance(pages, dict) and all(isinstance(v, dict) for v in pages.values())):
+            raise refus_http(422, "api.pages_revision")
+        constats = dp.figer_revision(s, r, pages, corps.get("motif") or None)
         return {"revision": _revision(r), "constats": constats_et_messages(s, r.projet, constats)}
 
     @app.post("/revisions/{ident}/viser")
@@ -985,6 +1011,92 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         _signataire(s, corps, "initiales")
         dp.viser(s, r, str(corps.get("etape") or ""))
         return _revision(r)
+
+    @app.patch("/revisions/{ident}/pages/{page}")
+    def decrire_revision_page(ident: str, page: str, s: E, corps: B) -> dict[str, Any]:
+        """Description et motif de la modification d'une page dans une révision figée (« Revisionsdaten
+        nachbearbeiten » d'EPLAN). Corps : `description`, `motif` (présents seulement ; vide : effacé). Droit
+        `revision.figer`. Comme `tableau revision decrire`."""
+        from tableau.db.projets import Revision
+        from tableau.db.revisions_pages import en_dict, modifier_donnees_page
+
+        r = objet(s, Revision, ident)
+        e = modifier_donnees_page(s, r, objet(s, Page, page), *(str(corps[k] or "") if k in corps else None
+                                                                for k in ("description", "motif")))
+        return _revision_page(en_dict(e))
+
+    # --- commentaires de relecture (Kommentare d'EPLAN) ----------------------------------------------
+
+    @app.get("/projets/{ident}/commentaires")
+    def lister_commentaires(ident: str, s: L, page: str | None = None, statut: str | None = None) -> list[dict[str, Any]]:
+        """Commentaires du projet (lisibles), dans l'ordre des pages ; `page` (id), `statut` : filtres."""
+        from tableau.db.commentaires import commentaires, en_dict
+
+        p = objet(s, Projet, ident)
+        return [en_dict(c) for c in commentaires(s, p, objet(s, Page, page) if page else None, statut or None)]
+
+    @app.post("/pages/{ident}/commentaires")
+    def nouveau_commentaire(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Pose un commentaire. Corps : `forme` (texte, rectangle, polygone), `x`, `y` (mm), `texte`, `largeur`,
+        `hauteur` (rectangle), `points` (`[[x, y], …]`, polygone), `statut`. L'auteur est l'utilisateur."""
+        from tableau.db.commentaires import ajouter_commentaire, en_dict
+
+        _verbe(s, "ajouter")
+        c = ajouter_commentaire(s, objet(s, Page, ident), str(corps.get("texte") or ""), nombre(corps, "x"), nombre(corps, "y"),
+                                str(corps.get("forme") or "texte"), nombre_facultatif(corps, "largeur"),
+                                nombre_facultatif(corps, "hauteur"), corps.get("points"), str(corps.get("statut") or "aucun"))
+        return en_dict(c)
+
+    @app.patch("/commentaires/{ident}")
+    def modifier_commentaire_api(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Change `texte`, `statut`, la place (`x`, `y`), la taille (`largeur`, `hauteur`) ou les `points`."""
+        from tableau.db.commentaires import en_dict, modifier_commentaire
+        from tableau.db.schemas import Commentaire
+
+        c = modifier_commentaire(s, objet(s, Commentaire, ident), corps.get("texte"), corps.get("statut"),
+                                 nombre_facultatif(corps, "x"), nombre_facultatif(corps, "y"),
+                                 nombre_facultatif(corps, "largeur"), nombre_facultatif(corps, "hauteur"), corps.get("points"))
+        return en_dict(c)
+
+    @app.post("/commentaires/{ident}/reponses")
+    def repondre_commentaire(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Ajoute une réponse (`texte`) au nom de l'utilisateur, datée de maintenant."""
+        from tableau.db.commentaires import en_dict, repondre
+        from tableau.db.schemas import Commentaire
+
+        _verbe(s, "modifier")
+        return en_dict(repondre(s, objet(s, Commentaire, ident), str(corps.get("texte") or "")))
+
+    @app.delete("/commentaires/{ident}")
+    def supprimer_commentaire_api(ident: str, s: E) -> dict[str, Any]:
+        from tableau.db.commentaires import supprimer_commentaire
+        from tableau.db.schemas import Commentaire
+
+        supprimer_commentaire(s, objet(s, Commentaire, ident))
+        return {"supprimes": 1}
+
+    @app.delete("/projets/{ident}/commentaires")
+    def supprimer_commentaires_api(ident: str, s: E, page: str | None = None, statut: str | None = None,
+                                   origine: str | None = None) -> dict[str, Any]:
+        """Supprime d'un coup les commentaires du projet, d'une page (`page` : id), d'un état ou d'une origine (`pdf`,
+        `tableau`), comme à la fin d'une relecture dans EPLAN. Le projet doit être lu en entier."""
+        from tableau.db.commentaires import supprimer_commentaires
+
+        p = projet_entier(s, ident)
+        _verbe(s, "supprimer")
+        return {"supprimes": supprimer_commentaires(s, p, objet(s, Page, page) if page else None, statut or None, origine or None)}
+
+    @app.post("/projets/{ident}/commentaires.pdf")
+    def importer_commentaires_pdf(ident: str, s: E, contenu: Annotated[bytes, Body(media_type="application/pdf")],
+                                  remplacer: bool = False) -> dict[str, Any]:
+        """Reprend les annotations d'un PDF relu comme commentaires (« Kommentare importieren » d'EPLAN) : le corps est
+        le PDF, téléversé tel quel. `remplacer` : supprimer d'abord les commentaires importés d'un PDF. Rend
+        `importes`, `sautes` (déjà importés), `hors_projet`, `supprimes`."""
+        from tableau.db.commentaires import importer_pdf
+
+        p = projet_entier(s, ident)
+        _verbe(s, "importer")
+        return importer_pdf(s, p, contenu, remplacer)
 
     def _controles(p: Projet) -> dict[str, Any]:
         """Schéma de vérification du projet et schémas proposés par le standard (panneau des contrôles)."""
@@ -1381,6 +1493,88 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         r = dp.modifier_repere_structure(s, p, aspect, c, corps.get("code") if "code" in corps else None,
                                          corps.get("description") if "description" in corps else None)
         return {"structure": r.texte}
+
+    @app.delete("/projets/{ident}/structures/{repere}")
+    def supprimer_repere_structure(ident: str, repere: str, s: E) -> dict[str, Any]:
+        """Supprime un repère de structure **inutilisé** (ni page, ni appareil, ni routage, ni rôle, ni cadre de
+        structure) ; 422 sinon, avec ce qui l'utilise. Comme `tableau structure supprimer`."""
+        from tableau.db.depot_organiser import supprimer_repere_structure as supprimer
+
+        p = objet(s, Projet, ident)
+        lu = dp.lire_structure(repere)
+        if len(lu) != 1:
+            raise refus_http(422, "api.un_repere_structure", repere=repere)
+        ((aspect, c),) = lu.items()
+        supprimer(s, p, aspect, c)
+        return {"supprime": f"{aspect}{c}"}
+
+    @app.post("/projets/{ident}/structures-inutilisees")
+    def supprimer_structures_inutilisees(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Supprime tous les repères de structure inutilisés (`simuler` : la liste seulement). Comme
+        `tableau structure supprimer --inutilises`."""
+        from tableau.db.depot_organiser import supprimer_reperes_inutilises
+
+        simuler = bool(corps.get("simuler"))
+        return {"simulation": simuler,
+                "structures": supprimer_reperes_inutilises(s, objet(s, Projet, ident), simuler=simuler)}
+
+    @app.post("/projets/{ident}/structures/{repere}/deplacer")
+    def deplacer_repere_structure(ident: str, repere: str, s: E, corps: B) -> dict[str, Any]:
+        """Ordre des repères d'un aspect (glisser dans la gestion des structures d'EPLAN) : corps `position` (rang
+        parmi ceux de l'aspect, 0 : premier). L'ordre des pages suit."""
+        from tableau.db.depot_organiser import deplacer_repere_structure as deplacer
+
+        p = objet(s, Projet, ident)
+        lu = dp.lire_structure(repere)
+        if len(lu) != 1:
+            raise refus_http(422, "api.un_repere_structure", repere=repere)
+        position = nombre(corps, "position")
+        if position != int(position):
+            raise ErreurDepot(msg("refus.organiser.position"))
+        ((aspect, c),) = lu.items()
+        return {"structure": f"{aspect}{c}", "rang": deplacer(s, p, aspect, c, int(position))}
+
+    @app.post("/projets/{ident}/structures-trier")
+    def trier_structures(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Trie les repères par code (ordre naturel), d'un aspect (`aspect`) ou de tous."""
+        from tableau.db.depot_organiser import trier_reperes_structure
+
+        trier_reperes_structure(s, objet(s, Projet, ident), corps.get("aspect") or None)
+        return {"trie": corps.get("aspect") or "tous"}
+
+    @app.get("/projets/{ident}/suppression")
+    def apercu_suppression(ident: str, s: L) -> dict[str, Any]:
+        """Ce que supprimerait la suppression du projet (pages, appareils, révisions, objets), pour la confirmation."""
+        from tableau.db.depot_organiser import bilan_suppression
+
+        return bilan_suppression(s, objet(s, Projet, ident)).en_dict()
+
+    @app.delete("/projets/{ident}")
+    def supprimer_projet(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Supprime **définitivement** le projet et tout son contenu (droit `projet.supprimer`). Corps : `confirmation`,
+        le code du projet retapé (sinon 422). 409 si un autre utilisateur y tient un verrou. Non annulable. Comme
+        `tableau projet supprimer --confirmer CODE`."""
+        from tableau.db.depot_organiser import supprimer_projet as supprimer
+
+        if not isinstance(corps.get("confirmation"), str):
+            raise ErreurDepot(msg("refus.organiser.confirmation_corps"))
+        return supprimer(s, objet(s, Projet, ident), corps["confirmation"]).en_dict() | {"supprime": True}
+
+    @app.get("/projets/{ident}/standard")
+    def apercu_standard(ident: str, s: L, version: str | None = None) -> dict[str, Any]:
+        """Passage du projet à la version active du standard (ou `version`) : de, vers, ce qui bloquerait."""
+        from tableau.db.depot_organiser import _version_visee, verifier_passage
+
+        p = objet(s, Projet, ident)
+        return verifier_passage(s, p, _version_visee(s, p, version)).en_dict()
+
+    @app.post("/projets/{ident}/standard")
+    def passer_standard(ident: str, s: E, corps: BF) -> dict[str, Any]:
+        """Passe le projet à la version active du standard de son profil (corps `version` : une autre version
+        publiée) ; 422 si un code cité par le projet manque. Comme `tableau projet standard`."""
+        from tableau.db.depot_organiser import passer_standard as passer
+
+        return passer(s, objet(s, Projet, ident), corps.get("version") or None).en_dict()
 
     @app.post("/projets/{ident}/pages")
     def nouvelle_page(ident: str, s: E, corps: B) -> dict[str, str]:
@@ -2914,6 +3108,51 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         dp.regler_externe(s, f, bool(corps["externe"]))
         return {"id": ident, "externe": bool(f.proprietes.get("externe"))}
 
+    @app.patch("/fonctions/{ident}/representation")
+    def representation_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Type de représentation d'une fonction (Darstellungsart d'EPLAN) : corps `representation` — `normale`,
+        `externe` ou `graphique` (dessin seul : évalué comme une externe, hors liste de liaisons, contrôles et
+        nomenclature). Comme `tableau appareil representation`."""
+        if not isinstance(corps.get("representation"), str):
+            raise refus_http(422, "api.representation")
+        f = objet(s, Fonction, ident)
+        dp.regler_representation(s, f, corps["representation"])
+        return {"id": ident, "representation": dp.representation_fonction(f)}
+
+    @app.post("/appareils/{ident}/fonctions")
+    def nouvelle_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Fonction non placée d'une définition quelconque (« Neu » du navigateur d'appareils d'EPLAN) : corps
+        `definition` (code de la définition de fonction du profil), `nom`, `designation` (facultatifs). Comme
+        `tableau appareil fonction`."""
+        if not corps.get("definition"):
+            raise refus_http(422, "api.definition")
+        _verbe(s, "nouvelle_fonction")
+        f = dp.nouvelle_fonction(s, objet(s, Appareil, ident), str(corps["definition"]), corps.get("nom") or None,
+                                 corps.get("designation") or None)
+        return {"id": str(f.id), "nom": f.nom, "designation": f.designation, "principale": f.est_principale,
+                "points": [pt.marquage for pt in f.points]}
+
+    @app.post("/appareils/{ident}/echanger")
+    def echanger_reperes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Échanger les repères de deux appareils (« BMK tauschen » d'EPLAN) : corps `avec` (id de l'autre appareil).
+        Chacun prend le repère complet de l'autre, en une opération (un seul Ctrl+Z). Comme `tableau appareil echanger`."""
+        from tableau.db.depot_reperes import echanger_reperes as echanger
+
+        if not corps.get("avec"):
+            raise refus_http(422, "api.avec_appareil")
+        a, b = objet(s, Appareil, ident), objet(s, Appareil, str(corps["avec"]))
+        _verbe(s, "echanger")
+        ra, rb = echanger(s, a, b)
+        return {"id": ident, "repere": ra, "avec": str(b.id), "repere_avec": rb}
+
+    @app.get("/appareils/{ident}/selection")
+    def selection_appareils(ident: str, s: L) -> dict[str, Any]:
+        """Sélection d'appareils (« Geräteauswahl » d'EPLAN) : les articles du profil dont le modèle de fonctions
+        convient aux fonctions de l'appareil, les plus proches d'abord (`depot_selection.selection_appareils`)."""
+        from tableau.db.depot_selection import selection_appareils as selection
+
+        return selection(s, objet(s, Appareil, ident), LANGUE.get())
+
     @app.post("/pages/{ident}/objets")
     def nouvel_objet(ident: str, s: E, corps: B) -> dict[str, str]:
         """Dessin libre, sur toute page. Corps : `type` (texte, note, cadre, ligne, rectangle, cercle, ellipse,
@@ -3192,13 +3431,18 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         et/ou `proprietes` (`{"client": "ACME", "commande": ""}` : fusionnées ; une valeur vide retire la propriété),
         et/ou `traduction_saisie` (traduction à la saisie, « Bei Eingabe übersetzen » d'EPLAN : `true`, `false`, ou `null`
         pour suivre le standard). Comme `tableau projet modifier`."""
-        if "titre" not in corps and "proprietes" not in corps and "traduction_saisie" not in corps:
+        if not {"titre", "proprietes", "traduction_saisie", "code"} & set(corps):
             raise ErreurDepot(msg("refus.projets.modifier_projet.corps"))
         if corps.get("proprietes") is not None and not isinstance(corps["proprietes"], dict):
             raise ErreurDepot(msg("refus.projets.modifier_projet.corps"))
         if "traduction_saisie" in corps and corps["traduction_saisie"] not in (True, False, None):
             raise ErreurDepot(msg("refus.projets.modifier_projet.traduction_saisie"))
-        p = dp.modifier_projet(s, objet(s, Projet, ident), corps.get("titre") if "titre" in corps else None,
+        p = objet(s, Projet, ident)
+        if "code" in corps:  # Organiser › Renommer d'EPLAN : le code du projet
+            from tableau.db.depot_organiser import renommer_projet
+
+            renommer_projet(s, p, str(corps.get("code") or ""))
+        p = dp.modifier_projet(s, p, corps.get("titre") if "titre" in corps else None,
                                corps.get("proprietes"), traduction_saisie=corps.get("traduction_saisie", dp.INCHANGE))
         return {"id": ident, "code": p.code, "titre": p.titre, "proprietes": p.proprietes,
                 "traduction_saisie": _traduction_saisie(p)}
