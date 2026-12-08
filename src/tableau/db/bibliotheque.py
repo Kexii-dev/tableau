@@ -113,6 +113,11 @@ class Article(Versionne, Trace, Base):
     """Câble confectionné : fiches comprises, [{"nom": "X1", "article": "fab:ref"}]."""
     pe_multiples: Mapped[bool] = mapped_column(Boolean, default=False)
     """Câble : plusieurs conducteurs PE admis (« Mehrere PE-Adern zulässig » d'EPLAN), repris par le câble posé."""
+    abandonne: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    """Article abandonné (« Auslaufartikel » d'EPLAN), migration 0071 : signalé par le contrôle du projet."""
+    remplacant: Mapped[str | None] = mapped_column(String(250))
+    """Clé `fabricant:référence` de l'article de remplacement (« Ersatzartikel » d'EPLAN), proposé par « Changer
+    d'article »."""
     masque: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     """Masqué (gestion des articles de l'atelier, `masques` de `articles/atelier.yaml`) ou retiré des fichiers mais
     encore employé par un projet : gardé pour les projets, plus proposé à la sélection (recherche, liste)."""

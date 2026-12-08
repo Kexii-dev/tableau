@@ -1186,6 +1186,8 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .at-badge.surcharge { background: var(--avert); color: var(--surface); }
 .at-badge.masque { background: var(--surface-2); border: 1px solid var(--bord); color: var(--texte-2); }
 .at-articles li.masque .at-cle, .at-articles li.masque .at-designation { color: var(--texte-2); text-decoration: line-through; }
+.at-badge.abandonne { background: var(--avert-fond); border: 1px solid var(--avert); color: var(--avert); }
+.at-articles li.abandonne .at-cle { text-decoration: line-through; }
 .at-tete-ligne { display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; }
 
 /* --- Mouvement réduit : pas d'animation ni de transition ------------------------------------------------------ */

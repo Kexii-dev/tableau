@@ -40,7 +40,7 @@ chaque option est dans `--help`.
 | `biblio chercher` | chercher un article (référence, identifiant, référence fournisseur) |
 | `biblio importer` | convertir un catalogue fabricant BMEcat ou EDZ en fichier d'articles du profil ; l'EDZ (zip ou 7-Zip, celui d'EPLAN Data Portal) peut rester dans le zip téléchargé de CADENAS PARTcommunity, dont le modèle STEP est signalé, à mailler avec `biblio step` |
 | `biblio step` | mailler le modèle 3D STEP d'un fabricant (demande l'extra `step`) |
-| `biblio articles` | gestion des articles : tous les articles du profil, masqués compris, avec leur fichier et leur origine (`--filtre atelier\|fichier\|surcharge\|masque`) |
+| `biblio articles` | gestion des articles : tous les articles du profil, masqués compris, avec leur fichier et leur origine (`--filtre atelier\|fichier\|surcharge\|masque\|abandonne`, `--propriete "In>=10;fabricant=acme"`) |
 | `biblio supprimer`, `masquer`, `afficher`, `original` | supprimer un article de l'atelier ou masquer un article d'un autre fichier (`--confirmer` s'il est employé par un projet) ; l'afficher à nouveau ; retirer sa surcharge |
 | `repere verifier`, `convertir` | vérifier des repères selon le standard ; convertir d'anciens repères |
 | `regles lister`, `schema` | le catalogue des règles de contrôle ; le schéma de vérification d'un profil |
@@ -126,7 +126,7 @@ chaque option est dans `--help`.
 | Commande | Pour |
 |---|---|
 | `nomenclature` | la nomenclature calculée |
-| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer` | les rapports en pages (voir [Rapports](09-rapports-et-nomenclatures.md)) |
+| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | les rapports en pages (voir [Rapports](09-rapports-et-nomenclatures.md)) |
 | `exporter` | une liste d'après un gabarit d'export du profil |
 | `pdf` | le PDF du projet |
 

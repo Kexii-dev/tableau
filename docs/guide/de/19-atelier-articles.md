@@ -85,9 +85,15 @@ Sicherheitsregeln:
 
 Wie die Artikelverwaltung von EPLAN zeigt die linke Liste **alle** Artikel des Profils, und jeder öffnet sich zum
 Bearbeiten, woher er auch stammt. Ein Kennzeichen nennt die Herkunft: **Werkstatt** (von der Werkstatt geschrieben),
-**überschrieben** (Artikel aus einer anderen Datei, hier geändert), **ausgeblendet** (durchgestrichen). Der Tooltip
-nennt die Datei. Die Liste **Filter** darüber zeigt nur die Artikel der Werkstatt, die aus anderen Dateien, die
-überschriebenen oder die ausgeblendeten.
+**überschrieben** (Artikel aus einer anderen Datei, hier geändert), **ausgeblendet** (durchgestrichen),
+**ausgelaufen** (Bestellnummer durchgestrichen). Der Tooltip nennt die Datei. Die Liste **Filter** darüber zeigt nur
+die Artikel der Werkstatt, die aus anderen Dateien, die überschriebenen, die ausgeblendeten oder die ausgelaufenen.
+
+**Eigenschaftsfilter** (unter dem Filter): Bedingungen `Name Operator Wert`, durch `;` getrennt, alle erfüllt, wie die
+Filter der Artikelverwaltung von EPLAN. `Name` ist eine Eigenschaft des Artikels (`fabricant`, `reference`,
+`categorie`, `fixation`, `classe_etim`, `classe_eclass`, `abandonne`, `masque`, `remplacant`) oder eine
+technische Eigenschaft (`In`, `Un`, `couleur`…); `Operator` ist `=`, `!=`, `<`, `<=`, `>`, `>=` oder `~` (enthält).
+Beispiele: `In>=16` (numerisch, die Einheit wird übergangen), `fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`.
 
 Rechtsklick auf einen Artikel (oder **Umschalt+F10**, Menütaste; **Entf** zum Löschen):
 
@@ -120,6 +126,8 @@ In der Befehlszeile:
 
 ```
 tableau biblio articles demo --filtre surcharge          # die Liste, mit der Datei jedes Artikels
+tableau biblio articles demo --filtre abandonne          # die Auslaufartikel (und ihr Ersatz)
+tableau biblio articles demo --propriete "In>=16;fabricant=acme"
 tableau --acteur DR biblio masquer demo acme:TB-2.5-PE --confirmer
 tableau --acteur DR biblio afficher demo acme:TB-2.5-PE
 tableau --acteur DR biblio supprimer demo maison:BP-ESSAI
@@ -128,13 +136,29 @@ tableau --acteur DR biblio original demo acme:TB-2.5-GR  # Überschreibung entfe
 
 Das Format dieser beiden Listen beschreibt das Profilformat (`docs/architecture/format-profil.md` im Repository).
 
+### Auslaufartikel und Ersatzartikel {#article-abandonne-et-article-de-remplacement}
+
+Wie der «Auslaufartikel» von EPLAN wird ein nicht mehr lieferbarer Artikel im Register Artikel als **Auslaufartikel**
+markiert, mit seinem **Ersatzartikel** (`Hersteller:Typ`), falls es einen gibt. Der Artikel bleibt verwendbar und die
+Projekte, die ihn verwenden, ändern sich nicht, aber:
+
+- die Projektprüfung meldet jedes Betriebsmittel, das ihn trägt (Prüfung `appareil.article_abandonne`, Warnung, wie
+  die Prüfung 007024 von EPLAN), mit dem Ersatzartikel, wenn er bekannt ist;
+- **Artikel tauschen…** (Rechtsklick auf das Betriebsmittel) schlägt den Ersatzartikel vor;
+- die Stückliste kennzeichnet ihn (Spalte `abandonne` der Formulare, «ausgelaufen» in `tableau nomenclature`);
+- die Prüfung der Bibliothek kontrolliert die Ersatzartikel wie EPLAN (502044 bis 502047): Ersatz unbekannt oder im
+  Kreis (Fehler), Ersatz bei einem Artikel, der nicht ausgelaufen ist (Warnung), Auslaufartikel ohne Ersatz
+  (Information).
+
+In einer Artikeldatei sind es die Felder `abandonne: true` und `remplacant: Hersteller:Typ`.
+
 ## Das Datenblatt ausfüllen {#remplir-la-fiche}
 
 **Register Artikel**: Hersteller (aus der Liste gewählt, oder «Neuer Hersteller…» mit Kürzel und Name),
 Bestellnummer, Bezeichnungen auf Französisch, Deutsch und Englisch, Kategorie (die des Profils werden vorgeschlagen;
 ihr erstes Segment ergibt den Kennbuchstaben des BMK, siehe [Symbole und Betriebsmittel](04-symboles-et-appareils.md)),
-Befestigung (Tragschiene 35, geschraubt, Tür…), Abmessungen, Abstände, Eigenschaften (`In` = `16 A`, `Un` = `230 V AC`…)
-und Bemerkungen.
+Befestigung (Tragschiene 35, geschraubt, Tür…), Abmessungen, Abstände, Eigenschaften (`In` = `16 A`, `Un` = `230 V AC`…),
+Auslaufartikel und Ersatzartikel (siehe oben) und Bemerkungen.
 
 **Register Anschlüsse**: die **Anschlusspunkte** (Bezeichnung und Lage in mm: `x` von links, `y` von der Unterkante der
 Front, Tiefe hinter ihr) und die **Funktionsschablone**: für jede Funktion ihre Definition (Klemme, Hauptstrompol,

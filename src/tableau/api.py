@@ -138,6 +138,10 @@ def _article(a: Article, detail: bool = False) -> dict[str, Any]:
     d = {"cle": a.cle, "designation": a.designation, "categorie": a.categorie, "version": a.version}
     if a.masque:
         d["masque"] = True  # gestion des articles : gardé pour les projets, plus proposé à la sélection
+    if a.abandonne:
+        d["abandonne"] = True  # article abandonné (« Auslaufartikel » d'EPLAN) : employable, signalé par le contrôle
+    if a.remplacant:
+        d["remplacant"] = a.remplacant
     if detail:
         d.update(
             attributs=a.attributs, dimensions=a.dimensions, modele_3d=a.modele_3d, fixation=a.fixation, est_ensemble=a.est_ensemble,

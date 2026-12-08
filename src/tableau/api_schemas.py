@@ -90,7 +90,7 @@ page de garde (`POST /projets/{id}/pages` avec `type: garde` et `formulaire`) et
 `PATCH /objets/{id}` : contenu, textes multilingues `textes`, taille, style et épaisseur du trait, hauteur `taille_texte`,
 `angle` et `alignement` (gauche, centre, droite) d'un texte, `rempli` d'une forme fermée) ;
 rapports en pages (`GET|POST /projets/{id}/rapports`, `POST /projets/{id}/rapports/actualiser`,
-`POST /rapports/{id}/generer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
+`POST /rapports/{id}/generer`, `POST /rapports/{id}/figer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
 
 projet et structure, comme EPLAN : création d'un projet `POST /profils/{code}/projets` (droit `projet.creer`),
 code du projet `PATCH /projets/{id}` (`code`), suppression `GET /projets/{id}/suppression` (bilan) puis
@@ -259,7 +259,7 @@ def _rapport(r) -> dict[str, Any]:
 
     pages = sorted(r.pages, key=lambda p: p.ordre)
     return {"id": str(r.id), "formulaire": r.formulaire, "numero": r.numero, "structure": r.structure, "filtre": r.filtre,
-            "genere_le": horodatage(r.genere_le),
+            "genere_le": horodatage(r.genere_le), "fige": bool(r.fige),
             "pages": [{"id": str(p.id), "nom_complet": nom_page(p)} for p in pages]}
 
 
@@ -1489,6 +1489,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def generer_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
         r = objet(s, Rapport, ident)
         dr.generer(s, r)
+        return _rapport(r)
+
+    @app.post("/rapports/{ident}/figer")
+    def figer_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Fige le rapport (`fige`, vrai par défaut) ou le dégèle (`fige: false`), comme « Auswertung einfrieren »
+        d'EPLAN : figé, ses pages ne sont plus régénérées."""
+        r = objet(s, Rapport, ident)
+        dr.figer_rapport(s, r, bool(corps.get("fige", True)))
         return _rapport(r)
 
     @app.delete("/rapports/{ident}")

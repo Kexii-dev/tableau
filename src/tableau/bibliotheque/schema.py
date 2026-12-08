@@ -545,6 +545,12 @@ class Article(Modele):
     pe_multiples: bool = Field(default=False, exclude_if=lambda v: not v)
     """Câble : plusieurs conducteurs PE admis (« Mehrere PE-Adern zulässig » d'EPLAN) ; sinon, plus d'une connexion PE
     coupée par le câble est signalée (`cable.pe_multiples`, message 003013 d'EPLAN)."""
+    abandonne: bool = Field(default=False, exclude_if=lambda v: not v)
+    """Article abandonné (« Auslaufartikel », propriété 22258 d'EPLAN) : plus livré ; il reste employable, mais le
+    contrôle du projet signale les appareils qui le portent (`appareil.article_abandonne`, comme 007024 d'EPLAN)."""
+    remplacant: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Article de remplacement (`fabricant:référence`, « Ersatzartikel » d'EPLAN) : proposé d'office par « Changer
+    d'article » quand l'article est abandonné ; contrôlé par la vérification de la bibliothèque (`bibliotheque.remplacant`)."""
     notes: str | None = None
 
     @property
@@ -563,6 +569,8 @@ class Article(Modele):
             raise ValueError("`percage` exige `dimensions` (les usinages se posent depuis le coin de l'article)")
         if self.modele_3d is not None and self.dimensions is None:
             raise ValueError("`modele_3d` exige `dimensions` (le modèle se pose sur le pavé de l'article)")
+        if self.remplacant is not None and (":" not in self.remplacant or self.remplacant == self.cle):
+            raise ValueError("`remplacant` : clé `fabricant:référence` d'un autre article")
         return self
 
     def valeurs_identifiants(self) -> list[tuple[str, str]]:

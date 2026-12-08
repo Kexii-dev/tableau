@@ -11,6 +11,10 @@ d'implantation portant un article (pages d'implantation) sont aussi des position
 de leur page et leur désignation (`=A1+S01 R1`) : un rail ou une goulotte en mètres (sa longueur), une
 plaque de montage ou une armoire à la pièce. `regrouper` additionne les quantités par article (liste d'articles récapitulative).
 
+**Numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position`) : 1, 2, 3… dans l'ordre de la
+nomenclature, le même numéro pour un même article (« gleiche Nummer für gleiche Geräte » d'EPLAN). Il est calculé,
+pas stocké : il suit le projet et le tri, sans dialogue de renumérotation.
+
 Rien n'est stocké : la nomenclature se recalcule depuis les appareils.
 """
 
@@ -66,6 +70,12 @@ class LigneNomenclature:
     reference_fournisseur: str | None = None
     prix: float | None = None
     devise: str | None = None
+    abandonne: bool = False
+    """Article abandonné (« Auslaufartikel » d'EPLAN)."""
+    remplacant: str | None = None
+    """Article de remplacement d'un article abandonné."""
+    numero_position: int | None = None
+    """Numéro de position (« Positionsnummer » d'EPLAN) : le même pour un même article."""
     rang: int = 1
     """Rang de la ligne dans sa position (1 = première)."""
     nb_lignes_position: int = 1
@@ -110,6 +120,7 @@ def _ligne(base: dict[str, Any], article: Article, quantite: float, type_: str, 
     l.fabricant_court = article.fabricant.code_court or article.fabricant.nom
     l.designation = texte_langue(article.designation, langue, defaut)
     l.categorie, l.version_article = article.categorie, article.version
+    l.abandonne, l.remplacant = bool(article.abandonne), article.remplacant
     for i in article.identifiants:
         l.identifiants.setdefault(i.schema, i.valeur)
     offre = _offre(article)
@@ -207,6 +218,9 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
             position(None, repere, [(o.article, 1)], base, round(o.longueur / 1000, 4) if o.type in ("rail", "goulotte") else None)
     if regrouper:
         lignes = _regrouper(lignes)
+    numeros: dict[str | None, int] = {}
+    for l in lignes:
+        l.numero_position = numeros.setdefault(l.article, len(numeros) + 1)
     return Nomenclature(lignes, constats)
 
 

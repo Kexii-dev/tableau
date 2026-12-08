@@ -147,6 +147,9 @@ class Rapport(Trace, Base):
     """Numéro de la première page générée ; les suivantes en découlent (1, 2… ou 10, 11…)."""
     ordre: Mapped[int] = mapped_column(Integer, default=0)
     genere_le: Mapped[datetime | None] = mapped_column()
+    fige: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    """Rapport figé (« Auswertung einfrieren » d'EPLAN, migration 0071) : ses pages gardent leur contenu, ne suivent
+    plus le projet ; « actualiser » le passe, le générer est refusé tant qu'il n'est pas dégelé."""
 
     projet: Mapped[Projet] = relationship()
     pages: Mapped[list[Page]] = relationship(back_populates="rapport", cascade="all, delete-orphan", passive_deletes=True)
