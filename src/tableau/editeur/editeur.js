@@ -2879,7 +2879,7 @@ function champOrdre(c) {
       b.className = "pas";
       b.textContent = signe;
       b.title = t(cle);
-      b.setAttribute("aria-label", `${t(cle)} : ${o.libelle ?? o.valeur}`);
+      b.setAttribute("aria-label", `${t(cle)}${dp()}${o.libelle ?? o.valeur}`);
       b.onclick = () => deplacer(ligne, sens);
       return b;
     });
@@ -2943,7 +2943,7 @@ function afficherResultats() {
     c.type = "checkbox";
     c.checked = resultats.choisis.has(r.id);
     c.disabled = !r.modifiable;
-    c.setAttribute("aria-label", `${t("resultat_choisir")} : ${r.nom} ${r.valeur}`);
+    c.setAttribute("aria-label", `${t("resultat_choisir")}${dp()}${r.nom} ${r.valeur}`);
     c.onchange = () => { if (c.checked) resultats.choisis.add(r.id); else resultats.choisis.delete(r.id); bilanResultats(); };
     const b = document.createElement("button");
     b.type = "button";
