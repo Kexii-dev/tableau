@@ -81,6 +81,12 @@ seinem Symbol; vom Schaltplan aus führt «Gehe zu» zu seinem Aufbau.
 
 Der Montageaufbau-Navigator stellt auch **Massstab**, **Bemassung** und **Ansicht** der Seite ein.
 
+Mit der **Bemassung**, wie die automatische Bemassung von EPLAN: jede Tragschiene erhält eine Kettenbemassung ihrer
+Betriebsmittel (nach jeder Lücke neu begonnen), und die **ausserhalb einer Schiene** platzierten Betriebsmittel (auf der
+Montageplatte, der Tür) eine **Koordinatenbemassung** ab der linken unteren Ecke ihrer Montagefläche, dem Nullpunkt
+des Bohrbilds: linke und rechte Kante entlang der Unterkante der Platte, untere und obere Kante entlang ihrer rechten
+Seite.
+
 **Artikel ohne Abmessungen.** Wie der Abmessungsdialog von EPLAN: Klicken Sie im Navigator das Betriebsmittel
 «Artikel ohne Abmessungen» an (oder Rechtsklick › **Abmessungen eingeben und platzieren…**), geben Sie Breite × Höhe
 ein (vor der Drehung) und klicken Sie dann die Seite. Die Platzierung behält diese Abmessungen; der Artikel selbst
@@ -208,8 +214,17 @@ Betriebsmittel › **Gleichzeitigkeitsfaktor…** gibt ihm einen eigenen.
 
 Die Prüfung « Schaltschrank zu warm » (`implantation.thermique`) meldet eine Innentemperatur über der zulässigen. Die
 Auswertungen haben die Sammlungen `thermique` (eine Zeile je Schaltschrank) und `dissipation` (eine Zeile je
-Betriebsmittel). Es sind Richtwerte, wie bei EPLAN: der Schaltschrankhersteller prüft die Klimatisierung. Noch keine
-Wärmekarte, keine Verluste von Schienen und Drähten.
+Betriebsmittel). Es sind Richtwerte, wie bei EPLAN: der Schaltschrankhersteller prüft die Klimatisierung. Verluste von
+Schienen und Drähten werden nicht gezählt.
+
+**Hotspots.** **Ansicht › Verlustleistungsdichte** färbt die platzierten Betriebsmittel nach ihrer Verlustleistung je
+Fläche (W/dm²) in fünf Stufen von grün bis rot ein, bezogen auf das dichteste der Seite (die Ansicht
+« Verlustleistungsdichte » von EPLAN; mit der Maus über einem Betriebsmittel stehen seine Werte). Die Bilanz nennt den
+**Hotspot** und gibt die Verluste der **oberen** und der **unteren Hälfte** des Schaltschranks mit der Höhe des
+Verlustleistungsschwerpunkts. Hat der Schaltschrank thermische Einstellungen, meldet die Prüfung « ungleiche
+Verlustleistungsverteilung » (`implantation.thermique_repartition`, die P026099 von EPLAN) eine Hälfte, die 25 % mehr
+abgibt als die andere: Betriebsmittel umplatzieren oder Luftführung vorsehen. Die thermischen Einstellungen des
+Schaltschranks werden in Makros übernommen und zählen in den Revisionen.
 
 In der Kommandozeile: `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
 (`--appareil=-G1=0.5` für den Faktor eines Betriebsmittels).

@@ -18,14 +18,25 @@ Comme EPLAN (« Gesamtverlustleistung berechnen ») :
   refroidissement à prévoir `Q = P − k · A · (Ti max − Te)` si elle est positive. Dimensions : celles de l'article de
   l'armoire (largeur, hauteur, profondeur), sinon pas d'échauffement (la puissance reste donnée).
 - **Contrôle** `implantation.thermique` : température intérieure au-dessus de la température admise.
+- **Densité de puissance** (« Verlustleistungsdichte », vue thermique d'EPLAN, lot V5-2) : puissance dissipée de chaque
+  appareil placé rapportée à la surface de son placement (W/dm²), en **cinq niveaux** relatifs à la plus forte densité
+  de la page (niveau 5 : plus de 80 % du maximum) ; l'éditeur colore les appareils (Affichage › Densité de puissance),
+  le bilan donne le point chaud (densité maximale et son repère). Choix : niveaux relatifs à la page plutôt que des
+  seuils fixes en W/dm², pour que la vue montre toujours où sont les points chauds d'une armoire peu ou très chargée.
+- **Répartition des pertes** (« Verlustleistungsverteilung », message P026099 d'EPLAN) : l'armoire est coupée en une
+  moitié haute et une moitié basse ; contrôle `implantation.thermique_repartition` quand une moitié dissipe 25 % de plus
+  que l'autre, seulement quand l'armoire a des réglages thermiques propres (comme EPLAN, qui ne compte rien tant que le
+  facteur de simultanéité du projet n'est pas réglé : sans cela, toute armoire chargée en haut serait signalée) ; le
+  bilan donne les deux moitiés et la hauteur du centre de dissipation (mm depuis le bas de l'armoire).
 
-Écarts assumés (grille 16, E-16-187) : pas de densité de puissance ni de carte de chaleur, pas de lien avec un logiciel
-de climatisation, pas de barres (pertes I²R) ni de fils routés dans le total. Comme EPLAN, ce sont des valeurs
-indicatives : le fabricant de l'armoire vérifie la solution de climatisation.
+Écarts assumés (grille 16, E-16-187) : pas de lien avec un logiciel de climatisation (RiTherm, propriétaire), pas de
+flux d'air ni de zones climatisées (données étendues Rittal), pas de barres (pertes I²R) ni de fils routés dans le
+total. Comme EPLAN, ce sont des valeurs indicatives : le fabricant de l'armoire vérifie la solution de climatisation.
 """
 
 from __future__ import annotations
 
+from math import ceil
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -35,6 +46,8 @@ from tableau.db.depot import ErreurDepot
 from tableau.db.depot_implantation import (
     INCHANGE,
     appareils_du_lieu,
+    article_de,
+    famille_vue,
     fonctions_placables,
     pages_implantation,
     placements_article,
@@ -43,7 +56,7 @@ from tableau.db.depot_implantation import (
     vue,
 )
 from tableau.db.projets import Appareil, Projet, dans_structure, structure_de, texte_structure
-from tableau.db.schemas import ObjetImplantation, Page
+from tableau.db.schemas import ObjetImplantation, Page, PlacementImplantation
 
 INSTALLATIONS = ("libre", "mural", "extremite_libre", "extremite_murale", "milieu_libre", "milieu_mural", "milieu_mural_couvert")
 """Installation de l'armoire (IEC/TR 60890, tableau des surfaces effectives) : seule et libre de tous côtés, seule
@@ -176,6 +189,81 @@ def _code_lieu(ap: Appareil) -> str | None:
     return r.code if r is not None else None
 
 
+NIVEAUX_DENSITE = 5
+"""Niveaux de la vue de densité de puissance (comme EPLAN) : 1 (faible) à 5 (point chaud)."""
+SEUIL_REPARTITION = 0.25
+"""Écart des pertes entre la moitié haute et la moitié basse de l'armoire au-delà duquel le contrôle avertit (EPLAN : 25 %)."""
+
+
+def puissance_placement(q: PlacementImplantation, facteur_champ: float = 1.0) -> float | None:
+    """Puissance dissipée (W) de l'appareil placé : `P_dissipee` de son article × quantité × facteur de simultanéité
+    (celui de l'appareil, sinon `facteur_champ`) ; None sans valeur."""
+    f = q.fonction
+    rang = q.rang_article or 0
+    art = article_de(f, rang)
+    p = puissance_article(art) if art is not None else None
+    if p is None:
+        return None
+    quantite = (f.articles[rang].quantite or 1) if rang < len(f.articles) else 1
+    propre = simultaneite_appareil(f.appareil)
+    return p * quantite * (propre if propre is not None else facteur_champ)
+
+
+def _facteur_page(session: Session, page: Page) -> float:
+    """Facteur de simultanéité du champ de la page : celui de l'armoire de son lieu de montage."""
+    pages = [p for p in pages_implantation(session, page.projet) if p.lieu_id == page.lieu_id]
+    return float(reglages(armoire_du_champ(pages))["simultaneite"])
+
+
+def densites(session: Session, page: Page) -> list[dict[str, Any]]:
+    """Densité de puissance des appareils placés de la page (vue de face ou de porte) ayant une puissance dissipée :
+    puissance (W), surface du placement (dm²), densité (W/dm²) et niveau 1 à 5 relatif à la plus forte de la page."""
+    if famille_vue(page) != "montage":
+        return []
+    facteur = _facteur_page(session, page)
+    sortie = []
+    for q in sorted(page.placements_implantation, key=lambda q: (q.y, q.x)):
+        p = puissance_placement(q, facteur)
+        surface = q.largeur * q.hauteur / 10000  # mm² → dm²
+        if p is None or surface <= 0:
+            continue
+        sortie.append({"id": str(q.id), "repere": q.fonction.repere, "puissance": round(p, 2), "surface": round(surface, 3),
+                       "densite": round(p / surface, 2)})
+    maximum = max((d["densite"] for d in sortie), default=0)
+    for d in sortie:
+        d["niveau"] = max(1, min(NIVEAUX_DENSITE, ceil(NIVEAUX_DENSITE * d["densite"] / maximum - 1e-9))) if maximum > 0 else 1
+    return sortie
+
+
+def repartition(session: Session, pages: list[Page], armoire: ObjetImplantation | None, facteur: float) -> dict[str, Any] | None:
+    """Pertes de la moitié haute et de la moitié basse de l'armoire (appareils placés sur ses pages de vue de face,
+    comptés par le centre de leur placement) et hauteur du centre de dissipation (mm depuis le bas de l'armoire)."""
+    if armoire is None:
+        return None
+    milieu, bas = armoire.y + armoire.hauteur / 2, armoire.y + armoire.hauteur
+    haut_w = bas_w = moment = 0.0
+    for page in pages:
+        if vue(page) != "face":
+            continue
+        for q in page.placements_implantation:
+            p = puissance_placement(q, facteur)
+            if not p:
+                continue
+            cy = q.y + q.hauteur / 2
+            if cy < milieu:
+                haut_w += p
+            else:
+                bas_w += p
+            moment += p * (bas - cy)
+    total = haut_w + bas_w
+    if total <= 0:
+        return None
+    fort, faible = max(haut_w, bas_w), min(haut_w, bas_w)
+    return {"haut": round(haut_w, 2), "bas": round(bas_w, 2), "centre": round(moment / total, 1),
+            "desequilibre": fort >= faible * (1 + SEUIL_REPARTITION) and fort > 0,
+            "ecart": round((fort / faible - 1) * 100, 1) if faible > 0 else None}
+
+
 def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Bilan thermique de chaque champ (lieu de montage ayant des pages d'implantation) : appareils comptés, puissance
     dissipée totale et, si l'armoire a ses trois dimensions, échauffement, température intérieure et refroidissement."""
@@ -227,6 +315,7 @@ def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = Non
             t_int = round(float(r["t_ext"]) + echauffement, 1)
             refroidissement = round(max(0.0, total - K_TOLE * surface * (float(r["t_int_max"]) - float(r["t_ext"]))), 1)
         page0 = pages[0]
+        chaud = max((d for p in pages for d in densites(session, p)), key=lambda d: d["densite"], default=None)
         sortie.append({
             "lieu": page0.lieu.texte if page0.lieu is not None else None, "structure": texte_structure(page0),
             "armoire": armoire.designation if armoire is not None else None, "armoire_id": str(armoire.id) if armoire is not None else None,
@@ -237,6 +326,8 @@ def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = Non
             "k": K_TOLE, "surface": surface, "puissance": total, "echauffement": echauffement, "t_int": t_int,
             "refroidissement": refroidissement, "depasse": t_int is not None and t_int > float(r["t_int_max"]),
             "appareils": appareils, "sans_valeur": sorted(set(sans_valeur)),
+            "densite_max": chaud["densite"] if chaud else None, "point_chaud": chaud["repere"] if chaud else None,
+            "repartition": repartition(session, pages, armoire, float(r["simultaneite"])),
         })
     return sortie
 
@@ -249,6 +340,11 @@ def controler_thermique(session: Session, projet: Projet) -> list[Constat]:
             c.append(avertissement("implantation.thermique", msg(
                 "implantation.thermique", armoire=b["armoire"] or "", t_int=Nombre(b["t_int"]), t_int_max=Nombre(b["t_int_max"]),
                 puissance=Nombre(b["puissance"]), refroidissement=Nombre(b["refroidissement"])), b["lieu"] or b["page"]))
+        rep = b["repartition"]
+        if rep and rep["desequilibre"] and b["propres"]:  # seulement si la conception thermique de l'armoire est réglée
+            c.append(avertissement("implantation.thermique_repartition", msg(
+                "implantation.thermique_repartition", armoire=b["armoire"] or "", haut=Nombre(rep["haut"]), bas=Nombre(rep["bas"]),
+                centre=Nombre(rep["centre"])), b["lieu"] or b["page"]))
     return c
 
 
@@ -257,12 +353,15 @@ def lignes(session: Session, projet: Projet, filtre: dict[str, str]) -> tuple[li
     compté, avec le lieu) ; champs dans le filtre de structure (`+`)."""
     champs, details = [], []
     for b in bilans(session, projet, filtre):
-        champs.append({k: v for k, v in b.items() if k not in ("appareils", "sans_valeur", "propres")}
-                      | {"appareils": len(b["appareils"]), "sans_valeur": ", ".join(b["sans_valeur"])})
+        rep = b["repartition"] or {}
+        champs.append({k: v for k, v in b.items() if k not in ("appareils", "sans_valeur", "propres", "repartition")}
+                      | {"appareils": len(b["appareils"]), "sans_valeur": ", ".join(b["sans_valeur"]),
+                         "pertes_haut": rep.get("haut"), "pertes_bas": rep.get("bas"), "centre_dissipation": rep.get("centre")})
         details += [{**a, "lieu": b["lieu"], "armoire": b["armoire"]} for a in b["appareils"]]
     return champs, details
 
 
-__all__ = ["DEFAUTS", "INSTALLATIONS", "NOMS_INSTALLATION", "K_TOLE", "REGLAGES", "armoire_du_champ", "bilans", "controler_thermique", "lignes",
+__all__ = ["DEFAUTS", "INSTALLATIONS", "NOMS_INSTALLATION", "K_TOLE", "NIVEAUX_DENSITE", "REGLAGES", "SEUIL_REPARTITION",
+           "armoire_du_champ", "bilans", "controler_thermique", "densites", "lignes", "puissance_placement", "repartition",
            "lire_simultaneite", "puissance_article", "reglages", "regler_simultaneite", "regler_thermique",
            "simultaneite_appareil", "surface_effective"]

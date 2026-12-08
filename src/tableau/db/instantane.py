@@ -229,7 +229,8 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                                             for li in p.lignes_liaison)
         if p.definitions_liaison:
             page["definitions_liaison"] = sorted(
-                f"@{d.x:g},{d.y:g}/" + "/".join(str(v) for v in (d.numero, d.couleur, d.section, d.type_conducteur) if v)
+                f"@{d.x:g},{d.y:g}/" + "/".join(str(v) for v in (d.numero, d.couleur, d.section, d.type_conducteur,
+                                                                           d.section_alternative) if v)
                 + (f"/paire {d.paire}" if d.paire else "") + ("/externe" if d.externe else "") + ("/auto" if d.automatique else "")
                 for d in p.definitions_liaison)
         if p.interruptions:  # la position d'une interruption ne se lit pas dans `interruptions` (clé seule)
@@ -418,6 +419,9 @@ def _profondeurs_chemin(o) -> str:
     if o.type in ("plaque", "porte") and (o.proprietes or {}).get("legende"):  # légende d'armoire et sa position
         return "/legende=" + ",".join(f"{o.proprietes[k]}" for k in ("legende", "legende_x", "legende_y")
                                       if o.proprietes.get(k) is not None)
+    if o.type == "armoire" and (o.proprietes or {}).get("thermique"):  # conception thermique (absente avant : pas d'écart)
+        th = o.proprietes["thermique"]
+        return "/thermique=" + ",".join(f"{k}={th[k]}" for k in sorted(th))
     if o.type != "chemin" or not o.proprietes:
         return ""
     return "/" + ",".join(f"{k}={o.proprietes[k]:g}" for k in ("z", "z2", "section_utile") if o.proprietes.get(k) is not None)

@@ -138,6 +138,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
             continue
         p = c.potentiel
         base = {"rang": len(connexions) + 1, "numero": c.numero, "type_conducteur": c.type_conducteur, "potentiel": p.libelle,
+                "section_alternative": c.section_alternative,
                 "couleur": c.couleur, "couleur_libelle": couleur(c.couleur), "section": c.section, "tension": p.tension, "type": c.type,
                 "cable": c.cable, "conducteur": c.conducteur}
         connexions.append({**base, "de": c.a.designation, "vers": c.b.designation, "de_appareil": c.a.appareil,

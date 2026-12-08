@@ -55,15 +55,16 @@ auch durch Klemmen und durchgehende Kontakte.
 ## Verbindungsdefinitionspunkte {#definitions-de-liaison}
 
 **Einfügen › Verbindungsdefinitionspunkt** (<kbd>L</kbd>), dann ein Klick auf ein Segment: Nummer, Farbe,
-Querschnitt, Paarindex. Er gilt für die Verbindungen, die über dieses Segment laufen, und hat Vorrang vor dem
+Querschnitt, alternativer Querschnitt (`14 AWG`, `250 kcmil`: von Hand eingegeben, ausserhalb der
+Artikelverwaltung, wie in EPLAN), Paarindex. Er gilt für die Verbindungen, die über dieses Segment laufen, und hat Vorrang vor dem
 Potenzial. Rechtsklick › «Externe Verbindung» nimmt die Verbindung aus der Verbindungsliste und aus den Kabelprüfungen
 heraus (sie bleibt in der Klemmleiste).
 
 **Fenster › Navigatoren › Verbindungs-Navigator** listet die Verbindungen des Projekts auf: Nummer, Quelle, Ziel,
 Potenzial, Farbe, Querschnitt, Seiten (Spalten wählbar). Ein Klick führt zur Grafik: Der Definitionspunkt der
 Verbindung wird ausgewählt, oder, ohne Punkt, markiert eine kurze Markierung ihren ersten Abschnitt. Doppelklick oder
-Rechtsklick › «Verbindungseigenschaften…» (mehrere Zeilen gewählt: «Bearbeiten…»): Nummer, Farbe, Querschnitt
-und Leitertyp werden auf **alle** Definitionspunkte der Verbindung geschrieben; gibt es keinen, wird ein Punkt auf
+Rechtsklick › «Verbindungseigenschaften…» (mehrere Zeilen gewählt: «Bearbeiten…»): Nummer, Farbe, Querschnitt,
+alternativer Querschnitt und Leitertyp werden auf **alle** Definitionspunkte der Verbindung geschrieben; gibt es keinen, wird ein Punkt auf
 ihren ersten Abschnitt gesetzt. Eine hier eingegebene Nummer wird manuell: Die Neunummerierung behält sie. Ein Punkt
 auf einem Abschnitt, den mehrere Verbindungen teilen (Abzweig), gilt für alle, wie in der Zeichnung.
 

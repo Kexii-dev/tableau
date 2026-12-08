@@ -91,7 +91,7 @@ def test_edition_d_une_page(base):
         assert (x.pop("de_appareil"), x.pop("vers_appareil")) == ("=A1+S01-G1", "=A1+S01-K1")  # vue arbre
     assert connexions == [
         {"numero": None, "potentiel": "P1", "type": "liaison", "de": "=A1+S01-G1:+", "vers": "=A1+S01-K1:A1", "couleur": None,
-         "section": None, "type_conducteur": None, "cable": None, "conducteur": None, "longueur": None, "chemin": None,
+         "section": None, "type_conducteur": None, "section_alternative": None, "cable": None, "conducteur": None, "longueur": None, "chemin": None,
          "routage": None}]
     assert c.post(f"/pages/{page}/placements", json={"fonction": fn[("=A1+S01-G1", "sortie", None)]["id"], "x": "?", "y": 0}).status_code == 422
 

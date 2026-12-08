@@ -242,6 +242,12 @@ point pour saisir son adresse, son mnémonique, son texte ou sa voie. Sur la sé
   les points d'une voie vers une autre voie de même composition. Un point dessiné dans la boîte d'automate ne change
   pas de carte (dessinez-le seul, par son symbole).
 
+**Marqué pour suppression** (« Zum Löschen markiert » d'EPLAN) : l'import AutomationML ne supprime rien ; une carte ou
+un point du projet absent du fichier est marqué. Le navigateur automate le barre (colonne « À supprimer »), la liste
+d'affectation l'indique et le contrôle `automate.a_supprimer` le signale. Supprimez-le, ou clic droit › **Garder
+(démarquer)** ; un import qui le contient de nouveau le démarque. En ligne de commande : `tableau automate point …
+-A1:Q1 --a-supprimer non` (`automate regler … --a-supprimer` pour une carte).
+
 **Liste d'affectation** (Projet › Automates) : « Exporter la liste d'affectation » écrit la liste pour le logiciel
 d'automate en SDF, SEQ ou ASC (STEP 7) ou en csv ; « Importer une liste d'affectation » relit ces formats et
 rapproche chaque ligne d'un point par son adresse (rapport appliqué / ignoré / conflit avant d'écrire). Exporter,

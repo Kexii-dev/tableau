@@ -258,6 +258,8 @@ def importer_aml(session: Session, projet: Projet, contenu: bytes | str, appliqu
     for carte in da.cartes(projet, station):
         if carte.repere not in vus_cartes and carte.id not in traitees:
             rapport["absents"].append({"objet": carte.repere, "type": "carte"})
+            if not da.a_supprimer(carte):  # marquée pour suppression (EPLAN), rien supprimé
+                actions.append(lambda carte=carte: da.marquer_a_supprimer(session, carte, True))
     _doublons(projet, final, conflit)
     if fichier.get("liaisons"):
         _liaisons_du_fichier(session, projet, fichier, station, rapport, actions)
@@ -283,6 +285,8 @@ def _carte_existante(carte: Appareil, c, reglages, points, rapport, actions, fin
         conflit(repere, "carte", "l'appareil du projet n'est pas une carte d'automate")
         return
     traitees.add(carte.id)
+    if da.a_supprimer(carte):  # de nouveau dans le fichier : la marque de suppression tombe
+        actions.append(lambda: da.marquer_a_supprimer(session, carte, False))
     # Article : changé seulement avec `changer_articles` (et un article reconnu, carte d'automate).
     b = da.boite_automate_de(carte)
     art = next((af.article for af in b.articles), None) if b is not None else None
@@ -329,6 +333,8 @@ def _carte_existante(carte: Appareil, c, reglages, points, rapport, actions, fin
         f = existants.get(d)
         objet = f"{repere}:{d}"
         if f is not None:
+            if da.a_supprimer(f):  # de nouveau dans le fichier : la marque de suppression tombe
+                actions.append(lambda f=f: da.marquer_a_supprimer(session, f, False))
             attendu = types_article.get(d, f.type)
             if t is not None and t != attendu:
                 conflit(objet, "point", f"type de signal {TYPES_POINT_AUTOMATE[t]} dans le fichier, "
@@ -361,6 +367,8 @@ def _carte_existante(carte: Appareil, c, reglages, points, rapport, actions, fin
     for d, f in existants.items():
         if d not in {p["designation"] for p, _t in points}:
             rapport["absents"].append({"objet": f.repere, "type": "point"})
+            if not da.a_supprimer(f):  # marqué pour suppression (EPLAN), rien supprimé
+                actions.append(lambda f=f: da.marquer_a_supprimer(session, f, True))
 
 
 def _port_admis(p, type_: str, objet: str, conflit) -> bool:

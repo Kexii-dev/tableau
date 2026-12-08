@@ -101,6 +101,7 @@ def adresse_step7(adresse: str) -> str:
 def lignes_liste(projet: Projet, station: str | None = None, cpu: str | None = None) -> list[dict[str, Any]]:
     """Lignes de la liste d'affectation : points d'entrée-sortie adressés (ni alimentation ni bus) des cartes de la
     station (de la CPU `cpu` si donnée), dans l'ordre de la structure de l'automate."""
+    from tableau.db.depot_automates import a_supprimer
     from tableau.db.nomenclature import texte_langue
 
     out = []
@@ -112,7 +113,8 @@ def lignes_liste(projet: Projet, station: str | None = None, cpu: str | None = N
                 continue
             texte = texte_langue(f.libelle, projet.langue) or ""
             out.append({"point": f.repere, "adresse": f.adresse, "mnemonique": f.mnemonique or "",
-                        "type_donnees": TYPES_DONNEES.get(signal(f) or "", ""), "texte": " ".join(texte.split())})
+                        "type_donnees": TYPES_DONNEES.get(signal(f) or "", ""), "texte": " ".join(texte.split()),
+                        "a_supprimer": a_supprimer(f) or a_supprimer(carte)})
     return out
 
 

@@ -1420,10 +1420,13 @@ def _implantation(page: Page, c, editeur: bool) -> str:
     for q in sorted(page.placements_implantation, key=lambda q: (q.y, q.x)):
         n = numeros.get(q.id)
         out.append(_appareil_place(q, e, trait, str(n) if n is not None else repere_place(q, page), editeur, n))
+    if editeur:  # densité de puissance : par-dessus les appareils, translucide
+        out.append(_densite_implantation(page))
     out.append(_usinages_implantation(page, e, trait))
     if page.cotes:  # cotation automatique des appareils d'un rail (chaîne de cotes par suite d'appareils jointifs)
         for r in sorted((o for o in page.objets_implantation if o.type == "rail"), key=lambda o: o.designation):
             out.append(_cotes_rail(r, e, trait))
+        out.append(_cotes_hors_rail(page, e, trait))
     for o in sorted(page.objets_implantation, key=lambda o: o.designation):
         if mode_legende(o) == "fenetre":
             out.append(_legende_fenetre(o, e, trait))
@@ -1483,6 +1486,61 @@ def _cotes_rail(r: ObjetImplantation, e: float, trait: float) -> str:
     return "".join(out)
 
 
+SURFACES_COTES = ("plaque", "porte", "armoire")
+"""Surfaces de montage dont l'origine (coin bas gauche) sert de référence aux cotes des appareils hors rail, dans cet
+ordre de préférence : la plaque, la porte, sinon l'armoire."""
+
+
+def surface_de(page: Page, q: PlacementImplantation) -> ObjetImplantation | None:
+    """Surface de montage d'un appareil placé : la plus petite surface (plaque, porte, armoire) contenant son centre."""
+    cx, cy = q.x + q.largeur / 2, q.y + q.hauteur / 2
+    surfaces = [o for o in page.objets_implantation if o.type in SURFACES_COTES
+                and o.x <= cx <= o.x + o.largeur and o.y <= cy <= o.y + o.hauteur]
+    return min(surfaces, key=lambda o: (SURFACES_COTES.index(o.type), o.largeur * o.hauteur, o.designation), default=None)
+
+
+def cotes_hors_rail(page: Page) -> list[tuple[ObjetImplantation, list[float], list[float]]]:
+    """Cotes ordonnées des appareils posés hors rail, par surface de montage : abscisses (bord gauche et droit de chaque
+    appareil) et ordonnées (bord bas et haut) depuis le coin bas gauche de la surface, au dixième, sans doublon."""
+    groupes: dict = {}
+    for q in page.placements_implantation:
+        if q.rail_id is not None:
+            continue
+        s = surface_de(page, q)
+        if s is None:
+            continue
+        xs, ys = groupes.setdefault(s.id, (s, set(), set()))[1:]
+        bas = s.y + s.hauteur
+        xs.update((round(q.x - s.x, 1), round(q.x + q.largeur - s.x, 1)))
+        ys.update((round(bas - q.y - q.hauteur, 1), round(bas - q.y, 1)))
+    return [(s, sorted(xs), sorted(ys)) for s, xs, ys in sorted(groupes.values(), key=lambda g: g[0].designation)]
+
+
+def _cotes_hors_rail(page: Page, e: float, trait: float) -> str:
+    """Cotation automatique des appareils posés hors rail (sur la plaque, la porte) : comme EPLAN, le premier point de
+    mesure est sur la surface de montage ; cotes ordonnées depuis son coin bas gauche (l'origine du plan de perçage),
+    les abscisses sous la surface, les ordonnées à sa droite (la gauche porte déjà la cote de hauteur de la surface)."""
+    morceaux = []
+    t = 2.2 * e
+    for s, xs, ys in cotes_hors_rail(page):
+        x0, bas = s.x, s.y + s.hauteur
+        out = [f'<g class="cotes-hors-rail" data-surface="{escape(s.designation)}">']
+        yy = bas + 4 * e
+        d = f"M{x0:g} {yy:g}H{x0 + max(xs):g}" + "".join(f"M{x0 + v:g} {yy - e:g}V{yy + e:g}" for v in [0, *xs])
+        out.append(f'<path class="cote" stroke-width="{trait / 2:g}" d="{d}"/>')
+        for v in [0, *xs]:
+            tx, ty = x0 + v + 0.35 * t, yy + 1.5 * e
+            out.append(_texte(tx, ty, f"{v:g}", "cote-txt", font_size=f"{t:g}", transform=f"rotate(90 {tx:g} {ty:g})"))
+        xx = s.x + s.largeur + 4 * e
+        d = f"M{xx:g} {bas:g}V{bas - max(ys):g}" + "".join(f"M{xx - e:g} {bas - v:g}H{xx + e:g}" for v in [0, *ys])
+        out.append(f'<path class="cote" stroke-width="{trait / 2:g}" d="{d}"/>')
+        for v in [0, *ys]:
+            out.append(_texte(xx + 1.5 * e, bas - v + 0.35 * t, f"{v:g}", "cote-txt", font_size=f"{t:g}"))
+        out.append("</g>")
+        morceaux.append("".join(out))
+    return "".join(morceaux)
+
+
 def _degagements_implantation(page: Page, e: float, trait: float) -> str:
     """Dégagements de montage des appareils placés (« Einbauabstände » d'EPLAN, bouton de la vue) : la bande autour de
     chaque appareil, hachurée en bleu et bordée d'un tireté, sous les appareils (un voisin posé dedans la recouvre). Un
@@ -1501,6 +1559,29 @@ def _degagements_implantation(page: Page, e: float, trait: float) -> str:
         d = f"M{x0:g} {y0:g}H{x1:g}V{y1:g}H{x0:g}Z M{x:g} {y:g}V{y + h:g}H{x + w:g}V{y:g}Z"
         out.append(f'<path class="degagement" data-id="{q.id}" d="{d}" stroke-width="{trait / 2:g}" '
                    f'stroke-dasharray="{2 * e:g} {1.5 * e:g}"/>')
+    out.append("</g>")
+    return "".join(out)
+
+
+def _densite_implantation(page: Page) -> str:
+    """Densité de puissance des appareils placés (« Verlustleistungsdichte », vue thermique d'EPLAN) : chaque appareil
+    ayant une puissance dissipée, teinté selon son niveau (1 vert à 5 rouge, relatif au plus dense de la page). Un groupe
+    à part (`g.densite-puissance`) que l'éditeur montre ou cache (Affichage › Densité de puissance) ; pas imprimé."""
+    from sqlalchemy.orm import object_session
+
+    from tableau.db.depot_thermique import densites
+
+    session = object_session(page)
+    ds = densites(session, page) if session is not None else []
+    if not ds:
+        return ""
+    places = {str(q.id): q for q in page.placements_implantation}
+    out = ['<g class="densite-puissance" hidden="">']
+    for d in ds:
+        q = places[d["id"]]
+        out.append(f'<rect class="niveau-{d["niveau"]}" data-id="{q.id}" data-densite="{d["densite"]:g}" data-puissance="{d["puissance"]:g}" '
+                   f'x="{q.x:g}" y="{q.y:g}" width="{q.largeur:g}" height="{q.hauteur:g}"><title>{escape(d["repere"])} : '
+                   f'{d["puissance"]:g} W, {d["densite"]:g} W/dm²</title></rect>')
     out.append("</g>")
     return "".join(out)
 

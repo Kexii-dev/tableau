@@ -399,6 +399,9 @@ class DefinitionLiaison(Trace, Base):
     couleur: Mapped[str | None] = mapped_column(String(10))
     section: Mapped[float | None] = mapped_column(Float)
     type_conducteur: Mapped[str | None] = mapped_column(String(60))
+    section_alternative: Mapped[str | None] = mapped_column(String(40))
+    """Section ou diamètre alternatif de la connexion (« Alternativer Querschnitt / Durchmesser » d'EPLAN), texte
+    normalisé avec son unité (`14 AWG`, `250 kcmil`) ; saisi à la main, hors gestion des articles."""
     paire: Mapped[str | None] = mapped_column(String(20))
     """Indice de paire de la connexion (Paarindex d'EPLAN, au point de définition de liaison) : les connexions de même
     indice (partie avant le point) d'un câble prennent les conducteurs d'une même paire."""

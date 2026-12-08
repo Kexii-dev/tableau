@@ -49,12 +49,19 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   ⇌ / ⊘ button.
 - **PLC address**: the "PLC address" column shows the address of the PLC connection point behind the terminal
   (internal side first). An address entered in "Properties of the checked terminals" wins (`-`: determined again).
+- **Potential type** (L, N, PE, PEN, M, +, −, SH), one per level as in EPLAN: "Potential type" column (in italics
+  when it comes from the category: a ground terminal is PE, a neutral terminal N). Right-click on a level's row ›
+  "Potential type of the level…" changes only that level; "Properties of the checked terminals" writes it on all
+  levels. An entered type N, PE, PEN, + or − gives its role to a potential that has none (its colour follows); the
+  `borne.type_potentiel` check reports a level whose type does not fit the potential (PE level on L1) or two
+  incompatible types on the same potential.
 - **Numbering schemes**: "Renumber" takes a prefix and a step (`X10`, `X20`…), keeps spare or ground terminals, or
   follows a scheme: a table of designations handed out in order (`L1;L2;L3;N;PE`, ranges `1-12`, `A1-A8`). With
   checked terminals, only those are renumbered. "+ terminals" takes the same pattern to create one terminal per
   designation.
 
-On the command line: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, and the options
+On the command line: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, `type-potentiel`
+(one level with `--niveau`), `tableau bornier modifier --type-potentiel`, and the options
 `--schema`, `--prefixe`, `--pas`, `--garder-terre` of `tableau bornier numeroter` (see
 [Command line](17-ligne-de-commande.md)).
 

@@ -237,6 +237,12 @@ symbolic address, text or channel. On the selection:
   physical point, the overview keeps the card. "Whole channel" moves every point of a channel to another channel of
   the same make-up. A point drawn in the PLC box does not change card (draw it alone, with its symbol).
 
+**Marked for deletion** (as in EPLAN): the AutomationML import deletes nothing; a card or point of the project missing
+from the file is marked. The PLC navigator strikes it through (column "Marked for deletion"), the assignment list shows
+it and the check `automate.a_supprimer` reports it. Delete it, or right-click › **Keep (clear the mark)**; an import
+that contains it again clears the mark. On the command line: `tableau automate point … -A1:Q1 --a-supprimer non`
+(`automate regler … --a-supprimer` for a card).
+
 **Assignment list** (Project › PLC): "Export the assignment list" writes the list for the PLC software as SDF, SEQ
 or ASC (STEP 7) or as CSV; "Import an assignment list" reads these formats and matches each line to a point by its
 address (applied / ignored / conflict report before writing). Exporting, completing in the PLC software and

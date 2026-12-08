@@ -1486,6 +1486,29 @@ def type_d_adresse(adresse: str, fmt: FormatAdresse) -> str | None:
     return None
 
 
+def a_supprimer(objet: Appareil | Fonction) -> bool:
+    """Carte ou point « marqué pour suppression » (« Zum Löschen markiert » d'EPLAN, propriété 20186) : l'import AML
+    l'a trouvé dans le projet mais pas dans le fichier. Rien n'est supprimé : la liste d'affectation et le contrôle
+    `automate.a_supprimer` le montrent, l'utilisateur supprime ou démarque."""
+    return bool((objet.proprietes or {}).get("a_supprimer"))
+
+
+def marquer_a_supprimer(session: Session, objet: Appareil | Fonction, valeur: bool = True) -> bool:
+    """Marque (ou démarque) une carte ou un point automate pour suppression ; vrai si la marque a changé."""
+    if isinstance(objet, Appareil) and not est_carte(objet) or isinstance(objet, Fonction) and not est_point_automate(objet):
+        raise ErreurDepot(msg("refus.automates.a_supprimer", repere=objet.repere))
+    if a_supprimer(objet) == bool(valeur):
+        return False
+    props = dict(objet.proprietes or {})
+    if valeur:
+        props["a_supprimer"] = True
+    else:
+        props.pop("a_supprimer", None)
+    objet.proprietes = props
+    session.flush()
+    return True
+
+
 def controler_carte(moteur, ap: Appareil, points: list[Fonction] | None = None,
                     liaisons: Mapping[uuid.UUID, list] | None = None) -> list[Constat]:
     """Contrôles propres à une carte d'automate (vérifiables en ligne) : boîte d'automate, format
@@ -1531,6 +1554,12 @@ def controler_carte(moteur, ap: Appareil, points: list[Fonction] | None = None,
     if sans_adresse:
         c.append(info("automate.sans_adresse", msg("automate.sans_adresse", n=len(sans_adresse),
                                                    liste=", ".join(f.designation or f.nom for f in sans_adresse)), ap.repere))
+    marques = [f for f in points if a_supprimer(f)]  # marqués pour suppression (import AML), comme le contrôle 004029 d'EPLAN
+    if a_supprimer(ap):
+        c.append(avertissement("automate.a_supprimer", msg("automate.a_supprimer.carte"), ap.repere))
+    elif marques:
+        c.append(avertissement("automate.a_supprimer", msg("automate.a_supprimer.points", n=len(marques),
+                                                           liste=", ".join(f.designation or f.nom for f in marques)), ap.repere))
     c += controler_ports(moteur, ap, points, liaisons)
     c += controler_poles(ap, points)
     return c
@@ -1790,11 +1819,12 @@ def lire_carte(session: Session, carte: Appareil, sc=None) -> dict[str, Any]:
             "cibles": cibles, "potentiel": ", ".join(potentiels) or None, "representations": len(reps),
             "pages": sorted({nom_page(x.page) for x in reps}),
             "vue_ensemble": sorted({nom_page(x.page) for x in reps if est_vue_ensemble(x)}),
+            "a_supprimer": a_supprimer(f),
         })
     b = boite_automate_de(carte)
     art = b.articles[0].article if b is not None and b.articles else None
     return {
-        "id": str(carte.id), "repere": carte.repere, "station": r["station"], "chassis": r["chassis"],
+        "id": str(carte.id), "repere": carte.repere, "a_supprimer": a_supprimer(carte), "station": r["station"], "chassis": r["chassis"],
         "emplacement": r["emplacement"], "adresse_depart": r["adresse_depart"], "format": fmt,
         "format_carte": r["format"], "format_source": source, "cpu": est_cpu(carte),
         "cpu_station": (c.repere if (c := cpu_de(carte.projet, r["station"])) is not None else None),
@@ -1922,6 +1952,7 @@ def importer_mnemoniques(session: Session, projet: Projet, contenu: str | bytes,
 
 
 __all__ = [
+    "a_supprimer", "marquer_a_supprimer",
     "SENS_PORT", "changer_article", "controler_poles", "controler_ports", "controler_topologie", "cpu_de", "definir_poles",
     "est_cpu", "est_multipolaire", "est_port_bus", "format_carte", "modifier_liaison_bus", "liaisons_du_port", "poles", "port_bus_par_repere",
     "ports_bus", "regler_station", "reglages_port", "relier_ports", "stations", "supprimer_liaison_bus", "texte_liaison",

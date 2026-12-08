@@ -243,6 +243,12 @@ EPLAN; Doppelklick auf einen Anschluss, um Adresse, symbolische Adresse, Text od
   Kanals in einen gleich aufgebauten Kanal. Ein im SPS-Kasten dargestellter Anschluss wechselt nicht die Karte
   (einzeln über sein Symbol darstellen).
 
+**Zum Löschen markiert** (wie EPLAN): der AutomationML-Import löscht nichts; eine Karte oder ein Anschluss des
+Projekts, der in der Datei fehlt, wird markiert. Der SPS-Navigator streicht ihn durch (Spalte «Zum Löschen markiert»),
+die Zuordnungsliste zeigt ihn an und die Prüfung `automate.a_supprimer` meldet ihn. Löschen Sie ihn, oder Rechtsklick ›
+**Behalten (Markierung entfernen)**; ein Import, der ihn wieder enthält, entfernt die Markierung. In der
+Kommandozeile: `tableau automate point … -A1:Q1 --a-supprimer non` (`automate regler … --a-supprimer` für eine Karte).
+
 **Zuordnungsliste** (Projekt › SPS): «Zuordnungsliste exportieren» schreibt die Liste für das SPS-Programm als SDF,
 SEQ oder ASC (STEP 7) oder als CSV; «Zuordnungsliste importieren» liest diese Formate und gleicht jede Zeile über ihre
 Adresse mit einem Anschluss ab (Bericht angewendet / ignoriert / Konflikt vor dem Schreiben). Exportieren, im

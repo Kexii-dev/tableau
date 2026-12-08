@@ -53,15 +53,15 @@ terminals and the feed-through contacts.
 ## Connection definition points {#definitions-de-liaison}
 
 **Insert › Connection definition point** (<kbd>L</kbd>), then a click on a segment: number, colour, cross-section,
-pair index. It applies to the connections that pass through this segment and takes precedence over the potential.
+alternative cross-section (`14 AWG`, `250 kcmil`: entered by hand, outside parts management, as in EPLAN), pair index. It applies to the connections that pass through this segment and takes precedence over the potential.
 Right-click › "External connection" leaves the connection out of the connection list and of the cable checks (it
 stays in the terminal strip).
 
 **Window › Navigators › Connection navigator** lists the project's connections: number, source, target, potential,
 colour, cross-section, pages (columns to choose). A click goes to the graphic: the connection's definition point is
 selected or, without a point, a short-lived marker shows its first section. Double-click, or right-click ›
-"Connection properties…" (several rows chosen: "Edit…"): number, colour, cross-section and wire type are
-written to **all** the connection's definition points; if there is none, a point is placed on its first section. A
+"Connection properties…" (several rows chosen: "Edit…"): number, colour, cross-section, alternative cross-section and
+wire type are written to **all** the connection's definition points; if there is none, a point is placed on its first section. A
 number entered here becomes manual: renumbering keeps it. A point on a section shared by several connections (branch)
 applies to all of them, as in the drawing.
 
