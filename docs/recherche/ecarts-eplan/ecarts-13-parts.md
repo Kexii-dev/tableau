@@ -8,17 +8,17 @@ Remarque de fond : EPLAN copie les données de base dans chaque projet et les re
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 36 | 39 | 44 | 72 | 0 | 191 |
+| 37 | 38 | 44 | 72 | 0 | 191 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 1 | 11 | 71 |
+| 0 | 11 | 71 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-13-146 | Commandes de la gestion des articles (créer, copier, modifier, supprimer) | Atelier d'articles : créer, copier, modifier les articles de `atelier.yaml` | ◐ | A | `docs/guide/19-atelier-articles.md`. Un article importé d'un catalogue ou saisi dans un autre fichier ne s'ouvre qu'en lecture ; pas de suppression depuis l'interface : il faut éditer le YAML du profil. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_artverw.htm) |
+| E-13-146 | Commandes de la gestion des articles (créer, copier, modifier, supprimer) | Atelier d'articles et sa liste « Gestion des articles » : nouveau, copier, modifier, supprimer, rechercher, filtrer par origine, quel que soit le fichier de l'article | ✅ | A | `docs/guide/19-atelier-articles.md`. Un article d'un autre fichier se modifie par une surcharge dans `articles/atelier.yaml` (« Revenir à l'original ») et se supprime en le masquant ; article employé par un projet : avertissement et confirmation ; le fichier d'origine n'est jamais réécrit (`docs/architecture/format-profil.md`). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_artverw.htm) |
 | E-13-020 | Variantes d'un article | non | ❌ | B | un article = `fabricant:reference` (`bibliotheque/schema.py` `Article.cle`) ; pas de variante sous le même numéro |
 | E-13-037 | Identification : n° d'article, n° de type, variantes | clé `fabricant:reference` | ◐ | B | pas de n° d'article distinct de la référence, pas de variante |
 | E-13-041 | Article abandonné (« discontinued ») | non | ❌ | B | seules les offres fournisseur ont un statut (`StatutOffre` active/close) ; rien pour signaler un article plus livré |

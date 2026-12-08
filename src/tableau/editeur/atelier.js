@@ -92,7 +92,20 @@ const TEXTES = {
     i_aucune: "—", i_butee: "butée", i_plaque_extremite: "plaque d'extrémité", i_separateur: "séparateur", ajouter_accessoire: "+ Accessoire",
     verifier: "Vérifier", enregistrer: "Enregistrer dans le profil", valide: "Article valide.", erreurs: "{n} erreur(s)",
     avertissements: "{n} avertissement(s)", yaml: "YAML écrit", ecrit: "Article {c} écrit dans {f} ; bibliothèque rechargée : il se pose tout de suite.",
-    remplacer: "Remplacer", non_modifiable: "Défini dans {f} : lecture seule ici (enregistrer sous une autre référence pour le dériver).",
+    remplacer: "Remplacer", surcharger: "Enregistrer la surcharge",
+    g_titre: "Gestion des articles", filtre: "Filtre", flt_tous: "Tous les articles", flt_atelier: "De l'atelier", flt_fichier: "D'autres fichiers",
+    flt_surcharge: "Surchargés", flt_masque: "Masqués", badge_atelier: "atelier", badge_surcharge: "surcharge", badge_masque: "masqué",
+    origine_atelier: "Défini dans {f}", origine_fichier: "Défini dans {f} (jamais réécrit) : l'enregistrer écrit une surcharge dans articles/atelier.yaml.",
+    origine_surcharge: "Surcharge, dans articles/atelier.yaml, de l'article de {f}.", original_modifie: "L'original a changé depuis la surcharge : la revoir, ou revenir à l'original.",
+    est_masque: "Masqué : plus proposé à la sélection (les projets qui l'emploient le gardent).",
+    cmd_ouvrir: "Ouvrir", cmd_copier: "Copier", cmd_supprimer: "Supprimer…", cmd_masquer: "Masquer…", cmd_afficher: "Afficher à nouveau", cmd_original: "Revenir à l'original…",
+    t_commandes: "Commandes de l'article : clic droit ou Maj+F10 sur la liste",
+    q_supprimer: "Supprimer {c} de {f} ? Son modèle 3D et son dessin sont retirés.",
+    q_masquer: "{c} est défini dans {f}, qui n'est jamais réécrit : il sera masqué (plus proposé à la sélection ; réversible : Afficher à nouveau).",
+    q_original: "Retirer la surcharge de {c} ? L'article de {f} reprend effet.", confirmer: "Confirmer",
+    fait_supprime: "{c} supprimé de {f} ; bibliothèque rechargée.", fait_masque: "{c} masqué ({f}) ; bibliothèque rechargée.",
+    fait_affiche: "{c} de nouveau proposé à la sélection.", fait_original: "Surcharge de {c} retirée : l'original reprend effet.",
+    ecrit_surcharge: "Surcharge de {c} écrite dans {f} ; bibliothèque rechargée : elle l'emporte sur l'original.",
     fiche_ouverte: "{c} · {f}", nouveau: "Nouvel article",
     chargement: "Chargement…", sans_webgl: "Aperçu 3D indisponible (WebGL absent).", ecriture_impossible: "Écriture dans le profil impossible : {r}",
     refus_lecture: "Éditeur en lecture seule", point_pose: "Point {m} posé ({x} ; {y} ; {z} mm)", usinage_pose: "Usinage posé ({x} ; {y} mm)",
@@ -176,7 +189,20 @@ const TEXTES = {
     i_aucune: "—", i_butee: "Endhalter", i_plaque_extremite: "Abschlussplatte", i_separateur: "Trennplatte", ajouter_accessoire: "+ Zubehör",
     verifier: "Prüfen", enregistrer: "Im Profil speichern", valide: "Artikel gültig.", erreurs: "{n} Fehler",
     avertissements: "{n} Warnung(en)", yaml: "Geschriebenes YAML", ecrit: "Artikel {c} in {f} geschrieben; Bibliothek neu geladen: er ist sofort platzierbar.",
-    remplacer: "Ersetzen", non_modifiable: "In {f} definiert: hier nur lesen (unter einer anderen Bestellnummer speichern, um ihn abzuleiten).",
+    remplacer: "Ersetzen", surcharger: "Überschreibung speichern",
+    g_titre: "Artikelverwaltung", filtre: "Filter", flt_tous: "Alle Artikel", flt_atelier: "Aus der Werkstatt", flt_fichier: "Aus anderen Dateien",
+    flt_surcharge: "Überschrieben", flt_masque: "Ausgeblendet", badge_atelier: "Werkstatt", badge_surcharge: "überschrieben", badge_masque: "ausgeblendet",
+    origine_atelier: "Definiert in {f}", origine_fichier: "Definiert in {f} (nie überschrieben): Speichern schreibt eine Überschreibung in articles/atelier.yaml.",
+    origine_surcharge: "Überschreibung des Artikels aus {f} in articles/atelier.yaml.", original_modifie: "Das Original wurde seit der Überschreibung geändert: prüfen oder zum Original zurückkehren.",
+    est_masque: "Ausgeblendet: wird nicht mehr zur Auswahl angeboten (Projekte, die ihn verwenden, behalten ihn).",
+    cmd_ouvrir: "Öffnen", cmd_copier: "Kopieren", cmd_supprimer: "Löschen…", cmd_masquer: "Ausblenden…", cmd_afficher: "Wieder einblenden", cmd_original: "Zum Original zurückkehren…",
+    t_commandes: "Befehle des Artikels: Rechtsklick oder Umschalt+F10 in der Liste",
+    q_supprimer: "{c} aus {f} löschen? Sein 3D-Modell und seine Zeichnung werden entfernt.",
+    q_masquer: "{c} ist in {f} definiert, das nie überschrieben wird: er wird ausgeblendet (nicht mehr zur Auswahl angeboten; umkehrbar: Wieder einblenden).",
+    q_original: "Überschreibung von {c} entfernen? Der Artikel aus {f} gilt wieder.", confirmer: "Bestätigen",
+    fait_supprime: "{c} aus {f} gelöscht; Stammdaten neu geladen.", fait_masque: "{c} ausgeblendet ({f}); Stammdaten neu geladen.",
+    fait_affiche: "{c} wird wieder zur Auswahl angeboten.", fait_original: "Überschreibung von {c} entfernt: das Original gilt wieder.",
+    ecrit_surcharge: "Überschreibung von {c} in {f} geschrieben; Stammdaten neu geladen: sie ersetzt das Original.",
     fiche_ouverte: "{c} · {f}", nouveau: "Neuer Artikel",
     chargement: "Laden…", sans_webgl: "3D-Vorschau nicht verfügbar (kein WebGL).", ecriture_impossible: "Schreiben ins Profil nicht möglich: {r}",
     refus_lecture: "Editor nur lesend", point_pose: "Punkt {m} gesetzt ({x}; {y}; {z} mm)", usinage_pose: "Bearbeitung gesetzt ({x}; {y} mm)",
@@ -260,7 +286,20 @@ const TEXTES = {
     i_aucune: "—", i_butee: "end stop", i_plaque_extremite: "end plate", i_separateur: "separator", ajouter_accessoire: "+ Accessory",
     verifier: "Check", enregistrer: "Save to the profile", valide: "Part valid.", erreurs: "{n} error(s)",
     avertissements: "{n} warning(s)", yaml: "Written YAML", ecrit: "Part {c} written to {f}; library reloaded: it can be placed right away.",
-    remplacer: "Replace", non_modifiable: "Defined in {f}: read-only here (save under another part number to derive it).",
+    remplacer: "Replace", surcharger: "Save the override",
+    g_titre: "Parts management", filtre: "Filter", flt_tous: "All parts", flt_atelier: "From the workshop", flt_fichier: "From other files",
+    flt_surcharge: "Overridden", flt_masque: "Hidden", badge_atelier: "workshop", badge_surcharge: "override", badge_masque: "hidden",
+    origine_atelier: "Defined in {f}", origine_fichier: "Defined in {f} (never rewritten): saving writes an override in articles/atelier.yaml.",
+    origine_surcharge: "Override, in articles/atelier.yaml, of the part from {f}.", original_modifie: "The original has changed since the override: review it, or revert to the original.",
+    est_masque: "Hidden: no longer offered for selection (projects using it keep it).",
+    cmd_ouvrir: "Open", cmd_copier: "Copy", cmd_supprimer: "Delete…", cmd_masquer: "Hide…", cmd_afficher: "Show again", cmd_original: "Revert to original…",
+    t_commandes: "Part commands: right-click or Shift+F10 in the list",
+    q_supprimer: "Delete {c} from {f}? Its 3D model and drawing are removed.",
+    q_masquer: "{c} is defined in {f}, which is never rewritten: it will be hidden (no longer offered for selection; reversible: Show again).",
+    q_original: "Remove the override of {c}? The part from {f} takes effect again.", confirmer: "Confirm",
+    fait_supprime: "{c} deleted from {f}; library reloaded.", fait_masque: "{c} hidden ({f}); library reloaded.",
+    fait_affiche: "{c} offered for selection again.", fait_original: "Override of {c} removed: the original takes effect again.",
+    ecrit_surcharge: "Override of {c} written to {f}; library reloaded: it wins over the original.",
     fiche_ouverte: "{c} · {f}", nouveau: "New part",
     chargement: "Loading…", sans_webgl: "3D preview unavailable (no WebGL).", ecriture_impossible: "Writing to the profile impossible: {r}",
     refus_lecture: "Editor is read-only", point_pose: "Point {m} placed ({x}; {y}; {z} mm)", usinage_pose: "Machining placed ({x}; {y} mm)",
@@ -392,7 +431,10 @@ function construire() {
     h("button", { id: "at-aide", class: "at-bouton", onclick: () => window.open(`/guide/19-atelier-articles?langue=${A.langue}`, "_blank", "noopener") }),
     h("button", { id: "at-fermer", class: "at-bouton", onclick: () => A.hote.close() }));
   const gauche = h("aside", { class: "at-liste" },
+    h("h3", { id: "at-gestion-titre" }),
     h("input", { id: "at-chercher", type: "search", oninput: (ev) => { clearTimeout(A.minChercher); A.minChercher = setTimeout(() => chercher(ev.target.value), 180); } }),
+    // Gestion des articles (« Artikelverwaltung » d'EPLAN) : filtre par origine, commandes au clic droit sur la liste.
+    h("select", { id: "at-filtre", class: "at-filtre", onchange: (ev) => { A.filtre = ev.target.value; chercher($a("#at-chercher").value); } }),
     h("section", { id: "at-importes", hidden: true }, h("h3", { id: "at-importes-titre" }), h("ul", { class: "at-articles", id: "at-importes-liste" })),
     h("ul", { class: "at-articles", id: "at-articles", role: "listbox" }));
   const barre = h("div", { class: "at-barre", role: "toolbar" },
@@ -467,6 +509,12 @@ function retraduire() {
   $a("#at-nouveau").title = ta("t_nouvel_article");
   $a("#at-aide").textContent = ta("aide");
   $a("#at-fermer").textContent = ta("fermer");
+  $a("#at-gestion-titre").textContent = ta("g_titre");
+  $a("#at-gestion-titre").title = ta("t_commandes");
+  const filtre = $a("#at-filtre");
+  filtre.replaceChildren(...["tous", "atelier", "fichier", "surcharge", "masque"].map((f) => h("option", { value: f === "tous" ? "" : f, texte: ta(`flt_${f}`) })));
+  filtre.value = A.filtre || "";
+  filtre.setAttribute("aria-label", ta("filtre"));
   $a("#at-chercher").placeholder = ta("chercher");
   $a("#at-chercher").setAttribute("aria-label", ta("chercher"));
   $a("#at-importes-titre").textContent = ta("articles_importes", { f: A.importesNom || "" });
@@ -490,8 +538,8 @@ function retraduire() {
 function etatEnregistrer() {
   const b = $a("#at-enregistrer");
   const raison = !A.ecriture ? ta("refus_lecture") : !A.info?.ecriture_profil ? ta("ecriture_impossible", { r: A.info?.raison || "" })
-    : A.modifiable === false ? ta("non_modifiable", { f: A.fichier || "" }) : "";
-  // Un article d'un autre fichier reste enregistrable sous une autre référence : le bouton n'est grisé que sans écriture.
+    : A.enregistrement === "surcharge" ? ta("origine_fichier", { f: A.fichier || "" }) : "";
+  // Un article d'un autre fichier s'enregistre en surcharge (atelier.yaml) : le bouton n'est grisé que sans écriture.
   b.disabled = !A.ecriture || !A.info?.ecriture_profil;
   b.title = raison;
 }
@@ -499,8 +547,12 @@ function etatEnregistrer() {
 // --- Liste des articles -------------------------------------------------------------------------------------
 
 async function chercher(q) {
+  // Gestion des articles : tous les articles du profil, masqués compris, avec leur fichier et leur nature.
+  const params = new URLSearchParams({ limite: "300" });
+  if (q) params.set("q", q);
+  if (A.filtre) params.set("filtre", A.filtre);
   try {
-    A.liste = await A.api(`/profils/${A.profil}/articles?limite=300${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+    A.liste = (await A.api(`/profils/${A.profil}/atelier/gestion?${params}`)).articles;
   } catch (e) { A.message(e.message, true); A.liste = []; }
   afficherListe();
 }
@@ -516,10 +568,23 @@ function afficherListe() {
   ul.replaceChildren();
   if (!A.liste.length) ul.append(h("li", { class: "at-vide", texte: ta("aucun_article") }));
   for (const a of A.liste) {
-    ul.append(h("li", { role: "option", tabindex: "0", "aria-selected": a.cle === A.cle ? "true" : "false", class: a.cle === A.cle ? "choisi" : "",
-                        onclick: () => ouvrirFiche(a.cle), onkeydown: (ev) => { if (ev.key === "Enter") ouvrirFiche(a.cle); } },
-      h("span", { class: "mono at-cle", texte: a.cle }), h("span", { class: "at-designation", texte: texteLangue(a.designation) }),
-      h("span", { class: "at-categorie", texte: a.categorie || "" })));
+    const badges = [a.nature === "atelier" ? "atelier" : null, a.nature === "surcharge" ? "surcharge" : null, a.masque ? "masque" : null].filter(Boolean);
+    ul.append(h("li", { role: "option", tabindex: "0", "aria-selected": a.cle === A.cle ? "true" : "false",
+                        class: [a.cle === A.cle ? "choisi" : "", a.masque ? "masque" : ""].filter(Boolean).join(" "),
+                        title: a.fichier || "",
+                        onclick: () => ouvrirFiche(a.cle), ondblclick: () => ouvrirFiche(a.cle),
+                        oncontextmenu: (ev) => { ev.preventDefault(); menuArticle(a, ev.clientX, ev.clientY); },
+                        onkeydown: (ev) => {
+                          if (ev.key === "Enter") ouvrirFiche(a.cle);
+                          else if (ev.key === "ContextMenu" || (ev.key === "F10" && ev.shiftKey)) {
+                            ev.preventDefault();
+                            const r = ev.currentTarget.getBoundingClientRect();
+                            menuArticle(a, r.left + 16, r.bottom);
+                          } else if (ev.key === "Delete") { ev.preventDefault(); supprimerArticle(a); }
+                        } },
+      h("span", { class: "mono at-cle", texte: a.cle }),
+      h("span", { class: "at-categorie" }, ...badges.map((b) => h("span", { class: `at-badge ${b}`, texte: ta(`badge_${b}`) })), badges.length ? " " : "", a.categorie || ""),
+      h("span", { class: "at-designation", texte: texteLangue(a.designation) })));
   }
   const imp = $a("#at-importes");
   imp.hidden = !A.importes.length;
@@ -537,10 +602,18 @@ function articleVide() {
            percage: { usinages: [] } };
 }
 
+function oublierOrigine() {
+  A.nature = null;
+  A.enregistrement = null;
+  A.surcharge = null;
+  A.masque = false;
+}
+
 function nouvelArticle(gabarit) {
   A.cle = null;
   A.fichier = null;
   A.modifiable = true;
+  oublierOrigine();
   A.base = {};
   A.article = articleVide();
   A.rac = {};
@@ -574,9 +647,16 @@ async function ouvrirFiche(cle) {
   let f;
   try { f = await A.api(`/profils/${A.profil}/atelier/articles/${encodeURIComponent(cle)}`); } catch (e) { A.message(e.message, true); return; }
   chargerFiche(f.article, { cle, fichier: f.fichier, modifiable: f.modifiable, dessin: f.dessin, modele: f.modele });
+  A.nature = f.nature;
+  A.enregistrement = f.enregistrement;
+  A.surcharge = f.surcharge;
+  A.masque = !!f.masque;
+  afficherTete();
+  etatEnregistrer();
 }
 
 function chargerFiche(article, { cle = null, fichier = null, modifiable = true, dessin = null, modele = null, fabricant = null } = {}) {
+  oublierOrigine();
   A.cle = cle;
   A.fichier = fichier;
   A.modifiable = modifiable;
@@ -612,9 +692,103 @@ function afficherTete() {
   const t = $a("#at-fiche-tete");
   if (!t || !A.article) return;
   const cle = cleAffichee();
-  t.replaceChildren(h("strong", { class: "mono", texte: cle }),
-    h("span", { class: A.modifiable === false ? "at-alerte" : "at-discret",
-                texte: A.cle ? (A.modifiable === false ? ta("non_modifiable", { f: A.fichier || "" }) : A.fichier || "") : ta("nouveau") }));
+  const ecrire = A.ecriture && A.info?.ecriture_profil;
+  const ligne = A.cle ? { cle: A.cle, nature: A.nature, fichier: A.fichier, masque: A.masque } : null;
+  const origine = !A.cle ? ta("nouveau")
+    : A.nature === "surcharge" ? ta("origine_surcharge", { f: A.fichier || "" })
+    : A.nature === "fichier" ? ta("origine_fichier", { f: A.fichier || "" })
+    : A.fichier ? ta("origine_atelier", { f: A.fichier }) : "";
+  // Commandes de l'article ouvert (mêmes que le menu contextuel de la liste) : revenir à l'original, afficher, supprimer.
+  const commandes = !ligne ? [] : [
+    A.nature === "surcharge" ? h("button", { class: "at-bouton petit", disabled: !ecrire, onclick: () => revenirOriginal(ligne), texte: ta("cmd_original") }) : null,
+    A.masque ? h("button", { class: "at-bouton petit", disabled: !ecrire, onclick: () => gerer("afficher", ligne), texte: ta("cmd_afficher") }) : null,
+    !A.masque ? h("button", { class: "at-bouton petit at-danger", disabled: !ecrire, onclick: () => supprimerArticle(ligne),
+                             texte: A.nature === "fichier" || A.nature === "surcharge" ? ta("cmd_masquer") : ta("cmd_supprimer") }) : null,
+  ].filter(Boolean);
+  t.replaceChildren(h("div", { class: "at-tete-ligne" }, h("strong", { class: "mono", texte: cle }), h("span", { class: "at-espace" }), ...commandes),
+    h("span", { class: A.nature === "surcharge" || A.nature === "fichier" ? "at-alerte" : "at-discret", texte: origine }),
+    A.surcharge?.original_modifie ? h("span", { class: "at-alerte", texte: ta("original_modifie") }) : null,
+    A.masque ? h("span", { class: "at-alerte", texte: ta("est_masque") }) : null);
+}
+
+// --- Gestion des articles : menu contextuel et commandes ----------------------------------------------------
+
+/** Menu contextuel d'un article de la liste (règles du § 5 de la refonte : en tête l'article en gris, action
+ *  principale en gras, « Supprimer » en dernier en rouge ; Échap, clic dehors). */
+function menuArticle(a, x, y) {
+  fermerMenuNouveau();
+  const ecrire = A.ecriture && A.info?.ecriture_profil;
+  const raison = !A.ecriture ? ta("refus_lecture") : !A.info?.ecriture_profil ? ta("ecriture_impossible", { r: A.info?.raison || "" }) : "";
+  const m = h("div", { class: "at-menu contextuel", role: "menu", id: "at-menu" });
+  const entree = (faire, titre, { principal = false, danger = false, ecrit = false } = {}) => h("button", {
+    role: "menuitem", class: `at-menu-entree${principal ? " principal" : ""}${danger ? " danger" : ""}`,
+    "aria-disabled": ecrit && !ecrire ? "true" : null, title: ecrit && !ecrire ? raison : null,
+    onclick: () => { if (ecrit && !ecrire) return; fermerMenuNouveau(); faire(); } }, h("span", { class: "at-menu-titre", texte: titre }));
+  const autre = a.nature === "fichier" || a.nature === "surcharge";
+  m.append(h("div", { class: "at-menu-tete", texte: `${a.cle}${a.fichier ? ` · ${a.fichier}` : ""}` }),
+    entree(() => ouvrirFiche(a.cle), ta("cmd_ouvrir"), { principal: true }),
+    entree(async () => { await ouvrirFiche(a.cle); copierArticle(); }, ta("cmd_copier")));
+  const gestion = [
+    a.nature === "surcharge" ? entree(() => revenirOriginal(a), ta("cmd_original"), { ecrit: true }) : null,
+    a.masque ? entree(() => gerer("afficher", a), ta("cmd_afficher"), { ecrit: true }) : null,
+  ].filter(Boolean);
+  if (gestion.length) m.append(h("hr"), ...gestion);
+  if (!a.masque) m.append(h("hr"), entree(() => supprimerArticle(a), autre ? ta("cmd_masquer") : ta("cmd_supprimer"), { danger: true, ecrit: true }));
+  m.style.left = `${x}px`;
+  m.style.top = `${y}px`;
+  A.hote.append(m);
+  const l = m.getBoundingClientRect();  // reste dans la fenêtre, repositionné près des bords
+  if (l.right > innerWidth - 8) m.style.left = `${Math.max(8, innerWidth - l.width - 8)}px`;
+  if (l.bottom > innerHeight - 8) m.style.top = `${Math.max(8, innerHeight - l.height - 8)}px`;
+  m.querySelector("button")?.focus();
+  setTimeout(() => document.addEventListener("pointerdown", fermerMenuDehors, { once: true }), 0);
+  m.addEventListener("keydown", (ev) => {
+    const b = [...m.querySelectorAll("button")];
+    const i = b.indexOf(document.activeElement);
+    if (ev.key === "ArrowDown") { ev.preventDefault(); b[(i + 1) % b.length].focus(); }
+    if (ev.key === "ArrowUp") { ev.preventDefault(); b[(i - 1 + b.length) % b.length].focus(); }
+    if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); fermerMenuNouveau(); }
+  });
+}
+
+/** « Supprimer » : article de l'atelier retiré de atelier.yaml ; article d'un autre fichier masqué (son fichier n'est
+ *  jamais réécrit). Confirmation, puis seconde confirmation si un projet l'emploie (le serveur les nomme). */
+async function supprimerArticle(a) {
+  if (!A.ecriture || !A.info?.ecriture_profil) return;
+  const autre = a.nature === "fichier" || a.nature === "surcharge";
+  const texte = ta(autre ? "q_masquer" : "q_supprimer", { c: a.cle, f: a.fichier || "" });
+  if (!await A.confirmer(texte, autre ? ta("cmd_masquer") : ta("cmd_supprimer"))) return;
+  await gerer("supprimer", a);
+}
+
+async function revenirOriginal(a) {
+  if (!A.ecriture || !A.info?.ecriture_profil) return;
+  if (!await A.confirmer(ta("q_original", { c: a.cle, f: a.fichier || "" }), ta("cmd_original"))) return;
+  await gerer("original", a);
+}
+
+/** Commande de la gestion des articles (`supprimer`, `masquer`, `afficher`, `original`) ; 409 `utilise` : les
+ *  projets qui emploient l'article, à confirmer. La liste et la fiche se relisent ensuite. */
+async function gerer(action, a, confirmer = false) {
+  if (!A.ecriture || !A.info?.ecriture_profil) return;
+  let r;
+  try {
+    r = await A.api(`/profils/${A.profil}/atelier/gestion/${action}`, { method: "POST", body: { cle: a.cle, confirmer } });
+  } catch (e) {
+    if (e.statut === 409 && e.utilise && !confirmer) {
+      if (await A.confirmer(e.message, ta("confirmer"))) return gerer(action, a, true);
+      return;
+    }
+    A.message(e.message, true);
+    return;
+  }
+  A.message(ta(`fait_${r.action}`, { c: a.cle, f: r.fichier }));
+  A.info = await A.api(`/profils/${A.profil}/atelier`);
+  await chercher($a("#at-chercher").value);
+  if (A.cle === a.cle) {
+    if (r.action === "supprime") nouvelArticle(null);
+    else await ouvrirFiche(a.cle);
+  }
 }
 
 /** Clé de l'article ouvert, telle qu'elle s'écrira (`fabricant:référence`). */
@@ -830,6 +1004,7 @@ function copierArticle() {
   A.cle = null;
   A.fichier = null;
   A.modifiable = true;
+  oublierOrigine();
   A.article.reference = "";
   A.constats = null;
   A.onglet = "article";
@@ -1252,7 +1427,8 @@ async function enregistrer(remplacer = false) {
     r = await A.api(`/profils/${A.profil}/atelier/articles`, { method: "POST", body: corpsEnvoi(remplacer) });
   } catch (e) {
     if (e.statut === 409 && e.existe && !remplacer) {
-      if (await A.confirmer(e.message, ta("remplacer"))) return enregistrer(true);
+      // Article d'un autre fichier : la confirmation écrit une surcharge dans atelier.yaml (le message le dit).
+      if (await A.confirmer(e.message, ta(A.enregistrement === "surcharge" ? "surcharger" : "remplacer"))) return enregistrer(true);
       return;
     }
     A.constats = { erreurs: [e.message], avertissements: [] };
@@ -1260,7 +1436,8 @@ async function enregistrer(remplacer = false) {
     A.message(e.message, true);
     return;
   }
-  A.message(ta("ecrit", { c: r.cle, f: r.fichier }));
+  const ecrit = ta(r.action === "surcharge" ? "ecrit_surcharge" : "ecrit", { c: r.cle, f: r.fichier });
+  A.message(ecrit);
   A.constats = { valide: true, erreurs: [], avertissements: (r.constats || []).filter((c) => c.objet === r.cle || String(c.texte || "").includes(r.cle)).map((c) => c.texte || c.message) };
   A.fabricantNouveau = null;
   A.info = await A.api(`/profils/${A.profil}/atelier`);
@@ -1268,7 +1445,7 @@ async function enregistrer(remplacer = false) {
   const garder = { dessin: A.dessin, profil: A.profilPoints };
   await ouvrirFiche(r.cle);
   if (!A.dessin && garder.dessin) A.dessin = garder.dessin;
-  A.constats = { valide: true, erreurs: [], avertissements: [], ecrit: ta("ecrit", { c: r.cle, f: r.fichier }) };
+  A.constats = { valide: true, erreurs: [], avertissements: [], ecrit };
   afficherConstats();
 }
 

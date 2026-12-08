@@ -9,6 +9,9 @@
     tableau biblio charger DOSSIER --acteur NOM
     tableau biblio chercher PROFIL TEXTE
     tableau biblio importer DOSSIER FICHIER [--format bmecat|edz] [--categories F] [--simuler] [--remplacer]
+    tableau biblio articles PROFIL [TEXTE] [--filtre atelier|fichier|surcharge|masque]   (gestion des articles)
+    tableau biblio supprimer|masquer PROFIL CLE [--confirmer]   (atelier.yaml : retiré ; autre fichier : masqué)
+    tableau biblio afficher|original PROFIL CLE      (rendre un article masqué ; retirer la surcharge d'un article)
     tableau biblio step FICHIER.stp [SORTIE.glb]          (modèle STEP de fabricant maillé en glTF par OpenCASCADE,
                                                            extra `step` : contrôle, boîte, sommets)
     tableau regles lister [--domaine D] [--portee P] [--en-ligne]   (catalogue des règles de contrôle)
@@ -93,7 +96,7 @@ def _verifier_biblio(dossier: str, lu=None):
     if biblio is None:
         return lu, None, []
     moteur = MoteurStandard.depuis_profil(lu.profil)
-    return lu, biblio, verifier_bibliotheque(biblio.bibliotheque, moteur, lu.profil.organisation.langues)
+    return lu, biblio, [*biblio.avis, *verifier_bibliotheque(biblio.bibliotheque, moteur, lu.profil.organisation.langues)]
 
 
 def _resume_biblio(biblio) -> str:
@@ -231,6 +234,79 @@ def cmd_biblio_chercher(args) -> int:
             print(f"{a.cle}  [v{a.version}]  {libelle}" + (f"  ({ids})" if ids else ""))
         print(tr("cli.biblio.chercher.total", n=len(trouves)))
     return 0 if trouves else 1
+
+
+def cmd_biblio_articles(args) -> int:
+    """Gestion des articles (« Artikelverwaltung » d'EPLAN) : articles du profil, masqués compris, avec leur fichier
+    et leur nature (atelier, fichier, surcharge), comme `GET /profils/{code}/atelier/gestion`."""
+    from sqlalchemy import select
+
+    from tableau.bibliotheque.lecture import lire_bibliotheque
+    from tableau.db.bibliotheque import Article
+    from tableau.db.depot import ErreurDepot, profil_par_code
+    from tableau.db.depot_atelier import nature_article
+    from tableau.db.depot_bibliotheque import chercher_articles
+
+    with _session(args) as session:
+        try:
+            profil = profil_par_code(session, args.profil)
+        except ErreurDepot as exc:
+            print(texte_erreur(exc), file=sys.stderr)
+            return 1
+        if args.texte:
+            trouves = chercher_articles(session, profil, args.texte, 1000, masques=True)
+        else:
+            trouves = list(session.scalars(select(Article).where(Article.profil_id == profil.id)
+                                           .order_by(Article.categorie, Article.reference)))
+        biblio = None
+        if profil.dossier:
+            try:
+                biblio = lire_bibliotheque(profil.dossier)
+            except Exception:  # noqa: BLE001 — dossier illisible : la base seule
+                biblio = None
+        n = 0
+        for a in trouves:
+            nature = nature_article(biblio, a.cle) if biblio is not None else None
+            if args.filtre == "masque" and not a.masque or args.filtre not in (None, "masque") and nature != args.filtre:
+                continue
+            o = biblio.origines.get(f"article {a.cle}") if biblio is not None else None
+            fichier = o.relative_to(biblio.dossier).as_posix() if o is not None else "—"
+            print(tr("cli.biblio.gestion.ligne", cle=a.cle, nature=nature or "base", fichier=fichier,
+                     etat=tr("cli.biblio.gestion.masque") if a.masque else "", designation=dans_la_langue(a.designation)))
+            n += 1
+        print(tr("cli.biblio.chercher.total", n=n))
+    return 0
+
+
+def cmd_biblio_gerer(args) -> int:
+    """`supprimer`, `masquer`, `afficher`, `original` de la gestion des articles (écriture dans `atelier.yaml` du
+    dossier du profil, puis rechargement de la bibliothèque)."""
+    from tableau.db import depot_atelier as d
+    from tableau.db.depot import ErreurDepot, profil_par_code
+    from tableau.db.depot_ecriture_profil import ErreurUtilise
+
+    faire = {"supprimer": d.supprimer_article, "masquer": d.masquer_article, "afficher": d.afficher_article,
+             "original": d.revenir_original}[args.action]
+    with _session(args) as session:
+        try:
+            profil = profil_par_code(session, args.profil)
+            if args.action in ("supprimer", "masquer"):
+                r = faire(session, profil, args.cle, args.confirmer)
+            else:
+                r = faire(session, profil, args.cle)
+        except ErreurUtilise as exc:
+            print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+            return 1
+        except ErreurDepot as exc:
+            session.rollback()
+            print(traduit(msg("cli.refuse", texte=texte_erreur(exc))), file=sys.stderr)
+            return 1
+        session.commit()
+        print(tr("cli.biblio.gestion.fait", action=r.action, cle=args.cle, fichier=r.relatif, chargement=r.chargement))
+        if r.projets:
+            print(tr("cli.biblio.gestion.projets", projets=", ".join(r.projets)))
+        _afficher([c for c in r.constats if c.objet == args.cle])
+    return 0
 
 
 def _valeur_courte(v) -> str:
@@ -402,6 +478,23 @@ def construire_parseur() -> argparse.ArgumentParser:
     bi.add_argument("--sortie", metavar="NOM", help="nom du fichier produit dans bibliotheque/catalogues/ (défaut : "
                     "celui du catalogue)")
     bi.set_defaults(fn=cmd_biblio_importer)
+    ba = bib.add_parser("articles", help="gestion des articles : articles du profil, masqués compris, avec leur fichier")
+    ba.add_argument("profil")
+    ba.add_argument("texte", nargs="?", help="recherche (référence, désignation, identifiant…)")
+    ba.add_argument("--filtre", choices=["atelier", "fichier", "surcharge", "masque"])
+    ba.set_defaults(fn=cmd_biblio_articles)
+    for action, aide in (("supprimer", "supprimer un article : retiré de articles/atelier.yaml, ou masqué s'il est "
+                                       "défini dans un autre fichier (jamais réécrit)"),
+                         ("masquer", "masquer un article d'un autre fichier : plus proposé à la sélection"),
+                         ("afficher", "rendre un article masqué à la sélection"),
+                         ("original", "revenir à l'original : retirer la surcharge de l'article")):
+        x = bib.add_parser(action, help=aide)
+        x.add_argument("profil")
+        x.add_argument("cle", help="fabricant:référence")
+        if action in ("supprimer", "masquer"):
+            x.add_argument("--confirmer", action="store_true", help="article employé par un projet : le faire quand même "
+                           "(il reste en base pour le projet, masqué)")
+        x.set_defaults(fn=cmd_biblio_gerer, ecrit=True)
     bs = bib.add_parser("step", help="mailler un modèle 3D STEP de fabricant (OpenCASCADE, extra `step`)")
     bs.add_argument("fichier", help="fichier .stp / .step")
     bs.add_argument("sortie", nargs="?", help="glTF binaire (.glb) à écrire")

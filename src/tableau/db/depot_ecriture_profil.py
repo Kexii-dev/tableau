@@ -52,6 +52,16 @@ class ErreurExiste(ErreurDepot):
         self.fichier = fichier
 
 
+class ErreurUtilise(ErreurDepot):
+    """Gestion des articles : l'article à masquer ou supprimer est employé par des projets ; il ne l'est qu'avec
+    confirmation (`confirmer`), comme EPLAN qui signale l'article employé. Le projet ne casse pas : l'article reste en
+    base pour lui (masqué)."""
+
+    def __init__(self, message, projets: list[str]) -> None:
+        super().__init__(message)
+        self.projets = projets
+
+
 @dataclass(slots=True)
 class ResultatEcriture:
     fichier: Path
@@ -62,6 +72,10 @@ class ResultatEcriture:
     chargement: str
     """Résultat du rechargement de la bibliothèque (`chargee`, `inchangee`)."""
     constats: list[Constat] = field(default_factory=list)
+    action: str | None = None
+    """Gestion des articles : ce qui a été fait (`ecrit`, `surcharge`, `supprime`, `masque`, `affiche`, `original`)."""
+    projets: list[str] = field(default_factory=list)
+    """Gestion des articles : projets qui emploient l'article masqué ou supprimé (confirmé)."""
 
 
 _journal = logging.getLogger(__name__)
@@ -254,5 +268,5 @@ def ecrire_article_dans_profil(session: Session, profil: Profil, article, rempla
     return _ecrire(session, profil, f"article {article.cle}", cible, ecrire)
 
 
-__all__ = ["DOSSIER_MACROS", "ErreurExiste", "ResultatEcriture", "chemin_macro", "court", "dossier_ecriture",
+__all__ = ["DOSSIER_MACROS", "ErreurExiste", "ErreurUtilise", "ResultatEcriture", "chemin_macro", "court", "dossier_ecriture",
            "ecrire_article_dans_profil", "ecrire_macro_dans_profil"]

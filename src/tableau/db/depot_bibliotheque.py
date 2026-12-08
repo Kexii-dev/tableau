@@ -3,7 +3,9 @@
 Le chargement est **idempotent** : même empreinte, aucune écriture. Sinon chaque
 élément est comparé à sa version en base :
 - contenu changé → mise à jour et `version + 1` ;
-- élément retiré des fichiers → supprimé, sauf s'il est encore utilisé par un projet (gardé).
+- élément retiré des fichiers → supprimé, sauf s'il est encore utilisé par un projet (gardé ; un article gardé est
+  **masqué** : plus proposé à la sélection) ;
+- article masqué (`masques` de `articles/atelier.yaml`, gestion des articles) → chargé, marqué `masque` (hors version).
 """
 
 from __future__ import annotations
@@ -105,10 +107,11 @@ def _json(v: Any) -> Any:
 
 
 class _Chargeur:
-    def __init__(self, session: Session, profil: Profil, b: s.Bibliotheque) -> None:
+    def __init__(self, session: Session, profil: Profil, b: s.Bibliotheque, masques: frozenset[str] = frozenset()) -> None:
         self.session = session
         self.profil = profil
         self.b = b
+        self.masques = masques
         self.acteur: str = session.info["acteur"]
         self.compteurs: Counter = Counter()
         self.aujourdhui = maintenant().date()
@@ -146,14 +149,14 @@ class _Chargeur:
         self.a_retirer.append((quoi, existants, gardes))
 
     def _utilise(self, obj: Any) -> bool:
-        from tableau.db.projets import ArticleFonction, Fonction
+        from tableau.db.projets import Fonction
         from tableau.db.schemas import PlacementSymbole
 
         if isinstance(obj, Macro):
             return False  # une macro insérée est copiée : rien ne la référence (une insertion la cite par
             # son code, et devient simplement « introuvable »)
         if isinstance(obj, Article):
-            requete = select(ArticleFonction.id).where(ArticleFonction.article_id == obj.id)
+            return bool(projets_employant(self.session, obj, 1))
         elif isinstance(obj, DefinitionFonction):
             requete = select(Fonction.id).where(Fonction.definition_id == obj.id)
         else:
@@ -170,6 +173,8 @@ class _Chargeur:
                     continue
                 if self._utilise(obj):
                     self.compteurs[(quoi, "gardé(s) car utilisé(s)")] += 1
+                    if isinstance(obj, Article):
+                        obj.masque = True  # retiré des fichiers : gardé pour les projets, plus proposé
                     continue
                 self.session.delete(obj)
                 existants.pop(cle)
@@ -245,6 +250,7 @@ class _Chargeur:
                 self._identifiants(obj, a, schemas)
                 self._fonctions(obj, a, definitions)
             obj = self._versionne("article", existants, a.cle, a, Article, contenu, hors_version=("offres",))
+            obj.masque = a.cle in self.masques  # hors version : masquer ne change pas l'article
             if obj.id is None:
                 self.session.flush()
             self._offres(obj, a, fournisseurs)
@@ -460,7 +466,7 @@ def charger_bibliotheque(
 ) -> ResultatBibliotheque:
     """Charge la bibliothèque lue sur disque dans le profil. Toute erreur de cohérence bloque."""
     b = lue.bibliotheque
-    constats = verifier_bibliotheque(b, moteur, langues)
+    constats = [*lue.avis, *verifier_bibliotheque(b, moteur, langues)]
     if a_des_erreurs(constats):
         bloquants = [c for c in constats if c.gravite is Gravite.ERREUR]
         raise ErreurDepot(msg("refus.bibliotheque.charger_bibliotheque", n=len(bloquants)), bloquants)
@@ -470,7 +476,7 @@ def charger_bibliotheque(
     if meta is not None and meta.empreinte == lue.empreinte:
         return ResultatBibliotheque("inchangee", constats=constats)
 
-    ch = _Chargeur(session, profil, b)
+    ch = _Chargeur(session, profil, b, lue.masques)
     fabricants, fournisseurs = ch.referentiels()
     definitions = ch.definitions()
     ch.articles(fabricants, fournisseurs, definitions)
@@ -492,9 +498,31 @@ def charger_bibliotheque(
 # --- lecture ----------------------------------------------------------------------
 
 
-def chercher_articles(session: Session, profil: Profil, texte: str, limite: int = 50) -> list[Article]:
+def projets_employant(session: Session, article: Article, limite: int | None = None) -> list[str]:
+    """Codes des projets qui emploient l'article (fonction, pont de bornier, objet ou accessoire d'implantation),
+    triés : ce que la gestion des articles signale avant de masquer ou supprimer, comme EPLAN."""
+    from tableau.db.projets import Appareil, ArticleFonction, Fonction, Pont, Projet
+    from tableau.db.schemas import AccessoireImplantation, ObjetImplantation, Page
+
+    ids = (
+        select(Appareil.projet_id).join(Fonction, Fonction.appareil_id == Appareil.id)
+        .join(ArticleFonction, ArticleFonction.fonction_id == Fonction.id).where(ArticleFonction.article_id == article.id)
+        .union(select(Appareil.projet_id).join(Pont, Pont.bornier_id == Appareil.id).where(Pont.article_id == article.id),
+               select(Page.projet_id).join(ObjetImplantation, ObjetImplantation.page_id == Page.id)
+               .where(ObjetImplantation.article_id == article.id),
+               select(Page.projet_id).join(AccessoireImplantation, AccessoireImplantation.page_id == Page.id)
+               .where(AccessoireImplantation.article_id == article.id))
+    ).subquery()
+    requete = select(Projet.code).where(Projet.id.in_(select(ids.c[0]))).order_by(Projet.code)
+    if limite:
+        requete = requete.limit(limite)
+    return list(session.scalars(requete))
+
+
+def chercher_articles(session: Session, profil: Profil, texte: str, limite: int = 50, masques: bool = False) -> list[Article]:
     """Recherche par référence fabricant, désignation (toutes langues), catégorie, code du fabricant,
-    identifiant (GTIN, numéro national…) ou référence fournisseur."""
+    identifiant (GTIN, numéro national…) ou référence fournisseur. Les articles masqués (gestion des articles) n'y
+    sont pas, sauf `masques`."""
     t = texte.strip()
     compact = t.replace(" ", "")
     motif = f"%{t.lower()}%"
@@ -524,6 +552,8 @@ def chercher_articles(session: Session, profil: Profil, texte: str, limite: int 
         .order_by(Article.reference)
         .limit(limite)
     )
+    if not masques:
+        requete = requete.where(Article.masque.is_(False))
     return list(session.scalars(requete))
 
 

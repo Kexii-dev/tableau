@@ -157,6 +157,7 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("traduction", "traduction", A, "libellé du standard sans traduction", "Stammdatentext ohne Übersetzung", "standard text without translation", "standard"),
     # --- bibliothèque --------------------------------------------------------------------
     _r("bibliotheque.doublon", "bibliotheque", E, "élément de bibliothèque en double", "Doppeltes Stammdatenelement", "duplicate library item", "bibliotheque"),
+    _r("bibliotheque.surcharge", "bibliotheque", A, "surcharge ou masque d'article à revoir", "Zu prüfende Artikelüberschreibung oder -ausblendung", "part override or hiding to review", "bibliotheque"),
     _r("bibliotheque.reference", "bibliotheque", E, "référence inconnue", "Unbekannte Referenz", "unknown reference", "bibliotheque"),
     _r("bibliotheque.identifiant", "bibliotheque", E, "identifiant d'article invalide", "Ungültige Artikelkennung", "invalid part number", "bibliotheque"),
     _r("bibliotheque.composition", "bibliotheque", E, "composition d'ensemble invalide", "Ungültige Baugruppen-Zusammensetzung", "invalid assembly composition", "bibliotheque"),

@@ -8,7 +8,9 @@ a few parameters or by tracing its side profile.
 It opens with **Tools › Part workshop…**, with or without an open project (without a project: the first profile of
 the database). The window has three columns:
 
-- on the left, the **parts** of the profile (search by part number or description);
+- on the left, **parts management**: all parts of the profile, whatever their file (search by part number or
+  description, filter by origin), with their commands on right-click (see
+  [Managing parts](#gerer-les-articles-modifier-supprimer-masquer));
 - in the centre, the **3D preview** and, for a drawn profile, the side profile editor;
 - on the right, the **data** of the part in five tabs: Shape, Part, Connections, Drilling, Accessories; at the
   bottom, "Check" and "Save to the profile".
@@ -49,8 +51,8 @@ file, or a **template** that draws the model ("Template" list just below). A 3D 
 - **Empty**: a box with the dimensions, data to fill in;
 - **From a manufacturer file (EDZ, BMEcat)…**: see [Importing a manufacturer file](#importer-un-fichier-du-fabricant);
 - **From a 3D model (STEP, glb, STL)…**: a new part with the dimensions of the model;
-- **Copy the open part**: same data and same 3D model; type a new part number (Part tab), then save. This is the way
-  to derive a part from another file of the profile;
+- **Copy the open part**: same data and same 3D model; type a new part number (Part tab), then save: a new part,
+  derived from the open one;
 - then the **templates** (see [Drawing a part without a file](#dessiner-un-article-sans-fichier)).
 
 ## Where the part is written {#ou-l-article-est-ecrit}
@@ -72,9 +74,53 @@ Safety rules:
   missing or write-protected);
 - the part is **validated before being written**; if the library does not reload, everything is restored;
 - a part already in `atelier.yaml` is replaced only after confirmation;
-- a part defined in **another file** of the profile (entered by hand, imported from a catalogue) is **never
-  rewritten** from the workshop: its data opens read-only; save it under another part number to derive a new part
-  from it.
+- a part defined in **another file** of the profile (entered by hand, imported from a catalogue): that file is
+  **never rewritten**; the change is saved as an **override** in `atelier.yaml` (see below).
+
+## Managing parts: modify, delete, hide {#gerer-les-articles-modifier-supprimer-masquer}
+
+Like EPLAN's parts management, the list on the left shows **all** parts of the profile, and each one opens for
+editing, wherever it comes from. A badge gives its origin: **workshop** (written by the workshop), **override** (part
+from another file, modified here), **hidden** (struck through). The tooltip gives its file. The **Filter** list above
+shows only the workshop parts, those from other files, the overridden or the hidden ones.
+
+Right-click a part (or **Shift+F10**, Menu key; **Del** to delete):
+
+| Command | What it does |
+|---|---|
+| **Open** (double-click) | opens the data for editing |
+| **Copy** | opens the data as a new part, to save under another part number |
+| **Revert to original…** | overridden part: removes the override; the definition from its file takes effect again |
+| **Show again** | hidden part: offered for selection again |
+| **Delete…** / **Hide…** | see below (always last, in red) |
+
+The same commands are at the top of the open data, which also says where the part comes from.
+
+**Modifying a part from another file.** Open it, change it, save. The workshop asks for confirmation: the original
+file is not touched, the modified part is written in full to `atelier.yaml` (`surcharges` list) and wins on loading,
+wherever the part is used. If the original changes later (catalogue re-imported, file corrected), loading reports it
+("the original has changed since the override"): review the override, or revert to the original.
+
+**Deleting.** A workshop part is removed from `atelier.yaml`, with its 3D model and drawing. A part from another file
+cannot be removed from it: the command is called **Hide…**; the part is added to the `masques` list of
+`atelier.yaml`. It stays loaded, but is **no longer offered**: not in the part search, not in "Change part", not in
+`tableau biblio chercher`. **Show again** undoes it.
+
+**Part used by a project.** Before hiding or deleting, the workshop checks whether projects use it (device, terminal,
+jumper, layout object or accessory). If so, it names them and asks a second time. Projects do not break: the part
+stays in the database for them, hidden.
+
+On the command line:
+
+```
+tableau biblio articles demo --filtre surcharge          # the list, with the file of each part
+tableau --acteur DR biblio masquer demo acme:TB-2.5-PE --confirmer
+tableau --acteur DR biblio afficher demo acme:TB-2.5-PE
+tableau --acteur DR biblio supprimer demo maison:BP-ESSAI
+tableau --acteur DR biblio original demo acme:TB-2.5-GR  # remove the override
+```
+
+The format of these two lists is described in the profile format (`docs/architecture/format-profil.md` in the repository).
 
 ## Filling in the data {#remplir-la-fiche}
 

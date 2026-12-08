@@ -61,7 +61,52 @@ Comme EPLAN, qui écrit une macro créée dans sa bibliothèque de macros et un 
   (`tableau.bibliotheque.atelier`) ;
 - projet de base (« Basisprojekt erstellen ») : `projets_base/<nom>.xml` (pas de rechargement).
 
-Un élément déjà écrit n'est remplacé qu'après confirmation ; un élément défini dans un autre fichier, ou dans un fichier écrit à la main, n'est jamais réécrit (ses commentaires resteraient perdus). Droit `bibliotheque.ecrire`. Refus clairs : profil **en lecture seule** (aucun dossier connu, dossier absent ou protégé en écriture sur le disque), dossier d'un autre profil, version **publiée** dont les fichiers du standard ont changé depuis (elle ne se rechargerait plus). Si la bibliothèque ne se recharge pas, le fichier est remis dans son état d'avant. Les fichiers écrits sont à versionner comme le reste du profil.
+Un élément déjà écrit n'est remplacé qu'après confirmation ; un élément défini dans un autre fichier, ou dans un fichier écrit à la main, n'est jamais réécrit (ses commentaires resteraient perdus) : pour un article, la gestion des articles écrit à la place une **surcharge** ou un **masque** dans `atelier.yaml` ([ci-dessous](#gestion-des-articles--surcharges-et-masques)). Droit `bibliotheque.ecrire`. Refus clairs : profil **en lecture seule** (aucun dossier connu, dossier absent ou protégé en écriture sur le disque), dossier d'un autre profil, version **publiée** dont les fichiers du standard ont changé depuis (elle ne se rechargerait plus). Si la bibliothèque ne se recharge pas, le fichier est remis dans son état d'avant. Les fichiers écrits sont à versionner comme le reste du profil.
+
+### Gestion des articles : surcharges et masques
+
+Comme la gestion des articles d'EPLAN (« Artikelverwaltung » : nouveau, copier, modifier, supprimer, quel que soit
+l'article), l'atelier ouvre en modification **tout** article du profil. Les fichiers saisis à la main ou importés d'un
+catalogue n'étant jamais réécrits, `bibliotheque/articles/atelier.yaml` — et lui seul — porte deux listes de plus :
+
+```yaml
+surcharges:                          # article d'un autre fichier, modifié dans l'atelier
+  - origine: articles/bornes.yaml    # indicatif ; l'original est retrouvé par sa clé
+    empreinte_origine: 3f9c0a1b2d4e5f60
+    article:                         # copie COMPLÈTE de l'article (même format que `articles`)
+      fabricant: acme
+      reference: TB-2.5-GR
+      designation: {fr: Borne grise maison}
+      categorie: borne/passage
+      # …
+masques:                             # articles retirés de la sélection
+  - acme:TB-2.5-PE
+```
+
+- **Surcharge** : au chargement, elle **remplace** l'article de même clé, à sa place (le fichier d'origine reste tel
+  quel). « Revenir à l'original » la retire. Une surcharge d'un article de `atelier.yaml` lui-même, ou deux surcharges
+  du même article, sont des erreurs ; une surcharge sans original (l'article a disparu de son fichier) reste un
+  article et est signalée. `empreinte_origine` est l'empreinte de l'original au moment de la surcharge : un original
+  changé depuis (catalogue réimporté) est signalé (`bibliotheque.surcharge`, avertissement), la surcharge l'emporte
+  toujours.
+- Décision : **copie complète** plutôt que les seuls champs modifiés. Le formulaire de l'atelier édite l'article
+  entier ; une copie se valide par le même schéma que `articles`, se lit seule et ne demande aucune règle de fusion
+  pour les listes imbriquées (fonctions et points, perçage, accessoires, offres), où « champ modifié » serait ambigu.
+  Le prix est de ne pas suivre les changements ultérieurs de l'original : l'empreinte les signale.
+- **Masque** : l'article reste dans la bibliothèque (un projet qui l'emploie ne casse pas, ses données restent à
+  jour) mais n'est plus proposé à la sélection : marqué `masque` en base (migration 0057), absent de la recherche
+  (`tableau biblio chercher`, `GET /profils/{code}/articles`, sauf `masques=true`). Un masque inconnu est signalé et
+  ignoré. Les masques entrent dans l'empreinte de la bibliothèque.
+- **Supprimer** : un article propre à `atelier.yaml` en est retiré (avec son modèle 3D `modeles_3d/atelier/…` et son
+  dessin) ; un article d'un autre fichier est masqué. Un article employé par un projet (fonction, pont de bornier,
+  objet ou accessoire d'implantation) n'est masqué ou supprimé qu'après confirmation, comme EPLAN qui signale
+  l'article employé : il reste en base pour le projet, **masqué** (règle générale du chargement : un article retiré
+  des fichiers mais encore employé est gardé et masqué).
+- Droit `bibliotheque.ecrire` ; la publication fige le standard, pas la bibliothèque : ces écritures restent
+  possibles sur un profil publié tant que les fichiers du standard n'ont pas changé.
+- Commandes : atelier (liste « Gestion des articles », menu contextuel), `GET /profils/{code}/atelier/gestion`,
+  `POST /profils/{code}/atelier/gestion/{supprimer|masquer|afficher|original}`, `tableau biblio articles`,
+  `tableau biblio supprimer|masquer|afficher|original PROFIL CLE`.
 
 ## Versions
 

@@ -259,7 +259,7 @@ l'interface change) ; pas de panneau d'aide dans l'éditeur (le guide s'ouvre da
 | Symbole sans repère laissé avec un repère vide | inventaire § 4 : « contraire au modèle, où toute fonction appartient à un appareil repéré » ; refusé avec un message |
 | HTTPS intégré | inventaire § 1 : derrière un proxy inverse |
 | Traduction des données de bibliothèque | inventaire § 11 : la bibliothèque est en YAML tenu à la main ; la réécrire écraserait mise en forme et commentaires |
-| Groupe de fonctions « NEW », mise à jour d'un article défini dans un autre fichier du profil | inventaire § 7 : un fichier écrit à la main n'est jamais réécrit |
+| Groupe de fonctions « NEW » ; réécriture d'un article dans son fichier d'origine | inventaire § 7 : un fichier écrit à la main n'est jamais réécrit ; un article d'un autre fichier se modifie ou se masque par une surcharge dans `articles/atelier.yaml` (gestion des articles, [format du profil](format-profil.md#gestion-des-articles--surcharges-et-masques)) |
 | « Kiesling » comme machine à part | inventaire § 12 : c'est l'interface Perforex |
 | NC cuivre (barres), cintrage de tubes | inventaire § 12 : hors du périmètre de l'armoire |
 | Paarindex des tubes de conduits | même périmètre (§ 12) : pas de conduits ni de fluide dans tableau |
