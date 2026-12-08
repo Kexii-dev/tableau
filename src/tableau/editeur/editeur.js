@@ -5537,7 +5537,7 @@ async function afficherPotentiels() {
 async function modifierPotentiel(p) {
   const actuels = { nom: p.definitions.length ? p.nom : "", tension: p.tension, role: p.role, nature: p.nature,
                     couleur: p.couleur, section: p.section };
-  const v = await saisir({ titre: `${t("modifier_potentiel")} ${p.nom}`, champs: champsPotentiel(actuels, "pot_type") });
+  const v = await saisir({ titre: `${t("modifier_potentiel")} ${p.nom}`, champs: champsPotentiel(actuels, "pot_type", nomsPotentiels()) });
   if (v === null) return;
   const valeurs = {};
   for (const [champ, x] of Object.entries(v)) if (x !== String(actuels[champ] ?? "")) valeurs[champ] = x;
@@ -5747,9 +5747,9 @@ async function suggestionsInterruption() {
 const nomsPotentiels = () => [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))];
 
 /** Champs d'un potentiel (pose d'une définition, navigateur des potentiels) : nature et rôle en listes. */
-function champsPotentiel(v = {}, cleRole = "pot_role") {
+function champsPotentiel(v = {}, cleRole = "pot_role", noms = []) {
   return [
-    { nom: "nom", libelle: t("pot_nom"), valeur: v.nom ?? "", suggestions: nomsPotentiels() },
+    { nom: "nom", libelle: t("pot_nom"), valeur: v.nom ?? "", suggestions: noms },
     { nom: "tension", libelle: t("pot_tension"), valeur: v.tension ?? "", suggestions: ["24VDC", "+24VDC", "230VAC", "400VAC", "0V"] },
     { nom: "nature", libelle: t("pot_nature"), type: "liste", valeur: v.nature ?? "",
       options: [{ valeur: "", libelle: "—" }, { valeur: "AC" }, { valeur: "DC" }] },
@@ -6542,7 +6542,7 @@ async function appui(ev) {
     }
     case "potentiel": {  // une seule fenêtre, la même qu'en modification : nom, tension, nature, rôle, couleur, section
       if (!surUneLiaison(x, y)) { message(() => t("hors_liaison"), true); return; }  // avant la saisie, pas après
-      const v = await saisir({ titre: t("potentiel"), champs: champsPotentiel(),
+      const v = await saisir({ titre: t("potentiel"), champs: champsPotentiel({}, "pot_role", nomsPotentiels()),
                                valider: (x) => (Object.values(x).some(Boolean) ? null : t("un_champ_au_moins")) });
       if (v === null) return;
       await ecrire(`${p}/definitions`, "POST", { x, y, nom: v.nom || null, tension: v.tension || null, nature: v.nature || null,
