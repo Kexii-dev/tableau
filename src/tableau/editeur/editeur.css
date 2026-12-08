@@ -668,7 +668,7 @@ svg [data-lien-page]:hover { text-decoration: underline; }
 #bornier tr.reserve td { color: var(--texte-2); font-style: italic; }
 #bornier tr.auxiliaire td:nth-child(5) { color: var(--texte-2); }
 /* Accessoire alignable dans la rangée (plaque d'extrémité, butée) : ligne grisée, comme l'éditeur de bornier d'EPLAN. */
-#bornier tr.accessoire td { background: var(--fond-2, rgba(127, 127, 127, 0.08)); color: var(--texte-2); }
+#bornier tr.accessoire td { background: var(--surface-3); color: var(--texte-2); }
 #bornier td button { font-size: var(--t-xs); min-height: 22px; padding: 0 var(--e1); margin-right: 2px; }
 svg [data-type="boite_noire"].selection > rect.boite-noire { stroke: var(--selection); }
 svg [data-type="point_appareil"].selection circle.point-appareil { fill: var(--selection); }
