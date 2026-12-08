@@ -75,6 +75,36 @@ schematic, "Go to" leads to its panel layout.
 
 The panel layout navigator also sets the **scale**, the **dimensions** and the **view** of the page.
 
+**Part without dimensions.** Like the dimensions dialog of EPLAN: click the device "part without dimensions" in the
+navigator (or right-click › **Enter dimensions and place…**), enter width × height (before rotation), then click the
+page. The placement keeps these dimensions; the part itself does not get them (complete it in the parts workshop for
+other projects). On the command line: `tableau implantation placer … --largeur 20 --hauteur 30 -- -X2`.
+
+### Locked areas {#zones-verrouillees}
+
+A **restricted area** (Insert › Panel layout › Restricted area) has a scope: **drilling** (no machining may fall in
+it, the default), **placing devices** (the locked area of EPLAN: for a roof cooler, a device mounted from the other
+side, a reserve) or **both**. The scope is chosen when placing and changed with <kbd>D</kbd> on the selected area. A
+placement area is crossed out; placing, dragging or rotating a device that would cut into it is refused with a
+message. Whatever gets in otherwise (rail or panel moved, area drawn afterwards) is reported by the check "device
+within a locked area" (`implantation.zone_verrouillee`). On the command line:
+`tableau implantation zone PROFILE PROJECT PAGE Z1 --portee placement`.
+
+### Enclosure legend {#legende-d-armoire}
+
+At the scale of an A3 sheet, the full device tag of a small device becomes unreadable. Like the enclosure legend of
+EPLAN, right-click a mounting panel (or a door) › **Enclosure legend…**:
+
+- **window legend**: each device of the panel shows an **item number** (1, 2… from top to bottom, then from left to
+  right) instead of its device tag, and a table item, device tag, part, description is drawn on the page, right of the
+  panel (or at the X, Y entered, in real mm). It is printed with the page, in the language of the project;
+- **page legend**: the numbers only; the legend comes out as a report (**Project › Reports**, form "Enclosure legend"
+  of the demo profile: one page per panel, collection `legende`);
+- **none**: the device tags are written, as before.
+
+The numbers follow the layout: moving a device can change them (EPLAN keeps them until a renumbering). On the command
+line: `tableau implantation legende PROFILE PROJECT PAGE P1 --mode fenetre` (without option: the list of items).
+
 ### Mounting clearances {#degagements-de-montage}
 
 A part can ask for free space around it (top, bottom, left, right, in mm), for heat or access: these are its

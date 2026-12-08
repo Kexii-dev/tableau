@@ -2780,3 +2780,35 @@ cli.commentaire.aucun: "keine Kommentare"
 cli.commentaire.supprimer.quoi: "die Kennung eines Kommentars angeben, oder --tous, --page, --statut"
 cli.commentaire.supprimes: "{n} Kommentar(e) gelöscht"
 cli.commentaire.importes: "{importes} Kommentar(e) importiert, {sautes} bereits importiert, {hors_projet} ausserhalb der Projektseiten, {supprimes} ersetzt"
+refus.implantation.portee: 'Geltungsbereich der Sperrfläche « {valeur} » unbekannt: {liste}'
+refus.implantation.regler_zone: '{designation} ist keine Sperrfläche'
+refus.implantation.zone_verrouillee: '{nom}: Platzierung im gesperrten Bereich {designation} abgelehnt (Sperrfläche für die Platzierung)'
+refus.implantation.legende: '{designation}: die Schaltschranklegende wird an einer Montageplatte oder einer Tür eingestellt'
+refus.implantation.legende.mode: 'Legendenart « {valeur} » unbekannt: {liste} (leer: keine)'
+refus.implantation.legende.position: 'Position der Legende: eine Zahl (mm) wird erwartet'
+refus.implantation.dimensions_saisies: 'eingegebene Abmessungen: Breite und Höhe, zwei positive Zahlen (mm), werden erwartet'
+refus.implantation.placer_fonction.6: '{repere}: der Artikel {cle} hat Abmessungen, sie werden beim Platzieren nicht eingegeben'
+implantation.zone_verrouillee: '{nom_occupant} im gesperrten Bereich {designation} (Platzierung verboten)'
+implantation.legende.titre: 'Legende {designation}'
+implantation.legende.position: 'Pos.'
+implantation.legende.repere: 'BMK'
+implantation.legende.article: 'Artikel'
+implantation.legende.designation: 'Bezeichnung'
+implantation.legende.mode.fenetre: 'Fensterlegende'
+implantation.legende.mode.page: 'Seitenlegende (Auswertung)'
+implantation.legende.mode.aucune: 'keine Legende'
+implantation.portee.percage: 'Bohrung'
+implantation.portee.placement: 'Platzierung'
+implantation.portee.tout: 'Bohrung und Platzierung'
+cli.implantation.zone.zone: 'Sperrfläche {designation}: {largeur} × {hauteur} mm, gesperrt: {portee}'
+cli.implantation.legende.etat: 'Schaltschranklegende von {designation}: {mode}'
+cli.implantation.legende.ligne: '  {position}: {repere} ({article})'
+aide.implantation.zone: "Geltungsbereich einer Sperrfläche: Bohrung, Platzierung (gesperrter Bereich) oder beides"
+aide.implantation.zone.-portee: "ohne Option: anzeigen"
+aide.implantation.legende: "Schaltschranklegende einer Montageplatte: Positionsnummern, Fenster- oder Seitenlegende"
+aide.implantation.legende.-mode: "fenetre: Nummern und Legende auf der Seite; page: Nummern, Legende als Auswertung; aucune: BMK"
+aide.implantation.legende.-x: "Fensterlegende: linke obere Ecke (mm real; leer: rechts der Platte)"
+aide.implantation.legende.-y: "Fensterlegende: linke obere Ecke (mm real; leer: oben an der Platte)"
+aide.implantation.placer.-largeur: "Artikel ohne Abmessungen: eingegebene Breite (mm, vor der Drehung)"
+aide.implantation.placer.-hauteur: "Artikel ohne Abmessungen: eingegebene Höhe (mm, vor der Drehung)"
+aide.implantation.objet.-portee: "Sperrfläche: Bohrung (Standard), Platzierung (gesperrter Bereich) oder beides"

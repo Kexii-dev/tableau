@@ -81,6 +81,40 @@ seinem Symbol; vom Schaltplan aus führt «Gehe zu» zu seinem Aufbau.
 
 Der Montageaufbau-Navigator stellt auch **Massstab**, **Bemassung** und **Ansicht** der Seite ein.
 
+**Artikel ohne Abmessungen.** Wie der Abmessungsdialog von EPLAN: Klicken Sie im Navigator das Betriebsmittel
+«Artikel ohne Abmessungen» an (oder Rechtsklick › **Abmessungen eingeben und platzieren…**), geben Sie Breite × Höhe
+ein (vor der Drehung) und klicken Sie dann die Seite. Die Platzierung behält diese Abmessungen; der Artikel selbst
+erhält sie nicht (ergänzen Sie ihn in der Artikelwerkstatt für andere Projekte). In der Befehlszeile:
+`tableau implantation placer … --largeur 20 --hauteur 30 -- -X2`.
+
+### Gesperrte Bereiche {#zones-verrouillees}
+
+Eine **Sperrfläche** (Einfügen › Montageaufbau › Sperrfläche) hat einen Geltungsbereich: **Bohrung** (keine
+Bearbeitung darf hineinfallen, der Standard), **Platzierung von Betriebsmitteln** (der gesperrte Bereich von EPLAN:
+für ein Dachkühlgerät, ein von der anderen Seite montiertes Betriebsmittel, eine Reserve) oder **beides**. Der
+Geltungsbereich wird beim Setzen gewählt und mit <kbd>D</kbd> an der markierten Fläche geändert. Eine Fläche für die
+Platzierung ist durchkreuzt; ein Betriebsmittel, das hineinragen würde, wird beim Platzieren, Ziehen oder Drehen mit
+einer Meldung abgelehnt. Was auf anderem Weg hineingerät (Tragschiene oder Platte verschoben, Fläche nachträglich
+gezeichnet), meldet die Prüfung «Betriebsmittel im gesperrten Bereich» (`implantation.zone_verrouillee`). In der
+Befehlszeile: `tableau implantation zone PROFIL PROJEKT SEITE Z1 --portee placement`.
+
+### Schaltschranklegende {#legende-d-armoire}
+
+Im Massstab eines A3-Blatts wird das vollständige BMK eines kleinen Betriebsmittels unlesbar. Wie die
+Schaltschranklegende von EPLAN: Rechtsklick auf eine Montageplatte (oder eine Tür) › **Schaltschranklegende…**:
+
+- **Fensterlegende**: Jedes Betriebsmittel der Platte trägt eine **Positionsnummer** (1, 2… von oben nach unten, dann
+  von links nach rechts) statt seines BMK, und eine Tabelle Position, BMK, Artikel, Bezeichnung wird rechts der Platte
+  auf die Seite gezeichnet (oder an der eingegebenen Position X, Y, in realen mm). Sie wird mit der Seite gedruckt, in
+  der Sprache des Projekts;
+- **Seitenlegende**: nur die Nummern; die Legende entsteht als Auswertung (**Projekt › Auswertungen**, Formular
+  «Schaltschranklegende» des Demoprofils: eine Seite pro Platte, Sammlung `legende`);
+- **keine**: die BMK werden beschriftet, wie bisher.
+
+Die Nummern folgen dem Aufbau: Das Verschieben eines Betriebsmittels kann sie ändern (EPLAN hält sie bis zu einer
+Neunummerierung fest). In der Befehlszeile: `tableau implantation legende PROFIL PROJEKT SEITE P1 --mode fenetre`
+(ohne Option: die Liste der Positionen).
+
 ### Einbauabstände {#degagements-de-montage}
 
 Ein Artikel kann freien Raum um sich verlangen (oben, unten, links, rechts, in mm), für die Wärme oder den Zugang:

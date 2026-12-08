@@ -520,6 +520,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
             di.regler_passage(session, x, **{k: getattr(o, k) for k in di.REGLAGES_PASSAGE if getattr(o, k) is not None})
         if o.type == "plage" and (o.z is not None or o.z2 is not None):
             di.regler_plage(session, x, **{k: getattr(o, k) for k in di.REGLAGES_PLAGE if getattr(o, k) is not None})
+        if o.type == "zone_interdite" and o.portee is not None:  # zone verrouillée (placement) ou les deux
+            di.regler_zone(session, x, o.portee)
+        if o.legende is not None:  # légende d'armoire de la plaque (sa légende de fenêtre reprend sa place par défaut)
+            di.regler_legende(session, x, o.legende)
         for acc in o.accessoires:  # accessoires du rail : butées, plaques d'extrémité, séparateurs
             voulu = acc.designation if acc.designation and acc.designation not in pris else None
             position = None if acc.position is None else acc.position + (dx if x.horizontal else dy)
@@ -2106,6 +2110,8 @@ def _objet_macro(o: ObjetGraphique, x0: float, y0: float) -> sb.ObjetMacro:
 
 
 def _objet_implantation(o, x0: float, y0: float, identifiants: set[str] = frozenset()) -> sb.ObjetImplantationMacro:
+    from tableau.db import depot_implantation as di
+
     article = o.article.cle if o.article is not None else None
     x, y = round(o.x - x0, 4), round(o.y - y0, 4)
     if o.type in ("rail", "goulotte", "chemin"):
@@ -2130,8 +2136,10 @@ def _objet_implantation(o, x0: float, y0: float, identifiants: set[str] = frozen
                                          z=props.get("z"), z2=props.get("z2"))
     forme = (o.proprietes or {}).get("forme") if o.type == "decoupe" else None  # découpe ronde ou contour libre (Pro Panel)
     points = [tuple(p) for p in o.proprietes["points"]] if forme == "contour" else None
+    portee = di.portee_zone(o) if o.type == "zone_interdite" and di.portee_zone(o) != "percage" else None
     return sb.ObjetImplantationMacro(type=o.type, designation=o.designation, x=x, y=y, largeur=o.largeur, hauteur=o.hauteur, article=article,
-                                     forme=forme if forme in ("ronde", "contour") else None, points=points)
+                                     forme=forme if forme in ("ronde", "contour") else None, points=points, portee=portee,
+                                     legende=di.mode_legende(o))
 
 
 def _de_macro(a, rail, identifiants: set[str]) -> str | None:

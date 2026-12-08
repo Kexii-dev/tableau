@@ -104,6 +104,8 @@ Optionen stehen in `--help`.
 | `implantation chemin`, `passage`, `plage`, `trace` | Routing-Einstellungen: Wege, Durchgänge, Bereiche, vorgegebene Verläufe |
 | `implantation placer`, `tourner`, `deplacer`, `retirer` | ein Betriebsmittel (oder eine Klemmleiste) platzieren und bearbeiten |
 | `implantation degagements` | Einbauabstände eines platzierten Betriebsmittels |
+| `implantation zone` | Geltungsbereich einer Sperrfläche: Bohrung, Platzierung (gesperrter Bereich) oder beides |
+| `implantation legende` | Schaltschranklegende einer Montageplatte: Positionsnummern, Fenster- oder Seitenlegende |
 | `implantation accessoires`, `accessoire` | vorgeschlagenes Tragschienenzubehör; Endhalter, Abschlussplatte, Trennplatte |
 | `implantation router` | die Drähte in den Kabelkanälen routen: Längen, Wege |
 | `implantation usinages` | Bohrplan, DXF, CSV, Maschinendateien |
