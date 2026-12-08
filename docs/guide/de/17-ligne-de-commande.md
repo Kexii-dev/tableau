@@ -40,7 +40,7 @@ Optionen stehen in `--help`.
 | `biblio chercher` | einen Artikel suchen (Bestellnummer, Kennung, Lieferanten-Bestellnummer) |
 | `biblio importer` | einen BMEcat- oder EDZ-Herstellerkatalog in eine Artikeldatei des Profils umwandeln; die EDZ-Datei (zip oder 7-Zip, die des EPLAN Data Portal) kann im heruntergeladenen zip von CADENAS PARTcommunity bleiben, dessen STEP-Modell gemeldet wird, zum Vernetzen mit `biblio step` |
 | `biblio step` | das 3D-STEP-Modell eines Herstellers vernetzen (benötigt das Extra `step`) |
-| `biblio articles` | Artikelverwaltung: alle Artikel des Profils, ausgeblendete eingeschlossen, mit ihrer Datei und Herkunft (`--filtre atelier\|fichier\|surcharge\|masque`) |
+| `biblio articles` | Artikelverwaltung: alle Artikel des Profils, ausgeblendete eingeschlossen, mit ihrer Datei und Herkunft (`--filtre atelier\|fichier\|surcharge\|masque\|abandonne`, `--propriete "In>=10;fabricant=acme"`) |
 | `biblio supprimer`, `masquer`, `afficher`, `original` | einen Artikel der Werkstatt löschen oder einen Artikel aus einer anderen Datei ausblenden (`--confirmer`, wenn ein Projekt ihn verwendet); wieder einblenden; seine Überschreibung entfernen |
 | `repere verifier`, `convertir` | Kennzeichen nach der Norm prüfen; alte Kennzeichen umwandeln |
 | `regles lister`, `schema` | der Katalog der Prüfregeln; das Prüfschema eines Profils |
@@ -79,9 +79,9 @@ Optionen stehen in `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
 | `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern) |
+| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption` | Nummern (Vorschau, gewählte Seiten), Verbindungs- und Unterbrechungspunkt-Navigator, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern) |
 | `potentiel lister`, `modifier` | die Potenziale |
-| `macro lister`, `inserer`, `inserees`, `actualiser` | ein Makro einfügen und seine Einfügungen verfolgen (siehe [Makros](07-macros.md)) |
+| `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | ein Makro einfügen und seine Einfügungen verfolgen, Variante oder Wertesatz tauschen (siehe [Makros](07-macros.md)) |
 | `macro rattacher`, `oublier` | einen Inhalt mit seinem Makro verknüpfen oder davon lösen |
 | `macro creer`, `bord`, `bord-objets`, `bords`, `generer` | ein Makro aus einer Seite oder aus ihren Makrokästen erstellen |
 
@@ -127,7 +127,7 @@ Optionen stehen in `--help`.
 | Befehl | Wozu |
 |---|---|
 | `nomenclature` | die berechnete Stückliste |
-| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer` | die Auswertungen als Seiten (siehe [Auswertungen](09-rapports-et-nomenclatures.md)) |
+| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | die Auswertungen als Seiten (siehe [Auswertungen](09-rapports-et-nomenclatures.md)) |
 | `exporter` | eine Liste nach einer Exportvorlage des Profils |
 | `pdf` | das PDF des Projekts |
 

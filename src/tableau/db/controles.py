@@ -90,6 +90,12 @@ def controler_appareil(moteur, ap: Appareil) -> list[Constat]:
             c.append(erreur("appareil.designation", msg("appareil.designation", cle=cle[0], niveau=niveau), ap.repere))
     if not any(f.articles for f in ap.principales):
         c.append(info("appareil.article", msg("appareil.article"), ap.repere))
+    # Article abandonné (contrôle 007024 d'EPLAN) : signalé sur l'appareil, avec son remplacement s'il est connu.
+    abandonnes = {af.article.cle: af.article.remplacant for f in ap.fonctions for af in f.articles if af.article.abandonne}
+    for cle, remplacant in sorted(abandonnes.items()):
+        texte = (msg("appareil.article_abandonne.remplacant", article=cle, remplacant=remplacant) if remplacant
+                 else msg("appareil.article_abandonne", article=cle))
+        c.append(avertissement("appareil.article_abandonne", texte, ap.repere))
     c += controler_points_double(moteur, ap)
     c += controler_modeles_double(moteur, ap)
     from tableau.db.depot_boites_noires import controler_imbrication

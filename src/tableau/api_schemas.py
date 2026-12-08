@@ -2,7 +2,10 @@
 éditeur de bornier (`/appareils/{id}/bornier`, ponts, réserve, numérotation, déplacement, borne principale,
 article de plusieurs bornes, propriétés de plusieurs bornes `PATCH /appareils/{id}/bornes`, suppression d'une borne ou
 d'une broche `DELETE /fonctions/{id}`) ;
-numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": "manquants"|"tout"}`) ;
+numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": "manquants"|"tout", "pages", "simuler"}`) ;
+navigateur des connexions (`GET /projets/{id}/connexions`, propriétés `PATCH /projets/{id}/connexions`, corps
+`{"connexions": [[de, vers]…], "numero", "couleur", "section", "type_conducteur"}`) et des interruptions
+(`GET /projets/{id}/interruptions`) ;
 numérotation des repères d'appareil (`/projets/{id}/numeroter-reperes`, corps `{"mode", "structure", "simuler"}`, et pour
 une sélection `pages`, `appareils`) ; édition en masse des propriétés d'appareils et de câbles (`PATCH /projets/{id}/appareils`,
 corps `{"appareils": [...], "valeurs": {...}}`, tout ou rien) ;
@@ -18,7 +21,7 @@ main `GET|PUT|DELETE /bords_macro/{id}/objets`), création d'une
 macro depuis les bords d'un nom (`GET /bords_macro/{id}/macro`) ou d'une macro de boîte noire
 (`GET /boites_noires/{id}/macro`), écrite dans le profil puis rechargée (`POST` sur les mêmes chemins, comme EPLAN
 écrit dans la bibliothèque de macros), et mise à jour des
-macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actualiser`,
+macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actualiser` (échange de variante, autre jeu de valeurs), `GET /insertions/{id}/choix`,
 `POST /projets/{id}/insertions/actualiser`, `DELETE /insertions/{id}`) ;
 boîtes noires (`POST /pages/{id}/boites_noires`, `PATCH|DELETE /boites_noires/{id}` : position et taille)
 et leurs points de connexion d'appareil (`POST /boites_noires/{id}/points`, `PATCH|DELETE /points_appareil/{id}`) et
@@ -89,7 +92,7 @@ page de garde (`POST /projets/{id}/pages` avec `type: garde` et `formulaire`) et
 `PATCH /objets/{id}` : contenu, textes multilingues `textes`, taille, style et épaisseur du trait, hauteur `taille_texte`,
 `angle` et `alignement` (gauche, centre, droite) d'un texte, `rempli` d'une forme fermée) ;
 rapports en pages (`GET|POST /projets/{id}/rapports`, `POST /projets/{id}/rapports/actualiser`,
-`POST /rapports/{id}/generer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
+`POST /rapports/{id}/generer`, `POST /rapports/{id}/figer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
 
 projet et structure, comme EPLAN : création d'un projet `POST /profils/{code}/projets` (droit `projet.creer`),
 code du projet `PATCH /projets/{id}` (`code`), suppression `GET /projets/{id}/suppression` (bilan) puis
@@ -195,6 +198,7 @@ from tableau.db.schemas import (
     SymboleLiaison,
 )
 from tableau.schemas.geometrie import variante as variante_de
+from tableau.standard.proprietes import description_definitions
 
 DOSSIER_EDITEUR = Path(__file__).parent / "editeur"
 POULS = 15.0
@@ -258,7 +262,7 @@ def _rapport(r) -> dict[str, Any]:
 
     pages = sorted(r.pages, key=lambda p: p.ordre)
     return {"id": str(r.id), "formulaire": r.formulaire, "numero": r.numero, "structure": r.structure, "filtre": r.filtre,
-            "genere_le": horodatage(r.genere_le),
+            "genere_le": horodatage(r.genere_le), "fige": bool(r.fige),
             "pages": [{"id": str(p.id), "nom_complet": nom_page(p)} for p in pages]}
 
 
@@ -791,7 +795,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                        "visas": [{"code": v.code, "libelle": _texte_interface(v.libelle, langue) if v.libelle else v.code}
                                  for v in dp.moteur_projet(p).standard.revision.visas],
                        "formulaires": [{"code": f.code, "libelle": _texte_interface(f.libelle, langue) if f.libelle else f.code,
-                                        "usage": f.usage} for f in dp.moteur_projet(p).standard.formulaires]},
+                                        "usage": f.usage} for f in dp.moteur_projet(p).standard.formulaires],
+                       # Propriétés définies par l'utilisateur (nom affiché, type, liste de choix) : dialogues typés.
+                       "proprietes_definies": description_definitions(dp.moteur_projet(p).standard, interface, langue)},
             "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else "",
                             "rang": r.ordre, "utilise": r.id in utilises}
                            for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code))],
@@ -1204,21 +1210,51 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.get("/projets/{ident}/connexions")
     def connexions(ident: str, s: L) -> list[dict[str, Any]]:
-        """Liste de liaisons ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel), `routage` son état."""
+        """Liste de liaisons et navigateur des connexions ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel),
+        `routage` son état ; `pages`, `cible` (« aller au graphique »), `definitions` : où la connexion est dessinée
+        (`depot_liaisons.place_connexion`)."""
+        from tableau.db.depot_liaisons import _definitions_par_segment, place_connexion
         from tableau.db.depot_routage import cle_connexion, fils_par_connexion
 
         p = objet(s, Projet, ident)
         sc = ds.calculer_schema(s, p)
         routes, vus, sortie = fils_par_connexion(s, p, sc), {}, []
+        definitions = _definitions_par_segment(sc)
         for c in sc.resultat.connexions:
             f = routes.get(cle_connexion(c, vus)) or {}
             if c in sc.connexions_externes:  # connexion externe (blindage, fonction ou connexion externe) : hors du navigateur, comme EPLAN
                 continue
-            sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "type": c.type, "de": c.a.designation,
+            sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "numero_potentiel": c.potentiel.numero,
+                           "type": c.type, "de": c.a.designation,
                            "vers": c.b.designation, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
                            "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
-                           "routage": None if not f else "perime" if f["perime"] else f["statut"]})
+                           "routage": None if not f else "perime" if f["perime"] else f["statut"],
+                           **place_connexion(sc, c, definitions)})
         return sortie
+
+    @app.patch("/projets/{ident}/connexions")
+    def modifier_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Propriétés de connexions modifiées depuis le navigateur des connexions (comme EPLAN) : `connexions`, paires
+        `[de, vers]` (désignations des bouts), et les valeurs à écrire (`numero`, `couleur`, `section`,
+        `type_conducteur` ; vide : effacée), sur tous les points de définition de chaque connexion (posé au besoin)."""
+        from tableau.db.depot_liaisons import CHAMPS_CONNEXION, modifier_connexion
+
+        p = objet(s, Projet, ident)
+        paires = corps.get("connexions")
+        if not isinstance(paires, list) or not paires or not all(isinstance(x, list) and len(x) == 2 for x in paires):
+            raise refus_http(422, "api.liste", cle="connexions")
+        valeurs = {k: corps[k] for k in CHAMPS_CONNEXION if k in corps}
+        ecrits = []
+        for de, vers in paires:
+            ecrits += modifier_connexion(s, p, str(de), str(vers), **valeurs)
+        return {"definitions": [{"id": str(d.id), "page": str(d.page_id), "x": d.x, "y": d.y} for d in dict.fromkeys(ecrits)]}
+
+    @app.get("/projets/{ident}/interruptions")
+    def interruptions(ident: str, s: L) -> list[dict[str, Any]]:
+        """Navigateur des interruptions (« Unterbrechungspunkte » d'EPLAN) : nom, page, potentiel, renvois."""
+        from tableau.db.depot_liaisons import interruptions_du_projet
+
+        return interruptions_du_projet(s, objet(s, Projet, ident))
 
     @app.post("/projets/{ident}/numeroter-reperes")
     def numeroter_reperes(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -1311,7 +1347,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Propriétés écrites près du symbole (onglet « Anzeige » d'EPLAN) : celles affichées dans l'ordre
         (`proprietes`), le réglage propre au symbole (`reglees`, `null` : le standard), la place et l'alignement du
         bloc, le réglage du standard, et les propriétés qu'on peut afficher avec leur valeur (`disponibles`)."""
-        from tableau.schemas.rendu import disposition_textes, liste_proprietes, reglage_affichage, valeur_propriete
+        from tableau.schemas.rendu import disposition_textes, liste_proprietes, reglage_affichage, valeur_bloc, valeur_propriete
         from tableau.standard.schema import PROPRIETES_AFFICHABLES
 
         pl = objet(s, PlacementSymbole, ident)
@@ -1322,6 +1358,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         libres = sorted({*(f.proprietes or {}), *(f.appareil.proprietes or {})} - {"technique"})
         disponibles = [{"cle": c, "valeur": None} for c in PROPRIETES_AFFICHABLES]
         disponibles += [{"cle": f"prop.{n}", "valeur": valeur_propriete(f, n, langue)} for n in libres]
+        disponibles += [{"cle": f"bloc.{b.nom}", "valeur": valeur_bloc(f, pl.page, b.nom) or None,
+                         "libelle": _texte_interface(b.libelle, langue) if b.libelle else b.nom} for b in standard.blocs]
         reglages = pl.textes or {}
         return {"proprietes": d["proprietes"], "reglees": liste_proprietes(reglages.get("proprietes")),
                 "position": d["position"], "alignement": d["alignement"],
@@ -1350,13 +1388,19 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.post("/projets/{ident}/numeroter-liaisons")
     def numeroter_liaisons(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Numérotation des liaisons (« Verbindungen nummerieren » d'EPLAN). Corps facultatif : `mode`
+        (`manquants` par défaut, ou `tout`), `pages` (ids ou noms de page : seules les connexions qui y passent),
+        `simuler` (aperçu : rien n'est écrit ; `changements` dit le numéro avant et après de chaque connexion)."""
         from tableau.db.depot_liaisons import numeroter_liaisons as numeroter
 
-        poses = numeroter(s, objet(s, Projet, ident), str(corps.get("mode") or "manquants"))
-        return {"poses": [{"id": str(d.id), "page": str(d.page_id), "numero": d.numero} for d in poses],
-                "bornes": [{"avant": a, "apres": n} for a, n in poses.bornes],
-                "interruptions": [{"avant": a, "apres": n} for a, n in poses.interruptions],
-                "interruptions_gardees": [{"cle": a, "numero": n} for a, n in poses.interruptions_gardees]}
+        p = objet(s, Projet, ident)
+        pages_choisies = None if corps.get("pages") is None else [_page_du_projet(s, p, x) for x in _liste(corps, "pages")]
+        r = numeroter(s, p, str(corps.get("mode") or "manquants"), pages_choisies, bool(corps.get("simuler", False)))
+        sortie = r.en_dict()
+        if not r.simulation:  # identifiants des points posés (ils existent)
+            for x, d in zip(sortie["poses"], r):
+                x["id"] = str(d.id)
+        return sortie
 
     def _nuages(s: Session, p: Projet) -> dict[str, Any]:
         from tableau.db.nuages import indice_en_cours, nuages_actifs, nuages_du_projet
@@ -1452,6 +1496,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def generer_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
         r = objet(s, Rapport, ident)
         dr.generer(s, r)
+        return _rapport(r)
+
+    @app.post("/rapports/{ident}/figer")
+    def figer_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Fige le rapport (`fige`, vrai par défaut) ou le dégèle (`fige: false`), comme « Auswertung einfrieren »
+        d'EPLAN : figé, ses pages ne sont plus régénérées."""
+        r = objet(s, Rapport, ident)
+        dr.figer_rapport(s, r, bool(corps.get("fige", True)))
         return _rapport(r)
 
     @app.delete("/rapports/{ident}")
@@ -3077,16 +3129,33 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Met l'insertion à jour sur la macro du profil. Corps facultatif : `modifications`
         (`conserver` par défaut, ou `ecraser` : les valeurs changées dans le projet depuis l'insertion),
         `simulation` (vrai : rien n'est écrit), `forcer`, `choix` ({clé du conflit: `projet` ou `macro`} : choix champ
-        par champ, comme le dialogue de mise à jour ; une simulation donne les `conflits` et leurs clés)."""
+        par champ, comme le dialogue de mise à jour ; une simulation donne les `conflits` et leurs clés). Échange de
+        variante et autre jeu de valeurs (objet de remplacement posé) : `variante`, `jeu` (`null` : aucun), `valeurs`
+        ({variable: valeur}) ; `GET /insertions/{id}/choix` dit ce qui se propose."""
         from tableau.db.depot_macros import actualiser_insertion as actualiser
 
         choix = corps.get("choix") or {}
         if not isinstance(choix, dict):
             raise refus_http(422, "api.choix")
+        valeurs = corps.get("valeurs")
+        if valeurs is not None and not isinstance(valeurs, dict):
+            raise refus_http(422, "api.valeurs_champs")
+        options = {"variante": corps.get("variante") or None, "valeurs": valeurs}
+        if "jeu" in corps:
+            options["jeu"] = corps.get("jeu") or None
         r = actualiser(s, objet(s, InsertionMacro, ident), str(corps.get("modifications") or "conserver"),
                        bool(corps.get("simulation", False)), bool(corps.get("forcer", False)),
-                       {str(k): str(v) for k, v in choix.items()})
+                       {str(k): str(v) for k, v in choix.items()}, **options)
         return r.en_dict()
+
+    @app.get("/insertions/{ident}/choix")
+    def choix_insertion(ident: str, s: L) -> dict[str, Any]:
+        """Variantes de même représentation, jeux de valeurs et variables (valeur courante) de la macro posée : ce que
+        proposent « Échanger la variante » et « Jeu de valeurs » (objet de remplacement d'EPLAN)."""
+        from tableau.db.depot_macros import choix_insertion as choix
+
+        ins = objet(s, InsertionMacro, ident)
+        return {**_insertion(s, ins), **choix(s, ins, LANGUE.get())}
 
     @app.post("/pages/{ident}/insertions")
     def rattacher_insertion(ident: str, s: E, corps: B) -> dict[str, Any]:

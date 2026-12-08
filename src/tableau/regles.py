@@ -55,7 +55,7 @@ class RegleControle:
 VERIFIABLES_EN_LIGNE = frozenset({
     # appareil touché : son repère, ses fonctions, ses articles
     "reperage.syntaxe", "reperage.lettre", "reperage.lettre_categorie", "reperage.doublon", "reperage.marque",
-    "appareil.principales", "appareil.designation", "appareil.article", "appareil.point_double", "appareil.modele_double",
+    "appareil.principales", "appareil.designation", "appareil.article", "appareil.article_abandonne", "appareil.point_double", "appareil.modele_double",
     "boite_noire.imbrication",
     # bornier touché : bornes principales et auxiliaires
     "borne.sans_principale", "borne.principales", "borne.article_auxiliaire",
@@ -171,6 +171,8 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("bibliotheque.cable", "bibliotheque", E, "article de câble invalide", "Ungültiger Kabelartikel", "invalid cable part", "bibliotheque", variable=True),
     _r("bibliotheque.fiche", "bibliotheque", E, "article de fiche invalide", "Ungültiger Steckerartikel", "invalid plug part", "bibliotheque", variable=True),
     _r("bibliotheque.automate", "bibliotheque", E, "article d'automate invalide", "Ungültiger SPS-Artikel", "invalid PLC part", "bibliotheque", variable=True),
+    _r("bibliotheque.remplacant", "bibliotheque", E, "article abandonné ou article de remplacement à revoir",
+       "Zu prüfender Auslauf- oder Ersatzartikel", "discontinued or replacement part to review", "bibliotheque", variable=True),
     _r("bibliotheque.categorie_vide", "bibliotheque", A, "article sans catégorie", "Artikel ohne Kategorie", "part without category", "bibliotheque"),
     _r("bibliotheque.modele_3d", "bibliotheque", A, "modèle 3D d'article aux cotes différentes de l'article",
        "3D-Modell mit anderen Abmessungen als der Artikel", "3D model of a part with dimensions other than the part", "bibliotheque"),
@@ -188,6 +190,7 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("appareil.principales", "appareil", E, "fonctions principales sans désignation", "Hauptfunktionen ohne Bezeichnung", "main functions without designation"),
     _r("appareil.designation", "appareil", E, "désignation de fonction en double", "Doppelte Funktionsbezeichnung", "duplicate function designation"),
     _r("appareil.article", "appareil", I, "appareil sans article", "Betriebsmittel ohne Artikel", "device without part"),
+    _r("appareil.article_abandonne", "appareil", A, "article abandonné", "Auslaufartikel", "discontinued part"),
     # P007004 d'EPLAN : des désignations identiques sont admises, signalées par ce message réglable.
     _r("appareil.point_double", "appareil", A, "désignation de point de connexion en double", "Doppelte Anschlussbezeichnung",
        "duplicate connection point designation"),

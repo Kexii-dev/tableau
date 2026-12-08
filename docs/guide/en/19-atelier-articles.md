@@ -81,8 +81,15 @@ Safety rules:
 
 Like EPLAN's parts management, the list on the left shows **all** parts of the profile, and each one opens for
 editing, wherever it comes from. A badge gives its origin: **workshop** (written by the workshop), **override** (part
-from another file, modified here), **hidden** (struck through). The tooltip gives its file. The **Filter** list above
-shows only the workshop parts, those from other files, the overridden or the hidden ones.
+from another file, modified here), **hidden** (struck through), **discontinued** (part number struck through). The
+tooltip gives its file. The **Filter** list above shows only the workshop parts, those from other files, the
+overridden, the hidden or the discontinued ones.
+
+**Property filter** (below the filter): conditions `name op value` separated by `;`, all true, like the filters of
+EPLAN's parts management. `name` is a property of the part (`fabricant`, `reference`, `categorie`, `fixation`,
+`classe_etim`, `classe_eclass`, `abandonne`, `masque`, `remplacant`) or an attribute (`In`, `Un`, `couleur`…); `op` is
+`=`, `!=`, `<`, `<=`, `>`, `>=` or `~` (contains). Examples: `In>=16` (numeric, the unit is ignored),
+`fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`.
 
 Right-click a part (or **Shift+F10**, Menu key; **Del** to delete):
 
@@ -114,6 +121,8 @@ On the command line:
 
 ```
 tableau biblio articles demo --filtre surcharge          # the list, with the file of each part
+tableau biblio articles demo --filtre abandonne          # the discontinued parts (and their replacement)
+tableau biblio articles demo --propriete "In>=16;fabricant=acme"
 tableau --acteur DR biblio masquer demo acme:TB-2.5-PE --confirmer
 tableau --acteur DR biblio afficher demo acme:TB-2.5-PE
 tableau --acteur DR biblio supprimer demo maison:BP-ESSAI
@@ -122,12 +131,29 @@ tableau --acteur DR biblio original demo acme:TB-2.5-GR  # remove the override
 
 The format of these two lists is described in the profile format (`docs/architecture/format-profil.md` in the repository).
 
+### Discontinued part and replacement part {#article-abandonne-et-article-de-remplacement}
+
+Like EPLAN's "discontinued part", a part that is no longer supplied is marked **Discontinued part** in the Part tab,
+with its **Replacement part** (`manufacturer:reference`) if there is one. The part stays usable and the projects that
+use it do not change, but:
+
+- the project check reports each device that carries it (check `appareil.article_abandonne`, warning, like EPLAN's
+  check 007024), with the replacement when it is known;
+- **Change part…** (right-click on the device) offers the replacement part;
+- the parts list marks it (column `abandonne` of the forms, "discontinued" in `tableau nomenclature`);
+- the library check verifies replacements like EPLAN (502044 to 502047): replacement unknown or in a circle (error),
+  replacement given for a part that is not discontinued (warning), discontinued part without a replacement
+  (information).
+
+In a parts file, these are the fields `abandonne: true` and `remplacant: manufacturer:reference`.
+
 ## Filling in the data {#remplir-la-fiche}
 
 **Part tab**: manufacturer (chosen from the list, or "New manufacturer…" with its code and name), part number,
 descriptions in French, German and English, category (those of the profile are offered; its first segment gives the
 letter of the device tag, see [Symbols and devices](04-symboles-et-appareils.md)), mounting (DIN rail 35, screwed,
-door…), dimensions, clearances, attributes (`In` = `16 A`, `Un` = `230 V AC`…) and notes.
+door…), dimensions, clearances, attributes (`In` = `16 A`, `Un` = `230 V AC`…), discontinued part and replacement
+part (see above) and notes.
 
 **Connections tab**: the **connection points** (designation and position in mm: `x` from the left, `y` from the
 bottom of the front face, depth behind it) and the **function template**: for each function, its definition

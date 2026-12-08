@@ -81,6 +81,9 @@ const TEXTES = {
     dimensions_gabarit: "Données par le gabarit : modifier ses paramètres (onglet Forme).", degagements: "Dégagements",
     haut: "haut", bas: "bas", gauche: "gauche", droite: "droite", attributs: "Attributs", nom: "Nom", valeur: "Valeur",
     ajouter_attribut: "+ Attribut", notes: "Notes", supprimer: "Supprimer",
+    abandonne: "Article abandonné (plus livré)", remplacant: "Article de remplacement", remplacant_aide: "fabricant:référence, proposé par « Changer d'article »",
+    propriete: "Filtre par propriété", propriete_aide: "Ex. In>=10 ; fabricant=acme ; Ue~24 (= != < <= > >= ~)",
+    est_abandonne: "Abandonné : le contrôle du projet signale les appareils qui le portent.",
     points: "Points de raccordement", marquage: "Marquage", x: "x", y: "y", z: "retrait", ajouter_point: "+ Point",
     placer: "Placer sur le modèle", fonctions: "Fonctions", ajouter_fonction: "+ Fonction", definition: "Définition",
     principale: "principale", niveau: "Étage", point_logique: "Point {p}", aucun_point: "Aucun point : « + Point » puis un clic sur le modèle.",
@@ -95,6 +98,7 @@ const TEXTES = {
     remplacer: "Remplacer", surcharger: "Enregistrer la surcharge",
     g_titre: "Gestion des articles", filtre: "Filtre", flt_tous: "Tous les articles", flt_atelier: "De l'atelier", flt_fichier: "D'autres fichiers",
     flt_surcharge: "Surchargés", flt_masque: "Masqués", badge_atelier: "atelier", badge_surcharge: "surcharge", badge_masque: "masqué",
+    flt_abandonne: "Abandonnés", badge_abandonne: "abandonné",
     origine_atelier: "Défini dans {f}", origine_fichier: "Défini dans {f} (jamais réécrit) : l'enregistrer écrit une surcharge dans articles/atelier.yaml.",
     origine_surcharge: "Surcharge, dans articles/atelier.yaml, de l'article de {f}.", original_modifie: "L'original a changé depuis la surcharge : la revoir, ou revenir à l'original.",
     est_masque: "Masqué : plus proposé à la sélection (les projets qui l'emploient le gardent).",
@@ -178,6 +182,9 @@ const TEXTES = {
     dimensions_gabarit: "Von der Vorlage vorgegeben: ihre Parameter ändern (Register Form).", degagements: "Abstände",
     haut: "oben", bas: "unten", gauche: "links", droite: "rechts", attributs: "Eigenschaften", nom: "Name", valeur: "Wert",
     ajouter_attribut: "+ Eigenschaft", notes: "Bemerkungen", supprimer: "Löschen",
+    abandonne: "Auslaufartikel (nicht mehr lieferbar)", remplacant: "Ersatzartikel", remplacant_aide: "Hersteller:Typ, von «Artikel tauschen» vorgeschlagen",
+    propriete: "Eigenschaftsfilter", propriete_aide: "Z. B. In>=10; fabricant=acme; Ue~24 (= != < <= > >= ~)",
+    est_abandonne: "Ausgelaufen: die Projektprüfung meldet die Betriebsmittel, die ihn tragen.",
     points: "Anschlusspunkte", marquage: "Bezeichnung", x: "x", y: "y", z: "Tiefe", ajouter_point: "+ Punkt",
     placer: "Am Modell setzen", fonctions: "Funktionen", ajouter_fonction: "+ Funktion", definition: "Definition",
     principale: "Hauptfunktion", niveau: "Etage", point_logique: "Punkt {p}", aucun_point: "Kein Punkt: «+ Punkt», dann ein Klick auf das Modell.",
@@ -192,6 +199,7 @@ const TEXTES = {
     remplacer: "Ersetzen", surcharger: "Überschreibung speichern",
     g_titre: "Artikelverwaltung", filtre: "Filter", flt_tous: "Alle Artikel", flt_atelier: "Aus der Werkstatt", flt_fichier: "Aus anderen Dateien",
     flt_surcharge: "Überschrieben", flt_masque: "Ausgeblendet", badge_atelier: "Werkstatt", badge_surcharge: "überschrieben", badge_masque: "ausgeblendet",
+    flt_abandonne: "Ausgelaufen", badge_abandonne: "ausgelaufen",
     origine_atelier: "Definiert in {f}", origine_fichier: "Definiert in {f} (nie überschrieben): Speichern schreibt eine Überschreibung in articles/atelier.yaml.",
     origine_surcharge: "Überschreibung des Artikels aus {f} in articles/atelier.yaml.", original_modifie: "Das Original wurde seit der Überschreibung geändert: prüfen oder zum Original zurückkehren.",
     est_masque: "Ausgeblendet: wird nicht mehr zur Auswahl angeboten (Projekte, die ihn verwenden, behalten ihn).",
@@ -275,6 +283,9 @@ const TEXTES = {
     dimensions_gabarit: "Given by the template: change its parameters (Shape tab).", degagements: "Clearances",
     haut: "top", bas: "bottom", gauche: "left", droite: "right", attributs: "Attributes", nom: "Name", valeur: "Value",
     ajouter_attribut: "+ Attribute", notes: "Notes", supprimer: "Delete",
+    abandonne: "Discontinued part (no longer supplied)", remplacant: "Replacement part", remplacant_aide: "manufacturer:reference, offered by \"Change part\"",
+    propriete: "Property filter", propriete_aide: "E.g. In>=10; fabricant=acme; Ue~24 (= != < <= > >= ~)",
+    est_abandonne: "Discontinued: the project check reports the devices that carry it.",
     points: "Connection points", marquage: "Designation", x: "x", y: "y", z: "depth", ajouter_point: "+ Point",
     placer: "Place on the model", fonctions: "Functions", ajouter_fonction: "+ Function", definition: "Definition",
     principale: "main", niveau: "Level", point_logique: "Point {p}", aucun_point: "No point: \"+ Point\" then a click on the model.",
@@ -289,6 +300,7 @@ const TEXTES = {
     remplacer: "Replace", surcharger: "Save the override",
     g_titre: "Parts management", filtre: "Filter", flt_tous: "All parts", flt_atelier: "From the workshop", flt_fichier: "From other files",
     flt_surcharge: "Overridden", flt_masque: "Hidden", badge_atelier: "workshop", badge_surcharge: "override", badge_masque: "hidden",
+    flt_abandonne: "Discontinued", badge_abandonne: "discontinued",
     origine_atelier: "Defined in {f}", origine_fichier: "Defined in {f} (never rewritten): saving writes an override in articles/atelier.yaml.",
     origine_surcharge: "Override, in articles/atelier.yaml, of the part from {f}.", original_modifie: "The original has changed since the override: review it, or revert to the original.",
     est_masque: "Hidden: no longer offered for selection (projects using it keep it).",
@@ -435,6 +447,8 @@ function construire() {
     h("input", { id: "at-chercher", type: "search", oninput: (ev) => { clearTimeout(A.minChercher); A.minChercher = setTimeout(() => chercher(ev.target.value), 180); } }),
     // Gestion des articles (« Artikelverwaltung » d'EPLAN) : filtre par origine, commandes au clic droit sur la liste.
     h("select", { id: "at-filtre", class: "at-filtre", onchange: (ev) => { A.filtre = ev.target.value; chercher($a("#at-chercher").value); } }),
+    // Filtre par propriété (filtres de la gestion des articles d'EPLAN) : `In>=10 ; fabricant=acme`.
+    h("input", { id: "at-propriete", type: "search", class: "mono", oninput: (ev) => { clearTimeout(A.minChercher); A.minChercher = setTimeout(() => { A.propriete = ev.target.value.trim(); chercher($a("#at-chercher").value); }, 300); } }),
     h("section", { id: "at-importes", hidden: true }, h("h3", { id: "at-importes-titre" }), h("ul", { class: "at-articles", id: "at-importes-liste" })),
     h("ul", { class: "at-articles", id: "at-articles", role: "listbox" }));
   const barre = h("div", { class: "at-barre", role: "toolbar" },
@@ -512,9 +526,13 @@ function retraduire() {
   $a("#at-gestion-titre").textContent = ta("g_titre");
   $a("#at-gestion-titre").title = ta("t_commandes");
   const filtre = $a("#at-filtre");
-  filtre.replaceChildren(...["tous", "atelier", "fichier", "surcharge", "masque"].map((f) => h("option", { value: f === "tous" ? "" : f, texte: ta(`flt_${f}`) })));
+  filtre.replaceChildren(...["tous", "atelier", "fichier", "surcharge", "masque", "abandonne"].map((f) => h("option", { value: f === "tous" ? "" : f, texte: ta(`flt_${f}`) })));
   filtre.value = A.filtre || "";
   filtre.setAttribute("aria-label", ta("filtre"));
+  const prop = $a("#at-propriete");
+  prop.placeholder = ta("propriete_aide");
+  prop.title = ta("propriete_aide");
+  prop.setAttribute("aria-label", ta("propriete"));
   $a("#at-chercher").placeholder = ta("chercher");
   $a("#at-chercher").setAttribute("aria-label", ta("chercher"));
   $a("#at-importes-titre").textContent = ta("articles_importes", { f: A.importesNom || "" });
@@ -551,6 +569,7 @@ async function chercher(q) {
   const params = new URLSearchParams({ limite: "300" });
   if (q) params.set("q", q);
   if (A.filtre) params.set("filtre", A.filtre);
+  if (A.propriete) params.set("propriete", A.propriete);
   try {
     A.liste = (await A.api(`/profils/${A.profil}/atelier/gestion?${params}`)).articles;
   } catch (e) { A.message(e.message, true); A.liste = []; }
@@ -568,10 +587,11 @@ function afficherListe() {
   ul.replaceChildren();
   if (!A.liste.length) ul.append(h("li", { class: "at-vide", texte: ta("aucun_article") }));
   for (const a of A.liste) {
-    const badges = [a.nature === "atelier" ? "atelier" : null, a.nature === "surcharge" ? "surcharge" : null, a.masque ? "masque" : null].filter(Boolean);
+    const badges = [a.nature === "atelier" ? "atelier" : null, a.nature === "surcharge" ? "surcharge" : null, a.masque ? "masque" : null,
+                    a.abandonne ? "abandonne" : null].filter(Boolean);
     ul.append(h("li", { role: "option", tabindex: "0", "aria-selected": a.cle === A.cle ? "true" : "false",
-                        class: [a.cle === A.cle ? "choisi" : "", a.masque ? "masque" : ""].filter(Boolean).join(" "),
-                        title: a.fichier || "",
+                        class: [a.cle === A.cle ? "choisi" : "", a.masque ? "masque" : "", a.abandonne ? "abandonne" : ""].filter(Boolean).join(" "),
+                        title: [a.fichier || "", a.remplacant ? `→ ${a.remplacant}` : ""].filter(Boolean).join(" "),
                         onclick: () => ouvrirFiche(a.cle), ondblclick: () => ouvrirFiche(a.cle),
                         oncontextmenu: (ev) => { ev.preventDefault(); menuArticle(a, ev.clientX, ev.clientY); },
                         onkeydown: (ev) => {
@@ -708,7 +728,8 @@ function afficherTete() {
   t.replaceChildren(h("div", { class: "at-tete-ligne" }, h("strong", { class: "mono", texte: cle }), h("span", { class: "at-espace" }), ...commandes),
     h("span", { class: A.nature === "surcharge" || A.nature === "fichier" ? "at-alerte" : "at-discret", texte: origine }),
     A.surcharge?.original_modifie ? h("span", { class: "at-alerte", texte: ta("original_modifie") }) : null,
-    A.masque ? h("span", { class: "at-alerte", texte: ta("est_masque") }) : null);
+    A.masque ? h("span", { class: "at-alerte", texte: ta("est_masque") }) : null,
+    A.base?.abandonne ? h("span", { class: "at-alerte", texte: ta("est_abandonne") }) : null);
 }
 
 // --- Gestion des articles : menu contextuel et commandes ----------------------------------------------------
@@ -1120,6 +1141,10 @@ function ongletArticle() {
   }
   t.append(tb);
   sortie.push(t, h("button", { class: "at-bouton petit", texte: ta("ajouter_attribut"), onclick: () => { let n = "attribut", k = 1; while (`${n}${k}` in a.attributs) k++; a.attributs[`${n}${k}`] = ""; afficherOnglet(); } }));
+  // Article abandonné (« Auslaufartikel » d'EPLAN) et son article de remplacement (« Ersatzartikel »).
+  sortie.push(h("label", { class: "at-case" }, h("input", { type: "checkbox", checked: !!a.abandonne, onchange: (ev) => { a.abandonne = ev.target.checked; } }),
+    h("span", { texte: ta("abandonne") })));
+  sortie.push(champ(ta("remplacant"), saisie(a.remplacant || "", (v) => { a.remplacant = v.trim() || null; }, { class: "mono", placeholder: ta("remplacant_aide"), title: ta("remplacant_aide") })));
   sortie.push(champ(ta("notes"), h("textarea", { rows: 2, value: a.notes || "", oninput: (ev) => { a.notes = ev.target.value || null; } })));
   return sortie;
 }
@@ -1397,6 +1422,8 @@ function articleSaisi() {
   a.accessoires = (s.accessoires || []).filter((x) => x.article);
   if (!a.accessoires.length) delete a.accessoires;
   if (s.notes) a.notes = s.notes; else delete a.notes;
+  if (s.abandonne) a.abandonne = true; else delete a.abandonne;
+  if (s.remplacant) a.remplacant = s.remplacant; else delete a.remplacant;
   if (A.dessin || A.modele || A.retire) delete a.modele_3d;
   return a;
 }

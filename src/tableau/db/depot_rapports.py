@@ -6,6 +6,9 @@
 - Les pages générées gardent leur contenu calculé (`Page.contenu`) jusqu'à la prochaine génération
   (« actualiser » dans EPLAN) : un rapport n'est pas recalculé à chaque affichage.
 - Une page de rapport n'est jamais éditée : on modifie le projet, puis on actualise.
+- Un rapport **figé** (« Auswertung einfrieren » d'EPLAN) garde ses pages telles quelles : « actualiser » le passe,
+  le régénérer est refusé tant qu'il n'est pas dégelé (`figer_rapport`). EPLAN supprime le bloc et garde ses pages ;
+  tableau garde le rapport, marqué figé, pour qu'on puisse le dégeler et le régénérer sans supprimer de pages à la main.
 """
 
 from __future__ import annotations
@@ -288,6 +291,8 @@ def calculer_garde(session: Session, page: Page) -> dict[str, Any] | None:
 def generer(session: Session, rapport: Rapport) -> list[Page]:
     """(Re)génère les pages du rapport. Les numéros suivent le premier (`numero`) ; un numéro déjà pris par une
     autre page est refusé. Un sommaire (source `projet`) se liste lui-même : on régénère jusqu'à stabilité."""
+    if rapport.fige:
+        raise ErreurDepot(msg("refus.rapports.fige", formulaire=rapport.formulaire))
     f = formulaire(rapport.projet, rapport.formulaire)
     resultat: list[Page] = []
     for _ in range(3):
@@ -320,9 +325,17 @@ def _ecrire_pages(session: Session, rapport: Rapport, f: Formulaire, contenus: l
     return nouvelles
 
 
+def figer_rapport(session: Session, rapport: Rapport, fige: bool = True) -> Rapport:
+    """Fige (ou dégèle) le rapport : figé, ses pages gardent leur contenu et ne suivent plus le projet."""
+    rapport.fige = bool(fige)
+    session.flush()
+    return rapport
+
+
 def actualiser(session: Session, projet: Projet) -> dict[str, int]:
-    """Régénère tous les rapports du projet, sommaires en dernier (ils listent les pages des autres)."""
-    liste = rapports(session, projet)
+    """Régénère tous les rapports du projet, sommaires en dernier (ils listent les pages des autres) ; les rapports
+    figés sont passés."""
+    liste = [r for r in rapports(session, projet) if not r.fige]
     sommaires = [r for r in liste if formulaire(projet, r.formulaire).type == "projet"]
     nombre = {}
     for r in [*(x for x in liste if x not in sommaires), *sommaires]:
@@ -330,5 +343,6 @@ def actualiser(session: Session, projet: Projet) -> dict[str, int]:
     return nombre
 
 
-__all__ = ["actualiser", "ajouter_rapport", "calculer", "calculer_garde", "capacite", "formulaire", "generer", "numero_suivant",
+__all__ = ["actualiser", "ajouter_rapport", "calculer", "calculer_garde", "capacite", "figer_rapport", "formulaire", "generer",
+           "numero_suivant",
            "pages", "rapports", "supprimer_rapport"]

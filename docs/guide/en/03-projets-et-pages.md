@@ -22,6 +22,12 @@ the start screen (**File › Home**).
 **Project › Project properties…** shows the code, the profile and the language, and lets you change the title and the
 user-defined properties (customer, job number, location…). The title block and the reports read them.
 
+The **defined properties** of the profile's standard (like EPLAN's user-defined properties) show under their display
+name, grouped by category, with the right field: yes/no, number, date (YYYY-MM-DD or DD.MM.YYYY), value list
+(drop-down list, or suggested values when another value is allowed). A value of the wrong type or outside the list
+is refused with the reason. The same goes for the page properties and, for devices, for bulk editing (the value
+list is suggested under the value).
+
 ## Renaming or deleting a project {#renommer-ou-supprimer-un-projet}
 
 Like the "Organize" menu of EPLAN's project management:

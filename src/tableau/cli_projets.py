@@ -417,8 +417,15 @@ rapports, API.
                                         (import AutomationML, comme EPLAN : mise à jour par repère, cartes et
                                          points absents créés, rien supprimé ; rien d'écrit en cas de conflit ;
                                          --changer-articles : l'article du fichier remplace celui d'une carte)
-    tableau liaisons numeroter PROFIL PROJET [--tout]                    (numérotation des liaisons, selon le standard)
+    tableau liaisons numeroter PROFIL PROJET [--tout] [--pages 2,3] [--simuler]
+                                                                        (numérotation des liaisons, selon le standard ;
+                                                                         --simuler : aperçu avant / après)
     tableau liaisons lister PROFIL PROJET                               (connexions : numéro, de, vers, couleur, section)
+    tableau liaisons modifier PROFIL PROJET DE VERS [--numero N] [--couleur C] [--section S] [--type T]
+                                                                        (propriétés d'une connexion, écrites sur ses points
+                                                                         de définition, comme le navigateur des connexions)
+    tableau liaisons interruptions PROFIL PROJET                        (navigateur des interruptions : nom, page,
+                                                                         potentiel, renvois)
     tableau liaisons definir PROFIL PROJET PAGE X Y [--numero N] [--couleur C] [--section S] [--type T] [--paire P]
                              [--externe]                                (point de définition de liaison ; --externe :
                                                                          connexion de représentation externe)
@@ -456,6 +463,8 @@ rapports, API.
     tableau rapport lister PROFIL PROJET
     tableau rapport generer PROFIL PROJET [RANG]                        (régénère un rapport ; sans RANG : tous, « actualiser »)
     tableau rapport supprimer PROFIL PROJET RANG                        (le rapport et ses pages)
+    tableau rapport figer PROFIL PROJET RANG [--degeler]                (figé : pages gardées telles quelles, plus
+                                        régénérées ; « generer » sans RANG le passe)
     tableau rapport lignes PROFIL PROJET REPERE                         (lignes des pages de rapport qui portent l'appareil,
                                         nomenclatures d'abord : aller à la ligne de nomenclature)
     tableau pdf PROFIL PROJET [--structure +S01] [--page NOM]… [--sortie FICHIER|DOSSIER] [--sans-liens] [--sans-nuages]
@@ -2760,6 +2769,27 @@ def cmd_macro_actualiser(session, args) -> int:
 
 
 @_ecrire
+def cmd_macro_changer(session, args) -> int:
+    """Échanger la variante (« Variante tauschen ») ou le jeu de valeurs d'une macro posée."""
+    from tableau.db.depot_macros import actualiser_insertion
+
+    _, (ins,) = _insertion(session, args)
+    options = {}
+    if args.variante:
+        options["variante"] = args.variante
+    if args.jeu is not None:
+        options["jeu"] = None if args.jeu in ("", "-") else args.jeu
+    if args.valeur:
+        options["valeurs"] = {**dict(ins.valeurs or {}), **_kv(args.valeur)} if args.jeu is None else _kv(args.valeur)
+    if not options:
+        print(tr("cli.macro.changer.aucun"))
+        return 1
+    r = actualiser_insertion(session, ins, args.modifications, args.simulation, **options)
+    print(traduit(r.resume()))
+    return 0
+
+
+@_ecrire
 def cmd_macro_oublier(session, args) -> int:
     from tableau.db.depot_macros import oublier_insertion
 
@@ -2973,8 +3003,16 @@ def cmd_liaisons_numeroter(session, args) -> int:
     from tableau.db.depot_liaisons import numeroter_liaisons
     from tableau.db.depot_projets import moteur_projet
 
+    from tableau.db.depot_schemas import page_par_nom
+
     p = _projet(session, args)
-    poses = numeroter_liaisons(session, p, "tout" if args.tout else "manquants")
+    pages = [page_par_nom(session, p, x.strip()) for x in args.pages.split(",") if x.strip()] if args.pages else None
+    poses = numeroter_liaisons(session, p, "tout" if args.tout else "manquants", pages, args.simuler)
+    if poses.simulation:
+        print(tr("cli.liaisons.numeroter.simulation", n=len(poses.changements)))
+        for x in poses.changements:
+            print(f"  {x['de']} → {x['vers']}  {x['avant'] or '—'} → {x['apres']}   {x['page']}")
+        return 0
     regle = moteur_projet(p).numerotation_liaisons
     groupes = "".join(tr("cli.liaisons.numeroter.groupe", portee=g.portee, type=g.type, gabarit=g.gabarit_effectif) for g in regle.groupes)
     print(tr("cli.liaisons.numeroter.total", n=len(poses), schema=regle.type, gabarit=regle.gabarit_effectif, groupes=groupes)
@@ -2999,6 +3037,28 @@ def cmd_liaisons_lister(session, args) -> int:
         print(f"{c.numero or '—':<10} {c.a.designation:<20} {c.b.designation:<20} {c.potentiel.libelle:<20} "
               f"{c.couleur or '':<5} {section:<9} {c.type_conducteur or ''} {tr('cli.liaisons.lister.pont') if c.type == 'pont' else ''}".rstrip())
     _afficher([c for c in sc.constats if c.regle.startswith("liaison.") or c.regle == "schema.definition_liaison"])
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_modifier(session, args) -> int:
+    from tableau.db.depot_liaisons import modifier_connexion
+    from tableau.db.depot_schemas import nom_page
+
+    valeurs = {k: getattr(args, k) for k in ("numero", "couleur", "section", "type_conducteur") if getattr(args, k) is not None}
+    ecrits = modifier_connexion(session, _projet(session, args), args.de, args.vers, **valeurs)
+    print(tr("cli.liaisons.modifier.total", n=len(ecrits), de=args.de, vers=args.vers)
+          + "".join(f"\n  {nom_page(d.page)} ({Nombre(d.x)}, {Nombre(d.y)})" for d in ecrits))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_interruptions(session, args) -> int:
+    from tableau.db.depot_liaisons import interruptions_du_projet
+
+    for i in interruptions_du_projet(session, _projet(session, args)):
+        renvois = " ".join(i["renvois"]) if i["renvois"] else tr("cli.liaisons.interruptions.seule")
+        print(f"{i['cle']:<16} {i['nom_page']:<20} {i['potentiel'] or '—':<20} {renvois}".rstrip())
     return 0
 
 
@@ -3128,7 +3188,8 @@ def cmd_nomenclature(session, args) -> int:
     for l in n.lignes:
         reperes = ", ".join(l.reperes) if args.regrouper else l.repere
         quantite = nombre_texte(l.quantite) + (f" {l.unite}" if l.unite else "")
-        print(f"{reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}")
+        print(f"{l.numero_position:>3}  {reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}"
+              + (tr("cli.nomenclature.abandonne", remplacant=l.remplacant or "—") if l.abandonne else ""))
     _afficher(n.constats)
     return 0
 
@@ -4281,7 +4342,7 @@ def cmd_rapport_lister(session, args) -> int:
                    else (nom_page(pages[0]) if pages else tr("cli.rapport.lister.aucune_page")))
         quand = r.genere_le.strftime("%d.%m.%Y %H:%M") if r.genere_le else tr("cli.rapport.lister.jamais")
         print(f"{i:>3}  {r.formulaire:<18} " + tr("cli.rapport.lister.ligne", filtre=f"{r.filtre or '-':<10}", n=len(pages), etendue=etendue,
-                                                  quand=quand))
+                                                  quand=quand) + (tr("cli.rapport.lister.fige") if r.fige else ""))
     return 0
 
 
@@ -4326,6 +4387,15 @@ def cmd_rapport_supprimer(session, args) -> int:
     n = len(r.pages)
     supprimer_rapport(session, r)
     print(tr("cli.rapport.supprimer.supprime", formulaire=r.formulaire, n=n))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_figer(session, args) -> int:
+    from tableau.db.depot_rapports import figer_rapport
+
+    r = figer_rapport(session, _rapport(session, args), not args.degeler)
+    print(tr("cli.rapport.figer.fige" if r.fige else "cli.rapport.figer.degele", formulaire=r.formulaire, n=len(r.pages)))
     return 0
 
 
@@ -5532,6 +5602,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--choix", action="append", metavar="CLE=projet|macro",
                    help="champ changé dans le projet et dans la macro (clé donnée par --simulation) : valeur gardée")
     x.set_defaults(fn=cmd_macro_actualiser, ecrit=True)
+    x = ma.add_parser("changer", help="échanger la variante ou le jeu de valeurs d'une macro posée")
+    for a in ("profil", "projet", "insertion"):
+        x.add_argument(a)
+    x.add_argument("--variante", help="autre variante de la macro, de même représentation")
+    x.add_argument("--jeu", help="autre jeu de valeurs (« - » : aucun, les valeurs par défaut)")
+    x.add_argument("--valeur", action="append", metavar="cle=valeur", help="valeur d'une variable (prime sur le jeu)")
+    x.add_argument("--modifications", choices=("conserver", "ecraser"), default="conserver",
+                   help="valeur changée dans le projet depuis l'insertion : gardée (défaut) ou écrasée par la macro")
+    x.add_argument("--simulation", action="store_true", help="dire ce qui changerait, sans rien écrire")
+    x.set_defaults(fn=cmd_macro_changer, ecrit=True)
     x = ma.add_parser("rattacher", help="rattacher à sa macro un contenu posé avant le lien, pour le mettre à jour ensuite")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)
@@ -5888,6 +5968,8 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.add_argument("projet")
     x.add_argument("--tout", action="store_true", help="retirer d'abord les numéros automatiques et tout renuméroter")
+    x.add_argument("--pages", help="pages à numéroter (noms séparés par des virgules ; défaut : tout le projet)")
+    x.add_argument("--simuler", action="store_true", help="aperçu : numéros avant et après, rien n'est écrit")
     x.set_defaults(fn=cmd_liaisons_numeroter, ecrit=True)
     x = li.add_parser("lister", help="connexions avec numéro, couleur et section effectifs")
     x.add_argument("profil")
@@ -5900,6 +5982,19 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a, type=float)
     x.add_argument("--coude", action="append", metavar="x,y", help="coude de la ligne (répétable, du premier bout vers le second)")
     x.set_defaults(fn=cmd_liaisons_dessiner, ecrit=True)
+    x = li.add_parser("modifier", help="propriétés d'une connexion (navigateur des connexions) : écrites sur ses points de "
+                                       "définition, un point posé au besoin")
+    for a in ("profil", "projet", "de", "vers"):
+        x.add_argument(a)
+    x.add_argument("--numero", help="numéro (vide : effacé)")
+    x.add_argument("--couleur")
+    x.add_argument("--section")
+    x.add_argument("--type", dest="type_conducteur", help="type de conducteur")
+    x.set_defaults(fn=cmd_liaisons_modifier, ecrit=True)
+    x = li.add_parser("interruptions", help="navigateur des interruptions : nom, page, potentiel, renvois")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_liaisons_interruptions)
     x = li.add_parser("definir", help="point de définition de liaison : numéro, couleur, section, type, paire, externe")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)
@@ -6099,6 +6194,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("projet")
     x.add_argument("rang", type=int)
     x.set_defaults(fn=cmd_rapport_supprimer, ecrit=True)
+    x = ra.add_parser("figer", help="figer un rapport : ses pages gardent leur contenu, « generer » le passe")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.add_argument("--degeler", action="store_true", help="dégeler : le rapport se régénère de nouveau")
+    x.set_defaults(fn=cmd_rapport_figer, ecrit=True)
 
     for nom, fn, aide in (("annuler", cmd_annuler, "annuler la dernière opération de l'acteur dans le projet (ligne de "
                            "commande ou éditeur, comme Ctrl+Z)"),

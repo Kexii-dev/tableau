@@ -227,6 +227,10 @@ def modifier_page(session: Session, page: Page, *, numero: Any = INCHANGE, struc
     if proprietes is not INCHANGE and proprietes is not None and (
             not isinstance(proprietes, Mapping) or not all(isinstance(k, str) and k.strip() for k in proprietes)):
         raise ErreurDepot(msg("refus.pages.proprietes"))
+    if proprietes not in (INCHANGE, None):
+        from tableau.db.depot_projets import proprietes_controlees
+
+        proprietes = proprietes_controlees(projet, "page", proprietes)
     if cartouche is not INCHANGE and cartouche:
         code_cartouche = _gabarit_cartouche(projet, cartouche).code
     else:

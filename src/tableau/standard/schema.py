@@ -193,6 +193,16 @@ JETONS_NUMEROTATION = {"n", "page", "colonne", "ligne", "potentiel", "structure"
                        "arrivee_appareil", "depart_point", "arrivee_point", "arrivee_page", "arrivee_colonne"}
 
 
+RemiseAZero = Literal["structure", "page", "colonne"]
+REMISES_A_ZERO = ("structure", "page", "colonne")
+"""Critères de remise à zéro du compteur de la numérotation des liaisons (`FormatLiaisons.remise_a_zero`)."""
+
+PointsParConnexion = Literal["connexion", "segment", "page", "extremites"]
+"""Nombre de points de définition posés par connexion (« Platzierung » d'EPLAN) : une fois par connexion (premier
+tronçon), sur chaque tronçon, une fois par page (premier tronçon de chaque page), aux deux bouts (premier et dernier
+tronçon)."""
+
+
 class FormatLiaisons(Modele):
     """Format de numérotation : schéma, gabarit et premier numéro."""
 
@@ -205,10 +215,22 @@ class FormatLiaisons(Modele):
     selon le schéma : `{n}`, `{page}{colonne}.{n}` pour `page_colonne`,
     `{depart}/{arrivee}` pour `depart_arrivee`."""
     debut: int = Field(default=1, ge=0)
+    remise_a_zero: list[RemiseAZero] = []
+    """Plage de remise à zéro du compteur (« Zählerrücksetzbereich » d'EPLAN) : le compteur `{n}` repart de `debut` à
+    chaque changement de structure (`structure`, repère de structure de la page de la source), de page (`page`) ou de
+    colonne (`colonne`, chemin du cadre) de la source. Vide : un compteur pour tout le projet ; le schéma
+    `page_colonne` remet toujours à zéro par page et colonne. Le gabarit doit porter le critère (`{page}`…), sinon
+    les numéros se répètent et le compteur saute les numéros pris."""
 
     @property
     def gabarit_effectif(self) -> str:
         return self.gabarit if self.gabarit is not None else GABARITS_NUMEROTATION[self.type]
+
+    @property
+    def remise_effective(self) -> tuple[str, ...]:
+        """Critères de remise à zéro du compteur, dans l'ordre structure, page, colonne."""
+        voulus = set(self.remise_a_zero) | ({"page", "colonne"} if self.type == "page_colonne" else set())
+        return tuple(k for k in REMISES_A_ZERO if k in voulus)
 
 
 PorteeGroupe = Literal["automate", "bornes", "fiches", "pe", "appareil", "generale"]
@@ -261,13 +283,19 @@ class RegleNumerotationLiaisons(FormatLiaisons):
     """Types de connexion non numérotés (un pont câblé n'a pas de représentation où poser le numéro)."""
     exclure_roles: list[str] = []
     """Rôles de potentiel non numérotés (par exemple `PE`)."""
+    points: PointsParConnexion = "connexion"
+    """Points de définition posés par connexion (« Platzierung » d'EPLAN) : `connexion` (un, sur le premier tronçon
+    propre à la connexion), `segment` (un sur chaque tronçon propre à la connexion), `page` (un par page où elle passe),
+    `extremites` (le premier et le dernier tronçon, près de la source et de la cible). Les tronçons partagés avec une
+    autre connexion (dérivation) ne reçoivent un point qu'à défaut d'autre."""
 
     def formats(self) -> list[GroupeFormat]:
         """Groupes de formats dans l'ordre de traitement, le format général en dernier (s'il n'est pas déjà donné par
         un groupe `generale`)."""
         groupes = list(self.groupes)
         if not any(g.portee == "generale" for g in groupes):
-            groupes.append(GroupeFormat(portee="generale", type=self.type, gabarit=self.gabarit, debut=self.debut))
+            groupes.append(GroupeFormat(portee="generale", type=self.type, gabarit=self.gabarit, debut=self.debut,
+                                        remise_a_zero=self.remise_a_zero))
         return groupes
 
     @property
@@ -704,11 +732,43 @@ ALIGNEMENTS_BLOC = ("gauche", "centre", "droite")
 
 
 def propriete_affichable(cle: str) -> bool:
-    """Clé d'une propriété affichable : une de `PROPRIETES_AFFICHABLES`, ou `prop.<nom>` (propriété libre)."""
+    """Clé d'une propriété affichable : une de `PROPRIETES_AFFICHABLES`, `prop.<nom>` (propriété libre) ou
+    `bloc.<nom>` (propriété de bloc du standard)."""
     if cle in PROPRIETES_AFFICHABLES:
         return True
-    nom = cle[5:] if cle.startswith("prop.") else ""
+    nom = cle[5:] if cle.startswith(("prop.", "bloc.")) else ""
     return bool(nom) and len(nom) <= 60 and not any(c in nom for c in ";\n\r\t")
+
+
+RACINES_BLOC = ("repere", "identifiant", "designation", "libelle", "technique", "article", "fabricant", "adresse",
+                "mnemonique", "points", "prop", "appareil", "fonction", "page", "projet")
+"""Noms lus par l'expression d'une propriété de bloc : textes de la fonction (repère complet, identifiant, désignation,
+texte de fonction, caractéristiques techniques, référence et fabricant de l'article, adresse et mnémonique automate,
+désignations des points), `prop` (propriétés libres de la fonction, à défaut de l'appareil : `prop.tension`),
+`appareil` (`libelle`, `proprietes`, `structure`), `fonction` (`nom`, `proprietes`), `page` (`numero`, `proprietes`),
+`projet` (`code`, `titre`, `proprietes`)."""
+
+
+class BlocPropriete(Modele):
+    """Propriété de bloc (« Blockeigenschaft » d'EPLAN) : plusieurs propriétés mises en forme ensemble par une
+    expression (`joindre`, `defaut`, `remplacer`, conditions), écrite près du symbole par `bloc.<nom>` comme une autre
+    propriété affichée (`affichage.proprietes`, ou le réglage d'un symbole placé)."""
+
+    nom: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
+    libelle: Textes = {}
+    """Nom montré dans la liste des propriétés affichées ; à défaut le nom."""
+    valeur: str = Field(min_length=1)
+    """Expression de valeur (comme les colonnes de rapport), sur `RACINES_BLOC`. Vide ou `None` : rien n'est écrit."""
+
+    @field_validator("valeur")
+    @classmethod
+    def _expression(cls, v: str) -> str:
+        from tableau.expressions import verifier_valeur
+
+        problemes = verifier_valeur(v, set(RACINES_BLOC))
+        if problemes:
+            raise ValueError("; ".join(str(p) for p in problemes))
+        return v
 
 
 class RegleAffichage(Modele):
@@ -723,6 +783,18 @@ class RegleAffichage(Modele):
     alignement: Literal["gauche", "centre", "droite"] | None = None
     """Alignement des lignes du bloc ; vide : selon la place (à gauche à droite du symbole, à droite à sa gauche,
     centré au-dessus et au-dessous)."""
+    blocs: list[BlocPropriete] = []
+    """Propriétés de bloc (« Blockeigenschaften » d'EPLAN), affichables par `bloc.<nom>`."""
+
+    @model_validator(mode="after")
+    def _blocs_connus(self) -> RegleAffichage:
+        noms = [b.nom for b in self.blocs]
+        if len(set(noms)) != len(noms):
+            raise ValueError("propriété de bloc définie deux fois")
+        inconnus = [c for c in self.proprietes if c.startswith("bloc.") and c[5:] not in noms]
+        if inconnus:
+            raise ValueError(f"propriétés de bloc inconnues : {', '.join(inconnus)}")
+        return self
 
     @field_validator("proprietes")
     @classmethod
@@ -1007,6 +1079,50 @@ class SchemaControle(Modele):
     regles: list[ReglageControle] = []
 
 
+# --- Propriétés définies par l'utilisateur ----------------------------------
+
+
+TypePropriete = Literal["texte", "nombre", "entier", "booleen", "date"]
+ObjetPropriete = Literal["projet", "page", "appareil", "cable"]
+
+
+class DefinitionPropriete(Modele):
+    """Propriété définie par l'utilisateur (« Benutzerdefinierte Eigenschaft » d'EPLAN) : le nom (identifiant) d'une
+    propriété libre, son nom affiché, son type, les objets qui la portent, sa catégorie et sa liste de choix.
+
+    Une propriété libre (`proprietes` d'un objet) qui porte ce nom est contrôlée et convertie à l'écriture (projet,
+    page, appareil). Une propriété libre sans définition reste du texte libre, comme avant."""
+
+    nom: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$")
+    """Identifiant (« Bezeichner ») : lettres, chiffres, `_`, des points pour grouper (`client.numero`)."""
+    libelle: Textes = {}
+    """Nom affiché (« Anzeigename ») dans les dialogues ; à défaut le nom."""
+    description: Textes = {}
+    type: TypePropriete = "texte"
+    """`texte`, `nombre` (décimal, virgule admise), `entier`, `booleen` (oui/non) ou `date` (AAAA-MM-JJ, JJ.MM.AAAA admis)."""
+    objets: list[ObjetPropriete] = []
+    """Objets qui la portent (« Objekttypen ») : `projet`, `page`, `appareil` (câbles compris), `cable` ; vide : tous."""
+    categorie: Textes = {}
+    """Catégorie (« Kategorie ») : regroupe les propriétés dans les dialogues."""
+    choix: list[str] = []
+    """Liste de choix (« Auswahlliste ») : les valeurs proposées, dans l'ordre."""
+    saisie_libre: bool = False
+    """Avec une liste de choix : `false` = la valeur doit en être une (« Auswahlliste ») ; `true` = la liste est
+    proposée, une autre valeur reste admise (« Freie Eingabe mit Auswahlliste »)."""
+
+    @model_validator(mode="after")
+    def _coherente(self) -> DefinitionPropriete:
+        if self.type == "booleen" and self.choix:
+            raise ValueError(f"propriété {self.nom!r} : pas de liste de choix pour un booléen")
+        if len(set(self.choix)) != len(self.choix):
+            raise ValueError(f"propriété {self.nom!r} : choix en double")
+        from tableau.standard.proprietes import _au_type
+
+        for c in self.choix:
+            _au_type(self, c)  # un choix doit être du type de la propriété
+        return self
+
+
 # --- Standard et profil ---------------------------------------------------
 
 
@@ -1034,6 +1150,18 @@ class Standard(Modele):
     """Schémas de vérification nommés ; sans aucun, toutes les règles s'appliquent telles quelles."""
     controle_defaut: str | None = None
     """Schéma de contrôle suivi par un projet qui n'en choisit pas."""
+    proprietes: list[DefinitionPropriete] = []
+    """Propriétés définies par l'utilisateur (« Eigenschaften verwalten » d'EPLAN) : type, nom affiché, objets, liste de
+    choix des propriétés libres de ce nom."""
+
+    @field_validator("proprietes")
+    @classmethod
+    def _noms_uniques(cls, v: list[DefinitionPropriete]) -> list[DefinitionPropriete]:
+        noms = [d.nom for d in v]
+        doubles = sorted({n for n in noms if noms.count(n) > 1})
+        if doubles:
+            raise ValueError(f"propriété définie deux fois : {', '.join(doubles)}")
+        return v
 
 
 class Profil(Modele):

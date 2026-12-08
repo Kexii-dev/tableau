@@ -197,6 +197,7 @@ def verifier_bibliotheque(
     proprietaires: dict[tuple[str, str], str] = {}
     for a in b.articles:
         c += _verifier_article(a, fabricants, fournisseurs, definitions, articles, schemas, proprietaires)
+    c += verifier_remplacants(b.articles, articles)
 
     for s in b.symboles:
         c += _verifier_symbole(s, definitions, moteur)
@@ -256,6 +257,32 @@ def _verifier_dictionnaire(b: Bibliotheque, langues: Iterable[str] = ()) -> list
                 c.append(avertissement("dictionnaire.vide", msg("dictionnaire.vide.ne_pas_traduire"), f"{e.langue}:{e.source}"))
         elif not e.textes:
             c.append(avertissement("dictionnaire.vide", msg("dictionnaire.vide.entree_traduction"), f"{e.langue}:{e.source}"))
+    return c
+
+
+def verifier_remplacants(liste: Iterable[Article], articles: dict[str, Article]) -> list[Constat]:
+    """Articles abandonnés et articles de remplacement, comme les contrôles 502044 à 502047 d'EPLAN : remplacement
+    inconnu (502047), remplacement d'un article qui n'est pas abandonné (502046), chaîne de remplacements qui revient
+    sur elle-même (502044), article abandonné sans remplacement (502045, pour information)."""
+    c: list[Constat] = []
+    for a in liste:
+        cle = a.cle
+        if a.remplacant is None:
+            if a.abandonne:
+                c.append(info("bibliotheque.remplacant", msg("bibliotheque.remplacant.sans"), cle))
+            continue
+        if a.remplacant not in articles:
+            c.append(erreur("bibliotheque.remplacant", msg("bibliotheque.remplacant.inconnu", article=a.remplacant), cle))
+            continue
+        if not a.abandonne:
+            c.append(avertissement("bibliotheque.remplacant", msg("bibliotheque.remplacant.pas_abandonne", article=a.remplacant), cle))
+        vus = [cle]
+        suivant = articles.get(a.remplacant)
+        while suivant is not None and suivant.cle not in vus:
+            vus.append(suivant.cle)
+            suivant = articles.get(suivant.remplacant) if suivant.remplacant else None
+        if suivant is not None:
+            c.append(erreur("bibliotheque.remplacant", msg("bibliotheque.remplacant.cercle", chaine=" → ".join([*vus, suivant.cle])), cle))
     return c
 
 

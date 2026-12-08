@@ -85,7 +85,10 @@ def test_edition_d_une_page(base):
     g1 = c.post(f"/pages/{page}/placements", json={"fonction": fn[("=A1+S01-G1", "sortie", None)]["id"], "x": 30, "y": 40}).json()["id"]
     k1 = c.post(f"/pages/{page}/placements", json={"fonction": fn[("=A1+S01-K1", "bobine", None)]["id"], "x": 30, "y": 80}).json()["id"]
     # + (35, 55) bas face à A1 (35, 80) haut : une liaison par autoconnecting.
-    assert c.get(f"/projets/{projet}/connexions").json() == [
+    connexions = c.get(f"/projets/{projet}/connexions").json()
+    for x in connexions:  # champs du navigateur des connexions
+        assert x.pop("pages") and x.pop("cible") and x.pop("numero_potentiel") == 1 and x.pop("definitions") == []
+    assert connexions == [
         {"numero": None, "potentiel": "P1", "type": "liaison", "de": "=A1+S01-G1:+", "vers": "=A1+S01-K1:A1", "couleur": None,
          "section": None, "type_conducteur": None, "cable": None, "conducteur": None, "longueur": None, "chemin": None,
          "routage": None}]

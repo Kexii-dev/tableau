@@ -1,0 +1,16 @@
+# Textes de propriétés écrits près des symboles (onglet « Anzeige » d'EPLAN). Les réglages absents gardent leur défaut
+# (repère, adresse, article, renvois ; bloc à droite du symbole).
+#
+# Propriétés de bloc (« Blockeigenschaften » d'EPLAN) : plusieurs propriétés mises en forme ensemble par une expression
+# (comme les colonnes de rapport : joindre, defaut, remplacer, conditions). Elles s'affichent par `bloc.<nom>`, dans
+# `proprietes` ci-dessous ou dans la disposition des textes d'un symbole posé. Noms lus : repere, identifiant,
+# designation, libelle, technique, article, fabricant, adresse, mnemonique, points, prop (propriétés libres de la
+# fonction, à défaut de l'appareil), appareil, fonction, page, projet.
+affichage:
+  blocs:
+    - nom: commande
+      libelle: {fr: Commande (tension / IP), de: Steuerung (Spannung / IP), en: Control (voltage / IP)}
+      valeur: 'joindre(" / ", prop.tension_commande, prop.indice_protection)'
+    - nom: repere_texte
+      libelle: {fr: Repère et texte de fonction, de: BMK und Funktionstext, en: Device tag and function text}
+      valeur: 'joindre(" ", identifiant, defaut(libelle, ""))'

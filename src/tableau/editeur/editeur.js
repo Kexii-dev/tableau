@@ -150,6 +150,7 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
+    navigateur_connexions: "Navigateur des connexions", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
     sens_aucun: "les deux", maitre_bus: "Maître", col_relie_a: "Relié à", col_cable_bus: "Câble de bus", relier_ports: "Relier",
@@ -246,6 +247,9 @@ const T = {
     pdf: "PDF", dxf: "DXF", rapports: "Rapports", actualiser: "Actualiser tout", formulaire: "Formulaire", premiere_page: "Première page",
     structure_pages: "Structure des pages", filtre_donnees: "Filtre des données", ajouter_rapport: "Ajouter le rapport",
     aucun_rapport: "aucun rapport", pages_n: "{n} page(s)", regenerer: "Régénérer", rapports_actualises: "rapports actualisés",
+    figer_rapport: "Figer : les pages gardent leur contenu, « Actualiser » passe ce rapport", degeler_rapport: "Dégeler : le rapport se régénère de nouveau",
+    rapport_fige: "figé", rapport_fige_regenerer: "Rapport figé : le dégeler pour le régénérer",
+    article_abandonne_remplacant: "{a} est abandonné : son remplacement {r} est proposé.", article_abandonne_seul: "{a} est abandonné (plus livré).",
     confirmer_suppression_rapport: "Supprimer le rapport {r} et ses pages ?", page_rapport: "page de rapport : générée, non modifiable (actualiser le rapport)",
     navigateur_implantation: "Navigateur d'implantation", armoire: "Armoire", echelle: "Échelle", cotes: "Cotes", plaque: "Plaque", rail: "Rail",
     goulotte: "Goulotte", type_page: "Type de page :", echelle_page: "Échelle (1:5, 1:10…) :",
@@ -266,7 +270,7 @@ const T = {
     aucun_texte_decale: "Aucun texte à décaler", a_disposition_textes: "Disposition des textes…", textes_article: "Référence d'article",
     // Propriétés affichées (onglet « Anzeige » d'EPLAN) ; rechercher et remplacer dans le projet (« Suchen », « Ersetzen »)
     proprietes_affichees: "Propriétés affichées", proprietes_affichees_aide: "Cochées : écrites près du symbole, dans cet ordre (↑ ↓)",
-    aff_repere: "Repère", aff_libelle: "Texte de fonction", aff_technique: "Caractéristiques techniques", aff_adresse: "Adresse et mnémonique automate",
+    aff_repere: "Repère", aff_bloc: "Bloc {n}", aff_libelle: "Texte de fonction", aff_technique: "Caractéristiques techniques", aff_adresse: "Adresse et mnémonique automate",
     aff_points: "Désignations des points de connexion", aff_article: "Référence d'article", aff_renvois: "Renvois croisés", aff_prop: "Propriété {n}",
     proprietes_du_standard: "Propriétés du standard", position_bloc: "Place du bloc", position_droite: "à droite du symbole",
     position_gauche: "à gauche du symbole", position_haut: "au-dessus", position_bas: "au-dessous", alignement_bloc: "Alignement des lignes",
@@ -645,7 +649,7 @@ const T = {
     a_creer_projet_base: "Créer un projet de base…", projet_base_aide: "Le projet (pages, structure, appareils, rapports) écrit dans le dossier du profil : « Nouveau projet depuis un modèle » le propose.",
     nom_projet_base: "Nom du projet de base", modele_base: "Projet de base {b} ({p})", modele_copie: "Copie de {c} — {t}",
     a_proprietes_projet: "Propriétés du projet…",
-    proprietes_projet_aide: "Propriétés libres lues par le cartouche et les rapports ; une valeur vidée retire la propriété.", nouvelle_propriete: "Nouvelle propriété", nouvelle_propriete_indication: "nom, par ex. client", valeur_propriete: "Valeur", projet_modifie: "Propriétés du projet {c} enregistrées",
+    proprietes_projet_aide: "Propriétés libres lues par le cartouche et les rapports ; une valeur vidée retire la propriété.", nouvelle_propriete: "Nouvelle propriété", nouvelle_propriete_indication: "nom, par ex. client", valeur_propriete: "Valeur", prop_oui: "oui", prop_non: "non", prop_date_indication: "AAAA-MM-JJ", projet_modifie: "Propriétés du projet {c} enregistrées",
     proprietes_projet_texte: "Code : {c}\nTitre : {t}\nProfil : {p}\nLangue : {l}\nPages : {n}\nAppareils : {a}",
     a_controles: "Contrôles et schéma de vérification…", a_traduire: "Traduire le projet", a_traduction_saisie: "Traduire à la saisie", traduction_saisie_active: "Traduction à la saisie activée pour ce projet", traduction_saisie_inactive: "Traduction à la saisie désactivée pour ce projet", a_comparer: "Comparer des révisions…",
     a_atelier: "Atelier d'articles…", a_administration: "Utilisateurs et rôles…", a_panneau_gauche: "Panneau gauche", a_panneau_droit: "Panneau droit",
@@ -751,7 +755,7 @@ const T = {
     a_relier_ports: "Relier les ports…", a_delier_ports: "Délier les ports…", a_borne_principale: "Borne principale", a_borne_reserve: "Borne de réserve",
     a_borne_pont: "Pont vers la borne suivante…", a_borne_monter: "Monter", a_borne_descendre: "Descendre", a_renumeroter_bornier: "Renuméroter le bornier",
     a_proprietes_bornes: "Propriétés des bornes…", a_supprimer_borne: "Supprimer la borne…", a_supprimer_broche: "Supprimer la broche…", a_aller_insertion: "Aller à la page", a_actualiser_insertion: "Mettre à jour",
-    a_detacher_insertion: "Détacher…", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
+    a_detacher_insertion: "Détacher…", a_changer_insertion: "Variante et jeu de valeurs…", changer_insertion_titre: "Macro posée {m}", changer_insertion_texte: "Échanger la variante (même représentation), choisir un autre jeu de valeurs ou changer les valeurs des variables : le contenu est reposé, repères et changements du projet gardés.", ins_variante: "Variante", ins_jeu: "Jeu de valeurs", ins_aucun_jeu: "— (valeurs par défaut)", ins_variable: "Variable {v}", ins_rien: "Rien n'a changé", macro_echange: "variante {a} → {b}", macro_jeu_change: "jeu {a} → {b}", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
     a_fermer_autres_onglets: "Fermer les autres onglets", a_deplacer_onglet_gauche: "Déplacer à gauche", a_deplacer_onglet_droite: "Déplacer à droite",
     a_menu_projet: "Projet ouvert", a_nouveau_depuis_modele: "Nouveau projet depuis un modèle…", a_importer_projet_xml: "Projet XML…",
     a_copier_projet: "Nouveau projet depuis celui-ci…", a_exporter_projet_xml: "Exporter le projet XML",
@@ -877,6 +881,7 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
+    navigateur_connexions: "Verbindungs-Navigator", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
     sens_aucun: "beide", maitre_bus: "Master", col_relie_a: "Verbunden mit", col_cable_bus: "Buskabel", relier_ports: "Verbinden",
@@ -973,6 +978,9 @@ const T = {
     pdf: "PDF", dxf: "DXF", rapports: "Auswertungen", actualiser: "Alle aktualisieren", formulaire: "Formular", premiere_page: "Erste Seite",
     structure_pages: "Struktur der Seiten", filtre_donnees: "Filter der Daten", ajouter_rapport: "Auswertung hinzufügen",
     aucun_rapport: "keine Auswertung", pages_n: "{n} Seite(n)", regenerer: "Neu erzeugen", rapports_actualises: "Auswertungen aktualisiert",
+    figer_rapport: "Einfrieren: die Seiten behalten ihren Inhalt, «Aktualisieren» überspringt diese Auswertung", degeler_rapport: "Auftauen: die Auswertung wird wieder neu erzeugt",
+    rapport_fige: "eingefroren", rapport_fige_regenerer: "Auswertung eingefroren: zum Neuerzeugen zuerst auftauen",
+    article_abandonne_remplacant: "{a} ist ausgelaufen: der Ersatzartikel {r} wird vorgeschlagen.", article_abandonne_seul: "{a} ist ausgelaufen (nicht mehr lieferbar).",
     confirmer_suppression_rapport: "Auswertung {r} und ihre Seiten löschen?", page_rapport: "Auswertungsseite: erzeugt, nicht änderbar (Auswertung aktualisieren)",
     navigateur_implantation: "Montageaufbau-Navigator", armoire: "Gehäuse", echelle: "Massstab", cotes: "Bemassung", plaque: "Montageplatte", rail: "Tragschiene",
     goulotte: "Kabelkanal", type_page: "Seitentyp:", echelle_page: "Massstab (1:5, 1:10…):",
@@ -992,7 +1000,7 @@ const T = {
     op_decaler_textes: "Texte verschieben von", textes_decales: "Texte verschoben: {n} Symbol(e)", textes_restants: "{n} Konflikt(e) bleiben (Extras › Prüfungen)",
     aucun_texte_decale: "Keine Texte zu verschieben", a_disposition_textes: "Eigenschaftsanordnung…", textes_article: "Artikelnummer",
     proprietes_affichees: "Angezeigte Eigenschaften", proprietes_affichees_aide: "Angehakt: beim Symbol geschrieben, in dieser Reihenfolge (↑ ↓)",
-    aff_repere: "Betriebsmittelkennzeichen", aff_libelle: "Funktionstext", aff_technique: "Technische Kenngrössen", aff_adresse: "SPS-Adresse und Symbolische Adresse",
+    aff_repere: "Betriebsmittelkennzeichen", aff_bloc: "Block {n}", aff_libelle: "Funktionstext", aff_technique: "Technische Kenngrössen", aff_adresse: "SPS-Adresse und Symbolische Adresse",
     aff_points: "Anschlussbezeichnungen", aff_article: "Artikelnummer", aff_renvois: "Querverweise", aff_prop: "Eigenschaft {n}",
     proprietes_du_standard: "Eigenschaften aus dem Standard", position_bloc: "Position des Blocks", position_droite: "rechts vom Symbol",
     position_gauche: "links vom Symbol", position_haut: "oberhalb", position_bas: "unterhalb", alignement_bloc: "Ausrichtung der Zeilen",
@@ -1371,7 +1379,7 @@ const T = {
     a_creer_projet_base: "Basisprojekt erstellen…", projet_base_aide: "Das Projekt (Seiten, Struktur, Betriebsmittel, Auswertungen) wird in den Profilordner geschrieben: »Neues Projekt aus Vorlage« bietet es an.",
     nom_projet_base: "Name des Basisprojekts", modele_base: "Basisprojekt {b} ({p})", modele_copie: "Kopie von {c} — {t}",
     a_proprietes_projet: "Projekteigenschaften…",
-    proprietes_projet_aide: "Freie Eigenschaften für Schriftfeld und Auswertungen; ein geleerter Wert entfernt die Eigenschaft.", nouvelle_propriete: "Neue Eigenschaft", nouvelle_propriete_indication: "Name, z. B. Kunde", valeur_propriete: "Wert", projet_modifie: "Projekteigenschaften von {c} gespeichert",
+    proprietes_projet_aide: "Freie Eigenschaften für Schriftfeld und Auswertungen; ein geleerter Wert entfernt die Eigenschaft.", nouvelle_propriete: "Neue Eigenschaft", nouvelle_propriete_indication: "Name, z. B. Kunde", valeur_propriete: "Wert", prop_oui: "ja", prop_non: "nein", prop_date_indication: "JJJJ-MM-TT", projet_modifie: "Projekteigenschaften von {c} gespeichert",
     proprietes_projet_texte: "Code: {c}\nTitel: {t}\nProfil: {p}\nSprache: {l}\nSeiten: {n}\nGeräte: {a}",
     a_controles: "Prüfungen und Prüfschema…", a_traduire: "Projekt übersetzen", a_traduction_saisie: "Bei Eingabe übersetzen", traduction_saisie_active: "Übersetzung bei Eingabe für dieses Projekt eingeschaltet", traduction_saisie_inactive: "Übersetzung bei Eingabe für dieses Projekt ausgeschaltet", a_comparer: "Revisionen vergleichen…",
     a_atelier: "Artikelwerkstatt…", a_administration: "Benutzer und Rollen…", a_panneau_gauche: "Linker Bereich", a_panneau_droit: "Rechter Bereich",
@@ -1475,7 +1483,7 @@ const T = {
     a_relier_ports: "Ports verbinden…", a_delier_ports: "Ports trennen…", a_borne_principale: "Hauptklemme", a_borne_reserve: "Reserveklemme",
     a_borne_pont: "Brücke zur nächsten Klemme…", a_borne_monter: "Nach oben", a_borne_descendre: "Nach unten", a_renumeroter_bornier: "Klemmleiste neu nummerieren",
     a_proprietes_bornes: "Klemmeneigenschaften…", a_supprimer_borne: "Klemme löschen…", a_supprimer_broche: "Stift löschen…", a_aller_insertion: "Gehe zur Seite", a_actualiser_insertion: "Aktualisieren",
-    a_detacher_insertion: "Lösen…", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
+    a_detacher_insertion: "Lösen…", a_changer_insertion: "Variante und Wertesatz…", changer_insertion_titre: "Platziertes Makro {m}", changer_insertion_texte: "Variante tauschen (gleiche Darstellungsart), einen anderen Wertesatz wählen oder die Werte der Variablen ändern: Der Inhalt wird neu platziert, BMK und Änderungen im Projekt bleiben.", ins_variante: "Variante", ins_jeu: "Wertesatz", ins_aucun_jeu: "— (Standardwerte)", ins_variable: "Variable {v}", ins_rien: "Nichts geändert", macro_echange: "Variante {a} → {b}", macro_jeu_change: "Wertesatz {a} → {b}", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
     a_fermer_autres_onglets: "Andere Tabs schliessen", a_deplacer_onglet_gauche: "Nach links verschieben", a_deplacer_onglet_droite: "Nach rechts verschieben",
     a_menu_projet: "Geöffnetes Projekt", a_nouveau_depuis_modele: "Neues Projekt aus Vorlage…", a_importer_projet_xml: "Projekt-XML…",
     a_copier_projet: "Neues Projekt daraus…", a_exporter_projet_xml: "Projekt-XML exportieren",
@@ -1600,6 +1608,7 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
+    navigateur_connexions: "Connection navigator", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
     sens_aucun: "both", maitre_bus: "Master", col_relie_a: "Connected to", col_cable_bus: "Bus cable", relier_ports: "Connect",
@@ -1696,6 +1705,9 @@ const T = {
     pdf: "PDF", dxf: "DXF", rapports: "Reports", actualiser: "Update all", formulaire: "Form", premiere_page: "First page",
     structure_pages: "Page structure", filtre_donnees: "Data filter", ajouter_rapport: "Add report",
     aucun_rapport: "no report", pages_n: "{n} page(s)", regenerer: "Regenerate", rapports_actualises: "reports updated",
+    figer_rapport: "Freeze: the pages keep their content, \"Update\" skips this report", degeler_rapport: "Unfreeze: the report is regenerated again",
+    rapport_fige: "frozen", rapport_fige_regenerer: "Frozen report: unfreeze it to regenerate it",
+    article_abandonne_remplacant: "{a} is discontinued: its replacement {r} is offered.", article_abandonne_seul: "{a} is discontinued (no longer supplied).",
     confirmer_suppression_rapport: "Delete report {r} and its pages?", page_rapport: "report page: generated, not editable (update the report)",
     navigateur_implantation: "Panel layout navigator", armoire: "Enclosure", echelle: "Scale", cotes: "Dimensions", plaque: "Mounting panel", rail: "Rail",
     goulotte: "Wire duct", type_page: "Page type:", echelle_page: "Scale (1:5, 1:10…):",
@@ -1715,7 +1727,7 @@ const T = {
     op_decaler_textes: "Shift texts of", textes_decales: "Texts shifted: {n} symbol(s)", textes_restants: "{n} conflict(s) remain (Tools › Checks)",
     aucun_texte_decale: "No texts to shift", a_disposition_textes: "Text arrangement…", textes_article: "Part number",
     proprietes_affichees: "Displayed properties", proprietes_affichees_aide: "Checked: written next to the symbol, in this order (↑ ↓)",
-    aff_repere: "Device tag", aff_libelle: "Function text", aff_technique: "Technical characteristics", aff_adresse: "PLC address and symbolic address",
+    aff_repere: "Device tag", aff_bloc: "Block {n}", aff_libelle: "Function text", aff_technique: "Technical characteristics", aff_adresse: "PLC address and symbolic address",
     aff_points: "Connection point designations", aff_article: "Part number", aff_renvois: "Cross-references", aff_prop: "Property {n}",
     proprietes_du_standard: "Properties from the standard", position_bloc: "Block position", position_droite: "right of the symbol",
     position_gauche: "left of the symbol", position_haut: "above", position_bas: "below", alignement_bloc: "Line alignment",
@@ -2094,7 +2106,7 @@ const T = {
     a_creer_projet_base: "Create basic project…", projet_base_aide: "The project (pages, structure, devices, reports) is written to the profile folder: “New project from a template” offers it.",
     nom_projet_base: "Basic project name", modele_base: "Basic project {b} ({p})", modele_copie: "Copy of {c} — {t}",
     a_proprietes_projet: "Project properties…",
-    proprietes_projet_aide: "User-defined properties read by the title block and reports; clearing a value removes the property.", nouvelle_propriete: "New property", nouvelle_propriete_indication: "name, e.g. customer", valeur_propriete: "Value", projet_modifie: "Project properties of {c} saved",
+    proprietes_projet_aide: "User-defined properties read by the title block and reports; clearing a value removes the property.", nouvelle_propriete: "New property", nouvelle_propriete_indication: "name, e.g. customer", valeur_propriete: "Value", prop_oui: "yes", prop_non: "no", prop_date_indication: "YYYY-MM-DD", projet_modifie: "Project properties of {c} saved",
     proprietes_projet_texte: "Code: {c}\nTitle: {t}\nProfile: {p}\nLanguage: {l}\nPages: {n}\nDevices: {a}",
     a_controles: "Checks and check scheme…", a_traduire: "Translate the project", a_traduction_saisie: "Translate on input", traduction_saisie_active: "Translation on input switched on for this project", traduction_saisie_inactive: "Translation on input switched off for this project", a_comparer: "Compare revisions…",
     a_atelier: "Part workshop…", a_administration: "Users and roles…", a_panneau_gauche: "Left panel", a_panneau_droit: "Right panel",
@@ -2196,7 +2208,7 @@ const T = {
     a_relier_ports: "Connect ports…", a_delier_ports: "Disconnect ports…", a_borne_principale: "Main terminal", a_borne_reserve: "Spare terminal",
     a_borne_pont: "Jumper to the next terminal…", a_borne_monter: "Move up", a_borne_descendre: "Move down", a_renumeroter_bornier: "Renumber terminal strip",
     a_proprietes_bornes: "Terminal properties…", a_supprimer_borne: "Delete terminal…", a_supprimer_broche: "Delete pin…", a_aller_insertion: "Go to the page", a_actualiser_insertion: "Update",
-    a_detacher_insertion: "Detach…", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
+    a_detacher_insertion: "Detach…", a_changer_insertion: "Variant and value set…", changer_insertion_titre: "Placed macro {m}", changer_insertion_texte: "Swap the variant (same representation type), choose another value set or change the values of the variables: the content is placed again, device tags and project changes are kept.", ins_variante: "Variant", ins_jeu: "Value set", ins_aucun_jeu: "— (default values)", ins_variable: "Variable {v}", ins_rien: "Nothing changed", macro_echange: "variant {a} → {b}", macro_jeu_change: "value set {a} → {b}", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
     a_fermer_autres_onglets: "Close other tabs", a_deplacer_onglet_gauche: "Move left", a_deplacer_onglet_droite: "Move right",
     a_menu_projet: "Open project", a_nouveau_depuis_modele: "New project from a template…", a_importer_projet_xml: "Project XML…",
     a_copier_projet: "New project from this one…", a_exporter_projet_xml: "Export project XML",
@@ -2515,6 +2527,8 @@ const ACTIONS = {
   importer_affectation: { cle: "a_importer_affectation", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-affectation").click() },
   exporter_affectation: { cle: "a_exporter_affectation", ...SANS_PROJET, faire: () => exporterAffectation() },
   nav_potentiels: { cle: "navigateur_potentiels", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-potentiels") },
+  nav_connexions: { cle: "navigateur_connexions", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-connexions") },
+  nav_interruptions: { cle: "navigateur_interruptions", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-interruptions") },
   reinitialiser_disposition: { cle: "a_reinitialiser_disposition", faire: () => reinitialiserDisposition() },
   // Aide
   raccourcis: { cle: "a_raccourcis", faire: () => montrerRaccourcis() },
@@ -2645,6 +2659,11 @@ const ACTIONS = {
                                                         faire: (o) => proprietesPotentiel(o) }),
   surligner_potentiel: ctx("a_surligner_potentiel", { actif: (o) => o?.potentiel != null, raison: "r_sans_potentiel",
                                                       coche: (o) => o?.potentiel != null && etat.surligne === o.potentiel, faire: (o) => surlignerPotentiel(o.potentiel) }),
+  connexion_proprietes: ctx("a_connexion_proprietes", { ecriture: true, actif: (o) => !!o?.connexions?.length, raison: "r_sans_selection",
+                                                          faire: (o) => modifierConnexions(o.connexions) }),
+  connexion_graphique: ctx("a_connexion_graphique", { actif: (o) => !!o?.ligne?.cible, raison: "non_place", faire: (o) => allerConnexion(o.ligne) }),
+  interruption_graphique: ctx("a_interruption_graphique", { faire: (o) => allerInterruption(o.ligne) }),
+  interruption_renommer: ctx("a_interruption_renommer", { ecriture: true, faire: (o) => renommerInterruptions(o.ligne) }),
   potentiel_navigateur: ctx("a_potentiel_navigateur", { actif: (o) => o?.potentiel != null, raison: "r_sans_potentiel",
                                                         faire: (o) => potentielDansNavigateur(o) }),
   supprimer_segment: ctx("a_supprimer_segment", { touche: "Delete", ecriture: "page", danger: true, faire: () => supprimerSelection(etat.selection) }),
@@ -2734,6 +2753,8 @@ const ACTIONS = {
   exporter_projet_xml: ctx("a_exporter_projet_xml", { faire: (o) => { window.location.href = `/projets/${o.projet.id}/projet.xml`; } }),
   aller_insertion: ctx("a_aller_insertion", { actif: (o) => !!o?.insertion?.page_id, raison: "r_sans_page", faire: (o) => choisirPage(o.insertion.page_id) }),
   actualiser_insertion: ctx("a_actualiser_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat === "perimee", faire: (o) => actualiserInsertion(o.insertion) }),
+  changer_insertion: ctx("a_changer_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat !== "introuvable",
+                                                   faire: (o) => changerInsertion(o.insertion) }),
   detacher_insertion: ctx("a_detacher_insertion", { ecriture: true, danger: true, faire: (o) => detacherInsertion(o.insertion) }),
   // Panneaux du navigateur gauche (étape 4 : dialogues ouverts par le menu Projet)
   creer_appareil: boutonPanneau("#na-creer", "creer", () => nouvelAppareil(), { ecriture: true }),
@@ -2793,7 +2814,8 @@ const MENUS = [
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
-    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels"] }, "|",
+    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
+                                   "nav_connexions", "nav_interruptions"] }, "|",
     "onglet_suivant", "onglet_precedent", "fermer_onglet", "fermer_autres_onglets", "|",
     "reinitialiser_disposition"] },
   { cle: "menu_aide", entrees: ["raccourcis", "documentation", "|", "a_propos"] },
@@ -2868,11 +2890,14 @@ const MENUS_CONTEXTUELS = {
   point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
+  connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
+                    "numeroter_liaisons"],
+  interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
                 "borne_permuter", "borne_accessoire", "|", "renumeroter_bornier", "proprietes_bornes", "|", "supprimer_borne"],
   // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
-  insertion: () => ["aller_insertion", "actualiser_insertion", "|", "detacher_insertion"],
+  insertion: () => ["aller_insertion", "actualiser_insertion", "changer_insertion", "|", "detacher_insertion"],
   // Écran d'accueil : un projet (vignette, liste)
   projet: () => ["ouvrir_projet_objet", "|", "renommer_projet_objet", "copier_projet", "exporter_projet_xml", "|", "supprimer_projet_objet"],
 };
@@ -4723,6 +4748,8 @@ const NAVIGATEURS = [
   { details: "#nav-bus", charger: () => afficherBus() },
   { details: "#nav-automates", charger: () => afficherAutomates() },
   { details: "#nav-potentiels", charger: () => afficherPotentiels() },
+  { details: "#nav-connexions", charger: () => afficherConnexions() },
+  { details: "#nav-interruptions", charger: () => afficherInterruptions() },
 ];
 
 async function chargerNavigateurs() {
@@ -5332,6 +5359,112 @@ async function modifierPotentiel(p) {
   for (const [champ, x] of Object.entries(v)) if (x !== String(actuels[champ] ?? "")) valeurs[champ] = x;
   if (!Object.keys(valeurs).length) return;
   if (await ecrire(`/projets/${etat.projet}/potentiels/${p.numero}`, "PATCH", valeurs)) await afficherPotentiels();
+}
+
+// --- navigateur des connexions (« Verbindungen » d'EPLAN) : liste, aller au graphique, propriétés ----------------
+// Les propriétés saisies s'écrivent sur tous les points de définition de liaison des connexions choisies (un point est
+// posé sur la connexion qui n'en a pas), comme la modification dans le navigateur d'EPLAN.
+
+async function afficherConnexions() {
+  const liste = await chargerListe(`/projets/${etat.projet}/connexions`);
+  if (!liste) { $("#connexions-liste").replaceChildren(); return; }
+  const id = (c) => `${c.de}\u2192${c.vers}`;
+  const colonnes = [
+    colonne("numero", t("col_numero"), (c) => c.numero),
+    colonne("de", t("col_de"), (c) => c.de),
+    colonne("vers", t("col_vers"), (c) => c.vers),
+    colonne("potentiel", t("col_potentiel"), (c) => c.potentiel),
+    colonne("couleur", t("col_couleur"), (c) => c.couleur),
+    colonne("section", t("col_section"), (c) => c.section),
+    colonne("type_conducteur", t("col_type_conducteur"), (c) => c.type_conducteur, { defaut: false }),
+    colonne("cable", t("col_cable"), (c) => [c.cable, c.conducteur].filter(Boolean).join(" "), { defaut: false }),
+    colonne("definitions", t("col_definitions"), (c) => c.definitions.length, { defaut: false }),
+    colonne("pages", t("col_pages"), (c) => c.pages.map((x) => x.nom_page).join(" "), { rendu: cellulePages((c) => c.pages) }),
+  ];
+  vueListe({ nav: "connexions", hote: $("#connexions-liste"), lignes: liste, id, vide: "aucune_connexion", colonnes,
+             surClic: (c) => allerConnexion(c), ouvrir: (c) => etat.ecriture && modifierConnexions([c]),
+             menu: (choisis, c) => {
+               const lignes = liste.filter((x) => choisis.some((y) => id(y) === id(x)));
+               return { type: "connexion", objet: { type: "connexion", ligne: c, connexions: lignes.length ? lignes : [c],
+                        entete: { titre: c.numero || `${c.de} → ${c.vers}`, mono: true, sous: [c.potentiel, c.couleur].filter(Boolean).join(" · ") } } };
+             },
+             actions: [{ texte: t("modifier_selection"), ecriture: true,
+                         faire: (ids) => modifierConnexions(liste.filter((c) => ids.includes(id(c)))) }] });
+}
+
+/** Connexion du navigateur : son point de définition sélectionné, sinon sa page avec un repère sur son premier tronçon. */
+async function allerConnexion(c) {
+  const d = c.definitions?.[0];
+  if (d) return allerRepresentation({ page: d.page, id: d.id, type: "definition_liaison" });
+  if (!c.cible) { message(() => t("non_place")); return; }
+  if (c.cible.page !== etat.page) await choisirPage(c.cible.page);
+  if (etat.page === c.cible.page) reperePasse(c.cible.x, c.cible.y);
+}
+
+/** Repère passager (un cercle qui s'efface) sur un point de la page : ce que « aller au graphique » vise. */
+function reperePasse(x, y) {
+  const s = svg();
+  if (!s) return;
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 4);
+  c.setAttribute("class", "repere-passe");
+  s.append(c);
+  setTimeout(() => c.remove(), 1600);
+}
+
+async function modifierConnexions(lignes) {
+  if (!lignes?.length) return;
+  const commun = (champ) => { const v = [...new Set(lignes.map((c) => c[champ] ?? ""))]; return v.length === 1 ? v[0] : ""; };
+  const actuels = { numero: lignes.length === 1 ? commun("numero") : "", couleur: commun("couleur"), section: commun("section"),
+                    type_conducteur: commun("type_conducteur") };
+  const v = await saisir({ titre: t("modifier_connexions", { n: lignes.length }), champs: [
+    ...(lignes.length === 1 ? [{ nom: "numero", libelle: t("col_numero"), valeur: actuels.numero }] : []),
+    { nom: "couleur", libelle: t("col_couleur"), valeur: actuels.couleur, codes: couleursNommees() },
+    { nom: "section", libelle: t("col_section"), type: "nombre", valeur: actuels.section },
+    { nom: "type_conducteur", libelle: t("col_type_conducteur"), valeur: actuels.type_conducteur }] });
+  if (v === null) return;
+  const valeurs = {};
+  for (const [champ, x] of Object.entries(v)) if (String(x ?? "") !== String(actuels[champ] ?? "")) valeurs[champ] = x;
+  if (!Object.keys(valeurs).length) return;
+  const r = await ecrire(`/projets/${etat.projet}/connexions`, "PATCH", { connexions: lignes.map((c) => [c.de, c.vers]), ...valeurs });
+  if (r) { message(() => t("connexions_modifiees", { n: r.definitions.length })); await afficherConnexions(); }
+}
+
+// --- navigateur des interruptions (« Unterbrechungspunkte » d'EPLAN) : nom, page, potentiel, renvois -------------
+
+async function afficherInterruptions() {
+  const liste = await chargerListe(`/projets/${etat.projet}/interruptions`);
+  if (!liste) { $("#interruptions-liste").replaceChildren(); return; }
+  vueListe({ nav: "interruptions", hote: $("#interruptions-liste"), lignes: liste, id: (i) => i.id, vide: "aucune_interruption",
+             classe: (i) => (i.seule ? "seule" : ""), surClic: (i) => allerInterruption(i), ouvrir: (i) => etat.ecriture && renommerInterruptions(i),
+             colonnes: [
+               colonne("cle", t("col_cle"), (i) => i.cle),
+               colonne("pages", t("col_pages"), (i) => i.nom_page, { rendu: cellulePages((i) => [{ id: i.page, nom_page: i.nom_page }]) }),
+               colonne("potentiel", t("col_potentiel"), (i) => i.potentiel),
+               colonne("nombre", t("col_nombre"), (i) => i.nombre, { defaut: false }),
+               colonne("renvois", t("col_renvois"), (i) => (i.seule ? t("sans_vis_a_vis") : i.renvois.join(" "))),
+             ],
+             menu: (choisis, i) => ({ type: "interruption_nav", objet: { type: "interruption_nav", ligne: i,
+                                      entete: { titre: i.cle, mono: true, sous: [i.nom_page, i.potentiel].filter(Boolean).join(" · ") } } }) });
+}
+
+function allerInterruption(i) {
+  return allerRepresentation({ page: i.page, id: i.id, type: "interruption" });
+}
+
+/** Renomme toutes les interruptions du nom de `i` (comme le renommage dans le navigateur d'EPLAN). */
+async function renommerInterruptions(i) {
+  const v = await saisir({ titre: t("a_interruption_renommer").replace(/…$/, ""), champs: [{ nom: "cle", libelle: t("cle"), requis: true, valeur: i.cle,
+    suggestions: [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))] }] });
+  if (!v?.cle || v.cle === i.cle) return;
+  const liste = await chargerListe(`/projets/${etat.projet}/interruptions`);
+  const memes = (liste || []).filter((x) => x.cle === i.cle);
+  let n = 0;
+  await enOperation("renommer", async () => {  // une seule opération à annuler
+    for (const x of memes) if (await ecrire(`/interruptions/${x.id}`, "PATCH", { cle: v.cle })) n++;
+  }, true);
+  message(() => t("interruptions_renommees", { n }));
+  await afficherInterruptions();
 }
 
 /** Champs d'un potentiel (pose d'une définition, navigateur des potentiels) : nature et rôle en listes. */
@@ -8520,7 +8653,8 @@ function ordreProprietes(aff) {
 
 /** « Texte de fonction », « Propriété tension (230 V) ». */
 function libelleProprieteAffichee(d) {
-  const nom = d.cle.startsWith("prop.") ? t("aff_prop", { n: d.cle.slice(5) }) : t(`aff_${d.cle}`);
+  const nom = d.cle.startsWith("prop.") ? t("aff_prop", { n: d.cle.slice(5) })
+    : d.cle.startsWith("bloc.") ? t("aff_bloc", { n: d.libelle || d.cle.slice(5) }) : t(`aff_${d.cle}`);
   return d.valeur ? `${nom} (${d.valeur})` : nom;
 }
 
@@ -9815,12 +9949,28 @@ async function reglerImplantation(corps) {
   if (etat.page) await ecrire(`/pages/${etat.page}/implantation`, "PATCH", corps);
 }
 
+// Comme EPLAN : portée (pages données, vide : tout le projet), aperçu du résultat (numéro avant → après), puis
+// application.
 async function numeroterLiaisons() {
   if (!etat.projet) return;
-  const mode = await choisirMode(t("numeroter_liaisons"), [{ valeur: "manquants", libelle: t("mode_liaisons_manquants") },
-                                                            { valeur: "tout", libelle: t("mode_liaisons_tout") }], "manquants");
-  if (!mode) return;
-  const r = await ecrire(`/projets/${etat.projet}/numeroter-liaisons`, "POST", { mode });
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const v = await saisir({ titre: t("numeroter_liaisons"), ok: t("apercu"), champs: [
+    { nom: "pages", libelle: t("pages_numerotation"), aide: t("pages_numerotation_aide") },
+    { nom: "mode", libelle: t("mode_numerotation"), type: "liste", valeur: "manquants",
+      options: [{ valeur: "manquants", libelle: t("mode_liaisons_manquants") }, { valeur: "tout", libelle: t("mode_liaisons_tout") }] }] });
+  if (v === null) return;
+  const corps = { mode: v.mode };
+  if (v.pages) corps.pages = v.pages.split(",").map((x) => x.trim()).filter(Boolean);
+  let apercu;
+  try {
+    apercu = await api(`/projets/${etat.projet}/numeroter-liaisons`, { method: "POST", body: { ...corps, simuler: true } });
+  } catch (e) { message(e.message, true); return; }
+  if (!apercu.changements.length) { message(() => t("aucune_liaison_a_numeroter")); return; }
+  const lignes = apercu.changements.slice(0, 30).map((c) => `${c.de} → ${c.vers}   ${c.avant ?? "—"} → ${c.apres}`);
+  if (apercu.changements.length > lignes.length) lignes.push("…");
+  const entete = apercu.pages ? t("apercu_liaisons_pages", { s: apercu.pages.join(", ") }) : "";
+  if (!(await confirmer(entete + t("apercu_liaisons", { n: apercu.changements.length, liste: lignes.join("\n") }), t("appliquer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/numeroter-liaisons`, "POST", corps);
   if (r) message(() => t("liaisons_numerotees", { n: r.poses.length })
     + (r.bornes?.length ? " · " + t("bornes_ecrasees", { l: r.bornes.map((b) => `${b.avant} → ${b.apres}`).join(", ") }) : "")
     + (r.interruptions?.length ? " · " + t("interruptions_ecrasees", { l: r.interruptions.map((b) => `${b.avant} → ${b.apres}`).join(", ") }) : ""));
@@ -9889,8 +10039,12 @@ function ouvrirEditionMasse(ids, cables) {
   montrerCommune($("#em-article"), valeurCommune(choisis, (a) => a.article));
   $("#em-prop-nom").value = "";
   montrerCommune($("#em-prop-valeur"), { valeur: "" });
-  options($("#em-proprietes"), [...new Set(etat.schema.appareils.flatMap((a) => Object.keys(a.proprietes || {})))].sort(),
-          (k) => k, (k) => k);
+  const defs = proprietesDefinies("appareil", cables);
+  const libelles = Object.fromEntries(defs.map((d) => [d.nom, d.libelle]));
+  options($("#em-proprietes"), [...new Set([...defs.map((d) => d.nom),
+                                            ...etat.schema.appareils.flatMap((a) => Object.keys(a.proprietes || {}))])].sort(),
+          (k) => k, (k) => (libelles[k] && libelles[k] !== k ? `${libelles[k]} (${k})` : k));
+  options($("#em-prop-choix"), [], (x) => x, (x) => x);
   for (const c of $("#edition-masse").querySelectorAll("input[data-champ]")) c.checked = false;
   for (const l of $("#edition-masse").querySelectorAll(".em-cable")) l.hidden = !cables;
   $("#edition-masse").showModal();
@@ -9902,6 +10056,9 @@ function montrerProprieteMasse() {
   const nom = $("#em-prop-nom").value.trim();
   if (!etat.edition) return;
   montrerCommune($("#em-prop-valeur"), nom ? valeurCommune(etat.edition.choisis, (a) => a.proprietes?.[nom]) : { valeur: "" });
+  // Propriété définie : sa liste de choix (oui/non d'un booléen) est proposée sous la valeur.
+  const d = proprietesDefinies("appareil", etat.edition.cables).find((x) => x.nom === nom);
+  options($("#em-prop-choix"), d ? (d.type === "booleen" ? ["true", "false"] : d.choix) : [], (x) => x, (x) => x);
 }
 
 async function appliquerEditionMasse(ev) {
@@ -10378,6 +10535,8 @@ function afficherInsertions() {
 function messageActualisation(r) {
   message(() => t("macro_actualisee", { m: nomMacro(r.macro), n: r.conserves.length, r: r.refaits.length, a: r.ajoutes.length,
                                   s: r.supprimes.length })
+    + (r.variante_avant !== undefined && r.variante_avant !== r.variante ? " · " + t("macro_echange", { a: r.variante_avant || "—", b: r.variante || "—" }) : "")
+    + (r.jeu_avant !== undefined && r.jeu_avant !== r.jeu ? " · " + t("macro_jeu_change", { a: r.jeu_avant || "—", b: r.jeu || "—" }) : "")
     + ((r.affectations_perdues || []).length ? " · " + t("affectations_perdues", { l: r.affectations_perdues.join(", ") }) : "")
     + ((r.bords_reaffectes || []).length ? " · " + t("bords_reaffectes", { l: r.bords_reaffectes.join(", ") }) : "")
     + ((r.bords_perdus || []).length ? " · " + t("bords_perdus", { l: r.bords_perdus.join(", ") }) : "")
@@ -10393,9 +10552,9 @@ function texteValeur(v) {
 
 // Mise à jour d'une insertion, champ par champ comme le dialogue d'EPLAN : une simulation donne les valeurs changées à
 // la fois dans le projet et dans la macro ; pour chacune, on garde celle du projet ou on prend celle de la macro.
-async function actualiserInsertion(i) {
+async function actualiserInsertion(i, options = {}) {
   let sim;
-  try { sim = await api(`/insertions/${i.id}/actualiser`, { method: "POST", body: { simulation: true } }); }
+  try { sim = await api(`/insertions/${i.id}/actualiser`, { method: "POST", body: { ...options, simulation: true } }); }
   catch (e) { message(e.message, true); return; }
   const choix = {};
   if (sim.conflits?.length) {
@@ -10408,8 +10567,36 @@ async function actualiserInsertion(i) {
     if (v === null) return;
     sim.conflits.forEach((c, k) => { choix[c.cle] = v[`c${k}`]; });
   }
-  const r = await ecrire(`/insertions/${i.id}/actualiser`, "POST", { choix });
+  const r = await ecrire(`/insertions/${i.id}/actualiser`, "POST", { ...options, choix });
   if (r) messageActualisation(r);
+}
+
+// Clic droit sur une macro insérée › « Variante et jeu de valeurs… » : l'objet de remplacement d'EPLAN posé sur la page
+// (« Wertesatz auswählen ») et l'échange de variante (« Variante tauschen ») : la macro est reposée avec la variante, le
+// jeu de valeurs ou les valeurs de variables choisis ; repères et changements du projet gardés (mêmes règles et même
+// dialogue des conflits que la mise à jour).
+async function changerInsertion(i) {
+  let c;
+  try { c = await api(`/insertions/${i.id}/choix`); } catch (e) { message(e.message, true); return; }
+  const variables = c.variables || [];
+  const v = await saisir({ titre: t("changer_insertion_titre", { m: nomMacro(i.macro) }), texte: t("changer_insertion_texte"),
+    ok: t("appliquer"), champs: [
+      ...(c.variantes.length > 1 ? [{ nom: "variante", libelle: t("ins_variante"), type: "liste", valeur: c.variante,
+                                      options: c.variantes.map((x) => ({ valeur: x.code, libelle: x.description ? `${x.code} — ${x.description}` : x.code })) }] : []),
+      ...(c.jeux.length ? [{ nom: "jeu", libelle: t("ins_jeu"), type: "liste", valeur: c.jeu || "",
+                             options: [{ valeur: "", libelle: t("ins_aucun_jeu") },
+                                       ...c.jeux.map((j) => ({ valeur: j.nom, libelle: j.description ? `${j.nom} — ${j.description}` : j.nom }))] }] : []),
+      ...variables.map((x, k) => ({ nom: `v${k}`, libelle: x.description ? `${x.description} {${x.nom}}` : t("ins_variable", { v: x.nom }),
+                                    valeur: x.valeur ?? "" }))] });
+  if (v === null) return;
+  const options = {};
+  if (v.variante && v.variante !== c.variante) options.variante = v.variante;
+  const jeuChange = "jeu" in v && (v.jeu || null) !== (c.jeu || null);
+  if (jeuChange) options.jeu = v.jeu || null;
+  const changees = Object.fromEntries(variables.map((x, k) => [x.nom, v[`v${k}`]]).filter(([n, val], k) => val !== String(variables[k].valeur ?? "")));
+  if (Object.keys(changees).length) options.valeurs = jeuChange ? changees : { ...(c.valeurs || {}), ...changees };
+  if (!Object.keys(options).length) { message(() => t("ins_rien")); return; }
+  await actualiserInsertion(i, options);
 }
 
 // --- affectation manuelle d'objets à un bord de macro (« Objekte dem Makrokasten zuordnen » d'EPLAN) ------------
@@ -10498,7 +10685,7 @@ function afficherRapports() {
   for (const r of etat.schema.rapports) {
     const li = document.createElement("li");
     const a = document.createElement("a");
-    a.textContent = `${libelle(r.formulaire)}${r.filtre ? " " + r.filtre : ""} · ${t("pages_n", { n: r.pages.length })}`;
+    a.textContent = `${libelle(r.formulaire)}${r.filtre ? " " + r.filtre : ""} · ${t("pages_n", { n: r.pages.length })}${r.fige ? ` · ${t("rapport_fige")}` : ""}`;
     a.title = r.pages.map((p) => p.nom_complet).join(", ");
     if (r.pages.length) {
       // Lien vers la première page du rapport : la fenêtre se ferme sur la page ouverte ; au clavier aussi.
@@ -10512,14 +10699,21 @@ function afficherRapports() {
     if (etat.ecriture) {
       const g = document.createElement("button");
       g.textContent = "↻";
-      g.title = t("regenerer");
+      g.title = r.fige ? t("rapport_fige_regenerer") : t("regenerer");
+      g.disabled = !!r.fige;
       g.onclick = () => ecrire(`/rapports/${r.id}/generer`, "POST", {});
+      // Figer (« Auswertung einfrieren » d'EPLAN) : les pages gardent leur contenu ; un second clic dégèle.
+      const f = document.createElement("button");
+      f.textContent = "❄";
+      f.title = r.fige ? t("degeler_rapport") : t("figer_rapport");
+      f.setAttribute("aria-pressed", r.fige ? "true" : "false");
+      f.onclick = () => ecrire(`/rapports/${r.id}/figer`, "POST", { fige: !r.fige });
       const x = document.createElement("button");
       x.textContent = "×";
       x.title = t("supprimer");
       x.onclick = async () => (await confirmer(t("confirmer_suppression_rapport", { r: libelle(r.formulaire) }), t("supprimer")))
         && ecrire(`/rapports/${r.id}`, "DELETE");
-      li.append(g, x);
+      li.append(g, f, x);
     }
     ul.append(li);
   }
@@ -11300,15 +11494,17 @@ async function proprietesProjet() {
     await saisir({ titre: `${t("a_proprietes_projet")} ${p.code}`, annuler: null, ok: t("fermer"), texte: [texte, ...lignes].join("\n") });
     return;
   }
-  const cles = Object.keys(proprietes).sort();
+  const defs = proprietesDefinies("projet");
+  const cles = Object.keys(proprietes).filter((k) => !defs.some((d) => d.nom === k)).sort();
   const v = await saisir({ titre: `${t("a_proprietes_projet")} ${p.code}`, texte: t("proprietes_projet_aide"), ok: t("appliquer"), champs: [
     { nom: "titre", libelle: t("titre_projet"), requis: true, valeur: p.titre || "" },
+    ...defs.map((d) => champProprieteDefinie(d, proprietes[d.nom])),
     ...cles.map((k, i) => ({ nom: `p${i}`, libelle: k, valeur: String(proprietes[k] ?? "") })),
     { nom: "nouvelle_cle", libelle: t("nouvelle_propriete"), indication: t("nouvelle_propriete_indication") },
     { nom: "nouvelle_valeur", libelle: t("valeur_propriete") }],
     valider: (x) => (x.nouvelle_valeur && !x.nouvelle_cle ? t("nouvelle_propriete") : null) });
   if (v === null) return;
-  const changees = {};
+  const changees = proprietesDefiniesChangees(defs, proprietes, v);
   cles.forEach((k, i) => { if (v[`p${i}`] !== String(proprietes[k] ?? "")) changees[k] = v[`p${i}`]; });
   if (v.nouvelle_cle) changees[v.nouvelle_cle] = v.nouvelle_valeur;
   const corps = { ...(v.titre !== p.titre ? { titre: v.titre } : {}), ...(Object.keys(changees).length ? { proprietes: changees } : {}) };
@@ -13663,8 +13859,18 @@ async function remplacerSymbole(o) {
 async function changerArticleAppareil(ap) {
   if (ap.cable) { await montrerCable(ap.id); return changerArticleCable(); }
   if (ap.automate) { await ouvrirAutomate(ap.id); return changerArticleAutomate(); }
+  // Article abandonné (EPLAN : « Artikel tauschen ») : son article de remplacement est proposé d'office.
+  let propose = ap.article || "", note = "";
+  if (ap.article && etat.profil) {
+    try {
+      const a = await api(`/profils/${etat.profil}/articles/${encodeURIComponent(ap.article)}`);
+      if (a.abandonne && a.remplacant) { propose = a.remplacant; note = t("article_abandonne_remplacant", { a: a.cle, r: a.remplacant }); }
+      else if (a.abandonne) note = t("article_abandonne_seul", { a: a.cle });
+    } catch { /* article inconnu du profil : la saisie reste libre */ }
+  }
+  if (note) message(() => note);
   const v = await saisir({ titre: `${t("a_changer_article").replace(/…$/, "")} ${ap.repere}`, champs: [
-    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: ap.article || "" }] });
+    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: propose }] });
   if (v === null || !v.article || v.article === ap.article) return;
   const r = await ecrire(`/projets/${etat.projet}/appareils`, "PATCH", { appareils: [ap.id], valeurs: { article: v.article } });
   if (r) message(() => [t("modifies_n", { n: r.modifies.length }), ...(r.articles || []).map(texteRapportArticle)].join(" — "));
@@ -13816,6 +14022,46 @@ function pagesVisees(o) {
   return c.has(p.id) ? toutes.filter((x) => c.has(x.id)) : [p];
 }
 
+// --- propriétés définies par l'utilisateur (« Benutzerdefinierte Eigenschaften » d'EPLAN) -----------------------
+// Le standard déclare des propriétés libres (`proprietes` du standard) : nom affiché, type, objets, catégorie, liste de
+// choix. Les dialogues de propriétés (projet, page) en font des champs typés : oui/non, nombre, date, liste de choix
+// (stricte : liste déroulante ; avec saisie libre : valeurs proposées). Le serveur contrôle et convertit la valeur.
+
+/** Définitions qui s'appliquent à un objet (`projet`, `page`, `appareil` ; `cable` en plus pour un câble). */
+function proprietesDefinies(objet, cable = false) {
+  return (etat.schema?.projet?.proprietes_definies || [])
+    .filter((d) => !d.objets.length || d.objets.includes(objet) || (cable && d.objets.includes("cable")));
+}
+
+/** Champ de saisie d'une propriété définie (nom du champ `def_<nom>`), valeur courante `valeur`. */
+function champProprieteDefinie(d, valeur) {
+  const libelle = d.categorie ? `${d.categorie} › ${d.libelle}` : d.libelle;
+  const base = { nom: `def_${d.nom}`, libelle, aide: d.description || undefined };
+  const texte = valeur === undefined || valeur === null ? "" : String(valeur);
+  if (d.type === "booleen") {
+    return { ...base, type: "liste", valeur: valeur === true ? "true" : valeur === false ? "false" : "",
+             options: [{ valeur: "", libelle: "—" }, { valeur: "true", libelle: t("prop_oui") }, { valeur: "false", libelle: t("prop_non") }] };
+  }
+  if (d.choix.length && !d.saisie_libre) {
+    const liste = d.choix.includes(texte) || !texte ? d.choix : [texte, ...d.choix];
+    return { ...base, type: "liste", valeur: texte, options: [{ valeur: "", libelle: "—" }, ...liste.map((c) => ({ valeur: c }))] };
+  }
+  return { ...base, valeur: texte, ...(d.choix.length ? { suggestions: d.choix } : {}),
+           ...(d.type === "nombre" || d.type === "entier" ? { type: "nombre" } : {}),
+           ...(d.type === "date" ? { indication: t("prop_date_indication"), motif: /^(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})$/ } : {}) };
+}
+
+/** Propriétés définies changées dans un dialogue : { nom: valeur } (vide : retirée). */
+function proprietesDefiniesChangees(defs, avant, v) {
+  const r = {};
+  for (const d of defs) {
+    const a = avant[d.nom], n = v[`def_${d.nom}`] ?? "";
+    const texteAvant = a === true ? "true" : a === false ? "false" : a === undefined || a === null ? "" : String(a);
+    if (n !== texteAvant) r[d.nom] = n;
+  }
+  return r;
+}
+
 /** `nom=valeur ; nom=valeur` → objet (une valeur vide retire la propriété). */
 function lireProprietesLibres(texte) {
   const r = {};
@@ -13843,7 +14089,8 @@ async function modifierProprietesPage(p) {
   const projet = etat.schema.projet;
   const types = projet.types_page || ["multipolaire"];
   const gardes = (projet.formulaires || []).filter((x) => x.usage === "garde");
-  const libres = Object.entries(p.proprietes || {}).map(([k, v]) => `${k}=${v}`).join("; ");
+  const defs = proprietesDefinies("page");
+  const libres = Object.entries(p.proprietes || {}).filter(([k]) => !defs.some((d) => d.nom === k)).map(([k, v]) => `${k}=${v}`).join("; ");
   const impl = (x) => x.type === "implantation";
   const v = await saisir({ titre: t("proprietes_page_titre", { p: p.nom_complet }), champs: [
     { nom: "numero", libelle: t("numero_page"), valeur: p.numero, requis: true },
@@ -13859,6 +14106,7 @@ async function modifierProprietesPage(p) {
       motif: /^\d+([.,]\d+)?(\s*:\s*\d+([.,]\d+)?)?$/ },
     { nom: "vue", libelle: t("vue"), type: "liste", valeur: p.vue || "face", aide: t("seulement_implantation"),
       options: ["face", "porte", "gauche", "droite"].map((x) => ({ valeur: x, libelle: t(`vue_${x}`) })) },
+    ...defs.map((d) => champProprieteDefinie(d, (p.proprietes || {})[d.nom])),
     { nom: "proprietes", libelle: t("proprietes_libres"), valeur: libres, aide: t("proprietes_libres_aide") },
     { nom: "suivre", libelle: t("appareils_suivent"), type: "case", valeur: true },
   ], envoyer: async (x) => {
@@ -13874,8 +14122,11 @@ async function modifierProprietesPage(p) {
       if (x.vue !== (p.vue || "face")) corps.vue = x.vue;
     }
     const avant = p.proprietes || {}, apres = lireProprietesLibres(x.proprietes);
-    const props = { ...Object.fromEntries(Object.keys(avant).filter((k) => !(k in apres)).map((k) => [k, ""])), ...apres };
-    if (Object.entries(props).some(([k, val]) => (avant[k] ?? "") !== val)) corps.proprietes = props;
+    const definies = (k) => defs.some((d) => d.nom === k);
+    const props = { ...Object.fromEntries(Object.keys(avant).filter((k) => !(k in apres) && !definies(k)).map((k) => [k, ""])), ...apres };
+    const changees = { ...Object.fromEntries(Object.entries(props).filter(([k, val]) => String(avant[k] ?? "") !== val)),
+                       ...proprietesDefiniesChangees(defs, avant, x) };
+    if (Object.keys(changees).length) corps.proprietes = changees;
     if (!Object.keys(corps).length) return null;
     corps.suivre = x.suivre;
     let r;

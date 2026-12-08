@@ -22,6 +22,12 @@ l'écran d'accueil (**Fichier › Accueil**).
 **Projet › Propriétés du projet…** montre le code, le profil, la langue, et permet de changer le titre et les
 propriétés libres (client, numéro d'affaire, lieu…). Le cartouche et les rapports les lisent.
 
+Les **propriétés définies** par le standard du profil (comme les propriétés définies par l'utilisateur d'EPLAN)
+apparaissent sous leur nom affiché, rangées par catégorie, avec le bon champ : oui/non, nombre, date (AAAA-MM-JJ,
+ou JJ.MM.AAAA), liste de choix (liste déroulante, ou valeurs proposées quand une autre valeur est admise). Une valeur
+hors type ou hors liste est refusée avec la raison. Il en va de même dans les propriétés de la page et, pour les
+appareils, dans l'édition en masse (la liste de choix est proposée sous la valeur).
+
 ## Renommer ou supprimer un projet
 
 Comme le menu « Organiser » de la gestion de projets d'EPLAN :

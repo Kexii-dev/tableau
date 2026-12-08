@@ -357,6 +357,7 @@ liaisons.gabarit.numerotation_depart: "numbering \"depart_arrivee\" without {{de
 liaisons.gabarit.numerotation_jeton: "numbering \"{type}\" without token {{n}} (outside the optional part): duplicate numbers"
 liaisons.gabarit.numerotation_page: "numbering \"page_colonne\" without {{page}} or {{colonne}}"
 liaisons.gabarit.numerotation_potentiel: "numbering \"potentiel\" without {{n}} or {{potentiel}}: duplicate numbers"
+liaisons.gabarit.remise_a_zero: 'counter reset by {liste} without this token in the format: the counter does not restart (used numbers skipped)'
 macro.bord_double: "macro box {nom} variant {variante} duplicated (also on {liste})"
 macro.bord_symbole: "symbol macro box {nom} ({variante}): {n} representations (one symbol or one black box expected)"
 macro.bord_vide: "macro box {nom} ({variante}) empty"
@@ -909,6 +910,10 @@ refus.implantation.aligner.nombre: 'at least {n} objects to align or distribute'
 refus.instantane.etat: 'revision {indice} of project {code}: not frozen, no snapshot'
 refus.liaisons.numeroter_liaisons: 'numbering mode: {liste}'
 refus.liaisons.numeroter_liaisons.2: 'connection numbering: {exc}'
+refus.liaisons.connexion_inconnue: 'no connection between {de} and {vers}'
+refus.liaisons.modifier_connexion: 'connection properties: {liste} (unknown: {liste2})'
+refus.liaisons.modifier_connexion.section: 'cross-section: a positive number (mm²)'
+refus.liaisons.modifier_connexion.sans_trace: 'connection {de} → {vers} not drawn on a schematic: nowhere to place a connection definition point'
 refus.macros.actualiser: the page of the insertion of {code} no longer exists
 refus.macros.actualiser_insertion: 'project changes: {liste}'
 refus.macros.actualiser_insertion.2: 'macro {code!r} missing from profile {code2}: insertion cannot be updated'
@@ -1703,6 +1708,9 @@ cli.macro.actualiser.resume: 'macro {macro}: insertion {etat} (version {avant} �
 cli.macro.actualiser.simulee: simulated
 cli.macro.actualiser.mise_a_jour: updated
 cli.macro.actualiser.objets: '{remplaces} object(s) replaced by {poses}'
+cli.macro.actualiser.variante: 'variant {avant} → {apres}'
+cli.macro.actualiser.jeu: 'value set {avant} → {apres}'
+cli.macro.changer.aucun: 'nothing to change: give --variante, --jeu or --valeur'
 cli.macro.actualiser.pages: 'pages: {ajoutees} added, {supprimees} deleted'
 cli.macro.actualiser.gardees: 'kept from the project: {liste}'
 cli.macro.actualiser.ecrasees: 'overwritten: {liste}'
@@ -1731,6 +1739,9 @@ cli.macro.bords.aucun: no macro box in this project
 cli.macro.generer.ecrite: 'macro {code} ({type}) written to {ou}: variants {variantes}, {appareils} device(s)'
 cli.liaisons.numeroter.groupe: ', group {portee}: {type} {gabarit}'
 cli.liaisons.numeroter.total: '{n} connection(s) numbered (scheme {schema}, format {gabarit}{groupes})'
+cli.liaisons.numeroter.simulation: 'Preview (nothing written): {n} connection(s) numbered — source → target, number before → after, page'
+cli.liaisons.modifier.total: '{n} definition point(s) written for {de} → {vers}'
+cli.liaisons.interruptions.seule: '(no counterpart)'
 cli.liaisons.numeroter.bornes: 'terminal designations overwritten: {liste}'
 cli.liaisons.numeroter.interruptions: 'interruption point keys overwritten: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'interruption point keys kept (number already the key of other interruption points): {liste}'
@@ -2292,6 +2303,12 @@ aide.macro.actualiser.-insertion: "start of the identifier of an insertion (defa
 aide.macro.actualiser.-modifications: "value changed in the project since the insertion: kept (default) or overwritten by the macro"
 aide.macro.actualiser.-simulation: "tell what would change, without writing anything"
 aide.macro.actualiser.-choix: "field changed in the project and in the macro (key given by --simulation): value kept"
+aide.macro.changer: "swap the variant or the value set of a placed macro"
+aide.macro.changer.-variante: "other variant of the macro, same representation type"
+aide.macro.changer.-jeu: "other value set (\"-\": none, the default values)"
+aide.macro.changer.-valeur: "value of a variable (takes precedence over the value set)"
+aide.macro.changer.-modifications: "value changed in the project since the insertion: kept (default) or overwritten by the macro"
+aide.macro.changer.-simulation: "tell what would change, without writing anything"
 aide.macro.rattacher: "attach content placed before the link to its macro, in order to update it later"
 aide.macro.rattacher.-macro: "code of the profile macro (default: the name of the macro box)"
 aide.macro.rattacher.-bord: "macro box of the page around the content (name, variant, insertion point)"
@@ -2441,6 +2458,12 @@ aide.automate.importer-aml.-changer_articles: "change the part of an existing ca
 aide.liaisons: "connection numbering"
 aide.liaisons.numeroter: "place the numbers of the connections that have none (automatic connection definition points)"
 aide.liaisons.numeroter.-tout: "first remove the automatic numbers and renumber everything"
+aide.liaisons.numeroter.-pages: "pages to number (names separated by commas; default: the whole project)"
+aide.liaisons.numeroter.-simuler: "preview: numbers before and after, nothing is written"
+aide.liaisons.modifier: "properties of a connection (connection navigator): written to its definition points, a point placed if needed"
+aide.liaisons.modifier.-numero: "number (empty: cleared)"
+aide.liaisons.modifier.-type_conducteur: "wire type"
+aide.liaisons.interruptions: "interruption point navigator: name, page, potential, cross-references"
 aide.liaisons.lister: "connections with effective number, colour and cross-section"
 aide.liaisons.dessiner: "connection line drawn between two connection points (aligned or not)"
 aide.liaisons.dessiner.-coude: "bend of the line (repeatable, from the first end to the second)"
@@ -2695,6 +2718,8 @@ refus.pages.autre_profil: 'project {source} is not in the profile of project {pr
 refus.pages.appareil_pris: 'device tag already taken in the target structure: {liste} (rename it first, or leave the devices where they are)'
 refus.pages.type_contenu: 'page {page} holds schematic content: its type does not change from {avant} to {apres} (only an empty page or a page of free graphics changes type)'
 refus.pages.proprietes: 'page properties: an object name → value expected'
+refus.macros.echanger.liee: 'macro {code}: linked insertion (other representation type): swap the variant of the original insertion'
+refus.macros.echanger.representation: 'macro {code}: variant {variante} has representation type {representation}, not {avant}'
 refus.pages.debut_pas: 'whole start value (0 or more) and increment (1 or more) expected'
 refus.pages.sous_pages: 'subpages: {liste}, not {valeur}'
 refus.pages.conflit: 'page name already taken: {liste} (change the start value, the increment, the numbers or the structure)'
@@ -2766,7 +2791,7 @@ aide.commentaire.importer: "take over the annotations of a reviewed PDF as comme
 aide.commentaire.importer.-remplacer: "first delete the comments imported from a PDF"
 
 # Find and replace, properties displayed next to the symbol (Display tab)
-refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste} or prop.<name>, each once'
+refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste}, prop.<name> or bloc.<name>, each once'
 refus.textes.valeur: 'symbol texts: {nom} expects {liste}'
 refus.recherche.terme: 'find: the search term is empty'
 refus.recherche.categories: 'find: unknown categories {inconnues} (expected: {liste})'
@@ -2912,6 +2937,12 @@ refus.reperes.echanger.subordonne: 'one tag is subordinate to the other ({a}, {b
 refus.projets.nouvelle_fonction.type: 'function definition {code} ({type}): use “tableau {commande}”'
 refus.projets.representation: 'representation type {valeur!r}: {liste}'
 refus.projets.representation.blindage: 'a shield has a normal or external representation, not graphical'
+refus.proprietes.booleen: 'property {nom}: {valeur!r} is neither yes nor no'
+refus.proprietes.nombre: 'property {nom}: {valeur!r}: number expected'
+refus.proprietes.entier: 'property {nom}: {valeur!r}: integer expected'
+refus.proprietes.date: 'property {nom}: {valeur!r}: date expected (YYYY-MM-DD or DD.MM.YYYY)'
+refus.proprietes.choix: 'property {nom}: {valeur!r} not in the value list ({liste})'
+refus.proprietes.objet: 'property {nom}: not for a {objet} object (object types: {liste})'
 api.representation: 'representation expected (normale, externe, graphique)'
 api.definition: 'definition expected'
 api.avec_appareil: 'avec expected (id of the other device)'
@@ -2984,6 +3015,22 @@ aide.bornier.accessoire.-bornes: "selection: 1-4,7; all by default"
 aide.bornier.retirer-accessoire: "remove an alignable accessory from a terminal (RANG: 1 = first)"
 aide.bornier.commuter: "open or close a switching jumper"
 aide.bornier.commuter.-niveau: "level of the terminals"
+appareil.article_abandonne: "part {article} discontinued (no longer supplied): choose another (\"Change part\")"
+appareil.article_abandonne.remplacant: "part {article} discontinued: replacement {remplacant} (\"Change part\" offers it)"
+bibliotheque.remplacant.sans: "discontinued part without a replacement part"
+bibliotheque.remplacant.inconnu: "replacement part {article!r} unknown"
+bibliotheque.remplacant.pas_abandonne: "replacement part {article!r} given for a part that is not discontinued"
+bibliotheque.remplacant.cercle: "replacement parts in a circle: {chaine}"
+refus.bibliotheque.filtre: "property filter not readable: {condition!r} (expected: name op value, op among = != < <= > >= ~)"
+refus.rapports.fige: "report {formulaire} frozen: its pages are no longer regenerated (unfreeze it first)"
+cli.rapport.figer.fige: "report {formulaire} frozen: its {n} page(s) stay as they are"
+cli.rapport.figer.degele: "report {formulaire} unfrozen: \"rapport generer\" regenerates it"
+cli.rapport.lister.fige: "  [frozen]"
+cli.biblio.gestion.abandonne: " (discontinued → {remplacant})"
+cli.nomenclature.abandonne: "  [discontinued → {remplacant}]"
+aide.rapport.figer: "freeze a report: its pages keep their content, \"generer\" skips it"
+aide.rapport.figer.-degeler: "unfreeze: the report is regenerated again"
+aide.biblio.articles.-propriete: "property filter: conditions name op value separated by \";\" (In>=10;fabricant=acme; op: = != < <= > >= ~)"
 refus.thermique.nombre: '{cle}: a number is expected ({valeur})'
 refus.thermique.plage: '{cle}: {valeur} outside the range {min} to {max}'
 refus.thermique.armoire: '{designation}: thermal settings belong to an enclosure'
