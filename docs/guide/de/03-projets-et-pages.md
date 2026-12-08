@@ -22,6 +22,13 @@ die Startseite (**Datei › Startseite**).
 **Projekt › Projekteigenschaften…** zeigt Code, Profil und Sprache und erlaubt, den Titel und die freien
 Eigenschaften (Kunde, Auftragsnummer, Ort…) zu ändern. Das Schriftfeld und die Auswertungen lesen sie.
 
+Die vom Standard des Profils **definierten Eigenschaften** (wie die benutzerdefinierten Eigenschaften in EPLAN)
+erscheinen unter ihrem Anzeigenamen, nach Kategorie geordnet, mit dem passenden Feld: ja/nein, Zahl, Datum
+(JJJJ-MM-TT oder TT.MM.JJJJ), Auswahlliste (Klappliste, oder vorgeschlagene Werte, wenn ein anderer Wert erlaubt
+ist). Ein Wert ausserhalb des Typs oder der Liste wird mit Begründung abgelehnt. Dasselbe gilt in den
+Seiteneigenschaften und, für Betriebsmittel, in der Massenbearbeitung (die Auswahlliste wird unter dem Wert
+vorgeschlagen).
+
 ## Ein Projekt umbenennen oder löschen {#renommer-ou-supprimer-un-projet}
 
 Wie das Menü «Organisieren» der Projektverwaltung von EPLAN:

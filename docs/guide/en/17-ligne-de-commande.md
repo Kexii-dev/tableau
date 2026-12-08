@@ -81,7 +81,7 @@ option are in `--help`.
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
 | `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption` | numbers (preview, chosen pages), connection and interruption point navigators, connection lines, definition points, order at the node, interruption point cross-references (chain, star) |
 | `potentiel lister`, `modifier` | potentials |
-| `macro lister`, `inserer`, `inserees`, `actualiser` | insert a macro and track its insertions (see [Macros](07-macros.md)) |
+| `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | insert a macro and track its insertions, swap their variant or value set (see [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | link a content to its macro, or detach it |
 | `macro creer`, `bord`, `bord-objets`, `bords`, `generer` | create a macro from a page or from its macro boxes |
 

@@ -81,7 +81,7 @@ chaque option est dans `--help`.
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
 | `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption` | numéros (aperçu, pages choisies), navigateurs des connexions et des interruptions, lignes de liaison, points de définition, ordre au nœud, renvois d'interruption (chaîne, étoile) |
 | `potentiel lister`, `modifier` | les potentiels |
-| `macro lister`, `inserer`, `inserees`, `actualiser` | insérer une macro et suivre ses insertions (voir [Macros](07-macros.md)) |
+| `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | insérer une macro et suivre ses insertions, en échanger la variante ou le jeu de valeurs (voir [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | lier un contenu à sa macro, ou l'en détacher |
 | `macro creer`, `bord`, `bord-objets`, `bords`, `generer` | créer une macro depuis une page ou depuis ses bords de macro |
 

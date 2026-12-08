@@ -927,7 +927,44 @@ def lignes_fonction(f, page: Page, representation, sc: SchemaCalcule, *, court: 
                 lignes.append((marquages, "mar", None))
         elif cle.startswith("prop."):
             lignes += [(x, "fct", None) for x in _morceaux_texte(valeur_propriete(f, cle[5:], langue))]
+        elif cle.startswith("bloc."):
+            lignes += [(x, "fct", None) for x in _morceaux_texte(valeur_bloc(f, page, cle[5:]))]
     return lignes
+
+
+def contexte_bloc(f, page: Page) -> dict[str, Any]:
+    """Ce que lit l'expression d'une propriété de bloc (`RACINES_BLOC`), dans la langue du projet."""
+    ap, projet = f.appareil, page.projet
+    langue = projet.langue
+    art = f.articles[0].article if f.articles else None
+    prop = {**(ap.proprietes or {}), **{k: v for k, v in (f.proprietes or {}).items() if v not in (None, "", {}, [])}}
+    return {"repere": ap.repere + (f":{f.designation}" if f.designation else ""), "identifiant": ap.identifiant,
+            "designation": f.designation, "libelle": _texte_affiche(f.libelle, langue) or _texte_affiche(ap.libelle, langue) or None,
+            "technique": valeur_propriete(f, "technique", langue) or None,
+            "article": art.reference if art is not None else None, "fabricant": art.fabricant if art is not None else None,
+            "adresse": f.adresse, "mnemonique": f.mnemonique,
+            "points": " ".join(p.marquage for p in f.points if p.marquage) or None, "prop": prop,
+            "appareil": {"libelle": _texte_affiche(ap.libelle, langue) or None, "proprietes": dict(ap.proprietes or {}),
+                         "structure": texte_structure(ap)},
+            "fonction": {"nom": f.nom, "proprietes": dict(f.proprietes or {})},
+            "page": {"numero": page.numero, "proprietes": dict(page.proprietes or {})},
+            "projet": {"code": projet.code, "titre": projet.titre, "proprietes": dict(projet.proprietes or {})}}
+
+
+def valeur_bloc(f, page: Page, nom: str) -> str:
+    """Texte d'une propriété de bloc du standard (`affichage.blocs`) pour la fonction ; vide si le bloc est inconnu,
+    si l'expression ne donne rien ou échoue sur cette fonction (une erreur de données n'empêche pas le dessin)."""
+    from tableau.expressions import ErreurExpression, chaine, evaluer_valeur
+
+    bloc = next((b for b in reglage_affichage(page.projet).blocs if b.nom == nom), None)
+    if bloc is None:
+        return ""
+    decimal = "," if page.projet.langue in ("fr", "de") else "."
+    try:
+        v = evaluer_valeur(bloc.valeur, contexte_bloc(f, page), decimal=decimal)
+    except (ErreurExpression, ValueError, TypeError, ArithmeticError):
+        return ""
+    return "" if v in (None, "") else chaine(v, decimal)
 
 
 PAS_LIGNE = 3.0

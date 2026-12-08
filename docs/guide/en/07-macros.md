@@ -23,6 +23,11 @@ date or outdated (the macro in the profile has changed since). Right-click an in
 
 - "Go to the page";
 - "Update": redoes the insertion with the new macro;
+- "Variant and value set…": **swaps the variant** (another one of the same representation type, e.g. vertical for
+  horizontal), chooses **another value set** (24 V → 48 V) or changes the **values of the variables**, like the
+  placeholder object and "Swap variant" in EPLAN. The macro is placed again at the same spot; device tags and what you
+  changed in the project stay (on a conflict, the same window as the update lets you choose). Another value set drops
+  the values typed at insertion, except those you change in the same window;
 - "Detach…": the content stays, the link is dropped.
 
 "Update macros" updates all the outdated insertions.

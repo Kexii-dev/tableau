@@ -73,7 +73,9 @@ def creer_projet(
     langue = langue or version.contenu["organisation"]["langue_defaut"]
     if langue not in langues:
         raise ErreurDepot(msg("refus.projets.creer_projet.2", langue=langue, langues=langues))
-    projet = Projet(profil=profil, code=code, titre=titre, langue=langue, version_standard=version, proprietes=dict(proprietes or {}))
+    projet = Projet(profil=profil, code=code, titre=titre, langue=langue, version_standard=version, proprietes={})
+    projet.proprietes = {k: v for k, v in proprietes_controlees(projet, "projet", dict(proprietes or {})).items()
+                         if v is not None and not (isinstance(v, str) and not v.strip())}
     session.add(projet)
     session.flush()
     return projet
@@ -98,6 +100,7 @@ def modifier_projet(session: Session, projet: Projet, titre: str | None = None,
         projet.titre = titre
     if proprietes is not None:
         nouvelles = dict(projet.proprietes or {})
+        proprietes = proprietes_controlees(projet, "projet", {str(k).strip(): v for k, v in proprietes.items()})
         for cle, valeur in proprietes.items():
             cle = str(cle).strip()
             if not cle:
@@ -639,6 +642,9 @@ def modifier_appareil(session: Session, appareil: Appareil, identifiant: str | N
     if libelle is not None:
         appareil.libelle = {projet.langue: libelle} if isinstance(libelle, str) else dict(libelle)
     if proprietes is not None:
+        from tableau.db.depot_cables import est_cable
+
+        proprietes = proprietes_controlees(projet, "appareil", proprietes, est_cable(appareil))
         appareil.proprietes = {k: v for k, v in {**appareil.proprietes, **proprietes}.items() if v not in (None, "")}
     session.flush()
 
@@ -842,3 +848,14 @@ __all__ = [
     "projet_par_code", "proposer_identifiant", "repere_structure", "revision_par_indice", "supprimer_appareil",
     "supprimer_borne_ou_broche", "supprimer_fonction", "viser",
 ]
+
+
+def proprietes_controlees(projet: Projet, objet: str, proprietes: Mapping[str, Any], est_cable: bool = False) -> dict[str, Any]:
+    """Propriétés libres à écrire sur un objet du projet, contrôlées et converties par les propriétés définies du
+    standard (`tableau.standard.proprietes`) ; refus (`ErreurDepot`) d'une valeur hors type ou hors liste."""
+    from tableau.standard.proprietes import controler_proprietes
+
+    try:
+        return controler_proprietes(moteur_projet(projet).standard, objet, proprietes, est_cable)
+    except ValueError as exc:
+        raise ErreurDepot(exc.args[0]) from None

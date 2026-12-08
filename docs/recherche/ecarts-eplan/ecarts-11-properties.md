@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 28 | 32 | 30 | 16 | 1 | 0 | 7 | 55 | 107 |
+| 33 | 28 | 29 | 16 | 1 | 0 | 2 | 55 | 107 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -15,13 +15,10 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
 | E-11-004 | Propriétés indexées | partiel | ◐ | C | listes portées par le modèle (articles, points, CPU) ; pas d'index générique |
-| E-11-005 | Types de champ (booléen, nombre, date, multilingue, valeur à unité) | partiel | ◐ | B | champs typés du modèle ; propriétés libres en texte seulement |
 | E-11-006 | Valeur avec unité et groupes d'unités | absent | ❌ | C | aucune |
 | E-11-007 | Bornes et validation d'une propriété | absent | ❌ | C | aucune pour les propriétés libres |
-| E-11-013 | Définir une propriété utilisateur | partiel | ◐ | B | propriétés libres (`proprietes`) sans définition : nom libre, ni type, ni nom affiché, ni catégorie (modele-de-donnees.md § 1) |
 | E-11-014 | Règle de nommage de l'identifiant | partiel | ◐ | C | nom libre |
 | E-11-015 | Objets qui portent la propriété | partiel | ◐ | C | projet, page, appareil, fonction, câble ; sans déclaration |
-| E-11-016 | Types d'affichage (liste de choix, saisie libre + liste) | absent | ❌ | B | aucune liste de choix pour les propriétés libres |
 | E-11-017 | Valeurs par défaut d'une liste | absent | ❌ | C | dépend de E-11-016 |
 | E-11-018 | Catégorie de propriété | absent | ❌ | C | aucune |
 | E-11-019 | Protection en écriture dans l'interface | absent | ❌ | C | aucune (droits par rôle seulement) |
@@ -34,12 +31,11 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-092 | Dialogue de configuration des propriétés | absent | ❌ | C | aucun |
 | E-11-093 | Propriétés dans les modèles de segment (pré-planification) | absent | ❌ | C | pas de pré-planification dans tableau |
 | E-11-095 | Groupes d'unités (39) | absent | ❌ | C | aucun |
-| E-11-029 | Propriété de bloc (plusieurs propriétés formatées ensemble) | partiel | ◐ | B | expressions des colonnes de rapport et des champs (`joindre`, `defaut`, `remplacer` : expressions.py) ; rien d'affichable sur un symbole |
 | E-11-030 | Bloc dans une seule langue | partiel | ◐ | C | rapports dans la langue du projet |
 | E-11-031 à E-11-033 | Blocs utilisateur, blocs indexés, ordre de recherche du format | absent | ❌ | C | aucun |
 | E-11-034 | Mise à jour automatique | partiel | ◐ | C | rapports recalculés à la génération |
 | E-11-035 | Propriétés indirectes par niveaux | partiel | ◐ | C | racines `projet`, `structure`, `ligne` des gabarits (exports/sources.py) |
-| E-11-036 | Texte de fonction automatique (repris du texte du chemin) | absent | ❌ | B | aucune occurrence de texte de chemin |
+| E-11-036 | Texte de fonction automatique (repris du texte du chemin) | absent | ❌ | B | aucune occurrence de texte de chemin ; **reportée** (lot B11) : nouvelle notion (texte libre marqué « texte de chemin », colonne du cadre) qui touche le rendu, les rapports, les renvois et l'échange XML : plus d'une demi-journée |
 | E-11-037 à E-11-038 | Dialogue de format : ouverture, éléments, aperçu | absent | ❌ | C | formats écrits en YAML dans le profil |
 | E-11-039 à E-11-040 | Objets atteignables depuis une fonction ou un autre objet | partiel | ◐ | C | champs fixes des collections de rapport |
 | E-11-044 | Nombre ou booléen écrit en texte | partiel | ◐ | C | `texte()` ; pas de texte par valeur |
@@ -47,7 +43,6 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-046 | Langue de la valeur | partiel | ◐ | C | langue du projet |
 | E-11-047 | Liste de choix des propriétés du format | absent | ❌ | C | saisie YAML |
 | E-11-049 | Élément commentaire | absent | ❌ | C | commentaires YAML seulement |
-| E-11-051 | Afficher des propriétés de bloc sur le schéma | partiel | ◐ | B | propriétés affichées près du symbole faites (E-11-055) ; pas de propriétés de bloc d'une macro |
 | E-11-054 | Objet bloc (graphismes groupés) | absent | ❌ | C | aucun |
 | E-11-096 | Groupes de format par sorte d'objet | partiel | ◐ | C | collections de rapport par sorte d'objet |
 | E-11-097 | Propriétés calculées : où et avec quelles données | partiel | ◐ | C | dans les rapports et le standard, pas sur le schéma |
@@ -61,7 +56,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-103 | Agencement des étiquettes d'une vue de modèle 3D | absent | ❌ | C | aucun |
 | E-11-063 | Portée de l'édition en bloc par sorte d'objet | partiel | ◐ | C | appareils, bornes, câbles ; pas les pages ni les projets |
 | E-11-066 | « Sélectionner les objets de même type » | absent | ❌ | C | aucun |
-| E-11-067 | Éditer dans un tableau (grille multi-pages) | partiel | ◐ | B | vue liste des navigateurs et édition en masse ; pas d'édition cellule par cellule |
+| E-11-067 | Éditer dans un tableau (grille multi-pages) | partiel | ◐ | B | vue liste des navigateurs et édition en masse ; pas d'édition cellule par cellule ; **reportée** (lot B11) : grille éditable cellule par cellule (saisie, copier-coller de colonnes, verrous par ligne) à concevoir dans l'interface : plus d'une demi-journée |
 | E-11-069 | Règles d'application des saisies du tableau | partiel | ◐ | C | écriture tout ou rien de l'édition en masse |
 | E-11-070 | Propriétés des connexions dans le tableau | absent | ❌ | C | aucune édition en masse des connexions |
 | E-11-071 | Repère découpé en colonnes | absent | ❌ | C | aucun |
@@ -101,6 +96,11 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-11-076 à E-11-077 : Édition globale d'une fonction auxiliaire ou principale (même raison que E-11-073)
 - E-11-079 : Changer le repère de toutes les fonctions (renommer l'appareil (repère unique))
 - E-11-085 : Chercher des repères (Ctrl+K, filtre du navigateur d'appareils (guide 02))
+- E-11-005 : Types de champ (propriétés définies : texte, nombre, entier, booléen, date (standard `proprietes`, standard/proprietes.py, lot B11) ; multilingue : E-11-020, unité : E-11-006)
+- E-11-013 : Définir une propriété utilisateur (`proprietes` du standard : nom, nom affiché, description, type, objets, catégorie ; contrôle et conversion à l'écriture du projet, d'une page, d'un appareil, en masse (lot B11))
+- E-11-016 : Types d'affichage (liste de choix stricte ou avec saisie libre (`choix`, `saisie_libre`) ; liste déroulante ou valeurs proposées dans les propriétés du projet, de la page et l'édition en masse (lot B11))
+- E-11-029 : Propriété de bloc (`affichage.blocs` du standard : expression de valeur sur la fonction, l'appareil, la page, le projet (schemas/rendu.py `valeur_bloc`, lot B11))
+- E-11-051 : Afficher des propriétés de bloc sur le schéma (`bloc.<nom>` dans `affichage.proprietes` ou la disposition des textes d'un symbole (lot B11) ; écart : pas de bloc porté par une macro)
 
 ## Hors cible (—)
 

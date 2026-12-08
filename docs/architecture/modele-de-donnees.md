@@ -8,7 +8,7 @@ Schéma SQL : la migration initiale [`0001_v02.py`](../../src/tableau/db/migrati
 
 ## Principes
 
-1. **Le programme suit EPLAN.** Une notion absente d'EPLAN n'entre pas dans le noyau ; une donnée propre à une organisation est une **propriété libre** (`proprietes`) de l'objet.
+1. **Le programme suit EPLAN.** Une notion absente d'EPLAN n'entre pas dans le noyau ; une donnée propre à une organisation est une **propriété libre** (`proprietes`) de l'objet. Le standard peut **définir** une propriété libre par son nom (`proprietes` du standard, comme les propriétés définies par l'utilisateur d'EPLAN : type, nom affiché, objets, catégorie, liste de choix) : sa valeur est alors contrôlée et convertie à l'écriture (`tableau.standard.proprietes`) ; elle reste rangée dans `proprietes`, sans migration.
 2. **Le standard est une donnée** : il vient d'un profil versionné ([format](format-profil.md)).
 3. **Quatre niveaux** (IEC 81346, EPLAN) : **article** (référence catalogue), **appareil** (`-K1`), **fonction** (bobine, contact, borne), **représentation** (symbole placé sur une page).
 4. **Ce qui est saisi est stocké ; ce qui se déduit est calculé** : liaisons, potentiels, connexions, renvois, image des contacts, « page x/N », nomenclature et rapports.

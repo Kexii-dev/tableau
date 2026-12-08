@@ -128,7 +128,9 @@ Eigenschaften der Funktion beim Symbol geschrieben werden, und in welcher Reihen
 - Funktionstext (in der Projektsprache; ohne eigenen Text übernimmt die Hauptfunktion den des Betriebsmittels);
 - technische Kenngrössen (die Eigenschaft `technique` der Funktion, sonst des Betriebsmittels);
 - Anschlussbezeichnungen (`A1 A2`);
-- jede freie Eigenschaft der Funktion oder des Betriebsmittels, mit ihrem Wert in der Liste.
+- jede freie Eigenschaft der Funktion oder des Betriebsmittels, mit ihrem Wert in der Liste;
+- die **Blockeigenschaften** des Standards («Block …» in der Liste), wie in EPLAN: mehrere Eigenschaften zusammen auf
+  einer Zeile formatiert (etwa «24VDC / IP54»: Steuerspannung und Schutzart). Sie werden im Profil definiert.
 
 Kreuzen Sie die anzuzeigenden Eigenschaften an und ordnen Sie sie mit ↑ ↓ (oder <kbd>Alt</kbd> + Pfeil). Ist
 «Eigenschaften aus dem Standard» angekreuzt und die Liste unverändert, folgt das Symbol dem Standard und auch dessen
