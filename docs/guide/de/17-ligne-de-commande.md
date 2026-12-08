@@ -127,6 +127,7 @@ Optionen stehen in `--help`.
 | Befehl | Wozu |
 |---|---|
 | `nomenclature` | die berechnete Stückliste |
+| `positions` | Positionen der Stückliste nummerieren (siehe [Positionen nummerieren](09-rapports-et-nomenclatures.md#numeroter-les-positions)) |
 | `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | die Auswertungen als Seiten (siehe [Auswertungen](09-rapports-et-nomenclatures.md)) |
 | `exporter` | eine Liste nach einer Exportvorlage des Profils |
 | `pdf` | das PDF des Projekts |

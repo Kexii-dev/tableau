@@ -1507,6 +1507,9 @@ class SchemaCalcule:
     """Renvoi de paire (Paarverweis) ↔ représentation câblée de la même fonction, dans les deux sens."""
     gardes: dict[uuid.UUID, dict] = field(default_factory=dict)
     """Page de garde → son contenu, relu du projet par son formulaire à chaque calcul."""
+    rapports_sortie: dict[uuid.UUID, dict] = field(default_factory=dict)
+    """Page de rapport → son contenu recalculé dans la langue de sortie d'un PDF (`exporter_pdf`, `langue`), sans être
+    écrit ; vide hors d'une telle sortie (le contenu généré de la page)."""
     constats: list[Constat] = field(default_factory=list)
     rang_page: dict[uuid.UUID, tuple[int, int]] = field(default_factory=dict)
     """Page → (rang, nombre de pages du projet)."""

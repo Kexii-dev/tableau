@@ -31,13 +31,13 @@ def _profil(p: Profil) -> dict[str, Any]:
 
 
 def _projet(p: Projet) -> dict[str, Any]:
-    return {"code": p.code, "titre": p.titre, "langue": p.langue, "proprietes": p.proprietes, "standard": p.version_standard.numero}
+    return {"code": p.code, "titre": p.titre, "langue": p.langue_sortie, "proprietes": p.proprietes, "standard": p.version_standard.numero}
 
 
 def _libelles_visas(projet: Projet) -> dict[str, str]:
     contenu = projet.version_standard.contenu
     defaut = contenu["organisation"]["langue_defaut"]
-    return {v["code"]: texte_langue(v.get("libelle"), projet.langue, defaut) or v["code"]
+    return {v["code"]: texte_langue(v.get("libelle"), projet.langue_sortie, defaut) or v["code"]
             for v in contenu["standard"]["revision"].get("visas", [])}
 
 
@@ -59,7 +59,7 @@ def _revision(r: Revision, libelles: Mapping[str, str]) -> dict[str, Any]:
 
 
 def _structure(projet: Projet, filtre: str | None) -> dict[str, Any]:
-    langue = projet.langue
+    langue = projet.langue_sortie
     from tableau.db.depot_projets import lire_structure
 
     aspects = lire_structure(filtre)
@@ -107,7 +107,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     from tableau.db.depot_schemas import calculer_schema, nom_page
 
     moteur = moteur_projet(projet)
-    langue = projet.langue
+    langue = projet.langue_sortie
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     sc = calculer_schema(session, projet)
 
@@ -290,7 +290,7 @@ def contexte_projet(session: Session, projet: Projet, structure: str | None = No
     filtre = lire_structure(structure)
     liste = pages(session, projet)
     libelles = _libelles_visas(projet)
-    langue = projet.langue
+    langue = projet.langue_sortie
     hist = historique(projet, liste)
     lignes, revisions_pages = [], []
     for rang, p in enumerate(liste, 1):

@@ -11,9 +11,14 @@ d'implantation portant un article (pages d'implantation) sont aussi des position
 de leur page et leur désignation (`=A1+S01 R1`) : un rail ou une goulotte en mètres (sa longueur), une
 plaque de montage ou une armoire à la pièce. `regrouper` additionne les quantités par article (liste d'articles récapitulative).
 
-**Numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position`) : 1, 2, 3… dans l'ordre de la
-nomenclature, le même numéro pour un même article (« gleiche Nummer für gleiche Geräte » d'EPLAN). Il est calculé,
-pas stocké : il suit le projet et le tri, sans dialogue de renumérotation.
+**Numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position`) : sans numérotation enregistrée,
+1, 2, 3… dans l'ordre de la nomenclature, le même numéro pour un même article (« gleiche Nummer für gleiche Geräte »
+d'EPLAN). `numeroter_positions` est le dialogue « Positionsnummerierung » d'EPLAN : valeur de départ, pas, même
+numéro pour un même article (sinon un numéro par repère et article), reprise de la numérotation à chaque structure
+(complète, `=` ou `+`), tout renuméroter ou seulement les positions sans numéro, aperçu (`simuler`) et numéros saisis
+à la main (`numeros`, la colonne cible modifiable de l'aperçu d'EPLAN). Les numéros attribués sont enregistrés dans
+`Projet.positions` (clé de position → numéro) : une position ajoutée ensuite reçoit, au calcul, le premier numéro libre
+de son groupe (départ, puis pas, en passant les numéros pris) ; `effacer_positions` revient aux numéros calculés.
 
 Rien n'est stocké : la nomenclature se recalcule depuis les appareils.
 """
@@ -29,6 +34,7 @@ from sqlalchemy.orm import Session
 from tableau.constats import Constat, avertissement, dans_les_langues, msg
 from tableau.db.bibliotheque import Article, OffreFournisseur, StatutOffre
 from tableau.db.depot_bibliotheque import article_par_cle
+from tableau.db.depot import ErreurDepot
 from tableau.db.projets import Appareil, Projet, dans_structure, structure_de, texte_structure
 
 
@@ -137,7 +143,7 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
     (`+S01` : le lieu de montage S01 et ses niveaux inférieurs, voir `dans_structure`)."""
     from tableau.db.depot_projets import fonction_externe, lire_structure
 
-    langue = projet.langue
+    langue = projet.langue_sortie
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     profil = projet.profil
     cache: dict[str, Article | None] = {}
@@ -216,12 +222,171 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
             repere = f"{structure_page} {o.designation}".strip()
             base = dict(structure=structure_page, repere=repere, libelle=f"{NOMS[o.type]} {o.designation}", proprietes={})
             position(None, repere, [(o.article, 1)], base, round(o.longueur / 1000, 4) if o.type in ("rail", "goulotte") else None)
+    if projet.positions:  # numérotation enregistrée : avant le regroupement (la ligne regroupée garde le numéro de la première)
+        attribuer_positions(lignes, ReglagePositions.lire(projet.positions), _numeros(projet.positions))
     if regrouper:
         lignes = _regrouper(lignes)
-    numeros: dict[str | None, int] = {}
-    for l in lignes:
-        l.numero_position = numeros.setdefault(l.article, len(numeros) + 1)
+    if not projet.positions:
+        numeros: dict[str | None, int] = {}
+        for l in lignes:
+            l.numero_position = numeros.setdefault(l.article, len(numeros) + 1)
     return Nomenclature(lignes, constats)
+
+
+# --- numérotation des positions (« Positionsnummerierung » d'EPLAN) ----------------------------------------------
+
+REPRISES = ("aucune", "structure", "=", "+")
+"""Reprise de la numérotation (« Neubeginn der Nummerierung » d'EPLAN) : jamais, à chaque structure complète
+(`=A1+S01`), à chaque fonction (`=`) ou à chaque lieu de montage (`+`)."""
+MODES_POSITIONS = ("tout", "manquants")
+"""`tout` : renuméroter toutes les positions ; `manquants` : garder les numéros enregistrés, numéroter les autres."""
+
+
+@dataclass
+class ReglagePositions:
+    depart: int = 1
+    pas: int = 1
+    identiques: bool = True
+    """Même numéro pour un même article (« Gleiche Nummer für gleiche Geräte ») ; faux : un numéro par position."""
+    reprise: str = "aucune"
+
+    def __post_init__(self) -> None:
+        for nom in ("depart", "pas"):
+            v = getattr(self, nom)
+            if isinstance(v, str) and v.strip().isdigit():
+                v = int(v)
+                setattr(self, nom, v)
+            if isinstance(v, bool) or not isinstance(v, int) or v < (0 if nom == "depart" else 1):
+                raise ErreurDepot(msg(f"refus.positions.{nom}", valeur=v))
+        if self.reprise not in REPRISES:
+            raise ErreurDepot(msg("refus.positions.reprise", valeur=self.reprise, liste=", ".join(REPRISES)))
+        self.identiques = bool(self.identiques)
+
+    @classmethod
+    def lire(cls, d: dict[str, Any] | None) -> ReglagePositions:
+        d = d or {}
+        return cls(**{k: d[k] for k in ("depart", "pas", "identiques", "reprise") if k in d})
+
+    def en_dict(self) -> dict[str, Any]:
+        return {"depart": self.depart, "pas": self.pas, "identiques": self.identiques, "reprise": self.reprise}
+
+
+def _numeros(positions: dict[str, Any] | None) -> dict[str, int]:
+    return {str(k): int(v) for k, v in ((positions or {}).get("numeros") or {}).items()}
+
+
+def groupe_position(l: LigneNomenclature, reprise: str) -> str:
+    """Groupe de numérotation de la ligne : la numérotation repart à chaque groupe."""
+    if reprise == "aucune":
+        return ""
+    if reprise == "structure":
+        return l.structure or ""
+    from tableau.db.depot_projets import lire_structure
+
+    try:
+        return lire_structure(l.structure).get(reprise, "")
+    except ErreurDepot:
+        return l.structure or ""
+
+
+def _repere_complet(l: LigneNomenclature) -> str:
+    """Repère de la ligne avec sa structure (`=A1+S01-K1`), qu'il la porte déjà ou non."""
+    return l.repere if l.structure and l.repere.startswith(l.structure) else f"{l.structure}{l.repere}"
+
+
+def cle_position(l: LigneNomenclature, reglage: ReglagePositions) -> str:
+    """Clé sous laquelle le numéro de la ligne est enregistré : l'article dans son groupe (même numéro pour un même
+    article), sinon la position (structure, repère) et l'article."""
+    if reglage.identiques:
+        return f"{groupe_position(l, reglage.reprise)}|{l.article or ''}"
+    return f"{_repere_complet(l)}|{l.article or ''}"
+
+
+def attribuer_positions(lignes: list[LigneNomenclature], reglage: ReglagePositions, figes: dict[str, int]) -> dict[str, int]:
+    """Numéro de position de chaque ligne : celui de `figes` (numéro enregistré ou saisi), sinon le suivant de son
+    groupe (départ, puis pas, en passant les numéros figés du groupe). Rend clé → numéro."""
+    groupes: dict[str, list[LigneNomenclature]] = {}
+    for l in lignes:
+        groupes.setdefault(groupe_position(l, reglage.reprise), []).append(l)
+    attribues: dict[str, int] = {}
+    for membres in groupes.values():
+        pris = {figes[k] for l in membres if (k := cle_position(l, reglage)) in figes}
+        suivant = reglage.depart
+        for l in membres:
+            k = cle_position(l, reglage)
+            if k not in attribues:
+                if k in figes:
+                    attribues[k] = figes[k]
+                else:
+                    while suivant in pris:
+                        suivant += reglage.pas
+                    attribues[k], suivant = suivant, suivant + reglage.pas
+            l.numero_position = attribues[k]
+    return attribues
+
+
+@dataclass
+class NumerotationPositions:
+    reglage: ReglagePositions
+    positions: list[dict[str, Any]]
+    """Une entrée par clé : `cle`, `article`, `reperes`, `avant` (numéro actuel), `apres`."""
+    simule: bool
+
+    def en_dict(self) -> dict[str, Any]:
+        return {"reglage": self.reglage.en_dict(), "positions": self.positions, "simule": self.simule,
+                "changements": sum(1 for p in self.positions if p["avant"] != p["apres"])}
+
+
+def numeroter_positions(session: Session, projet: Projet, reglage: ReglagePositions | None = None, mode: str = "tout",
+                        simuler: bool = False, numeros: dict[str, Any] | None = None) -> NumerotationPositions:
+    """Numérote les positions de la nomenclature du projet (« Positionsnummerierung » d'EPLAN) et enregistre les
+    numéros (`Projet.positions`). `mode` : `MODES_POSITIONS` ; `manquants` garde les numéros enregistrés sous le même
+    réglage. `numeros` : numéros saisis à la main par clé de position (colonne cible modifiable de l'aperçu d'EPLAN).
+    `simuler` : l'aperçu, rien n'est écrit."""
+    if mode not in MODES_POSITIONS:
+        raise ErreurDepot(msg("refus.positions.mode", valeur=mode, liste=", ".join(MODES_POSITIONS)))
+    reglage = reglage or ReglagePositions()
+    actuelle = calculer(session, projet)
+    avant: dict[str, int | None] = {}
+    for l in actuelle.lignes:
+        avant.setdefault(cle_position(l, reglage), l.numero_position)
+    figes = _numeros(projet.positions) if mode == "manquants" else {}
+    for k, v in (numeros or {}).items():
+        try:
+            n = int(str(v).strip())
+        except ValueError:
+            n = -1
+        if n < 0:
+            raise ErreurDepot(msg("refus.positions.numero", cle=k, valeur=v))
+        if k not in avant:
+            raise ErreurDepot(msg("refus.positions.cle", cle=k))
+        figes[k] = n
+    attribues = attribuer_positions(actuelle.lignes, reglage, figes)
+    reperes: dict[str, list[str]] = {}
+    articles: dict[str, str | None] = {}
+    for l in actuelle.lignes:
+        k = cle_position(l, reglage)
+        articles.setdefault(k, l.article)
+        r = _repere_complet(l)
+        if r not in reperes.setdefault(k, []):
+            reperes[k].append(r)
+    positions = [{"cle": k, "article": articles[k], "reperes": reperes[k], "avant": avant.get(k), "apres": n}
+                 for k, n in attribues.items()]
+    if not simuler:
+        projet.positions = {**reglage.en_dict(), "numeros": attribues}
+        session.flush()
+    return NumerotationPositions(reglage, positions, simuler)
+
+
+def effacer_positions(session: Session, projet: Projet) -> None:
+    """Oublie les numéros enregistrés : les numéros de position redeviennent calculés (1, 2… dans l'ordre)."""
+    projet.positions = None
+    session.flush()
+
+
+def reglage_positions(projet: Projet) -> dict[str, Any]:
+    """Réglage de la dernière numérotation (ou le réglage par défaut) et nombre de numéros enregistrés."""
+    return {**ReglagePositions.lire(projet.positions).en_dict(), "enregistres": len(_numeros(projet.positions))}
 
 
 def _regrouper(lignes: list[LigneNomenclature]) -> list[LigneNomenclature]:

@@ -49,14 +49,41 @@ La nomenclature regroupe les articles des appareils du projet (repères, quantit
 fournisseur), accessoires compris. Une fonction en **représentation externe** n'y figure pas.
 
 Chaque ligne porte un **numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position` des
-formulaires) : 1, 2, 3… dans l'ordre de la nomenclature, **le même pour un même article**, comme le réglage « même
-numéro pour les appareils identiques » d'EPLAN. Il est calculé à chaque génération, pas saisi : pas de dialogue de
-renumérotation (point de départ, pas, reprise par structure). Un article abandonné y est marqué (colonne `abandonne`).
+formulaires). Tant qu'on n'a pas numéroté, il est calculé : 1, 2, 3… dans l'ordre de la nomenclature, **le même pour
+un même article**, comme le réglage « même numéro pour les appareils identiques » d'EPLAN. Un article abandonné y est
+marqué (colonne `abandonne`).
 
 Elle se calcule aussi en ligne de commande (le numéro de position en tête de ligne) :
 
 ```
 uv run tableau nomenclature demo DEMO --regrouper
+```
+
+### Numéroter les positions
+
+**Projet › Numéroter les positions…** (« Positionsnummerierung » d'EPLAN) fixe les numéros :
+
+- **Valeur de départ** et **pas** (`10, 20, 30…` avec départ 10 et pas 10) ;
+- **Même numéro pour un même article** (coché par défaut) ; décoché, chaque position (repère et article) reçoit son
+  numéro ;
+- **Nouveau départ de la numérotation** : non activé, à chaque structure (`=A1+S01`), à chaque installation (`=`) ou
+  à chaque lieu de montage (`+`) : la numérotation repart de la valeur de départ dans chaque groupe ;
+- **Numéroter** : toutes les positions, ou seulement celles sans numéro enregistré (les autres gardent le leur).
+
+**Aperçu…** ouvre un second dialogue, une ligne par position (numéro actuel, article, repères) : le numéro proposé
+reste modifiable, comme la colonne cible de l'aperçu d'EPLAN. **Appliquer** enregistre les numéros avec le projet
+(**Annuler** les retire). Les rapports de nomenclature les reprennent à la prochaine actualisation. Une position
+ajoutée plus tard reçoit, au calcul, le premier numéro libre de son groupe ; renuméroter (seulement les positions sans
+numéro) la fixe. La case **Effacer les numéros enregistrés** (proposée quand des numéros sont enregistrés) revient
+aux numéros calculés.
+
+En ligne de commande, l'aperçu montre la clé de chaque position, à reprendre pour saisir un numéro :
+
+```
+uv run tableau positions demo DEMO --depart 10 --pas 10 --simuler
+uv run tableau --acteur DR positions demo DEMO --depart 10 --pas 10 --numero "|volta:RL-24-1W=5"
+uv run tableau --acteur DR positions demo DEMO --reglage      # réglage de la dernière numérotation
+uv run tableau --acteur DR positions demo DEMO --effacer      # revenir aux numéros calculés
 ```
 
 ## Listes pour le tableur

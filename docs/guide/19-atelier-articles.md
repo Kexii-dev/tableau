@@ -91,7 +91,13 @@ les masqués ou les abandonnés.
 filtres de la gestion des articles d'EPLAN. `nom` est une propriété de l'article (`fabricant`, `reference`,
 `categorie`, `fixation`, `classe_etim`, `classe_eclass`, `abandonne`, `masque`, `remplacant`) ou un attribut (`In`,
 `Un`, `couleur`…) ; `op` est `=`, `!=`, `<`, `<=`, `>`, `>=` ou `~` (contient). Exemples : `In>=16` (attribut
-numérique, l'unité est ignorée), `fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`.
+numérique, l'unité est ignorée), `fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`. Le critère `fonction`
+(« modèle de fonction » d'EPLAN) cherche dans le modèle de fonctions de l'article : code, libellé ou nom d'une de ses
+fonctions (`fonction=contact_no`, `fonction~bobine`, `fonction!=borne` ; opérateurs `=`, `!=`, `~`).
+
+**Schéma de filtre** (sous le filtre par propriété) : **+** enregistre sous un nom la recherche, le filtre par origine
+et le filtre par propriété ; choisir un schéma dans la liste les remet ; **✕** le supprime. Comme les schémas de
+filtre d'EPLAN, ils sont gardés pour l'utilisateur (dans son navigateur), par profil.
 
 Clic droit sur un article (ou **Maj+F10**, touche Menu ; **Suppr** pour supprimer) :
 

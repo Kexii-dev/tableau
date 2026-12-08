@@ -398,6 +398,7 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
                traduction_saisie=projet.traduction_saisie)
     _dict(ep, "proprietes", "propriete", "nom", projet.proprietes)
     _texte(ep, "notes", projet.notes)
+    _texte(ep, "positions", json.dumps(projet.positions, ensure_ascii=False, sort_keys=True) if projet.positions else None)
 
     st = ET.SubElement(racine, "structures")
     for r in sorted(projet.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code)):

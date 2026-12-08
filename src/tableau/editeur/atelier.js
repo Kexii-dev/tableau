@@ -82,7 +82,11 @@ const TEXTES = {
     haut: "haut", bas: "bas", gauche: "gauche", droite: "droite", attributs: "Attributs", nom: "Nom", valeur: "Valeur",
     ajouter_attribut: "+ Attribut", notes: "Notes", supprimer: "Supprimer",
     abandonne: "Article abandonné (plus livré)", remplacant: "Article de remplacement", remplacant_aide: "fabricant:référence, proposé par « Changer d'article »",
-    propriete: "Filtre par propriété", propriete_aide: "Ex. In>=10 ; fabricant=acme ; Ue~24 (= != < <= > >= ~)",
+    propriete: "Filtre par propriété", propriete_aide: "Ex. In>=10 ; fabricant=acme ; Ue~24 ; fonction=contact_no (= != < <= > >= ~)",
+    schemas_filtre: "Schéma de filtre", schema_aucun: "— aucun schéma de filtre —", enregistrer_schema: "Enregistrer le schéma de filtre…",
+    supprimer_schema: "Supprimer le schéma de filtre", nom_schema: "Nom du schéma", schema_enregistre: "Schéma de filtre {n} enregistré",
+    q_supprimer_schema: "Supprimer le schéma de filtre {n} ?",
+    schemas_filtre_aide: "Recherche, origine et filtre par propriété, gardés pour cet utilisateur (dans ce navigateur)",
     est_abandonne: "Abandonné : le contrôle du projet signale les appareils qui le portent.",
     points: "Points de raccordement", marquage: "Marquage", x: "x", y: "y", z: "retrait", ajouter_point: "+ Point",
     placer: "Placer sur le modèle", fonctions: "Fonctions", ajouter_fonction: "+ Fonction", definition: "Définition",
@@ -183,7 +187,11 @@ const TEXTES = {
     haut: "oben", bas: "unten", gauche: "links", droite: "rechts", attributs: "Eigenschaften", nom: "Name", valeur: "Wert",
     ajouter_attribut: "+ Eigenschaft", notes: "Bemerkungen", supprimer: "Löschen",
     abandonne: "Auslaufartikel (nicht mehr lieferbar)", remplacant: "Ersatzartikel", remplacant_aide: "Hersteller:Typ, von «Artikel tauschen» vorgeschlagen",
-    propriete: "Eigenschaftsfilter", propriete_aide: "Z. B. In>=10; fabricant=acme; Ue~24 (= != < <= > >= ~)",
+    propriete: "Eigenschaftsfilter", propriete_aide: "Z. B. In>=10; fabricant=acme; Ue~24; fonction=contact_no (= != < <= > >= ~)",
+    schemas_filtre: "Filterschema", schema_aucun: "— kein Filterschema —", enregistrer_schema: "Filterschema speichern…",
+    supprimer_schema: "Filterschema löschen", nom_schema: "Name des Schemas", schema_enregistre: "Filterschema {n} gespeichert",
+    q_supprimer_schema: "Filterschema {n} löschen?",
+    schemas_filtre_aide: "Suche, Herkunft und Eigenschaftsfilter, für diesen Benutzer gespeichert (in diesem Browser)",
     est_abandonne: "Ausgelaufen: die Projektprüfung meldet die Betriebsmittel, die ihn tragen.",
     points: "Anschlusspunkte", marquage: "Bezeichnung", x: "x", y: "y", z: "Tiefe", ajouter_point: "+ Punkt",
     placer: "Am Modell setzen", fonctions: "Funktionen", ajouter_fonction: "+ Funktion", definition: "Definition",
@@ -284,7 +292,11 @@ const TEXTES = {
     haut: "top", bas: "bottom", gauche: "left", droite: "right", attributs: "Attributes", nom: "Name", valeur: "Value",
     ajouter_attribut: "+ Attribute", notes: "Notes", supprimer: "Delete",
     abandonne: "Discontinued part (no longer supplied)", remplacant: "Replacement part", remplacant_aide: "manufacturer:reference, offered by \"Change part\"",
-    propriete: "Property filter", propriete_aide: "E.g. In>=10; fabricant=acme; Ue~24 (= != < <= > >= ~)",
+    propriete: "Property filter", propriete_aide: "E.g. In>=10; fabricant=acme; Ue~24; fonction=contact_no (= != < <= > >= ~)",
+    schemas_filtre: "Filter scheme", schema_aucun: "— no filter scheme —", enregistrer_schema: "Save filter scheme…",
+    supprimer_schema: "Delete filter scheme", nom_schema: "Name of the scheme", schema_enregistre: "Filter scheme {n} saved",
+    q_supprimer_schema: "Delete filter scheme {n}?",
+    schemas_filtre_aide: "Search, origin and property filter, kept for this user (in this browser)",
     est_abandonne: "Discontinued: the project check reports the devices that carry it.",
     points: "Connection points", marquage: "Designation", x: "x", y: "y", z: "depth", ajouter_point: "+ Point",
     placer: "Place on the model", fonctions: "Functions", ajouter_fonction: "+ Function", definition: "Definition",
@@ -449,6 +461,11 @@ function construire() {
     h("select", { id: "at-filtre", class: "at-filtre", onchange: (ev) => { A.filtre = ev.target.value; chercher($a("#at-chercher").value); } }),
     // Filtre par propriété (filtres de la gestion des articles d'EPLAN) : `In>=10 ; fabricant=acme`.
     h("input", { id: "at-propriete", type: "search", class: "mono", oninput: (ev) => { clearTimeout(A.minChercher); A.minChercher = setTimeout(() => { A.propriete = ev.target.value.trim(); chercher($a("#at-chercher").value); }, 300); } }),
+    // Schémas de filtre (« Filterschema » d'EPLAN, gardé par utilisateur) : recherche, origine et filtre par propriété.
+    h("div", { class: "at-schemas" },
+      h("select", { id: "at-schema-filtre", class: "at-filtre", onchange: (ev) => appliquerSchema(ev.target.value) }),
+      h("button", { id: "at-schema-enregistrer", class: "at-bouton petit", onclick: () => enregistrerSchema() }, "+"),
+      h("button", { id: "at-schema-supprimer", class: "at-bouton petit", onclick: () => supprimerSchema() }, "✕")),
     h("section", { id: "at-importes", hidden: true }, h("h3", { id: "at-importes-titre" }), h("ul", { class: "at-articles", id: "at-importes-liste" })),
     h("ul", { class: "at-articles", id: "at-articles", role: "listbox" }));
   const barre = h("div", { class: "at-barre", role: "toolbar" },
@@ -533,6 +550,13 @@ function retraduire() {
   prop.placeholder = ta("propriete_aide");
   prop.title = ta("propriete_aide");
   prop.setAttribute("aria-label", ta("propriete"));
+  $a("#at-schema-filtre").setAttribute("aria-label", ta("schemas_filtre"));
+  $a("#at-schema-filtre").title = ta("schemas_filtre_aide");
+  for (const [id, cle] of [["#at-schema-enregistrer", "enregistrer_schema"], ["#at-schema-supprimer", "supprimer_schema"]]) {
+    $a(id).title = ta(cle);
+    $a(id).setAttribute("aria-label", ta(cle));
+  }
+  remplirSchemas($a("#at-schema-filtre").value);
   $a("#at-chercher").placeholder = ta("chercher");
   $a("#at-chercher").setAttribute("aria-label", ta("chercher"));
   $a("#at-importes-titre").textContent = ta("articles_importes", { f: A.importesNom || "" });
@@ -560,6 +584,56 @@ function etatEnregistrer() {
   // Un article d'un autre fichier s'enregistre en surcharge (atelier.yaml) : le bouton n'est grisé que sans écriture.
   b.disabled = !A.ecriture || !A.info?.ecriture_profil;
   b.title = raison;
+}
+
+// --- Schémas de filtre de la gestion des articles -----------------------------------------------------------
+// Comme EPLAN (schémas de filtre gardés par utilisateur) : un nom → recherche, filtre par origine et filtre par
+// propriété, gardés dans le navigateur de l'utilisateur, par profil.
+
+const cleSchemas = () => `tableau.atelier.schemas_filtre.${A.profil}`;
+function schemasFiltre() {
+  try { return JSON.parse(localStorage.getItem(cleSchemas()) || "{}") || {}; } catch { return {}; }
+}
+function garderSchemas(s) {
+  try { localStorage.setItem(cleSchemas(), JSON.stringify(s)); } catch { /* stockage indisponible */ }
+}
+function remplirSchemas(choisi = "") {
+  const sel = $a("#at-schema-filtre");
+  const s = schemasFiltre();
+  sel.replaceChildren(h("option", { value: "", texte: ta("schema_aucun") }),
+                      ...Object.keys(s).sort().map((n) => h("option", { value: n, texte: n })));
+  sel.value = s[choisi] ? choisi : "";
+  $a("#at-schema-supprimer").disabled = !sel.value;
+}
+function appliquerSchema(nom) {
+  const s = schemasFiltre()[nom];
+  $a("#at-schema-supprimer").disabled = !s;
+  if (!s) return;
+  A.filtre = s.filtre || "";
+  A.propriete = s.propriete || "";
+  $a("#at-filtre").value = A.filtre;
+  $a("#at-propriete").value = A.propriete;
+  $a("#at-chercher").value = s.q || "";
+  chercher(s.q || "");
+}
+async function enregistrerSchema() {
+  if (!A.saisir) return;
+  const v = await A.saisir({ titre: ta("enregistrer_schema"), champs: [
+    { nom: "nom", libelle: ta("nom_schema"), requis: true, valeur: $a("#at-schema-filtre").value }] });
+  if (!v?.nom) return;
+  const s = schemasFiltre();
+  s[v.nom] = { q: $a("#at-chercher").value.trim(), filtre: A.filtre || "", propriete: A.propriete || "" };
+  garderSchemas(s);
+  remplirSchemas(v.nom);
+  A.message(ta("schema_enregistre", { n: v.nom }));
+}
+async function supprimerSchema() {
+  const nom = $a("#at-schema-filtre").value;
+  if (!nom || !await A.confirmer(ta("q_supprimer_schema", { n: nom }), ta("supprimer"))) return;
+  const s = schemasFiltre();
+  delete s[nom];
+  garderSchemas(s);
+  remplirSchemas("");
 }
 
 // --- Liste des articles -------------------------------------------------------------------------------------

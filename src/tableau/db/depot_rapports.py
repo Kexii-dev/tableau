@@ -222,7 +222,7 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
 
     c = cadre_gabarit(projet, f.cartouche)
     par_page = capacite(f, c.y_cartouche - c.y0)
-    langue = projet.langue
+    langue = projet.langue_sortie
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
     colonnes = [{"entete": col.entete, "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
@@ -279,7 +279,7 @@ def calculer_garde(session: Session, page: Page) -> dict[str, Any] | None:
     f = formulaire(projet, page.formulaire, "garde")
     ctx = contexte(session, projet, f.type, None, f.options)
     cellule = _cellule(ctx)
-    langue = projet.langue
+    langue = projet.langue_sortie
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     libelle = f.libelle.get(langue) or f.libelle.get(defaut) or f.code
     titre = cellule(_valeur(f.titre, None, ctx, f"{f.code}, titre")) if f.titre else libelle
@@ -307,6 +307,22 @@ def generer(session: Session, rapport: Rapport) -> list[Page]:
     return resultat
 
 
+def _noms_page(projet: Projet, f: Formulaire, contenu: dict[str, Any]) -> dict[str, str]:
+    """Nom d'une page de rapport : le titre généré ; sans titre calculé par le formulaire, le libellé du formulaire
+    (et le groupe) dans chaque langue du projet, pour que le cartouche, les signets et le sommaire d'un PDF sorti dans
+    une autre langue (« PDF-Ausgabesprache ») nomment la page dans cette langue."""
+    from tableau.db.traduction import langues_du_projet
+
+    noms = {projet.langue: contenu["titre"]}
+    if f.titre is None:
+        defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
+        groupe = contenu.get("groupe")
+        for langue in langues_du_projet(projet):
+            libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
+            noms.setdefault(langue, f"{libelle} {groupe}" if groupe else libelle)
+    return noms
+
+
 def _ecrire_pages(session: Session, rapport: Rapport, f: Formulaire, contenus: list[dict[str, Any]]) -> list[Page]:
     projet = rapport.projet
     for p in list(rapport.pages):
@@ -315,7 +331,8 @@ def _ecrire_pages(session: Session, rapport: Rapport, f: Formulaire, contenus: l
     session.expire(rapport, ["pages"])
     nouvelles = []
     for k, contenu in enumerate(contenus):
-        p = creer_page(session, projet, numero_suivant(rapport.numero, k), nom=contenu["titre"], structure=rapport.structure,
+        p = creer_page(session, projet, numero_suivant(rapport.numero, k), nom=_noms_page(projet, f, contenu),
+                       structure=rapport.structure,
                        type_="rapport", cartouche=f.cartouche)
         p.rapport = rapport
         p.contenu = contenu

@@ -47,15 +47,40 @@ tableau --acteur DR rapport figer demo DEMO 2 --degeler
 The parts list groups the parts of the project's devices (device tags, quantity, designation, manufacturer, part
 number, supplier), accessories included. A function in **external representation** does not appear in it.
 
-Each line carries an **item number** (EPLAN's "item number", column `numero_position` of the forms): 1, 2, 3… in the
-order of the parts list, **the same for the same part**, like EPLAN's setting "same number for identical devices". It
-is calculated at each generation, not entered: there is no renumbering dialog (start value, increment, restart per
-structure). A discontinued part is marked in it (column `abandonne`).
+Each line carries an **item number** (EPLAN's "item number", column `numero_position` of the forms). As long as no
+numbering was run, it is calculated: 1, 2, 3… in the order of the parts list, **the same for the same part**, like
+EPLAN's setting "same number for identical devices". A discontinued part is marked in it (column `abandonne`).
 
 It can also be calculated on the command line (the item number at the start of the line):
 
 ```
 uv run tableau nomenclature demo DEMO --regrouper
+```
+
+### Numbering items {#numeroter-les-positions}
+
+**Project › Number items…** (EPLAN's item numbering) sets the numbers:
+
+- **Start value** and **increment** (`10, 20, 30…` with start 10 and increment 10);
+- **Same number for identical parts** (checked by default); unchecked, each item (device tag and part) gets its own
+  number;
+- **Restart numbering**: not activated, at each structure (`=A1+S01`), at each plant (`=`) or at each mounting
+  location (`+`): numbering starts again from the start value in each group;
+- **Number**: all items, or only those without a stored number (the others keep theirs).
+
+**Preview…** opens a second dialog, one line per item (current number, part, device tags): the proposed number can
+still be edited, like the target column of EPLAN's preview. **Apply** stores the numbers with the project (**Undo**
+removes them). Parts-list reports take them over at the next update. An item added later gets, when calculated, the
+first free number of its group; numbering again (only items without a number) fixes it. The **Clear the stored
+numbers** box (offered when numbers are stored) goes back to calculated numbers.
+
+On the command line, the preview shows the key of each item, used to enter a number:
+
+```
+uv run tableau positions demo DEMO --depart 10 --pas 10 --simuler
+uv run tableau --acteur DR positions demo DEMO --depart 10 --pas 10 --numero "|volta:RL-24-1W=5"
+uv run tableau --acteur DR positions demo DEMO --reglage      # settings of the last numbering
+uv run tableau --acteur DR positions demo DEMO --effacer      # back to calculated numbers
 ```
 
 ## Lists for the spreadsheet {#listes-pour-le-tableur}

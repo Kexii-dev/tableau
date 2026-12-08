@@ -17,7 +17,9 @@ Montageaufbau-Seite) erzeugt das PDF des Projekts.
   mehrsprachigen Texte (Seitennamen, Betriebsmittelbeschriftungen, Funktionstexte, freie Texte, Schriftfeld,
   Lesezeichen) erscheinen in dieser Sprache; ein Text ohne Übersetzung bleibt in der Projektsprache (zuerst
   **Extras › Projekt übersetzen**, siehe [Übersetzung](12-traduction.md)). Die Datei erhält das Sprachkürzel
-  (`P1-de.pdf`). Auswertungsseiten behalten den in der Projektsprache erzeugten Inhalt.
+  (`P1-de.pdf`). Auswertungsseiten werden für das PDF in dieser Sprache neu berechnet (Titel, Bezeichnungen,
+  Beschriftungen, Dezimaltrennzeichen), ohne das Projekt zu ändern; eine **eingefrorene** Auswertung, oder eine, deren
+  Seitenzahl sich seit der Erzeugung geändert hat (zu aktualisieren), behält ihren Inhalt.
 
 Im PDF bleiben die Querverweise und das Inhaltsverzeichnis **anklickbar**, und es zeigt die Revisionswolken, wenn sie
 eingeblendet sind.

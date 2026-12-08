@@ -89,7 +89,13 @@ overridden, the hidden or the discontinued ones.
 EPLAN's parts management. `name` is a property of the part (`fabricant`, `reference`, `categorie`, `fixation`,
 `classe_etim`, `classe_eclass`, `abandonne`, `masque`, `remplacant`) or an attribute (`In`, `Un`, `couleur`…); `op` is
 `=`, `!=`, `<`, `<=`, `>`, `>=` or `~` (contains). Examples: `In>=16` (numeric, the unit is ignored),
-`fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`.
+`fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`. The `fonction` criterion (EPLAN's "function template")
+searches the part's function template: code, label or name of one of its functions (`fonction=contact_no`,
+`fonction~bobine`, `fonction!=borne`; operators `=`, `!=`, `~`).
+
+**Filter scheme** (below the property filter): **+** saves the search, the origin filter and the property filter under
+a name; choosing a scheme in the list restores them; **✕** deletes it. Like EPLAN's filter schemes, they are kept for
+the user (in their browser), per profile.
 
 Right-click a part (or **Shift+F10**, Menu key; **Del** to delete):
 

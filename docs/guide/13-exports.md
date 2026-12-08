@@ -16,7 +16,9 @@ projet.
   textes multilingues (noms de pages, libellés des appareils, textes des fonctions, textes libres, cartouche,
   signets) s'y écrivent ; un texte sans traduction garde la langue du projet (**Outils › Traduire le projet** d'abord,
   voir [Traduction](12-traduction.md)). Le fichier prend le suffixe de la langue (`P1-de.pdf`). Les pages de rapport
-  gardent le contenu généré dans la langue du projet.
+  sont recalculées dans cette langue pour le PDF (titres, désignations, libellés, séparateur décimal), sans changer le
+  projet ; un rapport **figé**, ou dont le nombre de pages a changé depuis la génération (à actualiser), garde son
+  contenu.
 
 Le PDF garde les renvois croisés et le sommaire **cliquables**, et montre les nuages de révision s'ils sont affichés.
 

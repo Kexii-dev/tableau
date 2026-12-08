@@ -441,6 +441,9 @@ rapports, API.
                                         (écrit sur les points de définition du potentiel : numéro P3, nom ou une de ses
                                          bornes ; valeur vide : effacée)
     tableau nomenclature PROFIL PROJET [--structure +S01] [--regrouper]
+    tableau positions PROFIL PROJET [--depart N] [--pas N] [--par-position] [--reprise aucune|structure|=|+]
+                                    [--manquants] [--numero CLE=N]… [--simuler] [--effacer] [--reglage]
+                                        (numéros de position de la nomenclature, Positionsnummerierung d'EPLAN)
     tableau revision creer PROFIL PROJET DESCRIPTION [--evenement brouillon|validation|refonte]
     tableau revision figer PROFIL PROJET
     tableau revision viser PROFIL PROJET ETAPE [--initiales X] [--indice I]
@@ -3197,6 +3200,36 @@ def cmd_nomenclature(session, args) -> int:
         print(f"{l.numero_position:>3}  {reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}"
               + (tr("cli.nomenclature.abandonne", remplacant=l.remplacant or "—") if l.abandonne else ""))
     _afficher(n.constats)
+    return 0
+
+
+@_ecrire
+def cmd_positions(session, args) -> int:
+    """Numérotation des positions de la nomenclature (« Positionsnummerierung » d'EPLAN)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.nomenclature import ReglagePositions, effacer_positions, numeroter_positions, reglage_positions
+
+    p = _projet(session, args)
+    if args.effacer:
+        effacer_positions(session, p)
+        print(tr("cli.positions.efface"))
+        return 0
+    if args.reglage:
+        print(tr("cli.positions.reglage", **reglage_positions(p)))
+        return 0
+    reglage = ReglagePositions(args.depart, args.pas, not args.par_position, args.reprise)
+    numeros = {}
+    for x in args.numero or []:
+        cle, sep, n = x.rpartition("=")
+        if not sep:
+            raise ErreurDepot(msg("refus.positions.numero", cle=x, valeur=""))
+        numeros[cle] = n
+    r = numeroter_positions(session, p, reglage, "manquants" if args.manquants else "tout", args.simuler, numeros)
+    d = r.en_dict()
+    for x in r.positions:
+        print(tr("cli.positions.ligne", avant=x["avant"] if x["avant"] is not None else "—", apres=x["apres"],
+                 cle=x["cle"], reperes=", ".join(x["reperes"])))
+    print(tr("cli.positions.apercu" if r.simule else "cli.positions.ecrit", n=len(r.positions), c=d["changements"]))
     return 0
 
 
@@ -6064,6 +6097,22 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--structure")
     x.add_argument("--regrouper", action="store_true")
     x.set_defaults(fn=cmd_nomenclature)
+
+    x = s.add_parser("positions", help="numéroter les positions de la nomenclature (Positionsnummerierung)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--depart", type=int, default=1, help="valeur de départ (1)")
+    x.add_argument("--pas", type=int, default=1, help="pas (1)")
+    x.add_argument("--par-position", action="store_true",
+                   help="un numéro par position ; sinon le même numéro pour un même article")
+    x.add_argument("--reprise", choices=("aucune", "structure", "=", "+"), default="aucune",
+                   help="reprendre la numérotation à chaque structure, fonction (=) ou lieu (+)")
+    x.add_argument("--manquants", action="store_true", help="garder les numéros enregistrés, numéroter les autres")
+    x.add_argument("--numero", action="append", metavar="CLE=N", help="numéro saisi pour une position (clé de l'aperçu)")
+    x.add_argument("--simuler", action="store_true", help="aperçu : rien n'est écrit")
+    x.add_argument("--effacer", action="store_true", help="oublier les numéros enregistrés (numéros calculés)")
+    x.add_argument("--reglage", action="store_true", help="afficher le réglage de la dernière numérotation")
+    x.set_defaults(fn=cmd_positions, ecrit=True)
 
     rev = s.add_parser("revision", help="révisions : création, figer, visas, révisions de page, comparaison").add_subparsers(dest="action", required=True)
     x = rev.add_parser("creer", help="ouvrir une révision (brouillon)")

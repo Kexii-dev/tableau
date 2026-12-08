@@ -16,8 +16,9 @@ the PDF of the project.
 - **Output language**: the project language, or another of its languages (EPLAN's PDF output language). The
   multilingual texts (page names, device labels, function texts, free texts, title block, bookmarks) are written in
   it; a text without a translation keeps the project language (**Tools › Translate the project** first, see
-  [Translation](12-traduction.md)). The file gets the language suffix (`P1-de.pdf`). Report pages keep the content
-  generated in the project language.
+  [Translation](12-traduction.md)). The file gets the language suffix (`P1-de.pdf`). Report pages are recalculated in
+  that language for the PDF (titles, designations, labels, decimal separator), without changing the project; a
+  **frozen** report, or one whose page count changed since it was generated (to be updated), keeps its content.
 
 The PDF keeps the cross-references and the table of contents **clickable**, and shows the revision clouds if they are
 displayed.

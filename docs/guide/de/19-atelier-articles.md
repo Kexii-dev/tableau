@@ -94,6 +94,13 @@ Filter der Artikelverwaltung von EPLAN. `Name` ist eine Eigenschaft des Artikels
 `categorie`, `fixation`, `classe_etim`, `classe_eclass`, `abandonne`, `masque`, `remplacant`) oder eine
 technische Eigenschaft (`In`, `Un`, `couleur`…); `Operator` ist `=`, `!=`, `<`, `<=`, `>`, `>=` oder `~` (enthält).
 Beispiele: `In>=16` (numerisch, die Einheit wird übergangen), `fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`.
+Das Kriterium `fonction` («Funktionsschablone» von EPLAN) sucht in der Funktionsschablone des Artikels: Code,
+Beschriftung oder Name einer seiner Funktionen (`fonction=contact_no`, `fonction~bobine`, `fonction!=borne`;
+Operatoren `=`, `!=`, `~`).
+
+**Filterschema** (unter dem Eigenschaftsfilter): **+** speichert Suche, Herkunftsfilter und Eigenschaftsfilter unter
+einem Namen; ein Schema in der Liste wählen stellt sie wieder her; **✕** löscht es. Wie die Filterschemas von EPLAN
+werden sie für den Benutzer gespeichert (in seinem Browser), je Profil.
 
 Rechtsklick auf einen Artikel (oder **Umschalt+F10**, Menütaste; **Entf** zum Löschen):
 
