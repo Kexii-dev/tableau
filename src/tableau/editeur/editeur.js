@@ -150,7 +150,7 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
-    navigateur_connexions: "Navigateur des connexions", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
+    navigateur_connexions: "Navigateur des connexions", sans_structure: "(sans structure)", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
     sens_aucun: "les deux", maitre_bus: "Maître", col_relie_a: "Relié à", col_cable_bus: "Câble de bus", relier_ports: "Relier",
@@ -885,7 +885,7 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
-    navigateur_connexions: "Verbindungs-Navigator", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
+    navigateur_connexions: "Verbindungs-Navigator", sans_structure: "(ohne Struktur)", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
     sens_aucun: "beide", maitre_bus: "Master", col_relie_a: "Verbunden mit", col_cable_bus: "Buskabel", relier_ports: "Verbinden",
@@ -1616,7 +1616,7 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
-    navigateur_connexions: "Connection navigator", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
+    navigateur_connexions: "Connection navigator", sans_structure: "(no structure)", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
     sens_aucun: "both", maitre_bus: "Master", col_relie_a: "Connected to", col_cable_bus: "Bus cable", relier_ports: "Connect",
@@ -5083,7 +5083,11 @@ function vueListe(cfg) {
 }
 
 /** Vue arbre ou liste d'un navigateur qui a les deux (appareils, implantation), retenue par utilisateur. */
-function vueDe(nav) { return lireReglages(nav).vue === "liste" ? "liste" : "arbre"; }
+const VUE_PAR_DEFAUT = { connexions: "liste" };
+function vueDe(nav) {
+  const v = lireReglages(nav).vue;
+  return v === "liste" || v === "arbre" ? v : VUE_PAR_DEFAUT[nav] || "arbre";
+}
 function marquerVues() {
   for (const v of document.querySelectorAll(".vues")) {
     const vue = vueDe(v.dataset.nav);
@@ -5455,8 +5459,14 @@ async function modifierPotentiel(p) {
 
 async function afficherConnexions() {
   const liste = await chargerListe(`/projets/${etat.projet}/connexions`);
-  if (!liste) { $("#connexions-liste").replaceChildren(); return; }
+  const arbre = vueDe("connexions") === "arbre";
+  $("#connexions-liste").hidden = arbre;
+  $("#connexions-arbre").hidden = !arbre;
+  if (!liste) { $("#connexions-liste").replaceChildren(); $("#connexions-arbre").replaceChildren(); return; }
   const id = (c) => `${c.de}\u2192${c.vers}`;
+  const menu = (lignes, c) => ({ type: "connexion", objet: { type: "connexion", ligne: c, connexions: lignes.length ? lignes : [c],
+                                 entete: { titre: c.numero || `${c.de} → ${c.vers}`, mono: true, sous: [c.potentiel, c.couleur].filter(Boolean).join(" · ") } } });
+  if (arbre) { arbreConnexions(liste, menu); return; }
   const colonnes = [
     colonne("numero", t("col_numero"), (c) => c.numero),
     colonne("de", t("col_de"), (c) => c.de),
@@ -5471,13 +5481,79 @@ async function afficherConnexions() {
   ];
   vueListe({ nav: "connexions", hote: $("#connexions-liste"), lignes: liste, id, vide: "aucune_connexion", colonnes,
              surClic: (c) => allerConnexion(c), ouvrir: (c) => etat.ecriture && modifierConnexions([c]),
-             menu: (choisis, c) => {
-               const lignes = liste.filter((x) => choisis.some((y) => id(y) === id(x)));
-               return { type: "connexion", objet: { type: "connexion", ligne: c, connexions: lignes.length ? lignes : [c],
-                        entete: { titre: c.numero || `${c.de} → ${c.vers}`, mono: true, sous: [c.potentiel, c.couleur].filter(Boolean).join(" · ") } } };
-             },
+             menu: (choisis, c) => menu(liste.filter((x) => choisis.some((y) => id(y) === id(x))), c),
              actions: [{ texte: t("modifier_selection"), ecriture: true,
                          faire: (ids) => modifierConnexions(liste.filter((c) => ids.includes(id(c)))) }] });
+}
+
+/** Vue arbre du navigateur des connexions, comme EPLAN : par structure, puis par appareil, chaque connexion sous sa
+ *  source et sous sa cible (une fois si les deux bouts sont sur le même appareil). Même filtre que la vue liste ; clic :
+ *  aller au graphique ; double-clic : propriétés ; clic droit : le menu de la connexion. */
+function arbreConnexions(liste, menu) {
+  const hote = $("#connexions-arbre");
+  const filtre = document.createElement("input");
+  filtre.type = "search";
+  filtre.className = "filtre-liste";
+  filtre.placeholder = t("filtrer");
+  filtre.value = lireReglages("connexions").filtre || "";
+  const ul = document.createElement("ul");
+  ul.className = "arbre-connexions";
+  hote.replaceChildren(filtre, ul);
+  const structures = Object.fromEntries((etat.schema?.appareils || []).map((a) => [a.repere, a.structure || ""]));
+  const trier = (cles) => [...cles].sort((a, b) => comparerValeurs(a, b, 1));
+  function rendre() {
+    const f = filtre.value.trim().toLowerCase();
+    const garde = (c) => !f || [c.numero, c.de, c.vers, c.potentiel, c.couleur].some((v) => String(v ?? "").toLowerCase().includes(f));
+    const groupes = new Map();
+    for (const c of liste.filter(garde)) {
+      for (const rep of new Set([c.de_appareil, c.vers_appareil])) {
+        const st = structures[rep] ?? "";
+        if (!groupes.has(st)) groupes.set(st, new Map());
+        const aps = groupes.get(st);
+        if (!aps.has(rep)) aps.set(rep, []);
+        aps.get(rep).push(c);
+      }
+    }
+    ul.replaceChildren();
+    if (!groupes.size) {
+      const li = document.createElement("li");
+      li.className = "vide";
+      li.textContent = t(liste.length ? "aucun_resultat" : "aucune_connexion");
+      ul.append(li);
+    }
+    const noeud = (texte, ouvert, enfants) => {
+      const li = document.createElement("li");
+      const d = document.createElement("details");
+      d.open = ouvert;
+      const sm = document.createElement("summary");
+      sm.textContent = texte;
+      const sous = document.createElement("ul");
+      sous.append(...enfants);
+      d.append(sm, sous);
+      li.append(d);
+      return li;
+    };
+    for (const st of trier(groupes.keys())) {
+      const aps = groupes.get(st);
+      ul.append(noeud(st || t("sans_structure"), true, trier(aps.keys()).map((rep) => {
+        const cx = aps.get(rep).map((c) => {
+          const li = document.createElement("li");
+          li.className = "cx";
+          li.textContent = `${c.numero || "—"}  ${c.de} → ${c.vers}`;
+          li.title = [c.potentiel, c.couleur, c.section ? `${nombreSaisi(c.section)} mm²` : ""].filter(Boolean).join(" · ");
+          li.onclick = () => allerConnexion(c);
+          if (etat.ecriture) li.ondblclick = () => modifierConnexions([c]);
+          li._contexte = () => menu([c], c);
+          return li;
+        });
+        const r = rep.startsWith(st) ? rep.slice(st.length) : rep;
+        return noeud(`${r} (${cx.length})`, !!f, cx);
+      })));
+    }
+    listeAuClavier(ul, "summary, li.cx");
+  }
+  filtre.oninput = () => { ecrireReglages("connexions", { filtre: filtre.value }); rendre(); };
+  rendre();
 }
 
 /** Connexion du navigateur : son point de définition sélectionné, sinon sa page avec un repère sur son premier tronçon. */
@@ -15102,7 +15178,9 @@ for (const v of document.querySelectorAll(".vues")) {
     b.onclick = () => {
       ecrireReglages(v.dataset.nav, { vue: b.dataset.vue });
       marquerVues();
-      if (v.dataset.nav === "appareils") afficherAppareils(); else afficherImplantation();
+      if (v.dataset.nav === "appareils") afficherAppareils();
+      else if (v.dataset.nav === "connexions") afficherConnexions();
+      else afficherImplantation();
     };
   }
 }

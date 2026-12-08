@@ -1750,6 +1750,7 @@ cli.liaisons.numeroter.bornes: 'désignations de borne écrasées : {liste}'
 cli.liaisons.numeroter.interruptions: 'clés d''interruption écrasées : {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'clés d''interruption gardées (numéro déjà clé d''autres interruptions) : {liste}'
 cli.liaisons.lister.pont: (pont)
+cli.liaisons.lister.sans_structure: (sans structure)
 cli.liaisons.definir.paire: paire {paire}
 cli.liaisons.definir.definition: 'définition de liaison sur {page} ({x}, {y}) : {valeurs}'
 cli.liaisons.dessiner.ligne: ligne de liaison sur {page} {trace}
@@ -2476,6 +2477,7 @@ aide.liaisons.modifier.-numero: "numéro (vide : effacé)"
 aide.liaisons.modifier.-type_conducteur: "type de conducteur"
 aide.liaisons.interruptions: "navigateur des interruptions : nom, page, potentiel, renvois"
 aide.liaisons.lister: "connexions avec numéro, couleur et section effectifs"
+aide.liaisons.lister.-arbre: "vue arbre : par structure puis par appareil, chaque connexion sous sa source et sous sa cible"
 aide.liaisons.dessiner: "ligne de liaison dessinée entre deux points de connexion (alignés ou non)"
 aide.liaisons.dessiner.-coude: "coude de la ligne (répétable, du premier bout vers le second)"
 aide.liaisons.definir: "point de définition de liaison : numéro, couleur, section, type, paire, externe"

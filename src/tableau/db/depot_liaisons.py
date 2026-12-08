@@ -42,6 +42,7 @@ par tronçon, un par page ou aux deux bouts. **Remise à zéro du compteur** (`r
 
 from __future__ import annotations
 
+import re
 import uuid
 from fnmatch import fnmatchcase
 from typing import Literal
@@ -552,5 +553,26 @@ def interruptions_du_projet(session: Session, projet: Projet) -> list[dict]:
     return sortie
 
 
-__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "connexion_par_bouts", "interruptions_du_projet", "modifier_connexion",
+def _cle_naturelle(texte: str) -> tuple:
+    return tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"(\d+)", texte) if x)
+
+
+def arbre_connexions(session: Session, projet: Projet, sc: SchemaCalcule | None = None) -> list[dict]:
+    """Vue arbre du navigateur des connexions (« Verbindungen » d'EPLAN) : par structure, puis par appareil, chaque
+    connexion **sous sa source et sous sa cible** (une seule fois quand les deux bouts sont sur le même appareil).
+    Structures et repères en ordre naturel (`-K2` avant `-K10`), connexions dans l'ordre de lecture ; les connexions
+    externes n'y sont pas, comme dans la vue liste. Rend `[{structure, appareils: [{repere, connexions}]}]`."""
+    sc = sc or calculer_schema(session, projet, nuages=False)
+    structures = {ap.repere: texte_structure(ap) for ap in projet.appareils}
+    par_appareil: dict[str, list[graphe.Connexion]] = {}
+    for c in sorted(sc.connexions_listees(), key=lambda c: (c.a.ordre, c.b.ordre)):
+        for repere in dict.fromkeys((c.a.appareil, c.b.appareil)):
+            par_appareil.setdefault(repere, []).append(c)
+    arbre: dict[str, list[dict]] = {}
+    for repere in sorted(par_appareil, key=_cle_naturelle):
+        arbre.setdefault(structures.get(repere, ""), []).append({"repere": repere, "connexions": par_appareil[repere]})
+    return [{"structure": st, "appareils": arbre[st]} for st in sorted(arbre, key=_cle_naturelle)]
+
+
+__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "arbre_connexions", "connexion_par_bouts", "interruptions_du_projet", "modifier_connexion",
            "numeroter_liaisons", "place_connexion", "reseaux"]

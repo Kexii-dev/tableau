@@ -1248,3 +1248,11 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
    d'« aller au graphique » (retiré par le script après 1,6 s, sans animation) sur une connexion sans point de définition. */
 table.liste tbody tr.seule td:first-child { text-decoration: underline wavy var(--avert); }
 #page svg .repere-passe { fill: none; stroke: var(--selection); stroke-width: .8; pointer-events: none; }
+
+/* Navigateur des connexions, vue arbre (structure › appareil › connexions, comme EPLAN). */
+.arbre-connexions, .arbre-connexions ul { list-style: none; margin: 0; padding-left: var(--e3, 12px); }
+.arbre-connexions { padding-left: 0; }
+.arbre-connexions summary { cursor: pointer; font-family: ui-monospace, monospace; }
+.arbre-connexions li.cx { cursor: pointer; padding: 1px 4px; font-family: ui-monospace, monospace; font-size: var(--t-xs); white-space: nowrap; }
+.arbre-connexions li.cx:hover, .arbre-connexions li.cx:focus, .arbre-connexions summary:focus { background: var(--survol); }
+.arbre-connexions li.vide { color: var(--texte-2); }

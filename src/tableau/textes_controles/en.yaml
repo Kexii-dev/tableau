@@ -1749,6 +1749,7 @@ cli.liaisons.numeroter.bornes: 'terminal designations overwritten: {liste}'
 cli.liaisons.numeroter.interruptions: 'interruption point keys overwritten: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'interruption point keys kept (number already the key of other interruption points): {liste}'
 cli.liaisons.lister.pont: (jumper)
+cli.liaisons.lister.sans_structure: (no structure)
 cli.liaisons.definir.paire: pair {paire}
 cli.liaisons.definir.definition: 'connection definition point on {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: connection line on {page} {trace}
@@ -2475,6 +2476,7 @@ aide.liaisons.modifier.-numero: "number (empty: cleared)"
 aide.liaisons.modifier.-type_conducteur: "wire type"
 aide.liaisons.interruptions: "interruption point navigator: name, page, potential, cross-references"
 aide.liaisons.lister: "connections with effective number, colour and cross-section"
+aide.liaisons.lister.-arbre: "tree view: by structure, then by device, each connection under its source and under its target"
 aide.liaisons.dessiner: "connection line drawn between two connection points (aligned or not)"
 aide.liaisons.dessiner.-coude: "bend of the line (repeatable, from the first end to the second)"
 aide.liaisons.definir: "connection definition point: number, colour, cross-section, type, pair, external"

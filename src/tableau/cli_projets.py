@@ -420,7 +420,7 @@ rapports, API.
     tableau liaisons numeroter PROFIL PROJET [--tout] [--pages 2,3] [--simuler]
                                                                         (numérotation des liaisons, selon le standard ;
                                                                          --simuler : aperçu avant / après)
-    tableau liaisons lister PROFIL PROJET                               (connexions : numéro, de, vers, couleur, section)
+    tableau liaisons lister PROFIL PROJET [--arbre]                     (connexions : numéro, de, vers, couleur, section ; arbre par structure et appareil)
     tableau liaisons modifier PROFIL PROJET DE VERS [--numero N] [--couleur C] [--section S] [--type T]
                                                                         (propriétés d'une connexion, écrites sur ses points
                                                                          de définition, comme le navigateur des connexions)
@@ -3045,7 +3045,18 @@ def cmd_liaisons_lister(session, args) -> int:
     from tableau.cli import _afficher
     from tableau.db.depot_schemas import calculer_schema
 
-    sc = calculer_schema(session, _projet(session, args))
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    if getattr(args, "arbre", False):
+        from tableau.db.depot_liaisons import arbre_connexions
+
+        for n in arbre_connexions(session, p, sc):
+            print(n["structure"] or tr("cli.liaisons.lister.sans_structure"))
+            for a in n["appareils"]:
+                print(f"  {a['repere']}")
+                for c in a["connexions"]:
+                    print(f"    {c.numero or '—':<10} {c.a.designation} → {c.b.designation}  {c.potentiel.libelle}".rstrip())
+        return 0
     for c in sorted(sc.connexions_listees(), key=lambda c: (c.a.ordre, c.b.ordre)):
         section = f"{nombre_texte(c.section)} mm²" if c.section else ""
         print(f"{c.numero or '—':<10} {c.a.designation:<20} {c.b.designation:<20} {c.potentiel.libelle:<20} "
@@ -5993,6 +6004,8 @@ def ajouter_commandes(s) -> None:
     x = li.add_parser("lister", help="connexions avec numéro, couleur et section effectifs")
     x.add_argument("profil")
     x.add_argument("projet")
+    x.add_argument("--arbre", action="store_true",
+                   help="vue arbre : par structure puis par appareil, chaque connexion sous sa source et sous sa cible")
     x.set_defaults(fn=cmd_liaisons_lister)
     x = li.add_parser("dessiner", help="ligne de liaison dessinée entre deux points de connexion (alignés ou non)")
     for a in ("profil", "projet", "page"):

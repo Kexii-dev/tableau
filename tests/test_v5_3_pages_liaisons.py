@@ -90,3 +90,55 @@ def test_cli_remplacements(base, capsys):
     assert ins[:8] in out and "page-alimentation" not in out
     assert main([*db, "--langue", "de", "macro", "inserees", "demo", "P1", "--remplacements"]) == 0
     assert "Platzhalterobjekt bei (60; 40)" in capsys.readouterr().out
+
+
+# --- navigateur des connexions : vue arbre (E-06-014) -------------------------------------------------------------
+
+
+def test_arbre_connexions(session):
+    from tableau.db.depot_liaisons import arbre_connexions
+    from tableau.db.depot_schemas import calculer_schema
+
+    from .test_liaisons import A1, G1P, K11, X1
+    from .test_schemas import _schema, projet_demo
+
+    projet = projet_demo(session)
+    _schema(session, projet)
+    sc = calculer_schema(session, projet)
+    arbre = arbre_connexions(session, projet, sc)
+    assert [n["structure"] for n in arbre] == ["=A1+S01"]
+    aps = {a["repere"]: [(c.a.designation, c.b.designation) for c in a["connexions"]] for a in arbre[0]["appareils"]}
+    assert list(aps) == ["=A1+S01-G1", "=A1+S01-K1", "=A1+S01-X1"]  # ordre naturel des repères
+    # Chaque connexion sous sa source et sous sa cible.
+    assert (G1P, A1) in aps["=A1+S01-G1"] and (G1P, A1) in aps["=A1+S01-K1"]
+    assert (X1, K11) in aps["=A1+S01-X1"] and (X1, K11) in aps["=A1+S01-K1"]
+    toutes = {(c.a.designation, c.b.designation) for c in sc.connexions_listees()}
+    assert {x for l in aps.values() for x in l} == toutes
+    assert all(len(l) == len(set(l)) for l in aps.values())  # une seule fois par appareil
+
+
+def test_api_cli_arbre_connexions(fabrique, url_base, capsys):
+    from tableau.api import creer_app
+    from tableau.cli import main
+
+    from .test_liaisons import A1, G1P
+    from .test_schemas import _schema, projet_demo
+
+    with ouvrir_session(fabrique, "test") as s:
+        projet = projet_demo(s)
+        _schema(s, projet)
+        s.commit()
+        ident = str(projet.id)
+    c = TestClient(creer_app(url_base, acteur="DR", ecriture=True))
+    arbre = c.get(f"/projets/{ident}/connexions/arbre").json()
+    assert arbre[0]["structure"] == "=A1+S01"
+    g1 = next(a for a in arbre[0]["appareils"] if a["repere"] == "=A1+S01-G1")
+    assert (G1P, A1) in [(x["de"], x["vers"]) for x in g1["connexions"]]
+    liste = c.get(f"/projets/{ident}/connexions").json()
+    ligne = next(x for x in liste if (x["de"], x["vers"]) == (G1P, A1))
+    assert (ligne["de_appareil"], ligne["vers_appareil"]) == ("=A1+S01-G1", "=A1+S01-K1")
+    capsys.readouterr()
+    assert main(["--db", url_base, "--acteur", "DR", "liaisons", "lister", "demo", "P1", "--arbre"]) == 0
+    lignes = capsys.readouterr().out.splitlines()
+    assert lignes[0] == "=A1+S01" and "  =A1+S01-G1" in lignes
+    assert sum(f"{G1P} → {A1}" in x for x in lignes) == 2  # sous -G1 et sous -K1

@@ -3,7 +3,7 @@
 article de plusieurs bornes, propriétés de plusieurs bornes `PATCH /appareils/{id}/bornes`, suppression d'une borne ou
 d'une broche `DELETE /fonctions/{id}`) ;
 numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": "manquants"|"tout", "pages", "simuler"}`) ;
-navigateur des connexions (`GET /projets/{id}/connexions`, propriétés `PATCH /projets/{id}/connexions`, corps
+navigateur des connexions (`GET /projets/{id}/connexions`, vue arbre `GET /projets/{id}/connexions/arbre`, propriétés `PATCH /projets/{id}/connexions`, corps
 `{"connexions": [[de, vers]…], "numero", "couleur", "section", "type_conducteur"}`) et des interruptions
 (`GET /projets/{id}/interruptions`) ;
 numérotation des repères d'appareil (`/projets/{id}/numeroter-reperes`, corps `{"mode", "structure", "simuler"}`, et pour
@@ -1219,7 +1219,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.get("/projets/{ident}/connexions")
     def connexions(ident: str, s: L) -> list[dict[str, Any]]:
-        """Liste de liaisons et navigateur des connexions ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel),
+        """Liste de liaisons et navigateur des connexions ; `de_appareil`, `vers_appareil` : repères des appareils des deux
+        bouts (vue arbre : chaque connexion sous sa source et sous sa cible) ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel),
         `routage` son état ; `pages`, `cible` (« aller au graphique »), `definitions` : où la connexion est dessinée
         (`depot_liaisons.place_connexion`)."""
         from tableau.db.depot_liaisons import _definitions_par_segment, place_connexion
@@ -1234,12 +1235,23 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             if c in sc.connexions_externes:  # connexion externe (blindage, fonction ou connexion externe) : hors du navigateur, comme EPLAN
                 continue
             sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "numero_potentiel": c.potentiel.numero,
-                           "type": c.type, "de": c.a.designation,
-                           "vers": c.b.designation, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
+                           "type": c.type, "de": c.a.designation, "de_appareil": c.a.appareil,
+                           "vers": c.b.designation, "vers_appareil": c.b.appareil, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
                            "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
                            "routage": None if not f else "perime" if f["perime"] else f["statut"],
                            **place_connexion(sc, c, definitions)})
         return sortie
+
+    @app.get("/projets/{ident}/connexions/arbre")
+    def arbre_connexions(ident: str, s: L) -> list[dict[str, Any]]:
+        """Vue arbre du navigateur des connexions : par structure puis par appareil, chaque connexion sous sa source et
+        sous sa cible (`depot_liaisons.arbre_connexions`) ; une connexion : `de`, `vers`, `numero`, `potentiel`."""
+        from tableau.db.depot_liaisons import arbre_connexions as arbre
+
+        return [{"structure": n["structure"], "appareils": [
+                    {"repere": a["repere"], "connexions": [{"de": c.a.designation, "vers": c.b.designation, "numero": c.numero,
+                                                            "potentiel": c.potentiel.libelle} for c in a["connexions"]]}
+                    for a in n["appareils"]]} for n in arbre(s, objet(s, Projet, ident))]
 
     @app.patch("/projets/{ident}/connexions")
     def modifier_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
