@@ -1,7 +1,8 @@
 # Querverweise {#renvois-croises}
 
 Querverweise werden von selbst berechnet: Sie müssen nichts eingeben. Sie folgen dem Rahmen der Seite (Spalten, oder
-Zeilen bei einem horizontalen Rahmen wie bei NFPA).
+Zeilen bei einem horizontalen Rahmen wie bei NFPA). Ein Objekt **ausserhalb des Rahmens** (im Rand) hat keine
+Spalte: sein Querverweis nennt nur die Seite (`/12`), wie in EPLAN.
 
 ## Spule und Kontakte {#bobine-et-contacts}
 

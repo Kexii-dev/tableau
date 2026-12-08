@@ -11,7 +11,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from tableau.constats import Constat, avertissement, erreur, msg
-from tableau.standard.gabarit import Gabarit
+from tableau.standard.gabarit import Gabarit, Jeton, Litteral
 from tableau.standard.schema import LettreClasse, RegleReperage
 
 # Motifs de lecture par défaut, selon le nom du jeton.
@@ -217,7 +217,18 @@ class Reperage:
         """`-K5` + `A1` → `-K5:A1` ; `-A1` + `X4`, `I1` → `-A1:X4:I1`."""
         return produit + "".join(f"{self.regle.prefixes.borne}{m}" for m in marquages)
 
-    def renvoi(self, folio: int | str, colonne: int | str) -> str:
+    def renvoi(self, folio: int | str, colonne: int | str | None) -> str:
+        """Texte du renvoi (`/21.3`). Sans colonne (objet hors du cadre, comme EPLAN : « pas de colonne »), le jeton
+        `{colonne}` tombe avec le séparateur littéral qui le précède : `/21`, `(21)` pour `({folio}.{colonne})`."""
+        if colonne is None or colonne == "":
+            elements: list = []
+            for e in self.gabarit_renvoi.elements:
+                if isinstance(e, Jeton) and e.nom == "colonne":
+                    if len(elements) > 1 and isinstance(elements[-1], Litteral):
+                        elements.pop()
+                    continue
+                elements.append(e)
+            return self.gabarit_renvoi._formater(tuple(elements), {"folio": folio, "colonne": ""})
         return self.gabarit_renvoi.formater({"folio": folio, "colonne": colonne})
 
     # --- conversion des anciens repères ----------------------------------

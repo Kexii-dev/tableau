@@ -3198,3 +3198,6 @@ aide.bornier.type-potentiel.-type: "potential type; indefini: the category's"
 aide.bornier.type-potentiel.-niveau: "level of the terminal (all levels by default)"
 aide.liaisons.modifier.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil (empty: cleared)"
 aide.liaisons.definir.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil"
+refus.schemas.fleches: 'arrows: {liste} (empty: none)'
+refus.schemas.fleches.type: 'no arrow on a {type_}: line or open polyline only'
+aide.page.dessin.-fleches: "line, open polyline: arrow at the start, the end or both ends, as in EPLAN"

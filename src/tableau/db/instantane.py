@@ -195,6 +195,7 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 + (f"/h{o.taille_texte:g}" if o.taille_texte else "") + (f"/a{o.angle:g}" if o.angle else "")
                 + ("/rempli" if o.rempli else "")
                 + (f"/{o.alignement}" if o.alignement else "")  # alignement (absent avant : pas de faux écart)
+                + (f"/fleches {o.fleches}" if o.fleches else "")  # flèches (idem)
                 + "".join("/ilot " + " ".join(f"{px:g},{py:g}" for px, py in c) for c in o.ilots or [])  # îlots (idem)
                 + (f" {o.contenu}" if o.contenu else "")
                 + (f" <{o.lien}>" if o.lien else "")  # hyperlien (absent avant : pas de faux écart)

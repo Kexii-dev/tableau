@@ -8,7 +8,7 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 28 | 27 | 25 | 22 | 1 | 103 |
+| 30 | 25 | 25 | 22 | 1 | 103 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
@@ -55,11 +55,11 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 | E-06-055 | Position par défaut de la description de l'interruption | non | ❌ | C | |
 | E-06-056 | Réglages « smart connect » : symbole d'interruption par métier | non | ❌ | C | |
 | E-06-057 | Point de faisceau | non | ❌ | C | cf. ecarts-05, faisceaux |
-| E-06-099 | Fenêtre « placer une interruption existante » | saisie de la clé | ◐ | C | la clé se tape ; pas de liste des clés du projet |
+| E-06-099 | Fenêtre « placer une interruption existante » | Liste des noms à la pose et au renommage | ✅ | - | lot V6-3 : `suggestionsInterruption` de `editeur.js` : interruptions sans vis-à-vis (avec leur page), autres interruptions, potentiels ; pas de reprise des propriétés d'une interruption choisie |
 | E-06-058 | Potentiel et signal distincts | signal = potentiel | ◐ | C | aucun nom de signal (`depot_liaisons.py`, portée `signal`) |
 | E-06-059 | Données d'un potentiel (nom, signal, type, valeur, fréquence…) | nom, nature, rôle, tension, couleur, section | ◐ | C | pas de nom de signal, de fréquence, de contre-potentiels |
 | E-06-060 | Point de définition et point de connexion de potentiel | définition seulement | ◐ | C | pas de symbole « source de potentiel » distinct |
-| E-06-061 | Onglet définition de potentiel | fenêtre de la touche P | ◐ | C | pas de liste des noms existants |
+| E-06-061 | Onglet définition de potentiel | Noms de potentiel du projet proposés | ✅ | - | lot V6-3 : `nomsPotentiels` de `editeur.js` dans la fenêtre de la touche P et le navigateur des potentiels |
 | E-06-064 | Navigateur des potentiels, signaux, réseaux | potentiels ✅ | ◐ | C | ni signaux ni réseaux |
 | E-06-067 | Réseau et connexion par réseau | portée de numérotation | ◐ | C | réseau calculé pour la numérotation (`reseau`) ; pas d'objet réseau |
 | E-06-068 | Fonctions qui prolongent ou isolent un réseau | extension de réseau | ◐ | C | `extension_reseau` (bornes, fiches, définitions) |

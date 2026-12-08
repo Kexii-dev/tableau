@@ -3199,3 +3199,6 @@ aide.bornier.type-potentiel.-type: "type de potentiel ; indefini : celui de la c
 aide.bornier.type-potentiel.-niveau: "étage de la borne (tous les étages par défaut)"
 aide.liaisons.modifier.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil (vide : effacée)"
 aide.liaisons.definir.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil"
+refus.schemas.fleches: 'flèches : {liste} (vide : aucune)'
+refus.schemas.fleches.type: 'pas de flèche sur un {type_} : ligne ou polyligne ouverte seulement'
+aide.page.dessin.-fleches: "ligne, polyligne ouverte : flèche au début, à la fin ou aux deux bouts, comme EPLAN"

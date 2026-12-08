@@ -3198,3 +3198,6 @@ aide.bornier.type-potentiel.-type: "Potenzialtyp; indefini: der der Kategorie"
 aide.bornier.type-potentiel.-niveau: "Etage der Klemme (standardmässig alle Etagen)"
 aide.liaisons.modifier.-section_alternative: "alternativer Querschnitt / Durchmesser: 14 AWG, 250 kcmil (leer: gelöscht)"
 aide.liaisons.definir.-section_alternative: "alternativer Querschnitt / Durchmesser: 14 AWG, 250 kcmil"
+refus.schemas.fleches: 'Pfeile: {liste} (leer: keine)'
+refus.schemas.fleches.type: 'kein Pfeil auf einem {type_}: nur Linie oder offene Polylinie'
+aide.page.dessin.-fleches: "Linie, offene Polylinie: Pfeil am Anfang, am Ende oder an beiden Enden, wie EPLAN"

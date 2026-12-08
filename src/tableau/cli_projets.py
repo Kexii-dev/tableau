@@ -110,6 +110,7 @@ rapports, API.
     tableau page lister PROFIL PROJET
     tableau page dessin PROFIL PROJET PAGE TYPE X Y [--texte T] [--largeur L] [--hauteur H] [--x2 X] [--y2 Y]
                                         [--point X,Y]… [--epaisseur E] [--style S] [--ferme] [--rempli] [--boite REPERE[:FONCTION]]
+                                        [--fleches debut|fin|deux] (flèches d'une ligne ou d'une polyligne ouverte)
                                         [--ilot X,Y;X,Y;X,Y]… (îlots d'une polyligne fermée : surface trouée)
                                         [--taille-texte MM] [--angle DEGRES] [--alignement gauche|centre|droite]
                                         (hauteur, angle et alignement d'un texte, comme EPLAN)
@@ -1528,7 +1529,7 @@ def cmd_page_dessin(session, args) -> int:
         textes.setdefault(p.langue, args.texte)
     o = ajouter_objet(session, pg, args.type, args.x, args.y, args.texte, args.largeur, args.hauteur, args.x2, args.y2,
                       points or None, args.epaisseur, args.style, args.ferme, boite, textes or None, args.lien,
-                      args.taille_texte, args.angle, args.rempli, args.alignement, ilots or None)
+                      args.taille_texte, args.angle, args.rempli, args.alignement, ilots or None, args.fleches)
     print(tr("cli.page.dessin.pose", type=o.type, page=nom_page(pg), x=Nombre(o.x), y=Nombre(o.y),
              boite=msg("cli.page.dessin.boite", boite=args.boite) if boite else "",
              lien=msg("cli.page.dessin.lien", lien=o.lien) if o.lien else ""))
@@ -5296,6 +5297,8 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--ferme", action="store_true", help="polyligne refermée (polygone)")
     x.add_argument("--rempli", action="store_true",
                    help="surface remplie d'une forme fermée (rectangle, cercle, ellipse, polyligne fermée), comme EPLAN")
+    x.add_argument("--fleches", choices=("debut", "fin", "deux"),
+                   help="ligne, polyligne ouverte : flèche au début, à la fin ou aux deux bouts, comme EPLAN")
     x.add_argument("--ilot", action="append", metavar="X,Y;X,Y;X,Y",
                    help="polyligne fermée : îlot (contour intérieur, trois sommets au moins ; répétable) : surface trouée, "
                         "remplie en pair-impair")

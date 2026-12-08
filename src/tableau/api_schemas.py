@@ -91,7 +91,8 @@ types de page : schéma unifilaire (`POST /pages/{id}/placements` avec `conducte
 page de garde (`POST /projets/{id}/pages` avec `type: garde` et `formulaire`) et dessin libre
 (`POST /pages/{id}/objets` : texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne ;
 `PATCH /objets/{id}` : contenu, textes multilingues `textes`, taille, style et épaisseur du trait, hauteur `taille_texte`,
-`angle` et `alignement` (gauche, centre, droite) d'un texte, `rempli` d'une forme fermée) ;
+`angle` et `alignement` (gauche, centre, droite) d'un texte, `rempli` d'une forme fermée, `fleches` (debut, fin, deux)
+d'une ligne ou d'une polyligne ouverte) ;
 rapports en pages (`GET|POST /projets/{id}/rapports`, `POST /projets/{id}/rapports/actualiser`,
 `POST /rapports/{id}/generer`, `POST /rapports/{id}/figer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
 
@@ -3471,7 +3472,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         note ou d'un cadre (site, courriel ou document, comme EPLAN) ; `taille_texte` (mm) et `angle` (degrés, sens
         trigonométrique) d'un texte ou d'une note ; `alignement` (gauche, centre, droite) d'un texte ou d'une note sur son
         point ; `rempli` : surface remplie d'une forme fermée (« Fläche füllen ») ; `ilots` (`[[[x, y], …], …]`) :
-        contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair. Texte spécial
+        contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair ; `fleches` (debut, fin,
+        deux) : flèches d'une ligne ou d'une polyligne ouverte. Texte spécial
         (« Sondertext » d'EPLAN) : `type` `special`, `contenu` sa source (`GET /pages/{id}/sources_texte`)."""
         boite = objet(s, BoiteNoire, str(corps["boite"])) if corps.get("boite") else None
         return ok(ds.ajouter_objet(s, objet(s, Page, ident), corps.get("type", "texte"), nombre(corps, "x"), nombre(corps, "y"),
@@ -3481,7 +3483,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                    corps.get("style") or None, bool(corps.get("ferme", False)), boite,
                                    corps.get("textes") or None, corps.get("lien") or None, corps.get("taille_texte"),
                                    corps.get("angle"), bool(corps.get("rempli", False)), corps.get("alignement") or None,
-                                   corps.get("ilots") or None))
+                                   corps.get("ilots") or None, corps.get("fleches") or None))
 
     # --- Édition : annuler / rétablir, presse-papiers (comme EPLAN) ---------------------------------
 
@@ -3891,6 +3893,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 ds.regler_format(s, o, corps.get("taille_texte", ds.INCHANGE_FORMAT), corps.get("angle", ds.INCHANGE_FORMAT),
                                  corps.get("rempli", ds.INCHANGE_FORMAT), ds.INCHANGE_FORMAT,
                                  corps.get("alignement", ds.INCHANGE_FORMAT))
+            if "fleches" in corps:  # flèches d'une ligne ou d'une polyligne ouverte (vide : aucune)
+                ds.regler_fleches(s, o, corps["fleches"] or None)
             if "style" in corps:
                 if corps["style"] and corps["style"] not in STYLES_TRAIT:
                     raise ErreurDepot(msg("refus.api_schemas.modifier.2", liste=', '.join(STYLES_TRAIT)))

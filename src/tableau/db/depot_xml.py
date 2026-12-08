@@ -566,6 +566,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
     from tableau.db.depot_schemas import nom_page
     from tableau.db.schemas import (
         COTES,
+        FLECHES,
         TYPES_ACCESSOIRE_IMPLANTATION,
         TYPES_BORD_MACRO,
         TYPES_LIAISON,
@@ -729,6 +730,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                             lien=_lien(x, nom), taille_texte=d(x, "taille-texte", False), angle=o(x, "angle"),
                                             rempli=bool(_bool(x.get("rempli"))),
                                             alignement=_alignement(x, nom), ilots=ilots or None,
+                                            fleches=x.get("fleches") if x.get("fleches") in FLECHES else None,
                                             boite=imp.ref(x.get("boite"), BoiteNoire, "<objet> boite", obligatoire=False)))
             elif t == "bord-macro":
                 if (x.get("type") or "fenetre") not in TYPES_BORD_MACRO:

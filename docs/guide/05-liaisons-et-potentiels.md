@@ -30,7 +30,10 @@ de connexion, cliquez ailleurs pour faire des coudes, puis cliquez le second poi
 
 Une interruption porte une **clé** (souvent le nom du potentiel, `L1`, `24V`), demandée à la pose. Deux
 interruptions de même clé sont reliées, même sur deux pages : chacune affiche le renvoi vers l'autre (`/12.3`). Pour
-changer la clé : clic droit › « Renommer l'interruption… ».
+changer la clé : clic droit › « Renommer l'interruption… ». Comme « placer une interruption existante » d'EPLAN, le
+champ de la clé propose les noms du projet : d'abord les interruptions encore **sans vis-à-vis** (avec leur page),
+puis les autres interruptions, puis les potentiels. Le nom d'une définition de potentiel propose de même les noms de
+potentiel du projet.
 
 **Fenêtre › Navigateurs › Navigateur des interruptions** les liste toutes : nom, page, potentiel, renvois (en chaîne ou en étoile, tels que dessinés). Une
 interruption sans vis-à-vis est soulignée. Un clic sélectionne l'interruption sur sa page ; clic droit › « Renommer
