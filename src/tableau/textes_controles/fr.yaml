@@ -2771,3 +2771,19 @@ cli.structure.inutilise: '  (inutilisé)'
 cli.structure.modifier.options: '--code ou --description attendu'
 cli.structure.supprimer.options: 'REPERE ou --inutilises attendu'
 refus.schemas.cadre_structure: 'cadre de structure : structure attendue (=A2+S02, sans &)'
+aide.projet.renommer: "changer le code du projet (Organiser › Renommer d'EPLAN)"
+aide.projet.supprimer: "supprimer définitivement le projet et tout son contenu (droit projet.supprimer)"
+aide.projet.supprimer.-confirmer: "le code du projet retapé : sans lui, seulement le bilan"
+aide.projet.standard: "passer le projet à la version active du standard de son profil"
+aide.projet.standard.-version: "numéro d'une version publiée (défaut : la version active)"
+aide.projet.standard.-simuler: "aperçu : ce qui bloquerait, rien n'est écrit"
+aide.structure.lister: "repères de structure dans leur ordre, inutilisés signalés"
+aide.structure.modifier: "renommer un repère (partout où il sert) ou changer sa description"
+aide.structure.modifier.-code: "nouveau code (sans le signe d'aspect)"
+aide.structure.modifier.-description: "vide : effacée"
+aide.structure.supprimer: "supprimer un repère inutilisé, ou tous (--inutilises)"
+aide.structure.supprimer.-inutilises: "tous les repères qu'aucune page ni aucun appareil n'utilise"
+aide.structure.supprimer.-simuler: "avec --inutilises : les lister sans les supprimer"
+aide.structure.deplacer: "placer un repère à un rang parmi ceux de son aspect (1 : premier)"
+aide.structure.trier: "trier les repères par code (ordre naturel : A2 avant A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & ou # ; défaut : tous"

@@ -2770,3 +2770,19 @@ cli.structure.inutilise: '  (nicht verwendet)'
 cli.structure.modifier.options: '--code oder --description erwartet'
 cli.structure.supprimer.options: 'REPERE oder --inutilises erwartet'
 refus.schemas.cadre_structure: 'Strukturkasten: Struktur erwartet (=A2+S02, ohne &)'
+aide.projet.renommer: "den Projektcode ändern (Organisieren › Umbenennen in EPLAN)"
+aide.projet.supprimer: "das Projekt mit seinem ganzen Inhalt endgültig löschen (Recht projet.supprimer)"
+aide.projet.supprimer.-confirmer: "der erneut eingegebene Projektcode: ohne ihn nur die Übersicht"
+aide.projet.standard: "das Projekt auf die aktive Version des Standards seines Profils umstellen"
+aide.projet.standard.-version: "Nummer einer veröffentlichten Version (Standard: die aktive Version)"
+aide.projet.standard.-simuler: "Vorschau: was blockieren würde, nichts wird geschrieben"
+aide.structure.lister: "Strukturkennzeichen in ihrer Reihenfolge, nicht verwendete markiert"
+aide.structure.modifier: "ein Kennzeichen umbenennen (überall, wo es verwendet wird) oder seine Beschreibung ändern"
+aide.structure.modifier.-code: "neuer Code (ohne Aspektzeichen)"
+aide.structure.modifier.-description: "leer: gelöscht"
+aide.structure.supprimer: "ein nicht verwendetes Kennzeichen löschen, oder alle (--inutilises)"
+aide.structure.supprimer.-inutilises: "alle Kennzeichen, die keine Seite und kein Betriebsmittel verwendet"
+aide.structure.supprimer.-simuler: "mit --inutilises: sie auflisten, ohne sie zu löschen"
+aide.structure.deplacer: "ein Kennzeichen an eine Position unter denen seines Aspekts setzen (1: erste)"
+aide.structure.trier: "die Kennzeichen nach Code sortieren (natürliche Reihenfolge: A2 vor A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & oder #; Standard: alle"

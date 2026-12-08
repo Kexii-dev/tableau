@@ -2770,3 +2770,19 @@ cli.structure.inutilise: '  (unused)'
 cli.structure.modifier.options: '--code or --description expected'
 cli.structure.supprimer.options: 'REPERE or --inutilises expected'
 refus.schemas.cadre_structure: 'structure box: structure expected (=A2+S02, without &)'
+aide.projet.renommer: "change the project code (Organize › Rename in EPLAN)"
+aide.projet.supprimer: "delete the project and all its content permanently (right projet.supprimer)"
+aide.projet.supprimer.-confirmer: "the project code typed again: without it, only the summary"
+aide.projet.standard: "switch the project to the active version of its profile's standard"
+aide.projet.standard.-version: "number of a published version (default: the active version)"
+aide.projet.standard.-simuler: "preview: what would block, nothing is written"
+aide.structure.lister: "structure identifiers in their order, unused ones marked"
+aide.structure.modifier: "rename an identifier (everywhere it is used) or change its description"
+aide.structure.modifier.-code: "new code (without the aspect sign)"
+aide.structure.modifier.-description: "empty: cleared"
+aide.structure.supprimer: "delete an unused identifier, or all of them (--inutilises)"
+aide.structure.supprimer.-inutilises: "all identifiers that no page and no device uses"
+aide.structure.supprimer.-simuler: "with --inutilises: list them without deleting"
+aide.structure.deplacer: "move an identifier to a position among those of its aspect (1: first)"
+aide.structure.trier: "sort the identifiers by code (natural order: A2 before A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & or #; default: all"
