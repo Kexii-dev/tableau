@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 217 | 70 | 43 | 54 | 49 | 1 | 0 | 8 | 92 |
+| 217 | 72 | 41 | 54 | 49 | 1 | 0 | 8 | 90 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -25,7 +25,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-019 | Arbres par macro et par repère | arbre par lieu et appareil | ◐ | C | manque : arbre groupé par macro |
 | E-16-022 | Commandes contextuelles du navigateur | placer, sélectionner, voir le schéma, voir en 3D, retirer | ◐ | C | éditeur l. 7392 ; manque : zone verrouillée depuis le navigateur, réglage de colonnes depuis le menu |
 | E-16-023 | Recopier les articles des placements vers la fonction principale | absent (l'article vient de la fonction) | ❌ | C | pas de réparation en sens inverse |
-| E-16-024 | Mettre à jour les dimensions des placements | écart signalé (« dimensions de l'article changées ») | ◐ | C | DI, docstring « Contrôles » ; manque : commande qui adopte les nouvelles cotes |
 | E-16-030 | Renuméroter les positions de légende | absent | ❌ | C | dépend de E-16-027 |
 | E-16-031 | Schéma de connexion tiré de l'implantation | absent | ❌ | C | aucune génération de schéma de câblage dans l'ordre de pose |
 | E-16-032 | Deux types de contour (extrusion, forme) | absent | ❌ | C | pas d'éditeur de contours ni de profilés extrudés |
@@ -63,7 +62,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-100 | Colonnes de la table des points | nom et position du point | ◐ | C | manque : statut, direction, embout, section par point |
 | E-16-102 | Reporter un modèle local vers l'article | absent (pas de modèle local au placement) | ❌ | C | les points vivent dans l'article |
 | E-16-103 | Changer la direction de raccordement | direction déduite du côté du port sur le schéma | ◐ | C | inv. § 12 ; manque : direction réglable par appareil |
-| E-16-107 | Aligner sans écart sur un rail | un appareil sans position va après le dernier du rail | ◐ | C | DI ; manque : commande « serrer » des appareils déjà posés |
 | E-16-110 | Lignes auxiliaires | absent | ❌ | C | seuls aimant et repères temporaires |
 | E-16-111 | Aperçu des liaisons à la pose | absent | ❌ | C | aucun aperçu des fils pendant le placement |
 | E-16-112 | Mesurer | absent | ❌ | C | cotes de page et cote d'écart à la pose seulement |
@@ -187,6 +185,8 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-16-133 : Cotation automatique (option « cotes » de la page : objets, et (lot B2, 08/12) cote chaînée des appareils de chaque rail, reprise après chaque vide ; (lot V5-2, 08/12) cotes ordonnées des appareils hors rail depuis le coin bas gauche de leur surface de montage (plaque, porte, sinon armoire : le premier point de mesure sur la surface, comme EPLAN), bords gauche et droit le long du bas, bas et haut le long de la droite ; plan de perçage coté)
 - E-16-187 : Conception thermique (puissance dissipée et échauffement IEC/TR 60890 par armoire, contrôle (lot B8) ; (lot V5-2, 08/12) densité de puissance par appareil placé en cinq niveaux (Affichage › Densité de puissance) et point chaud, répartition haut / bas et centre de dissipation, réglages repris par macros et instantané)
 - E-16-191 : Contrôle de répartition des pertes (contrôle `implantation.thermique_repartition` : moitié haute contre moitié basse, 25 % (lot V5-2))
+- E-16-024 : Mettre à jour les dimensions des placements (lot V6-2 : `adopter_dimensions`, Édition › Mettre à jour les dimensions, clic droit sur un appareil, `POST /pages/{id}/implantation/dimensions`, `tableau implantation dimensions` ; sur un rail la position le long du rail est gardée, libre le centre ; le message du contrôle `implantation.dimensions` renvoie à la commande)
+- E-16-107 : Aligner sans écart sur un rail (lot V6-2 : `serrer`, vers le début ou la fin du rail, clic droit sur le rail ou un appareil posé dessus, Édition › Aligner et répartir, `POST /objets_implantation/{id}/serrer`, `tableau implantation serrer` ; dégagements de montage gardés, accessoires dans la rangée ; pas de choix « jusqu'à l'appareil après le vide » : toujours jusqu'au bout du rail)
 
 ## Hors cible (—)
 

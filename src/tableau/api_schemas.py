@@ -69,7 +69,9 @@ pose une armoire, une plaque, un rail ou une goulotte, `PATCH|DELETE /placements
 montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'article),
 `POST /objets_implantation/{id}/accessoires` pose un accessoire de rail (butée, plaque d'extrémité, séparateur),
 `PATCH|DELETE /accessoires_implantation/{id}`, pose assistée (`centrer`, `longueur: "auto"` à la pose ;
-`POST /objets_implantation/{id}/centrer`, `GET /pages/{id}/implantation/longueur_libre`, `POST /pages/{id}/implantation/aligner`),
+`POST /objets_implantation/{id}/centrer`, `GET /pages/{id}/implantation/longueur_libre`, `POST /pages/{id}/implantation/aligner`,
+`POST /objets_implantation/{id}/serrer` : aligner sans écart, `POST /pages/{id}/implantation/dimensions` : mettre à jour les
+dimensions des placements),
 `PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun),
 `portee` d'une zone interdite (`percage`, `placement` : zone verrouillée, `tout`), `legende` d'une plaque ou d'une porte
 (`fenetre`, `page`, vide : aucune ; `legende_x`, `legende_y` : position de la légende de fenêtre) ; `vue` de la page : face, porte, gauche, droite ;
@@ -2721,6 +2723,32 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         else:
             di.aligner(s, objets, str(corps.get("mode") or ""))
         return {"ids": [str(o.id) for o in objets]}
+
+    @app.post("/objets_implantation/{ident}/serrer")
+    def serrer_rail(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Aligner sans écart » : appareils et accessoires du rail serrés vers son début ou sa fin, dégagements de
+        montage gardés. Corps : `vers` (`debut`, défaut, ou `fin`). Réponse : `ids` de ce qui a bougé."""
+        rail = objet(s, ObjetImplantation, ident)
+        bouges = di.serrer(s, rail, str(corps.get("vers") or "debut"))
+        return {"rail": rail.designation, "ids": [str(q.id) for q in bouges]}
+
+    @app.post("/pages/{ident}/implantation/dimensions")
+    def dimensions_implantation(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Mettre à jour les dimensions » : les appareils placés de la page reprennent les dimensions actuelles de leur
+        article. Corps : `objets` (ids de placements de la page ; absent : toute la page). Réponse : `ids` changés."""
+        pg = objet(s, Page, ident)
+        di.verifier_implantation(pg)
+        poses = sorted(pg.placements_implantation, key=lambda q: (q.y, q.x))
+        if corps.get("objets") is not None:
+            par_id = {str(q.id): q for q in poses}
+            choisis = []
+            for x in corps["objets"]:
+                i = str(x.get("id") if isinstance(x, dict) else x)
+                if i not in par_id:
+                    raise ErreurDepot(msg("refus.implantation.aligner.page"))
+                choisis.append(par_id[i])
+            poses = choisis
+        return {"ids": [str(q.id) for q in di.adopter_dimensions(s, poses)]}
 
     @app.post("/pages/{ident}/decaler_textes")
     def decaler_textes_page(ident: str, s: E, corps: B) -> dict[str, Any]:

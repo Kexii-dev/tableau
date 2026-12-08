@@ -22,6 +22,9 @@ la CPU ; une carte porte ses noms de CPU (`NomsCPU`, « CPU: Name » d'EPLAN : p
 déduite des lignes du schéma —, dont les extrémités (`RefPartnerSideA`, `RefPartnerSideB`) sont les
 identifiants des interfaces des deux ports (CAEX 3.0).
 
+Le **nom de module** d'une carte est son repère complet, unique dans le projet : les noms sont donc uniques par châssis
+comme AR APC le demande ; un nom déjà pris sous le même parent serait suffixé `_1`, `_2`… (`nom_module`).
+
 Une carte sans station est écrite sous la racine, une carte sans châssis ni emplacement sous sa station :
 l'export garde ce que le projet dit, sans inventer de structure. Les classes de rôle et d'interface sont
 celles des bibliothèques de base d'AutomationML, référencées ; ce n'est pas une conformité complète au
@@ -196,8 +199,21 @@ def _topologie(hierarchie: ET.Element, projet: Projet, topologie: list[Mapping[s
                                               "RefPartnerSideA": "{" + x["a_id"] + "}", "RefPartnerSideB": "{" + x["b_id"] + "}"})
 
 
+def nom_module(parent: ET.Element, nom: str) -> str:
+    """Nom de module unique parmi les éléments frères (AR APC demande des noms de module uniques par châssis) : le
+    repère complet de la carte, unique dans le projet ; s'il est déjà pris sous le même parent, suffixé `_1`, `_2`…
+    comme EPLAN. L'attribut `Repere` garde le repère tel quel."""
+    pris = {x.get("Name") for x in parent if _local(x.tag) == "InternalElement"}
+    if nom not in pris:
+        return nom
+    n = 1
+    while f"{nom}_{n}" in pris:
+        n += 1
+    return f"{nom}_{n}"
+
+
 def _carte(parent: ET.Element, ligne: Mapping[str, Any], ordres: Mapping[str, int] | None = None) -> ET.Element:
-    e = _element(parent, ligne["repere"], "{" + ligne["id"] + "}", ROLE_CARTE)
+    e = _element(parent, nom_module(parent, ligne["repere"]), "{" + ligne["id"] + "}", ROLE_CARTE)
     _attribut(e, "Repere", ligne["repere"])
     _attribut(e, "Structure", ligne["structure"])
     _attribut(e, "Designation", ligne["libelle"] or ligne["designation"])

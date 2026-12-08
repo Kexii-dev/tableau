@@ -49,7 +49,9 @@ son **centre**.
 `implantation.usinage_hors_piece` (usinage qui dépasse de sa pièce, ou qui ne tombe sur aucune pièce),
 `implantation.usinage_chevauchement` (deux usinages d'une pièce qui se recouvrent, ou à moins de `usinage.ecart_min`
 du standard), `implantation.usinage_bord` (usinage à moins de `usinage.distance_bord` du bord de sa pièce),
-`implantation.usinage_zone_interdite` (usinage dans une zone interdite au perçage).
+`implantation.usinage_zone_interdite` (usinage dans une zone interdite au perçage), `implantation.usinage_sans_gabarit`
+(contrôle de montage d'EPLAN : appareil posé à même une pièce usinée, hors rail, dont l'article n'a pas de gabarit de
+perçage ; information).
 
 Exports pour la fabrication (`tableau.exports.usinage`) : plan de perçage (SVG, cotes depuis l'origine), DXF par pièce
 (calques `CONTOUR`, `TROUS`, `TARAUDAGES`, `DECOUPES`), CSV générique. Les formats des machines (Rittal Perforex,
@@ -70,7 +72,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from tableau.bibliotheque.schema import diametre_filetage
-from tableau.constats import Constat, Nombre, Texte, avertissement, msg
+from tableau.constats import Constat, Nombre, Texte, avertissement, info, msg
 from tableau.db.depot_implantation import VUES_COTE, article_de, contour_decoupe, forme_decoupe, interdit_percage, repere_place, vue
 from tableau.db.schemas import ObjetImplantation, Page
 
@@ -280,6 +282,9 @@ class Usinages:
     orphelins: list[Usinage] = field(default_factory=list)
     """Usinages (page, mm réels de la page : `x`, `y`) qui ne tombent sur aucune pièce."""
     reglage: dict[str, float] = field(default_factory=dict)
+    sans_gabarit: list[tuple[Any, Piece]] = field(default_factory=list)
+    """Appareils placés à même une pièce usinée (pas sur un rail) dont l'article n'a pas de gabarit de perçage
+    (contrôle de montage d'EPLAN, `implantation.usinage_sans_gabarit`)."""
 
     def piece(self, code: str) -> Piece:
         from tableau.db.depot import ErreurDepot
@@ -630,6 +635,9 @@ def calculer(session: Session, page: Page) -> Usinages:
             for q in sorted(p.placements_implantation, key=lambda q: (q.y, q.x)):
                 art = article_de(q.fonction, q.rang_article or 0)
                 g = _gabarit(art)
+                if not g and q.rail_id is None and (pc := next((x for x in pieces if x.contient(q.x + q.largeur / 2,
+                                                                                               q.y + q.hauteur / 2)), None)):
+                    r.sans_gabarit.append((q, pc))  # posé à même la pièce, rien pour le fixer ni le découper
                 if not g or (v == "face" and q.rail_id is not None and not g.get("toujours")):
                     continue  # le rail n'est pas une surface usinée (« Immer erzeugen » d'EPLAN : `toujours`)
                 demandes += usinages_placement(q)
@@ -690,6 +698,9 @@ def controles(r: Usinages) -> list[Constat]:
     for u in r.orphelins:
         sortie.append(avertissement("implantation.usinage_hors_piece", msg("implantation.usinage_hors_piece.aucune",
                                                                            usinage=u.decrire(), source=u.source), _nom_page(u.page)))
+    for q, pc in r.sans_gabarit:
+        sortie.append(info("implantation.usinage_sans_gabarit", msg("implantation.usinage_sans_gabarit",
+                                                                    repere_place=repere_place(q), piece=pc.nom()), _nom_page(q.page)))
     for pc in r.pieces:
         for u in pc.usinages:
             x0, y0, x1, y1 = u.boite

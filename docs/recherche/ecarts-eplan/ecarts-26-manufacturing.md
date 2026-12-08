@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 96 | 16 | 19 | 10 | 50 | 1 | 0 | 1 | 28 |
+| 96 | 17 | 19 | 9 | 50 | 1 | 0 | 1 | 27 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -21,7 +21,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-26-003 | Export depuis une sélection | par page (lieu de montage) et `--piece` | ◐ | C | `tableau implantation usinages … --piece` ; manque : sélection d'objets quelconques |
 | E-26-004 | Pertinence NC portée par la surface | usinages calculés sur plaque, porte, parois | ◐ | C | `db/depot_usinage.py` ; manque : drapeau « usinage » par placement |
 | E-26-006 | Taille de champ des surfaces NC | pièce à ses dimensions | ◐ | C | manque : taille de champ réglable |
-| E-26-007 | Contrôle de montage : placement sans gabarit de perçage | absent | ❌ | C | aucun contrôle `implantation.*` de ce genre |
 | E-26-009 | Position zéro des articles de longueur variable | fixations réparties depuis les deux bouts (`bout`, `pas`, `repartition`) | ◐ | C | guide 10 « Usinages » ; manque : choix du bout de référence par projet |
 | E-26-011 | Réglages du gabarit : marges et nom de fichier | marges calculées, nom de fichier à champs (machines) | ◐ | C | `US`, `MA` `_nom_fichier` ; manque : marges réglables |
 | E-26-012 | Lettres de cote du gabarit | absent | ❌ | C | cotes ordonnées numérotées seulement |
@@ -65,6 +64,7 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-26-046 : Onglet général d'une machine de fils (lot B14 : nom de fichier à champs, extension, encodage `utf-8`/`cp1252`/`ascii`, séparateur, fin de ligne)
 - E-26-048 : Limites de chaque machine (lot B14 : `longueur_min` — fil plus court écrit à la longueur minimale —, `longueur_max`, `section_min`, `section_max` — hors limites : non écrit, `implantation.fil_machine` ; défauts de la liste générale d'EPLAN)
 - E-26-054 : Repérage des fils, trois textes (lot B14 : `routage.reperes` et `reperes` d'une machine, bout source, bout cible, milieu, gabarits à champs ; colonnes `repere_de`, `repere_vers`, `repere_milieu` de la liste des fils routés ; impression directe Komax et gaines de repérage non modélisées)
+- E-26-007 : Contrôle de montage : placement sans gabarit de perçage (lot V6-2 : `implantation.usinage_sans_gabarit`, information, vérifiable en ligne : appareil posé hors rail à même une pièce usinée — plaque, porte — dont l'article n'a pas de gabarit de perçage)
 
 ## Hors cible (—)
 

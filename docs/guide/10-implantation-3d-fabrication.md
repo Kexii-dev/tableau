@@ -73,6 +73,19 @@ Un appareil placé : glisser le long du rail, <kbd>R</kbd> ou <kbd>Tab</kbd> le 
 (<kbd>Maj+Tab</kbd> dans l'autre sens). Clic droit › « Voir dans le schéma » mène à son
 symbole ; depuis le schéma, « Aller à » mène à son implantation.
 
+**Aligner sans écart.** Clic droit sur un rail (ou sur un appareil posé dessus) › **Aligner sans écart vers le début du
+rail** ou **vers la fin du rail** (aussi dans **Édition › Aligner et répartir**) : ses appareils et ses accessoires se
+serrent contre le bout choisi, dans leur ordre, sans trou. Les dégagements de montage restent (entre deux voisins, le
+plus grand des deux) ; une butée suit sa place dans la rangée. En ligne de commande :
+`tableau implantation serrer PROFIL PROJET R1 [--vers fin]`.
+
+**Mettre à jour les dimensions.** Quand l'article d'un appareil change de cotes (bibliothèque mise à jour, article
+échangé), le contrôle « dimensions reprises par défaut » le signale. **Édition › Mettre à jour les dimensions** remet
+aux cotes actuelles de leur article les appareils sélectionnés, sinon tous ceux de la page (clic droit sur un appareil :
+lui seul). Sur un rail, l'appareil garde sa place le long du rail ; libre, il garde son centre. Un appareil posé aux
+dimensions saisies (article sans dimensions) ne change pas. En ligne de commande :
+`tableau implantation dimensions PROFIL PROJET 31 [-- -K1]`.
+
 Le navigateur d'implantation règle aussi l'**échelle**, les **cotes** et la **vue** de la page.
 
 Avec les **cotes**, comme la cotation automatique d'EPLAN : chaque rail reçoit une cote chaînée de ses appareils
@@ -240,6 +253,10 @@ chaque pièce (plaque, porte, côtés), cotés depuis le coin bas gauche. On en 
 Les fixations d'un rail ou d'une goulotte se répartissent régulièrement entre la première et la dernière, posées à
 `bout` des extrémités, le `pas` du gabarit étant l'écart maximal (goulotte de 400 mm : 30, 200, 370) ;
 `repartition: fixe` dans le gabarit garde un pas constant, comme EPLAN.
+
+**Contrôle de montage** (comme EPLAN) : un appareil posé à même une pièce usinée (plaque, porte), hors rail, dont
+l'article n'a pas de gabarit de perçage est signalé en information (`implantation.usinage_sans_gabarit`) : rien ne le
+fixe ni ne le découpe dans la tôle. Donnez un gabarit à l'article, ou posez l'appareil sur un rail.
 
 Une zone interdite signale tout perçage qui l'entame ; ceux d'un rail ou d'une goulotte sont déplacés juste hors de la
 zone quand il y a la place.

@@ -79,6 +79,19 @@ Ein platziertes Betriebsmittel: entlang der Tragschiene ziehen, <kbd>R</kbd> ode
 Vierteldrehung (<kbd>Umschalt+Tab</kbd> in die andere Richtung). Rechtsklick › «Im Schaltplan zeigen» führt zu
 seinem Symbol; vom Schaltplan aus führt «Gehe zu» zu seinem Aufbau.
 
+**Lückenlos aufreihen.** Rechtsklick auf eine Tragschiene (oder ein Betriebsmittel darauf) › **Lückenlos zum
+Schienenanfang aufreihen** oder **zum Schienenende aufreihen** (auch unter **Bearbeiten › Ausrichten und verteilen**):
+Betriebsmittel und Zubehör der Schiene rücken in ihrer Reihenfolge lückenlos an das gewählte Ende. Einbauabstände
+bleiben (zwischen zwei Nachbarn der grössere der beiden); ein Endhalter behält seinen Platz in der Reihe. Über die
+Befehlszeile: `tableau implantation serrer PROFIL PROJEKT R1 [--vers fin]`.
+
+**Artikelabmessungen aktualisieren.** Ändern sich die Abmessungen des Artikels eines Betriebsmittels (Bibliothek
+aktualisiert, Artikel getauscht), meldet es die Prüfung «Abmessungen ersatzweise übernommen». **Bearbeiten ›
+Artikelabmessungen aktualisieren** setzt die ausgewählten Betriebsmittel, sonst alle der Seite, auf die aktuellen
+Abmessungen ihres Artikels (Rechtsklick auf ein Betriebsmittel: nur dieses). Auf einer Tragschiene behält es seinen Platz
+entlang der Schiene, frei platziert seine Mitte. Ein mit eingegebenen Abmessungen platziertes Betriebsmittel (Artikel
+ohne Abmessungen) bleibt unverändert. Über die Befehlszeile: `tableau implantation dimensions PROFIL PROJEKT 31 [-- -K1]`.
+
 Der Montageaufbau-Navigator stellt auch **Massstab**, **Bemassung** und **Ansicht** der Seite ein.
 
 Mit der **Bemassung**, wie die automatische Bemassung von EPLAN: jede Tragschiene erhält eine Kettenbemassung ihrer
@@ -260,6 +273,11 @@ Ausgegeben werden:
 Die Befestigungen einer Tragschiene oder eines Kabelkanals werden gleichmässig zwischen der ersten und der letzten
 verteilt, die im Abstand `bout` von den Enden sitzen; der `pas` der Vorlage ist der grösste Abstand (Kabelkanal von
 400 mm: 30, 200, 370); `repartition: fixe` in der Vorlage hält einen festen Abstand ein, wie EPLAN.
+
+**Montageprüfung** (wie EPLAN): Ein Betriebsmittel, das ohne Tragschiene direkt auf einem NC-relevanten Bauteil
+(Montageplatte, Tür) sitzt und dessen Artikel kein Bohrbild hat, wird als Information gemeldet
+(`implantation.usinage_sans_gabarit`): nichts befestigt es, nichts wird ausgeschnitten. Dem Artikel ein Bohrbild geben
+oder das Betriebsmittel auf eine Tragschiene setzen.
 
 Eine Sperrfläche meldet jede Bohrung, die in sie hineinreicht; die einer Tragschiene oder eines Kabelkanals werden
 knapp aus der Fläche hinaus verschoben, wenn Platz ist.

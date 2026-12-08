@@ -248,14 +248,14 @@ def test_controles(scene, session):
     placer_fonction(session, page2, _principale(scene["g1"]), 0, 0)
     bornes = placer_appareil(session, page, scene["x1"], 100, 0)              # libres, sur la goulotte G1
     assert [q.rail for q in bornes] == [None] * 3
-    k1.largeur = 7  # l'article mesure 6,2 mm
-    assert _regles(controler_implantation(session, p)) == [
+    k1.largeur = 7  # l'article mesure 6,2 mm (sans gabarit de perçage posé à même la plaque : contrôle à part, lot V6-2)
+    assert [x for x in _regles(controler_implantation(session, p)) if x[0] != "implantation.usinage_sans_gabarit"] == [
         ("implantation.chevauchement", nom, "-X1:1 chevauche la goulotte G1"),
         ("implantation.chevauchement", nom, "-X1:2 chevauche la goulotte G1"),
         ("implantation.chevauchement", nom, "-X1:3 chevauche la goulotte G1"),
         # -G1 (125 mm de haut sur le rail en y 100) : 25 mm de dégagement en haut, la goulotte est à 15 mm
         ("implantation.degagement", nom, "goulotte G1 dans le dégagement de montage de -G1 : 15 mm au-dessus, 25 mm requis"),
-        ("implantation.dimensions", nom, "-K1 : placé en 7 × 90 mm, article en 6.2 × 90 mm (replacer l'appareil)"),
+        ("implantation.dimensions", nom, "-K1 : placé en 7 × 90 mm, article en 6.2 × 90 mm (Mettre à jour les dimensions)"),
         ("implantation.doublon", "=A1+S01-G1", "placé 2 fois en implantation (=A1+S01/31, =A1+S01/32)"),
         ("implantation.doublon", "=A1+S01-K1", "placé 2 fois en implantation (=A1+S01/31, =A1+S01/31)"),
         ("implantation.hors_plaque", nom, "-K1 hors de la plaque de montage"),
@@ -439,7 +439,7 @@ def test_rotation_d_un_appareil_place(scene, session):
     assert not [c for c in controler_implantation(session, scene["projet"]) if c.regle == "implantation.dimensions"]
     k1.largeur = 95
     assert [c.message for c in controler_implantation(session, scene["projet"]) if c.regle == "implantation.dimensions"] == [
-        "-K1 : placé en 95 × 6.2 mm, article en 90 × 6.2 mm (replacer l'appareil)"]
+        "-K1 : placé en 95 × 6.2 mm, article en 90 × 6.2 mm (Mettre à jour les dimensions)"]
     # Tourné à 90, un appareil peut dépasser du rail : le contrôle le voit.
     deplacer(session, k1, 250, 110)
     assert (k1.rail, k1.y) == (r, 114.4)

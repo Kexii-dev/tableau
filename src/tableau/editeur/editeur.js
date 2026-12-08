@@ -274,6 +274,12 @@ const T = {
     r_centrer_armoire: "Sélectionner un objet d'implantation (pas une armoire) sur une page qui a une armoire",
     r_aligner: "Sélectionner au moins deux objets d'implantation", r_repartir: "Sélectionner au moins trois objets d'implantation",
     op_aligner: "Aligner", op_repartir: "Répartir", op_centrer: "Centrer",
+    a_serrer_debut: "Aligner sans écart vers le début du rail", a_serrer_fin: "Aligner sans écart vers la fin du rail",
+    r_serrer: "Sélectionner un rail, ou un appareil posé sur un rail", rail_serre: "Rail {r} serré : {n} objet(s) déplacé(s)",
+    op_serrer: "Aligner sans écart", a_maj_dimensions: "Mettre à jour les dimensions",
+    a_maj_dimensions_titre: "Appareils placés (la sélection, sinon toute la page) remis aux dimensions actuelles de leur article",
+    op_maj_dimensions: "Mettre à jour les dimensions", dimensions_mises_a_jour: "Dimensions mises à jour : {n} placement(s)",
+    dimensions_a_jour: "Les placements ont déjà les dimensions de leur article",
     a_decaler_textes: "Décaler les textes", a_decaler_textes_titre: "Replacer les textes de propriétés qui se chevauchent ou touchent un trait (une seule opération, Ctrl+Z)",
     op_decaler_textes: "Décaler les textes de", textes_decales: "Textes décalés : {n} symbole(s)", textes_restants: "{n} conflit(s) restent (Outils › Contrôles)",
     aucun_texte_decale: "Aucun texte à décaler", a_disposition_textes: "Disposition des textes…", textes_article: "Référence d'article",
@@ -1022,6 +1028,12 @@ const T = {
     r_centrer_armoire: "Ein Aufbauobjekt (kein Gehäuse) auf einer Seite mit Gehäuse auswählen",
     r_aligner: "Mindestens zwei Aufbauobjekte auswählen", r_repartir: "Mindestens drei Aufbauobjekte auswählen",
     op_aligner: "Ausrichten", op_repartir: "Verteilen", op_centrer: "Zentrieren",
+    a_serrer_debut: "Lückenlos zum Schienenanfang aufreihen", a_serrer_fin: "Lückenlos zum Schienenende aufreihen",
+    r_serrer: "Eine Tragschiene oder ein Betriebsmittel auf einer Tragschiene auswählen", rail_serre: "Tragschiene {r} lückenlos aufgereiht: {n} Objekt(e) verschoben",
+    op_serrer: "Lückenlos aufreihen", a_maj_dimensions: "Artikelabmessungen aktualisieren",
+    a_maj_dimensions_titre: "Platzierte Betriebsmittel (die Auswahl, sonst die ganze Seite) auf die aktuellen Abmessungen ihres Artikels setzen",
+    op_maj_dimensions: "Artikelabmessungen aktualisieren", dimensions_mises_a_jour: "Abmessungen aktualisiert: {n} Platzierung(en)",
+    dimensions_a_jour: "Die Platzierungen haben bereits die Abmessungen ihres Artikels",
     a_decaler_textes: "Texte verschieben", a_decaler_textes_titre: "Überlappende oder von Linien berührte Eigenschaftstexte neu anordnen (ein Vorgang, Strg+Z)",
     op_decaler_textes: "Texte verschieben von", textes_decales: "Texte verschoben: {n} Symbol(e)", textes_restants: "{n} Konflikt(e) bleiben (Extras › Prüfungen)",
     aucun_texte_decale: "Keine Texte zu verschieben", a_disposition_textes: "Eigenschaftsanordnung…", textes_article: "Artikelnummer",
@@ -1766,6 +1778,12 @@ const T = {
     r_centrer_armoire: "Select a layout object (not an enclosure) on a page that has an enclosure",
     r_aligner: "Select at least two layout objects", r_repartir: "Select at least three layout objects",
     op_aligner: "Align", op_repartir: "Distribute", op_centrer: "Centre",
+    a_serrer_debut: "Line up without gaps to the rail start", a_serrer_fin: "Line up without gaps to the rail end",
+    r_serrer: "Select a mounting rail, or a device placed on a rail", rail_serre: "Rail {r} lined up without gaps: {n} object(s) moved",
+    op_serrer: "Line up without gaps", a_maj_dimensions: "Update part dimensions",
+    a_maj_dimensions_titre: "Placed devices (the selection, otherwise the whole page) set to the current dimensions of their part",
+    op_maj_dimensions: "Update part dimensions", dimensions_mises_a_jour: "Dimensions updated: {n} placement(s)",
+    dimensions_a_jour: "The placements already have the dimensions of their part",
     a_decaler_textes: "Shift texts", a_decaler_textes_titre: "Move property texts that overlap or touch a line (one operation, Ctrl+Z)",
     op_decaler_textes: "Shift texts of", textes_decales: "Texts shifted: {n} symbol(s)", textes_restants: "{n} conflict(s) remain (Tools › Checks)",
     aucun_texte_decale: "No texts to shift", a_disposition_textes: "Text arrangement…", textes_article: "Part number",
@@ -2402,7 +2420,8 @@ const alignement = (mode, n = 2) => ({ cle: n === 3 ? `a_repartir_${mode}` : `a_
   actif: () => surImplantation() && alignables().length >= n, raison: n === 3 ? "r_repartir" : "r_aligner",
   faire: () => alignerSelection(mode, n === 3) });
 const ALIGNER = { cle: "a_aligner", sous: ["aligner_gauche", "aligner_centre", "aligner_droite", "|", "aligner_haut", "aligner_milieu",
-                                         "aligner_bas", "|", "repartir_horizontal", "repartir_vertical", "|", "centrer_armoire"],
+                                         "aligner_bas", "|", "repartir_horizontal", "repartir_vertical", "|", "serrer_debut", "serrer_fin", "|",
+                                         "centrer_armoire"],
                   visible: () => surImplantation() };
 
 const ACTIONS = {
@@ -2715,6 +2734,15 @@ const ACTIONS = {
   aligner_bas: alignement("bas"),
   repartir_horizontal: alignement("horizontal", 3),
   repartir_vertical: alignement("vertical", 3),
+  // « Lückenlos aufreihen » d'EPLAN : ce qui occupe un rail se serre vers son début ou sa fin (dégagements gardés).
+  serrer_debut: { cle: "a_serrer_debut", ecriture: "page", visible: (o) => o?.type !== "objet_implantation" || o.objet === "rail", actif: (o) => surImplantation() && !!railASerrer(o), raison: "r_serrer",
+                                        faire: (o) => serrerRail(o, "debut") },
+  serrer_fin: { cle: "a_serrer_fin", ecriture: "page", visible: (o) => o?.type !== "objet_implantation" || o.objet === "rail", actif: (o) => surImplantation() && !!railASerrer(o), raison: "r_serrer",
+                                    faire: (o) => serrerRail(o, "fin") },
+  // « Artikelabmessungen aktualisieren » d'EPLAN : placements remis aux cotes actuelles de leur article.
+  maj_dimensions: { cle: "a_maj_dimensions", titre: "a_maj_dimensions_titre", ecriture: "page", ...IMPLANTATION,
+                    visible: (o) => surImplantation() && (!o?.type || ["implantation", "selection_multiple", "page_vide"].includes(o.type)),
+                    faire: (o) => majDimensions(o) },
   potentiel_proprietes: ctx("a_potentiel_proprietes", { ecriture: true, actif: (o) => o?.potentiel != null || !!o?.definition, raison: "r_sans_potentiel",
                                                         faire: (o) => proprietesPotentiel(o) }),
   surligner_potentiel: ctx("a_surligner_potentiel", { actif: (o) => o?.potentiel != null, raison: "r_sans_potentiel",
@@ -2863,7 +2891,7 @@ const MENUS = [
     "deconnexion"] },
   { cle: "menu_edition", entrees: [
     "annuler", "retablir", "|", "couper", "copier", "coller", "dupliquer", "supprimer_selection", "mode_insertion", "|",
-    "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
+    "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "maj_dimensions", "decaler_textes", "|",
     "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
     "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "ancres_macro", "traces_page", "degagements", "densite_puissance", "vue_3d", "usinages", "|",
@@ -2924,9 +2952,9 @@ const MENUS_CONTEXTUELS = {
   objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
   implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "simultaneite_appareil",
-                       "vue_3d", "|", "pivoter", "|", "supprimer_selection"],
+                       "maj_dimensions", "vue_3d", "|", "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
   objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
-                             "pivoter", "|", "supprimer_selection"],
+                             "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
   selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "echanger_reperes", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
@@ -8885,6 +8913,40 @@ async function centrerDansArmoire(o) {
   if (!o) return;
   const r = await enOperation("centrer", () => ecrire(`/objets_implantation/${o.id}/centrer`, "POST", {}));
   if (r) message(() => t("objet_centre", { o: o.designation, a: r.armoire }));
+}
+
+/** Rail visé par « Aligner sans écart » : le rail du menu contextuel (ou seul sélectionné), ou celui de l'appareil placé
+ *  visé ; null sinon. */
+function railASerrer(o) {
+  if (!surImplantation()) return null;
+  const sel = ["objet_implantation", "implantation"].includes(o?.type) ? o
+    : !o?.type && selectionCourante().length === 1 ? etat.selection : null;
+  const el = sel && svg()?.querySelector(`[data-type="${sel.type}"][data-id="${sel.id}"]`);
+  if (!el) return null;
+  const id = sel.type === "objet_implantation" ? (el.dataset.objet === "rail" ? sel.id : null) : el.dataset.rail;
+  const rail = id && svg().querySelector(`[data-type="objet_implantation"][data-id="${id}"]`);
+  return rail ? { id, designation: rail.dataset.designation } : null;
+}
+
+/** Aligner sans écart : appareils et accessoires du rail serrés vers son début ou sa fin, en une opération (Ctrl+Z). */
+async function serrerRail(o, vers) {
+  const rail = railASerrer(o);
+  if (!rail) return;
+  const r = await enOperation("serrer", () => ecrire(`/objets_implantation/${rail.id}/serrer`, "POST", { vers }));
+  if (r) message(() => t("rail_serre", { r: r.rail, n: r.ids.length }));
+}
+
+/** Mettre à jour les dimensions : l'appareil du menu contextuel, sinon les appareils placés de la sélection, sinon toute
+ *  la page reprennent les dimensions actuelles de leur article (une opération, Ctrl+Z). */
+async function majDimensions(o) {
+  let objets = null;
+  if (o?.type === "implantation") objets = [o.id];
+  else {
+    const choisis = selectionCourante().filter((x) => x.type === "implantation");
+    if (choisis.length) objets = choisis.map((x) => x.id);
+  }
+  const r = await enOperation("maj_dimensions", () => ecrire(`/pages/${etat.page}/implantation/dimensions`, "POST", objets ? { objets } : {}));
+  if (r) message(() => (r.ids.length ? t("dimensions_mises_a_jour", { n: r.ids.length }) : t("dimensions_a_jour")));
 }
 
 /** Décaler les textes (« Eigenschaftsanordnung » d'EPLAN) : textes de fonction qui se chevauchent ou touchent un trait,

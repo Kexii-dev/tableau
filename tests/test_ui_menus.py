@@ -193,7 +193,7 @@ def test_ecriture_des_actions(registre):
 
 
 ALIGNEMENTS = ["aligner_gauche", "aligner_centre", "aligner_droite", "aligner_haut", "aligner_milieu", "aligner_bas",
-               "repartir_horizontal", "repartir_vertical", "centrer_armoire"]
+               "repartir_horizontal", "repartir_vertical", "serrer_debut", "serrer_fin", "centrer_armoire"]
 
 
 def test_aligner_repartir_centrer_dans_le_registre(registre):
