@@ -3165,7 +3165,7 @@ cli.positions.reglage: "départ {depart}, pas {pas}, même numéro pour un même
 aide.positions: "numéroter les positions de la nomenclature (Positionsnummerierung)"
 aide.positions.-depart: "valeur de départ (1)"
 aide.positions.-pas: "pas (1)"
-aide.positions.-par-position: "un numéro par position ; sinon le même numéro pour un même article"
+aide.positions.-par_position: "un numéro par position ; sinon le même numéro pour un même article"
 aide.positions.-reprise: "reprendre la numérotation à chaque structure, fonction (=) ou lieu (+)"
 aide.positions.-manquants: "garder les numéros enregistrés, numéroter les autres"
 aide.positions.-numero: "numéro saisi pour une position (clé de l'aperçu)"

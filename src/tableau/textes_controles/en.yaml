@@ -3164,7 +3164,7 @@ cli.positions.reglage: "start {depart}, increment {pas}, same number for identic
 aide.positions: "number the items of the bill of materials (item numbering)"
 aide.positions.-depart: "start value (1)"
 aide.positions.-pas: "increment (1)"
-aide.positions.-par-position: "one number per item; otherwise the same number for identical parts"
+aide.positions.-par_position: "one number per item; otherwise the same number for identical parts"
 aide.positions.-reprise: "restart numbering at each structure, function (=) or location (+)"
 aide.positions.-manquants: "keep the stored numbers, number the others"
 aide.positions.-numero: "number entered for an item (key of the preview)"

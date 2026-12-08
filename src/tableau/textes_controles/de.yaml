@@ -3164,7 +3164,7 @@ cli.positions.reglage: "Startwert {depart}, Schrittweite {pas}, gleiche Nummer f
 aide.positions: "Positionen der Stückliste nummerieren (Positionsnummerierung)"
 aide.positions.-depart: "Startwert (1)"
 aide.positions.-pas: "Schrittweite (1)"
-aide.positions.-par-position: "eine Nummer je Position; sonst gleiche Nummer für gleiche Artikel"
+aide.positions.-par_position: "eine Nummer je Position; sonst gleiche Nummer für gleiche Artikel"
 aide.positions.-reprise: "Nummerierung bei jeder Struktur, Funktion (=) oder jedem Einbauort (+) neu beginnen"
 aide.positions.-manquants: "gespeicherte Nummern behalten, die anderen nummerieren"
 aide.positions.-numero: "eingegebene Nummer einer Position (Schlüssel der Vorschau)"

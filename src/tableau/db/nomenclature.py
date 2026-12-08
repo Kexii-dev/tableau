@@ -257,7 +257,7 @@ class ReglagePositions:
                 v = int(v)
                 setattr(self, nom, v)
             if isinstance(v, bool) or not isinstance(v, int) or v < (0 if nom == "depart" else 1):
-                raise ErreurDepot(msg(f"refus.positions.{nom}", valeur=v))
+                raise ErreurDepot(msg("refus.positions.depart", valeur=v) if nom == "depart" else msg("refus.positions.pas", valeur=v))
         if self.reprise not in REPRISES:
             raise ErreurDepot(msg("refus.positions.reprise", valeur=self.reprise, liste=", ".join(REPRISES)))
         self.identiques = bool(self.identiques)
