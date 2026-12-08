@@ -271,7 +271,7 @@ def cmd_biblio_articles(args) -> int:
                 continue
             o = biblio.origines.get(f"article {a.cle}") if biblio is not None else None
             fichier = o.relative_to(biblio.dossier).as_posix() if o is not None else "—"
-            print(tr("cli.biblio.gestion.ligne", cle=a.cle, nature=nature or "base", fichier=fichier,
+            print(tr("cli.biblio.gestion.ligne", cle=a.cle, nature=nature or "—", fichier=fichier,
                      etat=tr("cli.biblio.gestion.masque") if a.masque else "", designation=dans_la_langue(a.designation)))
             n += 1
         print(tr("cli.biblio.chercher.total", n=n))
