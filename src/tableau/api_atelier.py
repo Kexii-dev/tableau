@@ -207,11 +207,15 @@ def installer(app: FastAPI, L, E) -> None:
 
     @app.get("/profils/{code}/atelier/gestion")
     def gestion(code: str, s: L, q: str | None = None, filtre: str | None = None, categorie: str | None = None,
-                limite: int = 300) -> dict[str, Any]:
-        """Gestion des articles : articles du profil, masqués compris, avec leur fichier et leur nature."""
+                propriete: str | None = None, limite: int = 300) -> dict[str, Any]:
+        """Gestion des articles : articles du profil, masqués compris, avec leur fichier et leur nature. `filtre` :
+        origine (`atelier`, `fichier`, `surcharge`), `masque` ou `abandonne` ; `propriete` : filtre par propriété
+        (`In>=10;fabricant=acme`, `depot_bibliotheque.filtre_proprietes`)."""
         from tableau.db.bibliotheque import Article
         from tableau.db.depot_atelier import nature_article
-        from tableau.db.depot_bibliotheque import chercher_articles
+        from tableau.db.depot_bibliotheque import chercher_articles, filtre_proprietes
+
+        garder = filtre_proprietes(propriete)
 
         p = _profil(s, code)
         limite = max(1, min(int(limite), 1000))
@@ -222,6 +226,8 @@ def installer(app: FastAPI, L, E) -> None:
             trouves = list(s.scalars(requete.order_by(Article.categorie, Article.reference)))
         if categorie:
             trouves = [a for a in trouves if a.categorie == categorie or a.categorie.startswith(categorie + "/")]
+        if propriete:
+            trouves = [a for a in trouves if garder(a)]
         biblio = _bibliotheque_disque(p)
         lignes = []
         for a in trouves:
@@ -231,11 +237,11 @@ def installer(app: FastAPI, L, E) -> None:
             s_ = biblio.surcharges.get(cle) if biblio is not None else None
             ligne = {"cle": cle, "designation": a.designation, "categorie": a.categorie, "version": a.version,
                      "fichier": o.relative_to(biblio.dossier).as_posix() if o is not None else None,
-                     "nature": nature or "base", "masque": bool(a.masque),
-                     "original_modifie": bool(s_ and s_.original_modifie)}
+                     "nature": nature or "base", "masque": bool(a.masque), "abandonne": bool(a.abandonne),
+                     "remplacant": a.remplacant, "original_modifie": bool(s_ and s_.original_modifie)}
             if filtre in ("atelier", "fichier", "surcharge") and ligne["nature"] != filtre:
                 continue
-            if filtre == "masque" and not ligne["masque"]:
+            if filtre in ("masque", "abandonne") and not ligne[filtre]:
                 continue
             lignes.append(ligne)
         return {"articles": lignes[:limite], "total": len(lignes), "fichier": FICHIER_GESTION}

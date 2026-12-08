@@ -83,8 +83,15 @@ Règles de sûreté :
 
 Comme la gestion des articles d'EPLAN, la liste de gauche donne **tous** les articles du profil, et chacun s'ouvre en
 modification, d'où qu'il vienne. Une pastille dit son origine : **atelier** (écrit par l'atelier), **surcharge**
-(article d'un autre fichier, modifié ici), **masqué** (barré). Le survol donne son fichier. La liste
-**Filtre** au-dessus ne montre que les articles de l'atelier, ceux d'autres fichiers, les surchargés ou les masqués.
+(article d'un autre fichier, modifié ici), **masqué** (barré), **abandonné** (référence barrée). Le survol donne son
+fichier. La liste **Filtre** au-dessus ne montre que les articles de l'atelier, ceux d'autres fichiers, les surchargés,
+les masqués ou les abandonnés.
+
+**Filtre par propriété** (sous le filtre) : des conditions `nom op valeur` séparées par `;`, toutes vraies, comme les
+filtres de la gestion des articles d'EPLAN. `nom` est une propriété de l'article (`fabricant`, `reference`,
+`categorie`, `fixation`, `classe_etim`, `classe_eclass`, `abandonne`, `masque`, `remplacant`) ou un attribut (`In`,
+`Un`, `couleur`…) ; `op` est `=`, `!=`, `<`, `<=`, `>`, `>=` ou `~` (contient). Exemples : `In>=16` (attribut
+numérique, l'unité est ignorée), `fabricant=acme;couleur=GY`, `Un~230`, `abandonne=oui`.
 
 Clic droit sur un article (ou **Maj+F10**, touche Menu ; **Suppr** pour supprimer) :
 
@@ -117,6 +124,8 @@ En ligne de commande :
 
 ```
 tableau biblio articles demo --filtre surcharge          # la liste, avec le fichier de chaque article
+tableau biblio articles demo --filtre abandonne          # les articles abandonnés (et leur remplacement)
+tableau biblio articles demo --propriete "In>=16;fabricant=acme"
 tableau --acteur DR biblio masquer demo acme:TB-2.5-PE --confirmer
 tableau --acteur DR biblio afficher demo acme:TB-2.5-PE
 tableau --acteur DR biblio supprimer demo maison:BP-ESSAI
@@ -125,12 +134,29 @@ tableau --acteur DR biblio original demo acme:TB-2.5-GR  # retirer la surcharge
 
 Le format de ces deux listes est décrit dans le format du profil (`docs/architecture/format-profil.md` du dépôt).
 
+### Article abandonné et article de remplacement
+
+Comme l'« article abandonné » d'EPLAN (« Auslaufartikel »), un article qui n'est plus livré se marque **Article
+abandonné** dans l'onglet Article, avec, s'il y en a un, son **Article de remplacement** (`fabricant:référence`).
+L'article reste employable et les projets qui l'emploient ne changent pas, mais :
+
+- le contrôle du projet signale chaque appareil qui le porte (règle `appareil.article_abandonne`, avertissement,
+  comme le contrôle 007024 d'EPLAN), avec le remplacement s'il est connu ;
+- **Changer d'article…** (clic droit sur l'appareil) propose d'office l'article de remplacement ;
+- la nomenclature le marque (colonne `abandonne` des formulaires, « abandonné » dans `tableau nomenclature`) ;
+- la vérification de la bibliothèque contrôle les remplacements comme EPLAN (502044 à 502047) : remplacement inconnu
+  ou en cercle (erreur), remplacement donné à un article qui n'est pas abandonné (avertissement), article abandonné
+  sans remplacement (information).
+
+Dans un fichier d'articles, ce sont les champs `abandonne: true` et `remplacant: fabricant:référence`.
+
 ## Remplir la fiche
 
 **Onglet Article** : fabricant (choisi dans la liste, ou « Nouveau fabricant… » avec son code et son nom), référence,
 désignations en français, allemand et anglais, catégorie (celles du profil sont proposées ; son premier segment donne
 la lettre du repère, voir [Symboles et appareils](04-symboles-et-appareils.md)), fixation (rail DIN 35, vissé, porte…),
-dimensions, dégagements, attributs (`In` = `16 A`, `Un` = `230 V AC`…) et notes.
+dimensions, dégagements, attributs (`In` = `16 A`, `Un` = `230 V AC`…), article abandonné et article de remplacement
+(voir plus haut) et notes.
 
 **Onglet Raccordement** : les **points de raccordement** (marquage et position en mm : `x` depuis la gauche, `y` depuis
 le bas de la face avant, retrait derrière elle) et le **modèle de fonctions** : pour chaque fonction, sa définition

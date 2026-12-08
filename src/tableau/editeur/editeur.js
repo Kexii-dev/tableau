@@ -238,6 +238,9 @@ const T = {
     pdf: "PDF", dxf: "DXF", rapports: "Rapports", actualiser: "Actualiser tout", formulaire: "Formulaire", premiere_page: "Première page",
     structure_pages: "Structure des pages", filtre_donnees: "Filtre des données", ajouter_rapport: "Ajouter le rapport",
     aucun_rapport: "aucun rapport", pages_n: "{n} page(s)", regenerer: "Régénérer", rapports_actualises: "rapports actualisés",
+    figer_rapport: "Figer : les pages gardent leur contenu, « Actualiser » passe ce rapport", degeler_rapport: "Dégeler : le rapport se régénère de nouveau",
+    rapport_fige: "figé", rapport_fige_regenerer: "Rapport figé : le dégeler pour le régénérer",
+    article_abandonne_remplacant: "{a} est abandonné : son remplacement {r} est proposé.", article_abandonne_seul: "{a} est abandonné (plus livré).",
     confirmer_suppression_rapport: "Supprimer le rapport {r} et ses pages ?", page_rapport: "page de rapport : générée, non modifiable (actualiser le rapport)",
     navigateur_implantation: "Navigateur d'implantation", armoire: "Armoire", echelle: "Échelle", cotes: "Cotes", plaque: "Plaque", rail: "Rail",
     goulotte: "Goulotte", type_page: "Type de page :", echelle_page: "Échelle (1:5, 1:10…) :",
@@ -939,6 +942,9 @@ const T = {
     pdf: "PDF", dxf: "DXF", rapports: "Auswertungen", actualiser: "Alle aktualisieren", formulaire: "Formular", premiere_page: "Erste Seite",
     structure_pages: "Struktur der Seiten", filtre_donnees: "Filter der Daten", ajouter_rapport: "Auswertung hinzufügen",
     aucun_rapport: "keine Auswertung", pages_n: "{n} Seite(n)", regenerer: "Neu erzeugen", rapports_actualises: "Auswertungen aktualisiert",
+    figer_rapport: "Einfrieren: die Seiten behalten ihren Inhalt, «Aktualisieren» überspringt diese Auswertung", degeler_rapport: "Auftauen: die Auswertung wird wieder neu erzeugt",
+    rapport_fige: "eingefroren", rapport_fige_regenerer: "Auswertung eingefroren: zum Neuerzeugen zuerst auftauen",
+    article_abandonne_remplacant: "{a} ist ausgelaufen: der Ersatzartikel {r} wird vorgeschlagen.", article_abandonne_seul: "{a} ist ausgelaufen (nicht mehr lieferbar).",
     confirmer_suppression_rapport: "Auswertung {r} und ihre Seiten löschen?", page_rapport: "Auswertungsseite: erzeugt, nicht änderbar (Auswertung aktualisieren)",
     navigateur_implantation: "Montageaufbau-Navigator", armoire: "Gehäuse", echelle: "Massstab", cotes: "Bemassung", plaque: "Montageplatte", rail: "Tragschiene",
     goulotte: "Kabelkanal", type_page: "Seitentyp:", echelle_page: "Massstab (1:5, 1:10…):",
@@ -1636,6 +1642,9 @@ const T = {
     pdf: "PDF", dxf: "DXF", rapports: "Reports", actualiser: "Update all", formulaire: "Form", premiere_page: "First page",
     structure_pages: "Page structure", filtre_donnees: "Data filter", ajouter_rapport: "Add report",
     aucun_rapport: "no report", pages_n: "{n} page(s)", regenerer: "Regenerate", rapports_actualises: "reports updated",
+    figer_rapport: "Freeze: the pages keep their content, \"Update\" skips this report", degeler_rapport: "Unfreeze: the report is regenerated again",
+    rapport_fige: "frozen", rapport_fige_regenerer: "Frozen report: unfreeze it to regenerate it",
+    article_abandonne_remplacant: "{a} is discontinued: its replacement {r} is offered.", article_abandonne_seul: "{a} is discontinued (no longer supplied).",
     confirmer_suppression_rapport: "Delete report {r} and its pages?", page_rapport: "report page: generated, not editable (update the report)",
     navigateur_implantation: "Panel layout navigator", armoire: "Enclosure", echelle: "Scale", cotes: "Dimensions", plaque: "Mounting panel", rail: "Rail",
     goulotte: "Wire duct", type_page: "Page type:", echelle_page: "Scale (1:5, 1:10…):",
@@ -10240,7 +10249,7 @@ function afficherRapports() {
   for (const r of etat.schema.rapports) {
     const li = document.createElement("li");
     const a = document.createElement("a");
-    a.textContent = `${libelle(r.formulaire)}${r.filtre ? " " + r.filtre : ""} · ${t("pages_n", { n: r.pages.length })}`;
+    a.textContent = `${libelle(r.formulaire)}${r.filtre ? " " + r.filtre : ""} · ${t("pages_n", { n: r.pages.length })}${r.fige ? ` · ${t("rapport_fige")}` : ""}`;
     a.title = r.pages.map((p) => p.nom_complet).join(", ");
     if (r.pages.length) {
       // Lien vers la première page du rapport : la fenêtre se ferme sur la page ouverte ; au clavier aussi.
@@ -10254,14 +10263,21 @@ function afficherRapports() {
     if (etat.ecriture) {
       const g = document.createElement("button");
       g.textContent = "↻";
-      g.title = t("regenerer");
+      g.title = r.fige ? t("rapport_fige_regenerer") : t("regenerer");
+      g.disabled = !!r.fige;
       g.onclick = () => ecrire(`/rapports/${r.id}/generer`, "POST", {});
+      // Figer (« Auswertung einfrieren » d'EPLAN) : les pages gardent leur contenu ; un second clic dégèle.
+      const f = document.createElement("button");
+      f.textContent = "❄";
+      f.title = r.fige ? t("degeler_rapport") : t("figer_rapport");
+      f.setAttribute("aria-pressed", r.fige ? "true" : "false");
+      f.onclick = () => ecrire(`/rapports/${r.id}/figer`, "POST", { fige: !r.fige });
       const x = document.createElement("button");
       x.textContent = "×";
       x.title = t("supprimer");
       x.onclick = async () => (await confirmer(t("confirmer_suppression_rapport", { r: libelle(r.formulaire) }), t("supprimer")))
         && ecrire(`/rapports/${r.id}`, "DELETE");
-      li.append(g, x);
+      li.append(g, f, x);
     }
     ul.append(li);
   }
@@ -13307,8 +13323,18 @@ async function remplacerSymbole(o) {
 async function changerArticleAppareil(ap) {
   if (ap.cable) { await montrerCable(ap.id); return changerArticleCable(); }
   if (ap.automate) { await ouvrirAutomate(ap.id); return changerArticleAutomate(); }
+  // Article abandonné (EPLAN : « Artikel tauschen ») : son article de remplacement est proposé d'office.
+  let propose = ap.article || "", note = "";
+  if (ap.article && etat.profil) {
+    try {
+      const a = await api(`/profils/${etat.profil}/articles/${encodeURIComponent(ap.article)}`);
+      if (a.abandonne && a.remplacant) { propose = a.remplacant; note = t("article_abandonne_remplacant", { a: a.cle, r: a.remplacant }); }
+      else if (a.abandonne) note = t("article_abandonne_seul", { a: a.cle });
+    } catch { /* article inconnu du profil : la saisie reste libre */ }
+  }
+  if (note) message(() => note);
   const v = await saisir({ titre: `${t("a_changer_article").replace(/…$/, "")} ${ap.repere}`, champs: [
-    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: ap.article || "" }] });
+    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: propose }] });
   if (v === null || !v.article || v.article === ap.article) return;
   const r = await ecrire(`/projets/${etat.projet}/appareils`, "PATCH", { appareils: [ap.id], valeurs: { article: v.article } });
   if (r) message(() => [t("modifies_n", { n: r.modifies.length }), ...(r.articles || []).map(texteRapportArticle)].join(" — "));

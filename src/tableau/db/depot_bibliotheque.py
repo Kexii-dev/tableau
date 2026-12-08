@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
@@ -245,7 +246,7 @@ class _Chargeur:
                     degagements=_json(a.degagements), fixation=a.fixation, hauteur_u=a.hauteur_u,
                     gabarit_percage=a.gabarit_percage, percage=_json(a.percage), modele_3d=_json(a.modele_3d), image=a.image, fiche_technique=a.fiche_technique,
                     est_ensemble=a.est_ensemble, composition=_json(a.composition), accessoires=_json(a.accessoires),
-                    fiches=_json(a.fiches), pe_multiples=a.pe_multiples,
+                    fiches=_json(a.fiches), pe_multiples=a.pe_multiples, abandonne=a.abandonne, remplacant=a.remplacant,
                 )
                 self._identifiants(obj, a, schemas)
                 self._fonctions(obj, a, definitions)
@@ -555,6 +556,79 @@ def chercher_articles(session: Session, profil: Profil, texte: str, limite: int 
     if not masques:
         requete = requete.where(Article.masque.is_(False))
     return list(session.scalars(requete))
+
+
+_CONDITION = re.compile(r"^\s*([A-Za-z_][\w.\-]*)\s*(!=|<=|>=|=|<|>|~)\s*(.*?)\s*$")
+CHAMPS_FILTRE = ("fabricant", "reference", "categorie", "fixation", "classe_etim", "classe_eclass", "abandonne", "masque",
+                 "remplacant")
+"""Propriétés de l'article qu'un filtre nomme directement ; tout autre nom désigne un attribut (`In`, `Ue`, `poles`…)."""
+_OUI = ("1", "oui", "true", "vrai", "ja", "yes")
+
+
+def _nombre_filtre(texte: Any) -> float | None:
+    m = re.match(r"^\s*(-?\d+(?:[.,]\d+)?)", str(texte))
+    return float(m[1].replace(",", ".")) if m else None
+
+
+def filtre_proprietes(expression: str | None):
+    """Filtre par propriété de la gestion des articles (filtres d'EPLAN, comme la sélection d'articles) : conditions
+    `nom op valeur` séparées par `;`, toutes vraies ; `op` parmi `=`, `!=`, `<`, `<=`, `>`, `>=`, `~` (contient).
+    `nom` : une propriété de l'article (`CHAMPS_FILTRE`) ou un attribut (`In>=10`, `Ue~24`, `poles=3`). Un attribut
+    à plage (`24..60 V`) répond par sa borne utile (`>` : le maximum, `<` : le minimum). Rend une fonction
+    `article → bool` ; expression illisible : `ErreurDepot`."""
+    conditions = []
+    for morceau in (expression or "").split(";"):
+        if not morceau.strip():
+            continue
+        m = _CONDITION.match(morceau)
+        if m is None:
+            raise ErreurDepot(msg("refus.bibliotheque.filtre", condition=morceau.strip()))
+        conditions.append((m[1], m[2], m[3]))
+
+    def valeurs(a: Article, nom: str) -> tuple[str, float | None, float | None] | None:
+        """(texte, borne basse, borne haute) de la propriété ; None si l'article ne l'a pas."""
+        if nom in CHAMPS_FILTRE:
+            v = a.fabricant.code if nom == "fabricant" else getattr(a, nom)
+            if v is None:
+                return None
+            if isinstance(v, bool):
+                return ("oui" if v else "non"), None, None
+            return str(v), None, None
+        g = next((x for k, x in (a.attributs or {}).items() if k.lower() == nom.lower()), None)
+        if g is None:
+            return None
+        if not isinstance(g, dict):
+            g = {"valeur": g}
+        if g.get("min") is not None and g.get("max") is not None:
+            texte = f"{g['min']}..{g['max']} {g.get('unite') or ''}".strip()
+            return texte, float(g["min"]), float(g["max"])
+        v = g.get("valeur")
+        texte = " ".join(str(x) for x in (v, g.get("unite"), g.get("nature")) if x not in (None, ""))
+        n = None if isinstance(v, bool) else (float(v) if isinstance(v, (int, float)) else _nombre_filtre(v))
+        return texte, n, n
+
+    def vrai(a: Article, nom: str, op: str, attendu: str) -> bool:
+        v = valeurs(a, nom)
+        if v is None:
+            return op == "!="
+        texte, bas, haut = v
+        cible = _nombre_filtre(attendu)
+        if op in ("<", "<=", ">", ">="):
+            if cible is None or bas is None or haut is None:
+                return False
+            borne = haut if op in (">", ">=") else bas
+            return {"<": borne < cible, "<=": borne <= cible, ">": borne > cible, ">=": borne >= cible}[op]
+        if op == "~":
+            return attendu.lower() in texte.lower()
+        if nom in ("abandonne", "masque"):
+            egal = texte == ("oui" if attendu.lower() in _OUI else "non")
+        else:
+            nombre_seul = re.fullmatch(r"-?\d+(?:[.,]\d+)?", attendu.strip()) is not None
+            egal = texte.lower() == attendu.lower() or (
+                nombre_seul and cible is not None and bas is not None and haut is not None and bas <= cible <= haut)
+        return egal if op == "=" else not egal
+
+    return lambda a: all(vrai(a, *c) for c in conditions)
 
 
 def macros_du_profil(session: Session, profil: Profil) -> list[Macro]:

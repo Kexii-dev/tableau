@@ -245,11 +245,12 @@ def cmd_biblio_articles(args) -> int:
     from tableau.db.bibliotheque import Article
     from tableau.db.depot import ErreurDepot, profil_par_code
     from tableau.db.depot_atelier import nature_article
-    from tableau.db.depot_bibliotheque import chercher_articles
+    from tableau.db.depot_bibliotheque import chercher_articles, filtre_proprietes
 
     with _session(args) as session:
         try:
             profil = profil_par_code(session, args.profil)
+            garder = filtre_proprietes(args.propriete)
         except ErreurDepot as exc:
             print(texte_erreur(exc), file=sys.stderr)
             return 1
@@ -258,6 +259,8 @@ def cmd_biblio_articles(args) -> int:
         else:
             trouves = list(session.scalars(select(Article).where(Article.profil_id == profil.id)
                                            .order_by(Article.categorie, Article.reference)))
+        if args.propriete:
+            trouves = [a for a in trouves if garder(a)]
         biblio = None
         if profil.dossier:
             try:
@@ -267,12 +270,15 @@ def cmd_biblio_articles(args) -> int:
         n = 0
         for a in trouves:
             nature = nature_article(biblio, a.cle) if biblio is not None else None
-            if args.filtre == "masque" and not a.masque or args.filtre not in (None, "masque") and nature != args.filtre:
+            if (args.filtre == "masque" and not a.masque or args.filtre == "abandonne" and not a.abandonne
+                    or args.filtre not in (None, "masque", "abandonne") and nature != args.filtre):
                 continue
             o = biblio.origines.get(f"article {a.cle}") if biblio is not None else None
             fichier = o.relative_to(biblio.dossier).as_posix() if o is not None else "—"
             print(tr("cli.biblio.gestion.ligne", cle=a.cle, nature=nature or "—", fichier=fichier,
-                     etat=tr("cli.biblio.gestion.masque") if a.masque else "", designation=dans_la_langue(a.designation)))
+                     etat=(tr("cli.biblio.gestion.masque") if a.masque else "")
+                     + (tr("cli.biblio.gestion.abandonne", remplacant=a.remplacant or "—") if a.abandonne else ""),
+                     designation=dans_la_langue(a.designation)))
             n += 1
         print(tr("cli.biblio.chercher.total", n=n))
     return 0
@@ -481,7 +487,9 @@ def construire_parseur() -> argparse.ArgumentParser:
     ba = bib.add_parser("articles", help="gestion des articles : articles du profil, masqués compris, avec leur fichier")
     ba.add_argument("profil")
     ba.add_argument("texte", nargs="?", help="recherche (référence, désignation, identifiant…)")
-    ba.add_argument("--filtre", choices=["atelier", "fichier", "surcharge", "masque"])
+    ba.add_argument("--filtre", choices=["atelier", "fichier", "surcharge", "masque", "abandonne"])
+    ba.add_argument("--propriete", metavar="FILTRE", help="filtre par propriété : conditions nom op valeur séparées "
+                    "par « ; » (In>=10;fabricant=acme ; op : = != < <= > >= ~)")
     ba.set_defaults(fn=cmd_biblio_articles)
     for action, aide in (("supprimer", "supprimer un article : retiré de articles/atelier.yaml, ou masqué s'il est "
                                        "défini dans un autre fichier (jamais réécrit)"),

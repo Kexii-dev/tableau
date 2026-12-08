@@ -429,6 +429,8 @@ rapports, API.
     tableau rapport lister PROFIL PROJET
     tableau rapport generer PROFIL PROJET [RANG]                        (régénère un rapport ; sans RANG : tous, « actualiser »)
     tableau rapport supprimer PROFIL PROJET RANG                        (le rapport et ses pages)
+    tableau rapport figer PROFIL PROJET RANG [--degeler]                (figé : pages gardées telles quelles, plus
+                                        régénérées ; « generer » sans RANG le passe)
     tableau rapport lignes PROFIL PROJET REPERE                         (lignes des pages de rapport qui portent l'appareil,
                                         nomenclatures d'abord : aller à la ligne de nomenclature)
     tableau pdf PROFIL PROJET [--structure +S01] [--page NOM]… [--sortie FICHIER|DOSSIER] [--sans-liens] [--sans-nuages]
@@ -2985,7 +2987,8 @@ def cmd_nomenclature(session, args) -> int:
     for l in n.lignes:
         reperes = ", ".join(l.reperes) if args.regrouper else l.repere
         quantite = nombre_texte(l.quantite) + (f" {l.unite}" if l.unite else "")
-        print(f"{reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}")
+        print(f"{l.numero_position:>3}  {reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}"
+              + (tr("cli.nomenclature.abandonne", remplacant=l.remplacant or "—") if l.abandonne else ""))
     _afficher(n.constats)
     return 0
 
@@ -4052,7 +4055,7 @@ def cmd_rapport_lister(session, args) -> int:
                    else (nom_page(pages[0]) if pages else tr("cli.rapport.lister.aucune_page")))
         quand = r.genere_le.strftime("%d.%m.%Y %H:%M") if r.genere_le else tr("cli.rapport.lister.jamais")
         print(f"{i:>3}  {r.formulaire:<18} " + tr("cli.rapport.lister.ligne", filtre=f"{r.filtre or '-':<10}", n=len(pages), etendue=etendue,
-                                                  quand=quand))
+                                                  quand=quand) + (tr("cli.rapport.lister.fige") if r.fige else ""))
     return 0
 
 
@@ -4097,6 +4100,15 @@ def cmd_rapport_supprimer(session, args) -> int:
     n = len(r.pages)
     supprimer_rapport(session, r)
     print(tr("cli.rapport.supprimer.supprime", formulaire=r.formulaire, n=n))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_figer(session, args) -> int:
+    from tableau.db.depot_rapports import figer_rapport
+
+    r = figer_rapport(session, _rapport(session, args), not args.degeler)
+    print(tr("cli.rapport.figer.fige" if r.fige else "cli.rapport.figer.degele", formulaire=r.formulaire, n=len(r.pages)))
     return 0
 
 
@@ -5796,6 +5808,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("projet")
     x.add_argument("rang", type=int)
     x.set_defaults(fn=cmd_rapport_supprimer, ecrit=True)
+    x = ra.add_parser("figer", help="figer un rapport : ses pages gardent leur contenu, « generer » le passe")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.add_argument("--degeler", action="store_true", help="dégeler : le rapport se régénère de nouveau")
+    x.set_defaults(fn=cmd_rapport_figer, ecrit=True)
 
     for nom, fn, aide in (("annuler", cmd_annuler, "annuler la dernière opération de l'acteur dans le projet (ligne de "
                            "commande ou éditeur, comme Ctrl+Z)"),

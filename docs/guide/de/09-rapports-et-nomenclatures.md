@@ -30,11 +30,30 @@ Auswertungen aktualisieren sich nicht von selbst: Wie in EPLAN aktualisiert man 
 Ein Klick auf eine Auswertung der Liste öffnet ihre erste Seite. Die Auswertungsseite selbst lässt sich nicht
 ändern: Man korrigiert den Schaltplan und aktualisiert dann.
 
+## Eine Auswertung einfrieren {#figer-un-rapport}
+
+Wie «Auswertung einfrieren» von EPLAN **friert** ❄ im Auswertungsfenster eine Auswertung **ein**: Ihre Seiten behalten
+ihren Inhalt (zum Beispiel die dem Kunden übergebene Stückliste) und folgen dem Projekt nicht mehr. «Alle
+aktualisieren» überspringt sie, ↻ ist ausgegraut; die Liste kennzeichnet sie als «eingefroren». Ein erneuter Klick
+auf ❄ **taut** sie **auf**: Sie wird wieder neu erzeugt. EPLAN löscht die Auswertung und behält ihre Seiten; tableau
+behält die Auswertung als eingefroren markiert, damit man sie auftauen kann, ohne Seiten von Hand zu löschen.
+
+```
+tableau --acteur DR rapport figer demo DEMO 2            # 2: Rang der Auswertung (rapport lister)
+tableau --acteur DR rapport figer demo DEMO 2 --degeler
+```
+
 ## Stückliste {#nomenclature}
 
 Die Stückliste fasst die Artikel der Betriebsmittel des Projekts zusammen (BMK, Menge, Bezeichnung, Hersteller,
 Artikelnummer, Lieferant), Zubehör inbegriffen. Eine Funktion in **Darstellungsart extern** erscheint darin nicht.
-Sie lässt sich auch in der Befehlszeile berechnen:
+
+Jede Zeile trägt eine **Positionsnummer** (wie in EPLAN, Spalte `numero_position` der Formulare): 1, 2, 3… in der
+Reihenfolge der Stückliste, **dieselbe für denselben Artikel**, wie die Einstellung «gleiche Nummer für gleiche
+Geräte» von EPLAN. Sie wird bei jeder Erzeugung berechnet, nicht eingegeben: kein Dialog zum Neunummerieren
+(Startwert, Schrittweite, Neubeginn je Struktur). Ein Auslaufartikel ist darin gekennzeichnet (Spalte `abandonne`).
+
+Sie lässt sich auch in der Befehlszeile berechnen (die Positionsnummer am Zeilenanfang):
 
 ```
 uv run tableau nomenclature demo DEMO --regrouper
