@@ -92,7 +92,7 @@ chaque option est dans `--help`.
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | ajouter des bornes, voir le bornier, renuméroter, réordonner |
 | `bornier pont`, `reserve`, `principale` | ponts, bornes de réserve, borne principale |
 | `bornier article`, `modifier` | édition en masse des bornes |
-| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | permuter intérieur / extérieur, accessoires alignables, pont commutable |
+| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | permuter intérieur / extérieur, accessoires alignables, pont commutable, type de potentiel d'un étage |
 | `cable ajouter`, `regler`, `montrer` | créer un câble, ses réglages, ses conducteurs |
 | `cable generer`, `supprimer-automatiques` | générer les câbles automatiquement (« Kabel automatisch erzeugen »), retirer les câbles générés |
 | `cable poser`, `blindage` | tracer la définition de câble et le blindage sur la page |

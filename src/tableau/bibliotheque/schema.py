@@ -991,6 +991,8 @@ class DefinitionLiaisonMacro(Modele):
     """Indice de paire de la connexion (Paarindex d'EPLAN)."""
     externe: bool = Field(default=False, exclude_if=lambda v: not v)
     """Type de représentation « externe » de la connexion."""
+    section_alternative: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Section ou diamètre alternatif de la connexion (`14 AWG`)."""
 
 
 class ObjetMacro(Modele):
@@ -1118,6 +1120,8 @@ class ObjetImplantationMacro(Modele):
     absente : perçage."""
     legende: Literal["fenetre", "page"] | None = Field(default=None, exclude_if=lambda v: v is None)
     """Plaque, porte : légende d'armoire (numéros de position ; `fenetre` : légende dessinée sur la page)."""
+    thermique: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Armoire : réglages de conception thermique propres (`installation`, `t_ext`, `t_int_max`, `simultaneite`)."""
 
 
 class AppareilImplantationMacro(Modele):

@@ -23,6 +23,9 @@ automate.designation: "point {nom} without designation"
 automate.emplacement: "slot {emplacement}"
 automate.emplacement_doublon: "{ou} occupied by {n} cards{station}: {liste}"
 automate.hors_format: "address {adresse} outside format {code}"
+automate.a_supprimer.carte: 'card marked for deletion (missing from the last AML import): delete it or clear the mark'
+automate.a_supprimer.points: '{n} point(s) marked for deletion (missing from the last AML import): {liste}'
+refus.automates.a_supprimer: '{repere}: only a PLC card or connection point can be marked for deletion'
 automate.liaison_bus.bus: "connection {liaison} between two different buses ({a}, {b})"
 automate.liaison_bus.sens: "connection {liaison} between two {sens} ports"
 automate.mnemonique_doublon: "symbolic address {mnemonique} duplicated{station}: {liste}"
@@ -1869,6 +1872,7 @@ cli.automate.point.maitre: ', master'
 cli.automate.point.reseau: ', physical network {reseau}'
 cli.automate.point.interface: ', interface {interface}'
 cli.automate.point.principal: ', main port'
+cli.automate.point.a_supprimer: ', marked for deletion'
 cli.automate.adresser.total: '{cartes} PLC card(s), {n} address(es) changed'
 cli.automate.montrer.de_la_station: ' (of the station)'
 cli.automate.montrer.standard: ' (standard)'
@@ -2414,6 +2418,7 @@ aide.automate.ajouter.-adresse_depart: "start byte of the card (addresses the ca
 aide.automate.ajouter.-format: "address format of the standard"
 aide.automate.regler: "settings of a card: station, rack, slot, start address, format"
 aide.automate.regler.-cpu: "oui: the card is the CPU of its station (its settings apply to the station); non"
+aide.automate.regler.-a_supprimer: "oui: mark the card for deletion; non: clear the mark"
 aide.automate.regler.-cpus: "CPU names separated by commas: that of the CPU, or those of the CPUs that handle the card (station with several CPUs); empty deletes"
 aide.automate.station: "settings per CPU: CPU of the station and address format inherited by its cards"
 aide.automate.station.-cpu: "device tag of the CPU card of the station (empty: no CPU any more)"
@@ -2436,6 +2441,7 @@ aide.automate.point.-poles: "poles of the multi-pole point, separated by commas 
 aide.automate.point.-systeme: "bus port: bus system (profinet, profibus, asi…)"
 aide.automate.point.-sens: "bus port: entree or sortie (empty: both)"
 aide.automate.point.-maitre: "bus port: oui if it is the bus master, otherwise non"
+aide.automate.point.-a_supprimer: "oui: mark the point for deletion; non: clear the mark"
 aide.automate.point.-reseau_physique: "bus port: name of the physical network (Physical network in EPLAN)"
 aide.automate.point.-interface: "bus port: name of the bus interface of the card (X1…)"
 aide.automate.point.-principal: "bus port: oui if it is the main port of its bus interface, otherwise non"
@@ -3047,6 +3053,7 @@ refus.thermique.armoire: '{designation}: thermal settings belong to an enclosure
 refus.thermique.installation: 'unknown installation « {valeur} »: {liste}'
 refus.thermique.champ: 'thermal settings: name a mounting location (--lieu {lieu}) with an enclosure placed in the front view ({n} location(s) found)'
 implantation.thermique: 'enclosure {armoire}: {t_int} °C expected inside ({t_int_max} °C permitted) for {puissance} W dissipated; plan cooling of {refroidissement} W'
+implantation.thermique_repartition: 'enclosure {armoire}: unequal dissipation layout, {haut} W in the upper half against {bas} W in the lower half (dissipation centre {centre} mm above the bottom); rearrange devices or add air guidance'
 thermique.installation.libre: 'single, free-standing on all sides'
 thermique.installation.mural: 'single, wall-mounted'
 thermique.installation.extremite_libre: 'first or last of a row, free-standing'
@@ -3059,6 +3066,8 @@ cli.implantation.thermique.echauffement: '  A = {surface} m², temperature rise 
 cli.implantation.thermique.sans_dimensions: '  temperature rise not calculated: the enclosure has no part with width, height and depth'
 cli.implantation.thermique.sans_valeur: '  placed without power dissipation (P_dissipee): {liste}'
 cli.implantation.thermique.appareil: '  {repere} {article}: {p} W × {quantite} × {facteur} = {puissance} W'
+cli.implantation.thermique.densite: '  hot spot: {repere}, {densite} W/dm²'
+cli.implantation.thermique.repartition: '  upper half {haut} W, lower half {bas} W; dissipation centre {centre} mm above the bottom'
 aide.implantation.thermique: "thermal design: power dissipation and temperature rise of each enclosure"
 aide.implantation.thermique.-lieu: "mounting location (+S01): the only one shown, the one the settings apply to"
 aide.implantation.thermique.-installation: "installation of the enclosure (IEC/TR 60890); empty: free-standing"
@@ -3171,3 +3180,15 @@ aide.positions.-numero: "number entered for an item (key of the preview)"
 aide.positions.-simuler: "preview: nothing is written"
 aide.positions.-effacer: "forget the stored numbers (calculated numbers)"
 aide.positions.-reglage: "show the settings of the last numbering"
+# --- lot V5-1: alternative cross-section of the connection, potential type of terminal levels
+refus.borniers.type_potentiel: 'unknown potential type: {valeur} (expected: {liste}, or indefini)'
+borne.type_potentiel: 'level {repere} of type {type} on potential {potentiel} with role {role}'
+borne.type_potentiel.melange: 'potential {potentiel}: terminal levels of incompatible types ({liste})'
+cli.bornier.type_potentiel.fait: '{repere} level {niveau}: potential type {type}'
+cli.bornier.type_potentiel.indefini: 'undefined'
+aide.bornier.modifier.-type_potentiel: "potential type of all levels: L, N, PE, PEN, M, plus, moins, SH (empty: the category's)"
+aide.bornier.type-potentiel: "potential type of a terminal level: L, N, PE, PEN, M, plus, moins, SH"
+aide.bornier.type-potentiel.-type: "potential type; indefini: the category's"
+aide.bornier.type-potentiel.-niveau: "level of the terminal (all levels by default)"
+aide.liaisons.modifier.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil (empty: cleared)"
+aide.liaisons.definir.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil"

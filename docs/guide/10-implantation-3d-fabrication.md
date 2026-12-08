@@ -75,6 +75,11 @@ symbole ; depuis le schéma, « Aller à » mène à son implantation.
 
 Le navigateur d'implantation règle aussi l'**échelle**, les **cotes** et la **vue** de la page.
 
+Avec les **cotes**, comme la cotation automatique d'EPLAN : chaque rail reçoit une cote chaînée de ses appareils
+(reprise après chaque vide), et les appareils posés **hors rail** (sur la plaque, la porte) des **cotes ordonnées**
+depuis le coin bas gauche de leur surface de montage, l'origine du plan de perçage : bords gauche et droit le long du
+bas de la plaque, bords bas et haut le long de sa droite.
+
 **Article sans dimensions.** Comme le dialogue des dimensions d'EPLAN : cliquez l'appareil « article sans dimensions »
 du navigateur (ou clic droit › **Saisir les dimensions et placer…**), saisissez largeur × hauteur (avant rotation), puis
 cliquez la page. Le placement garde ces dimensions ; l'article, lui, n'en reçoit pas (complétez-le dans l'atelier des
@@ -193,8 +198,16 @@ température intérieure admise (40 °C) et le facteur de simultanéité de l'ar
 
 Le contrôle « armoire trop chaude » (`implantation.thermique`) signale une température intérieure au-dessus de
 l'admise. Les rapports ont les collections `thermique` (une ligne par armoire) et `dissipation` (une ligne par
-appareil). Ce sont des valeurs indicatives, comme chez EPLAN : le fabricant de l'armoire vérifie la climatisation. Pas
-encore de carte de chaleur, ni des pertes des barres et des fils.
+appareil). Ce sont des valeurs indicatives, comme chez EPLAN : le fabricant de l'armoire vérifie la climatisation. Les
+pertes des barres et des fils ne sont pas comptées.
+
+**Points chauds.** **Affichage › Densité de puissance** colore les appareils placés selon leur puissance dissipée
+rapportée à leur surface (W/dm²), en cinq niveaux du vert au rouge relatifs au plus dense de la page (la vue
+« Verlustleistungsdichte » d'EPLAN ; survolez un appareil pour ses valeurs). Le bilan nomme le **point chaud** et donne
+les pertes de la **moitié haute** et de la **moitié basse** de l'armoire avec la hauteur du centre de dissipation. Quand
+l'armoire a des réglages thermiques, le contrôle « pertes mal réparties » (`implantation.thermique_repartition`, le
+P026099 d'EPLAN) signale une moitié qui dissipe 25 % de plus que l'autre : déplacez des appareils ou guidez l'air.
+Les réglages thermiques de l'armoire suivent dans les macros et comptent dans les révisions.
 
 En ligne de commande : `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
 (`--appareil=-G1=0.5` pour le facteur d'un appareil).

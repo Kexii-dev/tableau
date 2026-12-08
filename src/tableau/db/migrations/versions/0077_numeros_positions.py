@@ -3,7 +3,7 @@ dernière numérotation (départ, pas, même numéro pour un même article, repr
 dans `projet.positions` (JSON ; vide : numéros calculés comme avant).
 
 Révision : 0077
-Précédente : 0071
+Précédente : 0074
 Créée le : 2026-12-08 23:59:00.000000
 """
 import sqlalchemy as sa
@@ -11,7 +11,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = '0077'
-down_revision = '0071'
+down_revision = '0074'
 branch_labels = None
 depends_on = None
 

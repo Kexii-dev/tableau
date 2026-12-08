@@ -92,7 +92,7 @@ option are in `--help`.
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | add terminals, see the terminal strip, renumber, reorder |
 | `bornier pont`, `reserve`, `principale` | jumpers, spare terminals, main terminal |
 | `bornier article`, `modifier` | bulk editing of terminals |
-| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | swap internal / external, alignable accessories, switching jumper |
+| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | swap internal / external, alignable accessories, switching jumper, potential type of a level |
 | `cable ajouter`, `regler`, `montrer` | create a cable, its settings, its conductors |
 | `cable generer`, `supprimer-automatiques` | generate cables automatically, delete the generated cables |
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |

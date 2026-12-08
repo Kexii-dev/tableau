@@ -92,7 +92,7 @@ Optionen stehen in `--help`.
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | Klemmen hinzufügen, die Klemmleiste anzeigen, neu nummerieren, umsortieren |
 | `bornier pont`, `reserve`, `principale` | Brücken, Reserveklemmen, Hauptklemme |
 | `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
-| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke |
+| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke, Potenzialtyp einer Etage |
 | `cable ajouter`, `regler`, `montrer` | ein Kabel anlegen, seine Einstellungen, seine Adern |
 | `cable generer`, `supprimer-automatiques` | Kabel automatisch erzeugen, automatisch erzeugte Kabel löschen |
 | `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |

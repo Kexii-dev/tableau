@@ -344,6 +344,13 @@ def lire_section_alternative(valeur: Any) -> tuple[str, str] | None:
     return nombre, unite
 
 
+def texte_section_alternative(valeur: Any) -> str | None:
+    """Section alternative saisie, normalisée en un texte `valeur unité` (`AWG 14` → `14 AWG`) ; vide → None. Forme
+    gardée au point de définition de liaison (colonne `section_alternative`)."""
+    lu = lire_section_alternative(valeur)
+    return None if lu is None else f"{lu[0]} {lu[1]}"
+
+
 def section_alternative(objet: Appareil | Fonction) -> dict[str, str] | None:
     """Section alternative d'un câble ou d'un conducteur : `valeur`, `unite` et `texte` (`14 AWG`), ou None."""
     p = objet.proprietes or {}

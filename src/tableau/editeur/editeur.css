@@ -18,6 +18,7 @@
   /* États */
   --erreur: #b42318; --erreur-fond: #fdecea; --danger: #b42318; --danger-survol: #912018; --danger-grise: #d79a94;
   --avert: #8a4b0b; --avert-fond: #fff4e5;
+  --densite-1: #2e8b57; --densite-2: #9acd32; --densite-3: #f0c419; --densite-4: #f08a24; --densite-5: #d7261e;
   --ok: #1d6b3a; --ok-fond: #eaf6ee;
   --survol: #e9ecf0; --enfonce: #dfe3e8;
   /* Page dessinée (papier) et ses marques */
@@ -53,6 +54,7 @@
     --accent-texte: #b8d3ff; --lien: #7eb0ff; --focus: #5b9bf0;
     --erreur: #ff8a7a; --erreur-fond: #3a1d1b; --danger: #c8372b; --danger-survol: #a82a20; --danger-grise: #7a4a46;
     --avert: #f2b661; --avert-fond: #36280f;
+    --densite-1: #2e8b57; --densite-2: #9acd32; --densite-3: #f0c419; --densite-4: #f08a24; --densite-5: #d7261e;
     --ok: #6fd39a; --ok-fond: #15301f;
     --survol: #262c34; --enfonce: #2e353e;
     --fond-3d: #1e2329; --flottant: rgba(24, 28, 33, .94); --teinte-bord: #a3acb7;
@@ -74,6 +76,7 @@
   --accent-texte: #b8d3ff; --lien: #7eb0ff; --focus: #5b9bf0;
   --erreur: #ff8a7a; --erreur-fond: #3a1d1b; --danger: #c8372b; --danger-survol: #a82a20; --danger-grise: #7a4a46;
   --avert: #f2b661; --avert-fond: #36280f;
+  --densite-1: #2e8b57; --densite-2: #9acd32; --densite-3: #f0c419; --densite-4: #f08a24; --densite-5: #d7261e;
   --ok: #6fd39a; --ok-fond: #15301f;
   --survol: #262c34; --enfonce: #2e353e;
   --fond-3d: #1e2329; --flottant: rgba(24, 28, 33, .94); --teinte-bord: #a3acb7;
@@ -651,6 +654,15 @@ svg .reperes-aimant text { fill: var(--aimant); stroke: var(--papier); paint-ord
 /* Dégagements de montage : couche masquable (Affichage › Dégagements de montage), tireté de l'appareil à poser,
    empiètement d'un dégagement pendant la pose ou le déplacement (comme la vérification de collision d'EPLAN) */
 svg g.impl g.degagements[hidden] { display: none; }
+/* Densité de puissance (Affichage › Densité de puissance) : cinq niveaux, du vert au rouge, sous le contour des appareils */
+svg g.impl g.densite-puissance[hidden] { display: none; }
+svg g.impl g.densite-puissance { pointer-events: none; }
+svg g.impl g.densite-puissance rect { fill-opacity: .55; stroke: none; }
+svg g.impl g.densite-puissance .niveau-1 { fill: var(--densite-1); }
+svg g.impl g.densite-puissance .niveau-2 { fill: var(--densite-2); }
+svg g.impl g.densite-puissance .niveau-3 { fill: var(--densite-3); }
+svg g.impl g.densite-puissance .niveau-4 { fill: var(--densite-4); }
+svg g.impl g.densite-puissance .niveau-5 { fill: var(--densite-5); }
 svg .fantome .fantome-degagement { fill: none; }
 svg .reperes-aimant rect.empietement { fill: none; stroke: var(--erreur); }
 svg .fantome.fantome-implantation rect { fill: var(--selection); fill-opacity: .08; }
@@ -715,6 +727,8 @@ svg [data-type="definition_cable"].selection line.cable { stroke: var(--selectio
 #automate #automate-fermer { margin-left: auto; }
 #automate td input { font: inherit; min-height: 24px; padding: 1px var(--e1); }
 #automate tr.libre td { color: var(--texte-2); }
+/* Navigateur automate : carte ou point marqué pour suppression par l'import AML (barré, couleur d'avertissement) */
+#automates-liste tr.a-supprimer td { text-decoration: line-through; color: var(--avert); }
 :is(#bornier, #fiche, #automate, #comparaison, #admin, #conflit) table { margin: var(--e2) var(--e4) var(--e4); }
 body:not(.page-implantation) .implantation-seul { display: none !important; }
 #implantation { border-bottom: 1px solid var(--bord); padding-bottom: var(--e2); margin-bottom: var(--e1); }

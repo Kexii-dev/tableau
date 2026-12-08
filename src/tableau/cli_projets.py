@@ -94,7 +94,10 @@ rapports, API.
     tableau bornier modifier PROFIL PROJET [--bornes 1-4,7] [--texte T] [--reserve oui|non] [--propriete cle=valeur]…
                                         [--article A] -- REPERE
                                         (édition en masse des propriétés des bornes ; les étages suivent l'article ;
-                                         aussi --categorie, --ouverte oui|non, --verrou oui|non, --adresse-automate)
+                                         aussi --categorie, --ouverte oui|non, --verrou oui|non, --adresse-automate,
+                                         --type-potentiel)
+    tableau bornier type-potentiel PROFIL PROJET [--niveau N] -- BORNE TYPE
+                                        (type de potentiel d'un étage : L, N, PE, PEN, M, plus, moins, SH, indefini)
     tableau bornier permuter PROFIL PROJET [--bornes 1-4,7] -- REPERE   (intérieur et extérieur permutés)
     tableau bornier accessoire PROFIL PROJET [--bornes 1-4] [--position avant|apres] [--nombre N] -- REPERE ARTICLE
                                         (accessoire alignable dans la rangée : plaque d'extrémité, butée)
@@ -1299,10 +1302,24 @@ def cmd_bornier_modifier(session, args) -> int:
             valeurs[cle] = getattr(args, cle) == "oui"
     if args.adresse_automate is not None:
         valeurs["adresse_automate"] = args.adresse_automate
+    if args.type_potentiel is not None:
+        valeurs["type_potentiel"] = args.type_potentiel
     ap = appareil_par_repere(_projet(session, args), args.repere)
     bornes = modifier_bornes(session, selection_de_bornes(ap, args.bornes), valeurs)
     print(tr("cli.bornier.modifier.modifiees", repere=ap.repere, n=len(bornes), liste=", ".join(
         f"{g[0].designation or '?'}" + (tr("cli.bornier.modifier.etages", n=len(g)) if len(g) > 1 else "") for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_type_potentiel(session, args) -> int:
+    from tableau.db.depot_borniers import borne_de, borne_par_repere, regler_type_potentiel, type_potentiel_de
+
+    f = borne_par_repere(_projet(session, args), args.borne, args.niveau)
+    etages = regler_type_potentiel(session, [f] if args.niveau is not None else borne_de(f), args.type)
+    for e in etages:
+        print(tr("cli.bornier.type_potentiel.fait", repere=e.repere, niveau=e.proprietes.get("niveau") or 1,
+                 type=type_potentiel_de(e) or msg("cli.bornier.type_potentiel.indefini")))
     return 0
 
 
@@ -1811,6 +1828,11 @@ def cmd_implantation_thermique(session, args) -> int:
             print(tr("cli.implantation.thermique.sans_dimensions"))
         if b["sans_valeur"]:
             print(tr("cli.implantation.thermique.sans_valeur", liste=", ".join(b["sans_valeur"])))
+        if b["point_chaud"]:  # densité de puissance (« Verlustleistungsdichte ») : le point chaud
+            print(tr("cli.implantation.thermique.densite", repere=b["point_chaud"], densite=Nombre(b["densite_max"])))
+        if (rep := b["repartition"]) is not None:  # répartition haut / bas des pertes
+            print(tr("cli.implantation.thermique.repartition", haut=Nombre(rep["haut"]), bas=Nombre(rep["bas"]),
+                     centre=Nombre(rep["centre"])))
         if args.detail:
             for a in b["appareils"]:
                 print(tr("cli.implantation.thermique.appareil", repere=a["repere"], article=a["article"], p=Nombre(a["p_unitaire"]),
@@ -3054,7 +3076,8 @@ def cmd_liaisons_modifier(session, args) -> int:
     from tableau.db.depot_liaisons import modifier_connexion
     from tableau.db.depot_schemas import nom_page
 
-    valeurs = {k: getattr(args, k) for k in ("numero", "couleur", "section", "type_conducteur") if getattr(args, k) is not None}
+    valeurs = {k: getattr(args, k) for k in ("numero", "couleur", "section", "type_conducteur", "section_alternative")
+               if getattr(args, k) is not None}
     ecrits = modifier_connexion(session, _projet(session, args), args.de, args.vers, **valeurs)
     print(tr("cli.liaisons.modifier.total", n=len(ecrits), de=args.de, vers=args.vers)
           + "".join(f"\n  {nom_page(d.page)} ({Nombre(d.x)}, {Nombre(d.y)})" for d in ecrits))
@@ -3076,8 +3099,9 @@ def cmd_liaisons_definir(session, args) -> int:
     from tableau.db.depot_schemas import definir_liaison, nom_page, page_par_nom
 
     d = definir_liaison(session, page_par_nom(session, _projet(session, args), args.page), args.x, args.y, args.numero,
-                        args.couleur, args.section, args.type_conducteur, args.paire, args.externe)
-    valeurs = " ".join(str(v) for v in (d.numero, d.couleur, f"{nombre_texte(d.section)} mm²" if d.section else None, d.type_conducteur,
+                        args.couleur, args.section, args.type_conducteur, args.paire, args.externe, args.section_alternative)
+    valeurs = " ".join(str(v) for v in (d.numero, d.couleur, f"{nombre_texte(d.section)} mm²" if d.section else None,
+                                        d.section_alternative, d.type_conducteur,
                                         tr("cli.liaisons.definir.paire", paire=d.paire) if d.paire else None,
                                         tr("cli.representation.externe") if d.externe else None) if v)
     print(tr("cli.liaisons.definir.definition", page=nom_page(d.page), x=Nombre(d.x), y=Nombre(d.y), valeurs=valeurs))
@@ -3619,13 +3643,15 @@ def cmd_automate_ajouter(session, args) -> int:
 
 @_ecrire
 def cmd_automate_regler(session, args) -> int:
-    from tableau.db.depot_automates import est_cpu, noms_cpu, regler_carte, reglages
+    from tableau.db.depot_automates import INCHANGE, est_cpu, marquer_a_supprimer, noms_cpu, regler_carte, reglages
     from tableau.db.depot_projets import appareil_par_repere
 
     a = appareil_par_repere(_projet(session, args), args.repere)
     regler_carte(session, a, *(_vide_en_none(v) for v in (args.station, args.adresse_depart, args.format, args.chassis,
                                                           args.emplacement)), cpu=_oui_non(args.cpu),
                  cpus=_vide_en_none(args.cpus))
+    if (marque := _oui_non(args.a_supprimer)) is not INCHANGE:  # marqué pour suppression (import AML)
+        marquer_a_supprimer(session, a, bool(marque))
     r = reglages(a)
     print(tr("cli.automate.regler.carte", repere=a.repere, station=r["station"] or "-", chassis=r["chassis"] or "-",
              emplacement=r["emplacement"] or "-", depart=r["adresse_depart"] if r["adresse_depart"] is not None else "-",
@@ -3779,9 +3805,19 @@ def cmd_automate_points(session, args) -> int:
 
 @_ecrire
 def cmd_automate_point(session, args) -> int:
-    from tableau.db.depot_automates import INCHANGE, modifier_point_automate, point_automate_par_repere, poles, reglages_port, signal
+    from tableau.db.depot_automates import (
+        INCHANGE,
+        marquer_a_supprimer,
+        modifier_point_automate,
+        point_automate_par_repere,
+        poles,
+        reglages_port,
+        signal,
+    )
 
     f = point_automate_par_repere(_projet(session, args), args.repere)
+    if (marque := _oui_non(args.a_supprimer)) is not INCHANGE:  # marqué pour suppression (import AML)
+        marquer_a_supprimer(session, f, bool(marque))
     port = {k: v for k, v in (("systeme", _vide_en_none(args.systeme)), ("sens", _vide_en_none(args.sens)),
                               ("maitre", _oui_non(args.maitre)), ("reseau_physique", _vide_en_none(args.reseau_physique)),
                               ("interface", _vide_en_none(args.interface)), ("principal", _oui_non(args.principal)))
@@ -3798,7 +3834,8 @@ def cmd_automate_point(session, args) -> int:
           + (tr("cli.automate.point.maitre") if r["maitre"] else "")
           + (tr("cli.automate.point.reseau", reseau=r["reseau_physique"]) if r["reseau_physique"] else "")
           + (tr("cli.automate.point.interface", interface=r["interface"]) if r["interface"] else "")
-          + (tr("cli.automate.point.principal") if r["principal"] else ""))
+          + (tr("cli.automate.point.principal") if r["principal"] else "")
+          + (tr("cli.automate.point.a_supprimer") if (f.proprietes or {}).get("a_supprimer") else ""))
     return 0
 
 
@@ -5129,7 +5166,14 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--ouverte", choices=["oui", "non"], help="borne sectionnable ouverte (« Klemme geöffnet »)")
     x.add_argument("--verrou", choices=["oui", "non"], help="verrou de commutation (« Schaltsperre »)")
     x.add_argument("--adresse-automate", help="adresse automate saisie (vide : recherchée)")
+    x.add_argument("--type-potentiel", help="type de potentiel de tous les étages : L, N, PE, PEN, M, plus, moins, SH (vide : celui de la catégorie)")
     x.set_defaults(fn=cmd_bornier_modifier, ecrit=True)
+    x = bo.add_parser("type-potentiel", help="type de potentiel d'un étage de borne (Potenzialtyp) : L, N, PE, PEN, M, plus, moins, SH")
+    for a in ("profil", "projet", "borne"):
+        x.add_argument(a)
+    x.add_argument("type", help="type de potentiel ; indefini : celui de la catégorie")
+    x.add_argument("--niveau", type=int, help="étage de la borne (tous les étages par défaut)")
+    x.set_defaults(fn=cmd_bornier_type_potentiel, ecrit=True)
     x = bo.add_parser("permuter", help="permuter intérieur et extérieur des bornes choisies (toutes par défaut)")
     for a in ("profil", "projet", "repere"):
         x.add_argument(a)
@@ -5877,6 +5921,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--cpu", help="oui : la carte est la CPU de sa station (ses réglages valent pour la station) ; non")
     x.add_argument("--cpus", help="noms de CPU séparés par des virgules : celui de la CPU, ou ceux des CPU qui traitent "
                                   "la carte (station à plusieurs CPU) ; vide efface")
+    x.add_argument("--a-supprimer", help="oui : marquer la carte pour suppression ; non : la démarquer")
     x.set_defaults(fn=cmd_automate_regler, ecrit=True)
     x = au.add_parser("station", help="réglages par CPU : CPU de la station et format d'adresse hérité par ses cartes")
     for a in ("profil", "projet", "station"):
@@ -5929,6 +5974,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--reseau-physique", help="port de bus : nom du réseau physique (« Physisches Netz » d'EPLAN)")
     x.add_argument("--interface", help="port de bus : nom de l'interface de bus de la carte (X1…)")
     x.add_argument("--principal", help="port de bus : oui s'il est le port principal de son interface de bus, non sinon")
+    x.add_argument("--a-supprimer", help="oui : marquer le point pour suppression ; non : le démarquer")
     x.set_defaults(fn=cmd_automate_point, ecrit=True)
     x = au.add_parser("adresser", help="adresser les points des cartes (depuis leur adresse de départ)")
     x.add_argument("profil")
@@ -6031,6 +6077,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--couleur")
     x.add_argument("--section")
     x.add_argument("--type", dest="type_conducteur", help="type de conducteur")
+    x.add_argument("--section-alternative", help="section ou diamètre alternatif : 14 AWG, 250 kcmil (vide : effacée)")
     x.set_defaults(fn=cmd_liaisons_modifier, ecrit=True)
     x = li.add_parser("interruptions", help="navigateur des interruptions : nom, page, potentiel, renvois")
     x.add_argument("profil")
@@ -6047,6 +6094,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--type", dest="type_conducteur", help="type de conducteur")
     x.add_argument("--paire", help="indice de paire (Paarindex : 1, 1.1)")
     x.add_argument("--externe", action="store_true", help="type de représentation externe de la connexion")
+    x.add_argument("--section-alternative", help="section ou diamètre alternatif : 14 AWG, 250 kcmil")
     x.set_defaults(fn=cmd_liaisons_definir, ecrit=True)
     x = li.add_parser("noeud", help="symbole de liaison et ordre de câblage choisi au nœud (cibles)")
     for a in ("profil", "projet", "page"):

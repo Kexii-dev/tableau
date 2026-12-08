@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : câbles, blindages, faisceaux et topologie
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B6 (câbles automatiques, section alternative) le 2026-12-09.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B6 (câbles automatiques, section alternative) le 2026-12-09 ; lot V5-1 : E-09-011 passée à ✅ (point de définition de liaison).
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 33 | 26 | 31 | 22 | 1 | 0 | 7 | 50 | 113 |
+| 34 | 25 | 31 | 22 | 1 | 0 | 6 | 50 | 113 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -17,7 +17,6 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-09-005 | Câble sur une liaison unifilaire | non vérifié | ? |  | pages unifilaires faites ; trait de câble sur une liaison unifilaire non vérifié dans le code |
 | E-09-007 | Câbles hybrides (fibre, tube) | absent | ❌ | C | conducteurs électriques seulement |
 | E-09-009 | Calque, visibilité et renvois des traits de câble | partiel | ◐ | C | calque `CABLES` en DXF ; pas de masquage ni de renvoi entre traits |
-| E-09-011 | Section ou diamètre alternatif (AWG à côté des mm²) | partiel | ◐ | B | lot B6 : câble et conducteur (`section_alternative` + unité, `14 AWG`, saisis à la main, rapports `cables` et `conducteurs`) ; manque : le point de définition de liaison (colonne à ajouter, migration) et la reprise AWG de l'import EDZ |
 | E-09-013 | Schéma d'affectation de câbles standards | absent | ❌ | C | aucun |
 | E-09-104 | Articles de câble gardés dans le projet | partiel | ◐ | C | articles lus dans le profil ; le projet les cite par clé |
 | E-09-018 | Blindage lors de la génération automatique | absent | ❌ | C | dépend de E-09-025 |
@@ -71,6 +70,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-09-006 : Câble prédéfini sans graphisme (Nouvel appareil avec un article de câble, navigateur de câbles (guide 06))
 - E-09-008 : Câble montré par plusieurs traits, plusieurs pages (inventaire-eplan.md § 7)
 - E-09-010 : Textes du câble et des conducteurs (repère, type, désignation du conducteur sur chaque liaison coupée (inventaire-eplan.md § 7))
+- E-09-011 : Section ou diamètre alternatif (AWG à côté des mm²) (câble et conducteur, lot B6 ; point de définition de liaison et connexion, lot V5-1 (colonne `section_alternative`, migration 0074) ; saisie à la main, pas reprise de l'EDZ, comme EPLAN)
 - E-09-012 : Câble confectionné (fiches, brochage, « Créer l'article » (inventaire-eplan.md § 7))
 - E-09-102 : Câble confectionné comme module d'article (article de câble avec `fiches`, écrit dans le profil)
 - E-09-103 : Insérer un article de câble comme appareil (Insertion › Nouvel appareil…)

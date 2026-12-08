@@ -1235,7 +1235,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "numero_potentiel": c.potentiel.numero,
                            "type": c.type, "de": c.a.designation,
                            "vers": c.b.designation, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
-                           "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
+                           "section_alternative": c.section_alternative, "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
                            "routage": None if not f else "perime" if f["perime"] else f["statut"],
                            **place_connexion(sc, c, definitions)})
         return sortie
@@ -1244,7 +1244,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def modifier_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
         """Propriétés de connexions modifiées depuis le navigateur des connexions (comme EPLAN) : `connexions`, paires
         `[de, vers]` (désignations des bouts), et les valeurs à écrire (`numero`, `couleur`, `section`,
-        `type_conducteur` ; vide : effacée), sur tous les points de définition de chaque connexion (posé au besoin)."""
+        `type_conducteur`, `section_alternative` (`14 AWG`) ; vide : effacée), sur tous les points de définition de chaque connexion (posé au besoin)."""
         from tableau.db.depot_liaisons import CHAMPS_CONNEXION, modifier_connexion
 
         p = objet(s, Projet, ident)
@@ -1967,6 +1967,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if "cpu" in corps:
             champs["cpu"] = bool(corps["cpu"])
         da.regler_carte(s, ap, **champs)
+        if "a_supprimer" in corps:  # marquée pour suppression (import AML) : marquer ou démarquer
+            da.marquer_a_supprimer(s, ap, bool(corps["a_supprimer"]))
         return ok(ap)
 
     @app.get("/projets/{ident}/stations")
@@ -2109,7 +2111,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Corps : `adresse`, `mnemonique`, `texte` (texte de fonction), `voie`, `designation`, `poles` (liste, ou
         texte séparé par des virgules), et pour un port de bus `bus`, `adresse_station`, `systeme`, `sens`
         (`entree`, `sortie`), `maitre`, `reseau_physique`, `interface` (interface de bus), `principal` (port
-        principal de l'interface) (présents seulement)."""
+        principal de l'interface), `a_supprimer` (marqué pour suppression ; faux : démarqué) (présents seulement)."""
         f = objet(s, Fonction, ident)
         champs = _champs(corps, "adresse", "mnemonique", "texte", "voie", "designation", "bus", "adresse_station",
                          "systeme", "sens", "reseau_physique", "interface")
@@ -2120,8 +2122,11 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             v = corps["poles"]
             champs["poles"] = [x.strip() for x in v.split(",") if x.strip()] if isinstance(v, str) else (v or None)
         da.modifier_point_automate(s, f, **champs)
+        if "a_supprimer" in corps:  # marqué pour suppression (import AML) : marquer ou démarquer
+            da.marquer_a_supprimer(s, f, bool(corps["a_supprimer"]))
         return {"id": str(f.id), "repere": f.repere, "adresse": f.adresse, "mnemonique": f.mnemonique,
-                "bus": f.bus, "adresse_station": f.adresse_station, "poles": da.poles(f), **da.reglages_port(f)}
+                "bus": f.bus, "adresse_station": f.adresse_station, "poles": da.poles(f), **da.reglages_port(f),
+                "a_supprimer": da.a_supprimer(f)}
 
     @app.post("/projets/{ident}/adresser")
     def adresser(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -2830,7 +2835,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         effacé), `reserve` (booléen), `proprietes` (`{nom: valeur}`, vide : retirée), `article` (les étages suivent
         l'article), `points` (désignations de tous les points de chaque borne, `["1", "2"]` ou `"1¶2"`, comme
         « Anschlussbezeichnungen (alle) »), `categorie` (passage, sectionnable…), `ouverte` et `verrou` (borne
-        sectionnable ouverte, verrou de commutation), `adresse_automate` (saisie ; vide : recherchée)."""
+        sectionnable ouverte, verrou de commutation), `adresse_automate` (saisie ; vide : recherchée), `type_potentiel`
+        (L, N, PE, PEN, M, plus, moins, SH ; vide : celui de la catégorie), écrit sur tous les étages."""
         from tableau.db.depot_borniers import modifier_bornes
 
         valeurs = corps.get("valeurs")
@@ -2838,6 +2844,23 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             raise ErreurDepot(msg("refus.api_schemas.modifier_des_bornes"))
         bornes = modifier_bornes(s, _bornes_choisies(s, ident, corps), valeurs)
         return {"ids": [str(g[0].id) for g in bornes], "etages": [len(g) for g in bornes]}
+
+    @app.post("/appareils/{ident}/bornes/type-potentiel")
+    def type_potentiel_des_etages(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Type de potentiel d'étages de borne (« Potenzialtyp » d'EPLAN, un par étage) : `etages` (ids des fonctions
+        de borne, chacune un étage) et `type_potentiel` (L, N, PE, PEN, M, plus, moins, SH ; vide : celui de la
+        catégorie)."""
+        from tableau.db.depot_borniers import regler_type_potentiel
+
+        ap = objet(s, Appareil, ident)
+        ids = corps.get("etages")
+        if not isinstance(ids, list) or not ids:
+            raise refus_http(422, "api.liste", cle="etages")
+        etages = [objet(s, Fonction, str(i)) for i in ids]
+        for f in etages:
+            if f.appareil is not ap:
+                raise ErreurDepot(msg("refus.api_schemas.bornes_choisies", repere=f.repere, repere2=ap.repere))
+        return {"ids": [str(f.id) for f in regler_type_potentiel(s, etages, corps.get("type_potentiel"))]}
 
     @app.post("/appareils/{ident}/numeroter")
     def numeroter(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -3336,7 +3359,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return ok(ds.definir_liaison(s, objet(s, Page, ident), nombre(corps, "x"), nombre(corps, "y"), corps.get("numero") or None,
                                      corps.get("couleur") or None, float(section) if section else None, corps.get("type_conducteur") or None,
                                      str(corps["paire"]) if corps.get("paire") not in (None, "") else None,
-                                     bool(corps.get("externe"))))
+                                     bool(corps.get("externe")), corps.get("section_alternative") or None))
 
     @app.patch("/fonctions/{ident}/externe")
     def fonction_externe(ident: str, s: E, corps: B) -> dict[str, Any]:

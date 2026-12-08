@@ -75,6 +75,11 @@ schematic, "Go to" leads to its panel layout.
 
 The panel layout navigator also sets the **scale**, the **dimensions** and the **view** of the page.
 
+With **dimensions**, as with EPLAN's automatic dimensioning: each rail gets a chain dimension of its devices (restarted
+after each gap), and devices placed **off a rail** (on the mounting panel, the door) get **ordinate dimensions** from
+the bottom left corner of their mounting surface, the origin of the drilling plan: left and right edges along the
+bottom of the panel, bottom and top edges along its right side.
+
 **Part without dimensions.** Like the dimensions dialog of EPLAN: click the device "part without dimensions" in the
 navigator (or right-click › **Enter dimensions and place…**), enter width × height (before rotation), then click the
 page. The placement keeps these dimensions; the part itself does not get them (complete it in the parts workshop for
@@ -189,8 +194,16 @@ simultaneity factor of the enclosure (1). Right-click a placed device › **Simu
 
 The check « enclosure too hot » (`implantation.thermique`) reports an inside temperature above the permitted one.
 Reports have the collections `thermique` (one row per enclosure) and `dissipation` (one row per device). These are
-reference values, as with EPLAN: the enclosure maker checks the climate control. No heat map yet, nor losses of bars
-and wires.
+reference values, as with EPLAN: the enclosure maker checks the climate control. Losses of bars and wires are not
+counted.
+
+**Hot spots.** **View › Power dissipation density** colours the placed devices by their power dissipation per area
+(W/dm²), in five levels from green to red relative to the densest of the page (EPLAN's power dissipation density view;
+hover a device for its values). The report names the **hot spot** and gives the losses of the **upper** and **lower
+half** of the enclosure with the height of the dissipation centre. When the enclosure has thermal settings, the check
+« unequal dissipation layout » (`implantation.thermique_repartition`, EPLAN's P026099) reports a half that dissipates
+25 % more than the other: rearrange devices or add air guidance. The thermal settings of the enclosure follow in macros
+and count in revisions.
 
 On the command line: `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
 (`--appareil=-G1=0.5` for the factor of one device).

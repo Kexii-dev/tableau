@@ -377,7 +377,7 @@ def _contenu(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: fl
         note(definir_potentiel(session, page, d.x + dx, d.y + dy, d.nom, d.nature, d.role, d.tension, d.couleur, d.section))
     for d in c.definitions_liaison:
         note(definir_liaison(session, page, d.x + dx, d.y + dy, d.numero, d.couleur, d.section, d.type_conducteur, d.paire,
-                             d.externe))
+                             d.externe, d.section_alternative))
     for o in c.objets:
         note(_poser_objet(session, page, o, dx, dy))
     if c.traits_cable or c.blindages:
@@ -525,6 +525,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
             di.regler_zone(session, x, o.portee)
         if o.legende is not None:  # légende d'armoire de la plaque (sa légende de fenêtre reprend sa place par défaut)
             di.regler_legende(session, x, o.legende)
+        if o.type == "armoire" and o.thermique:  # conception thermique du champ, portée par l'armoire
+            from tableau.db.depot_thermique import REGLAGES, regler_thermique
+
+            regler_thermique(session, x, **{k: o.thermique[k] for k in REGLAGES if k in o.thermique})
         for acc in o.accessoires:  # accessoires du rail : butées, plaques d'extrémité, séparateurs
             voulu = acc.designation if acc.designation and acc.designation not in pris else None
             position = None if acc.position is None else acc.position + (dx if x.horizontal else dy)
@@ -2117,7 +2121,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
                                       couleur=d.couleur, section=d.section)
                     for d in sorted(page.definitions, key=lambda d: (d.y, d.x)) if pris(d, (d.x, d.y)) and boite is None],
         definitions_liaison=[sb.DefinitionLiaisonMacro(x=r(d.x, x0), y=r(d.y, y0), numero=d.numero, couleur=d.couleur, section=d.section,
-                                                       type_conducteur=d.type_conducteur, paire=d.paire, externe=d.externe)
+                                                       type_conducteur=d.type_conducteur, paire=d.paire, externe=d.externe,
+                                                       section_alternative=d.section_alternative)
                              for d in sorted(page.definitions_liaison, key=lambda d: (d.y, d.x))
                              if pris(d, (d.x, d.y)) and not d.automatique and boite is None],
         objets=[_objet_macro(o, x0, y0) for o in sorted(libres, key=lambda o: (o.y, o.x)) if pris(o, (o.x, o.y))],
@@ -2222,7 +2227,8 @@ def _objet_implantation(o, x0: float, y0: float, identifiants: set[str] = frozen
     portee = di.portee_zone(o) if o.type == "zone_interdite" and di.portee_zone(o) != "percage" else None
     return sb.ObjetImplantationMacro(type=o.type, designation=o.designation, x=x, y=y, largeur=o.largeur, hauteur=o.hauteur, article=article,
                                      forme=forme if forme in ("ronde", "contour") else None, points=points, portee=portee,
-                                     legende=di.mode_legende(o))
+                                     legende=di.mode_legende(o),
+                                     thermique=dict((o.proprietes or {}).get("thermique") or {}) or None if o.type == "armoire" else None)
 
 
 def _de_macro(a, rail, identifiants: set[str]) -> str | None:
