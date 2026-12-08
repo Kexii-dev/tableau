@@ -176,6 +176,17 @@ Konfektionierung. Nach einer Verschiebung wird das Routing als veraltet markiert
 - **Einfügen › Montageaufbau › Verlegestrecke zeichnen** gibt den Weg eines Drahts Punkt für Punkt vor. Die Statusleiste
   beschreibt die Tasten: Klick für einen Punkt, <kbd>Eingabe</kbd> zum Bestätigen, <kbd>Esc</kbd> zum Beenden.
 
+**Drahtkonfektionierung.** **Datei › Exportieren › Drähte für eine Drahtkonfektionierung…** schreibt eine Datei pro
+Drahtmaschine des Standards (`routage.machines_fils`), eine Zeile pro gerouteten Draht: Spalten, Trennzeichen und
+Zeichensatz der Maschine. Wie in EPLAN wird ein Draht, der kürzer als die Mindestlänge der Maschine ist, mit dieser
+Länge ausgegeben; ein zu langer Draht, ein Querschnitt ausserhalb der Grenzen oder ein nicht gerouteter Draht wird
+nicht ausgegeben, die Prüfung meldet ihn (`implantation.fil_machine`). Jeder Draht trägt bis zu drei
+**Beschriftungstexte** für seine Markierer: am Quell-, am Zielende und in der Mitte (`routage.reperes`; standardmässig
+am Quellende das Ziel des Drahts). Sie stehen auch in der Liste der gerouteten Drähte (`repere_de`, `repere_vers`,
+`repere_milieu`). Befehlszeile: `tableau implantation fils-machine PROFIL PROJEKT --machine NAME`. Die eigenen Formate
+von Komax, Schleuniger oder CadCabel werden nicht geschrieben (nicht veröffentlicht); ein Rittal Wire Terminal liest
+das CSV über eine Importvorlage.
+
 ## Thermische Auslegung {#conception-thermique}
 
 Wie die thermische Auslegung von EPLAN Pro Panel addiert tableau die **Verlustleistung** der Betriebsmittel jedes
@@ -224,6 +235,9 @@ Gewindebohrungen und Ausbrüche jedes Bauteils (Montageplatte, Tür, Seitenwänd
 Ausgegeben werden:
 
 - das DXF des Bauteils, ein CSV, oder alles in einer `.zip`;
+- die **Bohrschablone als PDF 1:1** (Schaltfläche «Bohrschablone PDF 1:1»): das Bohrbild des Bauteils in
+  Originalgrösse, in «tatsächlicher Grösse» drucken (nicht an die Seite anpassen) und auf das Blech legen; in der
+  Befehlszeile `--pdf DATEI` (eine Seite pro Bauteil);
 - die Dateien der gewählten Maschine, in ihrem Koordinatensystem: ISO-G-Code, NC-DXF, CSV oder eine im Standard
   einstellbare Zeilenvorlage. Die eigenen Formate von Rittal Perforex und Steinhauer werden nicht geschrieben; deren
   Software liest das DXF ein.

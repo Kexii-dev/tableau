@@ -118,7 +118,8 @@ chaque option est dans `--help`.
 | `implantation thermique` | conception thermique : puissance dissipée, échauffement et refroidissement de chaque armoire |
 | `implantation accessoires`, `accessoire` | accessoires de rail proposés ; butée, plaque d'extrémité, séparateur |
 | `implantation router` | router les fils dans les goulottes : longueurs, chemins |
-| `implantation usinages` | plan de perçage, DXF, CSV, fichiers machine |
+| `implantation usinages` | plan de perçage, DXF, CSV, fichiers machine, gabarit PDF 1:1 |
+| `implantation fils-machine` | fichier des fils routés pour une machine de confection |
 | `implantation exporter-3d` | modèle 3D : glTF, STEP ou scène JSON |
 
 ### Sorties

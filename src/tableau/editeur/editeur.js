@@ -349,7 +349,7 @@ const T = {
     proposition: "{q} × {n} {a} · rail {r} · de {s}", accessoires_poses: "{n} accessoire(s) posé(s)",
     monte_porte: "monté en porte",
     usinages: "Usinages", usinages_titre: "Usinages et plan de perçage", piece_usinee: "Pièce",
-    exporter_dxf_piece: "DXF de la pièce", exporter_csv_usinages: "CSV", exporter_zip_usinages: "Tout (.zip)",
+    exporter_dxf_piece: "DXF de la pièce", exporter_csv_usinages: "CSV", exporter_zip_usinages: "Tout (.zip)", exporter_pdf_usinages: "Gabarit PDF 1:1", aide_pdf_usinages: "Plan de perçage de la pièce en PDF à l'échelle 1:1 : imprimer en taille réelle, sans ajuster à la page",
     machine_usinage: "Machine", machine_aucune: "(aucune)",
     format_machine_csv: "CSV", format_machine_dxf: "DXF NC", format_machine_gcode: "G-code ISO", format_machine_gabarit: "gabarit de lignes",
     machine_detail: "machine {n}, fichiers .{e}", exporter_nc_usinages: "Fichiers de la machine",
@@ -581,7 +581,7 @@ const T = {
     a_aucun_recent: "Aucun projet récent", a_accueil: "Accueil", a_nouvelle_page: "Nouvelle page…", a_supprimer_page: "Supprimer la page…",
     a_importer: "Importer", a_importer_dxf: "DXF dans la page…", a_fusionner_xml: "Fusionner un projet XML…", a_exporter: "Exporter",
     a_exporter_pdf: "PDF du projet", pdf_langue: "Langue de sortie", pdf_langue_projet: "Langue du projet ({l})", pdf_signets: "Signets des pages", pdf_signets_structure: "par structure", pdf_signets_type: "par type de page", pdf_signets_plat: "à plat", pdf_zoom: "Zoom au saut vers un objet", pdf_zoom_hauteur: "Hauteur de la vue (mm)", pdf_signets_appareils: "Signets par appareil (vers chaque représentation)", pdf_documents: "Copier les documents liés à côté du PDF (zip)", pdf_pdfa: "Format d'archivage PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format", pdf_documents_faits: "zip téléchargé : {n} document(s) lié(s) copié(s)", pdf_documents_manquants: "non copié(s), lien gardé : {l}", exporter_pdf_court: "Exporter PDF", a_exporter_dxf: "DXF de la page", a_exporter_listes: "Listes du profil",
-    a_exporter_glb: "Modèle 3D glTF (.glb)", a_exporter_step: "Modèle 3D STEP (.step)", a_usinages: "Usinages…",
+    a_exporter_glb: "Modèle 3D glTF (.glb)", a_exporter_step: "Modèle 3D STEP (.step)", a_usinages: "Usinages…", a_exporter_fils_machine: "Fils pour une machine de confection…", machine_fils: "Machine de fils", aucune_machine_fils: "aucune machine de fils au standard (routage.machines_fils)",
     a_remplacer_symbole: "Remplacer le symbole…", nouveau_symbole: "Nouveau symbole", r_un_symbole: "Aucun autre symbole pour cette fonction",
     symbole_remplace: "{r} : symbole {a} remplacé par {b}", symbole_remplace_a: "{r} : symbole {a} remplacé par {b}, variante A (variante {v} non admise)",
     a_renommer_repere: "Renommer le repère…", repere_identifiant: "Repère (dans sa structure)", repere_renomme: "{a} renommé {n}",
@@ -1081,7 +1081,7 @@ const T = {
     proposition: "{q} × {n} {a} · Schiene {r} · von {s}", accessoires_poses: "{n} Zubehör platziert",
     monte_porte: "Türeinbau",
     usinages: "Bearbeitungen", usinages_titre: "Bearbeitungen und Bohrplan", piece_usinee: "Bauteil",
-    exporter_dxf_piece: "DXF des Bauteils", exporter_csv_usinages: "CSV", exporter_zip_usinages: "Alles (.zip)",
+    exporter_dxf_piece: "DXF des Bauteils", exporter_csv_usinages: "CSV", exporter_zip_usinages: "Alles (.zip)", exporter_pdf_usinages: "Bohrschablone PDF 1:1", aide_pdf_usinages: "Bohrbild des Bauteils als PDF im Massstab 1:1: in Originalgrösse drucken, nicht an die Seite anpassen",
     machine_usinage: "Maschine", machine_aucune: "(keine)",
     format_machine_csv: "CSV", format_machine_dxf: "NC-DXF", format_machine_gcode: "G-Code ISO", format_machine_gabarit: "Zeilenvorlage",
     machine_detail: "Maschine {n}, Dateien .{e}", exporter_nc_usinages: "Dateien der Maschine",
@@ -1315,7 +1315,7 @@ const T = {
     a_aucun_recent: "Kein zuletzt geöffnetes Projekt", a_accueil: "Startseite", a_nouvelle_page: "Neue Seite…", a_supprimer_page: "Seite löschen…",
     a_importer: "Importieren", a_importer_dxf: "DXF in die Seite…", a_fusionner_xml: "XML-Projekt zusammenführen…", a_exporter: "Exportieren",
     a_exporter_pdf: "PDF des Projekts", pdf_langue: "Ausgabesprache", pdf_langue_projet: "Projektsprache ({l})", pdf_signets: "Lesezeichen der Seiten", pdf_signets_structure: "nach Struktur", pdf_signets_type: "nach Seitentyp", pdf_signets_plat: "flach", pdf_zoom: "Zoom beim Springen verwenden", pdf_zoom_hauteur: "Zoomstufe (mm)", pdf_signets_appareils: "Lesezeichen pro Betriebsmittel (zu jeder Darstellung)", pdf_documents: "Extern verknüpfte Dokumente neben das PDF kopieren (ZIP)", pdf_pdfa: "Archivierungsformat PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert", pdf_documents_faits: "ZIP heruntergeladen: {n} verknüpfte(s) Dokument(e) kopiert", pdf_documents_manquants: "nicht kopiert, Link beibehalten: {l}", exporter_pdf_court: "PDF exportieren", a_exporter_dxf: "DXF der Seite", a_exporter_listes: "Listen des Profils",
-    a_exporter_glb: "3D-Modell glTF (.glb)", a_exporter_step: "3D-Modell STEP (.step)", a_usinages: "Bearbeitungen…",
+    a_exporter_glb: "3D-Modell glTF (.glb)", a_exporter_step: "3D-Modell STEP (.step)", a_usinages: "Bearbeitungen…", a_exporter_fils_machine: "Drähte für eine Drahtkonfektionierung…", machine_fils: "Drahtmaschine", aucune_machine_fils: "keine Drahtmaschine im Standard (routage.machines_fils)",
     a_remplacer_symbole: "Symbol tauschen…", nouveau_symbole: "Neues Symbol", r_un_symbole: "Kein anderes Symbol für diese Funktion",
     symbole_remplace: "{r}: Symbol {a} durch {b} ersetzt", symbole_remplace_a: "{r}: Symbol {a} durch {b} ersetzt, Variante A (Variante {v} nicht zulässig)",
     a_renommer_repere: "Kennzeichen umbenennen…", repere_identifiant: "Kennzeichen (in seiner Struktur)", repere_renomme: "{a} umbenannt in {n}",
@@ -1814,7 +1814,7 @@ const T = {
     proposition: "{q} × {n} {a} · rail {r} · from {s}", accessoires_poses: "{n} accessory(ies) placed",
     monte_porte: "door-mounted",
     usinages: "Machining", usinages_titre: "Machining and drilling plan", piece_usinee: "Part",
-    exporter_dxf_piece: "DXF of the part", exporter_csv_usinages: "CSV", exporter_zip_usinages: "All (.zip)",
+    exporter_dxf_piece: "DXF of the part", exporter_csv_usinages: "CSV", exporter_zip_usinages: "All (.zip)", exporter_pdf_usinages: "Drilling template PDF 1:1", aide_pdf_usinages: "Drilling plan of the part as a PDF at scale 1:1: print at actual size, do not fit to page",
     machine_usinage: "Machine", machine_aucune: "(none)",
     format_machine_csv: "CSV", format_machine_dxf: "NC DXF", format_machine_gcode: "ISO G-code", format_machine_gabarit: "line template",
     machine_detail: "machine {n}, .{e} files", exporter_nc_usinages: "Machine files",
@@ -2046,7 +2046,7 @@ const T = {
     a_aucun_recent: "No recent project", a_accueil: "Home", a_nouvelle_page: "New page…", a_supprimer_page: "Delete page…",
     a_importer: "Import", a_importer_dxf: "DXF into the page…", a_fusionner_xml: "Merge an XML project…", a_exporter: "Export",
     a_exporter_pdf: "Project PDF", pdf_langue: "Output language", pdf_langue_projet: "Project language ({l})", pdf_signets: "Page bookmarks", pdf_signets_structure: "by structure", pdf_signets_type: "by page type", pdf_signets_plat: "flat", pdf_zoom: "Use zoom when jumping to an object", pdf_zoom_hauteur: "Zoom level (mm)", pdf_signets_appareils: "Bookmarks per device (to each representation)", pdf_documents: "Copy linked documents next to the PDF (zip)", pdf_pdfa: "Archiving format PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: linked documents are not copied in this format", pdf_documents_faits: "zip downloaded: {n} linked document(s) copied", pdf_documents_manquants: "not copied, link kept: {l}", exporter_pdf_court: "Export PDF", a_exporter_dxf: "Page DXF", a_exporter_listes: "Profile lists",
-    a_exporter_glb: "glTF 3D model (.glb)", a_exporter_step: "STEP 3D model (.step)", a_usinages: "Machining…",
+    a_exporter_glb: "glTF 3D model (.glb)", a_exporter_step: "STEP 3D model (.step)", a_usinages: "Machining…", a_exporter_fils_machine: "Wires for a wire processing machine…", machine_fils: "Wire machine", aucune_machine_fils: "no wire machine in the standard (routage.machines_fils)",
     a_remplacer_symbole: "Exchange symbol…", nouveau_symbole: "New symbol", r_un_symbole: "No other symbol for this function",
     symbole_remplace: "{r}: symbol {a} replaced by {b}", symbole_remplace_a: "{r}: symbol {a} replaced by {b}, variant A (variant {v} not allowed)",
     a_renommer_repere: "Rename device tag…", repere_identifiant: "Tag (within its structure)", repere_renomme: "{a} renamed {n}",
@@ -2390,6 +2390,8 @@ const ACTIONS = {
   exporter_glb: { cle: "a_exporter_glb", ...IMPLANTATION, faire: () => { window.location.href = `/pages/${etat.page}.glb`; } },
   exporter_step: { cle: "a_exporter_step", ...IMPLANTATION, faire: () => { window.location.href = `/pages/${etat.page}.step`; } },
   usinages: { cle: "a_usinages", icone: "usinages", ...IMPLANTATION, faire: () => ouvrirUsinages() },
+  // Confection des fils (« Drahtkonfektionierung » d'EPLAN) : fichier des fils routés pour une machine de fils du standard.
+  exporter_fils_machine: { cle: "a_exporter_fils_machine", ...SANS_PROJET, faire: () => exporterFilsMachine() },
   deconnexion: { cle: "deconnexion", visible: () => etat.moi?.authentification === "mot_de_passe", faire: () => seDeconnecter() },
   // Édition : annuler / rétablir (pile du serveur, par projet et par utilisateur), presse-papiers de la sélection
   annuler: { cle: "a_annuler", touche: "Ctrl+Z", icone: "annuler", ecriture: true, page: true, libelle: () => libelleHistorique("annuler"),
@@ -2802,7 +2804,7 @@ const MENUS = [
     "nouvelle_page", "supprimer_page", "|",
     { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml", "importer_appareils", "importer_commentaires"] },
     { cle: "a_exporter", sous: ["exporter_pdf", "exporter_pdf_page", "exporter_dxf", { cle: "a_exporter_listes", sous: () => entreesListes() }, "|",
-                                 "exporter_glb", "exporter_step", "usinages"] }, "|",
+                                 "exporter_glb", "exporter_step", "usinages", "exporter_fils_machine"] }, "|",
     "deconnexion"] },
   { cle: "menu_edition", entrees: [
     "annuler", "retablir", "|", "couper", "copier", "coller", "dupliquer", "supprimer_selection", "mode_insertion", "|",
@@ -8843,7 +8845,7 @@ async function chargerUsinages() {
   }
   // La pièce gardée, sinon celle de la page affichée (la porte sur la vue de porte), sinon la première.
   const choisie = d.pieces.find((x) => x.code === u.piece) || d.pieces.find((x) => x.page === page) || d.pieces[0];
-  for (const b of ["#vu-dxf", "#vu-csv", "#vu-zip"]) $(b).disabled = !choisie;
+  for (const b of ["#vu-dxf", "#vu-csv", "#vu-zip", "#vu-pdf"]) $(b).disabled = !choisie;
   $("#vu-nc").disabled = !choisie || !u.machine;
   await afficherPiece(choisie?.code ?? null);
 }
@@ -8906,7 +8908,26 @@ function exporterUsinages(quoi) {
   const q = u.machine ? `machine=${encodeURIComponent(u.machine)}` : "";
   window.location.href = quoi === "dxf" ? `${base}/${encodeURIComponent(u.piece)}.dxf${q ? "?" + q : ""}`
     : quoi === "csv" ? `${base}.csv?piece=${encodeURIComponent(u.piece)}${q ? "&" + q : ""}`
+    : quoi === "pdf" ? `${base}.pdf?piece=${encodeURIComponent(u.piece)}${q ? "&" + q : ""}`
     : quoi === "nc" ? `${base}.nc?${q}` : `${base}.zip${q ? "?" + q : ""}`;
+}
+
+/** Fichier des fils routés pour une machine de confection du standard (`routage.machines_fils`) : choix de la
+ *  machine (la dernière gardée), puis téléchargement ; les fils hors limites ou non routés sont comptés par le serveur. */
+async function exporterFilsMachine() {
+  if (!etat.projet) return;
+  let machines;
+  try { machines = await api(`/projets/${etat.projet}/machines_fils`); }
+  catch (e) { message(e.message, true); return; }
+  if (!machines.length) { message(() => t("aucune_machine_fils"), true); return; }
+  const memo = lireMemo("tableau.machine_fils");
+  const v = await saisir({ titre: t("a_exporter_fils_machine"), champs: [
+    { nom: "machine", libelle: t("machine_fils"), type: "liste",
+      valeur: machines.some((m) => m.nom === memo) ? memo : machines[0].nom,
+      options: machines.map((m) => ({ valeur: m.nom, libelle: `${m.libelle} (.${m.extension})` })) }] });
+  if (v === null) return;
+  ecrireMemo("tableau.machine_fils", v.machine);
+  window.location.href = `/projets/${etat.projet}/fils_machine?machine=${encodeURIComponent(v.machine)}`;
 }
 
 /** Aide de l'outil de placement selon la fixation de l'article : un appareil de porte se pose sur la vue de porte,
@@ -15053,6 +15074,7 @@ $("#vu-piece").onchange = () => afficherPiece($("#vu-piece").value).catch((e) =>
 $("#vu-dxf").onclick = () => exporterUsinages("dxf");
 $("#vu-csv").onclick = () => exporterUsinages("csv");
 $("#vu-zip").onclick = () => exporterUsinages("zip");
+$("#vu-pdf").onclick = () => exporterUsinages("pdf");
 $("#vu-nc").onclick = () => exporterUsinages("nc");
 $("#vu-machine").onchange = (e) => {
   if (!etat.usinages) return;

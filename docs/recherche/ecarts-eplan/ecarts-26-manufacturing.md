@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 96 | 11 | 20 | 14 | 50 | 1 | 0 | 4 | 30 |
+| 96 | 16 | 19 | 10 | 50 | 1 | 0 | 1 | 28 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -23,7 +23,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-26-006 | Taille de champ des surfaces NC | pièce à ses dimensions | ◐ | C | manque : taille de champ réglable |
 | E-26-007 | Contrôle de montage : placement sans gabarit de perçage | absent | ❌ | C | aucun contrôle `implantation.*` de ce genre |
 | E-26-009 | Position zéro des articles de longueur variable | fixations réparties depuis les deux bouts (`bout`, `pas`, `repartition`) | ◐ | C | guide 10 « Usinages » ; manque : choix du bout de référence par projet |
-| E-26-010 | Export du gabarit de perçage (PDF 1:1) | plan de perçage SVG en mm, plan dessiné dans le PDF de rapport | ◐ | B | `US` `plan_svg` (largeur et hauteur en mm) ; manque : sortie PDF à l'échelle 1:1 par pièce, prête à imprimer |
 | E-26-011 | Réglages du gabarit : marges et nom de fichier | marges calculées, nom de fichier à champs (machines) | ◐ | C | `US`, `MA` `_nom_fichier` ; manque : marges réglables |
 | E-26-012 | Lettres de cote du gabarit | absent | ❌ | C | cotes ordonnées numérotées seulement |
 | E-26-018 | Choix d'outil quand aucun ne convient | foret exact, sinon plus grande fraise qui passe ; sans outil signalé | ◐ | C | `MA` `_fraise`, contrôle `implantation.usinage_outil` ; manque : option foret plus petit/plus grand, seuil de fraisage |
@@ -34,21 +33,17 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-26-032 | DXF : trous et taraudages (centre, texte du diamètre) | cercles sur leur calque | ◐ | C | manque : repère de centre et texte du diamètre |
 | E-26-035 | Onglet vue d'une vue de perçage | plan par pièce | ◐ | C | manque : nom, description multilingue, choix de vue |
 | E-26-036 | Vues de perçage d'un projet | plan par pièce dans les rapports (`dessin: plan_percage`) | ◐ | C | manque : arborescence des vues de perçage |
-| E-26-039 | Machines de confection de fils prises en charge | liste des fils routés, neutre | ◐ | B | `DR` `lignes_fils` ; manque : formats Komax, Rittal WT, Schleuniger, CadCabel |
-| E-26-041 | Configurer une machine de fils (schéma) | absent | ❌ | B | pas de machine de fils au standard (seules les machines d'usinage) |
+| E-26-039 | Machines de confection de fils prises en charge | liste de fils générale et machines de fils au standard (CSV configurable ; Rittal WT par modèle d'import) | ◐ | B | `exports/confection.py` ; **reportée** : formats propres Komax, Schleuniger, CadCabel, Metzner, Steinhauer PWA non publiés (même cas que Perforex et Steinhauer `.CNC`, `restes.md` (c)) — décision à prendre : les classer « — » |
 | E-26-042 | Exporter les fils : préalables et déroulé | export du rapport de fils routés | ◐ | C | lié à E-26-041 |
-| E-26-043 | Dialogue d'export d'une machine de fils | absent | ❌ | C | lié à E-26-041 |
+| E-26-043 | Dialogue d'export d'une machine de fils | choix de la machine (Fichier › Exporter › Fils pour une machine de confection…), filtre de structure en CLI et API | ◐ | C | manque : langue, dossier de sortie et sélection de connexions dans le dialogue |
 | E-26-044 | Numéros de faisceau triés comme texte | pas de faisceaux | ❌ | C | lié à E-16-158 |
 | E-26-045 | Liste des fils retirés | absent | ❌ | C | aucune liste des fils exportés puis supprimés |
-| E-26-046 | Onglet général d'une machine de fils | absent | ❌ | C | lié à E-26-041 |
 | E-26-047 | Onglet général Komax Zeta | absent | ❌ | C | lié à E-26-041 |
-| E-26-048 | Limites de chaque machine (longueur, section) | absent | ❌ | C | lié à E-26-041 |
 | E-26-049 | Correspondance des traitements d'extrémité | embout par section au standard | ◐ | C | `DR` `embout()` ; manque : correspondance vers une commande machine |
 | E-26-050 | Table de commandes machine | absent | ❌ | C | lié à E-26-041 |
 | E-26-051 | Table de traitements Komax | absent | ❌ | C | lié à E-26-041 |
 | E-26-052 | Table des conducteurs Komax | absent | ❌ | C | lié à E-26-041 |
 | E-26-053 | Données de fils CadCabel | absent | ❌ | C | lié à E-26-041 |
-| E-26-054 | Repérage des fils (jusqu'à trois textes) | numéro de connexion dans la liste des fils routés | ◐ | B | `DR` `lignes_fils` (`numero`) ; manque : textes de repère par bout (source, cible) pour l'impression des repères |
 | E-26-055 | Traitement d'extrémité tiré du modèle de points (2027) | embout par section au standard | ◐ | C | manque : par point de raccordement de l'article |
 | E-26-056 | Action ExportProductionWiring | export du rapport de fils par la CLI (`tableau exporter`) | ◐ | C | lié à E-26-041 |
 
@@ -65,6 +60,11 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-26-037 : Légende des découpes (`US` `exporter_csv`, `exports/sources.py`)
 - E-26-038 : Action ExportNCData (inv. § 12)
 - E-26-040 : Liste de fils générale (neutre, configurable) (`DR` `lignes_fils`, `exports/sources.py`, `api.py` l. 444)
+- E-26-010 : Export du gabarit de perçage PDF 1:1 (lot B14 : `US` `gabarit_pdf`, une page par pièce à la taille du plan ; `GET /pages/{id}/usinages.pdf`, `--pdf`, bouton « Gabarit PDF 1:1 »)
+- E-26-041 : Configurer une machine de fils (lot B14 : `routage.machines_fils` du standard, `MachineFils` ; `exports/confection.py`, `GET /projets/{id}/fils_machine`, `tableau implantation fils-machine`, Fichier › Exporter)
+- E-26-046 : Onglet général d'une machine de fils (lot B14 : nom de fichier à champs, extension, encodage `utf-8`/`cp1252`/`ascii`, séparateur, fin de ligne)
+- E-26-048 : Limites de chaque machine (lot B14 : `longueur_min` — fil plus court écrit à la longueur minimale —, `longueur_max`, `section_min`, `section_max` — hors limites : non écrit, `implantation.fil_machine` ; défauts de la liste générale d'EPLAN)
+- E-26-054 : Repérage des fils, trois textes (lot B14 : `routage.reperes` et `reperes` d'une machine, bout source, bout cible, milieu, gabarits à champs ; colonnes `repere_de`, `repere_vers`, `repere_milieu` de la liste des fils routés ; impression directe Komax et gaines de repérage non modélisées)
 
 ## Hors cible (—)
 
@@ -121,4 +121,4 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 
 ## Notes
 
-Aucun écart de priorité A : l'usinage (machines au standard, G-code, DXF, gabarit, exceptions de perçage, outils) est fait ; les manques sont des réglages fins (DXF, ponts de maintien) et, côté fils, l'absence d'export vers les machines de confection (Komax, Rittal WT, Schleuniger), de faisceaux et de repères de fil par bout (priorité B). Une suite possible et libre de Smart Production serait un mode « atelier » de l'éditeur (cocher appareils et fils posés sur la vue 3D) : idée, pas un écart.
+Aucun écart de priorité A : l'usinage (machines au standard, G-code, DXF, gabarit, exceptions de perçage, outils) est fait ; les manques sont des réglages fins (DXF, ponts de maintien) et, côté fils, les faisceaux et les formats propres des machines de confection (Komax, Schleuniger, CadCabel). Lot B14 (2026-12-08) : gabarit de perçage PDF 1:1, machines de fils au standard (CSV configurable, limites), textes de repérage par bout ; E-26-039 reportée (formats non publiés). Une suite possible et libre de Smart Production serait un mode « atelier » de l'éditeur (cocher appareils et fils posés sur la vue 3D) : idée, pas un écart.

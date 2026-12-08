@@ -320,6 +320,85 @@ class RegleLiaisons(Modele):
     croisement sans point n'est pas relié, CEI 60617)."""
 
 
+def champs_gabarit(texte: str) -> set[str]:
+    """Champs `{nom}` d'un gabarit (`{{` et `}}` : accolades littérales)."""
+    import re
+
+    return {m.group(1) for m in re.finditer(r"\{\{|\}\}|\{([^{}]*)\}", texte) if m.group(1) is not None}
+
+
+CHAMPS_FIL = frozenset({"rang", "numero", "de", "vers", "de_appareil", "vers_appareil", "de_point", "vers_point",
+                        "potentiel", "couleur", "couleur_libelle", "section", "diametre", "embout", "longueur", "longueur_m",
+                        "lieu", "chemin", "repere_de", "repere_vers", "repere_milieu", "projet", "machine"})
+"""Champs d'une ligne de fil : colonnes d'une machine de confection des fils et champs des textes de repérage
+(`repere_*` : pas dans les textes de repérage eux-mêmes)."""
+COLONNES_FIL_DEFAUT = ("rang", "numero", "de", "vers", "couleur", "section", "longueur", "embout", "repere_de",
+                       "repere_vers", "repere_milieu", "lieu", "chemin")
+
+
+class ReperesFil(Modele):
+    """Textes de repérage d'un fil pour l'impression des repères (« Beschriftung » de la confection des fils d'EPLAN :
+    jusqu'à trois textes, au bout source, au bout cible et au milieu ; un texte vide n'est pas imprimé). Gabarits à
+    champs `{numero}`, `{de}`, `{vers}`, `{de_appareil}`, `{vers_appareil}`, `{de_point}`, `{vers_point}`,
+    `{potentiel}`, `{couleur}`, `{section}`, `{lieu}`. Défaut : repérage de destination (au bout source, le point où
+    va le fil ; au bout cible, celui d'où il vient), l'usage d'un repère « Ziel » d'armoire."""
+
+    de: str = "{vers}"
+    vers: str = "{de}"
+    milieu: str = ""
+
+    @model_validator(mode="after")
+    def _champs(self) -> ReperesFil:
+        inconnus = set().union(*(champs_gabarit(t) for t in (self.de, self.vers, self.milieu))) - (
+            CHAMPS_FIL - {"repere_de", "repere_vers", "repere_milieu"})
+        if inconnus:
+            raise ValueError(f"repères de fil : champ(s) inconnu(s) : {', '.join(sorted(inconnus))}")
+        return self
+
+
+class MachineFils(Modele):
+    """Machine de confection des fils (« Drahtkonfektionierung » d'EPLAN : un schéma par machine) : le fichier qu'elle
+    lit, une ligne par fil routé, ses **colonnes** (champs de `CHAMPS_FIL`), son séparateur et son encodage, ses
+    **limites** (longueur et section : un fil plus court sort à la longueur minimale, un fil plus long ou d'une section
+    hors limites n'est pas écrit, comme EPLAN) et ses **textes de repérage** (sinon ceux de `routage.reperes`).
+
+    C'est la « liste de fils générale » configurable d'EPLAN ; l'import par modèle du Rittal Wire Terminal (modèle fait
+    dans Wire Cockpit) lit un tel CSV. Les formats propres de Komax (Zeta), Schleuniger, CadCabel, Metzner et
+    Steinhauer PWA ne sont pas documentés publiquement et ne sont pas écrits."""
+
+    libelle: Textes = {}
+    """Nom lisible de la machine, par langue ; à défaut, le nom de la clé."""
+    colonnes: list[str] = Field(default=list(COLONNES_FIL_DEFAUT), min_length=1)
+    entete: bool = True
+    """Première ligne : les noms des colonnes."""
+    separateur: Literal[";", ",", "\t", "|"] = ";"
+    separateur_decimal: Literal[".", ","] = "."
+    decimales: int = Field(default=0, ge=0, le=3)
+    """Décimales des longueurs (mm)."""
+    longueur_min: float = Field(default=1.0, ge=0)
+    longueur_max: float = Field(default=150000.0, gt=0)
+    section_min: float = Field(default=0.0, ge=0)
+    section_max: float = Field(default=50.0, gt=0)
+    """Limites de la machine (mm, mm²) ; défauts : ceux de la liste de fils générale d'EPLAN."""
+    reperes: ReperesFil | None = None
+    fichier: str = "{projet}-fils-{machine}"
+    """Nom du fichier (sans extension) : champs `{projet}`, `{machine}`."""
+    extension: str = Field(default="csv", pattern=r"^[A-Za-z0-9_]{1,10}$")
+    fin_de_ligne: Literal["lf", "crlf"] = "crlf"
+    encodage: Literal["utf-8", "utf-8-sig", "ascii", "cp1252"] = "utf-8"
+
+    @model_validator(mode="after")
+    def _coherence(self) -> MachineFils:
+        inconnues = set(self.colonnes) - CHAMPS_FIL
+        if inconnues:
+            raise ValueError(f"machine de fils : colonne(s) inconnue(s) : {', '.join(sorted(inconnues))}")
+        if champs_gabarit(self.fichier) - {"projet", "machine"}:
+            raise ValueError("machine de fils : `fichier` n'admet que les champs {projet} et {machine}")
+        if self.longueur_min > self.longueur_max or self.section_min > self.section_max:
+            raise ValueError("machine de fils : limite minimale au-dessus de la maximale")
+        return self
+
+
 class RegleRoutage(Modele):
     """Routage des fils dans les goulottes et les chemins de routage (Pro Panel, comme les réglages « Verbindungen
     routen » d'EPLAN). Longueurs en mm, sections en mm²."""
@@ -360,6 +439,10 @@ class RegleRoutage(Modele):
     trace_plage: Literal["diagonal", "orthogonal"] = "diagonal"
     """Pose d'un fil dans une plage de routage, de son entrée à sa sortie (« Verlegeart im Verlegebereich » d'EPLAN) :
     `diagonal`, au plus court (défaut, comme EPLAN), ou `orthogonal`, le long des axes (plus long, plus ordonné)."""
+    reperes: ReperesFil = ReperesFil()
+    """Textes de repérage des fils (bout source, bout cible, milieu) : liste des fils routés et machines de fils."""
+    machines_fils: dict[str, MachineFils] = {}
+    """Machines de confection des fils (nom → machine), comme les schémas de « Drahtkonfektionierung » d'EPLAN."""
 
     @model_validator(mode="after")
     def _seuils(self) -> RegleRoutage:
@@ -422,13 +505,6 @@ CHAMPS_GABARIT_NC = frozenset({
     # sommet d'un contour libre
     "i", "sx", "sy"})
 """Champs `{nom}` admis dans un gabarit de lignes (et dans le nom de fichier) d'un post-processeur."""
-
-
-def champs_gabarit(texte: str) -> set[str]:
-    """Champs `{nom}` d'un gabarit (`{{` et `}}` : accolades littérales)."""
-    import re
-
-    return {m.group(1) for m in re.finditer(r"\{\{|\}\}|\{([^{}]*)\}", texte) if m.group(1) is not None}
 
 
 class OutilMachine(Modele):

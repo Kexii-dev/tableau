@@ -31,6 +31,7 @@ import re
 import zipfile
 from html import escape
 
+from tableau.constats import msg
 from tableau.db.depot_usinage import CALQUES, Piece, Usinages
 
 COULEURS_DXF = {"CONTOUR": 7, "TROUS": 1, "TARAUDAGES": 3, "DECOUPES": 5}
@@ -250,4 +251,30 @@ def plan_svg(u: Usinages, piece: str, langue: str | None = None) -> str:
     return "".join(out)
 
 
-__all__ = ["COLONNES_CSV", "exporter_csv", "exporter_dxf", "exporter_zip", "nom_fichier", "piece_en_dxf", "plan_svg"]
+def gabarit_pdf(u: Usinages, piece: str | None = None, langue: str | None = None) -> tuple[bytes, int]:
+    """Gabarit de perçage en PDF à l'échelle 1:1 (« Bohrbild exportieren » d'EPLAN, sortie PDF) : une page par pièce
+    (ou la seule `piece`), à la taille du plan de perçage (pièce, marges et cotes, en mm), à imprimer sans mise à
+    l'échelle (« taille réelle ») et à poser sur la tôle. Rend (PDF, nombre de pages). Extra `pdf` (cairosvg,
+    pypdf)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.exports.pdf import _outils
+
+    pieces = [u.piece(piece)] if piece else u.pieces
+    if not pieces:
+        raise ErreurDepot(msg("refus.usinage.aucune_piece"))
+    cairosvg, pypdf = _outils()
+    sortie = pypdf.PdfWriter()
+    for pc in pieces:
+        pdf = cairosvg.svg2pdf(bytestring=plan_svg(u, pc.code, langue).encode("utf-8"))
+        for p in pypdf.PdfReader(io.BytesIO(pdf)).pages:
+            sortie.add_page(p)
+    lieu = u.page.lieu.texte if u.page.lieu else ""
+    sortie.add_metadata({"/Title": f"{u.page.projet.code}{lieu} – " + ", ".join(pc.code for pc in pieces),
+                         "/Creator": "tableau"})
+    tampon = io.BytesIO()
+    sortie.write(tampon)
+    return tampon.getvalue(), len(pieces)
+
+
+__all__ = ["COLONNES_CSV", "exporter_csv", "exporter_dxf", "exporter_zip", "gabarit_pdf", "nom_fichier", "piece_en_dxf",
+           "plan_svg"]

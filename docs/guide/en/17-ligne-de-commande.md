@@ -118,7 +118,8 @@ option are in `--help`.
 | `implantation thermique` | thermal design: power dissipation, temperature rise and cooling need of each enclosure |
 | `implantation accessoires`, `accessoire` | suggested rail accessories; end stop, end plate, separator |
 | `implantation router` | route the wires through the wire ducts: lengths, paths |
-| `implantation usinages` | drilling plan, DXF, CSV, machine files |
+| `implantation usinages` | drilling plan, DXF, CSV, machine files, drilling template PDF 1:1 |
+| `implantation fils-machine` | file of the routed wires for a wire processing machine |
 | `implantation exporter-3d` | 3D model: glTF, STEP or JSON scene |
 
 ### Outputs {#sorties}

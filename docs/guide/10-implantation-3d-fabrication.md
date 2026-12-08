@@ -163,6 +163,16 @@ Après un déplacement, le routage est marqué périmé : routez à nouveau.
 - **Insertion › Implantation › Dessiner le tracé** impose le chemin d'un fil, point par point. La barre d'état décrit
   les touches : clic pour un point, <kbd>Entrée</kbd> pour valider, <kbd>Échap</kbd> pour quitter.
 
+**Confection des fils.** **Fichier › Exporter › Fils pour une machine de confection…** écrit un fichier par machine
+de fils du standard (`routage.machines_fils`), une ligne par fil routé : colonnes, séparateur et encodage de la
+machine. Comme EPLAN, un fil plus court que la longueur minimale de la machine sort à cette longueur ; un fil trop
+long, d'une section hors limites ou non routé n'est pas écrit et le contrôle le signale (`implantation.fil_machine`).
+Chaque fil porte jusqu'à trois **textes de repérage**, à imprimer sur ses repères : au bout source, au bout cible et
+au milieu (`routage.reperes` ; par défaut, au bout source le point où va le fil). On les retrouve aussi dans la liste
+des fils routés (`repere_de`, `repere_vers`, `repere_milieu`). Ligne de commande :
+`tableau implantation fils-machine PROFIL PROJET --machine NOM`. Les formats propres de Komax, Schleuniger ou
+CadCabel ne sont pas écrits (non publiés) ; un Rittal Wire Terminal relit le CSV par un modèle d'import.
+
 ## Conception thermique
 
 Comme la conception thermique d'EPLAN Pro Panel, tableau additionne la **puissance dissipée** des appareils de chaque
@@ -208,6 +218,9 @@ collision (les collisions se calculent sur les dimensions de l'article). Voir
 chaque pièce (plaque, porte, côtés), cotés depuis le coin bas gauche. On en sort :
 
 - le DXF de la pièce, un CSV, ou tout dans un `.zip` ;
+- le **gabarit de perçage PDF 1:1** (bouton « Gabarit PDF 1:1 ») : le plan de la pièce à l'échelle réelle, à imprimer
+  en « taille réelle » (sans ajuster à la page) et à poser sur la tôle ; en ligne de commande, `--pdf FICHIER` (une
+  page par pièce) ;
 - les fichiers de la machine choisie, dans son repère : G-code ISO, DXF NC, CSV, ou un gabarit de lignes réglable dans
   le standard. Les formats propres de Rittal Perforex et de Steinhauer ne sont pas écrits ; leur logiciel relit le DXF.
 

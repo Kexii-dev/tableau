@@ -418,6 +418,7 @@ refus.routage.trace.dessin: 'drawn routing track of {cle}: control points, witho
 refus.routage.trace.hors_porteur: 'drawn routing track: the point ({x}; {y}; {z}) is not on {porteur}'
 refus.routage.trace.trop: 'drawn routing track: at most {n} control points'
 refus.usinage.machine: 'machine {machine} unknown to the standard (usinage.machines: {liste})'
+refus.usinage.aucune_piece: 'no machined part in this mounting location (mounting panel, door, side wall)'
 reperage.ancienne: "old syntax {code!r} without {{lettre}} or {{n}}"
 reperage.collision: "collision after conversion: renumbering to {nouveau!r} proposed, to be confirmed"
 reperage.conversion.lettre_absente: "letter {lettre!r} missing from the table"
@@ -1583,6 +1584,7 @@ cli.implantation.usinages.programme: ', program {programme}'
 cli.implantation.usinages.passage: ' [wiring opening]'
 cli.implantation.usinages.zone: '  restricted area {zone}: ({x0}, {y0}) – ({x1}, {y1})'
 cli.implantation.usinages.orphelin: '  on no part: {type} of {source}'
+cli.implantation.usinages.pdf: 'drilling template PDF 1:1: {fichier} ({n} page(s), {octets} bytes)'
 cli.implantation.router.etat.absent: not routed yet
 cli.implantation.router.etat.a_jour: up to date
 cli.implantation.router.etat.perime: out of date (layout or schematic changed)
@@ -2229,6 +2231,11 @@ aide.implantation.usinages.-svg: "drilling pattern of the part (--piece): SVG fi
 aide.implantation.usinages.-zip: "archive: one DXF per part and the CSV"
 aide.implantation.usinages.-machine: "machining machine: its drilling exceptions (usinage.machines of the standard)"
 aide.implantation.usinages.-nc: "file(s) in the format of the machine (--machine): file (one part, or zip) or folder (one per part)"
+aide.implantation.usinages.-pdf: "drilling template as a PDF at scale 1:1 (one page per part, or --piece)"
+aide.implantation.fils-machine: "file of the routed wires for a wire processing machine of the standard"
+aide.implantation.fils-machine.-machine: "wire machine (routage.machines_fils of the standard); without: list the machines"
+aide.implantation.fils-machine.-structure: "only the wires with one end in this structure (+S1, =A1)"
+aide.implantation.fils-machine.-sortie: "output file or folder (default: the current folder)"
 aide.implantation.decoupe: "set a cut-out placed by hand: round, rectangular shape or free contour"
 aide.implantation.decoupe.-points: "free contour: vertices « x,y; x,y; … » (mm from the top left corner, y downwards)"
 aide.boite-noire: "black boxes and device connection points"
@@ -3135,3 +3142,11 @@ aide.automate.deplacer.-voie: "move the whole channel of the source point to the
 api.points_projet: the PLC points must belong to the project
 refus.automates_liste.xlsx: 'xlsx import: install the "tableur" extra (openpyxl)'
 refus.automates_liste.xlsx_illisible: unreadable xlsx file
+refus.confection.machine: 'wire machine {machine} unknown to the standard (routage.machines_fils: {liste})'
+implantation.fil_machine.non_route: 'wire {fil} not written for the machine {machine}: not routed (or routing out of date), route first'
+implantation.fil_machine.section: 'wire {fil} not written for the machine {machine}: cross-section {section:g} mm² outside the limits ({min:g} to {max:g} mm²)'
+implantation.fil_machine.long: 'wire {fil} not written for the machine {machine}: {longueur} mm, longer than its limit ({max:g} mm)'
+implantation.fil_machine.court: 'wire {fil}: {longueur} mm, written at the minimum length of the machine {machine} ({min:g} mm)'
+cli.confection.machine: '{nom} ({libelle}): .{extension}, length {lmin:g} to {lmax:g} mm, cross-section {smin:g} to {smax:g} mm²'
+cli.confection.aucune: 'no wire machine in the standard (routage.machines_fils)'
+cli.confection.ecrit: 'wires for {machine}: {fichier} ({n} wire(s), {octets} bytes)'

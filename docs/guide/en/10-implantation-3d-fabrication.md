@@ -160,6 +160,16 @@ harness manufacturing. After a move, the routing is marked as outdated: route ag
 - **Insert › Panel layout › Draw routing track** imposes the path of a wire, point by point. The status bar describes
   the keys: click for a point, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to quit.
 
+**Wire processing.** **File › Export › Wires for a wire processing machine…** writes one file per wire machine of the
+standard (`routage.machines_fils`), one line per routed wire: columns, separator and character set of the machine.
+As in EPLAN, a wire shorter than the minimum length of the machine goes out at that length; a wire that is too long,
+has a cross-section outside the limits or is not routed is not written, and the check reports it
+(`implantation.fil_machine`). Each wire carries up to three **labeling texts** for its markers: at the source end, at
+the target end and in the centre (`routage.reperes`; by default, the source end shows where the wire goes). They are
+also in the list of routed wires (`repere_de`, `repere_vers`, `repere_milieu`). Command line:
+`tableau implantation fils-machine PROFILE PROJECT --machine NAME`. The native formats of Komax, Schleuniger or
+CadCabel are not written (not published); a Rittal Wire Terminal reads the CSV through an import template.
+
 ## Thermal design {#conception-thermique}
 
 Like the thermal design of EPLAN Pro Panel, tableau adds up the **power dissipation** of the devices of each enclosure
@@ -203,6 +213,9 @@ computed from the dimensions of the part). See [Creating and importing parts](19
 (mounting panel, door, sides), dimensioned from the bottom left corner. You can output:
 
 - the DXF of the part, a CSV, or everything in a `.zip`;
+- the **drilling template as a PDF at 1:1** ("Drilling template PDF 1:1" button): the drilling plan of the part at
+  actual size, to print at "actual size" (not fitted to the page) and lay on the sheet metal; on the command line,
+  `--pdf FILE` (one page per part);
 - the files of the chosen machine, in its coordinate system: ISO G-code, NC DXF, CSV, or a line template set in the
   standard. The native formats of Rittal Perforex and Steinhauer are not written; their software reads the DXF.
 
