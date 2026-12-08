@@ -101,9 +101,15 @@ def indice_page_en_cours(projet: Projet, entrees: list[RevisionPage]) -> str:
     return f"({base})" if base else "*"
 
 
-def figer_pages(session: Session, revision: Revision, avant: dict[str, Any] | None, apres: dict[str, Any]) -> list[RevisionPage]:
+def figer_pages(session: Session, revision: Revision, avant: dict[str, Any] | None, apres: dict[str, Any],
+                saisies: dict[str, dict[str, Any]] | None = None, motif: str | None = None) -> list[RevisionPage]:
     """Écrit les révisions de page de `revision` (au figeage) : une par page modifiée depuis l'instantané
-    `avant` (toutes s'il n'y en a pas), avec son indice suivant."""
+    `avant` (toutes s'il n'y en a pas), avec son indice suivant.
+
+    `saisies` (id ou nom complet de page → `{"description", "motif"}`) donne la description et le motif de la
+    modification de chaque page, comme la fenêtre « Beschreibung der Seitenänderung » d'EPLAN au « Seiten
+    abschliessen » ; `motif` est celui des pages qui n'en reçoivent pas. Une page sans description garde celle de la
+    révision du projet."""
     from tableau.db.depot_projets import moteur_projet
     from tableau.db.depot_schemas import nom_page, pages
     from tableau.db.nuages import pages_modifiees
@@ -113,10 +119,12 @@ def figer_pages(session: Session, revision: Revision, avant: dict[str, Any] | No
     liste = pages(session, projet)
     modifiees = pages_modifiees(liste, avant, apres)
     hist = historique(projet, liste)
+    saisies = saisies or {}
     ecrites = []
     for p in liste:
         if p.id not in modifiees:
             continue
+        saisie = saisies.get(str(p.id)) or saisies.get(nom_page(p)) or {}
         entrees = hist.get(p.id, [])
         indice = indice_suivant_page(moteur, entrees, revision.evenement)
         e = RevisionPage(page_id=p.id, nom=nom_page(p), indice=indice,
@@ -124,11 +132,46 @@ def figer_pages(session: Session, revision: Revision, avant: dict[str, Any] | No
                          champs=list(modifiees[p.id]["champs"]),
                          # vérifié / validé saisis dans les propriétés de la page : repris par sa révision
                          verifie_par=p.verifie_par, verifie_le=p.verifie_le if p.verifie_par else None,
-                         valide_par=p.valide_par, valide_le=p.valide_le if p.valide_par else None)
+                         valide_par=p.valide_par, valide_le=p.valide_le if p.valide_par else None,
+                         description=_texte(saisie.get("description")), motif=_texte(saisie.get("motif", motif)))
         revision.pages.append(e)  # collection chargée d'abord : pas de double au rechargement
         ecrites.append(e)
     session.flush()
     return ecrites
+
+
+# --- description et motif de la modification d'une page ---------------------------------------------
+
+LONGUEUR_TEXTE = 2000
+"""Caractères au plus d'une description ou d'un motif de modification de page."""
+
+
+def _texte(valeur) -> str | None:
+    texte = str(valeur or "").strip() or None
+    if texte is not None and len(texte) > LONGUEUR_TEXTE:
+        raise ErreurDepot(msg("refus.revisions_pages.texte", n=LONGUEUR_TEXTE))
+    return texte
+
+
+def modifier_donnees_page(session: Session, revision: Revision, page, description=None, motif=None) -> RevisionPage:
+    """Description et motif de la modification d'une page dans une révision figée, modifiables après coup comme dans
+    la fenêtre « Revisionsdaten nachbearbeiten » d'EPLAN (lignes de page : indice figé, description et motif libres).
+
+    `None` : inchangé (`INCHANGE` accepté aussi) ; texte vide : effacé (la description revient à celle de la
+    révision). Droit `revision.figer`. Pas d'annulation : une révision ne passe pas par la pile (comme vérifié /
+    validé)."""
+    from tableau.db.acces import verifier_droit
+
+    e = entree_de_page(session, revision, page)
+    verifier_droit(session, "revision.figer", f"page {e.nom} (révision {revision.indice or revision.numero})", page)
+    if revision.statut is not StatutRevision.FIGEE:
+        raise ErreurDepot(msg("refus.revisions_pages.signer.2", quoi=f"page {e.nom}"))
+    if description is not None and description is not INCHANGE:
+        e.description = _texte(description)
+    if motif is not None and motif is not INCHANGE:
+        e.motif = _texte(motif)
+    session.flush()
+    return e
 
 
 # --- vérifié et validé ------------------------------------------------------------------------------
@@ -252,12 +295,14 @@ def en_dict(e: RevisionPage) -> dict[str, Any]:
     r = e.revision
     return {"id": str(e.id), "page": e.nom, "page_id": str(e.page_id) if e.page_id else None, "indice": e.indice,
             "base_indice": e.base_indice, "affichage": e.affichage, "champs": list(e.champs or []),
-            "revision": r.indice or "", "revision_numero": r.numero, "revision_id": str(r.id), "date": r.date_revision, "description": r.description,
+            "revision": r.indice or "", "revision_numero": r.numero, "revision_id": str(r.id), "date": r.date_revision,
+            "description": e.description_affichee, "description_page": e.description, "description_revision": r.description,
+            "motif": e.motif,
             "verifie_par": e.verifie_par, "verifie_le": e.verifie_le, "valide_par": e.valide_par, "valide_le": e.valide_le}
 
 
 __all__ = [
     "ETAPES", "en_dict", "entree_de_page", "figer_pages", "historique", "historique_page", "indice_page",
-    "INCHANGE", "indice_page_en_cours", "indice_suivant_page", "regler_verification_page", "signer", "texte_signature",
+    "INCHANGE", "indice_page_en_cours", "modifier_donnees_page", "indice_suivant_page", "regler_verification_page", "signer", "texte_signature",
     "valider_revision", "verification_page", "verifier_revision",
 ]

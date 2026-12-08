@@ -702,9 +702,13 @@ def revision_par_indice(projet: Projet, indice: str | None = None) -> Revision:
     return r
 
 
-def figer_revision(session: Session, revision: Revision) -> list[Constat]:
+def figer_revision(session: Session, revision: Revision, pages: dict[str, dict] | None = None,
+                   motif: str | None = None) -> list[Constat]:
     """Fige la révision : instantané du projet, diff avec la précédente révision figée et **révisions de
     page** (chaque page modifiée depuis reçoit son indice suivant, `tableau.db.revisions_pages`).
+
+    `pages` (id ou nom de page → `{"description", "motif"}`) et `motif` (motif commun) : description et motif de la
+    modification de chaque page, comme la fenêtre « Beschreibung der Seitenänderung » d'EPLAN.
 
     Une révision de **validation** est refusée tant qu'il reste une erreur non traitée (gestion des
     messages, `tableau.db.messages`) ; un brouillon se fige toujours."""
@@ -726,7 +730,7 @@ def figer_revision(session: Session, revision: Revision) -> list[Constat]:
     precedente = next((r for r in reversed(projet.revisions) if r.statut is StatutRevision.FIGEE and r.numero < revision.numero), None)
     revision.instantane = instantane(session, projet)
     revision.diff = comparer(precedente.instantane if precedente else None, revision.instantane)
-    figer_pages(session, revision, precedente.instantane if precedente else None, revision.instantane)
+    figer_pages(session, revision, precedente.instantane if precedente else None, revision.instantane, pages, motif)
     revision.statut = StatutRevision.FIGEE
     revision.figee_le = maintenant()
     session.flush()

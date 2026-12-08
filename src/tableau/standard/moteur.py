@@ -383,7 +383,8 @@ def _verifier_format(r, gabarit: Gabarit) -> list[Constat]:
 
 
 def _verifier_revision(m: MoteurStandard) -> list[Constat]:
-    if not {"majeur", "mineur"} <= m.indices.gabarit.jetons_obligatoires:
+    # `{mineur}` est facultatif : un format `{majeur}` seul donne les indices A, B, C des cartouches
+    if "majeur" not in m.indices.gabarit.jetons_obligatoires or not m.indices.gabarit.jetons.keys() <= {"majeur", "mineur"}:
         return [erreur("revision.format", msg("revision.format"))]
     return []
 

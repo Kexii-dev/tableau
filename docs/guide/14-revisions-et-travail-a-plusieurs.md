@@ -17,11 +17,24 @@ Sous « Révision du projet » :
 - « Viser… » appose un visa (établi, vérifié, approuvé…, selon le profil) ;
 - « Vérifier la révision » et « Valider la révision » inscrivent qui a vérifié et validé, et quand.
 
+Au figeage, la fenêtre demande le **motif de la modification** des pages révisées (facultatif), comme la fenêtre
+« Description de la modification de page » d'EPLAN.
+
+L'indice suit la règle du profil : 0.1, 0.2… en brouillon, puis 1.0, 1.1… Le profil peut aussi compter en
+**lettres** (A, B, C… Z, AA, comme les colonnes d'un tableur, ou avec ses propres lettres), et se passer du chiffre
+après le point : avec le format `{majeur}` seul, chaque révision validée prend la lettre suivante et un brouillon n'a
+pas d'indice publié (voir « Révision » dans le format du profil).
+
 ## Révision de chaque page
 
 Chaque page a son propre **indice** : il monte quand la page a été modifiée depuis la dernière révision figée. Le
 cartouche l'affiche. Sous « Révision de la page » : l'historique de la page, « Vérifier la page »,
 « Valider la page », et « Vérifié / validé… » pour corriger ces mentions à la main.
+
+« Description de la modification… » donne à la page sa propre **description** et son **motif** dans sa dernière
+révision figée (« le bornier X2 est passé à 2,5 mm² », « demande du client »). Sans description, la page reprend celle
+de la révision. On peut les corriger plus tard ; l'indice, lui, ne change plus. Le cartouche les affiche
+(`page.revision.description`, `page.revision.motif`), la liste des révisions de page aussi.
 
 ## Nuages de révision
 
@@ -55,6 +68,40 @@ uv run tableau verrou lister demo DEMO
 uv run tableau --acteur paul verrou liberer demo DEMO --page =A1+S01/3
 ```
 
+## Commentaires de relecture
+
+Un **commentaire** est une remarque posée sur une page : il ne fait pas partie du schéma (pas de nuage, pas de
+nouvel indice, rien dans les rapports ni dans le PDF). **Insertion › Commentaire** propose trois formes :
+
+- **Commentaire** : cliquez où le poser, puis tapez le texte ;
+- **Commentaire en rectangle** : cliquez deux coins, puis tapez le texte (facultatif) ;
+- **Commentaire en polygone** : cliquez les sommets, double-cliquez ou appuyez sur Entrée pour finir.
+
+Le commentaire apparaît comme une bulle orange ; il devient vert une fois accepté ou terminé, gris s'il est rejeté
+ou annulé. Survolez-le pour lire son texte et ses réponses ; double-cliquez pour ses **propriétés** : auteur, dates
+de création et de modification, texte, **état de relecture** (sans état, en cours, accepté, rejeté, annulé,
+terminé) et une **réponse** à ajouter. Le clic droit propose aussi « Répondre… », l'état de relecture et
+« Supprimer le commentaire ». Comme toute modification, un commentaire s'annule par Ctrl+Z.
+
+**Outils › Commentaires › Commentaires…** ouvre la liste de tous les commentaires du projet, filtrée par état. Un
+clic ouvre la page du commentaire, un double-clic ses propriétés. « Supprimer les commentaires… » efface d'un coup
+ceux de l'état choisi (ou tous), par exemple à la fin d'une relecture.
+
+### Relecture par PDF
+
+Un relecteur sans tableau peut annoter le PDF du projet :
+
+1. exportez le projet en PDF (**Fichier › Exporter › PDF…**) et envoyez-le ;
+2. le relecteur ajoute ses notes, rectangles, surlignages ou polygones dans son lecteur PDF (Acrobat Reader,
+   Okular, le lecteur de Firefox…), puis renvoie le fichier ;
+3. **Outils › Commentaires › Commentaires d'un PDF relu…** (ou **Fichier › Importer**) reprend ses annotations comme
+   commentaires, sur la bonne page, avec leur auteur, leurs réponses et leur état de relecture.
+
+Chaque page du PDF exporté par tableau porte la référence de sa page : l'import la retrouve même si des pages ont été
+ajoutées depuis. Un PDF venu d'ailleurs est lu page par page dans l'ordre du projet. Un second import du même PDF
+saute ce qui l'a déjà été ; si le projet a déjà des commentaires importés d'un PDF, tableau demande s'il faut les
+remplacer ou ajouter les nouveaux.
+
 ## En ligne de commande
 
 ```
@@ -65,3 +112,14 @@ uv run tableau revision comparer demo DEMO --de 1.0 --a 1.1
 
 La première révision validée porte le numéro 1.0, la suivante 1.1 : la comparaison demande donc deux révisions
 figées. Sans `--evenement`, la révision est un brouillon (0.1, 0.2…).
+
+Description et motif d'une page révisée, commentaires :
+
+```
+uv run tableau --acteur moi revision figer demo DEMO --motif "demande du client"
+uv run tableau --acteur moi revision decrire demo DEMO =A1+S01/2 --description "bornier X2 en 2,5 mm²"
+uv run tableau --acteur moi commentaire ajouter demo DEMO =A1+S01/2 "section à vérifier" --x 120 --y 80
+uv run tableau commentaire lister demo DEMO --statut en_cours
+uv run tableau --acteur moi commentaire importer demo DEMO projet-relu.pdf
+uv run tableau --acteur moi commentaire supprimer demo DEMO --statut termine
+```

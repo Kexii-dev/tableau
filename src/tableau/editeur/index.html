@@ -33,6 +33,7 @@
 </header>
 <div id="barre-outils" role="toolbar" aria-orientation="horizontal"></div>
 <input id="fichier-dxf" type="file" accept=".dxf" hidden>
+<input id="fichier-commentaires" type="file" accept=".pdf,application/pdf" hidden>
 <input id="fichier-xml" type="file" accept=".xml" hidden>
 <input id="fichier-projet-xml" type="file" accept=".xml" hidden>
 <div id="menus" hidden></div>
@@ -337,6 +338,7 @@
       <p class="ecriture boutons" id="rev-signer-page">
         <button id="rev-verifier-page" data-t="verifier_page"></button>
         <button id="rev-valider-page" data-t="valider_page"></button>
+        <button id="rev-decrire-page" data-t="decrire_page"></button>
       </p>
       <p id="rev-verification-page"></p>
       <p class="ecriture boutons"><button id="rev-proprietes-page" data-t="verification_page"></button></p>
@@ -349,6 +351,31 @@
         <label><span data-t="comparer_a"></span><select id="rev-a"></select></label>
         <button id="rev-comparer" data-t="comparer"></button>
       </div>
+    </section>
+  </div>
+  <footer><span class="ressort"></span><button type="button" data-fermer data-t="fermer"></button></footer>
+</dialog>
+<dialog id="commentaires" class="dialogue large" aria-labelledby="commentaires-titre">
+  <header><h2 id="commentaires-titre" data-t="commentaires_titre"></h2><button type="button" class="dialogue-fermer" data-fermer data-t-label="fermer"></button></header>
+  <div class="dialogue-corps">
+    <section class="dialogue-section champs">
+      <div class="ligne-champs">
+        <label><span data-t="etat_relecture"></span><select id="com-filtre">
+          <option value="" data-t="tous_etats"></option>
+          <option value="aucun" data-t="relecture_aucun"></option>
+          <option value="en_cours" data-t="relecture_en_cours"></option>
+          <option value="accepte" data-t="relecture_accepte"></option>
+          <option value="rejete" data-t="relecture_rejete"></option>
+          <option value="annule" data-t="relecture_annule"></option>
+          <option value="termine" data-t="relecture_termine"></option>
+        </select></label>
+      </div>
+      <p id="com-etat"></p>
+      <ul id="com-liste" class="liste-commentaires"></ul>
+      <p class="ecriture boutons">
+        <button data-action="importer_commentaires" data-t="a_importer_commentaires"></button>
+        <button data-action="supprimer_commentaires" data-t="a_supprimer_commentaires"></button>
+      </p>
     </section>
   </div>
   <footer><span class="ressort"></span><button type="button" data-fermer data-t="fermer"></button></footer>

@@ -331,9 +331,10 @@ def valeurs_cartouche(page: Page, sc: SchemaCalcule) -> dict[str, str]:
         e = entrees[-1]
         v["page.revision.indice"] = indice_page(entrees) or e.affichage
         v["page.revision.date"] = e.revision.date_revision.isoformat()
-        v["page.revision.description"] = e.revision.description
+        v["page.revision.description"] = e.description_affichee
+        v["page.revision.motif"] = e.motif
         v["page.revision.projet"] = e.revision.indice or ""
-        v["page.revision.historique"] = "; ".join(f"{x.indice} {x.revision.description}" for x in entrees if x.indice) or None
+        v["page.revision.historique"] = "; ".join(f"{x.indice} {x.description_affichee}" for x in entrees if x.indice) or None
         v["page.revision.verifie_par"], v["page.revision.verifie_le"] = e.verifie_par, e.verifie_le
         v["page.revision.valide_par"], v["page.revision.valide_le"] = e.valide_par, e.valide_le
         v["page.revision.verifie"] = texte_signature(e.verifie_par, e.verifie_le)

@@ -1,6 +1,6 @@
 # Écarts EPLAN : révisions et commentaires (19)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. État de tableau relevé le 2026-12-08 dans le code (`src/tableau`) et la documentation (`docs/`), sans lancer de test ni de serveur.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. État de tableau relevé le 2026-12-08 dans le code (mis à jour après le lot B3 du 08/12) (`src/tableau`) et la documentation (`docs/`), sans lancer de test ni de serveur.
 
 Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible ; ? non vérifié. Priorité (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -8,29 +8,19 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 19 | 17 | 19 | 13 | 0 | 68 | 0 | 8 | 28 |
+| 32 | 10 | 13 | 13 | 0 | 68 | 0 | 1 | 22 |
 
 ## Écarts et points non vérifiés
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-19-001 | Commentaires posés sur les pages (texte, rectangle, polygone) | Objet « note » : un texte sans auteur ni statut | ◐ | B | `TYPES_OBJET_GRAPHIQUE` (`db/schemas.py`) ; manque l'objet commentaire (auteur, date, statut, réponses, forme) |
-| E-19-002 | Annotation par un relecteur sans licence (PDF) | Export PDF seulement, aucun retour | ❌ | B | pas de reprise des annotations d'un PDF relu |
-| E-19-003 | Navigateur des commentaires | Absent | ❌ | C | — |
 | E-19-004 | Commentaires non placés | Absent | ❌ | C | — |
-| E-19-005 | Propriétés d'un commentaire (auteur, dates, statut) | Absent | ❌ | C | `ObjetGraphique` n'a que les colonnes `Trace` (créé/modifié par) |
-| E-19-006 | États de relecture (accepté, rejeté, terminé…) | Absent | ❌ | C | — |
 | E-19-007 | Historique des modifications d'un commentaire | Journal général des écritures | ◐ | C | `db/journal.py` trace chaque écriture ; pas de vue par commentaire |
 | E-19-008 | Commentaire dessiné en nuage | Nuages réservés aux révisions | ◐ | C | `db/nuages.py` ; pas de style de trait « nuage » pour le dessin libre |
-| E-19-009 | Supprimer des commentaires | Notes supprimables une à une | ◐ | C | pas de suppression de tous les commentaires d'un coup |
 | E-19-010 | Calques des commentaires (affichés, imprimés) | Pas de calques | ❌ | C | voir E-02-097 |
-| E-19-013 | Import des commentaires d'un PDF | Absent | ❌ | B | pas de lecture des annotations PDF |
-| E-19-014 | Le PDF porte la relecture | PDF navigable exporté | ◐ | C | `exports/pdf.py` ; l'aller est fait, pas le retour (E-19-013) |
-| E-19-020 | Deux méthodes : suivi des modifications et comparaison de propriétés | Instantané figé + écart à l'état courant ; comparaison de révisions ou de projets | ◐ | B | pas de journal de révision dédié ni de « projet de révision » ; l'écart est recalculé à partir des instantanés |
+| E-19-020 | Deux méthodes : suivi des modifications et comparaison de propriétés | Instantané figé + écart à l'état courant ; comparaison de révisions ou de projets | ◐ | B | pas de journal de révision dédié ni de « projet de révision » ; l'écart est recalculé à partir des instantanés. **Reportée** (lot B3) : un projet de révision séparé est une décision de conception (tableau fige des instantanés du projet lui-même, la comparaison les relit) et dépasse le lot |
 | E-19-023 | Pages en brouillon avec filigrane | Marque de modification et nuages, sans filigrane | ◐ | C | `page.modification`, `page.modifiee` du cartouche ; pas de filigrane |
-| E-19-024 | Données de révision par page, projet, zone | Projet : indice, date, description ; page : indice seulement | ◐ | B | `RevisionPage` (`db/projets.py`) sans description ni motif par page ; pas de zone de travail |
 | E-19-025 | Garder ou non les données de révision à la copie de pages ou de macros | Absent | ❌ | C | — |
-| E-19-027 | Terminer des pages (indice, description, motif par page) | Indice de page automatique au figeage | ◐ | B | pas de saisie de description ni de motif de modification par page (`db/revisions_pages.py`) |
 | E-19-028 | Propriété « plus haut indice » des pages | Indice du projet et indice de chaque page | ◐ | C | pas de champ calculé « indice le plus haut » au cartouche |
 | E-19-030 | Zones de travail définies et révisions | Absent | ❌ | C | voir E-01-140 |
 | E-19-035 | Retrouver un changement par le texte de sa marque | Absent | ❌ | C | marque non cherchable par Ctrl+K |
@@ -44,15 +34,25 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-19-046 | Réglages du suivi des modifications | Affichage des nuages par projet | ◐ | C | pas de texte de filigrane ni de format de marque |
 | E-19-047 | Réglages de la comparaison de propriétés | Absent | ❌ | C | — |
 | E-19-048 | Aspect graphique des marques (ajouté, changé, supprimé) | Nuage unique | ◐ | C | pas de style par sorte de changement |
-| E-19-050 | Élément compteur (chiffres, lettres, remplissage) | Compteurs numériques seulement | ◐ | B | `Indices.lire` n'accepte que `[0-9]+` : pas d'indice alphabétique (A, B, C), courant sur les cartouches |
-| E-19-053 | Description de la modification de chaque page | Absent | ❌ | B | voir E-19-027 |
-| E-19-054 | Modifier les données de révision | Vérifié et validé modifiables ; description de page absente | ◐ | C | `tableau page verification` ; pas d'édition de la description d'une révision figée relevée |
 | E-19-056 | Fenêtre de correspondance des structures | Absent | ❌ | C | suit E-19-045 |
 | E-19-058 | Objet marque de suppression et ses propriétés | Absent | ❌ | C | suit E-19-036 |
 | E-19-066 | Fenêtres de modification des marques et de choix d'indice | Absent | ❌ | C | — |
 
 ## Présent et conforme (✅)
 
+- E-19-001 : Commentaires posés sur les pages (texte, rectangle, polygone) (`tableau.db.commentaires`, table `commentaire`, Insertion › Commentaire ; lot B3)
+- E-19-002 : Annotation par un relecteur sans licence (PDF) (export PDF marqué page par page, `tableau commentaire importer`, Outils › Commentaires › Commentaires d'un PDF relu… ; lot B3)
+- E-19-003 : Navigateur des commentaires (Outils › Commentaires › Commentaires… : liste filtrée par état, saut à la page, propriétés, menu contextuel ; lot B3)
+- E-19-005 : Propriétés d'un commentaire (auteur, dates, statut) (auteur, `cree_le`, `modifie_le`, texte, état, réponses ; fenêtre des propriétés ; lot B3)
+- E-19-006 : États de relecture (accepté, rejeté, terminé…) (les six d'EPLAN, `STATUTS_COMMENTAIRE` ; repris des états de relecture d'Acrobat à l'import ; lot B3)
+- E-19-009 : Supprimer des commentaires (un à un, ou d'un coup par projet, page, état, origine : `DELETE /projets/{id}/commentaires`, `commentaire supprimer --tous` ; lot B3)
+- E-19-013 : Import des commentaires d'un PDF (`importer_pdf` : notes, zones de texte, formes, surlignages, polygones, réponses `/IRT`, états ; ajouter ou remplacer ; lot B3)
+- E-19-014 : Le PDF porte la relecture (`/PieceInfo /Tableau` sur chaque page exportée ; retour par l'import des annotations ; lot B3)
+- E-19-024 : Données de révision par page, projet, zone (projet : indice, date, description ; page : indice, description et motif de la modification, `RevisionPage.description`, `motif`, migration 0062 ; zone de travail : voir E-19-030 ; lot B3)
+- E-19-027 : Terminer des pages (indice, description, motif par page) (au figeage : indice de chaque page modifiée, motif commun et description par page (`pages` de l'API) ; tableau fige les pages modifiées avec la révision du projet, sans sélection de pages ; lot B3)
+- E-19-050 : Élément compteur (chiffres, lettres, remplissage) (`lettres_majeur`, `lettres_mineur` de `RegleRevision` : compteur alphanumérique comme les colonnes d'un tableur ; remplissage `{majeur:02}` ; format `{majeur}` seul : A, B, C ; lot B3)
+- E-19-053 : Description de la modification de chaque page (`tableau revision decrire`, `PATCH /revisions/{id}/pages/{page}`, bouton « Description de la modification… » ; lot B3)
+- E-19-054 : Modifier les données de révision (description et motif de chaque page révisée modifiables après le figeage, l'indice figé ; vérifié et validé ; lot B3)
 - E-19-011 : Textes de commentaire traduisibles (`ObjetGraphique.textes`, traduction des textes libres (inventaire § 11))
 - E-19-021 : Ce qui compte comme changement (`db/nuages.py`, zones des instantanés)
 - E-19-026 : Créer une révision (`tableau revision creer`, Projet › Révisions…)

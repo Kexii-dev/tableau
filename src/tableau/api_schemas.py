@@ -107,6 +107,11 @@ révisions de page, vérifié et validé, comme EPLAN : `GET /projets/{id}/revis
 `GET /pages/{id}/revisions` (indice de la page, indice en cours, historique), vérifié / validé de la page saisis à tout
 moment (`GET|PATCH /pages/{id}/verification`), `POST /revisions/{id}/verifier` et
 `POST /revisions/{id}/valider` (corps facultatif : `page`, `par`, `le` ; droits `revision.verifier`, `revision.valider`).
+Description et motif de la modification de chaque page révisée (lot B3) : corps facultatif de `POST /revisions/{id}/figer`
+(`motif`, `pages` : `{page: {description, motif}}`), `PATCH /revisions/{id}/pages/{page}` ensuite.
+Commentaires de relecture : `GET|DELETE /projets/{id}/commentaires`, `POST /pages/{id}/commentaires`,
+`PATCH|DELETE /commentaires/{id}`, `POST /commentaires/{id}/reponses`, import des annotations d'un PDF relu
+`POST /projets/{id}/commentaires.pdf` (corps `application/pdf`, `?remplacer=true`).
 
 variantes de symbole A à H, comme EPLAN : `POST /pages/{id}/placements` et `PATCH /placements/{id}` acceptent
 `variante` (A à D tournées de 0, 90, 180, 270°, E à H les mêmes en miroir) à la place de `rotation` et `miroir` ;
@@ -822,7 +827,13 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             "controles": _controles(p),
             "nuages": _depuis_schema(p, sc),
             "traduction_saisie": _traduction_saisie(p),
+            "commentaires": _commentaires(s, p),
         }
+
+    def _commentaires(s: Session, p: Projet) -> list[dict[str, Any]]:
+        from tableau.db.commentaires import commentaires, en_dict
+
+        return [en_dict(c) for c in commentaires(s, p)]
 
     def _traduction_saisie(p: Projet) -> dict[str, Any]:
         """Traduction à la saisie : `projet` (réglage du projet, vide : celui du standard) et `active`."""
@@ -962,13 +973,18 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return _revision(dp.nouvelle_revision(s, objet(s, Projet, ident), str(corps.get("description") or ""), evenement, le))
 
     @app.post("/revisions/{ident}/figer")
-    def figer_revision(ident: str, s: E) -> dict[str, Any]:
+    def figer_revision(ident: str, s: E, corps: BF) -> dict[str, Any]:
         """Fige la révision ouverte (droit `revision.figer`) : instantané, diff, révisions de page. Renvoie la révision et
-        les constats du projet, chacun avec son état traité (gestion des messages). Comme `tableau revision figer`."""
+        les constats du projet, chacun avec son état traité (gestion des messages). Comme `tableau revision figer`.
+        Corps facultatif : `motif` (motif de la modification des pages révisées) et `pages` (id ou nom de page →
+        `{"description", "motif"}`), comme la fenêtre « Beschreibung der Seitenänderung » d'EPLAN."""
         from tableau.db.projets import Revision
 
         r = objet(s, Revision, ident)
-        constats = dp.figer_revision(s, r)
+        pages = corps.get("pages") or None
+        if pages is not None and not (isinstance(pages, dict) and all(isinstance(v, dict) for v in pages.values())):
+            raise refus_http(422, "api.pages_revision")
+        constats = dp.figer_revision(s, r, pages, corps.get("motif") or None)
         return {"revision": _revision(r), "constats": constats_et_messages(s, r.projet, constats)}
 
     @app.post("/revisions/{ident}/viser")
@@ -981,6 +997,92 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         _signataire(s, corps, "initiales")
         dp.viser(s, r, str(corps.get("etape") or ""))
         return _revision(r)
+
+    @app.patch("/revisions/{ident}/pages/{page}")
+    def decrire_revision_page(ident: str, page: str, s: E, corps: B) -> dict[str, Any]:
+        """Description et motif de la modification d'une page dans une révision figée (« Revisionsdaten
+        nachbearbeiten » d'EPLAN). Corps : `description`, `motif` (présents seulement ; vide : effacé). Droit
+        `revision.figer`. Comme `tableau revision decrire`."""
+        from tableau.db.projets import Revision
+        from tableau.db.revisions_pages import en_dict, modifier_donnees_page
+
+        r = objet(s, Revision, ident)
+        e = modifier_donnees_page(s, r, objet(s, Page, page), *(str(corps[k] or "") if k in corps else None
+                                                                for k in ("description", "motif")))
+        return _revision_page(en_dict(e))
+
+    # --- commentaires de relecture (Kommentare d'EPLAN) ----------------------------------------------
+
+    @app.get("/projets/{ident}/commentaires")
+    def lister_commentaires(ident: str, s: L, page: str | None = None, statut: str | None = None) -> list[dict[str, Any]]:
+        """Commentaires du projet (lisibles), dans l'ordre des pages ; `page` (id), `statut` : filtres."""
+        from tableau.db.commentaires import commentaires, en_dict
+
+        p = objet(s, Projet, ident)
+        return [en_dict(c) for c in commentaires(s, p, objet(s, Page, page) if page else None, statut or None)]
+
+    @app.post("/pages/{ident}/commentaires")
+    def nouveau_commentaire(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Pose un commentaire. Corps : `forme` (texte, rectangle, polygone), `x`, `y` (mm), `texte`, `largeur`,
+        `hauteur` (rectangle), `points` (`[[x, y], …]`, polygone), `statut`. L'auteur est l'utilisateur."""
+        from tableau.db.commentaires import ajouter_commentaire, en_dict
+
+        _verbe(s, "ajouter")
+        c = ajouter_commentaire(s, objet(s, Page, ident), str(corps.get("texte") or ""), nombre(corps, "x"), nombre(corps, "y"),
+                                str(corps.get("forme") or "texte"), nombre_facultatif(corps, "largeur"),
+                                nombre_facultatif(corps, "hauteur"), corps.get("points"), str(corps.get("statut") or "aucun"))
+        return en_dict(c)
+
+    @app.patch("/commentaires/{ident}")
+    def modifier_commentaire_api(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Change `texte`, `statut`, la place (`x`, `y`), la taille (`largeur`, `hauteur`) ou les `points`."""
+        from tableau.db.commentaires import en_dict, modifier_commentaire
+        from tableau.db.schemas import Commentaire
+
+        c = modifier_commentaire(s, objet(s, Commentaire, ident), corps.get("texte"), corps.get("statut"),
+                                 nombre_facultatif(corps, "x"), nombre_facultatif(corps, "y"),
+                                 nombre_facultatif(corps, "largeur"), nombre_facultatif(corps, "hauteur"), corps.get("points"))
+        return en_dict(c)
+
+    @app.post("/commentaires/{ident}/reponses")
+    def repondre_commentaire(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Ajoute une réponse (`texte`) au nom de l'utilisateur, datée de maintenant."""
+        from tableau.db.commentaires import en_dict, repondre
+        from tableau.db.schemas import Commentaire
+
+        _verbe(s, "modifier")
+        return en_dict(repondre(s, objet(s, Commentaire, ident), str(corps.get("texte") or "")))
+
+    @app.delete("/commentaires/{ident}")
+    def supprimer_commentaire_api(ident: str, s: E) -> dict[str, Any]:
+        from tableau.db.commentaires import supprimer_commentaire
+        from tableau.db.schemas import Commentaire
+
+        supprimer_commentaire(s, objet(s, Commentaire, ident))
+        return {"supprimes": 1}
+
+    @app.delete("/projets/{ident}/commentaires")
+    def supprimer_commentaires_api(ident: str, s: E, page: str | None = None, statut: str | None = None,
+                                   origine: str | None = None) -> dict[str, Any]:
+        """Supprime d'un coup les commentaires du projet, d'une page (`page` : id), d'un état ou d'une origine (`pdf`,
+        `tableau`), comme à la fin d'une relecture dans EPLAN. Le projet doit être lu en entier."""
+        from tableau.db.commentaires import supprimer_commentaires
+
+        p = projet_entier(s, ident)
+        _verbe(s, "supprimer")
+        return {"supprimes": supprimer_commentaires(s, p, objet(s, Page, page) if page else None, statut or None, origine or None)}
+
+    @app.post("/projets/{ident}/commentaires.pdf")
+    def importer_commentaires_pdf(ident: str, s: E, contenu: Annotated[bytes, Body(media_type="application/pdf")],
+                                  remplacer: bool = False) -> dict[str, Any]:
+        """Reprend les annotations d'un PDF relu comme commentaires (« Kommentare importieren » d'EPLAN) : le corps est
+        le PDF, téléversé tel quel. `remplacer` : supprimer d'abord les commentaires importés d'un PDF. Rend
+        `importes`, `sautes` (déjà importés), `hors_projet`, `supprimes`."""
+        from tableau.db.commentaires import importer_pdf
+
+        p = projet_entier(s, ident)
+        _verbe(s, "importer")
+        return importer_pdf(s, p, contenu, remplacer)
 
     def _controles(p: Projet) -> dict[str, Any]:
         """Schéma de vérification du projet et schémas proposés par le standard (panneau des contrôles)."""

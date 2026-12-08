@@ -558,6 +558,8 @@ def _options_vue(vue: VueLecture) -> list:
         for modele in (Appareil, sc.Page, RepereStructure, Revision, sc.Rapport, sc.InsertionMacro, sc.RoutageLieu,
                        sc.TraceRoutage, Verrou, LiaisonBus):
             critere(modele, modele.projet_id.in_(vue.projets_lisibles))
+        tpg = sc.Page.__table__
+        critere(sc.Commentaire, sc.Commentaire.page_id.in_(select(tpg.c.id).where(tpg.c.projet_id.in_(vue.projets_lisibles))))
     if not vue.partielle:
         return options
     hp, ha = sorted(vue.pages_cachees), sorted(vue.appareils_caches)
@@ -574,7 +576,7 @@ def _options_vue(vue: VueLecture) -> list:
     for modele in (sc.PlacementSymbole, sc.BoiteNoire, sc.Blindage, sc.DefinitionCable, sc.PlacementImplantation):
         critere(modele, and_(_hors(modele.page_id, hp), _hors(modele.fonction_id, fonctions_cachees)))
     for modele in (sc.BordMacro, sc.DefinitionLiaison, sc.DefinitionPotentiel, sc.Interruption, sc.LigneLiaison,
-                   sc.ObjetImplantation, sc.SymboleLiaison):
+                   sc.ObjetImplantation, sc.SymboleLiaison, sc.Commentaire):
         critere(modele, _hors(modele.page_id, hp))
     critere(sc.AccessoireImplantation, and_(_hors(sc.AccessoireImplantation.page_id, hp),
                                             _hors(sc.AccessoireImplantation.source_fonction_id, fonctions_cachees)))

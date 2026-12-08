@@ -429,7 +429,7 @@ reperage.syntaxe.jetons_inconnus: "Unbekannte Platzhalter {liste} in syntaxe_pro
 reperage.syntaxe.repere_hors: "BMK ausserhalb der Syntax {syntaxe_produit!r}"
 reperage.syntaxe.syntaxe_produit: "syntaxe_produit muss {{lettre}} und {{n}} enthalten (ausserhalb des optionalen Teils)"
 reperage.syntaxe.syntaxe_produit_commence: "syntaxe_produit beginnt nicht mit dem Präfix {produit!r}"
-revision.format: "Das Format muss {{majeur}} und {{mineur}} enthalten"
+revision.format: "Das Format muss {{majeur}} enthalten, dazu höchstens {{mineur}}"
 revision.visa: "Revision {valeur}: Visum/Visa {liste} fehlt/fehlen"
 routage.liste.etat.non_routable: nicht routbar
 routage.liste.etat.perime: veraltet
@@ -1039,6 +1039,7 @@ refus.revisions_pages.signer: 'unbekannte Stufe: {etape!r} (verifie oder valide)
 refus.revisions_pages.signer.2: '{quoi}: nur eine eingefrorene Revision wird geprüft und freigegeben (zuerst einfrieren)'
 refus.revisions_pages.signer.3: '{quoi}: bereits {participe} von {deja}'
 refus.revisions_pages.signer.4: '{quoi}: vor der Freigabe prüfen'
+refus.revisions_pages.texte: "Beschreibung oder Änderungsgrund: höchstens {n} Zeichen"
 refus.routage.page_implantation: 'Seite {nom_page}: Seite vom Typ {type}, keine Montageaufbau-Seite'
 refus.routage.reglages: 'unbekannte Routing-Einstellung: {k} ({liste})'
 refus.routage.reglages.2: 'Routing: {k} muss positiv sein'
@@ -1910,6 +1911,8 @@ cli.revision.diff.aucun: keine Unterschiede
 cli.revision.diff.premiere: erste eingefrorene Revision
 cli.revision.diff.resume: '{ajouts} Hinzufügung(en), {modifications} Änderung(en), {suppressions} Löschung(en)'
 cli.revision.comparer.etat_courant: '{code} (aktueller Stand)'
+cli.revision.motif: "Grund: {motif}"
+cli.revision.decrire.fait: "Seite {page} ({indice}): {description}"
 cli.page.importer_dxf.calques_doubles: 'Layer {liste} eines tableau-Exports importiert: Rahmen und Schriftfeld der Seite sind doppelt (Layer wählen)'
 cli.page.importer_dxf.cotes: '{n} Bemassung(en) oder Hinweis(e) in Grafikelemente aufgelöst'
 cli.page.importer_dxf.hachures: '{n} Schraffur(en): voll → gefüllte Fläche, mit Muster → Linien des Musters'
@@ -2452,6 +2455,12 @@ aide.revision.comparer.-de: "Ausgangsindex (leer: der aktuelle Stand)"
 aide.revision.comparer.-a: "Zielindex (leer: der aktuelle Stand)"
 aide.revision.comparer.-autre_projet: "mit einem anderen Projekt vergleichen"
 aide.revision.comparer.-autre_profil: "Profil des anderen Projekts (Standard: dasselbe)"
+aide.revision.figer.-motif: "Änderungsgrund der revidierten Seiten"
+aide.revision.decrire: "Beschreibung und Änderungsgrund einer revidierten Seite"
+aide.revision.decrire.-page: "Seite (=A1+S01/1)"
+aide.revision.decrire.-indice: "betroffene Revision (Standard: die letzte abgeschlossene)"
+aide.revision.decrire.-description: "Beschreibung der Seitenänderung (leer: die der Revision)"
+aide.revision.decrire.-motif: "Änderungsgrund (leer: gelöscht)"
 aide.exporter: "nach einer Exportvorlage des Standards exportieren"
 aide.exporter.-structure: "Strukturfilter (+S01)"
 aide.rapport: "Auswertungen als Seiten (Formulare des Standards)"
@@ -2578,6 +2587,7 @@ annulation.type.accessoire_implantation: Zubehör
 annulation.type.bord_macro: Makrokasten
 annulation.type.page: Seite
 annulation.type.autre: Objekt
+annulation.type.commentaire: "Kommentar"
 cli.annulation.annuler: 'Rückgängig gemacht: {texte}'
 cli.annulation.retablir: 'Wiederhergestellt: {texte}'
 cli.annulation.pile_videe: 'Rückgängig-Liste bis zu dieser Aktion geleert'
@@ -2659,6 +2669,7 @@ refus.pages.copier_rapport: 'die Auswertungsseite {page} wird nicht kopiert: sie
 refus.macros.inserer_macro.numeros: '{n} Seitennummer(n) für {pages} Seite(n) des Makros'
 api.page_proprietes: 'eine Seiteneigenschaft erwartet: {liste}'
 api.texte: '{cle}: Text erwartet'
+api.pages_revision: "pages: Objekt {{page: {{description, motif}}}} erwartet"
 cli.page.modifier.modifiee: 'Seite {avant} → {apres}'
 cli.page.appareils_suivent: '  mitgenommene Betriebsmittel: {liste}'
 cli.page.lot.entete: '{titre}: {n} Seite(n), {changees} geändert, {conflits} Konflikt(e)'
@@ -2703,6 +2714,20 @@ aide.page.deplacer.-numeros: "Nummer jeder Seite, in der angegebenen Reihenfolge
 aide.page.deplacer.-simuler: "Vorschau der Zielnamen, nichts wird geschrieben"
 aide.page.copier.-appareils: "Einfügemodus der Kennzeichen (Standard: neu nummeriert, wenn vergeben)"
 aide.page.deplacer.-sans_appareils: "die Betriebsmittel der Seiten folgen nicht"
+aide.commentaire: "Kommentare auf den Seiten, Import der Kommentare eines geprüften PDF"
+aide.commentaire.ajouter: "einen Kommentar auf einer Seite einfügen"
+aide.commentaire.ajouter.-x: "mm vom linken Rand"
+aide.commentaire.ajouter.-y: "mm vom oberen Rand"
+aide.commentaire.ajouter.-points: "weitere Eckpunkte eines Polygons: x,y;x,y"
+aide.commentaire.lister: "Kommentare des Projekts"
+aide.commentaire.lister.-page: "auf eine Seite beschränken (=A1+S01/1)"
+aide.commentaire.modifier: "Text oder Status eines Kommentars ändern"
+aide.commentaire.repondre: "auf einen Kommentar antworten"
+aide.commentaire.supprimer: "einen Kommentar löschen, oder alle des Projekts, einer Seite oder eines Status"
+aide.commentaire.supprimer.-tous: "alle Kommentare des Projekts"
+aide.commentaire.supprimer.-page: "die dieser Seite (=A1+S01/1)"
+aide.commentaire.importer: "die Kommentare eines geprüften PDF als Kommentare übernehmen"
+aide.commentaire.importer.-remplacer: "zuerst die aus einem PDF importierten Kommentare löschen"
 
 # Suchen und Ersetzen, angezeigte Eigenschaften beim Symbol (Anzeige)
 refus.textes.proprietes: 'Symboltexte: angezeigte Eigenschaften erwartet aus {liste} oder prop.<Name>, jede einmal'
@@ -2710,6 +2735,16 @@ refus.textes.valeur: 'Symboltexte: {nom} erwartet {liste}'
 refus.recherche.terme: 'Suchen: der Suchbegriff ist leer'
 refus.recherche.categories: 'Suchen: unbekannte Kategorien {inconnues} (erwartet: {liste})'
 refus.recherche.resultat: 'Ersetzen: unbekanntes Ergebnis {id}'
+refus.commentaires.texte: "Kommentartext: höchstens {n} Zeichen"
+refus.commentaires.texte_vide: "Kommentar ohne Text: einen Text eingeben"
+refus.commentaires.statut: "Unbekannter Status: {statut} ({liste})"
+refus.commentaires.nombre: "Kommentar: {nom} muss eine Zahl sein (mm)"
+refus.commentaires.polygone: "Kommentar als Polygon: mindestens drei Eckpunkte, [[x, y], …] in mm"
+refus.commentaires.forme: "Unbekannte Kommentarform: {forme} ({liste})"
+refus.commentaires.taille: "Kommentar als Rechteck: Breite und Höhe positiv"
+refus.commentaires.pdf_extra: "Import der PDF-Kommentare: das Extra «pdf» (pypdf) installieren"
+refus.commentaires.pdf_illisible: "PDF nicht lesbar: {erreur}"
+refus.commentaires.inconnu: "Unbekannter Kommentar: {ident}"
 recherche.refus.revision_figee: 'abgeschlossene Revision: sie ändert sich nicht mehr'
 recherche.refus.revision_ouverte: 'Revision: ihre Beschreibung wird unter Projekt › Revisionen eingestellt'
 recherche.refus.page_rapport: 'Auswertungsseite: von ihrer Auswertung benannt'
@@ -2729,3 +2764,19 @@ cli.remplacer.fait: 'ersetzt: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'abgelehnt: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} Wert(e) ersetzt, {r} abgelehnt'
 cli.remplacer.simulation: 'Simulation: nichts wird geschrieben'
+cli.commentaire.forme.texte: "Text"
+cli.commentaire.forme.rectangle: "Rechteck"
+cli.commentaire.forme.polygone: "Polygon"
+cli.commentaire.statut.aucun: "kein Status"
+cli.commentaire.statut.en_cours: "in Bearbeitung"
+cli.commentaire.statut.accepte: "angenommen"
+cli.commentaire.statut.rejete: "abgelehnt"
+cli.commentaire.statut.annule: "abgebrochen"
+cli.commentaire.statut.termine: "abgeschlossen"
+cli.commentaire.introuvable: "kein Kommentar beginnt mit {id}"
+cli.commentaire.ambigu: "mehrere Kommentare beginnen mit {id}: mehr Zeichen angeben"
+cli.commentaire.ajoute: "Kommentar {id} auf {page} eingefügt"
+cli.commentaire.aucun: "keine Kommentare"
+cli.commentaire.supprimer.quoi: "die Kennung eines Kommentars angeben, oder --tous, --page, --statut"
+cli.commentaire.supprimes: "{n} Kommentar(e) gelöscht"
+cli.commentaire.importes: "{importes} Kommentar(e) importiert, {sautes} bereits importiert, {hors_projet} ausserhalb der Projektseiten, {supprimes} ersetzt"

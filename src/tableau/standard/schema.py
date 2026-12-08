@@ -549,14 +549,32 @@ VISAS_DEFAUT = (
 
 
 class RegleRevision(Modele):
-    """Indice `{majeur}.{mineur}` : 0.x en brouillon, 1.0 à la première validation, puis +0.1."""
+    """Indice `{majeur}.{mineur}` : 0.x en brouillon, 1.0 à la première validation, puis +0.1.
+
+    **Compteur en lettres** (élément compteur « alphanumérique » d'EPLAN) : `lettres_majeur` (ou `lettres_mineur`)
+    donne la liste des lettres du compteur ; il avance comme les colonnes d'un tableur (`A`, `B`… `Z`, `AA`, `AB`…,
+    ou avec `AKS` : `A`, `K`, `S`, `AA`, `AK`…). La valeur 0 s'écrit `0`. Un format sans `{mineur}` (`{majeur}` seul,
+    indices A, B, C des cartouches) n'a pas d'indice de brouillon : chaque validation passe à la lettre suivante,
+    un brouillon n'a pas d'indice publié."""
 
     format: str = "{majeur}.{mineur}"
     majeur_brouillon: int = 0
     premier_majeur: int = 1
     brouillon_apres_validation: Literal["sans_indice", "mineur"] = "sans_indice"
+    lettres_majeur: str = Field(default="", max_length=26)
+    """Compteur du majeur en lettres : la liste de ses lettres (`ABCDEFGHJKLMNPRSTUVWXYZ`) ; vide : chiffres."""
+    lettres_mineur: str = Field(default="", max_length=26)
+    """Compteur du mineur en lettres ; vide : chiffres."""
     visas: list[EtapeVisa] = list(VISAS_DEFAUT)
     """Circuit de visas, dans l'ordre. Il est **proposé, pas imposé** : une révision non visée est signalée."""
+
+    @model_validator(mode="after")
+    def _compteurs(self) -> RegleRevision:
+        for champ in ("lettres_majeur", "lettres_mineur"):
+            lettres = getattr(self, champ)
+            if lettres and (not lettres.isalpha() or not lettres.isascii() or len(set(lettres)) != len(lettres)):
+                raise ValueError(f"`{champ}` : des lettres (A à Z), chacune une fois")
+        return self
 
 
 class RegleTraduction(Modele):
