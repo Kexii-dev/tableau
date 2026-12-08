@@ -9,7 +9,7 @@ Construite d'après la référence EPLAN publiée par le projet OpenECraft (fork
 | Lot | ID | Sujet |
 |---|---|---|
 | Pages | E-02-005, 023, 025, 026 | propriétés de page modifiables, renumérotation, copie de pages, menu de l'arborescence |
-| Pose d'abord | E-04-001, 076, E-05-011, 012, E-25-032 | poser un symbole crée l'appareil, pose en série, centre d'insertion |
+| Pose d'abord ✅ | E-04-001, 076, E-05-011, 012, E-25-032 | poser un symbole crée l'appareil, pose en série, centre d'insertion (fait : `depot_pose`) |
 | Propriétés | E-11-055, 082, 089 | propriétés affichées près du symbole, rechercher et remplacer dans le projet |
 | Dégagements | E-16-009, 109 | dégagements de montage dessinés et contrôlés |
 | Articles | E-13-146 | gestion des articles hors `atelier.yaml` |

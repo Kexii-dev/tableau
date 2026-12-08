@@ -645,6 +645,16 @@ const T = {
     accueil_revision_en_cours: "Révision {i} en cours", accueil_revision_brouillon: "Révision en cours", accueil_version: "tableau {v}",
     accueil_col_projet: "Projet", accueil_col_modifie: "Modifié", accueil_col_pages: "Pages", accueil_col_appareils: "Appareils",
     accueil_col_revision: "Révision",
+    // Pose « symbole d'abord » et centre d'insertion
+    a_inserer_symbole: "Symbole…", a_centre_insertion: "Centre d'insertion…", onglet_insertion: "Insertion",
+    centre_insertion: "Centre d'insertion", ci_rechercher: "Chercher un symbole, un article ou une macro", ci_genre: "Afficher",
+    ci_symboles: "Symboles", ci_articles: "Articles", ci_macros: "Macros", ci_favoris: "Favoris", ci_categorie: "Catégorie",
+    ci_toutes: "Toutes", ci_favori: "Favori (ajouter ou retirer)", ci_vide: "Rien à afficher",
+    ci_aide: "Cliquer sur un symbole ou un article, puis sur la page : l'appareil est créé à la pose avec le repère suivant. Chaque clic pose le suivant ; Échap termine.",
+    ci_page_schema: "Ouvrir une page de schéma pour poser un symbole", ci_proprietes: "Propriétés : {s}", ci_repere: "Repère",
+    ci_repere_aide: "Proposé par la numérotation ; un repère existant ajoute la fonction à cet appareil", ci_texte_fonction: "Texte de fonction",
+    ci_pose: "{r} posé · cliquer pour le suivant, Échap termine",
+    aide_poser_symbole: "Cliquer sur la page pour poser {f} (nouvel appareil, repère proposé) · variante {v} (admises : {va}) · Tab variante suivante · R tourner · M miroir · Échap termine",
   },
   de: {
     nouvelle_page: "+ Seite", supprimer_page: "Seite löschen", selection: "Auswahl", angle: "Winkel", t: "T",
@@ -1221,6 +1231,15 @@ const T = {
     accueil_revision_en_cours: "Revision {i} in Arbeit", accueil_revision_brouillon: "Revision in Arbeit", accueil_version: "tableau {v}",
     accueil_col_projet: "Projekt", accueil_col_modifie: "Geändert", accueil_col_pages: "Seiten", accueil_col_appareils: "Betriebsmittel",
     accueil_col_revision: "Revision",
+    a_inserer_symbole: "Symbol…", a_centre_insertion: "Einfügezentrum…", onglet_insertion: "Einfügen",
+    centre_insertion: "Einfügezentrum", ci_rechercher: "Symbol, Artikel oder Makro suchen", ci_genre: "Anzeigen",
+    ci_symboles: "Symbole", ci_articles: "Artikel", ci_macros: "Makros", ci_favoris: "Favoriten", ci_categorie: "Kategorie",
+    ci_toutes: "Alle", ci_favori: "Favorit (hinzufügen oder entfernen)", ci_vide: "Nichts anzuzeigen",
+    ci_aide: "Auf ein Symbol oder einen Artikel klicken, dann auf die Seite: das Betriebsmittel wird beim Platzieren mit dem nächsten BMK erzeugt. Jeder Klick platziert das nächste; Esc beendet.",
+    ci_page_schema: "Eine Schaltplanseite öffnen, um ein Symbol zu platzieren", ci_proprietes: "Eigenschaften: {s}", ci_repere: "BMK",
+    ci_repere_aide: "Von der Nummerierung vorgeschlagen; ein bestehendes BMK fügt die Funktion diesem Betriebsmittel hinzu", ci_texte_fonction: "Funktionstext",
+    ci_pose: "{r} platziert · klicken für das nächste, Esc beendet",
+    aide_poser_symbole: "Auf die Seite klicken, um {f} zu platzieren (neues Betriebsmittel, BMK vorgeschlagen) · Variante {v} (zulässig: {va}) · Tab nächste Variante · R drehen · M spiegeln · Esc beendet",
   },
   en: {
     nouvelle_page: "+ Page", supprimer_page: "Delete page", selection: "Selection", angle: "Angle", t: "T",
@@ -1795,6 +1814,15 @@ const T = {
     accueil_revision_en_cours: "Revision {i} in progress", accueil_revision_brouillon: "Revision in progress", accueil_version: "tableau {v}",
     accueil_col_projet: "Project", accueil_col_modifie: "Modified", accueil_col_pages: "Pages", accueil_col_appareils: "Devices",
     accueil_col_revision: "Revision",
+    a_inserer_symbole: "Symbol…", a_centre_insertion: "Insert center…", onglet_insertion: "Insert",
+    centre_insertion: "Insert center", ci_rechercher: "Search a symbol, part or macro", ci_genre: "Show",
+    ci_symboles: "Symbols", ci_articles: "Parts", ci_macros: "Macros", ci_favoris: "Favorites", ci_categorie: "Category",
+    ci_toutes: "All", ci_favori: "Favorite (add or remove)", ci_vide: "Nothing to show",
+    ci_aide: "Click a symbol or a part, then the page: the device is created on placement with the next DT. Each click places the next one; Esc ends.",
+    ci_page_schema: "Open a schematic page to place a symbol", ci_proprietes: "Properties: {s}", ci_repere: "DT",
+    ci_repere_aide: "Proposed by numbering; an existing DT adds the function to that device", ci_texte_fonction: "Function text",
+    ci_pose: "{r} placed · click for the next one, Esc ends",
+    aide_poser_symbole: "Click on the page to place {f} (new device, DT proposed) · variant {v} (allowed: {va}) · Tab next variant · R rotate · M mirror · Esc ends",
   },
 };
 
@@ -1984,6 +2012,9 @@ const ACTIONS = {
   nouvel_appareil: { cle: "a_nouvel_appareil", ecriture: true, icone: "nouvel_appareil", ...SANS_PROJET,
                      faire: () => ouvrirDialogue("#nouvel-appareil", "#na-article") },
   macro: { cle: "a_macro", ecriture: true, icone: "macro", ...SANS_PROJET, faire: () => montrerOnglet("macros", "#ma-macro") },
+  // Pose « symbole d'abord » (Einfügezentrum, Symbolauswahl d'EPLAN) : le centre d'insertion, ouvert sur les symboles.
+  inserer_symbole: { cle: "a_inserer_symbole", ecriture: "page", ...SANS_PAGE, faire: () => ouvrirCentreInsertion("symboles") },
+  centre_insertion: { cle: "a_centre_insertion", ecriture: true, ...SANS_PROJET, faire: () => ouvrirCentreInsertion() },
   // Projet
   structures: { cle: "a_structures", ...SANS_PROJET, faire: () => ouvrirDialogue("#structures") },
   revisions: { cle: "a_revisions", ...SANS_PROJET, faire: () => ouvrirDialogue("#revisions") },
@@ -2228,7 +2259,7 @@ const MENUS = [
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
                                      "outil_trace"], ...IMPLANTATION }, "|",
-    "nouvel_appareil", "macro"] },
+    "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "creer_projet_base"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", "atelier_articles", "|", "administration"] },
@@ -3436,6 +3467,7 @@ async function choisirPage(id) {
   afficherRevisionPage();
   rafraichirBarres();
   afficherArbrePages();
+  afficherCentreInsertion();  // symboles de la bibliothèque du type de la page
   await afficherPage(true);
   afficherProprietes();
   await chargerImplantation();
@@ -4544,6 +4576,8 @@ function aide() {
     : !etat.ecriture ? t("aide_lecture") : etat.outil === "placer" && etat.fonction?.macro
     ? t("aide_placer_macro", { f: etat.fonction.libelle, m: etat.fonction.macro, r: etat.rotation })
       + t("miroir_macro_aide", { m: t(etat.fonction.miroir ? "oui" : "non") })
+    : etat.outil === "placer" && etat.fonction?.nouveau
+    ? t("aide_poser_symbole", { f: etat.fonction.libelle, v: etat.variante, va: (etat.fonction.variantes || ["A"]).join(" ") })
     : etat.outil === "placer"
     ? t("aide_placer", { f: etat.fonction?.libelle, v: etat.variante, va: (etat.fonction?.variantes || ["A"]).join(" ") })
     : etat.affectation ? t("aide_affectation_bord", { b: etat.affectation.nom, n: etat.affectation.objets.size })
@@ -4644,6 +4678,189 @@ function focaliserPage() {
 
 function armerBoiteNoire(ap, f) { armerPlacement(ap, f, "boite_noire"); }
 
+// --- pose « symbole d'abord » et centre d'insertion (Einfügezentrum d'EPLAN) ----------------------------------------
+// On choisit un symbole (ou un article) dans le centre d'insertion, on clique sur la page : la boîte de propriétés
+// s'ouvre avec le repère proposé par la numérotation en ligne (`GET /pages/{id}/repere_propose`), modifiable, et le
+// texte de fonction ; à la validation, appareil, fonction et symbole sont créés en une écriture (un seul Ctrl+Z).
+// L'outil reste armé : chaque clic pose le même symbole avec le repère suivant ; Échap termine (pose en série).
+
+/** Corps commun de la pose d'essai et de la pose : symbole et/ou article. */
+const corpsNouveau = (f) => ({ ...(f.symbole ? { symbole: f.symbole } : {}), ...(f.article ? { article: f.article } : {}) });
+
+/** Arme la pose d'un symbole (ou d'un article) sans appareil préalable, sur la page de schéma courante. */
+function armerSymbole({ symbole = null, article = null, libelle = "", variantes = ["A"] }) {
+  if (!pageSchema(pageCourante())) { message(() => t("ci_page_schema"), true); return; }
+  if (!pageLibre()) return;
+  choisirOutil("placer");
+  etat.fonction = { nouveau: true, symbole, article, libelle, variantes: variantes.length ? variantes : ["A"], points: [] };
+  etat.variante = etat.fonction.variantes[0];
+  aide();
+  focaliserPage();
+}
+
+/** Clic sur la page avec un symbole armé : propriétés (repère proposé, texte de fonction), puis la pose. Annuler la
+ *  boîte ne pose rien et garde l'outil armé. */
+async function poserNouveau(x, y) {
+  const f = etat.fonction;
+  let prop = {};
+  try {
+    prop = await api(`/pages/${etat.page}/repere_propose?${new URLSearchParams({ x, y, ...corpsNouveau(f) })}`);
+  } catch { prop = {}; }
+  const v = await saisir({ titre: t("ci_proprietes", { s: f.libelle }), texte: prop.raison || "", champs: [
+    { nom: "repere", libelle: t("ci_repere"), valeur: prop.repere || "", requis: true, aide: t("ci_repere_aide") },
+    { nom: "texte", libelle: t("ci_texte_fonction"), valeur: "" }] });
+  if (v === null || etat.fonction !== f) return;
+  const r = await ecrire(`/pages/${etat.page}/placements`, "POST",
+                         { x, y, variante: etat.variante, repere: v.repere, ...(v.texte ? { texte: v.texte } : {}), ...corpsNouveau(f) });
+  if (r) {
+    etat.selection = { type: "placement", id: r.id };
+    marquerSelection();
+    message(() => t("ci_pose", { r: v.repere }));
+  }
+  aide();
+}
+
+const MEMO_FAVORIS = "tableau.favoris_insertion";
+
+function favorisInsertion() {
+  try {
+    const l = JSON.parse(lireMemo(MEMO_FAVORIS) || "[]");
+    return new Set(Array.isArray(l) ? l : []);
+  } catch { return new Set(); }
+}
+
+function basculerFavori(cle) {
+  const f = favorisInsertion();
+  if (f.has(cle)) f.delete(cle); else f.add(cle);
+  ecrireMemo(MEMO_FAVORIS, JSON.stringify([...f]));
+  afficherCentreInsertion();
+}
+
+/** Articles du profil pour le centre d'insertion (chargés une fois par profil). */
+async function articlesProfil() {
+  if (etat.articlesProfil?.profil !== etat.profil) {
+    let liste = [];
+    try { liste = etat.profil ? await api(`/profils/${etat.profil}/articles?limite=500`) : []; } catch { liste = []; }
+    etat.articlesProfil = { profil: etat.profil, liste };
+  }
+  return etat.articlesProfil.liste;
+}
+
+/** Éléments du centre d'insertion : { cle (genre:code), genre, code, libelle, categorie, …ce qu'il faut pour poser }.
+ *  Symboles : ceux de la bibliothèque de la page courante (multipolaire, unifilaire, vue d'ensemble), classés par
+ *  définition de fonction ; articles : par catégorie ; macros : par type. */
+function elementsCentre() {
+  const type = pageCourante()?.type;
+  const voulues = type === "unifilaire" ? ["unifilaire"] : type === "vue_ensemble" ? ["vue_ensemble", "multipolaire"] : ["multipolaire"];
+  const symboles = (etat.symbolesProfil?.profil === etat.profil ? etat.symbolesProfil.liste : [])
+    .filter((sy) => voulues.includes(sy.representation || "multipolaire"))
+    .map((sy) => ({ cle: `symbole:${sy.code}`, genre: "symboles", code: sy.code, libelle: libelleSymbole(sy),
+                    categorie: texteLangue(sy.definition_libelle) || sy.definition || "", variantes: sy.variantes || ["A"] }));
+  const articles = (etat.articlesProfil?.profil === etat.profil ? etat.articlesProfil.liste : [])
+    .map((a) => ({ cle: `article:${a.cle}`, genre: "articles", code: a.cle,
+                   libelle: texteLangue(a.designation) ? `${texteLangue(a.designation)} (${a.cle})` : a.cle,
+                   categorie: (a.categorie || "").split("/")[0] }));
+  const macros = (etat.macros || []).map((m) => ({ cle: `macro:${m.code}`, genre: "macros", code: m.code,
+                                                   libelle: texteLangue(m.nom) ? `${texteLangue(m.nom)} (${m.code})` : m.code,
+                                                   categorie: t(m.type === "page" ? "macro_page" : "macro_fenetre") }));
+  return [...symboles, ...articles, ...macros];
+}
+
+/** Liste du centre d'insertion, filtrée par genre, catégorie et texte cherché (nom, code, catégorie). */
+function afficherCentreInsertion() {
+  const ul = $("#ci-liste");
+  if (!ul) return;
+  const genre = $("#ci-genre").value || "symboles";
+  const favoris = favorisInsertion();
+  const tous = elementsCentre();
+  const duGenre = genre === "favoris" ? tous.filter((e) => favoris.has(e.cle)) : tous.filter((e) => e.genre === genre);
+  // Catégories du genre choisi (liste refaite quand elles changent, le choix gardé).
+  const choix = $("#ci-categorie"), garde = choix.value;
+  const categories = [...new Set(duGenre.map((e) => e.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const cle = [genre, etat.langue, ...categories].join("\n");
+  if (choix.dataset.cle !== cle) {
+    choix.replaceChildren(new Option(t("ci_toutes"), ""), ...categories.map((c) => new Option(c, c)));
+    choix.value = categories.includes(garde) ? garde : "";
+    choix.dataset.cle = cle;
+  }
+  const cherche = $("#ci-filtre").value.trim().toLowerCase();
+  const liste = duGenre.filter((e) => (!choix.value || e.categorie === choix.value)
+    && (!cherche || `${e.libelle} ${e.code} ${e.categorie}`.toLowerCase().includes(cherche)));
+  ul.replaceChildren();
+  for (const e of liste) {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    li.tabIndex = 0;
+    li.dataset.cle = e.cle;
+    const etoile = document.createElement("button");
+    etoile.type = "button";
+    etoile.className = "ci-favori";
+    etoile.textContent = favoris.has(e.cle) ? "★" : "☆";
+    etoile.setAttribute("aria-pressed", String(favoris.has(e.cle)));
+    etoile.setAttribute("aria-label", t("ci_favori"));
+    etoile.title = t("ci_favori");
+    etoile.onclick = (ev) => { ev.stopPropagation(); basculerFavori(e.cle); };
+    const nom = document.createElement("span");
+    nom.textContent = e.libelle;
+    const cat = document.createElement("small");
+    cat.textContent = genre === "favoris" ? `${t(`ci_${e.genre}`)} · ${e.categorie}` : e.categorie;
+    li.append(etoile, nom, cat);
+    li.onclick = () => lancerInsertion(e);
+    li.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); lancerInsertion(e); } };
+    ul.append(li);
+  }
+  if (!liste.length) {
+    const li = document.createElement("li");
+    li.className = "vide";
+    li.textContent = t("ci_vide");
+    ul.append(li);
+  }
+}
+
+/** Lance la pose de l'élément choisi : symbole → pose d'abord ; article → appareil créé avec l'article à la pose ;
+ *  macro → l'insertion de macro existante (onglet Macros). */
+async function lancerInsertion(e) {
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  if (e.genre === "macros") {
+    $("#ma-macro").value = e.code;
+    choisirMacro();
+    await armerMacro();
+    return;
+  }
+  armerSymbole(e.genre === "symboles" ? { symbole: e.code, libelle: e.libelle, variantes: e.variantes }
+    : { article: e.code, libelle: e.libelle });
+}
+
+/** Symboles et articles du profil chargés (une fois par profil), puis la liste du centre d'insertion. */
+async function chargerCentreInsertion() {
+  await Promise.all([symbolesProfil(), articlesProfil()]);
+  afficherCentreInsertion();
+}
+
+/** Ouvre le centre d'insertion (onglet du panneau gauche), sur un genre s'il est donné. */
+async function ouvrirCentreInsertion(genre = null) {
+  if (genre) $("#ci-genre").value = genre;
+  montrerOnglet("insertion", "#ci-filtre");
+  await chargerCentreInsertion();
+}
+
+function brancherCentreInsertion() {
+  $("#ci-filtre").addEventListener("input", afficherCentreInsertion);
+  $("#ci-genre").onchange = afficherCentreInsertion;
+  $("#ci-categorie").onchange = afficherCentreInsertion;
+  $("#onglet-insertion").addEventListener("click", () => chargerCentreInsertion().catch(() => {}));
+  // Flèche bas depuis la recherche : la liste ; flèches dans la liste : élément suivant ou précédent.
+  $("#ci-filtre").addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); $("#ci-liste li[tabindex]")?.focus(); }
+  });
+  $("#ci-liste").addEventListener("keydown", (ev) => {
+    const li = ev.target.closest?.("li");
+    if (!li || !["ArrowDown", "ArrowUp"].includes(ev.key)) return;
+    ev.preventDefault();
+    (ev.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling)?.focus();
+  });
+}
+
 function cible(ev) {
   const objet = ev.target.closest("[data-type]");
   return { objet, type: objet?.dataset.type, id: objet?.dataset.id };
@@ -4728,6 +4945,10 @@ async function appui(ev) {
       appuiTrace2d(ev);
       return;
     case "placer":
+      if (etat.fonction?.nouveau) {  // symbole d'abord : propriétés, pose, et l'outil reste armé (pose en série)
+        await poserNouveau(x, y);
+        return;
+      }
       if (etat.fonction) {
         const f = etat.fonction;
         const r = await ecrire(`${p}/placements`, "POST", f.macro  // macro de symbole : tournée par R
@@ -6986,7 +7207,8 @@ function pointsAPoser() {
   let corps = null;
   if (etat.outil === "placer" && etat.fonction) {
     const f = etat.fonction;
-    corps = f.macro ? { fonction: f.id, macro: f.macro, rotation: etat.rotation, miroir: !!f.miroir }
+    corps = f.nouveau ? { variante: etat.variante, ...corpsNouveau(f) }  // symbole d'abord : pose d'essai sans appareil
+      : f.macro ? { fonction: f.id, macro: f.macro, rotation: etat.rotation, miroir: !!f.miroir }
       : { fonction: f.id, variante: etat.variante, ...(f.symbole ? { symbole: f.symbole } : {}) };
   } else if (etat.outil === "macro" && etat.macro) {
     const m = etat.macro;
@@ -8779,6 +9001,7 @@ async function affecterCable() {
 async function chargerMacros() {
   try { etat.macros = etat.profil ? await api(`/profils/${etat.profil}/macros`) : []; } catch { etat.macros = []; }
   remplirMacros();
+  chargerCentreInsertion().catch(() => {});
 }
 
 /** Liste des macros (nom et type dans la langue de l'interface), variantes et jeux ; refaite au changement de langue,
@@ -9657,6 +9880,7 @@ function changerLangue(langue) {
   afficherMode();
   choisirOutil(etat.outil);
   remplirMacros();
+  afficherCentreInsertion();
   etat.atelier?.retraduireAtelier?.(langue);
   // Tout ce qui porte du texte se redessine dans la nouvelle langue : panneaux (macros, rapports, révisions),
   // navigateurs, contrôles et la page elle-même.
@@ -10782,7 +11006,7 @@ function rafraichirBarres() {
 
 const DISPOSITION = { gauche: 260, droite: 300, onglet: "projet", blocs: {} };
 const LARGEURS = { gauche: [200, 480], droite: [240, 520] };
-const ONGLETS = ["projet", "navigateurs", "macros"];
+const ONGLETS = ["projet", "navigateurs", "macros", "insertion"];
 
 /** Disposition retenue par navigateur web (largeurs, onglet, sections repliées) ; illisible : celle par défaut. */
 function lireDisposition() {
@@ -12539,6 +12763,7 @@ window.addEventListener("pagehide", () => {
   if (etat.verrou_page) rendre(`/pages/${etat.verrou_page}/verrou`);
 });
 $("#ma-macro").onchange = choisirMacro;
+brancherCentreInsertion();
 $("#rev-nuages").onchange = (e) => basculerNuages(e.target.checked);
 $("#comparaison-fermer").onclick = () => $("#comparaison").close();
 $("#macro-creee-fermer").onclick = () => $("#macro-creee").close();

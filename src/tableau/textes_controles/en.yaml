@@ -377,6 +377,13 @@ refus.implantation.regler_plage: '{designation} is not a routing range'
 refus.implantation.regler_plage.2: 'routing range: unknown setting {nom} ({liste})'
 refus.implantation.regler_plage.3: 'routing range {designation}: no depth (z and z2 equal)'
 refus.implantation.regler_plage.4: 'routing range: numeric {nom} expected (mm)'
+refus.pose.article_existant: '{repere} already exists: a part is placed on a new device; give another DT or place a symbol'
+refus.pose.article_sans_symbole: '{repere}: no function of the part has a symbol for a {type} page'
+refus.pose.lettre: 'unknown identifying letter for function definition {definition}: give the DT (or the letter)'
+refus.pose.quoi: 'give the symbol or the part to place'
+refus.pose.repere_vide: 'empty DT: every function belongs to a device with a DT'
+refus.pose.symbole: 'unknown symbol: {symbole!r}'
+refus.pose.texte: 'function text too long (300 characters at most)'
 refus.routage.trace.absent: 'no routing track specification for {cle}'
 refus.routage.trace.cle: 'routing track specification: {cle} is neither a connection nor a cable of this mounting location'
 refus.routage.trace.fige: 'fixed routing track: {cle} must be routed first (routing up to date)'
@@ -2180,7 +2187,7 @@ aide.boite-noire.supprimer.-fonction: "function of the box (default: the main fu
 aide.boite-noire.supprimer.-sans_contenu: "the box only: what is placed in it remains"
 aide.symbole: "placed symbols and variants A to H, as in EPLAN"
 aide.symbole.variantes: "variants allowed by the symbols of the profile"
-aide.symbole.placer: "represent a function by a symbol of the library"
+aide.symbole.placer: "represent a function by a library symbol, or place a symbol without a device (function and device created, next DT proposed, as in EPLAN)"
 aide.symbole.placer.-fonction: "name of the function (default: the main function)"
 aide.symbole.placer.-symbole: "symbol code (default: the first of the definition)"
 aide.symbole.placer.-variante: "A B C D: 0, 90, 180, 270°; E F G H: the same mirrored"
@@ -2189,6 +2196,9 @@ aide.symbole.placer.-paire: "pair cross-reference (second representation, withou
 aide.symbole.placer.-macro: "symbol macro of the profile (symbol selection): its representation, for this function"
 aide.symbole.placer.-rotation: "with --macro: whole macro rotated"
 aide.symbole.placer.-miroir: "with --macro: whole macro mirrored (before the rotation)"
+aide.symbole.placer.-article: "symbol first: device created with this part (manufacturer:reference)"
+aide.symbole.placer.-lettre: "symbol first: identifying letter of the proposed DT, if the definition gives none"
+aide.symbole.placer.-texte: "symbol first: function text"
 aide.symbole.reprendre: "symbol without device tag: it takes over the device tag of its neighbour (DT takeover in EPLAN)"
 aide.symbole.reprendre.-symbole: "symbol code"
 aide.symbole.reprendre.-definition: "definition of the created function (default: that of the symbol)"

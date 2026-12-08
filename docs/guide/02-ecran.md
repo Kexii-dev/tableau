@@ -48,13 +48,14 @@ son nom et sa touche.
 
 ## Le panneau gauche
 
-Trois onglets :
+Quatre onglets :
 
 - **Projet** : l'arborescence des pages, rangées par repère de structure, le bouton « + Nouvelle page » et les vues du
   projet (implantation de l'armoire, rapports).
 - **Navigateurs** : les appareils (en arbre ou en liste), et selon la page le navigateur d'implantation, puis les
   navigateurs de câbles, de fiches, de bus et des potentiels.
 - **Macros** : insérer une macro du profil et suivre les macros déjà insérées.
+- **Insertion** : le centre d'insertion (symboles, articles, macros, favoris) ; voir [Poser un symbole d'abord](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
 
 **Fenêtre › Navigateurs** ouvre directement un navigateur. **Fenêtre › Panneau gauche** et
 **Fenêtre › Panneau droit** les replient ou les rouvrent ; leur largeur se règle en tirant leur bord.

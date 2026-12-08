@@ -377,6 +377,13 @@ refus.implantation.regler_plage: '{designation} ist kein Verlegebereich'
 refus.implantation.regler_plage.2: 'Verlegebereich: unbekannte Einstellung {nom} ({liste})'
 refus.implantation.regler_plage.3: 'Verlegebereich {designation}: ohne Tiefe (z und z2 gleich)'
 refus.implantation.regler_plage.4: 'Verlegebereich: numerischer Wert für {nom} erwartet (mm)'
+refus.pose.article_existant: '{repere} existiert bereits: ein Artikel wird auf ein neues Betriebsmittel gesetzt; ein anderes BMK angeben oder ein Symbol platzieren'
+refus.pose.article_sans_symbole: '{repere}: keine Funktion des Artikels hat ein Symbol für eine Seite {type}'
+refus.pose.lettre: 'Kennbuchstabe für die Funktionsdefinition {definition} unbekannt: das BMK (oder den Kennbuchstaben) angeben'
+refus.pose.quoi: 'das zu platzierende Symbol oder den Artikel angeben'
+refus.pose.repere_vide: 'leeres BMK: jede Funktion gehört zu einem Betriebsmittel mit BMK'
+refus.pose.symbole: 'Symbol unbekannt: {symbole!r}'
+refus.pose.texte: 'Funktionstext zu lang (höchstens 300 Zeichen)'
 refus.routage.trace.absent: 'keine Verlegestreckenvorgabe für {cle}'
 refus.routage.trace.cle: 'Verlegestreckenvorgabe: {cle} ist weder eine Verbindung noch ein Kabel dieses Montageorts'
 refus.routage.trace.fige: 'fixierte Verlegestrecke: {cle} muss zuerst geroutet sein (Routing aktuell)'
@@ -2180,7 +2187,7 @@ aide.boite-noire.supprimer.-fonction: "Funktion der Box (Standard: die Hauptfunk
 aide.boite-noire.supprimer.-sans_contenu: "nur die Box: was darin gesetzt ist, bleibt"
 aide.symbole: "platzierte Symbole und Varianten A bis H, wie EPLAN"
 aide.symbole.variantes: "von den Symbolen des Profils zugelassene Varianten"
-aide.symbole.placer: "eine Funktion durch ein Symbol der Bibliothek darstellen"
+aide.symbole.placer: "eine Funktion durch ein Symbol der Bibliothek darstellen, oder ein Symbol ohne Betriebsmittel platzieren (Funktion und Betriebsmittel werden erzeugt, nächstes BMK vorgeschlagen, wie EPLAN)"
 aide.symbole.placer.-fonction: "Name der Funktion (Standard: die Hauptfunktion)"
 aide.symbole.placer.-symbole: "Code des Symbols (Standard: das erste der Definition)"
 aide.symbole.placer.-variante: "A B C D: 0, 90, 180, 270°; E F G H: dieselben gespiegelt"
@@ -2189,6 +2196,9 @@ aide.symbole.placer.-paire: "Paarverweis (zweite Darstellung, ohne Verbindung)"
 aide.symbole.placer.-macro: "Symbolmakro des Profils (Symbolauswahl): seine Darstellung, für diese Funktion"
 aide.symbole.placer.-rotation: "mit --macro: ganzes Makro gedreht"
 aide.symbole.placer.-miroir: "mit --macro: ganzes Makro gespiegelt (vor der Drehung)"
+aide.symbole.placer.-article: "Symbol zuerst: Betriebsmittel mit diesem Artikel erzeugt (Hersteller:Bestellnummer)"
+aide.symbole.placer.-lettre: "Symbol zuerst: Kennbuchstabe des vorgeschlagenen BMK, wenn die Definition keinen liefert"
+aide.symbole.placer.-texte: "Symbol zuerst: Funktionstext"
 aide.symbole.reprendre: "Symbol ohne BMK: es übernimmt das BMK seines Nachbarn (BMK-Übernahme von EPLAN)"
 aide.symbole.reprendre.-symbole: "Code des Symbols"
 aide.symbole.reprendre.-definition: "Definition der erstellten Funktion (Standard: die des Symbols)"

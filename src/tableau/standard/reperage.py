@@ -60,9 +60,12 @@ class Reperage:
         self.gabarit_renvoi = Gabarit(regle.syntaxe_renvoi)
         self.anciennes = {s.code: Gabarit(s.gabarit) for s in regle.syntaxes_anciennes}
         self._par_categorie: dict[str, str] = {}
-        for l in lettres:
+        self._par_definition: dict[str, str] = {}
+        for l in self.lettres.values():
             for c in l.categories_articles:
                 self._par_categorie.setdefault(c, l.lettre)
+            for d in l.definitions:
+                self._par_definition.setdefault(d, l.lettre)
 
     # --- lecture et contrôle --------------------------------------------
 
@@ -168,6 +171,10 @@ class Reperage:
 
     def lettre_pour_categorie(self, categorie: str) -> str | None:
         return self._par_categorie.get(categorie)
+
+    def lettre_pour_definition(self, code: str, type_: str | None = None) -> str | None:
+        """Lettre affectée à une définition de fonction (par son code, sinon son type) dans la table des lettres."""
+        return self._par_definition.get(code) or (self._par_definition.get(type_) if type_ else None)
 
     def formater(self, lettre: str, n: int, **autres: object) -> str:
         return self.gabarit_produit.formater({"lettre": lettre, "n": n, **autres})
