@@ -482,6 +482,11 @@ def _verifier_symbole(s: Symbole, definitions: dict[str, DefinitionFonction], mo
     c = [erreur("bibliotheque.symbole", p, s.code) for p in verifier_svg(s.geometrie)]
     c += [avertissement("bibliotheque.symbole", p, s.code) for p in svg_omis(s.geometrie)]
     c += _doublons(msg("bibliotheque.quoi.symbole_ports", code=s.code), (p.nom for p in s.ports))
+    par_place: dict[tuple[float, float], list[str]] = {}
+    for p in s.ports:  # points doublés (« doppelte Anschlusspunkte » d'EPLAN) : deux ports au même endroit
+        par_place.setdefault((p.x, p.y), []).append(p.nom)
+    c += [erreur("bibliotheque.symbole", msg("bibliotheque.symbole.ports_superposes", liste=", ".join(noms), x=x, y=y), s.code)
+          for (x, y), noms in par_place.items() if len(noms) > 1]
     d = definitions.get(s.definition)
     if d is None:
         return c + [erreur("bibliotheque.reference", msg("bibliotheque.reference.definition_inconnue", definition=s.definition), s.code)]

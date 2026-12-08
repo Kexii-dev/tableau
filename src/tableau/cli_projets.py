@@ -58,6 +58,9 @@ rapports, API.
                              [--definition D] [--libelle L] [--propriete cle=valeur]…
     tableau appareil article PROFIL PROJET -- REPERE ARTICLE [--quantite Q]
     tableau appareil supprimer PROFIL PROJET -- REPERE
+    tableau appareil nouveau-repere PROFIL PROJET [--renommer] -- REPERE
+                             (« trouver un nouveau repère » : prochain compteur libre de sa lettre dans sa structure ;
+                              --renommer : l'appareil le prend)
     tableau appareil numeroter PROFIL PROJET [--structure +S01] [--pages 2,3] [--appareils=-K1,-K2] [--manquants] [--simuler]
                              (numérotation d'ensemble des repères, selon `numerotation_reperes` du standard :
                               ordre de lecture, compteur par page, par structure ou sur le projet ; les repères
@@ -87,6 +90,11 @@ rapports, API.
     tableau bornier numeroter PROFIL PROJET [--debut 1] [--pas 1] [--prefixe X] [--garder-reserves] [--garder-terre]
                                             [--schema L1;L2;N;PE] [--bornes 1-4] -- REPERE   (schéma de numérotation)
     tableau bornier deplacer PROFIL PROJET -- BORNE POSITION             (POSITION : rang dans le bornier, 1 = première)
+    tableau bornier trier PROFIL PROJET [--bornes 1-4,7] -- REPERE numerique|alphanumerique|page
+                                        (tri des bornes ; numerique : seules celles dont la désignation commence par un
+                                         chiffre changent de place ; page : ordre graphique, non placées d'abord)
+    tableau bornier decaler PROFIL PROJET [--bornes 5] -- REPERE ECART  (désignations de la première borne choisie et de
+                                         toutes les suivantes décalées de ECART, négatif : vers le bas)
     tableau bornier principale PROFIL PROJET [--niveau N] [--fonction NOM] -- BORNE
                                         (borne principale de sa borne ; les autres fonctions deviennent auxiliaires)
     tableau bornier article PROFIL PROJET [--bornes 1-4,7] -- REPERE ARTICLE
@@ -356,6 +364,8 @@ rapports, API.
     tableau fiche broches PROFIL PROJET [--type male|femelle|paire] [--debut N] -- REPERE NOMBRE
                                         (broches ajoutées à la suite, numérotées)
     tableau fiche montrer PROFIL PROJET [-- REPERE]                     (éditeur de fiche, en texte ; sans repère : toutes)
+    tableau fiche trier PROFIL PROJET -- REPERE numerique|alphanumerique|page   (ordre des broches)
+    tableau fiche deplacer PROFIL PROJET [--type male|femelle|paire] -- BROCHE POSITION   (rang de la broche, 1 = première)
     tableau fiche apparier PROFIL PROJET [--retirer] -- MALE [FEMELLE] (fiches de plusieurs appareils : fiche mâle -X2
                                                                          enfichée dans la fiche femelle -X3 ; une
                                                                          fiche intermédiaire fait une chaîne)
@@ -1047,6 +1057,21 @@ def cmd_appareil_echanger(session, args) -> int:
 
 
 @_ecrire
+def cmd_appareil_nouveau_repere(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, modifier_appareil
+    from tableau.db.depot_reperes import nouveau_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    avant, identifiant = ap.repere, nouveau_repere(session, ap)
+    if args.renommer:
+        modifier_appareil(session, ap, identifiant=identifiant)
+        print(tr("cli.appareil.nouveau_repere.renomme", a=avant, n=ap.repere))
+    else:
+        print(tr("cli.appareil.nouveau_repere.propose", a=avant, n=identifiant))
+    return 0
+
+
+@_ecrire
 def cmd_appareil_selection(session, args) -> int:
     from tableau.constats import LANGUE
     from tableau.db.depot_projets import appareil_par_repere
@@ -1252,6 +1277,29 @@ def cmd_bornier_deplacer(session, args) -> int:
     f = borne_par_repere(_projet(session, args), args.borne)
     deplacer_borne(session, f, args.position)
     print(tr("cli.bornier.deplacer.deplacee", repere=f.repere, rang=args.position))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_trier(session, args) -> int:
+    from tableau.db.depot_borniers import selection_de_bornes, trier_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    groupes = trier_bornes(session, ap, args.critere, selection_de_bornes(ap, args.bornes) if args.bornes else None)
+    print(tr("cli.bornier.trier.fait", repere=ap.repere, liste=", ".join(g[0].designation or "?" for g in groupes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_decaler(session, args) -> int:
+    from tableau.db.depot_borniers import decaler_bornes, selection_de_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    changements = decaler_bornes(session, ap, args.ecart, selection_de_bornes(ap, args.bornes) if args.bornes else None)
+    print(tr("cli.bornier.numeroter.total", repere=ap.repere, n=len(changements))
+          + (" (" + ", ".join(f"{a}→{n}" for a, n in changements) + ")" if changements else ""))
     return 0
 
 
@@ -3606,6 +3654,27 @@ def cmd_fiche_montrer(session, args) -> int:
 
 
 @_ecrire
+def cmd_fiche_trier(session, args) -> int:
+    from tableau.db.depot_fiches import trier_broches
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    broches = trier_broches(session, ap, args.critere)
+    print(tr("cli.bornier.trier.fait", repere=ap.repere, liste=", ".join(b.designation or "?" for b in broches)))
+    return 0
+
+
+@_ecrire
+def cmd_fiche_deplacer(session, args) -> int:
+    from tableau.db.depot_fiches import broche_par_repere, deplacer_broche
+
+    f = broche_par_repere(_projet(session, args), args.broche, args.type)
+    deplacer_broche(session, f, args.position)
+    print(tr("cli.bornier.deplacer.deplacee", repere=f.repere, rang=args.position))
+    return 0
+
+
+@_ecrire
 def cmd_fiche_apparier(session, args) -> int:
     from tableau.db.depot import ErreurDepot
     from tableau.db.depot_fiches import apparier_fiches, desapparier_fiche
@@ -5090,6 +5159,11 @@ def ajouter_commandes(s) -> None:
     for a in ("profil", "projet", "repere", "autre"):
         x.add_argument(a)
     x.set_defaults(fn=cmd_appareil_echanger, ecrit=True)
+    x = app.add_parser("nouveau-repere", help="trouver un nouveau repère : prochain compteur libre de sa lettre")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--renommer", action="store_true", help="l'appareil prend le repère proposé")
+    x.set_defaults(fn=cmd_appareil_nouveau_repere, ecrit=True)
     x = app.add_parser("selection", help="sélection d'appareils : articles qui conviennent aux fonctions de l'appareil")
     for a in ("profil", "projet", "repere"):
         x.add_argument(a)
@@ -5160,6 +5234,18 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a)
     x.add_argument("position", type=int)
     x.set_defaults(fn=cmd_bornier_deplacer, ecrit=True)
+    x = bo.add_parser("trier", help="trier les bornes : numerique, alphanumerique ou page (ordre graphique)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("critere", choices=["numerique", "alphanumerique", "page"])
+    x.add_argument("--bornes", help="seulement ces bornes, entre leurs places : 1-4,7")
+    x.set_defaults(fn=cmd_bornier_trier, ecrit=True)
+    x = bo.add_parser("decaler", help="décaler les désignations d'une borne et de toutes les suivantes")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("ecart", type=int, help="écart (négatif : vers le bas)")
+    x.add_argument("--bornes", help="bornes choisies : le décalage part de la première (défaut : la première du bornier)")
+    x.set_defaults(fn=cmd_bornier_decaler, ecrit=True)
     x = bo.add_parser("principale", help="faire d'une fonction la borne principale de sa borne (les autres : auxiliaires)")
     for a in ("profil", "projet", "borne"):
         x.add_argument(a)
@@ -5906,6 +5992,17 @@ def ajouter_commandes(s) -> None:
     x.add_argument("projet")
     x.add_argument("repere", nargs="?")
     x.set_defaults(fn=cmd_fiche_montrer)
+    x = fi.add_parser("trier", help="trier les broches : numerique, alphanumerique ou page (ordre graphique)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("critere", choices=["numerique", "alphanumerique", "page"])
+    x.set_defaults(fn=cmd_fiche_trier, ecrit=True)
+    x = fi.add_parser("deplacer", help="déplacer une broche dans sa fiche")
+    for a in ("profil", "projet", "broche"):
+        x.add_argument(a)
+    x.add_argument("position", type=int)
+    x.add_argument("--type", choices=["male", "femelle", "paire"], help="type de la broche si la désignation en porte deux")
+    x.set_defaults(fn=cmd_fiche_deplacer, ecrit=True)
     x = fi.add_parser("apparier", help="apparier une fiche mâle et une fiche femelle de repères différents")
     for a in ("profil", "projet", "male"):
         x.add_argument(a)

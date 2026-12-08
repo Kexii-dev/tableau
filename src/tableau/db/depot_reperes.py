@@ -368,3 +368,27 @@ def echanger_reperes(session: Session, a: Appareil, b: Appareil) -> tuple[str, s
 
 
 __all__ = ["MODES", "Changement", "RapportNumerotation", "echanger_reperes", "numeroter_reperes", "ordre_de_lecture"]
+
+
+# --- nouveau repère d'un appareil existant -------------------------------------------------------------
+
+
+def nouveau_repere(session: Session, ap: Appareil) -> str:
+    """« Neues BMK ermitteln » d'EPLAN (Ctrl+N dans le champ du repère) : l'identifiant au prochain compteur libre de sa
+    lettre, dans sa structure (ou le projet, selon `portee_unicite`), pour un appareil qui a déjà un repère. Le repère
+    actuel compte comme pris : la proposition en diffère. Une syntaxe qui porte le folio garde celui du repère actuel,
+    sinon celui de la page de la première représentation. Rien n'est écrit : l'appelant renomme s'il le veut."""
+    from tableau.db.depot_projets import proposer_identifiant
+
+    moteur = moteur_projet(ap.projet)
+    lettre = _lettre(moteur, ap)
+    if lettre is None:
+        raise ErreurDepot(msg("refus.reperes.nouveau_repere", repere=ap.repere))
+    lu = moteur.reperage.lire(ap.identifiant)
+    valeurs = dict(lu.autres) if lu is not None and lu.autres else {}
+    page, x, y = None, 0.0, 0.0
+    if not valeurs:
+        r = next((r for f in sorted(ap.fonctions, key=lambda f: f.ordre) for r in f.representations), None)
+        if r is not None:
+            page, x, y = r.page, float(r.x or 0), float(r.y or 0)
+    return proposer_identifiant(session, ap.projet, texte_structure(ap), lettre=lettre, page=page, valeurs=valeurs, x=x, y=y)

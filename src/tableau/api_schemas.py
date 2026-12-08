@@ -1937,6 +1937,24 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                 int(debut) if debut is not None else None)
         return {"ids": [str(f.id) for f in fs]}
 
+    @app.post("/appareils/{ident}/broches/trier")
+    def trier_les_broches(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Bouton « Sortieren » de l'éditeur de fiche d'EPLAN : `critere` (`numerique`, `alphanumerique`, `page`), et
+        facultatif `broches` (ids) : seules ces broches, entre leurs places. Rend l'ordre des broches."""
+        ap = objet(s, Appareil, ident)
+        choix = [objet(s, Fonction, str(i)) for i in corps["broches"]] if corps.get("broches") else None
+        _verbe(s, "deplacer")
+        broches = df.trier_broches(s, ap, str(corps.get("critere") or ""), choix)
+        return {"ids": [str(b.id) for b in broches], "designations": [b.designation for b in broches]}
+
+    @app.post("/broches/{ident}/deplacer")
+    def deplacer_une_broche(ident: str, s: E, corps: B) -> dict[str, str]:
+        """La broche au rang `position` (1 = première) de sa fiche."""
+        f = objet(s, Fonction, ident)
+        _verbe(s, "deplacer")
+        df.deplacer_broche(s, f, int(nombre(corps, "position")))
+        return ok(f)
+
     # --- automates (liste des entrées-sorties d'une carte) ------------------------------------------
 
     def _champs(corps: dict[str, Any], *cles: str) -> dict[str, Any]:
@@ -2887,6 +2905,28 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                        corps.get("schema") or None, choix)
         return {"changements": [{"avant": a, "apres": n} for a, n in changements]}
 
+    @app.post("/appareils/{ident}/bornes/trier")
+    def trier_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Bouton « Sortieren » de l'éditeur de bornier d'EPLAN : `critere` (`numerique`, `alphanumerique`, `page`), et
+        facultatifs `bornes` (ids) ou `selection` (`1-4,7`) : seules ces bornes, entre leurs places. Rend l'ordre."""
+        from tableau.db.depot_borniers import trier_bornes
+
+        choix = _bornes_choisies(s, ident, corps) if (corps.get("bornes") or corps.get("selection")) else None
+        _verbe(s, "deplacer")
+        groupes = trier_bornes(s, objet(s, Appareil, ident), str(corps.get("critere") or ""), choix)
+        return {"ids": [str(g[0].id) for g in groupes], "designations": [g[0].designation for g in groupes]}
+
+    @app.post("/appareils/{ident}/bornes/decaler")
+    def decaler_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Verschieben » d'EPLAN : `ecart` (entier non nul, négatif : vers le bas) ; les désignations de la première
+        borne choisie (`bornes` ou `selection` ; défaut : la première du bornier) et de toutes les suivantes changent."""
+        from tableau.db.depot_borniers import decaler_bornes
+
+        choix = _bornes_choisies(s, ident, corps) if (corps.get("bornes") or corps.get("selection")) else None
+        _verbe(s, "numeroter")
+        changements = decaler_bornes(s, objet(s, Appareil, ident), int(nombre(corps, "ecart")), choix)
+        return {"changements": [{"avant": a, "apres": n} for a, n in changements]}
+
     @app.post("/appareils/{ident}/bornes/permuter")
     def permuter_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
         """« Intérieur / extérieur permuter » d'EPLAN : `bornes` (ids) ou `selection` (`1-4,7` ; vide : toutes)."""
@@ -3429,6 +3469,16 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                  corps.get("designation") or None)
         return {"id": str(f.id), "nom": f.nom, "designation": f.designation, "principale": f.est_principale,
                 "points": [pt.marquage for pt in f.points]}
+
+    @app.get("/appareils/{ident}/nouveau_repere")
+    def nouveau_repere_propose(ident: str, s: L) -> dict[str, Any]:
+        """« Neues BMK ermitteln » d'EPLAN (champ du repère) : `identifiant` au prochain compteur libre de sa lettre dans sa
+        structure, et `repere` complet. Rien n'est écrit (renommer : `PATCH /appareils/{id}`)."""
+        from tableau.db.depot_reperes import nouveau_repere
+
+        ap = objet(s, Appareil, ident)
+        identifiant = nouveau_repere(s, ap)
+        return {"identifiant": identifiant, "repere": texte_structure(ap) + identifiant}
 
     @app.post("/appareils/{ident}/echanger")
     def echanger_reperes(ident: str, s: E, corps: B) -> dict[str, Any]:

@@ -770,7 +770,7 @@ const T = {
     a_edition_masse_objets: "Modifier les appareils…", a_supprimer_appareil: "Supprimer…", a_placer_fonction: "Placer",
     a_placer_boite_noire: "Placer en boîte noire", a_choisir_implantation: "Placer ou sélectionner", a_modifier_port_bus: "Données de bus du port…",
     a_relier_ports: "Relier les ports…", a_delier_ports: "Délier les ports…", a_borne_principale: "Borne principale", a_borne_reserve: "Borne de réserve",
-    a_borne_pont: "Pont vers la borne suivante…", a_borne_monter: "Monter", a_borne_descendre: "Descendre", a_renumeroter_bornier: "Renuméroter le bornier",
+    a_borne_pont: "Pont vers la borne suivante…", a_borne_monter: "Monter", a_borne_descendre: "Descendre", a_renumeroter_bornier: "Renuméroter le bornier", a_trier_bornes: "Trier…", a_decaler_bornes: "Décaler…", a_trier_broches: "Trier…", critere_tri: "Critère", tri_numerique: "Numérique", tri_alphanumerique: "Alphanumérique", tri_page: "Selon la page (non placées d'abord)", tri_portee: "Bornes cochées entre leurs places, sinon toutes", ecart_decalage: "De combien", ecart_aide: "La première borne visée et toutes les suivantes ; négatif : vers le bas", bornes_triees: "{r} trié : {l}", bornes_decalees: "{n} désignation(s) décalée(s)", a_nouveau_repere: "Trouver un nouveau repère",
     a_proprietes_bornes: "Propriétés des bornes…", a_supprimer_borne: "Supprimer la borne…", a_supprimer_broche: "Supprimer la broche…", a_aller_insertion: "Aller à la page", a_actualiser_insertion: "Mettre à jour",
     a_detacher_insertion: "Détacher…", a_changer_insertion: "Variante et jeu de valeurs…", a_objets_insertion: "Sélectionner les objets associés", a_ancres_macro: "Objets de remplacement", sel_ancre_macro: "Objet de remplacement", objets_insertion_choisis: "Macro {m} : {n} objet(s) associé(s) sélectionné(s)", changer_insertion_titre: "Macro posée {m}", changer_insertion_texte: "Échanger la variante (même représentation), choisir un autre jeu de valeurs ou changer les valeurs des variables : le contenu est reposé, repères et changements du projet gardés.", ins_variante: "Variante", ins_jeu: "Jeu de valeurs", ins_aucun_jeu: "— (valeurs par défaut)", ins_variable: "Variable {v}", ins_rien: "Rien n'a changé", macro_echange: "variante {a} → {b}", macro_jeu_change: "jeu {a} → {b}", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
     a_fermer_autres_onglets: "Fermer les autres onglets", a_deplacer_onglet_gauche: "Déplacer à gauche", a_deplacer_onglet_droite: "Déplacer à droite",
@@ -1515,7 +1515,7 @@ const T = {
     a_edition_masse_objets: "Betriebsmittel bearbeiten…", a_supprimer_appareil: "Löschen…", a_placer_fonction: "Platzieren",
     a_placer_boite_noire: "Als Black Box platzieren", a_choisir_implantation: "Platzieren oder auswählen", a_modifier_port_bus: "Busdaten des Ports…",
     a_relier_ports: "Ports verbinden…", a_delier_ports: "Ports trennen…", a_borne_principale: "Hauptklemme", a_borne_reserve: "Reserveklemme",
-    a_borne_pont: "Brücke zur nächsten Klemme…", a_borne_monter: "Nach oben", a_borne_descendre: "Nach unten", a_renumeroter_bornier: "Klemmleiste neu nummerieren",
+    a_borne_pont: "Brücke zur nächsten Klemme…", a_borne_monter: "Nach oben", a_borne_descendre: "Nach unten", a_renumeroter_bornier: "Klemmleiste neu nummerieren", a_trier_bornes: "Sortieren…", a_decaler_bornes: "Verschieben…", a_trier_broches: "Sortieren…", critere_tri: "Kriterium", tri_numerique: "Numerisch", tri_alphanumerique: "Alphanumerisch", tri_page: "Seitenorientiert (unplatzierte zuerst)", tri_portee: "Markierte Klemmen zwischen ihren Plätzen, sonst alle", ecart_decalage: "Um wie viel", ecart_aide: "Die erste gewählte Klemme und alle folgenden; negativ: nach unten", bornes_triees: "{r} sortiert: {l}", bornes_decalees: "{n} Bezeichnung(en) verschoben", a_nouveau_repere: "Neues BMK ermitteln",
     a_proprietes_bornes: "Klemmeneigenschaften…", a_supprimer_borne: "Klemme löschen…", a_supprimer_broche: "Stift löschen…", a_aller_insertion: "Gehe zur Seite", a_actualiser_insertion: "Aktualisieren",
     a_detacher_insertion: "Lösen…", a_changer_insertion: "Variante und Wertesatz…", a_objets_insertion: "Zugehörige Objekte auswählen", a_ancres_macro: "Platzhalterobjekte", sel_ancre_macro: "Platzhalterobjekt", objets_insertion_choisis: "Makro {m}: {n} zugehörige(s) Objekt(e) ausgewählt", changer_insertion_titre: "Platziertes Makro {m}", changer_insertion_texte: "Variante tauschen (gleiche Darstellungsart), einen anderen Wertesatz wählen oder die Werte der Variablen ändern: Der Inhalt wird neu platziert, BMK und Änderungen im Projekt bleiben.", ins_variante: "Variante", ins_jeu: "Wertesatz", ins_aucun_jeu: "— (Standardwerte)", ins_variable: "Variable {v}", ins_rien: "Nichts geändert", macro_echange: "Variante {a} → {b}", macro_jeu_change: "Wertesatz {a} → {b}", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
     a_fermer_autres_onglets: "Andere Tabs schliessen", a_deplacer_onglet_gauche: "Nach links verschieben", a_deplacer_onglet_droite: "Nach rechts verschieben",
@@ -2257,7 +2257,7 @@ const T = {
     a_edition_masse_objets: "Edit devices…", a_supprimer_appareil: "Delete…", a_placer_fonction: "Place",
     a_placer_boite_noire: "Place as a black box", a_choisir_implantation: "Place or select", a_modifier_port_bus: "Port bus data…",
     a_relier_ports: "Connect ports…", a_delier_ports: "Disconnect ports…", a_borne_principale: "Main terminal", a_borne_reserve: "Spare terminal",
-    a_borne_pont: "Jumper to the next terminal…", a_borne_monter: "Move up", a_borne_descendre: "Move down", a_renumeroter_bornier: "Renumber terminal strip",
+    a_borne_pont: "Jumper to the next terminal…", a_borne_monter: "Move up", a_borne_descendre: "Move down", a_renumeroter_bornier: "Renumber terminal strip", a_trier_bornes: "Sort…", a_decaler_bornes: "Move with offset…", a_trier_broches: "Sort…", critere_tri: "Criterion", tri_numerique: "Numeric", tri_alphanumerique: "Alphanumeric", tri_page: "Page-based (unplaced first)", tri_portee: "Checked terminals between their places, otherwise all", ecart_decalage: "By how many", ecart_aide: "The first chosen terminal and all following ones; negative: downwards", bornes_triees: "{r} sorted: {l}", bornes_decalees: "{n} designation(s) shifted", a_nouveau_repere: "Find new device tag",
     a_proprietes_bornes: "Terminal properties…", a_supprimer_borne: "Delete terminal…", a_supprimer_broche: "Delete pin…", a_aller_insertion: "Go to the page", a_actualiser_insertion: "Update",
     a_detacher_insertion: "Detach…", a_changer_insertion: "Variant and value set…", a_objets_insertion: "Select associated objects", a_ancres_macro: "Placeholder objects", sel_ancre_macro: "Placeholder object", objets_insertion_choisis: "Macro {m}: {n} associated object(s) selected", changer_insertion_titre: "Placed macro {m}", changer_insertion_texte: "Swap the variant (same representation type), choose another value set or change the values of the variables: the content is placed again, device tags and project changes are kept.", ins_variante: "Variant", ins_jeu: "Value set", ins_aucun_jeu: "— (default values)", ins_variable: "Variable {v}", ins_rien: "Nothing changed", macro_echange: "variant {a} → {b}", macro_jeu_change: "value set {a} → {b}", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
     a_fermer_autres_onglets: "Close other tabs", a_deplacer_onglet_gauche: "Move left", a_deplacer_onglet_droite: "Move right",
@@ -2797,6 +2797,8 @@ const ACTIONS = {
   borne_descendre: ctx("a_borne_descendre", { ecriture: true, actif: (o) => (o?.borne?.rang ?? 0) < (o?.rangs ?? 0), raison: "r_derniere_borne",
                                               faire: (o) => actionBornier(`/bornes/${o.borne.id}/deplacer`, "POST", { position: o.borne.rang + 1 }) }),
   renumeroter_bornier: ctx("a_renumeroter_bornier", { ecriture: true, faire: () => renumeroterBornier() }),
+  trier_bornes: ctx("a_trier_bornes", { ecriture: true, faire: () => trierBornes() }),
+  decaler_bornes: ctx("a_decaler_bornes", { ecriture: true, faire: (o) => decalerBornes(o?.borne) }),
   proprietes_bornes: ctx("a_proprietes_bornes", { ecriture: true, faire: () => proprietesDesBornes() }),
   borne_permuter: ctx("a_borne_permuter", { ecriture: true, coche: (o) => !!o?.borne?.cotes_permutes, faire: (o) => permuterBornes(o?.borne) }),
   borne_accessoire: ctx("a_borne_accessoire", { ecriture: true, faire: (o) => accessoireBornes(o?.borne) }),
@@ -2966,7 +2968,8 @@ const MENUS_CONTEXTUELS = {
                     "numeroter_liaisons"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
-                "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "proprietes_bornes", "|", "supprimer_borne"],
+                "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "trier_bornes", "decaler_bornes",
+                "proprietes_bornes", "|", "supprimer_borne"],
   // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "changer_insertion", "|", "detacher_insertion"],
@@ -3321,7 +3324,8 @@ function retraduireMessage() {
 
 /** Ouvre la fenêtre de saisie. `champs` : [{ nom, libelle, type ("texte", "nombre", "liste", "case"), valeur,
  *  options ([{ valeur, libelle }], ou fonction des valeurs saisies pour une liste qui dépend d'un autre champ),
- *  requis, motif (RegExp), aide, suggestions (liste proposée sous un champ texte) }]. `valider(valeurs)` rend un
+ *  requis, motif (RegExp), aide, suggestions (liste proposée sous un champ texte), bouton ({ libelle, faire } : bouton
+ *  du champ, `faire()` rend sa nouvelle valeur) }]. `valider(valeurs)` rend un
  *  message d'erreur ou rien. Résout avec les valeurs (textes rognés, booléens des cases), ou `null` si annulé. */
 function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t("annuler"), valider = null, envoyer = null,
                  danger = false } = {}) {
@@ -3383,7 +3387,15 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     }
     e.name = c.nom;
     entrees[c.nom] = e;
+    // Bouton propre au champ (`bouton: { libelle, faire }`) : `faire()` rend la valeur à mettre dans le champ (ou null).
+    const bc = c.bouton && c.type !== "case" && c.type !== "ordre" && c.type !== "liste" ? document.createElement("button") : null;
+    if (bc) {
+      bc.type = "button";
+      bc.textContent = c.bouton.libelle;
+      bc.onclick = async () => { const x = await c.bouton.faire(); if (x != null) { e.value = x; e.removeAttribute("aria-invalid"); e.focus(); } };
+    }
     if (c.type === "case") { l.className = "case"; l.append(e, span); } else l.append(span, e);
+    if (bc) l.append(bc);
     hote.append(l);
     if (c.aide) {
       const a = document.createElement("p");
@@ -7824,7 +7836,10 @@ function objetSelectionPage() {
 /** Renommer le repère (F2) : le dernier niveau, dans la structure de l'appareil ; refusé s'il est déjà pris. */
 async function renommerRepere(ap) {
   const v = await saisir({ titre: t("a_renommer_repere").replace(/…$/, ""), champs: [
-    { nom: "identifiant", libelle: t("repere_identifiant"), valeur: ap.identifiant, requis: true }] });
+    { nom: "identifiant", libelle: t("repere_identifiant"), valeur: ap.identifiant, requis: true,
+      bouton: { libelle: t("a_nouveau_repere"), faire: async () => {
+        try { return (await api(`/appareils/${ap.id}/nouveau_repere`)).identifiant; } catch (e) { message(e.message, true); return null; }
+      } } }] });
   if (!v || !v.identifiant.trim() || v.identifiant.trim() === ap.identifiant) return;
   const r = await enOperation("renommer", () => ecrire(`/appareils/${ap.id}`, "PATCH", { identifiant: v.identifiant.trim() }));
   if (r) message(() => t("repere_renomme", { a: ap.repere, n: r.repere }));
@@ -8261,6 +8276,42 @@ async function renumeroterBornier() {
     schema: v.schema || null, garder_reserves: v.garder, garder_terre: v.terre, bornes: ids.length ? ids : null });
 }
 
+const CRITERES_TRI = ["numerique", "alphanumerique", "page"];
+
+// Bouton « Sortieren » de l'éditeur de bornier d'EPLAN : les bornes cochées (entre leurs places), sinon toutes.
+async function trierBornes() {
+  const ids = [...document.querySelectorAll("#bornier .choix-borne:checked")].map((c) => c.value);
+  const v = await saisir({ titre: t("a_trier_bornes"), champs: [{ nom: "critere", libelle: t("critere_tri"), type: "liste",
+    valeur: "numerique", aide: t("tri_portee"), options: CRITERES_TRI.map((c) => ({ valeur: c, libelle: t(`tri_${c}`) })) }] });
+  if (v === null) return;
+  const r = await ecrire(`/appareils/${etat.bornier}/bornes/trier`, "POST", { critere: v.critere, bornes: ids.length ? ids : null });
+  if (r) {
+    message(() => t("bornes_triees", { r: $("#bornier-titre").textContent, l: r.designations.join(", ") }));
+    await afficherBornier();
+  }
+}
+
+// « Verschieben » d'EPLAN : les désignations de la première borne visée et de toutes les suivantes, décalées d'un écart.
+async function decalerBornes(borne) {
+  const ids = bornesVisees(borne);
+  const v = await saisir({ titre: t("a_decaler_bornes"), champs: [
+    { nom: "ecart", libelle: t("ecart_decalage"), valeur: "1", requis: true, motif: /^-?[1-9]\d*$/, aide: t("ecart_aide") }] });
+  if (v === null) return;
+  const r = await ecrire(`/appareils/${etat.bornier}/bornes/decaler`, "POST", { ecart: +v.ecart, bornes: ids.length ? ids : null });
+  if (r) {
+    message(() => t("bornes_decalees", { n: r.changements.length }));
+    await afficherBornier();
+  }
+}
+
+// Bouton « Sortieren » de l'éditeur de fiche d'EPLAN.
+async function trierBroches() {
+  const v = await saisir({ titre: t("a_trier_broches"), champs: [{ nom: "critere", libelle: t("critere_tri"), type: "liste",
+    valeur: "numerique", options: CRITERES_TRI.map((c) => ({ valeur: c, libelle: t(`tri_${c}`) })) }] });
+  if (v === null) return;
+  if (await ecrire(`/appareils/${etat.fiche}/broches/trier`, "POST", { critere: v.critere })) await afficherFiche();
+}
+
 // Bornes visées : celles cochées dans l'éditeur de bornier, sinon celle du menu contextuel.
 function bornesVisees(borne) {
   const ids = [...document.querySelectorAll("#bornier .choix-borne:checked")].map((c) => c.value);
@@ -8323,6 +8374,7 @@ async function afficherFiche() {
   etat.ficheAppariee = x.appariee;
   $("#fiche-apparier").hidden = !ecritureSur($("#fiche"));
   $("#fiche-enficher").hidden = !ecritureSur($("#fiche"));
+  $("#fiche-trier").hidden = !ecritureSur($("#fiche"));
   const tbody = $("#fiche tbody");
   tbody.innerHTML = "";
   for (const b of x.broches) {
@@ -15330,6 +15382,9 @@ $("#bornier-article").onclick = articleDesBornes;
 $("#bornier-proprietes").onclick = proprietesDesBornes;
 $("#bornier-accessoire").onclick = () => accessoireBornes(null);
 $("#bornier-permuter").onclick = () => permuterBornes(null);
+$("#bornier-trier").onclick = () => trierBornes();
+$("#bornier-decaler").onclick = () => decalerBornes(null);
+$("#fiche-trier").onclick = () => trierBroches();
 $("#fiche-fermer").onclick = () => $("#fiche").close();
 $("#fiche-apparier").onclick = () => apparierFiche();
 $("#fiche-enficher").onclick = () => enficherFiche();

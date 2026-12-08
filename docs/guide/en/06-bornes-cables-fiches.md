@@ -55,6 +55,16 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   levels. An entered type N, PE, PEN, + or − gives its role to a potential that has none (its colour follows); the
   `borne.type_potentiel` check reports a level whose type does not fit the potential (PE level on L1) or two
   incompatible types on the same potential.
+- **Sort**: "Sort…" puts the terminals in the order of a criterion without changing their designations.
+  *Numeric*: only terminals whose designation starts with a digit change place
+  (`4, 12, A2, PE, 1` → `1, 4, A2, PE, 12`); *alphanumeric*: numbers first, then texts (`1, 4, 12, A2, PE`);
+  *page-based*: the schematic order (page, then top to bottom and left to right), unplaced terminals first. With
+  checked terminals only these are sorted, between the places they hold. A multi-level terminal stays together, its
+  accessories follow it.
+- **Move with offset**: "Move with offset…" adds a value (negative: subtracts) to the number of the first checked
+  terminal (or the right-clicked one) and of all following ones to the end of the strip: a gap in the numbering
+  opens or closes (`X07` → `X09`; `PE` stays). Refused if a number becomes negative or meets another terminal's.
+  The order of the terminals does not change.
 - **Numbering schemes**: "Renumber" takes a prefix and a step (`X10`, `X20`…), keeps spare or ground terminals, or
   follows a scheme: a table of designations handed out in order (`L1;L2;L3;N;PE`, ranges `1-12`, `A1-A8`). With
   checked terminals, only those are renumbered. "+ terminals" takes the same pattern to create one terminal per
@@ -62,7 +72,7 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
 
 On the command line: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, `type-potentiel`
 (one level with `--niveau`), `tableau bornier modifier --type-potentiel`, and the options
-`--schema`, `--prefixe`, `--pas`, `--garder-terre` of `tableau bornier numeroter` (see
+`--schema`, `--prefixe`, `--pas`, `--garder-terre` of `tableau bornier numeroter`, `tableau bornier trier` and `tableau bornier decaler` (see
 [Command line](17-ligne-de-commande.md)).
 
 ### Terminal texts on the schematic {#textes-des-bornes-sur-le-schema}
@@ -127,7 +137,9 @@ pair (the potential passes through, like a terminal). The pins come from the par
 
 Right-click › "Open plug": the list of pins with the external side, the internal side, the cable conductor
 and the potential. "Pair…" pairs a male plug with a female plug of another device tag;
-"Plug in…" plugs the plug of a prefabricated cable into a socket.
+"Plug in…" plugs the plug of a prefabricated cable into a socket. "Sort…" puts the pins in numeric, alphanumeric or
+page-based order, as for terminals. Command line: `tableau fiche trier` and `tableau fiche deplacer` (one pin to a
+given rank).
 
 **Window › Navigators › Plug navigator** lists them all.
 

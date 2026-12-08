@@ -76,6 +76,7 @@ option are in `--help`.
 | `appareil importer` | import devices from a spreadsheet (CSV, XLSX) with a field assignment scheme |
 | `appareil externe`, `representations`, `vue-ensemble` | external representation, pair cross-references, overview |
 | `appareil representation`, `fonction`, `echanger`, `selection` | normal, external or graphical representation, unplaced function, exchange two tags, device selection |
+| `appareil nouveau-repere` | find new device tag (next free counter of its letter) |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
@@ -90,6 +91,7 @@ option are in `--help`.
 | Command | For |
 |---|---|
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | add terminals, see the terminal strip, renumber, reorder |
+| `bornier trier`, `decaler` | sort terminals (numeric, alphanumeric, page-based), shift designations by an offset |
 | `bornier pont`, `reserve`, `principale` | jumpers, spare terminals, main terminal |
 | `bornier article`, `modifier` | bulk editing of terminals |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | swap internal / external, alignable accessories, switching jumper, potential type of a level |
@@ -98,6 +100,7 @@ option are in `--help`.
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | assign the conductors, exchange them, change the part, assembled cable part |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | plugs and their pins |
+| `fiche trier`, `deplacer` | sort pins, move a pin |
 | `automate ajouter`, `regler`, `changer-article` | PLC cards |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations and bus topology |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, addresses, list of inputs and outputs |
