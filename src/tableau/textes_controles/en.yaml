@@ -417,6 +417,7 @@ refus.routage.trace.dessin: 'drawn routing track of {cle}: control points, witho
 refus.routage.trace.hors_porteur: 'drawn routing track: the point ({x}; {y}; {z}) is not on {porteur}'
 refus.routage.trace.trop: 'drawn routing track: at most {n} control points'
 refus.usinage.machine: 'machine {machine} unknown to the standard (usinage.machines: {liste})'
+refus.usinage.aucune_piece: 'no machined part in this mounting location (mounting panel, door, side wall)'
 reperage.ancienne: "old syntax {code!r} without {{lettre}} or {{n}}"
 reperage.collision: "collision after conversion: renumbering to {nouveau!r} proposed, to be confirmed"
 reperage.conversion.lettre_absente: "letter {lettre!r} missing from the table"
@@ -1576,6 +1577,7 @@ cli.implantation.usinages.programme: ', program {programme}'
 cli.implantation.usinages.passage: ' [wiring opening]'
 cli.implantation.usinages.zone: '  restricted area {zone}: ({x0}, {y0}) – ({x1}, {y1})'
 cli.implantation.usinages.orphelin: '  on no part: {type} of {source}'
+cli.implantation.usinages.pdf: 'drilling template PDF 1:1: {fichier} ({n} page(s), {octets} bytes)'
 cli.implantation.router.etat.absent: not routed yet
 cli.implantation.router.etat.a_jour: up to date
 cli.implantation.router.etat.perime: out of date (layout or schematic changed)
@@ -3083,3 +3085,11 @@ aide.automate.deplacer.-voie: "move the whole channel of the source point to the
 api.points_projet: the PLC points must belong to the project
 refus.automates_liste.xlsx: 'xlsx import: install the "tableur" extra (openpyxl)'
 refus.automates_liste.xlsx_illisible: unreadable xlsx file
+refus.confection.machine: 'wire machine {machine} unknown to the standard (routage.machines_fils: {liste})'
+implantation.fil_machine.non_route: 'wire {fil} not written for the machine {machine}: not routed (or routing out of date), route first'
+implantation.fil_machine.section: 'wire {fil} not written for the machine {machine}: cross-section {section:g} mm² outside the limits ({min:g} to {max:g} mm²)'
+implantation.fil_machine.long: 'wire {fil} not written for the machine {machine}: {longueur} mm, longer than its limit ({max:g} mm)'
+implantation.fil_machine.court: 'wire {fil}: {longueur} mm, written at the minimum length of the machine {machine} ({min:g} mm)'
+cli.confection.machine: '{nom} ({libelle}): .{extension}, length {lmin:g} to {lmax:g} mm, cross-section {smin:g} to {smax:g} mm²'
+cli.confection.aucune: 'no wire machine in the standard (routage.machines_fils)'
+cli.confection.ecrit: 'wires for {machine}: {fichier} ({n} wire(s), {octets} bytes)'

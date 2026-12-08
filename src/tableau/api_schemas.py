@@ -80,7 +80,9 @@ périmé ; fils avec longueur, chemin, points 3D ; remplissage des goulottes), c
 des articles et découpes posées à la main, `forme` `ronde` ou `rectangulaire` d'une découpe ; contrôles), plan de perçage
 `GET /pages/{id}/usinages/{piece}.svg`, exports de fabrication `GET /pages/{id}/usinages/{piece}.dxf`,
 `GET /pages/{id}/usinages.csv` (`?piece=`) et `GET /pages/{id}/usinages.zip` ; suite : fichiers d'une machine d'usinage
-`GET /pages/{id}/usinages.nc?machine=` (post-processeur du standard : G-code ISO 6983, gabarit de lignes, CSV, DXF) ;
+`GET /pages/{id}/usinages.nc?machine=` (post-processeur du standard : G-code ISO 6983, gabarit de lignes, CSV, DXF),
+gabarit de perçage PDF 1:1 `GET /pages/{id}/usinages.pdf` (`?piece=`) ; confection des fils : machines de fils du
+standard `GET /projets/{id}/machines_fils`, fichier d'une machine `GET /projets/{id}/fils_machine?machine=` ;
 types de page : schéma unifilaire (`POST /pages/{id}/placements` avec `conducteurs`, `PATCH /placements/{id}`),
 page de garde (`POST /projets/{id}/pages` avec `type: garde` et `formulaire`) et dessin libre
 (`POST /pages/{id}/objets` : texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne ;
@@ -2463,6 +2465,40 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         from tableau.exports.usinage import plan_svg
 
         return Response(plan_svg(_usinages(s, ident, machine), piece), media_type="image/svg+xml")
+
+    @app.get("/pages/{ident}/usinages.pdf")
+    def usinages_pdf(ident: str, s: L, piece: str | None = None, machine: str | None = None) -> Response:
+        """Gabarit de perçage en PDF à l'échelle 1:1 (« Bohrbild » d'EPLAN) : une page par pièce du lieu (`piece` : une
+        seule), à imprimer en taille réelle. En-tête `X-Tableau-Pages` : nombre de pages."""
+        from tableau.exports.usinage import gabarit_pdf, nom_fichier
+
+        u = _usinages(s, ident, machine)
+        contenu, n = gabarit_pdf(u, piece)
+        r = _fichier(contenu, "application/pdf", nom_fichier(u, u.piece(piece) if piece else None, "pdf"))
+        r.headers["X-Tableau-Pages"] = str(n)
+        return r
+
+    @app.get("/projets/{ident}/machines_fils")
+    def machines_fils(ident: str, s: L) -> list[dict[str, Any]]:
+        """Machines de confection des fils du standard (`routage.machines_fils`) : nom, libellé, extension, colonnes,
+        limites."""
+        from tableau.exports.confection import resume_fils
+
+        return resume_fils(objet(s, Projet, ident))
+
+    @app.get("/projets/{ident}/fils_machine")
+    def fils_machine(ident: str, machine: str, s: L, structure: str | None = None) -> Response:
+        """Fichier des fils routés pour la machine de fils `machine` du standard (« Drahtkonfektionierung » d'EPLAN) :
+        une ligne par fil routé, colonnes, séparateur et encodage de la machine, textes de repérage ; `structure` :
+        les fils dont un bout y est. En-têtes `X-Tableau-Fils` (fils écrits) et `X-Tableau-Constats` (fils raccourcis
+        ou non écrits : hors limites de la machine, non routés)."""
+        from tableau.exports.confection import exporter_fils
+
+        x = exporter_fils(s, objet(s, Projet, ident), machine, structure or None)
+        r = _fichier(x.contenu, "text/csv", x.nom)
+        r.headers["X-Tableau-Fils"] = str(x.lignes)
+        r.headers["X-Tableau-Constats"] = str(len(x.constats))
+        return r
 
     @app.patch("/pages/{ident}/implantation")
     def regler_implantation(ident: str, s: E, corps: B) -> dict[str, Any]:

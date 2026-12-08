@@ -1940,9 +1940,41 @@ def etat_fil(perime: bool, statut: str, langue: str | None) -> str:
                         else "routage.liste.etat.non_routable", langue)
 
 
+def _point(designation: str | None, appareil: str | None) -> str | None:
+    """Point de raccordement d'un bout (`13` de `-K1:13`)."""
+    if not designation:
+        return None
+    if appareil and designation.startswith(appareil):
+        return designation[len(appareil):].lstrip(":") or None
+    return designation.rpartition(":")[2] or None
+
+
+def remplir(gabarit: str, champs: dict[str, Any]) -> str:
+    """Gabarit à champs `{nom}` (`{{`, `}}` : accolades) ; un champ absent ou vide s'écrit vide."""
+    import re
+
+    def un(mo: re.Match) -> str:
+        if mo.group(1) is None:
+            return mo.group(0)[0]
+        v = champs.get(mo.group(1))
+        return "" if v is None else f"{v:g}" if isinstance(v, float) else str(v)
+
+    return re.sub(r"\{\{|\}\}|\{([^{}]*)\}", un, gabarit).strip()
+
+
+def reperes_fil(ligne: dict[str, Any], reperes) -> dict[str, str | None]:
+    """Textes de repérage d'un fil (`repere_de`, `repere_vers`, `repere_milieu`) selon `reperes` (`ReperesFil` du
+    standard ou d'une machine de fils) ; un texte vide vaut `None`."""
+    return {f"repere_{k}": remplir(getattr(reperes, k), ligne) or None for k in ("de", "vers", "milieu")}
+
+
 def lignes_fils(session: Session, projet: Projet, garde, langue: str, defaut: str | None, couleur, sc=None) -> list[dict[str, Any]]:
     """Collection `fils_routes` (liste des fils routés, pour la confection des fils) : un fil par connexion des lieux
-    de montage routés, dans le filtre de structure (un bout au moins)."""
+    de montage routés, dans le filtre de structure (un bout au moins), avec ses textes de repérage
+    (`routage.reperes` du standard)."""
+    from tableau.db.depot_projets import moteur_projet
+
+    reperes = moteur_projet(projet).standard.routage.reperes
     sortie = []
     for r, page, perime in routages_du_projet(session, projet, sc):
         lieu = page.lieu.texte if page.lieu else None
@@ -1958,7 +1990,11 @@ def lignes_fils(session: Session, projet: Projet, garde, langue: str, defaut: st
                            "plages": ";".join(f.get("plages") or []) or None,
                            "trace": _genre_trace(f.get("trace"), langue),
                            "route": f["statut"] == "route", "perime": perime,
-                           "etat": etat_fil(perime, f["statut"], langue)})
+                           "etat": etat_fil(perime, f["statut"], langue),
+                           "de_appareil": f.get("de_appareil"), "vers_appareil": f.get("vers_appareil"),
+                           "de_point": _point(f.get("de"), f.get("de_appareil")),
+                           "vers_point": _point(f.get("vers"), f.get("vers_appareil"))})
+            sortie[-1].update(reperes_fil(sortie[-1], reperes))
     return sortie
 
 
@@ -1966,5 +2002,5 @@ __all__ = ["COULEURS_FIL", "DIAMETRES", "Porteur", "calculer", "calculer_tout", 
            "proposer_longueur", "cle_connexion", "controler_reseau", "controler_routage", "courbures", "effacer_trace",
            "imposer_trace", "lire_dessin", "lire_points", "lire_traces", "options_point", "suivre_porteur", "sur_porteur",
            "traces_du_lieu", "xyz",
-           "couleur_fil", "diagonal", "diametre", "etat_fil", "valeur_liste", "entrees", "longueur_plage", "reglages_memorises", "etat", "fils_par_connexion", "jonctions", "lignes_fils", "lire", "porteurs",
+           "couleur_fil", "diagonal", "diametre", "etat_fil", "valeur_liste", "entrees", "longueur_plage", "reglages_memorises", "etat", "fils_par_connexion", "jonctions", "lignes_fils", "lire", "porteurs", "remplir", "reperes_fil",
            "pour_scene", "reglages", "router", "router_de_nouveau", "routages_du_projet"]

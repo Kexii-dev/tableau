@@ -23,3 +23,24 @@ routage:
   # « Diagonaler Verbindungsverlauf ab Verbindungsquerschnitt » d'EPLAN : une forte section se plie mal.
   diagonale_section: 16
   trace_plage: diagonal         # pose dans les plages de routage : diagonal (au plus court) ou orthogonal
+  # Repérage des fils (« Beschriftung » de la confection d'EPLAN) : jusqu'à trois textes, au bout source, au bout
+  # cible et au milieu ; repérage de destination (au bout source, le point où va le fil).
+  reperes:
+    de: "{vers}"
+    vers: "{de}"
+    milieu: "{numero}"
+  # Machines de confection des fils (« Drahtkonfektionierung » d'EPLAN) : un CSV par machine, une ligne par fil routé.
+  machines_fils:
+    liste_generale:
+      libelle: {fr: Liste de fils générale, de: Allgemeine Drähteliste, en: General wires parts list}
+    wire_terminal:            # CSV relu par un modèle d'import du Rittal Wire Terminal (fait dans Wire Cockpit)
+      libelle: {fr: Automate de câblage (CSV), de: Drahtkonfektionierer (CSV), en: Wire processing machine (CSV)}
+      colonnes: [rang, de, vers, couleur, section, longueur, repere_de, repere_vers, repere_milieu, embout]
+      separateur: ";"
+      separateur_decimal: ","
+      encodage: cp1252
+      longueur_min: 230
+      longueur_max: 10000
+      section_min: 0.5
+      section_max: 6
+      fichier: "{projet}-WT"

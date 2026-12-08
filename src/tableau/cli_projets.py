@@ -210,14 +210,19 @@ rapports, API.
                                          plages de routage --trace-plage ; --etat : affiche le routage mémorisé, à jour ou périmé, sans router
                                          ni écrire : lecture, sans --acteur)
     tableau implantation usinages PROFIL PROJET PAGE [--piece P1] [--dxf DOSSIER|FICHIER] [--csv FICHIER]
-                                        [--svg FICHIER] [--zip FICHIER] [--machine NOM] [--nc FICHIER|DOSSIER]
+                                        [--svg FICHIER] [--zip FICHIER] [--pdf FICHIER] [--machine NOM] [--nc FICHIER|DOSSIER]
                                         (Pro Panel, étape 3 : usinages des pièces du lieu de montage — plaque, porte,
                                          parois — tirés des gabarits de perçage des articles et des découpes ; cotes
                                          depuis le coin bas gauche ; plan de perçage SVG, DXF par pièce (calques TROUS,
                                          DECOUPES, TARAUDAGES, CONTOUR), CSV générique ; contrôles affichés ;
                                          --machine : exceptions de perçage de cette machine, usinage.machines du
                                          standard ; --nc : fichiers au format de la machine — G-code ISO 6983,
-                                         gabarit de lignes, CSV, DXF — dans son repère, avec ses outils)
+                                         gabarit de lignes, CSV, DXF — dans son repère, avec ses outils ;
+                                         --pdf : gabarit de perçage PDF à l'échelle 1:1, une page par pièce)
+    tableau implantation fils-machine PROFIL PROJET [--machine NOM] [--structure +S1] [--sortie FICHIER|DOSSIER]
+                                        (confection des fils : fichier des fils routés pour une machine de fils du
+                                         standard, routage.machines_fils — colonnes, séparateur, encodage, limites de
+                                         longueur et de section, textes de repérage ; sans --machine : les machines)
     tableau boite-noire poser PROFIL PROJET PAGE X Y [--fonction NOM] [--cote haut|gauche|bas|droite] [--pas 5]
                               [--largeur L] [--hauteur H] [--point D]… [--avec NOM]… [--sans-points] [--paire] -- REPERE
                                         (boîte noire de la fonction, principale par défaut, coin haut gauche en X Y ;
@@ -1960,6 +1965,12 @@ def cmd_implantation_usinages(session, args) -> int:
         ecrire(Path(args.svg), plan_svg(u, args.piece))
     if args.zip:
         ecrire(Path(args.zip), exporter_zip(u))
+    if args.pdf:
+        from tableau.exports.usinage import gabarit_pdf
+
+        contenu, n = gabarit_pdf(u, args.piece)
+        Path(args.pdf).write_bytes(contenu)
+        print(tr("cli.implantation.usinages.pdf", fichier=args.pdf, n=n, octets=len(contenu)))
     constats = controles(u)
     if args.nc:  # Pro Panel, suite : fichier(s) au format de la machine (post-processeur du standard)
         from tableau.exports.machines import exporter
@@ -1975,6 +1986,32 @@ def cmd_implantation_usinages(session, args) -> int:
             ecrire(cible, x.contenu)
         constats += x.constats
     _afficher(constats)
+    return 0
+
+
+def cmd_implantation_fils_machine(session, args) -> int:
+    """Confection des fils : fichier des fils routés pour une machine de fils du standard (lecture)."""
+    from pathlib import Path
+
+    from tableau.cli import _afficher
+    from tableau.exports.confection import exporter_fils, resume_fils
+
+    p = _projet(session, args)
+    if not args.machine:
+        machines = resume_fils(p)
+        for m in machines:
+            print(tr("cli.confection.machine", nom=m["nom"], libelle=m["libelle"], extension=m["extension"],
+                     lmin=m["longueur_min"], lmax=m["longueur_max"], smin=m["section_min"], smax=m["section_max"]))
+        if not machines:
+            print(tr("cli.confection.aucune"))
+        return 0
+    x = exporter_fils(session, p, args.machine, args.structure)
+    chemin = Path(args.sortie or ".")
+    if chemin.is_dir():
+        chemin = chemin / x.nom
+    chemin.write_bytes(x.contenu)
+    print(tr("cli.confection.ecrit", machine=args.machine, fichier=chemin, n=x.lignes, octets=len(x.contenu)))
+    _afficher(x.constats)
     return 0
 
 
@@ -5312,7 +5349,15 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--zip", help="archive : un DXF par pièce et le CSV")
     x.add_argument("--machine", help="machine d'usinage : ses exceptions de perçage (usinage.machines du standard)")
     x.add_argument("--nc", help="fichier(s) au format de la machine (--machine) : fichier (une pièce, ou zip) ou dossier (un par pièce)")
+    x.add_argument("--pdf", help="gabarit de perçage PDF à l'échelle 1:1 (une page par pièce, ou --piece)")
     x.set_defaults(fn=cmd_implantation_usinages)
+    x = im.add_parser("fils-machine", help="fichier des fils routés pour une machine de confection des fils du standard")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--machine", help="machine de fils (routage.machines_fils du standard) ; sans : lister les machines")
+    x.add_argument("--structure", help="seulement les fils dont un bout est dans cette structure (+S1, =A1)")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.set_defaults(fn=cmd_implantation_fils_machine)
     x = im.add_parser("decoupe", help="régler une découpe posée à la main : forme ronde, rectangulaire ou contour libre")
     for a in ("profil", "projet", "page", "designation"):
         x.add_argument(a)

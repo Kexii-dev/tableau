@@ -417,6 +417,7 @@ refus.routage.trace.dessin: 'gezeichnete Verlegestrecke von {cle}: Stützpunkte 
 refus.routage.trace.hors_porteur: 'gezeichnete Verlegestrecke: der Punkt ({x}; {y}; {z}) liegt nicht auf {porteur}'
 refus.routage.trace.trop: 'gezeichnete Verlegestrecke: höchstens {n} Stützpunkte'
 refus.usinage.machine: 'Maschine {machine} im Standard unbekannt (usinage.machines: {liste})'
+refus.usinage.aucune_piece: 'kein bearbeitetes Bauteil in diesem Einbauort (Montageplatte, Tür, Seitenwand)'
 reperage.ancienne: "Alte Syntax {code!r} ohne {{lettre}} oder {{n}}"
 reperage.collision: "Kollision nach der Umwandlung: Umnummerierung in {nouveau!r} vorgeschlagen, zu bestätigen"
 reperage.conversion.lettre_absente: "Kennbuchstabe {lettre!r} fehlt in der Tabelle"
@@ -1576,6 +1577,7 @@ cli.implantation.usinages.programme: ', Programm {programme}'
 cli.implantation.usinages.passage: ' [Verdrahtungsdurchbruch]'
 cli.implantation.usinages.zone: '  Sperrzone {zone}: ({x0}, {y0}) – ({x1}, {y1})'
 cli.implantation.usinages.orphelin: '  auf keinem Teil: {type} von {source}'
+cli.implantation.usinages.pdf: 'Bohrschablone PDF 1:1: {fichier} ({n} Seite(n), {octets} Bytes)'
 cli.implantation.router.etat.absent: noch nicht geroutet
 cli.implantation.router.etat.a_jour: aktuell
 cli.implantation.router.etat.perime: veraltet (Aufbau oder Schema geändert)
@@ -3083,3 +3085,11 @@ aide.automate.deplacer.-voie: "den ganzen Kanal des Quellanschlusses in den Kana
 api.points_projet: die SPS-Anschlüsse müssen zum Projekt gehören
 refus.automates_liste.xlsx: 'XLSX-Import: das Extra «tableur» (openpyxl) installieren'
 refus.automates_liste.xlsx_illisible: XLSX-Datei nicht lesbar
+refus.confection.machine: 'Drahtmaschine {machine} im Standard unbekannt (routage.machines_fils: {liste})'
+implantation.fil_machine.non_route: 'Draht {fil} für die Maschine {machine} nicht ausgegeben: nicht verlegt (oder Verlegung veraltet), zuerst verlegen'
+implantation.fil_machine.section: 'Draht {fil} für die Maschine {machine} nicht ausgegeben: Querschnitt {section:g} mm² ausserhalb der Grenzen ({min:g} bis {max:g} mm²)'
+implantation.fil_machine.long: 'Draht {fil} für die Maschine {machine} nicht ausgegeben: {longueur} mm, länger als ihre Grenze ({max:g} mm)'
+implantation.fil_machine.court: 'Draht {fil}: {longueur} mm, mit der Mindestlänge der Maschine {machine} ausgegeben ({min:g} mm)'
+cli.confection.machine: '{nom} ({libelle}): .{extension}, Länge {lmin:g} bis {lmax:g} mm, Querschnitt {smin:g} bis {smax:g} mm²'
+cli.confection.aucune: 'keine Drahtmaschine im Standard (routage.machines_fils)'
+cli.confection.ecrit: 'Drähte für {machine}: {fichier} ({n} Draht/Drähte, {octets} Bytes)'

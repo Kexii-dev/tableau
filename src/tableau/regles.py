@@ -379,6 +379,9 @@ _REGLES: tuple[RegleControle, ...] = (
        "machining without a tool on the machine"),
     _r("implantation.usinage_format", "implantation", A, "usinage que le format de la machine n'écrit pas",
        "Bearbeitung, die das Maschinenformat nicht ausgibt", "machining not written by the machine format"),
+    # Confection des fils (machines de fils du standard)
+    _r("implantation.fil_machine", "implantation", A, "fil hors des limites de la machine de fils ou non routé",
+       "Draht ausserhalb der Grenzen der Drahtmaschine oder nicht verlegt", "wire outside the limits of the wire machine or not routed"),
     _r("bibliotheque.modele_3d_step", "bibliotheque", A, "modèle 3D STEP non converti (OpenCASCADE absent)",
        "STEP-3D-Modell nicht umgewandelt (OpenCASCADE fehlt)", "STEP 3D model not converted (OpenCASCADE missing)", "bibliotheque"),
 )
