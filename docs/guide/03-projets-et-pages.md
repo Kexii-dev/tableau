@@ -59,12 +59,68 @@ côté droit). Les pages de rapport ne se créent pas ici : voir [Rapports](09-r
 Clic droit sur la page dans l'arborescence :
 
 - « Renommer… » change son nom (le numéro et la structure restent) ;
-- « Propriétés de la page… » montre la page dans le panneau Propriétés : nom, type, structure, indice de révision ;
+- « Propriétés de la page… » ouvre la fenêtre des propriétés (voir ci-dessous) ; une page de rapport, ou une page
+  en lecture seule, se montre dans le panneau Propriétés : nom, type, structure, indice de révision ;
 - « Supprimer la page… » (aussi **Fichier › Supprimer la page…**) : la page et ce qui y est dessiné. Les appareils
   restent dans le projet ; leurs symboles deviennent « non placés ». La suppression s'annule par <kbd>Ctrl+Z</kbd>.
 
 « Vérifié / validé… » (clic droit dans une zone vide de la page, ou fenêtre **Projet › Révisions…**) : qui a vérifié
 et validé la page ouverte, et quand.
+
+## Propriétés de la page
+
+Comme les « Seiteneigenschaften » d'EPLAN, tout se change après la création : **numéro**, **structure** (tous les
+repères, `=A1+S01&EFS` ; vide : aucun), **nom**, **type**, **cadre** (cartouche du standard), **formulaire** d'une page
+de garde, **échelle** et **vue** d'une page d'implantation, **propriétés libres** (`nom=valeur ; nom=valeur`, une
+valeur vide retire la propriété).
+
+- Le nom complet (structure et numéro) reste unique dans le projet : un nom déjà pris est refusé.
+- Le **type** ne change que sur une page vide ou qui ne porte que du dessin libre : un symbole posé appartient au type
+  de page où il a été posé (bibliothèque multipolaire, unifilaire, implantation…).
+- **Les appareils de la page suivent sa structure** (case cochée par défaut) : un appareil qui a la structure de la
+  page et dont tous les symboles sont sur cette page change de structure avec elle (`=A1-K1` → `=A2-K1`). Un appareil
+  dessiné aussi sur une autre page garde la sienne. Si son repère est déjà pris dans la nouvelle structure, rien
+  n'est écrit : le message nomme le repère.
+- Les renvois croisés, « page x/N » et l'ordre des pages se recalculent tout seuls ; <kbd>Ctrl+Z</kbd> annule.
+
+## Numéroter les pages
+
+**Projet › Numéroter les pages…**, ou clic droit sur une page ou un niveau de structure de l'arborescence
+(« Seiten nummerieren » d'EPLAN) :
+
+- **Pages** : les pages choisies (<kbd>Maj</kbd>+clic dans l'arborescence pour en choisir plusieurs), la structure
+  visée, ou tout le projet. Les pages de rapport se numérotent par leur rapport : elles sont laissées de côté.
+- **Valeur de départ** et **pas** : 1, 2, 3… ou 10, 20, 30…
+- **Garder l'intervalle** : les écarts restent (pages 1, 2, 3, 8 depuis 2 → 2, 3, 4, 9) ; le pas est ignoré.
+- **Garder le texte** : `A1` → `A5` ; décoché, le texte devant le numéro tombe (`5`).
+- **Sous-pages** (`10a`, `10b`, `10.1` : même numéro principal) : gardées (`3a`, `3b`), numérotées à la suite dans
+  leur style (`3a`, `3b`, `3c` ; `3.1`, `3.2`) ou changées en pages principales (`3`, `4`).
+- **Par structure** (coché) : chaque structure repart de la valeur de départ ; décoché, la numérotation court sur tout
+  le projet.
+- **Aperçu du résultat** : la liste avant → après. Un nom qui tomberait sur une autre page est marqué `*` : rien
+  n'est écrit tant qu'il en reste un (changer la valeur de départ, le pas ou la sélection).
+
+## Copier ou déplacer des pages
+
+Dans l'arborescence, clic droit sur une page (ou sur plusieurs, choisies par <kbd>Maj</kbd>+clic) : **Copier les
+pages** (<kbd>Ctrl+C</kbd>) ou **Couper les pages** (<kbd>Ctrl+X</kbd> : elles s'estompent jusqu'au collage). Puis
+clic droit sur un niveau de structure ou une page : **Coller les pages…** (<kbd>Ctrl+V</kbd>). La fenêtre « adapter la
+structure » demande :
+
+- la **structure d'arrivée** : ses repères remplacent ceux de chaque page (`=A2` : `=A1+S01/3` → `=A2+S01/…`) ;
+- le **premier numéro** (vide : les copies vont à la suite de la plus haute page de la structure d'arrivée ; les
+  pages déplacées gardent leur numéro s'il est libre), ou les **numéros** page par page (`10, 10a, 11`) ;
+- pour une copie, le **mode d'insertion des repères** : renuméroter si le repère est pris (défaut), ne pas modifier,
+  numéroter, numéroter avec marque « ? » (comme [Coller](04-symboles-et-appareils.md)).
+
+L'aperçu montre les noms d'arrivée. **Copier** recrée le contenu des pages : symboles, liaisons, textes, appareils
+avec leurs articles. Dans la même structure, un repère déjà pris est renuméroté (`-K1` → `-K2`) ; dans une autre
+structure, il reste (`=A2-K1`). Un appareil dessiné sur plusieurs pages copiées n'est créé qu'une fois.
+**Déplacer** (couper, coller) change la structure et le numéro des pages ; leurs appareils suivent, comme dans les
+propriétés de la page. Une copie ou un déplacement s'annule d'un seul <kbd>Ctrl+Z</kbd>.
+
+En ligne de commande : `tableau page modifier`, `page numeroter`, `page copier`, `page deplacer` (voir
+[Ligne de commande](17-ligne-de-commande.md)).
 
 ## Importer
 

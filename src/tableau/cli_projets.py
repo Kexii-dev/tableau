@@ -1017,6 +1017,104 @@ def cmd_page_ajouter(session, args) -> int:
 
 
 @_ecrire
+def cmd_page_modifier(session, args) -> int:
+    """Propriétés de la page (« Seiteneigenschaften » d'EPLAN) : numéro, structure, type, cadre, formulaire,
+    échelle, vue, description, propriétés libres ; les appareils de la page suivent sa structure."""
+    from tableau.db.depot_pages import INCHANGE, modifier_page
+    from tableau.db.depot_schemas import nom_page, page_par_nom
+
+    pg = page_par_nom(session, _projet(session, args), args.page)
+    avant = nom_page(pg)
+    valeurs = {"numero": args.numero, "structure": args.structure, "nom": args.nom, "type_": args.type, "cartouche": args.cartouche,
+               "formulaire": args.formulaire, "echelle": args.echelle, "vue": args.vue,
+               "proprietes": _kv(args.propriete) if args.propriete else None}
+    r = modifier_page(session, pg, suivre=not args.sans_appareils,
+                      **{k: (INCHANGE if v is None else v) for k, v in valeurs.items()})
+    print(tr("cli.page.modifier.modifiee", avant=avant, apres=nom_page(pg)))
+    _afficher_suiveurs(r.appareils)
+    return 0
+
+
+def _afficher_suiveurs(faits) -> None:
+    if faits:
+        print(tr("cli.page.appareils_suivent", liste=", ".join(f"{a} → {n}" for a, n in faits)))
+
+
+def _afficher_lignes(lignes, titre) -> None:
+    print(tr("cli.page.lot.entete", titre=titre, n=len(lignes),
+             changees=sum(x.en_dict()["change"] for x in lignes), conflits=sum(x.conflit for x in lignes)))
+    for x in lignes:
+        print(f"  {x.en_dict()['avant']:<28} → {x.apres}" + (tr("cli.page.lot.conflit") if x.conflit else ""))
+
+
+def _pages_cli(session, projet, noms):
+    from tableau.db.depot_schemas import page_par_nom
+
+    return [page_par_nom(session, projet, n) for n in noms]
+
+
+@_ecrire
+def cmd_page_numeroter(session, args) -> int:
+    """Numéroter les pages (« Seiten nummerieren » d'EPLAN), avec aperçu (`--simuler`)."""
+    from tableau.db.depot_pages import numeroter_pages, planifier_numerotation
+
+    p = _projet(session, args)
+    pages = _pages_cli(session, p, args.pages) if args.pages else None
+    options = {"debut": args.debut, "pas": args.pas, "garder_intervalle": args.garder_intervalle,
+               "garder_texte": not args.sans_texte, "sous_pages": args.sous_pages, "par_structure": not args.continu}
+    lignes = (planifier_numerotation if args.simuler else numeroter_pages)(session, p, pages, **options)
+    _afficher_lignes(lignes, msg("cli.page.numeroter.simulation") if args.simuler else msg("cli.page.numeroter.applique"))
+    return 0
+
+
+def _plan_cli(args) -> dict:
+    numeros = [x.strip() for x in args.numeros.split(",")] if args.numeros else None
+    return {"structure": args.structure, "numero": args.numero, "pas": args.pas, "numeros": numeros}
+
+
+@_ecrire
+def cmd_page_copier(session, args) -> int:
+    """Copier des pages dans le projet, avec leur contenu (« Seiten kopieren » d'EPLAN, fenêtre « Struktur anpassen »)."""
+    from tableau.db.depot_pages import copier_pages, planifier_copie
+    from tableau.db.depot_schemas import nom_page
+
+    p = _projet(session, args)
+    pages = _pages_cli(session, p, args.pages)
+    if args.simuler:
+        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args)), msg("cli.page.copier.simulation"))
+        return 0
+    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils)
+    print(tr("cli.page.lot.entete", titre=msg("cli.page.copier.applique"), n=len(r.pages), changees=len(r.pages), conflits=0))
+    for a, b in r.pages:
+        print(f"  {nom_page(a):<28} → {nom_page(b)}")
+    print(tr("cli.page.copier.total", pages=len(r.pages), appareils=len(r.appareils), objets=r.objets))
+    if r.renumerotations:
+        print(tr("cli.macro.renumerotes", liste=", ".join(f"{a} → {n}" for a, n in r.renumerotations)))
+    return 0
+
+
+@_ecrire
+def cmd_page_deplacer(session, args) -> int:
+    """Déplacer des pages (couper, coller dans l'arborescence) : structure et numéros changent ; les appareils suivent."""
+    from tableau.db.depot_pages import deplacer_pages, planifier_deplacement
+    from tableau.db.depot_schemas import nom_page
+
+    p = _projet(session, args)
+    pages = _pages_cli(session, p, args.pages)
+    if args.simuler:
+        _afficher_lignes(planifier_deplacement(session, p, pages, **_plan_cli(args)), msg("cli.page.deplacer.simulation"))
+        return 0
+    avant = [nom_page(x) for x in pages]
+    r = deplacer_pages(session, p, pages, **_plan_cli(args), suivre=not args.sans_appareils)
+    print(tr("cli.page.lot.entete", titre=msg("cli.page.deplacer.applique"), n=len(r.pages),
+             changees=sum(a != nom_page(b) for a, b in zip(avant, r.pages, strict=True)), conflits=0))
+    for a, b in zip(avant, r.pages, strict=True):
+        print(f"  {a:<28} → {nom_page(b)}")
+    _afficher_suiveurs(r.appareils)
+    return 0
+
+
+@_ecrire
 def cmd_page_dessin(session, args) -> int:
     """Dessin libre (graphique d'EPLAN) : il se pose sur toute page."""
     from tableau.db.depot import ErreurDepot
@@ -4044,6 +4142,50 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--vue", choices=("face", "porte", "gauche", "droite"), help="vue d'une page d'implantation (défaut : face)")
     x.add_argument("--formulaire", help="page de garde : formulaire du standard (à défaut le premier `usage: garde`)")
     x.set_defaults(fn=cmd_page_ajouter, ecrit=True)
+    x = pg.add_parser("modifier", help="propriétés d'une page : numéro, structure, type, cadre, description… (Seiteneigenschaften)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("--numero")
+    x.add_argument("--structure", help="structure complète de la page (=A1+S01&EFS ; vide : aucune)")
+    x.add_argument("--nom", help="description (vide : effacée)")
+    x.add_argument("--type", help="type de page (seulement sur une page sans contenu de schéma)")
+    x.add_argument("--cartouche", help="cadre (gabarit de cartouche du standard)")
+    x.add_argument("--formulaire", help="page de garde : formulaire du standard")
+    x.add_argument("--echelle", help="page d'implantation : 1:5")
+    x.add_argument("--vue", choices=("face", "porte", "gauche", "droite"))
+    x.add_argument("--propriete", action="append", metavar="cle=valeur", help="propriété libre (cle= : retirée)")
+    x.add_argument("--sans-appareils", action="store_true", help="les appareils de la page ne suivent pas sa structure")
+    x.set_defaults(fn=cmd_page_modifier, ecrit=True)
+    x = pg.add_parser("numeroter", help="numéroter les pages : début, pas, intervalle, sous-pages (Seiten nummerieren)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("pages", nargs="*", metavar="PAGE", help="pages à numéroter (=A1+S01/2 ou 2) ; aucune : tout le projet")
+    x.add_argument("--debut", type=int, default=1, help="valeur de départ (défaut 1)")
+    x.add_argument("--pas", type=int, default=1, help="pas (défaut 1)")
+    x.add_argument("--garder-intervalle", action="store_true", help="garder les écarts entre les numéros (le pas est ignoré)")
+    x.add_argument("--sans-texte", action="store_true", help="retirer le texte devant le numéro (A1 → 1)")
+    x.add_argument("--sous-pages", choices=("garder", "numeroter", "principales"), default="garder",
+                   help="sous-pages (10a, 10.1) : gardées, numérotées à la suite, ou changées en pages principales")
+    x.add_argument("--continu", action="store_true", help="numéroter à la suite sur tout le projet (et non par structure)")
+    x.add_argument("--simuler", action="store_true", help="aperçu avant → après, rien n'est écrit")
+    x.set_defaults(fn=cmd_page_numeroter, ecrit=True)
+    for nom, aide, fn in (("copier", "copier des pages avec leur contenu (Seiten kopieren, Struktur anpassen)", cmd_page_copier),
+                          ("deplacer", "déplacer des pages : structure et numéros (couper, coller)", cmd_page_deplacer)):
+        x = pg.add_parser(nom, help=aide)
+        x.add_argument("profil")
+        x.add_argument("projet")
+        x.add_argument("pages", nargs="+", metavar="PAGE", help="pages (=A1+S01/2 ou 2)")
+        x.add_argument("--structure", help="aspects d'arrivée qui remplacent ceux de chaque page (=A2, +S02)")
+        x.add_argument("--numero", help="premier numéro (défaut : copie à la suite de la structure, déplacement : numéro gardé)")
+        x.add_argument("--pas", type=int, default=1)
+        x.add_argument("--numeros", metavar="N1,N2", help="numéro de chaque page, dans l'ordre donné")
+        x.add_argument("--simuler", action="store_true", help="aperçu des noms d'arrivée, rien n'est écrit")
+        if nom == "copier":
+            x.add_argument("--appareils", choices=("nouveaux", "inchanges", "numeroter", "marquer"), default="nouveaux",
+                           help="mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)")
+        else:
+            x.add_argument("--sans-appareils", action="store_true", help="les appareils des pages ne suivent pas")
+        x.set_defaults(fn=fn, ecrit=True)
     x = pg.add_parser("lister", help="pages du projet")
     x.add_argument("profil")
     x.add_argument("projet")

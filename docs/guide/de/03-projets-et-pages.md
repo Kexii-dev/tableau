@@ -59,12 +59,70 @@ links, rechts). Auswertungsseiten werden nicht hier angelegt: siehe [Auswertunge
 Rechtsklick auf die Seite im Baum:
 
 - «Umbenennen…» ändert ihren Namen (Nummer und Struktur bleiben);
-- «Seiteneigenschaften…» zeigt die Seite im Bereich Eigenschaften: Name, Typ, Struktur, Revisionsindex;
+- «Seiteneigenschaften…» öffnet das Fenster der Seiteneigenschaften (siehe unten); eine Auswertungsseite oder eine
+  schreibgeschützte Seite wird im Bereich Eigenschaften gezeigt: Name, Typ, Struktur, Revisionsindex;
 - «Seite löschen…» (auch **Datei › Seite löschen…**): die Seite und alles, was darauf gezeichnet ist. Die
   Betriebsmittel bleiben im Projekt; ihre Symbole werden «nicht platziert». Das Löschen lässt sich mit <kbd>Strg+Z</kbd> rückgängig machen.
 
 «Geprüft / freigegeben…» (Rechtsklick in einen leeren Bereich der Seite oder Fenster **Projekt › Revisionen…**): wer
 die geöffnete Seite geprüft und freigegeben hat, und wann.
+
+## Seiteneigenschaften {#proprietes-de-la-page}
+
+Wie in den Seiteneigenschaften von EPLAN lässt sich nach dem Anlegen alles ändern: **Nummer**, **Struktur** (alle
+Strukturkennzeichen, `=A1+S01&EFS`; leer: keine), **Name**, **Seitentyp**, **Plotrahmen** (Schriftfeld des Standards),
+**Formular** einer Titelseite, **Massstab** und **Ansicht** einer Montageaufbauseite, **freie Eigenschaften**
+(`Name=Wert; Name=Wert`, ein leerer Wert entfernt die Eigenschaft).
+
+- Der vollständige Seitenname (Struktur und Nummer) bleibt im Projekt eindeutig: ein schon vergebener Name wird
+  abgelehnt.
+- Der **Seitentyp** wechselt nur auf einer leeren Seite oder einer Seite mit freier Grafik: ein platziertes Symbol
+  gehört zum Seitentyp, auf dem es platziert wurde (Bibliothek allpolig, einpolig, Montageaufbau…).
+- **Die Betriebsmittel der Seite folgen ihrer Struktur** (standardmässig angekreuzt): ein Betriebsmittel mit der
+  Struktur der Seite, dessen Symbole alle auf dieser Seite liegen, wechselt die Struktur mit ihr (`=A1-K1` →
+  `=A2-K1`). Ein Betriebsmittel, das auch auf einer anderen Seite dargestellt ist, behält seine. Ist sein
+  Kennzeichen in der neuen Struktur schon vergeben, wird nichts geschrieben: die Meldung nennt das Kennzeichen.
+- Querverweise, «Seite x/N» und die Reihenfolge der Seiten werden neu berechnet; <kbd>Strg+Z</kbd> macht rückgängig.
+
+## Seiten nummerieren {#numeroter-les-pages}
+
+**Projekt › Seiten nummerieren…** oder Rechtsklick auf eine Seite oder eine Strukturebene im Baum:
+
+- **Seiten**: die gewählten Seiten (<kbd>Umschalt</kbd>+Klick im Baum, um mehrere zu wählen), die gezeigte Struktur
+  oder das ganze Projekt. Auswertungsseiten werden durch ihre Auswertung nummeriert: sie bleiben aussen vor.
+- **Startwert** und **Schrittweite**: 1, 2, 3… oder 10, 20, 30…
+- **Intervall beibehalten**: die Abstände bleiben (Seiten 1, 2, 3, 8 ab 2 → 2, 3, 4, 9); die Schrittweite wird
+  ignoriert.
+- **Text beibehalten**: `A1` → `A5`; nicht angekreuzt fällt der Text vor der Nummer weg (`5`).
+- **Unterseiten** (`10a`, `10b`, `10.1`: dieselbe Hauptnummer): beibehalten (`3a`, `3b`), fortlaufend in ihrem Stil
+  nummeriert (`3a`, `3b`, `3c`; `3.1`, `3.2`) oder in Hauptseiten umgewandelt (`3`, `4`).
+- **Strukturorientiert** (angekreuzt): jede Struktur beginnt beim Startwert; sonst läuft die Nummerierung über das
+  ganze Projekt.
+- **Vorschau des Ergebnisses**: die Liste alt → neu. Ein Name, der auf eine andere Seite fiele, ist mit `*`
+  markiert: nichts wird geschrieben, solange einer bleibt (Startwert, Schrittweite oder Auswahl ändern).
+
+## Seiten kopieren oder verschieben {#copier-ou-deplacer-des-pages}
+
+Im Baum Rechtsklick auf eine Seite (oder mehrere, mit <kbd>Umschalt</kbd>+Klick gewählt): **Seiten kopieren**
+(<kbd>Strg+C</kbd>) oder **Seiten ausschneiden** (<kbd>Strg+X</kbd>: sie werden bis zum Einfügen blass). Dann
+Rechtsklick auf eine Strukturebene oder eine Seite: **Seiten einfügen…** (<kbd>Strg+V</kbd>). Das Fenster «Struktur
+anpassen» fragt:
+
+- die **Zielstruktur**: ihre Kennzeichen ersetzen die jeder Seite (`=A2`: `=A1+S01/3` → `=A2+S01/…`);
+- die **erste Seitennummer** (leer: Kopien werden an die höchste Seite der Zielstruktur angehängt; verschobene
+  Seiten behalten ihre Nummer, wenn sie frei ist) oder die **Nummern** Seite für Seite (`10, 10a, 11`);
+- bei einer Kopie den **Einfügemodus** der Betriebsmittelkennzeichen: neu nummerieren, wenn vergeben (Standard),
+  nicht verändern, nummerieren, nummerieren mit Merker «?» (wie [Einfügen](04-symboles-et-appareils.md)).
+
+Die Vorschau zeigt die Zielnamen. **Kopieren** erzeugt den Inhalt der Seiten neu: Symbole, Verbindungen, Texte,
+Betriebsmittel mit ihren Artikeln. In derselben Struktur wird ein schon vergebenes Kennzeichen neu nummeriert
+(`-K1` → `-K2`); in einer anderen Struktur bleibt es (`=A2-K1`). Ein Betriebsmittel, das auf mehreren kopierten
+Seiten dargestellt ist, wird nur einmal erzeugt. **Verschieben** (ausschneiden, einfügen) ändert Struktur und Nummer
+der Seiten; ihre Betriebsmittel folgen wie in den Seiteneigenschaften. Eine Kopie oder ein Verschieben macht ein
+einziges <kbd>Strg+Z</kbd> rückgängig.
+
+In der Befehlszeile: `tableau page modifier`, `page numeroter`, `page copier`, `page deplacer` (siehe
+[Befehlszeile](17-ligne-de-commande.md)).
 
 ## Importieren {#importer}
 

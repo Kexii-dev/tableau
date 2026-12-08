@@ -772,6 +772,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                        "type": x.type, "structure": texte_structure(x), "rang": sc.rang_page.get(x.id),
                        "echelle": di.texte_echelle(x) if x.type == "implantation" else None,
                        "vue": di.vue(x) if x.type == "implantation" else None, "formulaire": x.formulaire,
+                       "cartouche": x.cartouche, "proprietes": x.proprietes or {},
                        "rapport": str(x.rapport_id) if x.rapport_id else None,
                        "verification": verification_page(x),
                        "verrou": tenu("page", x.id)} for x in sc.pages],
@@ -2908,14 +2909,119 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         pts = [pt for o in copiables for pt in _points(o)]
         return aligner(min(p[0] for p in pts)), aligner(min(p[1] for p in pts))
 
+    CHAMPS_PAGE = ("nom", "numero", "structure", "type", "cartouche", "formulaire", "echelle", "vue", "proprietes")
+
     @app.patch("/pages/{ident}")
-    def renommer_page(ident: str, s: E, corps: B) -> dict[str, str]:
-        """Renomme une page (menu contextuel de l'arborescence des pages, comme « Seite umbenennen » d'EPLAN) : corps
-        `nom`, la description de la page dans la langue du projet (vide : effacée), ou `{"fr": …, "de": …}`. Le
-        numéro et la structure ne changent pas (les renvois croisés restent justes)."""
-        if "nom" not in corps:
-            raise refus_http(422, "api.nom")
-        return ok(ds.renommer_page(s, objet(s, Page, ident), corps["nom"]))
+    def modifier_page(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Propriétés de la page (« Seiteneigenschaften » d'EPLAN, menu contextuel de l'arborescence des pages) : `nom`
+        (description dans la langue du projet, vide : effacée, ou `{"fr": …, "de": …}`), `numero`, `structure` (complète :
+        `=A1+S01&EFS`, vide : aucune), `type`, `cartouche`, `formulaire` (page de garde), `echelle`, `vue` (page
+        d'implantation), `proprietes` (propriétés libres fusionnées, une valeur vide retire la propriété) ; `suivre`
+        (défaut vrai) : les appareils de la page suivent un changement de structure (`depot_pages.modifier_page`). Nom
+        complet unique ; le type ne change que sur une page sans contenu de schéma. Rend aussi les appareils qui ont
+        suivi."""
+        from tableau.db import depot_pages as dpg
+
+        if not any(c in corps for c in CHAMPS_PAGE):
+            raise refus_http(422, "api.page_proprietes", liste=", ".join(CHAMPS_PAGE))
+        page = objet(s, Page, ident)
+        if set(corps) == {"nom"}:  # renommer (la description seule)
+            _verbe(s, "renommer")
+            return ok(ds.renommer_page(s, page, corps["nom"]))
+        valeurs = {("type_" if c == "type" else c): corps[c] for c in CHAMPS_PAGE if c in corps}
+        r = dpg.modifier_page(s, page, suivre=corps.get("suivre", True) is not False, **valeurs)
+        return ok(page) | r.en_dict()
+
+    def _pages_corps(s: Session, p: Projet, corps: dict[str, Any], requis: bool = True) -> list[Page] | None:
+        if corps.get("pages") is None and not requis:
+            return None
+        return [_page_du_projet(s, p, x) for x in _liste(corps, "pages")]
+
+    def _texte_ou_rien(corps: dict[str, Any], cle: str) -> str | None:
+        v = corps.get(cle)
+        if v is not None and not isinstance(v, (str, int)):
+            raise refus_http(422, "api.texte", cle=cle)
+        return None if v in (None, "") else str(v)
+
+    def _numeros(corps: dict[str, Any]) -> list[str] | None:
+        v = corps.get("numeros")
+        if v is None:
+            return None
+        if not isinstance(v, list) or not all(isinstance(x, (str, int)) for x in v):
+            raise refus_http(422, "api.liste", cle="numeros")
+        return [str(x) for x in v]
+
+    def _entier(corps: dict[str, Any], cle: str, defaut: int) -> int:
+        if corps.get(cle) in (None, ""):
+            return defaut
+        v = nombre(corps, cle)
+        if not float(v).is_integer():
+            raise refus_http(422, "api.nombre", cle=cle)
+        return int(v)
+
+    @app.post("/projets/{ident}/numeroter-pages")
+    def numeroter_pages(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Numéroter les pages (« Seiten nummerieren » d'EPLAN) : `pages` (ids ou noms ; absent : tout le projet),
+        `debut` (1), `pas` (1), `garder_intervalle`, `garder_texte` (vrai), `sous_pages` (`garder`, `numeroter`,
+        `principales`), `par_structure` (vrai), `simuler` (aperçu : rien n'est écrit). Rend les lignes avant → après
+        (`conflit` : le nom tomberait sur une autre page ; rien n'est écrit tant qu'il en reste)."""
+        from tableau.db import depot_pages as dpg
+
+        p = objet(s, Projet, ident)
+        pages = _pages_corps(s, p, corps, requis=False)
+        if pages is None:
+            p = projet_entier(s, ident)
+        options = {"debut": _entier(corps, "debut", 1), "pas": _entier(corps, "pas", 1),
+                   "garder_intervalle": bool(corps.get("garder_intervalle", False)),
+                   "garder_texte": corps.get("garder_texte", True) is not False,
+                   "sous_pages": str(corps.get("sous_pages") or "garder"),
+                   "par_structure": corps.get("par_structure", True) is not False}
+        simuler = bool(corps.get("simuler", False))
+        if simuler:
+            lignes = dpg.planifier_numerotation(s, p, pages, **options)
+        else:
+            _verbe(s, "numeroter")
+            lignes = dpg.numeroter_pages(s, p, pages, **options)
+        return {"simulation": simuler, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes),
+                "changees": sum(x.en_dict()["change"] for x in lignes)}
+
+    def _plan_copie(s: Session, ident: str, corps: dict[str, Any]) -> tuple[Projet, list[Page], dict[str, Any]]:
+        p = objet(s, Projet, ident)
+        pages = _pages_corps(s, p, corps)
+        return p, pages, {"structure": _texte_ou_rien(corps, "structure"), "numero": _texte_ou_rien(corps, "numero"),
+                          "pas": _entier(corps, "pas", 1), "numeros": _numeros(corps)}
+
+    @app.post("/projets/{ident}/copier-pages")
+    def copier_pages(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Copier des pages dans le projet (« Seiten kopieren », puis « Einfügen » et la fenêtre « Struktur anpassen »
+        d'EPLAN) : `pages` (ids ou noms), `structure` (aspects qui remplacent ceux de chaque page : `=A2`), `numero`
+        (premier numéro ; absent : à la suite de la plus haute page de la structure d'arrivée), `pas`, `numeros`
+        (numéro de chaque page, dans l'ordre de `pages`), `appareils`, `types`, `prefixe` (mode d'insertion des repères,
+        comme `coller`), `simuler` (aperçu des noms d'arrivée). Une seule opération à annuler."""
+        from tableau.db import depot_pages as dpg
+
+        p, pages, plan = _plan_copie(s, ident, corps)
+        if corps.get("simuler"):
+            lignes = dpg.planifier_copie(s, p, pages, **plan)
+            return {"simulation": True, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes)}
+        _verbe(s, "copier")
+        r = dpg.copier_pages(s, p, pages, **plan, appareils=corps.get("appareils") or "nouveaux",
+                             types=_mode_insertion(corps)[1], prefixe=bool(corps.get("prefixe")))
+        return {"simulation": False} | r.en_dict()
+
+    @app.post("/projets/{ident}/deplacer-pages")
+    def deplacer_pages(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Déplacer des pages (couper, coller dans l'arborescence) : comme `copier-pages`, sans copie ; les numéros
+        restent s'ils sont libres à l'arrivée ; `suivre` (vrai) : les appareils des pages suivent leur structure."""
+        from tableau.db import depot_pages as dpg
+
+        p, pages, plan = _plan_copie(s, ident, corps)
+        if corps.get("simuler"):
+            lignes = dpg.planifier_deplacement(s, p, pages, **plan)
+            return {"simulation": True, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes)}
+        _verbe(s, "deplacer")
+        r = dpg.deplacer_pages(s, p, pages, **plan, suivre=corps.get("suivre", True) is not False)
+        return {"simulation": False} | r.en_dict()
 
     @app.patch("/projets/{ident}")
     def modifier_projet(ident: str, s: E, corps: B) -> dict[str, Any]:

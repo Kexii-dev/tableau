@@ -65,6 +65,7 @@ chaque option est dans `--help`.
 | `page ajouter`, `lister` | créer une page (multipolaire, implantation, garde…), les lister |
 | `page dessin` | poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne) |
 | `page verification` | vérifié / validé de la page |
+| `page modifier`, `numeroter`, `copier`, `deplacer` | propriétés de page (numéro, structure, type, cadre…) ; numéroter les pages avec aperçu (`--simuler`) ; copier des pages avec leur contenu ; déplacer des pages (structure, numéros) |
 | `page dxf`, `importer-dxf` | exporter des pages en DXF ; poser un DXF sur une page |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | les appareils ; `modifier` fait l'édition en masse (tout ou rien) |
 | `appareil numeroter` | numéroter les repères selon le standard |

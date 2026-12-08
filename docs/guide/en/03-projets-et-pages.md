@@ -59,12 +59,65 @@ right side). Report pages are not created here: see [Reports](09-rapports-et-nom
 Right-click the page in the tree:
 
 - "Rename…" changes its name (the number and the structure stay);
-- "Page properties…" shows the page in the Properties panel: name, type, structure, revision index;
+- "Page properties…" opens the page properties window (see below); a report page, or a read-only page, shows in the
+  Properties panel: name, type, structure, revision index;
 - "Delete page…" (also **File › Delete page…**): the page and what is drawn on it. The devices
   stay in the project; their symbols become "not placed". <kbd>Ctrl+Z</kbd> undoes the deletion.
 
 "Checked / approved…" (right-click in an empty area of the page, or the **Project › Revisions…** window): who
 checked and approved the open page, and when.
+
+## Page properties {#proprietes-de-la-page}
+
+As in EPLAN's page properties, everything changes after creation: **number**, **structure** (all identifiers,
+`=A1+S01&EFS`; empty: none), **name**, **type**, **plot frame** (title block of the standard), **form** of a title
+page, **scale** and **view** of a panel layout page, **free properties** (`name=value; name=value`, an empty value
+removes the property).
+
+- The full page name (structure and number) stays unique in the project: a name already taken is refused.
+- The **type** only changes on an empty page or one holding only free graphics: a placed symbol belongs to the page
+  type it was placed on (multi-line, single-line, panel layout library…).
+- **The page's devices follow its structure** (ticked by default): a device with the page's structure whose symbols
+  are all on this page changes structure with it (`=A1-K1` → `=A2-K1`). A device also shown on another page keeps
+  its own. If its tag is already taken in the new structure, nothing is written: the message names the tag.
+- Cross-references, "page x/N" and the order of the pages are recalculated; <kbd>Ctrl+Z</kbd> undoes.
+
+## Numbering pages {#numeroter-les-pages}
+
+**Project › Number pages…**, or right-click a page or a structure level of the tree:
+
+- **Pages**: the chosen pages (<kbd>Shift</kbd>+click in the tree to choose several), the structure clicked, or the
+  whole project. Report pages are numbered by their report: they are left aside.
+- **Start value** and **increment**: 1, 2, 3… or 10, 20, 30…
+- **Keep interval**: the gaps stay (pages 1, 2, 3, 8 from 2 → 2, 3, 4, 9); the increment is ignored.
+- **Keep text**: `A1` → `A5`; unticked, the text before the number goes (`5`).
+- **Subpages** (`10a`, `10b`, `10.1`: same main number): retained (`3a`, `3b`), numbered consecutively in their style
+  (`3a`, `3b`, `3c`; `3.1`, `3.2`) or converted into main pages (`3`, `4`).
+- **Structure-oriented** (ticked): each structure starts again at the start value; unticked, numbering runs over
+  the whole project.
+- **Preview of result**: the list old → new. A name that would fall on another page is marked `*`: nothing is
+  written while one remains (change the start value, the increment or the selection).
+
+## Copying or moving pages {#copier-ou-deplacer-des-pages}
+
+In the tree, right-click a page (or several, chosen with <kbd>Shift</kbd>+click): **Copy pages** (<kbd>Ctrl+C</kbd>)
+or **Cut pages** (<kbd>Ctrl+X</kbd>: they fade until pasted). Then right-click a structure level or a page: **Paste
+pages…** (<kbd>Ctrl+V</kbd>). The "adapt structure" window asks for:
+
+- the **target structure**: its identifiers replace those of each page (`=A2`: `=A1+S01/3` → `=A2+S01/…`);
+- the **first number** (empty: copies are appended after the highest page of the target structure; moved pages keep
+  their number if it is free), or the **numbers** page by page (`10, 10a, 11`);
+- for a copy, the **insert mode** of device tags: renumber if the tag is taken (default), do not change, number,
+  number with "?" marker (as in [Paste](04-symboles-et-appareils.md)).
+
+The preview shows the target names. **Copy** recreates the content of the pages: symbols, connections, texts,
+devices with their parts. In the same structure, a tag already taken is renumbered (`-K1` → `-K2`); in another
+structure, it stays (`=A2-K1`). A device shown on several copied pages is created once. **Move** (cut, paste)
+changes the structure and number of the pages; their devices follow, as in the page properties. A single
+<kbd>Ctrl+Z</kbd> undoes a copy or a move.
+
+On the command line: `tableau page modifier`, `page numeroter`, `page copier`, `page deplacer` (see
+[Command line](17-ligne-de-commande.md)).
 
 ## Importing {#importer}
 

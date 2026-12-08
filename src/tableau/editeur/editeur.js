@@ -503,7 +503,7 @@ const T = {
     r_rien_a_retablir: "Rien à rétablir", annule: "Annulé : {o}", retabli: "Rétabli : {o}",
     op_ajouter: "Ajouter", op_supprimer: "Supprimer", op_deplacer: "Déplacer", op_pivoter: "Pivoter", op_modifier: "Modifier",
     op_coller: "Coller", op_couper: "Couper", op_dupliquer: "Dupliquer", op_page: "la page {p}",
-    op_fusionner: "Fusionner", op_importer: "Importer", op_cli: "{o} (ligne de commande)",
+    op_fusionner: "Fusionner", op_importer: "Importer", op_numeroter: "Numéroter", op_copier: "Copier", op_cli: "{o} (ligne de commande)",
     r_presse_papiers_vide: "Presse-papiers vide", r_rien_a_copier: "Aucun objet sélectionné sur la page",
     a_mode_insertion: "Mode d'insertion…", mode_insertion_texte: "Repères des appareils collés",
     mode_insertion_mode: "Mode", insertion_inchanges: "Ne pas modifier", insertion_numeroter: "Numéroter",
@@ -608,6 +608,28 @@ const T = {
     a_surligner_potentiel: "Surligner le potentiel", a_potentiel_navigateur: "Ouvrir dans le navigateur des potentiels",
     a_supprimer_segment: "Supprimer le segment", a_quitter_outil: "Terminer l'outil", a_proprietes_page: "Propriétés de la page…",
     a_inserer: "Insérer", a_ouvrir_page: "Ouvrir", a_ouvrir_page_onglet: "Ouvrir dans un nouvel onglet", a_renommer_page: "Renommer…",
+    a_couper_pages: "Couper les pages", a_copier_pages: "Copier les pages", a_coller_pages: "Coller les pages…",
+    a_numeroter_pages: "Numéroter les pages…", r_presse_pages_vide: "Aucune page copiée ou coupée",
+    r_page_rapport_seule: "Une page de rapport naît de son rapport",
+    pages_en_presse: "{n} page(s) {m} : Coller les pages sur une structure ou une page de l'arborescence",
+    pages_mode_copiees: "copiée(s)", pages_mode_coupees: "coupée(s)", pages_choisies_n: "{n} page(s) choisie(s) (Maj+clic)",
+    proprietes_page_titre: "Propriétés de la page {p}", cartouche_page: "Cadre (cartouche)",
+    proprietes_libres: "Propriétés libres", proprietes_libres_aide: "nom=valeur, séparées par « ; » (nom= : retirée)",
+    appareils_suivent: "Les appareils de la page suivent sa structure", page_proprietes_ecrites: "Page {p} modifiée",
+    appareils_suivis: "Appareils qui ont suivi : {l}", type_page_aide: "Le type ne change que sur une page sans contenu de schéma",
+    numeroter_pages_titre: "Numéroter les pages", portee_pages: "Pages", portee_selection: "Pages choisies ({n})",
+    portee_structure: "Structure {s}", portee_projet: "Tout le projet", debut_numero: "Valeur de départ", pas_numero: "Pas",
+    garder_intervalle: "Garder l'intervalle", garder_intervalle_aide: "1, 2, 3, 8 depuis 2 → 2, 3, 4, 9 (le pas est ignoré)",
+    garder_texte: "Garder le texte", sous_pages: "Sous-pages (10a, 10.1)", sous_pages_garder: "Garder",
+    sous_pages_numeroter: "Numéroter à la suite", sous_pages_principales: "Changer en pages principales",
+    par_structure: "Par structure", apercu_resultat: "Aperçu du résultat",
+    apercu_pages_titre: "Aperçu : {n} page(s), {c} changée(s)", apercu_conflit: "* nom déjà pris : rien n'est écrit tant qu'il en reste",
+    pages_numerotees: "{n} page(s) numérotée(s)", coller_pages_titre: "Coller {n} page(s) : adapter la structure",
+    structure_cible: "Structure d'arrivée", structure_cible_aide: "Ses aspects remplacent ceux de chaque page (=A2 : =A1+S01 → =A2+S01)",
+    premier_numero: "Premier numéro", premier_numero_aide: "Vide : à la suite de la structure (copie) ou numéro gardé (déplacement)",
+    numeros_pages: "Numéros, un par page", numeros_pages_aide: "Séparés par des virgules, dans l'ordre des pages ; vide : par le premier numéro",
+    insertion_nouveaux: "Renuméroter si le repère est pris", pages_collees: "{n} page(s) copiée(s)", pages_deplacees: "{n} page(s) déplacée(s)",
+    repere_renumerotes: "renumérotés : {l}",
     a_nouvelle_page_avant: "Nouvelle page avant…", a_nouvelle_page_apres: "Nouvelle page après…", a_exporter_pdf_structure: "PDF de la structure",
     a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte",
     a_placer_page: "Placer sur la page", a_placer_implantation: "Placer sur l'implantation", a_ajouter_bornes: "Ajouter des bornes…",
@@ -1096,7 +1118,7 @@ const T = {
     r_rien_a_retablir: "Nichts wiederherzustellen", annule: "Rückgängig gemacht: {o}", retabli: "Wiederhergestellt: {o}",
     op_ajouter: "Hinzufügen", op_supprimer: "Löschen", op_deplacer: "Verschieben", op_pivoter: "Drehen", op_modifier: "Ändern",
     op_coller: "Einfügen", op_couper: "Ausschneiden", op_dupliquer: "Duplizieren", op_page: "Seite {p}",
-    op_fusionner: "Zusammenführen", op_importer: "Importieren", op_cli: "{o} (Befehlszeile)",
+    op_fusionner: "Zusammenführen", op_importer: "Importieren", op_numeroter: "Nummerieren", op_copier: "Kopieren", op_cli: "{o} (Befehlszeile)",
     r_presse_papiers_vide: "Zwischenablage leer", r_rien_a_copier: "Kein Objekt auf der Seite ausgewählt",
     a_mode_insertion: "Einfügemodus…", mode_insertion_texte: "Kennzeichen der eingefügten Betriebsmittel",
     mode_insertion_mode: "Modus", insertion_inchanges: "Nicht verändern", insertion_numeroter: "Nummerieren",
@@ -1199,6 +1221,28 @@ const T = {
     a_surligner_potentiel: "Potenzial hervorheben", a_potentiel_navigateur: "Im Potenzial-Navigator öffnen",
     a_supprimer_segment: "Segment löschen", a_quitter_outil: "Werkzeug beenden", a_proprietes_page: "Seiteneigenschaften…",
     a_inserer: "Einfügen", a_ouvrir_page: "Öffnen", a_ouvrir_page_onglet: "In neuem Tab öffnen", a_renommer_page: "Umbenennen…",
+    a_couper_pages: "Seiten ausschneiden", a_copier_pages: "Seiten kopieren", a_coller_pages: "Seiten einfügen…",
+    a_numeroter_pages: "Seiten nummerieren…", r_presse_pages_vide: "Keine Seite kopiert oder ausgeschnitten",
+    r_page_rapport_seule: "Eine Auswertungsseite entsteht aus ihrer Auswertung",
+    pages_en_presse: "{n} Seite(n) {m}: Seiten einfügen auf einer Struktur oder Seite des Baums",
+    pages_mode_copiees: "kopiert", pages_mode_coupees: "ausgeschnitten", pages_choisies_n: "{n} Seite(n) gewählt (Umschalt+Klick)",
+    proprietes_page_titre: "Seiteneigenschaften {p}", cartouche_page: "Plotrahmen",
+    proprietes_libres: "Freie Eigenschaften", proprietes_libres_aide: "Name=Wert, getrennt durch «;» (leerer Wert: entfernt)",
+    appareils_suivent: "Die Betriebsmittel der Seite folgen ihrer Struktur", page_proprietes_ecrites: "Seite {p} geändert",
+    appareils_suivis: "Mitgenommene Betriebsmittel: {l}", type_page_aide: "Der Seitentyp wechselt nur auf einer Seite ohne Schaltplaninhalt",
+    numeroter_pages_titre: "Seiten nummerieren", portee_pages: "Seiten", portee_selection: "Gewählte Seiten ({n})",
+    portee_structure: "Struktur {s}", portee_projet: "Ganzes Projekt", debut_numero: "Startwert", pas_numero: "Schrittweite",
+    garder_intervalle: "Intervall beibehalten", garder_intervalle_aide: "1, 2, 3, 8 ab 2 → 2, 3, 4, 9 (die Schrittweite wird ignoriert)",
+    garder_texte: "Text beibehalten", sous_pages: "Unterseiten (10a, 10.1)", sous_pages_garder: "Beibehalten",
+    sous_pages_numeroter: "Fortlaufend nummerieren", sous_pages_principales: "In Hauptseiten umwandeln",
+    par_structure: "Strukturorientiert", apercu_resultat: "Vorschau des Ergebnisses",
+    apercu_pages_titre: "Vorschau: {n} Seite(n), {c} geändert", apercu_conflit: "* Name schon vergeben: nichts wird geschrieben, solange einer bleibt",
+    pages_numerotees: "{n} Seite(n) nummeriert", coller_pages_titre: "{n} Seite(n) einfügen: Struktur anpassen",
+    structure_cible: "Zielstruktur", structure_cible_aide: "Ihre Strukturkennzeichen ersetzen die jeder Seite (=A2: =A1+S01 → =A2+S01)",
+    premier_numero: "Erste Seitennummer", premier_numero_aide: "Leer: anhängen in der Struktur (Kopie) oder Nummer beibehalten (Verschieben)",
+    numeros_pages: "Nummern, eine pro Seite", numeros_pages_aide: "Durch Kommas getrennt, in der Reihenfolge der Seiten; leer: ab der ersten Nummer",
+    insertion_nouveaux: "Neu nummerieren, wenn das Kennzeichen vergeben ist", pages_collees: "{n} Seite(n) kopiert", pages_deplacees: "{n} Seite(n) verschoben",
+    repere_renumerotes: "neu nummeriert: {l}",
     a_nouvelle_page_avant: "Neue Seite davor…", a_nouvelle_page_apres: "Neue Seite danach…", a_exporter_pdf_structure: "PDF der Struktur",
     a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen",
     a_placer_page: "Auf der Seite platzieren", a_placer_implantation: "Im Montageaufbau platzieren", a_ajouter_bornes: "Klemmen hinzufügen…",
@@ -1686,7 +1730,7 @@ const T = {
     r_rien_a_retablir: "Nothing to redo", annule: "Undone: {o}", retabli: "Redone: {o}",
     op_ajouter: "Add", op_supprimer: "Delete", op_deplacer: "Move", op_pivoter: "Rotate", op_modifier: "Change",
     op_coller: "Paste", op_couper: "Cut", op_dupliquer: "Duplicate", op_page: "page {p}",
-    op_fusionner: "Merge", op_importer: "Import", op_cli: "{o} (command line)",
+    op_fusionner: "Merge", op_importer: "Import", op_numeroter: "Number", op_copier: "Copy", op_cli: "{o} (command line)",
     r_presse_papiers_vide: "Clipboard empty", r_rien_a_copier: "No object selected on the page",
     a_mode_insertion: "Insert mode…", mode_insertion_texte: "Device tags of the pasted devices",
     mode_insertion_mode: "Mode", insertion_inchanges: "Do not change", insertion_numeroter: "Number",
@@ -1787,6 +1831,28 @@ const T = {
     a_surligner_potentiel: "Highlight potential", a_potentiel_navigateur: "Open in the potential navigator",
     a_supprimer_segment: "Delete segment", a_quitter_outil: "End tool", a_proprietes_page: "Page properties…",
     a_inserer: "Insert", a_ouvrir_page: "Open", a_ouvrir_page_onglet: "Open in a new tab", a_renommer_page: "Rename…",
+    a_couper_pages: "Cut pages", a_copier_pages: "Copy pages", a_coller_pages: "Paste pages…",
+    a_numeroter_pages: "Number pages…", r_presse_pages_vide: "No page copied or cut",
+    r_page_rapport_seule: "A report page comes from its report",
+    pages_en_presse: "{n} page(s) {m}: Paste pages on a structure or a page of the tree",
+    pages_mode_copiees: "copied", pages_mode_coupees: "cut", pages_choisies_n: "{n} page(s) chosen (Shift+click)",
+    proprietes_page_titre: "Page properties {p}", cartouche_page: "Plot frame",
+    proprietes_libres: "Free properties", proprietes_libres_aide: "name=value, separated by semicolons (empty value: removed)",
+    appareils_suivent: "The page's devices follow its structure", page_proprietes_ecrites: "Page {p} changed",
+    appareils_suivis: "Devices that followed: {l}", type_page_aide: "The type only changes on a page without schematic content",
+    numeroter_pages_titre: "Number pages", portee_pages: "Pages", portee_selection: "Chosen pages ({n})",
+    portee_structure: "Structure {s}", portee_projet: "Whole project", debut_numero: "Start value", pas_numero: "Increment",
+    garder_intervalle: "Keep interval", garder_intervalle_aide: "1, 2, 3, 8 from 2 → 2, 3, 4, 9 (the increment is ignored)",
+    garder_texte: "Keep text", sous_pages: "Subpages (10a, 10.1)", sous_pages_garder: "Retain",
+    sous_pages_numeroter: "Number consecutively", sous_pages_principales: "Convert into main pages",
+    par_structure: "Structure-oriented", apercu_resultat: "Preview of result",
+    apercu_pages_titre: "Preview: {n} page(s), {c} changed", apercu_conflit: "* name already taken: nothing is written while one remains",
+    pages_numerotees: "{n} page(s) numbered", coller_pages_titre: "Paste {n} page(s): adapt structure",
+    structure_cible: "Target structure", structure_cible_aide: "Its identifiers replace those of each page (=A2: =A1+S01 → =A2+S01)",
+    premier_numero: "First number", premier_numero_aide: "Empty: appended to the structure (copy) or number kept (move)",
+    numeros_pages: "Numbers, one per page", numeros_pages_aide: "Separated by commas, in page order; empty: from the first number",
+    insertion_nouveaux: "Renumber if the tag is taken", pages_collees: "{n} page(s) copied", pages_deplacees: "{n} page(s) moved",
+    repere_renumerotes: "renumbered: {l}",
     a_nouvelle_page_avant: "New page before…", a_nouvelle_page_apres: "New page after…", a_exporter_pdf_structure: "PDF of the structure",
     a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card",
     a_placer_page: "Place on the page", a_placer_implantation: "Place in the panel layout", a_ajouter_bornes: "Add terminals…",
@@ -2184,6 +2250,15 @@ const ACTIONS = {
                                                             faire: (o) => window.open(`/projets/${etat.projet}/pdf?structure=${encodeURIComponent(o.page.structure)}`, "_blank") }),
   exporter_dxf_page: ctx("a_exporter_dxf_page", { faire: (o) => { window.location.href = `/pages/${o.page.id}.dxf`; } }),
   supprimer_page_objet: ctx("a_supprimer_page", { ecriture: true, danger: true, faire: (o) => supprimerPage(o.page) }),
+  // Presse-papiers des pages (navigateur de pages d'EPLAN) : couper ou copier les pages visées (Maj+clic : plusieurs),
+  // coller sur un niveau de structure ou une page (fenêtre « adapter la structure », aperçu des noms d'arrivée).
+  couper_pages: ctx("a_couper_pages", { ecriture: true, actif: (o) => pagesVisees(o).some((p) => !p.rapport), raison: "r_page_rapport_seule",
+                                        faire: (o) => pagesEnPresse(o, "couper") }),
+  copier_pages: ctx("a_copier_pages", { actif: (o) => pagesVisees(o).some((p) => !p.rapport), raison: "r_page_rapport_seule",
+                                        faire: (o) => pagesEnPresse(o, "copier") }),
+  coller_pages: ctx("a_coller_pages", { ecriture: true, actif: () => !!etat.pressePages?.ids.length, raison: "r_presse_pages_vide",
+                                        faire: (o) => collerPages(o) }),
+  numeroter_pages: { cle: "a_numeroter_pages", ecriture: true, ...SANS_PROJET, faire: (o) => numeroterPages(o) },
   // Appareils, fonctions et lignes des navigateurs
   ouvrir_bornier: ctx("a_ouvrir_bornier", { visible: (o) => o?.genre === "bornier", faire: (o) => ouvrirBornier(o.ap.id) }),
   ouvrir_cable_appareil: ctx("a_ouvrir_cable", { visible: (o) => o?.genre === "cable", faire: (o) => montrerCable(o.ap.id) }),
@@ -2280,7 +2355,7 @@ const MENUS = [
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
-    "structures", "revisions", "rapports", "|", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "creer_projet_base"] },
+    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "creer_projet_base"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
@@ -2334,7 +2409,10 @@ const MENUS_CONTEXTUELS = {
                     "zoom_ajuster", "zoom_avant", "zoom_arriere", "|", "page_precedente", "page_suivante"],
   // Arborescence des pages et onglets des pages ouvertes
   page: () => ["ouvrir_page", "ouvrir_page_onglet", "|", "renommer_page", "proprietes_page", "|", "nouvelle_page_avant",
-               "nouvelle_page_apres", "|", "decaler_textes", "|", { cle: "a_exporter", sous: ["exporter_pdf_page", "exporter_pdf_structure", "exporter_dxf_page"] }, "|", "supprimer_page_objet"],
+               "nouvelle_page_apres", "|", "couper_pages", "copier_pages", "coller_pages", "|", "numeroter_pages", "decaler_textes", "|",
+               { cle: "a_exporter", sous: ["exporter_pdf_page", "exporter_pdf_structure", "exporter_dxf_page"] }, "|", "supprimer_page_objet"],
+  // Niveau de structure de l'arborescence des pages
+  structure_pages: () => ["coller_pages", "numeroter_pages", "|", "exporter_pdf_structure"],
   onglet: () => ["ouvrir_page", "|", "fermer_onglet", "fermer_autres_onglets", "|", "deplacer_onglet_gauche", "deplacer_onglet_droite", "|",
                  "renommer_page", "proprietes_page"],
   // Navigateurs
@@ -11273,6 +11351,9 @@ function afficherArbrePages() {
     ligne.querySelector(".nombre").textContent = String(liste.length);
     ligne.onclick = () => basculerGroupe(li);
     li.setAttribute("aria-label", `${structure}${desc ? " " + desc : ""}, ${t("pages_n", { n: liste.length })}`);
+    // Niveau de structure (« Seitennavigator » d'EPLAN) : coller les pages copiées ou coupées, numéroter ses pages.
+    li._contexte = () => ({ type: "structure_pages", objet: { type: "structure_pages", structure: structure === "—" ? "" : structure,
+                                                             pages: liste, page: liste[0], entete: { titre: structure, sous: t("pages_n", { n: liste.length }) } } });
     const sous = document.createElement("ul");
     sous.setAttribute("role", "group");
     for (const p of liste) {
@@ -11288,7 +11369,10 @@ function afficherArbrePages() {
       it.querySelector(".nom").textContent = nom;
       it.setAttribute("aria-label", `${p.nom_complet} ${nom}`);
       it.dataset.bulle = `${p.nom_complet} — ${nom}`;
-      it.onclick = (ev) => { ev.stopPropagation(); ouvrirPageOnglet(p.id, ev.ctrlKey || ev.metaKey); };
+      it.classList.toggle("choisie", pagesChoisies().has(p.id));
+      it.classList.toggle("coupee", etat.pressePages?.mode === "couper" && etat.pressePages.ids.includes(p.id));
+      // Maj+clic : choisir plusieurs pages (couper, copier, numéroter), comme la sélection multiple du navigateur d'EPLAN.
+      it.onclick = (ev) => { ev.stopPropagation(); if (ev.shiftKey) choisirPageArbre(p.id); else ouvrirPageOnglet(p.id, ev.ctrlKey || ev.metaKey); };
       it.onauxclick = (ev) => { if (ev.button === 1) { ev.preventDefault(); ev.stopPropagation(); ouvrirPageOnglet(p.id, true); } };
       it.onmousedown = (ev) => { if (ev.button === 1) ev.preventDefault(); };
       it._contexte = () => ({ type: "page", objet: { type: "page", page: p, entete: { titre: p.nom_complet, sous: nom } } });
@@ -11318,7 +11402,11 @@ function toucheArbre(ev) {
   const it = visibles[i], groupe = it.getAttribute("aria-level") === "1";
   const aller = (x) => { if (!x) return; for (const y of visibles) y.tabIndex = -1; x.tabIndex = 0; x.focus(); };
   const k = ev.key;
-  if (k === "ArrowDown") aller(visibles[i + 1]);
+  // Presse-papiers des pages au clavier (Ctrl+X, Ctrl+C, Ctrl+V) et choix de plusieurs pages (Maj+Espace).
+  const cmd = (ev.ctrlKey || ev.metaKey) && !ev.altKey ? { x: "couper_pages", c: "copier_pages", v: "coller_pages" }[k.toLowerCase()] : null;
+  if (cmd) executer(cmd, it._contexte?.()?.objet);
+  else if (k === " " && ev.shiftKey && !groupe) choisirPageArbre(it.dataset.page);
+  else if (k === "ArrowDown") aller(visibles[i + 1]);
   else if (k === "ArrowUp") aller(visibles[i - 1]);
   else if (k === "Home") aller(visibles[0]);
   else if (k === "End") aller(visibles.at(-1));
@@ -11996,15 +12084,6 @@ function montrerProprietes() {
   $("#bloc-proprietes").scrollIntoView({ block: "nearest" });
 }
 
-/** Propriétés de la page (arborescence, onglet, zone vide) : la page ouverte, sans sélection, et ses propriétés. */
-async function proprietesPage(page) {
-  if (page && page.id !== etat.page) await choisirPage(page.id);
-  etat.selection = null;
-  etat.selectionPlus = [];
-  marquerSelection();
-  montrerProprietes();
-}
-
 /** Câble (panneau du câble, dans les propriétés) : ouvert et montré. */
 async function montrerCable(id) {
   await ouvrirCable(id);
@@ -12174,6 +12253,199 @@ async function renommerPage(p) {
     { nom: "nom", libelle: t("nom_page"), valeur: p.nom || "" }] });
   if (v === null || v.nom === (p.nom || "")) return;
   if (await ecrire(`/pages/${p.id}`, "PATCH", { nom: v.nom })) message(() => t("page_renommee", { p: p.nom_complet }));
+}
+
+// --- gestion des pages (navigateur de pages d'EPLAN) : propriétés, numéroter, couper, copier, coller ----------------
+
+/** Pages choisies dans l'arborescence (Maj+clic), pour couper, copier ou numéroter plusieurs pages. */
+function pagesChoisies() {
+  if (!etat.pagesChoisies || etat.pagesChoisies.projet !== etat.projet) etat.pagesChoisies = Object.assign(new Set(), { projet: etat.projet });
+  return etat.pagesChoisies;
+}
+
+function choisirPageArbre(id) {
+  const c = pagesChoisies();
+  if (c.has(id)) c.delete(id); else c.add(id);
+  // la page ouverte fait partie du premier choix (Maj+clic sur une autre page : les deux)
+  if (c.size === 1 && etat.page && !c.has(etat.page) && id !== etat.page && c.has(id)) c.add(etat.page);
+  afficherArbrePages();
+  message(() => t("pages_choisies_n", { n: c.size }));
+}
+
+/** Pages visées par une action de l'arborescence : celles d'un niveau de structure ; les pages choisies si la page
+ *  visée en est ; sinon la page visée (ou ouverte). */
+function pagesVisees(o) {
+  const toutes = etat.schema?.pages || [];
+  if (o?.type === "structure_pages") return o.pages || [];
+  const p = o?.page || pageCourante();
+  if (!p) return [];
+  const c = pagesChoisies();
+  return c.has(p.id) ? toutes.filter((x) => c.has(x.id)) : [p];
+}
+
+/** `nom=valeur ; nom=valeur` → objet (une valeur vide retire la propriété). */
+function lireProprietesLibres(texte) {
+  const r = {};
+  for (const morceau of String(texte || "").split(";")) {
+    const i = morceau.indexOf("=");
+    if (i > 0) r[morceau.slice(0, i).trim()] = morceau.slice(i + 1).trim();
+  }
+  return r;
+}
+
+/** Propriétés de la page (« Seiteneigenschaften » d'EPLAN) : une page de rapport, ou en lecture seule, se montre
+ *  dans le panneau Propriétés ; sinon la fenêtre des propriétés : numéro, structure, description, type, cadre,
+ *  formulaire, échelle et vue, propriétés libres ; les appareils de la page suivent sa structure. */
+async function proprietesPage(page) {
+  const p = page || pageCourante();
+  if (p && etat.ecriture && !p.rapport && !(p.verrou && !p.verrou.a_moi)) return modifierProprietesPage(p);
+  if (page && page.id !== etat.page) await choisirPage(page.id);
+  etat.selection = null;
+  etat.selectionPlus = [];
+  marquerSelection();
+  montrerProprietes();
+}
+
+async function modifierProprietesPage(p) {
+  const projet = etat.schema.projet;
+  const types = projet.types_page || ["multipolaire"];
+  const gardes = (projet.formulaires || []).filter((x) => x.usage === "garde");
+  const libres = Object.entries(p.proprietes || {}).map(([k, v]) => `${k}=${v}`).join("; ");
+  const impl = (x) => x.type === "implantation";
+  const v = await saisir({ titre: t("proprietes_page_titre", { p: p.nom_complet }), champs: [
+    { nom: "numero", libelle: t("numero_page"), valeur: p.numero, requis: true },
+    { nom: "structure", libelle: t("structure_page"), valeur: p.structure || "", suggestions: structuresConnues(), aide: t("structure_aide") },
+    { nom: "nom", libelle: t("nom_page"), valeur: p.nom || "" },
+    { nom: "type", libelle: t("type_page"), type: "liste", valeur: p.type, aide: t("type_page_aide"),
+      options: types.map((x) => ({ valeur: x, libelle: t(`type_page_${x}`) })) },
+    { nom: "cartouche", libelle: t("cartouche_page"), type: "liste", valeur: p.cartouche || "",
+      options: (projet.cartouches || []).map((x) => ({ valeur: x, libelle: x })) },
+    ...(gardes.length ? [{ nom: "formulaire", libelle: t("formulaire_garde"), type: "liste", aide: t("seulement_garde"),
+                           valeur: p.formulaire || gardes[0].code, options: gardes.map((g) => ({ valeur: g.code, libelle: g.libelle })) }] : []),
+    { nom: "echelle", libelle: t("echelle_page"), valeur: p.echelle || "1:1", aide: t("seulement_implantation"),
+      motif: /^\d+([.,]\d+)?(\s*:\s*\d+([.,]\d+)?)?$/ },
+    { nom: "vue", libelle: t("vue"), type: "liste", valeur: p.vue || "face", aide: t("seulement_implantation"),
+      options: ["face", "porte", "gauche", "droite"].map((x) => ({ valeur: x, libelle: t(`vue_${x}`) })) },
+    { nom: "proprietes", libelle: t("proprietes_libres"), valeur: libres, aide: t("proprietes_libres_aide") },
+    { nom: "suivre", libelle: t("appareils_suivent"), type: "case", valeur: true },
+  ], envoyer: async (x) => {
+    const corps = {};
+    if (x.numero !== p.numero) corps.numero = x.numero;
+    if (x.structure !== (p.structure || "")) corps.structure = x.structure;
+    if (x.nom !== (p.nom || "")) corps.nom = x.nom;
+    if (x.type !== p.type) corps.type = x.type;
+    if (x.cartouche && x.cartouche !== p.cartouche) corps.cartouche = x.cartouche;
+    if (x.type === "garde" && x.formulaire && (x.formulaire !== p.formulaire || x.type !== p.type)) corps.formulaire = x.formulaire;
+    if (impl(x)) {
+      if (x.echelle !== (p.echelle || "1:1")) corps.echelle = x.echelle;
+      if (x.vue !== (p.vue || "face")) corps.vue = x.vue;
+    }
+    const avant = p.proprietes || {}, apres = lireProprietesLibres(x.proprietes);
+    const props = { ...Object.fromEntries(Object.keys(avant).filter((k) => !(k in apres)).map((k) => [k, ""])), ...apres };
+    if (Object.entries(props).some(([k, val]) => (avant[k] ?? "") !== val)) corps.proprietes = props;
+    if (!Object.keys(corps).length) return null;
+    corps.suivre = x.suivre;
+    let r;
+    try {
+      r = await api(`/pages/${p.id}`, { method: "PATCH", body: corps });
+    } catch (e) { return typeof texteRefus(e) === "function" ? texteRefus(e)() : e.message; }
+    await recharger();
+    message(() => [t("page_proprietes_ecrites", { p: (r.pages || [])[0]?.nom_complet || p.nom_complet }),
+                   ...(r.appareils?.length ? [t("appareils_suivis", { l: r.appareils.map((a) => `${a.avant} → ${a.apres}`).join(", ") })] : [])].join(" — "));
+    return null;
+  } });
+  return v;
+}
+
+/** Lignes d'un aperçu (avant → après), `*` devant un nom déjà pris, comme l'aperçu de la numérotation d'EPLAN. */
+function texteApercuPages(lignes) {
+  return lignes.map((x) => `${x.conflit ? "* " : "  "}${x.avant}  →  ${x.apres}`).join("\n")
+    + (lignes.some((x) => x.conflit) ? `\n\n${t("apercu_conflit")}` : "");
+}
+
+/** Montre l'aperçu ; vrai si l'utilisateur valide (impossible tant qu'un nom est déjà pris). */
+async function confirmerApercuPages(r, ok) {
+  const c = r.lignes.filter((x) => x.change).length;
+  return (await saisir({ titre: t("apercu_pages_titre", { n: r.lignes.length, c }), texte: texteApercuPages(r.lignes),
+                         ok: r.conflits ? t("ok") : ok, annuler: r.conflits ? null : t("annuler") })) !== null && !r.conflits;
+}
+
+/** Numéroter les pages (« Seiten nummerieren » d'EPLAN) : pages choisies, une structure ou tout le projet ; départ,
+ *  pas, intervalle, texte, sous-pages, par structure ; aperçu avant → après (noms pris marqués), puis écriture. */
+async function numeroterPages(o) {
+  const visees = o?.type === "page" || o?.type === "structure_pages" ? pagesVisees(o) : [];
+  const portees = [
+    ...(visees.length && o?.type === "page" ? [{ valeur: "selection", libelle: t("portee_selection", { n: visees.length }) }] : []),
+    ...(o?.type === "structure_pages" ? [{ valeur: "selection", libelle: t("portee_structure", { s: o.structure || "—" }) }] : []),
+    { valeur: "projet", libelle: t("portee_projet") }];
+  const v = await saisir({ titre: t("numeroter_pages_titre"), champs: [
+    { nom: "portee", libelle: t("portee_pages"), type: "liste", valeur: portees[0].valeur, options: portees },
+    { nom: "debut", libelle: t("debut_numero"), valeur: "1", requis: true, motif: /^\d+$/ },
+    { nom: "pas", libelle: t("pas_numero"), valeur: "1", requis: true, motif: /^[1-9]\d*$/ },
+    { nom: "garder_intervalle", libelle: t("garder_intervalle"), type: "case", valeur: false, aide: t("garder_intervalle_aide") },
+    { nom: "garder_texte", libelle: t("garder_texte"), type: "case", valeur: true },
+    { nom: "sous_pages", libelle: t("sous_pages"), type: "liste", valeur: "garder",
+      options: ["garder", "numeroter", "principales"].map((x) => ({ valeur: x, libelle: t(`sous_pages_${x}`) })) },
+    { nom: "par_structure", libelle: t("par_structure"), type: "case", valeur: true },
+    { nom: "apercu", libelle: t("apercu_resultat"), type: "case", valeur: true }] });
+  if (v === null) return;
+  const corps = { debut: +v.debut, pas: +v.pas, garder_intervalle: v.garder_intervalle, garder_texte: v.garder_texte,
+                  sous_pages: v.sous_pages, par_structure: v.par_structure,
+                  ...(v.portee === "selection" ? { pages: visees.map((p) => p.id) } : {}) };
+  let a;
+  try { a = await api(`/projets/${etat.projet}/numeroter-pages`, { method: "POST", body: { ...corps, simuler: true } }); }
+  catch (e) { message(e.message, true); return; }
+  if ((v.apercu || a.conflits) && !(await confirmerApercuPages(a, t("a_numeroter_pages").replace(/…$/, "")))) return;
+  const r = await enOperation("numeroter", () => ecrire(`/projets/${etat.projet}/numeroter-pages`, "POST", corps));
+  if (r) message(() => t("pages_numerotees", { n: r.changees }));
+}
+
+/** Couper ou copier des pages : retenues pour « Coller les pages » (les pages coupées restent jusqu'au collage). */
+function pagesEnPresse(o, mode) {
+  const ids = pagesVisees(o).filter((p) => !p.rapport).map((p) => p.id);
+  if (!ids.length) return;
+  etat.pressePages = { mode, ids, projet: etat.projet };
+  afficherArbrePages();
+  message(() => t("pages_en_presse", { n: ids.length, m: t(mode === "couper" ? "pages_mode_coupees" : "pages_mode_copiees") }));
+}
+
+/** Coller les pages copiées ou coupées sur un niveau de structure (ou la structure d'une page) : fenêtre « adapter la
+ *  structure » d'EPLAN (structure d'arrivée, premier numéro ou numéros page par page, mode d'insertion des repères),
+ *  aperçu des noms d'arrivée, puis copie (ou déplacement) en une opération. */
+async function collerPages(o) {
+  const pp = etat.pressePages;
+  if (!pp?.ids.length || pp.projet !== etat.projet) { message(() => t("r_presse_pages_vide"), true); return; }
+  const sources = (etat.schema?.pages || []).filter((p) => pp.ids.includes(p.id));
+  if (!sources.length) { etat.pressePages = null; message(() => t("r_presse_pages_vide"), true); return; }
+  const cible = o?.type === "structure_pages" ? o.structure : o?.page?.structure ?? sources[0].structure ?? "";
+  const copie = pp.mode === "copier";
+  const v = await saisir({ titre: t("coller_pages_titre", { n: sources.length }),
+                           texte: sources.map((p) => p.nom_complet).join(", "), champs: [
+    { nom: "structure", libelle: t("structure_cible"), valeur: cible, suggestions: structuresConnues(), aide: t("structure_cible_aide") },
+    { nom: "numero", libelle: t("premier_numero"), valeur: "", motif: /^\d+$/, aide: t("premier_numero_aide") },
+    { nom: "numeros", libelle: t("numeros_pages"), valeur: "", aide: t("numeros_pages_aide") },
+    ...(copie ? [{ nom: "appareils", libelle: t("mode_insertion_texte"), type: "liste", valeur: "nouveaux",
+                   options: ["nouveaux", ...MODES_INSERTION].map((x) => ({ valeur: x, libelle: t(`insertion_${x}`) })) }] : []),
+    { nom: "apercu", libelle: t("apercu_resultat"), type: "case", valeur: true }] });
+  if (v === null) return;
+  const numeros = v.numeros ? v.numeros.split(",").map((x) => x.trim()) : null;
+  const corps = { pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null,
+                  ...(numeros ? { numeros } : {}), ...(copie ? { appareils: v.appareils } : {}) };
+  const chemin = `/projets/${etat.projet}/${copie ? "copier" : "deplacer"}-pages`;
+  let a;
+  try { a = await api(chemin, { method: "POST", body: { ...corps, simuler: true } }); }
+  catch (e) { message(e.message, true); return; }
+  if ((v.apercu || a.conflits) && !(await confirmerApercuPages(a, t("a_coller_pages").replace(/…$/, "")))) return;
+  const r = await enOperation(copie ? "copier" : "deplacer", () => ecrire(chemin, "POST", corps));
+  if (!r) return;
+  if (!copie) etat.pressePages = null;
+  pagesChoisies().clear();
+  afficherArbrePages();
+  const renum = (r.renumerotations || []).map((x) => `${x.avant} → ${x.apres}`).join(", ");
+  message(() => [t(copie ? "pages_collees" : "pages_deplacees", { n: r.pages.length }),
+                 ...(renum ? [t("repere_renumerotes", { l: renum })] : []),
+                 ...(r.appareils?.length && !copie ? [t("appareils_suivis", { l: r.appareils.map((x) => `${x.avant} → ${x.apres}`).join(", ") })] : [])].join(" — "));
+  if (copie && r.pages[0]) await choisirPage(r.pages[0].id);
 }
 
 /** Liste au clavier (navigateur en arbre, objets d'implantation, macros insérées) : un seul arrêt de tabulation,
