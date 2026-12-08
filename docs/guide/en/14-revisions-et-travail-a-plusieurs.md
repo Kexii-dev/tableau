@@ -90,7 +90,7 @@ example at the end of a review.
 
 A reviewer without tableau can annotate the PDF of the project:
 
-1. export the project as PDF (**File › Export › PDF…**) and send it;
+1. export the project as PDF (**File › Export › Project PDF**) and send it;
 2. the reviewer adds notes, rectangles, highlights or polygons in a PDF reader (Acrobat Reader, Okular, the Firefox
    reader…), then sends the file back;
 3. **Tools › Comments › Comments from a reviewed PDF…** (or **File › Import**) takes over the annotations as comments,

@@ -91,7 +91,7 @@ ceux de l'état choisi (ou tous), par exemple à la fin d'une relecture.
 
 Un relecteur sans tableau peut annoter le PDF du projet :
 
-1. exportez le projet en PDF (**Fichier › Exporter › PDF…**) et envoyez-le ;
+1. exportez le projet en PDF (**Fichier › Exporter › PDF du projet**) et envoyez-le ;
 2. le relecteur ajoute ses notes, rectangles, surlignages ou polygones dans son lecteur PDF (Acrobat Reader,
    Okular, le lecteur de Firefox…), puis renvoie le fichier ;
 3. **Outils › Commentaires › Commentaires d'un PDF relu…** (ou **Fichier › Importer**) reprend ses annotations comme

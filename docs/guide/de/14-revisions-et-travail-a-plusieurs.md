@@ -93,7 +93,7 @@ alle) auf einmal, zum Beispiel am Ende einer Prüfung.
 
 Ein Prüfer ohne tableau kann das PDF des Projekts kommentieren:
 
-1. das Projekt als PDF exportieren (**Datei › Exportieren › PDF…**) und verschicken;
+1. das Projekt als PDF exportieren (**Datei › Exportieren › PDF des Projekts**) und verschicken;
 2. der Prüfer setzt Notizen, Rechtecke, Hervorhebungen oder Polygone in seinem PDF-Leser (Acrobat Reader, Okular, den
    PDF-Leser von Firefox…) und schickt die Datei zurück;
 3. **Extras › Kommentare › Kommentare aus einem geprüften PDF…** (oder **Datei › Importieren**) übernimmt seine
