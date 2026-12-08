@@ -217,6 +217,8 @@ _REGLES: tuple[RegleControle, ...] = (
        "connection line running over a connection point it does not connect"),
     _r("schema.textes", "schema", A, "textes qui se chevauchent", "Überlappende Texte", "overlapping texts"),
     _r("schema.interruption", "schema", A, "interruption de liaison orpheline", "Verwaiste Unterbrechungsstelle", "orphan interruption point"),
+    _r("schema.interruption_etoile", "schema", A, "plusieurs sources d'étoile pour une même interruption",
+       "Mehrere Sternquellen für eine Unterbrechungsstelle", "several star sources for one interruption point"),
     _r("schema.non_raccorde", "schema", A, "point de connexion non raccordé", "Nicht angeschlossener Anschlusspunkt", "connection point not connected"),
     _r("schema.non_represente", "schema", I, "appareil sans représentation", "Betriebsmittel ohne Darstellung", "device without representation"),
     _r("macro.bord_double", "schema", E, "bord de macro en double (nom et variante)", "Makrokasten doppelt (Name und Variante)", "duplicate macro box (name and variant)"),

@@ -148,14 +148,22 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         extremites.append({**base, "extremite": "A", "ici": c.a.designation, "texte": c.b.designation})
         extremites.append({**base, "extremite": "B", "ici": c.b.designation, "texte": c.a.designation})
 
+    from tableau.db.depot_automates_liste import points_raccordes
+
+    raccordes = points_raccordes(sc, projet)  # « Angeschlossener SPS-Anschluss » d'EPLAN
     bornes, rangee, appareils, borniers = [], [], [], []
     for ap in sorted(projet.appareils, key=lambda a: a.repere):
         if not garde(ap.repere):
             continue
         article = next((af.article for f in ap.principales for af in f.articles), None)
+        pts = raccordes.get(ap.id, [])
         appareils.append({"structure": texte_structure(ap), "repere": ap.repere, "identifiant": ap.identifiant,
                           "libelle": texte_langue(ap.libelle, langue, defaut), "proprietes": ap.proprietes,
-                          "article": article.cle if article else None, "reference": article.reference if article else None})
+                          "article": article.cle if article else None, "reference": article.reference if article else None,
+                          "point_automate": ", ".join(f.repere for f in pts) or None,
+                          "adresse_automate": ", ".join(f.adresse for f in pts if f.adresse) or None,
+                          "mnemonique_automate": ", ".join(f.mnemonique for f in pts if f.mnemonique) or None,
+                          "texte_automate": ", ".join(t for f in pts if (t := texte_langue(f.libelle, langue, defaut))) or None})
         if not any(f.type == "borne" for f in ap.fonctions):
             continue
         par_id = {str(f.id): f for f in ap.fonctions}

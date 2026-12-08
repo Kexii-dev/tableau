@@ -79,7 +79,7 @@ Optionen stehen in `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
 | `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten |
+| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern) |
 | `potentiel lister`, `modifier` | die Potenziale |
 | `macro lister`, `inserer`, `inserees`, `actualiser` | ein Makro einfügen und seine Einfügungen verfolgen (siehe [Makros](07-macros.md)) |
 | `macro rattacher`, `oublier` | einen Inhalt mit seinem Makro verknüpfen oder davon lösen |
@@ -101,7 +101,8 @@ Optionen stehen in `--help`.
 | `automate ajouter`, `regler`, `changer-article` | die SPS-Karten |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, Stationen und Bustopologie |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | Anschlüsse, Adressen, E/A-Liste |
-| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV, oder Zuordnungsliste SDF, SEQ, ASC |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | Zuordnungsliste für das SPS-Programm; symbolische Adressen per Zielverfolgung; SPS-Ein-/Ausgänge verschieben |
 
 ### Aufbau und Fertigung {#implantation-et-fabrication}
 

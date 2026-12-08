@@ -364,7 +364,7 @@ def test_textes_interruption_sans_chevauchement(session, projet, direction):
     p2 = creer_page(session, projet, "2", "Commande pompe", DOC)
     ajouter_interruption(session, p1, "+24VDC", 357.5, 160, "gauche")
     ajouter_interruption(session, p1, "+24VDC", 360, 120, "droite")  # deux renvois : `/1.7 /1.8` sur la page 2
-    i = ajouter_interruption(session, p2, "+24VDC", 172.5, 75, direction)
+    i = ajouter_interruption(session, p2, "+24VDC", 172.5, 75, direction, tous_renvois=True)
     sc = calculer_schema(session, projet)
     assert len(sc.renvois_interruption[i.id]) == 2
     g = next(e for e in ET.fromstring(rendre_page(p2, sc, editeur=True)).iter()

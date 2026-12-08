@@ -38,6 +38,9 @@
   aspects donnés remplacent ceux de chaque page (`=A2` : les pages de `=A1+S01` vont en `=A2+S01`) ; numéros :
   donnés page par page, ou à partir d'un premier numéro et d'un pas, ou « nom de page automatique » (à la suite de
   la plus haute page de la structure d'arrivée).
+  **Entre projets** (`source`, lot B9) : les pages d'un autre projet du même profil (même bibliothèque d'articles et
+  de symboles) se copient de même dans le projet, comme EPLAN copie des pages d'un projet ouvert dans un autre ; le
+  projet source n'est que lu. Le déplacement reste dans un projet (EPLAN ne coupe pas d'un projet vers un autre).
 
 - **Déplacer des pages** (`deplacer_pages`, couper puis coller dans l'arborescence) : la même fenêtre, sans copie :
   la structure et, au besoin, le numéro changent ; les numéros sont gardés s'ils sont libres à l'arrivée.
@@ -450,9 +453,20 @@ def _plus_haut(projet_pages: Iterable[Page], structure: str) -> int:
     return max((n for n in nums if n is not None), default=0)
 
 
+def _projet_source(projet: Projet, source: Projet | None) -> Projet:
+    """Projet d'où viennent les pages copiées : le projet lui-même, ou un autre projet du même profil."""
+    if source is None or source.id == projet.id:
+        return projet
+    if source.profil_id != projet.profil_id:
+        raise ErreurDepot(msg("refus.pages.autre_profil", source=source.code, projet=projet.code))
+    return source
+
+
 def _planifier(session: Session, projet: Projet, pages: Iterable[Page], structure: str | Mapping[str, str] | None, numero: Any,
-               pas: int, numeros: list[str] | None, garder: bool, restent: Iterable[Page]) -> list[LignePage]:
-    sources = _verifier_pages(pages, projet)
+               pas: int, numeros: list[str] | None, garder: bool, restent: Iterable[Page],
+               source: Projet | None = None) -> list[LignePage]:
+    source = _projet_source(projet, source)
+    sources = _verifier_pages(pages, source)
     if not sources:
         raise ErreurDepot(msg("refus.pages.aucune"))
     remplace = _lire_cible(structure or None)
@@ -465,7 +479,7 @@ def _planifier(session: Session, projet: Projet, pages: Iterable[Page], structur
     if numeros is not None and len(numeros) != len(sources):
         raise ErreurDepot(msg("refus.pages.numeros", n=len(numeros), pages=len(sources)))
     restent = list(restent)
-    rangs = {x.id: i for i, x in enumerate(pages_du_projet(session, projet))}
+    rangs = {x.id: i for i, x in enumerate(pages_du_projet(session, source))}
     ordre = sorted(sources, key=lambda p: rangs[p.id])
     if numeros is not None:  # donnés dans l'ordre des pages passées, comme la table de la fenêtre
         ordre = sources
@@ -495,9 +509,12 @@ def _planifier(session: Session, projet: Projet, pages: Iterable[Page], structur
 
 
 def planifier_copie(session: Session, projet: Projet, pages: Iterable[Page], structure: str | Mapping[str, str] | None = None,
-                    numero: Any = None, pas: int = 1, numeros: list[str] | None = None) -> list[LignePage]:
-    """Aperçu de la copie (fenêtre « Struktur anpassen ») : une ligne par page copiée, nom d'arrivée et conflit."""
-    return _planifier(session, projet, pages, structure, numero, pas, numeros, False, pages_du_projet(session, projet))
+                    numero: Any = None, pas: int = 1, numeros: list[str] | None = None,
+                    source: Projet | None = None) -> list[LignePage]:
+    """Aperçu de la copie (fenêtre « Struktur anpassen ») : une ligne par page copiée, nom d'arrivée et conflit ;
+    `source` : projet des pages copiées s'il n'est pas `projet` (même profil)."""
+    return _planifier(session, projet, pages, structure, numero, pas, numeros, False, pages_du_projet(session, projet),
+                      source)
 
 
 def planifier_deplacement(session: Session, projet: Projet, pages: Iterable[Page], structure: str | Mapping[str, str] | None = None,
@@ -546,8 +563,9 @@ def _origine(page: Page) -> dict[str, Appareil]:
 
 def copier_pages(session: Session, projet: Projet, pages: Iterable[Page], structure: str | Mapping[str, str] | None = None,
                  numero: Any = None, pas: int = 1, numeros: list[str] | None = None, appareils: str = "nouveaux",
-                 types: Collection[str] | None = None, prefixe: bool = False) -> RapportCopie:
-    """Copie les pages avec leur contenu (voir le module). `appareils` : mode d'insertion des repères — `nouveaux`
+                 types: Collection[str] | None = None, prefixe: bool = False, source: Projet | None = None) -> RapportCopie:
+    """Copie les pages avec leur contenu (voir le module) ; `source` : projet des pages s'il n'est pas `projet` (copie
+    entre projets du même profil). `appareils` : mode d'insertion des repères — `nouveaux`
     (défaut : renumérotés s'ils sont pris), `inchanges`, `numeroter`, `marquer` (fenêtre « Einfügemodus » d'EPLAN) ;
     `types`, `prefixe` : comme `coller`. Rien n'est écrit en cas de refus."""
     from tableau.bibliotheque.schema import Macro
@@ -557,7 +575,7 @@ def copier_pages(session: Session, projet: Projet, pages: Iterable[Page], struct
     if appareils not in modes:
         raise ErreurDepot(msg("presse_papiers.mode", mode=appareils, liste=", ".join(modes)))
     numerotation = Numerotation(modes[appareils], frozenset(TYPES_NUMEROTES if types is None else types), bool(prefixe))
-    lignes = planifier_copie(session, projet, pages, structure, numero, pas, numeros)
+    lignes = planifier_copie(session, projet, pages, structure, numero, pas, numeros, source)
     conflits = [x.apres for x in lignes if x.conflit]
     if conflits:
         raise ErreurDepot(msg("refus.pages.conflit", liste=", ".join(dict.fromkeys(conflits))))

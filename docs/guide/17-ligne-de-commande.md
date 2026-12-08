@@ -79,7 +79,7 @@ chaque option est dans `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | numéros, lignes de liaison, points de définition, ordre au nœud |
+| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | numéros, lignes de liaison, points de définition, ordre au nœud, renvois d'interruption (chaîne, étoile) |
 | `potentiel lister`, `modifier` | les potentiels |
 | `macro lister`, `inserer`, `inserees`, `actualiser` | insérer une macro et suivre ses insertions (voir [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | lier un contenu à sa macro, ou l'en détacher |
@@ -101,7 +101,8 @@ chaque option est dans `--help`.
 | `automate ajouter`, `regler`, `changer-article` | les cartes d'automate |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations et topologie de bus |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, adresses, liste des entrées-sorties |
-| `automate aml`, `importer-aml`, `mnemoniques` | échange AutomationML ; table de mnémoniques en CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | échange AutomationML ; table de mnémoniques en CSV, ou liste d'affectation SDF, SEQ, ASC |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | liste d'affectation pour le logiciel d'automate ; mnémoniques par suivi des cibles ; déplacer des entrées-sorties |
 
 ### Implantation et fabrication
 

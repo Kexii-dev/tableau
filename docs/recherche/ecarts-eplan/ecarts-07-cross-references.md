@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 15 | 15 | 8 | 11 | 2 | 51 | 0 | 2 | 21 |
+| 17 | 13 | 8 | 11 | 2 | 51 | 0 | 0 | 21 |
 
 ## Écarts et points non vérifiés
 
@@ -17,8 +17,6 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-07-005 | Composant hors du cadre : pas de colonne | Colonne ramenée à la plus proche | ◐ | C | `Cadre.colonne` borne l'indice (`schemas/geometrie.py`) au lieu d'omettre la colonne |
 | E-07-008 | Ordre par désignation de point (numériques d'abord) | Ordre de tri non relevé | ? | - | tri des renvois non retrouvé dans `db/depot_schemas.py` lors de cette lecture ; à tester sur un appareil à contacts `13` et `A1` |
 | E-07-011 | Seulement le premier renvoi par type de représentation | Toujours la liste complète | ❌ | C | pas de réglage |
-| E-07-017 | Renvoi en étoile (une source, les autres pointent vers elle) | Chaque interruption liste toutes les autres | ◐ | B | `renvois_interruption` (`db/depot_schemas.py` l. 1814) : pas de source désignée, pas de mode étoile |
-| E-07-018 | Renvoi en chaîne (1→2, 3→4…) | Même calcul « tous vers tous » | ◐ | B | pas de mode chaîne ; sur un potentiel traversant beaucoup de pages, la liste s'allonge |
 | E-07-019 | Réglages d'affichage des interruptions (ligne, colonne, nombre) | Renvois posés côte à côte | ◐ | C | `_renvois_cote_a_cote`, `schemas/rendu.py` ; pas de matrice réglable |
 | E-07-025 | Renvoi vers la liste des repères | Absent | ❌ | C | pas de renvoi imprimé vers une page de rapport |
 | E-07-026 | Renvois avec la plaque de montage (implantation) | Navigation seulement | ◐ | C | « Aller à » schéma ↔ implantation (guide `10-implantation-3d-fabrication.md`) ; pas de renvoi imprimé sur les pages |
@@ -54,6 +52,8 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 - E-07-013 : Effet du renvoi de paire sur les renvois principaux (inventaire § 4)
 - E-07-014 : Paire impossible entre types de pages : vues d'ensemble (`appareil vue-ensemble`, page `vue_ensemble`)
 - E-07-016 : Interruptions de même nom se renvoient (`Interruption.cle`, `db/schemas.py`)
+- E-07-017 : Renvoi en étoile (lot B9 : `Interruption.source_etoile`, `partenaires_interruption` de `db/depot_schemas.py`, menu contextuel « Source d'étoile », `tableau liaisons interruption --etoile`)
+- E-07-018 : Renvoi en chaîne, défaut (lot B9 : paires dans l'ordre des pages ; « Afficher tous les renvois » `tous_renvois` sur la première flèche ; pas de limite d'une par page)
 - E-07-024 : Renvois automate (vue d'ensemble ↔ schéma) (vue d'ensemble automate, inventaire § 4)
 - E-07-030 : Composition d'un renvoi (repère, page, colonne/ligne) (`renvoi`, `Reperage.renvoi`, structure ajoutée quand elle diffère)
 - E-07-045 : Grille du cadre, base des renvois (gabarit de cartouche, `schemas/geometrie.py`)

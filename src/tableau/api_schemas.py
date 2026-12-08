@@ -44,7 +44,9 @@ automates (`POST|GET /projets/{id}/automates`, liste des entrées-sorties d'une 
 `POST /appareils/{id}/points_automate`, saisie d'un point `PATCH /points_automate/{id}`, `POST /projets/{id}/adresser`,
 vue d'ensemble automate `POST /pages/{id}/vue_ensemble`, configuration en AutomationML
 `GET /projets/{id}/automates.aml`, import AutomationML `POST /projets/{id}/automates.aml` (corps : le fichier,
-`?simuler=true`, `?station=`, `?changer_articles=true`), import d'une table de mnémoniques `POST /projets/{id}/mnemoniques`,
+`?simuler=true`, `?station=`, `?changer_articles=true`), import d'une table de mnémoniques ou d'une liste d'affectation SDF, SEQ, ASC
+`POST /projets/{id}/mnemoniques`, liste d'affectation `GET /projets/{id}/liste_affectation`, mnémoniques automatiques
+`POST /projets/{id}/mnemoniques_automatiques`, déplacer des entrées-sorties `POST /projets/{id}/deplacer_points_automate`,
 import d'appareils d'un tableur `POST /projets/{id}/appareils_tableur[/apercu]` (corps : le fichier ; `?format=`,
 `?affectation=` JSON, `?schema=`, `?enregistrer=`, `?simuler=true`), conception thermique `GET /projets/{id}/thermique`,
 réglages par CPU `GET /projets/{id}/stations` et `PATCH /projets/{id}/stations/{station}` (`cpu`, `format`), changement
@@ -2202,11 +2204,59 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.post("/projets/{ident}/mnemoniques")
     def mnemoniques(ident: str, s: E, corps: B) -> dict[str, Any]:
-        """Import d'une table de mnémoniques (csv). Corps : `contenu` (texte csv : adresse, mnémonique, texte
-        de fonction), `station`, `simuler`, `remplacer`, `forcer`."""
-        return da.importer_mnemoniques(s, projet_entier(s, ident), str(corps.get("contenu") or ""),
-                                       corps.get("station") or None, not corps.get("simuler"),
-                                       bool(corps.get("remplacer")), bool(corps.get("forcer")))
+        """Import d'une table de mnémoniques (csv) ou d'une liste d'affectation (SDF, SEQ, ASC de STEP 7). Corps :
+        `contenu` (texte) ou `contenu_base64` (octets du fichier, pour l'ASC en OEM 852), `format` (`csv`, `sdf`,
+        `seq`, `asc` ; défaut : l'extension de `nom`, sinon deviné), `nom`, `station`, `simuler`, `remplacer`, `forcer`."""
+        from tableau.db.depot_automates_liste import decoder_base64, format_de, importer_liste
+
+        contenu: str | bytes = (decoder_base64(str(corps["contenu_base64"])) if corps.get("contenu_base64")
+                                else str(corps.get("contenu") or ""))
+        fmt = corps.get("format") or format_de(corps.get("nom"), contenu)
+        if fmt == "csv":
+            return da.importer_mnemoniques(s, projet_entier(s, ident), contenu, corps.get("station") or None,
+                                           not corps.get("simuler"), bool(corps.get("remplacer")), bool(corps.get("forcer")))
+        return importer_liste(s, projet_entier(s, ident), contenu, fmt, corps.get("nom"), corps.get("station") or None,
+                              not corps.get("simuler"), bool(corps.get("remplacer")), bool(corps.get("forcer")))
+
+    @app.get("/projets/{ident}/liste_affectation")
+    def liste_affectation(ident: str, s: L, format: str = "sdf", station: str | None = None, cpu: str | None = None) -> Response:
+        """Liste d'affectation pour le logiciel d'automate : `format` `sdf`, `seq`, `asc` (STEP 7) ou `csv`, d'une
+        station (`station`) ou d'une CPU (`cpu`)."""
+        from tableau.db.depot_automates_liste import exporter_liste
+
+        p = objet(s, Projet, ident)
+        contenu = exporter_liste(p, format, station or None, cpu or None)
+        nom = f"Affectation_{p.code}{'_' + station if station else ''}.{format}"
+        return Response(contenu, media_type="text/csv" if format == "csv" else "text/plain",
+                        headers={"content-disposition": piece_jointe(nom)})
+
+    @app.post("/projets/{ident}/mnemoniques_automatiques")
+    def mnemoniques_automatiques(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Mnémoniques par suivi des cibles. Corps : `points` (ids des points ; défaut : tous, de la station
+        `station` si donnée), `format` (défaut `{nom}`), `remplacer`, `simuler`."""
+        from tableau.db.depot_automates_liste import FORMAT_MNEMONIQUE
+        from tableau.db.depot_automates_liste import mnemoniques_automatiques as auto
+
+        p = projet_entier(s, ident)
+        ids = corps.get("points") or []
+        points = [objet(s, Fonction, str(x)) for x in ids] or None
+        if points and any(f.appareil.projet_id != p.id for f in points):
+            raise refus_http(422, "api.points_projet")
+        return auto(s, p, points, corps.get("station") or None, str(corps.get("format") or FORMAT_MNEMONIQUE),
+                    bool(corps.get("remplacer")), not corps.get("simuler"))
+
+    @app.post("/projets/{ident}/deplacer_points_automate")
+    def deplacer_points_automate(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Déplace les entrées-sorties d'un point automate vers un autre (« SPS-Ein-/Ausgänge verschieben »).
+        Corps : `source`, `cible` (ids des points), `voie` (toute la voie)."""
+        from tableau.db.depot_automates_liste import deplacer_points
+
+        p = projet_entier(s, ident)
+        a, b = objet(s, Fonction, str(corps.get("source"))), objet(s, Fonction, str(corps.get("cible")))
+        if a.appareil.projet_id != p.id or b.appareil.projet_id != p.id:
+            raise refus_http(422, "api.points_projet")
+        paires = deplacer_points(s, a, b, bool(corps.get("voie")))
+        return {"paires": [{"source": x, "cible": y} for x, y in paires]}
 
     @app.post("/projets/{ident}/appareils_tableur/apercu")
     def apercu_appareils_tableur(ident: str, s: L, contenu: Annotated[bytes, Body(media_type="application/octet-stream")],
@@ -3145,7 +3195,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.post("/pages/{ident}/interruptions")
     def nouvelle_interruption(ident: str, s: E, corps: B) -> dict[str, str]:
         return ok(ds.ajouter_interruption(s, objet(s, Page, ident), str(corps.get("cle", "")), nombre(corps, "x"), nombre(corps, "y"),
-                                          corps.get("direction", "gauche")))
+                                          corps.get("direction", "gauche"), bool(corps.get("source_etoile")),
+                                          bool(corps.get("tous_renvois"))))
 
     @app.post("/pages/{ident}/definitions")
     def nouvelle_definition(ident: str, s: E, corps: B) -> dict[str, str]:
@@ -3451,11 +3502,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return {"simulation": simuler, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes),
                 "bloquees": sum(x.bloquee is not None for x in lignes), "changees": sum(x.change for x in lignes)}
 
-    def _plan_copie(s: Session, ident: str, corps: dict[str, Any]) -> tuple[Projet, list[Page], dict[str, Any]]:
+    def _plan_copie(s: Session, ident: str, corps: dict[str, Any], source: bool = False) -> tuple[Projet, list[Page], dict[str, Any]]:
         p = objet(s, Projet, ident)
-        pages = _pages_corps(s, p, corps)
-        return p, pages, {"structure": _texte_ou_rien(corps, "structure"), "numero": _texte_ou_rien(corps, "numero"),
-                          "pas": _entier(corps, "pas", 1), "numeros": _numeros(corps)}
+        plan: dict[str, Any] = {"structure": _texte_ou_rien(corps, "structure"), "numero": _texte_ou_rien(corps, "numero"),
+                                "pas": _entier(corps, "pas", 1), "numeros": _numeros(corps)}
+        if source and corps.get("source") not in (None, "", ident):  # copie depuis un autre projet (lu seulement)
+            src = objet(s, Projet, str(corps["source"]))
+            return p, _pages_corps(s, src, corps), {**plan, "source": src}
+        return p, _pages_corps(s, p, corps), plan
 
     @app.post("/projets/{ident}/copier-pages")
     def copier_pages(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -3463,10 +3517,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         d'EPLAN) : `pages` (ids ou noms), `structure` (aspects qui remplacent ceux de chaque page : `=A2`), `numero`
         (premier numéro ; absent : à la suite de la plus haute page de la structure d'arrivée), `pas`, `numeros`
         (numéro de chaque page, dans l'ordre de `pages`), `appareils`, `types`, `prefixe` (mode d'insertion des repères,
-        comme `coller`), `simuler` (aperçu des noms d'arrivée). Une seule opération à annuler."""
+        comme `coller`), `simuler` (aperçu des noms d'arrivée) ; `source` : projet des pages (id), s'il n'est pas celui
+        de l'adresse — copie entre projets du même profil, le projet source n'est que lu. Une seule opération à
+        annuler."""
         from tableau.db import depot_pages as dpg
 
-        p, pages, plan = _plan_copie(s, ident, corps)
+        p, pages, plan = _plan_copie(s, ident, corps, source=True)
         if corps.get("simuler"):
             lignes = dpg.planifier_copie(s, p, pages, **plan)
             return {"simulation": True, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes)}
@@ -3626,6 +3682,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 if corps["direction"] not in ("haut", "bas", "gauche", "droite"):
                     raise ErreurDepot(msg("refus.api_schemas.modifier"))
                 o.direction = corps["direction"]
+            for champ in ("source_etoile", "tous_renvois"):  # renvoi en étoile ou en chaîne (`partenaires_interruption`)
+                if champ in corps:
+                    setattr(o, champ, bool(corps[champ]))
         if isinstance(o, ObjetGraphique):
             if "contenu" in corps or "textes" in corps:
                 ds.modifier_texte(s, o, corps.get("contenu") if "contenu" in corps else None,

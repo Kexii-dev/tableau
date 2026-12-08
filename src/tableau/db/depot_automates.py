@@ -1848,7 +1848,7 @@ def _lignes_csv(contenu: str | bytes, delimiteur: str | None = None) -> list[dic
 
 def importer_mnemoniques(session: Session, projet: Projet, contenu: str | bytes, station: str | None = None,
                          appliquer: bool = True, remplacer: bool = False, forcer: bool = False,
-                         delimiteur: str | None = None) -> dict[str, Any]:
+                         delimiteur: str | None = None, lignes: Sequence[Mapping[str, str]] | None = None) -> dict[str, Any]:
     """Importe une table de mnémoniques (`adresse` → `mnemonique`, `texte` de fonction), comme l'import de
     la table d'affectation d'EPLAN depuis le logiciel d'automate.
 
@@ -1856,25 +1856,29 @@ def importer_mnemoniques(session: Session, projet: Projet, contenu: str | bytes,
     `station` si donnée). Rapport : `appliques`, `ignores` (adresse inconnue, rien à changer) et `conflits`
     (adresse vide ou en double, mnémonique déjà saisi — sauf `remplacer` — ou déjà porté par un autre
     point). **Rien n'est écrit** si un conflit subsiste (sauf `forcer`) ou si `appliquer` est faux
-    (simulation) : le rapport dit `ecrit`."""
+    (simulation) : le rapport dit `ecrit`. `lignes` : lignes déjà lues (`{adresse, mnemonique, texte}`, liste
+    d'affectation SDF, SEQ, ASC : `depot_automates_liste`) à la place du csv. Une adresse sans `%` (STEP 7) retrouve
+    le point dont l'adresse en a un."""
     from tableau.db.nomenclature import texte_langue
 
     points: dict[str, list[Fonction]] = {}
+    sans_pourcent: dict[str, list[Fonction]] = {}
     mnemoniques: dict[str, Fonction] = {}
     for carte in cartes(projet, station):
         for f in points_automate_de(carte):
             if f.adresse:
                 points.setdefault(_normaliser(f.adresse), []).append(f)
+                sans_pourcent.setdefault(_normaliser(f.adresse).lstrip("%"), []).append(f)
             if f.mnemonique:
                 mnemoniques.setdefault(f.mnemonique.casefold(), f)
     appliques, ignores, conflits, prevus = [], [], [], []
     vus: dict[str, int] = {}
-    for n, ligne in enumerate(_lignes_csv(contenu, delimiteur), 1):
+    for n, ligne in enumerate(_lignes_csv(contenu, delimiteur) if lignes is None else lignes, 1):
         base = {"ligne": n, "adresse": ligne["adresse"], "mnemonique": ligne["mnemonique"]}
         if not ligne["adresse"]:
             conflits.append({**base, "motif": "adresse vide"})
             continue
-        fs = points.get(_normaliser(ligne["adresse"]), [])
+        fs = points.get(_normaliser(ligne["adresse"])) or sans_pourcent.get(_normaliser(ligne["adresse"]).lstrip("%"), [])
         if not fs:
             ignores.append({**base, "motif": "adresse inconnue"})
             continue
@@ -1900,7 +1904,8 @@ def importer_mnemoniques(session: Session, projet: Projet, contenu: str | bytes,
         change = {}
         if mnemonique and mnemonique != f.mnemonique:
             change["mnemonique"] = mnemonique
-        if texte and texte != texte_langue(f.libelle, projet.langue):
+        # Texte égal aux espaces près : gardé (les exports retirent ses sauts de ligne, comme EPLAN).
+        if texte and " ".join(texte.split()) != " ".join((texte_langue(f.libelle, projet.langue) or "").split()):
             change["texte"] = texte
         if not change:
             ignores.append({**detail, "motif": "rien à changer"})

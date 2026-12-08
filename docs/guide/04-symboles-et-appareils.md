@@ -227,6 +227,28 @@ la liste de ses points avec adresse, mnémonique et texte de fonction. « Adress
 « Station » règle la CPU, le châssis et l'emplacement, « Vue d'ensemble… » pose la vue d'ensemble de la carte sur une
 page. Les ports de bus se relient depuis le navigateur de bus.
 
+**Navigateur automate** (Fenêtre › Navigateurs, ou Projet › Automates) : tous les points automate du projet, toutes
+cartes et toutes CPU, avec station, CPU, châssis, emplacement, adresse, mnémonique, texte de fonction, voie et
+raccordement. Trier par carte, adresse, voie ou châssis donne les vues du navigateur SPS d'EPLAN ; double-clic sur un
+point pour saisir son adresse, son mnémonique, son texte ou sa voie. Sur la sélection :
+
+- **Mnémoniques automatiques** : depuis chaque point, tableau suit les liaisons à travers bornes et fiches jusqu'au
+  capteur ou à l'actionneur raccordé et en fait le mnémonique. Le format prend `{nom}` (`B1`, défaut),
+  `{identifiant}` (`-B1`), `{repere}`, `{point}`, `{adresse}`, `{carte}` ; les caractères spéciaux deviennent `_`.
+  Un mnémonique déjà saisi est gardé (sauf « Remplacer »), un doublon dans la station est signalé sans être écrit.
+- **Déplacer les E/S** (« SPS-Ein-/Ausgänge verschieben » d'EPLAN) : le mnémonique, le texte de fonction et les
+  représentations du schéma passent sur un autre point de même type de signal (deux points choisis s'échangent) ;
+  l'adresse et la voie restent au point physique, la vue d'ensemble garde la carte. « Toute la voie » déplace tous
+  les points d'une voie vers une autre voie de même composition. Un point dessiné dans la boîte d'automate ne change
+  pas de carte (dessinez-le seul, par son symbole).
+
+**Liste d'affectation** (Projet › Automates) : « Exporter la liste d'affectation » écrit la liste pour le logiciel
+d'automate en SDF, SEQ ou ASC (STEP 7) ou en csv ; « Importer une liste d'affectation » relit ces formats et
+rapproche chaque ligne d'un point par son adresse (rapport appliqué / ignoré / conflit avant d'écrire). Exporter,
+compléter dans le logiciel d'automate puis réimporter synchronise les mnémoniques et les textes. Dans les
+formulaires de rapport, la collection `appareils` donne pour chaque appareil le point automate raccordé
+(`point_automate`, `adresse_automate`, `mnemonique_automate`, `texte_automate`).
+
 ## Supprimer un appareil
 
 <kbd>Suppr</kbd> sur un symbole ne supprime que ce symbole. Pour supprimer l'appareil entier, avec tous ses symboles :

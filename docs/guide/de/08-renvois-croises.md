@@ -28,6 +28,22 @@ Stücklistenzeile.
 ## Unterbrechungspunkte {#interruptions}
 
 Zwei Unterbrechungspunkte mit demselben Namen verweisen aufeinander (siehe [Verbindungen](05-liaisons-et-potentiels.md#interruptions)).
+Kommt ein Name auf mehr als zwei Seiten vor, gibt es wie in EPLAN zwei Querverweisarten:
+
+- **Kettenquerverweis** (Standard): die Unterbrechungspunkte bilden Paare in der Reihenfolge der Seiten, dann von
+  links nach rechts — der erste mit dem zweiten, der dritte mit dem vierten… Ein letzter ohne Partner verweist auf den
+  vorhergehenden.
+- **Sternquerverweis**: Rechtsklick auf einen Unterbrechungspunkt › «Sternquelle». Er listet alle anderen auf, die
+  nur noch auf ihn verweisen. Eine Sternquelle pro Name: gibt es mehrere, zählt die erste, und die Prüfung
+  `schema.interruption_etoile` meldet die anderen. Abwählen ergibt wieder die Kette.
+
+«Alle Querverweise anzeigen» (gleiches Menü) lässt einen Unterbrechungspunkt alle anderen seines Namens auflisten,
+unabhängig von der Art — nützlich am ersten Pfeil einer Kette. In der Befehlszeile:
+`tableau liaisons interruption PROFIL PROJET PAGE X Y --etoile oui|non --tous oui|non` (mit `--cle` wird der Punkt
+gesetzt, wenn er fehlt) zeigt die Querverweise des ganzen Namens.
+
+Vor dieser Version erstellte Projekte behalten ihre Querverweise «alle auf alle»: ihre Unterbrechungspunkte, deren
+Name mehr als zweimal vorkommt, haben «Alle Querverweise anzeigen» erhalten.
 
 ## Über die Querverweise navigieren {#naviguer-par-les-renvois}
 

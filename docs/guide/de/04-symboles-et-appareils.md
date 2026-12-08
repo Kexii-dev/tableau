@@ -227,6 +227,29 @@ die Liste ihrer Anschlüsse mit Adresse, symbolischer Adresse und Funktionstext.
 fortlaufend, «Station» stellt CPU, Baugruppenträger und Steckplatz ein, «Übersicht…» setzt die Übersicht der Karte
 auf eine Seite. Die Busports werden im Bus-Navigator verbunden.
 
+**SPS-Navigator** (Fenster › Navigatoren, oder Projekt › SPS): alle SPS-Anschlüsse des Projekts, aller Karten und
+aller CPUs, mit Station, CPU, Baugruppenträger, Steckplatz, Adresse, symbolischer Adresse, Funktionstext, Kanal und
+Verbindung. Sortieren nach Karte, Adresse, Kanal oder Baugruppenträger ergibt die Ansichten des SPS-Navigators von
+EPLAN; Doppelklick auf einen Anschluss, um Adresse, symbolische Adresse, Text oder Kanal einzugeben. Auf der Auswahl:
+
+- **Automatische symbolische Adressen**: von jedem Anschluss aus verfolgt tableau die Verbindungen über Klemmen und
+  Stecker bis zum angeschlossenen Sensor oder Aktor und macht daraus die symbolische Adresse. Das Format nimmt
+  `{nom}` (`B1`, Vorgabe), `{identifiant}` (`-B1`), `{repere}`, `{point}`, `{adresse}`, `{carte}`; Sonderzeichen werden
+  zu `_`. Eine schon eingegebene symbolische Adresse bleibt (ausser «Ersetzen»), ein Duplikat in der Station wird
+  gemeldet und nicht geschrieben.
+- **SPS-Ein-/Ausgänge verschieben**: symbolische Adresse, Funktionstext und die Darstellungen im Schaltplan gehen auf
+  einen anderen Anschluss gleichen Signaltyps über (zwei gewählte Anschlüsse werden getauscht); Adresse und Kanal
+  bleiben am physischen Anschluss, die Übersicht behält die Karte. «Ganzer Kanal» verschiebt alle Anschlüsse eines
+  Kanals in einen gleich aufgebauten Kanal. Ein im SPS-Kasten dargestellter Anschluss wechselt nicht die Karte
+  (einzeln über sein Symbol darstellen).
+
+**Zuordnungsliste** (Projekt › SPS): «Zuordnungsliste exportieren» schreibt die Liste für das SPS-Programm als SDF,
+SEQ oder ASC (STEP 7) oder als CSV; «Zuordnungsliste importieren» liest diese Formate und gleicht jede Zeile über ihre
+Adresse mit einem Anschluss ab (Bericht angewendet / ignoriert / Konflikt vor dem Schreiben). Exportieren, im
+SPS-Programm ergänzen und wieder importieren synchronisiert symbolische Adressen und Texte. In den
+Auswertungsformularen liefert die Sammlung `appareils` für jedes Betriebsmittel den angeschlossenen SPS-Anschluss
+(`point_automate`, `adresse_automate`, `mnemonique_automate`, `texte_automate`).
+
 ## Ein Betriebsmittel löschen {#supprimer-un-appareil}
 
 <kbd>Entf</kbd> auf einem Symbol löscht nur dieses Symbol. Um das ganze Betriebsmittel mit allen seinen Symbolen zu

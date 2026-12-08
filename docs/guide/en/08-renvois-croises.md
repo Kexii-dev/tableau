@@ -27,6 +27,21 @@ representation, which refers back to it. It creates neither a connection nor a s
 ## Interruption points {#interruptions}
 
 Two interruption points with the same key refer to each other (see [Connections](05-liaisons-et-potentiels.md#interruptions)).
+When a key appears on more than two pages, there are two cross-reference types, as in EPLAN:
+
+- **Chain** (default): the points pair up in page order, then from left to right — the first with the second, the
+  third with the fourth… A last one left alone refers to the one before it.
+- **Star**: right-click an interruption point › "Star source". It lists all the others, which refer only to it. One
+  star source per key: if there are several, the first counts and the `schema.interruption_etoile` check reports the
+  others. Clearing the box makes a chain again.
+
+"Display all cross-references" (same menu) makes a point list all the others of its key, whatever the type — useful
+on the first arrow of a chain. On the command line:
+`tableau liaisons interruption PROFILE PROJECT PAGE X Y --etoile oui|non --tous oui|non` (with `--cle`, places the
+point if it does not exist) shows the cross-references of the whole key.
+
+Projects created before this version keep their "all to all" cross-references: their interruption points whose key
+appears more than twice have received "Display all cross-references".
 
 ## Navigating through cross-references {#naviguer-par-les-renvois}
 

@@ -167,6 +167,11 @@ structure, it stays (`=A2-K1`). A device shown on several copied pages is create
 changes the structure and number of the pages; their devices follow, as in the page properties. A single
 <kbd>Ctrl+Z</kbd> undoes a copy or a move.
 
+**From one project to another**: copy the pages, open another project of the same profile (same parts and symbol
+library), then **Paste pages…**: the same window copies them into this project, with their devices; the original
+project is not changed. Cut pages are pasted only into their own project. On the command line:
+`tableau page copier PROFILE TARGET_PROJECT PAGE… --depuis SOURCE_PROJECT`.
+
 On the command line: `tableau page modifier`, `page numeroter`, `page copier`, `page deplacer` (see
 [Command line](17-ligne-de-commande.md)).
 
