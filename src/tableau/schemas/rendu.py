@@ -60,7 +60,7 @@ from html import escape
 from typing import Any
 
 from tableau.bibliotheque.svg import contenu_sur
-from tableau.constats import dans_les_langues
+from tableau.constats import dans_les_langues, msg
 from tableau.db.depot_schemas import (
     SchemaCalcule,
     cadre,
@@ -144,6 +144,8 @@ STYLE = """
 .impl text.chemin-txt{fill:#7d3cc8}
 .impl .cote{stroke:#00488c;fill:none}
 .impl text.cote-txt{fill:#00488c}
+.impl .legende-armoire{pointer-events:none}
+.impl text.legende-entete{font-weight:bold}
 .unifilaire{fill:none;stroke:#000;stroke-linecap:round}
 .unifilaire text{stroke:none;fill:#000}
 .conducteurs{font:2.5px sans-serif;fill:#000}
@@ -1345,7 +1347,7 @@ def _texte_echelle(page: Page) -> str:
 def _implantation(page: Page, c, editeur: bool) -> str:
     """Vue de face à l'échelle : coordonnées réelles (mm) dans un groupe mis à l'échelle ; traits et textes
     restent à leur taille papier (multipliés par l'échelle)."""
-    from tableau.db.depot_implantation import NOMS, NOMS_VUE, echelle, repere_place, vue
+    from tableau.db.depot_implantation import NOMS, NOMS_VUE, echelle, mode_legende, numeros_legende, repere_place, vue
 
     e = echelle(page)
     ox, oy = c.x0, c.y0
@@ -1367,9 +1369,69 @@ def _implantation(page: Page, c, editeur: bool) -> str:
         out.append(_accessoire_implantation(a, e, trait, NOMS))
     if editeur:
         out.append(_degagements_implantation(page, e, trait))
+    numeros = numeros_legende(page)  # légende d'armoire : le numéro de position remplace le repère
     for q in sorted(page.placements_implantation, key=lambda q: (q.y, q.x)):
-        out.append(_appareil_place(q, e, trait, repere_place(q, page), editeur))
+        n = numeros.get(q.id)
+        out.append(_appareil_place(q, e, trait, str(n) if n is not None else repere_place(q, page), editeur, n))
     out.append(_usinages_implantation(page, e, trait))
+    if page.cotes:  # cotation automatique des appareils d'un rail (chaîne de cotes par suite d'appareils jointifs)
+        for r in sorted((o for o in page.objets_implantation if o.type == "rail"), key=lambda o: o.designation):
+            out.append(_cotes_rail(r, e, trait))
+    for o in sorted(page.objets_implantation, key=lambda o: o.designation):
+        if mode_legende(o) == "fenetre":
+            out.append(_legende_fenetre(o, e, trait))
+    out.append("</g>")
+    return "".join(out)
+
+
+ECART_SUITE = 1.0
+"""Écart (mm) au-delà duquel deux occupants voisins d'un rail ne sont plus jointifs : une nouvelle chaîne de cotes."""
+
+
+def suites_rail(r: ObjetImplantation) -> list[list[tuple[float, float]]]:
+    """Suites d'occupants jointifs d'un rail (appareils et accessoires), chacune en (début, fin) le long du rail (mm)."""
+    from tableau.db.depot_implantation import occupants
+
+    bornes = sorted(((q.x, q.x + q.largeur) if r.horizontal else (q.y, q.y + q.hauteur)) for q in occupants(r))
+    suites: list[list[tuple[float, float]]] = []
+    for d, f in bornes:
+        if suites and d - suites[-1][-1][1] <= ECART_SUITE:
+            suites[-1].append((d, f))
+        else:
+            suites.append([(d, f)])
+    return suites
+
+
+def _cotes_rail(r: ObjetImplantation, e: float, trait: float) -> str:
+    """Cotation automatique d'un rail, comme EPLAN pour les rails et les borniers : une cote chaînée (incrémentale) par
+    suite d'appareils jointifs, du premier au dernier, reprise après chaque vide ; une cote par occupant. Au-dessus d'un
+    rail horizontal (au-dessus de ses appareils), à gauche d'un rail vertical."""
+    from tableau.db.depot_implantation import occupants
+
+    qs = occupants(r)
+    if not qs:
+        return ""
+    t = 2.2 * e
+    out = ['<g class="cotes-rail" data-rail="' + escape(r.designation) + '">']
+    if r.horizontal:
+        yy = min(q.y for q in qs) - 3 * e
+    else:
+        xx = min(q.x for q in qs) - 3 * e
+    for suite in suites_rail(r):
+        points = [suite[0][0], *(f for _d, f in suite)]
+        if r.horizontal:
+            d = f"M{points[0]:g} {yy:g}H{points[-1]:g}" + "".join(f"M{p:g} {yy - e:g}V{yy + e:g}" for p in points)
+        else:
+            d = f"M{xx:g} {points[0]:g}V{points[-1]:g}" + "".join(f"M{xx - e:g} {p:g}H{xx + e:g}" for p in points)
+        out.append(f'<path class="cote" stroke-width="{trait / 2:g}" d="{d}"/>')
+        for (debut, fin) in suite:
+            valeur = f"{round(fin - debut, 1):g}"
+            if r.horizontal:
+                out.append(_texte((debut + fin) / 2, yy - 0.8 * e, valeur, "cote-txt", "middle", font_size=f"{min(t, (fin - debut) * 0.8):g}"))
+            else:
+                tx, ty = xx - 0.8 * e, (debut + fin) / 2
+                out.append(_texte(tx, ty, valeur, "cote-txt", "middle", font_size=f"{min(t, (fin - debut) * 0.8):g}",
+                                  transform=f"rotate(-90 {tx:g} {ty:g})"))
     out.append("</g>")
     return "".join(out)
 
@@ -1552,8 +1614,14 @@ def _forme_objet(o: ObjetImplantation, largeur_trait: float) -> str:
         return (f'<rect class="plage" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{largeur_trait:g}" '
                 f'stroke-dasharray="{6 * largeur_trait:g} {2 * largeur_trait:g} {1 * largeur_trait:g} {2 * largeur_trait:g}"/>')
     if o.type == "zone_interdite":
-        return (f'<rect class="zone_interdite" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{largeur_trait:g}" '
-                f'stroke-dasharray="{4 * largeur_trait:g} {2 * largeur_trait:g}"/>')
+        from tableau.db.depot_implantation import interdit_placement, portee_zone
+
+        zone = (f'<rect class="zone_interdite" data-portee="{portee_zone(o)}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" '
+                f'stroke-width="{largeur_trait:g}" stroke-dasharray="{4 * largeur_trait:g} {2 * largeur_trait:g}"/>')
+        if interdit_placement(o):  # zone verrouillée (placement interdit) : barrée d'une croix, comme un emplacement condamné
+            zone += (f'<path class="zone-verrouillee" d="M{x:g} {y:g}L{x + w:g} {y + h:g}M{x + w:g} {y:g}L{x:g} {y + h:g}" '
+                     f'stroke="#b03a2e" stroke-width="{largeur_trait:g}"/>')
+        return zone
     return f'<rect class="{o.type}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{largeur_trait:g}"/>'
 
 
@@ -1586,6 +1654,50 @@ def _cotes(o: ObjetImplantation, e: float, trait: float) -> str:
     return "".join(out)
 
 
+def _legende_fenetre(o: ObjetImplantation, e: float, trait: float) -> str:
+    """Légende de fenêtre d'une plaque (« Fensterlegende » de la légende d'armoire d'EPLAN) : un tableau posé sur la page
+    d'implantation, à sa position (mm réels ; à droite de la plaque par défaut), aux tailles papier (textes de 2,5 mm,
+    lignes de 5 mm) : titre, puis position, repère, article et désignation de chaque appareil numéroté de la plaque. Dans
+    la langue du projet ; textes trop longs coupés à leur colonne."""
+    from tableau.db.depot_implantation import article_de, position_legende, positions_legende
+    from tableau.db.nomenclature import texte_langue
+
+    langue = o.page.projet.langue
+    x0, y0 = position_legende(o)
+    t, ligne = 2.5 * e, 5.0 * e
+    colonnes = [("implantation.legende.position", 12.0), ("implantation.legende.repere", 32.0),
+                ("implantation.legende.article", 38.0), ("implantation.legende.designation", 60.0)]
+    largeur = sum(c[1] for c in colonnes) * e
+    lignes = []
+    for n, q in positions_legende(o):
+        art = article_de(q.fonction, q.rang_article or 0)
+        libelle = texte_langue(q.fonction.appareil.libelle, langue) or (texte_langue(art.designation, langue) if art else "")
+        lignes.append((str(n), q.fonction.repere + (f" ({(q.rang_article or 0) + 1})" if q.rang_article else ""),
+                       art.reference if art else "", libelle or ""))
+    hauteur = ligne * (len(lignes) + 2)
+    out = [f'<g class="legende-armoire" data-plaque="{o.id}" data-designation="{escape(o.designation)}" data-lignes="{len(lignes)}">',
+           f'<rect class="legende-cadre" x="{x0:g}" y="{y0:g}" width="{largeur:g}" height="{hauteur:g}" fill="#fff" stroke="#000" '
+           f'stroke-width="{trait:g}"/>',
+           _texte(x0 + e, y0 + ligne - 1.4 * e, msg("implantation.legende.titre", designation=o.designation).texte(langue),
+                  "legende-titre", font_size=f"{t * 1.1:g}", font_weight="bold")]
+    yy = y0 + ligne
+    rangees = [tuple(msg(c[0]).texte(langue) for c in colonnes), *lignes]
+    for i, valeurs in enumerate(rangees):
+        out.append(f'<line x1="{x0:g}" y1="{yy:g}" x2="{x0 + largeur:g}" y2="{yy:g}" stroke="#000" stroke-width="{trait / (1 if i < 2 else 2):g}"/>')
+        xx = x0
+        for (_cle, w), v in zip(colonnes, valeurs, strict=True):
+            out.append(_texte(xx + e, yy + ligne - 1.4 * e, _couper(v, (w - 2) * e, t), "legende-txt" if i else "legende-entete",
+                              font_size=f"{t:g}"))
+            xx += w * e
+        yy += ligne
+    xx = x0
+    for _cle, w in colonnes[:-1]:
+        xx += w * e
+        out.append(f'<line x1="{xx:g}" y1="{y0 + ligne:g}" x2="{xx:g}" y2="{y0 + hauteur:g}" stroke="#000" stroke-width="{trait / 2:g}"/>')
+    out.append("</g>")
+    return "".join(out)
+
+
 def _accessoire_implantation(a, e: float, trait: float, noms: dict[str, str]) -> str:
     """Accessoire de rail (butée d'extrémité, plaque d'extrémité, séparateur) : petit rectangle barré d'une
     diagonale, sans repère écrit (il est étroit ; le navigateur et la liste le nomment), comme dans EPLAN."""
@@ -1597,15 +1709,17 @@ def _accessoire_implantation(a, e: float, trait: float, noms: dict[str, str]) ->
             f'<line x1="{x:g}" y1="{y + h:g}" x2="{x + w:g}" y2="{y:g}" stroke="#000" stroke-width="{trait / 2:g}"/></g>')
 
 
-def _appareil_place(q: PlacementImplantation, e: float, trait: float, repere: str, editeur: bool) -> str:
+def _appareil_place(q: PlacementImplantation, e: float, trait: float, repere: str, editeur: bool, position: int | None = None) -> str:
     """Appareil placé : rectangle aux dimensions de l'article (échangées à 90 et 270), repère au centre
-    (vertical si l'appareil est étroit) ; un appareil tourné porte un trait sur le côté qui était son haut."""
+    (vertical si l'appareil est étroit) ou, si sa plaque a une légende d'armoire, son numéro de position ; un appareil
+    tourné porte un trait sur le côté qui était son haut."""
     x, y, w, h = q.x, q.y, q.largeur, q.hauteur
     f = q.fonction
     rotation = q.rotation or 0
     morceaux = [f'<g data-type="implantation" data-id="{q.id}"{_pos(q)} data-echelle="{e:g}" data-largeur="{w:g}" '
                 f'data-hauteur="{h:g}" data-rotation="{rotation:d}" data-fonction="{f.id}" data-appareil="{escape(f.appareil.repere)}"'
-                + (f' data-rail="{q.rail_id}"' if q.rail_id else "") + (_attributs_degagements(q) if editeur else "") + ">",
+                + (f' data-rail="{q.rail_id}"' if q.rail_id else "") + (f' data-position="{position}"' if position is not None else "")
+                + (_attributs_degagements(q) if editeur else "") + ">",
                 f'<rect class="appareil" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{trait:g}"/>']
     if rotation:  # trait sur le côté qui était le haut de l'article : l'appareil se lit tourné
         d = min(w, h) * 0.18

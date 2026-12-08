@@ -60,7 +60,9 @@ montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'art
 `POST /objets_implantation/{id}/accessoires` pose un accessoire de rail (butée, plaque d'extrémité, séparateur),
 `PATCH|DELETE /accessoires_implantation/{id}`, pose assistée (`centrer`, `longueur: "auto"` à la pose ;
 `POST /objets_implantation/{id}/centrer`, `GET /pages/{id}/implantation/longueur_libre`, `POST /pages/{id}/implantation/aligner`),
-`PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun) ; `vue` de la page : face, porte, gauche, droite ;
+`PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun),
+`portee` d'une zone interdite (`percage`, `placement` : zone verrouillée, `tout`), `legende` d'une plaque ou d'une porte
+(`fenetre`, `page`, vide : aucune ; `legende_x`, `legende_y` : position de la légende de fenêtre) ; `vue` de la page : face, porte, gauche, droite ;
 `article` (rang) de l'article placé ; accessoires proposés : `GET|POST /objets_implantation/{id}/propositions`,
 `GET|POST /placements_implantation/{id}/propositions`, ou `accessoires: true` à la pose) ; Pro Panel, étape 1 : modèle 3D
 du lieu de montage `GET /pages/{id}/3d` (scène JSON, contrôles 3D) et `GET /pages/{id}.glb` (glTF binaire, modèles 3D d'article compris ; `GET /pages/{id}.step` : STEP AP214 en boîtes,
@@ -2247,7 +2249,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         à la suite, un appareil à plusieurs articles ses articles non placés) ; `article` (rang de l'article de la
         fonction : 0, le principal) ; `x`, `y` (coin haut gauche, mm réels) et/ou `rail` (id ou désignation :
         l'appareil s'y accroche) ; `accessoires` (vrai : poser les accessoires de rail proposés par la liste
-        d'accessoires des articles). Réponse : `ids`, `propositions` (accessoires proposés, non posés)."""
+        d'accessoires des articles) ; `largeur`, `hauteur` : dimensions saisies d'un article qui n'en a pas (avant
+        rotation, comme le dialogue des dimensions d'EPLAN). Une zone verrouillée refuse la pose (422). Réponse : `ids`,
+        `propositions` (accessoires proposés, non posés)."""
         pg = objet(s, Page, ident)
         if corps.get("fonction"):
             cible = objet(s, Fonction, str(corps["fonction"]))
@@ -2258,7 +2262,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         rang = corps.get("article")
         poses = di.placer_appareil(s, pg, cible, nombre_facultatif(corps, "x"), nombre_facultatif(corps, "y"),
                                    rail_du_corps(s, pg, corps), corps.get("rotation", 0) or 0,
-                                   None if rang in (None, "") else int(rang))
+                                   None if rang in (None, "") else int(rang), corps.get("largeur"), corps.get("hauteur"))
         return {"ids": [str(q.id) for q in poses]} | accessoires_proposes(s, poses, corps)
 
     @app.post("/pages/{ident}/objets_implantation")
@@ -2271,7 +2275,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         `accessoires` (vrai : poser les accessoires proposés par la liste d'accessoires de son article) ; chemin de
         routage : `longueur`, `vertical`, `z`, `z2` (mm devant la surface de montage), `section_utile` ; découpe :
         `forme` (`rectangulaire`, `ronde` : diamètre `largeur`, `contour` : `points` `[[x, y], …]` ou `"x,y; x,y"`
-        depuis `x`, `y`, y vers le bas) ; zone interdite au perçage : `largeur`, `hauteur`. Pose assistée : `centrer`
+        depuis `x`, `y`, y vers le bas) ; zone interdite : `largeur`, `hauteur`, `portee` (`percage`, défaut, `placement` :
+        zone verrouillée, `tout`) ; plaque, porte : `legende` (`fenetre`, `page`), `legende_x`, `legende_y`. Pose assistée : `centrer`
         (vrai : plaque… centrée dans l'armoire cliquée en `x`, `y`), `longueur` `"auto"` (ou `longueur_auto`) : jusqu'au
         bord opposé de la surface de montage ou au premier profilé rencontré. Réponse :
         `id`, `designation`, `propositions` (rail : accessoires proposés, non posés)."""
@@ -2286,6 +2291,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             di.regler_passage(s, o, **{k: corps[k] for k in di.REGLAGES_PASSAGE if k in corps})
         if o.type == "plage" and any(k in corps for k in di.REGLAGES_PLAGE):
             di.regler_plage(s, o, **{k: corps[k] for k in di.REGLAGES_PLAGE if k in corps})
+        if "portee" in corps:  # zone interdite : percage, placement (zone verrouillée), tout
+            di.regler_zone(s, o, corps["portee"])
+        if any(k in corps for k in ("legende", "legende_x", "legende_y")):
+            di.regler_legende(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("legende", "legende_x", "legende_y")))
         return {"id": str(o.id), "designation": o.designation} | accessoires_proposes(s, [o] if o.type == "rail" else [], corps)
 
     @app.post("/objets_implantation/{ident}/centrer")
@@ -3269,6 +3278,11 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             di.regler_plage(s, o, **{k: corps[k] for k in di.REGLAGES_PLAGE if k in corps})
         elif isinstance(o, ObjetImplantation) and any(k in corps for k in ("z", "z2", "section_utile")):
             di.regler_chemin(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("z", "z2", "section_utile")))
+        if isinstance(o, ObjetImplantation) and "portee" in corps:  # zone interdite : perçage, placement, tout
+            di.regler_zone(s, o, corps["portee"])
+        if isinstance(o, ObjetImplantation) and any(k in corps for k in ("legende", "legende_x", "legende_y")):
+            # légende d'armoire d'une plaque ou d'une porte : fenetre, page, vide (aucune) ; position de la légende de fenêtre
+            di.regler_legende(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("legende", "legende_x", "legende_y")))
         if isinstance(o, BoiteNoire) and ("largeur" in corps or "hauteur" in corps):
             dbn.redimensionner(s, o, nombre_facultatif(corps, "largeur"), nombre_facultatif(corps, "hauteur"))
         retour_a = None

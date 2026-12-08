@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 217 | 56 | 49 | 62 | 49 | 1 | 0 | 19 | 92 |
+| 217 | 63 | 43 | 61 | 49 | 1 | 0 | 12 | 92 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -22,14 +22,10 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-010 | Poignée (point de prise) du placement | pose par le coin haut gauche ou centrée sur le rail | ◐ | C | manque : choix de la poignée (coins, milieux) au placement |
 | E-16-011 | Réglages de placement : sens, rotation, source des dimensions | rotation 0/90/180/270 (R, Tab) ; dimensions de l'article | ◐ | C | manque : sens d'équipement horizontal/vertical par défaut, choix de la source des dimensions |
 | E-16-012 | Dialogue étendue et écarts à la pose | D règle taille et longueur ; écart au profilé précédent proposé | ◐ | C | guide 10 ; manque : saisie de la taille et des écarts à la pose d'un appareil |
-| E-16-016 | Zones verrouillées sur une plaque (placement refusé) | `zone_interdite` ne vise que les usinages ; la `plage` de routage signale un objet posé dedans (`implantation.plage`) | ◐ | B | manque : zone qui interdit le placement d'appareils (contrôle ou refus) |
 | E-16-019 | Arbres par macro et par repère | arbre par lieu et appareil | ◐ | C | manque : arbre groupé par macro |
 | E-16-022 | Commandes contextuelles du navigateur | placer, sélectionner, voir le schéma, voir en 3D, retirer | ◐ | C | éditeur l. 7392 ; manque : zone verrouillée depuis le navigateur, réglage de colonnes depuis le menu |
 | E-16-023 | Recopier les articles des placements vers la fonction principale | absent (l'article vient de la fonction) | ❌ | C | pas de réparation en sens inverse |
 | E-16-024 | Mettre à jour les dimensions des placements | écart signalé (« dimensions de l'article changées ») | ◐ | C | DI, docstring « Contrôles » ; manque : commande qui adopte les nouvelles cotes |
-| E-16-027 | Légende d'armoire : numéros de position | repère écrit sur chaque appareil ; liste d'implantation en rapport | ◐ | B | `schemas/rendu.py` `_appareil_place` ; manque : numéro de position par appareil et légende liée |
-| E-16-028 | Légende de fenêtre et légende de page | aucune légende posée sur la page d'implantation | ❌ | B | la liste d'implantation est un rapport à part (`exports/contexte.py`) |
-| E-16-029 | Légendes générées comme rapports | rapport « liste d'implantation » (source `schema`, collection `implantation`) | ◐ | B | `exports/sources.py` ; manque : type de rapport « légende d'armoire » par plaque |
 | E-16-030 | Renuméroter les positions de légende | absent | ❌ | C | dépend de E-16-027 |
 | E-16-031 | Schéma de connexion tiré de l'implantation | absent | ❌ | C | aucune génération de schéma de câblage dans l'ordre de pose |
 | E-16-032 | Deux types de contour (extrusion, forme) | absent | ❌ | C | pas d'éditeur de contours ni de profilés extrudés |
@@ -57,8 +53,7 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-207 | Piloter le cube pas à pas | absent | ❌ | C | lié à E-16-063 |
 | E-16-065 | Copier un espace avec adaptation de structure | macro de page (pages créées dans la structure courante) | ◐ | C | éditeur l. 8985 ; non vérifié pour une armoire entière |
 | E-16-066 | Propriétés de l'espace de montage | propriétés de page et de lieu | ◐ | C | manque : nom, description, structure propres à l'espace 3D |
-| E-16-068 | Placer des armoires : types corps et juxtaposables | armoire depuis l'article ; porte et côtés tirés de l'article | ◐ | B | guide 10 ; manque : séries juxtaposables (baies accolées, socles, toits) avec leurs pièces |
-| E-16-072 | Zones interdites au placement | voir E-16-016 | ◐ | B | manque : interdiction de placement |
+| E-16-068 | Placer des armoires : types corps et juxtaposables | armoire depuis l'article ; porte et côtés tirés de l'article | ◐ | B | guide 10 ; manque : séries juxtaposables (baies accolées, socles, toits) avec leurs pièces ; **reportée** (lot B2) : demande des articles de séries (corps, profilés, socles, toits) et le choix métier de leur assemblage |
 | E-16-075 | Options de placement (angles, etc.) | rotation par quarts de tour | ◐ | C | manque : 45°, angle libre, rotation hors du plan |
 | E-16-079 | Tourner autour d'un axe quelconque | quarts de tour dans le plan | ◐ | C | manque : autres axes |
 | E-16-081 | Ajuster à un bord ou entre goulottes | longueur proposée jusqu'au bord ou au profilé suivant, à la pose | ◐ | C | guide 10 ; manque : ajuster en lot des profilés déjà posés |
@@ -78,17 +73,15 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-117 | Options STEP, JT, VRML | STEP AP214 fixe | ◐ | C | manque : choix de version AP203/AP214, nommage |
 | E-16-118 | Schéma d'export IFC | absent | ❌ | C | lié à E-16-058 |
 | E-16-120 | Onglets de propriétés d'un placement 3D | propriétés du placement 2D | ◐ | C | manque : onglets propres à la 3D (transformation, couleur) |
-| E-16-121 | Dimensions saisies pour un article sans taille | placement refusé si l'article n'a pas de dimensions | ◐ | B | DI `refus.implantation.placer_fonction.4` ; manque : saisie des cotes au vol |
 | E-16-122 | Onglet format des lignes auxiliaires | absent | ❌ | C | lié à E-16-110 |
 | E-16-123 | Réglages du cube de navigation | absent | ❌ | C | lié à E-16-063 |
-| E-16-124 | Vue de modèle (vue 2D normalisée tirée de la 3D) | pages face, porte, côtés dessinées à la main ; la 3D en est tirée | ◐ | B | manque : vue du dessus et isométrique sur une page imprimée |
+| E-16-124 | Vue de modèle (vue 2D normalisée tirée de la 3D) | pages face, porte, côtés dessinées à la main ; la 3D en est tirée | ◐ | B | manque : vue du dessus et isométrique sur une page imprimée ; **reportée** (lot B2) : projection du modèle 3D sur une page (dessus, isométrique), plus d'une demi-journée |
 | E-16-125 | Réglages de vue : nom, espace, éléments de base | page d'implantation par lieu et vue | ◐ | C | manque : vue limitée à des éléments de base |
 | E-16-126 | Points de vue et style | face, porte, gauche, droite | ◐ | C | manque : dessus, dessous, arrière, isométriques ; styles (arêtes cachées) |
 | E-16-127 | Échelle, rotation, épaisseur, figé | échelle de page | ◐ | C | manque : échelle automatique, vue figée |
 | E-16-130 | Schémas d'étiquetage dans les vues | repère écrit au centre de l'appareil | ◐ | C | `rendu.py` `_appareil_place` ; manque : propriétés au choix par fonction |
 | E-16-131 | Schéma de sélection du contenu d'une vue | absent | ❌ | C |  |
-| E-16-132 | Légendes des vues de modèle | voir E-16-027 | ◐ | B | manque : légende liée à la vue |
-| E-16-133 | Cotation automatique | option « cotes » de la page (objets) ; plan de perçage coté | ◐ | B | `schemas/rendu.py` `_cotes`, `exports/usinage.py` ; manque : cotation des appareils et chaînes de cotes réglables |
+| E-16-133 | Cotation automatique | option « cotes » de la page : objets, et (lot B2, 08/12) cote chaînée des appareils de chaque rail, reprise après chaque vide ; plan de perçage coté | ◐ | B | `schemas/rendu.py` `_cotes`, `_cotes_rail`, `exports/usinage.py` ; manque : appareils hors rail, schémas de cotation réglables (points mesurés) |
 | E-16-134 | Schéma de cotation automatique | absent | ❌ | C |  |
 | E-16-135 | Pages de vues générées automatiquement | absent | ❌ | C |  |
 | E-16-136 | Propriétés des modèles de génération | absent | ❌ | C | lié à E-16-135 |
@@ -187,6 +180,13 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-16-156 : Taux de remplissage (inv. § 12)
 - E-16-157 : Réglages de longueur du routage (inv. § 12)
 - E-16-182 : Définir un gabarit de perçage graphiquement (`editeur/atelier.js`, guide 19)
+- E-16-016 : Zones verrouillées sur une plaque, placement refusé (lot B2, 08/12 : zone interdite de portée `placement` ou `tout`, pose, déplacement et rotation refusés, contrôle `implantation.zone_verrouillee` ; DI « zones verrouillées », guide 10 « Zones verrouillées »)
+- E-16-027 : Légende d'armoire : numéros de position (lot B2, 08/12 : numéros calculés par plaque, à la place du repère ; DI « légende d'armoire », `rendu.py` `_appareil_place` ; guide 10 « Légende d'armoire »)
+- E-16-028 : Légende de fenêtre et légende de page (lot B2, 08/12 : `legende` `fenetre`, tableau dessiné sur la page d'implantation, `rendu.py` `_legende_fenetre` ; `page` : numéros, légende en rapport)
+- E-16-029 : Légendes générées comme rapports (lot B2, 08/12 : collection `legende` de la source `schema`, formulaire `legende-armoire` du profil de démonstration, une page par plaque ; sans regroupement des articles identiques sur une ligne)
+- E-16-072 : Zones interdites au placement (lot B2, 08/12 : voir E-16-016)
+- E-16-121 : Dimensions saisies pour un article sans taille (lot B2, 08/12 : largeur × hauteur saisies à la pose, navigateur d'implantation, API, `implantation placer --largeur --hauteur` ; sans profondeur saisie)
+- E-16-132 : Légendes des vues (lot B2, 08/12 : une légende par plaque ou porte de la vue, la vue étant la page d'implantation ; tableau n'a pas de vue de modèle, voir E-16-124)
 
 ## Hors cible (—)
 

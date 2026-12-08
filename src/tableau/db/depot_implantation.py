@@ -55,7 +55,17 @@
   libre** (polygone fermé simple, `proprietes.points` depuis son coin haut gauche, y vers le bas) ; une **zone
   interdite au perçage** (`zone_interdite`, Sperrfläche d'EPLAN) est un rectangle sans article posé sur une pièce
   (plaque, porte, paroi) où aucun usinage ne doit tomber (`tableau.db.depot_usinage`). Ni l'une ni l'autre ne se
-  fournit (nomenclature, liste des objets).
+  fournit (nomenclature, liste des objets). Sa **portée** (`proprietes.portee`) : `percage` (défaut), `placement` (zone
+  verrouillée d'EPLAN, « gesperrter Bereich » : aucun appareil ne s'y place, la pose et le déplacement sont refusés et le
+  contrôle `implantation.zone_verrouillee` signale ce qui y entre autrement) ou `tout` (les deux).
+- **Dimensions saisies à la pose** (dialogue « Abmessungen » d'EPLAN) : l'article sans dimensions dans la vue se place aux
+  `largeur` × `hauteur` données (avant rotation) ; le placement les garde, et le contrôle des dimensions changées ne le
+  vise pas (l'article n'en a toujours pas).
+- **Légende d'armoire** (« Schaltschranklegende » d'EPLAN) : une plaque (ou une porte) dont la légende est réglée
+  (`proprietes.legende` : `fenetre` ou `page`) numérote ses appareils placés (position 1, 2… de haut en bas puis de gauche
+  à droite) ; le numéro remplace le repère sur la page. `fenetre` dessine en plus la légende de fenêtre sur la page
+  (tableau position, repère, article, désignation ; position `legende_x`, `legende_y` en mm réels, à droite de la plaque
+  par défaut) ; `page` la laisse au rapport (collection `legende` des rapports de schéma).
 - **Passages de câblage** (Pro Panel, suite : le « Verdrahtungsdurchbruch » d'EPLAN) : rectangle d'une vue de face
   (ouverture de la plaque, d'un rail ou d'une goulotte), avec ou sans article (compté s'il en a un). C'est un nœud du
   réseau de routage (`tableau.db.depot_routage`) traversé de `z` devant la surface de montage à `z2` derrière, avec
@@ -772,6 +782,171 @@ def regler_degagements(session: Session, q: PlacementImplantation, valeurs: dict
     session.flush()
 
 
+# --- zones verrouillées (placement refusé) -------------------------------------------------------------
+# Comme les zones verrouillées d'EPLAN (gesperrter Bereich d'une plaque en 2D, « Sperrfläche › Platzierung » d'une
+# surface de montage Pro Panel) : une zone interdite de portée `placement` ou `tout` refuse la pose et le déplacement d'un
+# appareil qui l'entamerait ; ce qui y entre autrement (rail ou plaque déplacés, zone posée après, import, macro
+# alignée) est signalé par le contrôle `implantation.zone_verrouillee`.
+
+PORTEES_ZONE = ("percage", "placement", "tout")
+"""Portée d'une zone interdite : usinages (défaut, la Sperrfläche de perçage), placement d'appareils, ou les deux."""
+
+
+def portee_zone(o: ObjetImplantation) -> str:
+    return (o.proprietes or {}).get("portee") or "percage"
+
+
+def interdit_placement(o: ObjetImplantation) -> bool:
+    return o.type == "zone_interdite" and portee_zone(o) in ("placement", "tout")
+
+
+def interdit_percage(o: ObjetImplantation) -> bool:
+    return o.type == "zone_interdite" and portee_zone(o) in ("percage", "tout")
+
+
+def lire_portee(valeur: Any) -> str:
+    """`percage` (ou vide), `placement`, `tout`."""
+    v = str(valeur or "").strip().lower() or "percage"
+    if v not in PORTEES_ZONE:
+        raise ErreurDepot(msg("refus.implantation.portee", valeur=valeur, liste=", ".join(PORTEES_ZONE)))
+    return v
+
+
+def regler_zone(session: Session, o: ObjetImplantation, portee: Any) -> None:
+    """Portée d'une zone interdite : `percage` (vide), `placement` ou `tout`."""
+    verifier_implantation(o.page)
+    if o.type != "zone_interdite":
+        raise ErreurDepot(msg("refus.implantation.regler_zone", designation=o.designation))
+    v = lire_portee(portee)
+    props = {k: w for k, w in (o.proprietes or {}).items() if k != "portee"}
+    o.proprietes = props | ({"portee": v} if v != "percage" else {})
+    session.flush()
+
+
+class _Boite:
+    __slots__ = ("x", "y", "largeur", "hauteur")
+
+    def __init__(self, x: float, y: float, largeur: float, hauteur: float) -> None:
+        self.x, self.y, self.largeur, self.hauteur = x, y, largeur, hauteur
+
+
+def zone_verrouillee(page: Page, x: float, y: float, largeur: float, hauteur: float) -> ObjetImplantation | None:
+    """Zone de la page qui interdit le placement et que le rectangle entame (au-delà de la tolérance)."""
+    boite = _Boite(x, y, largeur, hauteur)
+    return next((z for z in sorted(page.objets_implantation, key=lambda o: o.designation)
+                 if interdit_placement(z) and _recouvrement(boite, z)), None)
+
+
+def _refuser_zone(page: Page, x: float, y: float, largeur: float, hauteur: float, nom: str) -> None:
+    z = zone_verrouillee(page, x, y, largeur, hauteur)
+    if z is not None:
+        raise ErreurDepot(msg("refus.implantation.zone_verrouillee", nom=nom, designation=z.designation))
+
+
+# --- légende d'armoire ---------------------------------------------------------------------------------
+# Comme la légende d'armoire d'EPLAN : sur un plan à l'échelle, le repère complet devient illisible ; chaque appareil placé
+# d'une plaque reçoit un numéro de position court, et la légende (de fenêtre, sur la page ; de page, en rapport) fait le
+# lien entre le numéro, le repère, l'article et la désignation. Les numéros sont calculés (de haut en bas, puis de gauche à
+# droite) : ils suivent l'implantation, comme une renumérotation refaite à chaque fois.
+
+MODES_LEGENDE = ("fenetre", "page")
+"""`fenetre` : numéros et légende dessinée sur la page ; `page` : numéros, la légende vient du rapport."""
+SURFACES_LEGENDE = ("plaque", "porte")
+
+
+def mode_legende(o: ObjetImplantation) -> str | None:
+    return (o.proprietes or {}).get("legende") if o.type in SURFACES_LEGENDE else None
+
+
+def regler_legende(session: Session, o: ObjetImplantation, mode: Any = INCHANGE, x: Any = INCHANGE, y: Any = INCHANGE) -> None:
+    """Légende d'armoire d'une plaque ou d'une porte : `mode` (`fenetre`, `page` ; vide : aucune, les repères sont
+    écrits), position de la légende de fenêtre (`x`, `y` : coin haut gauche, mm réels ; vides : à droite de la plaque)."""
+    verifier_implantation(o.page)
+    if o.type not in SURFACES_LEGENDE:
+        raise ErreurDepot(msg("refus.implantation.legende", designation=o.designation))
+    props = dict(o.proprietes or {})
+    if mode is not INCHANGE:
+        m = str(mode or "").strip().lower()
+        if m in ("", "aucune"):
+            props.pop("legende", None)
+        elif m in MODES_LEGENDE:
+            props["legende"] = m
+        else:
+            raise ErreurDepot(msg("refus.implantation.legende.mode", valeur=mode, liste=", ".join(MODES_LEGENDE)))
+    for cle, v in (("legende_x", x), ("legende_y", y)):
+        if v is INCHANGE:
+            continue
+        if v in (None, ""):
+            props.pop(cle, None)
+            continue
+        try:
+            props[cle] = _mm(float(str(v).replace(",", ".")))
+        except ValueError:
+            raise ErreurDepot(msg("refus.implantation.legende.position")) from None
+    o.proprietes = props
+    session.flush()
+
+
+def position_legende(o: ObjetImplantation) -> tuple[float, float]:
+    """Coin haut gauche (mm réels) de la légende de fenêtre : celui réglé, sinon à droite de la plaque, en haut."""
+    props = o.proprietes or {}
+    x, y = props.get("legende_x"), props.get("legende_y")
+    return (float(x) if x is not None else _mm(o.x + o.largeur + 10 * echelle(o.page))), (float(y) if y is not None else o.y)
+
+
+def surface_legende(q: PlacementImplantation) -> ObjetImplantation | None:
+    """Plaque (sinon porte) sous le centre de l'appareil placé : celle dont la légende le numérote."""
+    cx, cy = q.x + q.largeur / 2, q.y + q.hauteur / 2
+    for type_ in SURFACES_LEGENDE:
+        o = _plus_petit(o for o in q.page.objets_implantation if o.type == type_ and _contient(o, cx, cy))
+        if o is not None:
+            return o
+    return None
+
+
+def positions_legende(surface: ObjetImplantation) -> list[tuple[int, PlacementImplantation]]:
+    """Appareils placés de la plaque numérotés 1, 2… : de haut en bas, puis de gauche à droite (centres)."""
+    qs = [q for q in surface.page.placements_implantation if surface_legende(q) is surface]
+    qs.sort(key=lambda q: (_mm(q.y + q.hauteur / 2), _mm(q.x + q.largeur / 2), q.fonction.repere, q.rang_article or 0))
+    return list(enumerate(qs, 1))
+
+
+def numeros_legende(page: Page) -> dict[Any, int]:
+    """Numéros de position des appareils placés de la page dont la plaque a une légende (id du placement → numéro)."""
+    return {q.id: n for o in page.objets_implantation if mode_legende(o) for n, q in positions_legende(o)}
+
+
+def lignes_legende(session: Session, projet: Projet, filtre: dict[str, str], langue: str,
+                   defaut: str | None) -> list[dict[str, Any]]:
+    """Collection `legende` (légende d'armoire des rapports, une ligne par appareil numéroté) : plaques et portes dont la
+    légende est réglée, sur les pages d'implantation dans le filtre de structure."""
+    from tableau.db.depot_schemas import nom_page
+    from tableau.db.nomenclature import texte_langue
+
+    sortie: list[dict[str, Any]] = []
+    for page in pages_implantation(session, projet):
+        if not dans_structure(page, filtre):
+            continue
+        for o in sorted(page.objets_implantation, key=lambda o: o.designation):
+            mode = mode_legende(o)
+            if not mode:
+                continue
+            titre = " ".join(x for x in (texte_structure(page), o.designation, o.article.reference if o.article else None) if x)
+            for n, q in positions_legende(o):
+                f, ap = q.fonction, q.fonction.appareil
+                art = article_de(f, q.rang_article or 0)
+                libelle = texte_langue(ap.libelle, langue, defaut)
+                designation = texte_langue(art.designation, langue, defaut) if art else None
+                sortie.append({"plaque": o.designation, "type_plaque": o.type, "mode": mode, "titre": titre,
+                               "page": nom_page(page), "structure": texte_structure(page), "vue": vue(page), "position": n,
+                               "repere": f.repere, "repere_place": repere_place(q), "appareil": ap.repere,
+                               "rang_article": q.rang_article or 0, "article": art.cle if art else None,
+                               "reference": art.reference if art else None, "designation": designation,
+                               "libelle": libelle, "texte": libelle or designation,
+                               "rail": q.rail.designation if q.rail else None, "x": q.x, "y": q.y})
+    return sortie
+
+
 # --- placement d'appareils ------------------------------------------------------------------------
 
 
@@ -856,11 +1031,34 @@ def encombrement(dims: tuple[float, float], rotation: int) -> tuple[float, float
     return (dims[1], dims[0]) if rotation in (90, 270) else (dims[0], dims[1])
 
 
+def lire_dimensions_saisies(largeur: Any, hauteur: Any) -> tuple[float, float] | None:
+    """Dimensions saisies à la pose (mm, toutes deux > 0) ; None si aucune n'est donnée."""
+    if largeur in (None, "") and hauteur in (None, ""):
+        return None
+    try:
+        l, h = float(str(largeur).replace(",", ".")), float(str(hauteur).replace(",", "."))
+    except ValueError:
+        raise ErreurDepot(msg("refus.implantation.dimensions_saisies")) from None
+    if not (0 < l < 100000 and 0 < h < 100000):
+        raise ErreurDepot(msg("refus.implantation.dimensions_saisies"))
+    return _mm(l), _mm(h)
+
+
+def dimensions_placement(q: PlacementImplantation) -> tuple[float, float]:
+    """Dimensions avant rotation d'un appareil placé : celles de son article dans la vue, sinon celles saisies à la pose
+    (l'encombrement posé, remis droit)."""
+    d = dimensions(article_de(q.fonction, q.rang_article or 0), vue(q.page))
+    return d if d is not None else encombrement((q.largeur, q.hauteur), q.rotation or 0)
+
+
 def placer_fonction(session: Session, page: Page, f: Fonction, x: float | None = None, y: float | None = None,
-                    rail: ObjetImplantation | None = None, rotation: Any = 0, rang: int = 0) -> PlacementImplantation:
+                    rail: ObjetImplantation | None = None, rotation: Any = 0, rang: int = 0,
+                    largeur: Any = None, hauteur: Any = None) -> PlacementImplantation:
     """Place l'article de rang `rang` (0 : principal) d'une fonction principale (coin haut gauche en mm réels) :
     rectangle aux dimensions de l'article dans la vue de la page (échangées à 90 et 270), accroché au rail donné
-    ou au rail sous son centre."""
+    ou au rail sous son centre. Un article sans dimensions dans la vue se place aux `largeur` × `hauteur` saisies (avant
+    rotation, comme le dialogue des dimensions d'EPLAN) ; un article qui a les siennes les garde (saisie refusée). Une zone
+    verrouillée (zone interdite au placement) refuse la pose."""
     verifier_implantation(page)
     if f.appareil.projet_id != page.projet_id:
         raise ErreurDepot(msg("refus.implantation.placer_fonction", repere=f.repere))
@@ -871,6 +1069,10 @@ def placer_fonction(session: Session, page: Page, f: Fonction, x: float | None =
     if art is None:
         raise ErreurDepot(msg("refus.implantation.placer_fonction.3", repere=f.repere, rang=rang, n=len(f.articles)))
     dims = dimensions(art, vue(page))
+    saisies = lire_dimensions_saisies(largeur, hauteur)
+    if saisies is not None and dims is not None:
+        raise ErreurDepot(msg("refus.implantation.placer_fonction.6", repere=f.repere, cle=art.cle))
+    dims = dims or saisies
     if dims is None:
         if vue(page) in VUES_COTE:
             raise ErreurDepot(msg("refus.implantation.placer_fonction.5", repere=f.repere, cle=art.cle))
@@ -879,6 +1081,7 @@ def placer_fonction(session: Session, page: Page, f: Fonction, x: float | None =
     l, h = encombrement(dims, r)
     p = PlacementImplantation(largeur=l, hauteur=h, rotation=r, rang_article=rang)
     p.x, p.y, rail = _position(p, page, x, y, rail, degagements_unite(f, rang, r, vue(page)))
+    _refuser_zone(page, p.x, p.y, l, h, nom_unite(f, rang))
     session.add(p)
     p.page, p.fonction, p.rail = page, f, rail
     session.flush()
@@ -890,9 +1093,10 @@ def tourner(session: Session, p: PlacementImplantation, rotation: Any) -> None:
     garde sa position le long du rail et reste centré dessus ; libre, il tourne autour de son centre."""
     verifier_implantation(p.page)
     r = lire_rotation(rotation)
-    dims = dimensions(article_de(p.fonction, p.rang_article or 0), vue(p.page)) or (p.largeur, p.hauteur)
+    dims = dimensions_placement(p)
     cx, cy = p.x + p.largeur / 2, p.y + p.hauteur / 2
     rail = p.rail
+    avant = (p.x, p.y, p.largeur, p.hauteur, p.rotation, p.rail)
     p.largeur, p.hauteur = encombrement(dims, r)
     p.rotation = r
     if rail is not None:  # la position le long du rail ne bouge pas, l'appareil se recentre en travers
@@ -900,21 +1104,32 @@ def tourner(session: Session, p: PlacementImplantation, rotation: Any) -> None:
     else:
         x, y = cx - p.largeur / 2, cy - p.hauteur / 2
     p.x, p.y, p.rail = _position(p, p.page, x, y, rail)
+    z = zone_verrouillee(p.page, p.x, p.y, p.largeur, p.hauteur)
+    if z is not None:  # zone verrouillée : refusé, l'appareil reste tel qu'il était
+        p.x, p.y, p.largeur, p.hauteur, p.rotation, p.rail = avant
+        raise ErreurDepot(msg("refus.implantation.zone_verrouillee", nom=repere_place(p), designation=z.designation))
     session.flush()
 
 
 def placer_appareil(session: Session, page: Page, cible: Appareil | Fonction, x: float | None = None, y: float | None = None,
-                    rail: ObjetImplantation | None = None, rotation: Any = 0, rang: int | None = None) -> list[PlacementImplantation]:
+                    rail: ObjetImplantation | None = None, rotation: Any = 0, rang: int | None = None,
+                    largeur: Any = None, hauteur: Any = None) -> list[PlacementImplantation]:
     """Place un appareil ou une fonction, article par article (comme EPLAN). Une fonction : l'article de rang
     `rang` (0, le principal, par défaut). Un appareil qui n'a qu'un article à placer : celui-ci ; sinon ses
     articles non placés dans la vue (bornes d'un bornier, articles supplémentaires) l'un après l'autre, dans
-    leur ordre, chacun aux dimensions de son article."""
+    leur ordre, chacun aux dimensions de son article. Dimensions saisies (`largeur`, `hauteur`) : un seul article, le
+    premier sans dimensions et non placé de l'appareil (ou celui de la fonction)."""
     if isinstance(cible, Fonction):
-        return [placer_fonction(session, page, cible, x, y, rail, rotation, rang or 0)]
+        return [placer_fonction(session, page, cible, x, y, rail, rotation, rang or 0, largeur, hauteur)]
     fs = fonctions_placables(cible)
     if not fs:
         raise ErreurDepot(msg("refus.implantation.placer_appareil", repere=cible.repere))
     v, famille = vue(page), famille_vue(page)
+    if lire_dimensions_saisies(largeur, hauteur) is not None:
+        sans = [(f, r) for f in fs for r, a in unites(f, v) if dimensions(a, v) is None and (rang is None or r == rang)
+                and not placements_article(f, r, famille)]
+        f, r = sans[0] if sans else (fs[0], rang or 0)
+        return [placer_fonction(session, page, f, x, y, rail, rotation, r, largeur, hauteur)]
     liste = [(f, r) for f in fs for r, a in unites(f, v) if dimensions(a, v) is not None]
     if rang is not None:
         liste = [(f, r) for f, r in liste if r == rang]
@@ -1096,7 +1311,9 @@ def deplacer(session: Session, objet: ObjetImplantation | PlacementImplantation 
     page = objet.page
     verifier_implantation(page)
     if isinstance(objet, PlacementImplantation):
-        objet.x, objet.y, objet.rail = _position(objet, page, x, y, None)
+        nx, ny, rail = _position(objet, page, x, y, None)
+        _refuser_zone(page, nx, ny, objet.largeur, objet.hauteur, repere_place(objet))  # zone verrouillée : refusé
+        objet.x, objet.y, objet.rail = nx, ny, rail
         session.flush()
         return
     if isinstance(objet, AccessoireImplantation):
@@ -1364,6 +1581,11 @@ def controler_page_implantation(page: Page) -> list[Constat]:
                 c.append(avertissement("implantation.chevauchement", msg("implantation.chevauchement.chevauche_goulotte",
                                                                          nom_occupant=nom_occupant(a), designation=g.designation), ou))
     c += _controle_degagements(qs, accessoires, [o for o in objets if o.type == "goulotte"], ou)
+    for z in sorted((o for o in objets if interdit_placement(o)), key=lambda o: o.designation):
+        for a in poses:  # zone verrouillée (placement interdit) : ce qui y est entré sans passer par la pose
+            if _recouvrement(a, z):
+                c.append(avertissement("implantation.zone_verrouillee", msg("implantation.zone_verrouillee",
+                                                                            nom_occupant=nom_occupant(a), designation=z.designation), ou))
     plaques = [o for o in objets if o.type == "plaque"]
     if plaques:
         for a in [*qs, *accessoires, *(o for o in objets if o.type in ("rail", "goulotte"))]:
@@ -1478,7 +1700,8 @@ def controler_implantation(session: Session, projet: Projet) -> list[Constat]:
             vus.add(ap.id)
             fs = fonctions_placables(ap)
             sans = [f for f in fs if dimensions(article_de(f)) is None]
-            for art in dict.fromkeys(article_de(f) for f in sans):
+            # placé aux dimensions saisies à la pose : plus à signaler (il n'est pas non plus « non placé »)
+            for art in dict.fromkeys(article_de(f) for f in sans if not placements_article(f, 0, "montage")):
                 c.append(avertissement("implantation.sans_dimensions", msg("implantation.sans_dimensions", cle=art.cle),
                                        ap.repere))
             # Un placement par article (comme EPLAN) : l'appareil est placé quand tous ses articles le sont.
@@ -1524,6 +1747,9 @@ def _objet(o: ObjetImplantation) -> dict[str, Any]:
                 "capacite": (o.proprietes or {}).get("capacite"),
                 "longueur_supplementaire": (o.proprietes or {}).get("longueur_supplementaire")} if o.type == "passage" else {}),
             **(dict(zip(("z", "z2"), profondeurs_plage(o.proprietes), strict=True)) if o.type == "plage" else {}),
+            **({"portee": portee_zone(o)} if o.type == "zone_interdite" else {}),
+            **({"legende": mode_legende(o), "legende_x": (o.proprietes or {}).get("legende_x"),
+                "legende_y": (o.proprietes or {}).get("legende_y")} if o.type in SURFACES_LEGENDE else {}),
             "forme": forme_decoupe(o) if o.type == "decoupe" else None,
             "points": (o.proprietes or {}).get("points") if o.type == "decoupe" and forme_decoupe(o) == "contour" else None}
 
