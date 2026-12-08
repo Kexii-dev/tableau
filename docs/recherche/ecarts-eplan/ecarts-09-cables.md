@@ -1,0 +1,106 @@
+# Écarts EPLAN face à tableau : câbles, blindages, faisceaux et topologie
+
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08.
+
+## Comptes
+
+| ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
+|---|---|---|---|---|---|---|---|---|
+| 32 | 19 | 39 | 22 | 1 | 0 | 8 | 50 | 113 |
+
+Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
+
+## Écarts (◐, ❌, ?)
+
+| ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
+|---|---|---|---|---|---|
+| E-09-005 | Câble sur une liaison unifilaire | non vérifié | ? |  | pages unifilaires faites ; trait de câble sur une liaison unifilaire non vérifié dans le code |
+| E-09-007 | Câbles hybrides (fibre, tube) | absent | ❌ | C | conducteurs électriques seulement |
+| E-09-009 | Calque, visibilité et renvois des traits de câble | partiel | ◐ | C | calque `CABLES` en DXF ; pas de masquage ni de renvoi entre traits |
+| E-09-011 | Section ou diamètre alternatif (AWG à côté des mm²) | absent | ❌ | B | aucun ; AWG non repris de l'import EDZ (bibliotheque/catalogues.py) |
+| E-09-013 | Schéma d'affectation de câbles standards | absent | ❌ | C | aucun |
+| E-09-104 | Articles de câble gardés dans le projet | partiel | ◐ | C | articles lus dans le profil ; le projet les cite par clé |
+| E-09-018 | Blindage lors de la génération automatique | absent | ❌ | C | dépend de E-09-025 |
+| E-09-024 | Raccorder un câble entre deux borniers partiellement câblé | absent | ❌ | C | aucun |
+| E-09-025 | Génération automatique des câbles (générer, numéroter, choisir l'article) | absent | ❌ | B | aucune occurrence ; les câbles se créent un par un |
+| E-09-026 à E-09-030 | Règles, réglages, suppression et conversion des câbles automatiques | absent | ❌ | C | dépend de E-09-025 |
+| E-09-033 | Format du repère de câble par source et cible | absent | ❌ | B | repère selon la syntaxe du standard seulement |
+| E-09-034 | Ordre de numérotation des câbles | partiel | ◐ | C | ordre page / structure / lecture du standard |
+| E-09-036 | Choix automatique de l'article de câble | absent | ❌ | C | aucun |
+| E-09-037 | Liste de présélection et conducteurs de réserve | absent | ❌ | C | aucune |
+| E-09-039 | Règles de source et cible par identifiant | partiel | ◐ | C | non comparées une à une avec la règle d'EPLAN |
+| E-09-042 | Câble qui reprend les bouts d'une connexion | partiel | ◐ | C | réglage absent |
+| E-09-043 | Ignorer les repères subordonnés des cibles imbriquées | absent | ❌ | C | aucun |
+| E-09-044 | Conducteurs de réserve posés sur les bornes libres | absent | ❌ | C | aucun |
+| E-09-047 | Recueillir les connexions hors câble entre les mêmes bouts | absent | ❌ | C | aucun |
+| E-09-049 | Nombre de conducteurs écrit en expression (3x3, 9PE) | absent | ❌ | C | nombre tiré de l'article |
+| E-09-051 | Réglages de projet des câbles | partiel | ◐ | C | PE multiples, ordre par broches ; pas tous les réglages |
+| E-09-052 | Symboles des points de définition, couleur de ligne | partiel | ◐ | C | symboles du profil ; pas de choix par onglet |
+| E-09-056 | Générer les schémas d'affectation de câbles | absent | ❌ | C | dépend de E-09-013 |
+| E-09-057 | Texte de gravure tiré des bouts du câble | partiel | ◐ | C | étiquettes par gabarit (collection `extremites` des liaisons) ; rien de propre aux câbles |
+| E-09-058 | Réseau de chemins sur une page de topologie | absent | ❌ | B | absent ; restes.md « Réseau de topologie entre les armoires », 5 j et plus |
+| E-09-059 | Image de fond sous le réseau | partiel | ◐ | C | import DXF sur toute page (inventaire-eplan.md § 9) |
+| E-09-060 à E-09-063 | Chemins, points de routage, chemin vers le point le plus proche, points de structure | absent | ❌ | C | dépend de E-09-058 |
+| E-09-064 | Fonctions de topologie (bouts de route) | absent | ❌ | C | dépend de E-09-058 |
+| E-09-065 | Insérer des fonctions de topologie | absent | ❌ | C | dépend de E-09-058 |
+| E-09-105 | Insérer points et chemins de routage | absent | ❌ | C | dépend de E-09-058 |
+| E-09-066 | Navigateur de topologie | absent | ❌ | C | dépend de E-09-058 |
+| E-09-067 | Motifs de points de connexion pour le routage | absent | ❌ | C | aucun |
+| E-09-068 | Dénivelé entre réseaux | absent | ❌ | C | aucun |
+| E-09-069 | Type de chemin (tube, goulotte, chemin de câbles) | partiel | ◐ | C | goulottes et porteurs dans l'armoire (db/depot_routage.py) |
+| E-09-070 | Épissures dans la topologie | absent | ❌ | C | aucune |
+| E-09-071 | Connexions routées | partiel | ◐ | B | routage 3D des fils et câbles dans l'armoire (db/depot_routage.py `router`) ; pas de réseau entre armoires |
+| E-09-072 | Commande « Router » | partiel | ◐ | B | `router`, `router_de_nouveau` dans l'armoire |
+| E-09-073 | Démarches schéma d'abord / topologie d'abord | absent | ❌ | C | dépend de E-09-058 |
+| E-09-074 | Routage protégé | partiel | ◐ | C | tracé imposé ou figé (`imposer_trace`, db/depot_routage.py) |
+| E-09-075 | Réglages de routage du projet | partiel | ◐ | C | `standard/routage.yaml` |
+| E-09-076 | Filtre de connexions sur un chemin | absent | ❌ | C | aucun |
+| E-09-077 | Changer une route à la main | partiel | ◐ | C | `imposer_trace` |
+| E-09-078 | Longueur de connexion tirée du réseau | partiel | ◐ | B | longueurs dans l'armoire (`longueur_m`, `longueur_proposee`) ; longueur extérieure saisie (restes.md) |
+| E-09-079 | Longueur de câble et chemin commun | partiel | ◐ | B | `proposer_longueur` dans l'armoire |
+| E-09-080 | Longueur de commande du matériel de chemin | absent | ❌ | C | aucune |
+| E-09-081 | Taux de remplissage | partiel | ◐ | C | goulottes de l'armoire (`implantation.remplissage`, regles.py) ; pas de chemins de topologie |
+| E-09-082 | Rapports de topologie | partiel | ◐ | C | collection `fils_routes` (exports/contexte.py) |
+| E-09-084 à E-09-088 | Faisceaux et unités de câble (définitions, articles, navigateur, onglets) | absent | ❌ | C | aucune occurrence (le mot faisceau ne désigne que le routage des câbles dans l'armoire) |
+
+## Présents (✅)
+
+- E-09-001 : Câble bâti sur les connexions (`definition_cable`, conducteurs du modèle (db/depot_cables.py))
+- E-09-002 : Connexions à rafraîchir avant les câbles (schéma recalculé à chaque lecture (`calculer_schema`), rien à rafraîchir)
+- E-09-003 : Trait de définition de câble, oblique admis (`DefinitionCable` (x1, y1, x2, y2) (inventaire-eplan.md § 7))
+- E-09-004 : Connexion rattachée au câble (trait ou point de définition) (trait coupant, affectation à la main connexion → conducteur)
+- E-09-006 : Câble prédéfini sans graphisme (Nouvel appareil avec un article de câble, navigateur de câbles (guide 06))
+- E-09-008 : Câble montré par plusieurs traits, plusieurs pages (inventaire-eplan.md § 7)
+- E-09-010 : Textes du câble et des conducteurs (repère, type, désignation du conducteur sur chaque liaison coupée (inventaire-eplan.md § 7))
+- E-09-012 : Câble confectionné (fiches, brochage, « Créer l'article » (inventaire-eplan.md § 7))
+- E-09-102 : Câble confectionné comme module d'article (article de câble avec `fiches`, écrit dans le profil)
+- E-09-103 : Insérer un article de câble comme appareil (Insertion › Nouvel appareil…)
+- E-09-014 : Symbole de blindage et sa portée (`poser_blindage` (db/depot_cables.py))
+- E-09-015 : Noms de blindage, blindage réparti (`blindage_par_nom`, `--nom SH1` (inventaire-eplan.md § 7))
+- E-09-016 : Blindage sur liaison non blindée, blindage externe (blindage extérieur, type « externe » (inventaire-eplan.md § 7))
+- E-09-017 : Blindage dans le modèle de fonctions de l'article (fonction `blindage` du modèle)
+- E-09-019 : Définition manuelle d'un câble (outil Câble (W), trait (guide 06))
+- E-09-020 : Affecter conducteurs aux connexions à la main (`affecter_conducteur`, « Affecter »)
+- E-09-021 : Réaffecter tout (« Affecter » (tout) (guide 06))
+- E-09-022 : Affecter en gardant l'existant (« Affecter » (conducteurs libres seulement), rôle et couleur respectés)
+- E-09-023 : Choisir un câble, conducteur ou blindage existant (outil Câble depuis le navigateur, `echanger_conducteurs`)
+- E-09-031 : Numéroter les câbles (numérotation des repères, type « câbles » (inventaire-eplan.md § 4))
+- E-09-032 : Aperçu du résultat (simulation de la numérotation (aperçu avant application))
+- E-09-035 : Choix manuel de l'article de câble (changement d'article (navigateur de câbles))
+- E-09-038 : Source et cible du câble (`lire_cable` : `source`, `cible` (db/depot_cables.py))
+- E-09-040 : Tri des connexions du câble (ordre `source`, `trait`, `broches` (inventaire-eplan.md § 7))
+- E-09-041 : Source et cible d'une connexion dans un câble (plan de câble (collection `conducteurs`))
+- E-09-045 : Navigateur de câbles (guide 06, inventaire-eplan.md § 7)
+- E-09-046 : Fenêtre « Éditer le câble » (panneau du câble (guide 06))
+- E-09-048 : Onglet du câble (repère, type, longueur, section, réglages (guide 06))
+- E-09-050 : Appareils raccordés comme source et cible (`appareils_raccordes` (inventaire-eplan.md § 4))
+- E-09-053 : Totaliser les longueurs de câble (nomenclature en mètres (db/nomenclature.py))
+- E-09-054 : Câbles dans la nomenclature (db/nomenclature.py)
+- E-09-055 : Plan de câble et liste de câbles (formulaire `plan-cable`, gabarit `liste-de-cables`)
+
+## Hors cible (—)
+
+- E-09-083 : Action « Topology » (action de script propriétaire)
+- E-09-089 à E-09-090 : Import et export Harness proD (.hpdex) (produit et format propriétaires d'EPLAN)
+- E-09-091 à E-09-101 : Classes, services et numéros de propriété de l'API .NET (câbles, topologie, faisceaux) (API propriétaire ; tableau a son API HTTP)
+- E-09-106 à E-09-113 : Espaces de noms API Harness proD et Cable proD (produits propriétaires)
