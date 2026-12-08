@@ -13,7 +13,8 @@ import pytest
 from tableau.db.base import ouvrir_session
 from tableau.db.depot import ErreurDepot
 from tableau.db.depot_projets import (ajouter_appareil, appareil_par_repere, creer_projet, fonction_externe,
-                                      nouvelle_fonction, regler_representation, representation_fonction)
+                                      nouvelle_fonction, regler_representation, representation_fonction,
+                                      supprimer_fonction)
 from tableau.db.depot_reperes import echanger_reperes
 from tableau.db.depot_selection import selection_appareils
 from tableau.db.projets import Projet
@@ -77,6 +78,8 @@ def test_nouvelle_fonction_non_placee(session, projet):
     assert len(k1.fonctions) == n + 1 and f.definition.code == "contact_no" and not f.est_principale
     assert f.designation == "2" and f.points and not f.representations
     vide = ajouter_appareil(session, projet, identifiant="-K5", structure="=A1+S01")
+    supprimer_fonction(session, vide.fonctions[0])  # la fonction principale vide d'un appareil sans article
+    assert not vide.fonctions
     assert nouvelle_fonction(session, vide, "bobine", nom="bobine").est_principale  # première principale
     assert not nouvelle_fonction(session, vide, "bobine").est_principale  # la deuxième non
     with pytest.raises(ErreurDepot, match="bornier bornes"):
@@ -209,7 +212,8 @@ def ouvrir_session_url(url):
 
 
 def test_editeur_actions_du_lot(registre):  # noqa: F811
-    a, ctx, T = registre["actions"], registre["contextuels"], registre["T"]
+    a, T = registre["actions"], registre["T"]
+    ctx = {k: [e for e in v if isinstance(e, str)] for k, v in registre["contextuels"].items()}
     for id_ in ("echanger_reperes", "nouvelle_fonction", "selection_appareils", "representation_graphique"):
         assert a[id_]["faire"] and a[id_]["ecriture"] is True, id_
     assert a["echanger_reperes"]["raison"] == "r_deux_appareils" and a["representation_graphique"]["coche"]

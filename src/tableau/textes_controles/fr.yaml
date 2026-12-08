@@ -2791,3 +2791,5 @@ aide.appareil.fonction.-nom: "nom de la fonction (défaut : le code de la défin
 aide.appareil.fonction.-designation: "désignation qui la distingue des autres fonctions de l'appareil"
 aide.appareil.echanger: "échanger les repères de deux appareils"
 aide.appareil.selection: "sélection d'appareils : articles qui conviennent aux fonctions de l'appareil"
+annulation.verbe.echanger: Échanger les repères de
+annulation.verbe.nouvelle_fonction: Nouvelle fonction

@@ -824,8 +824,10 @@ def cmd_appareil_representation(session, args) -> int:
         raise ValueError(msg("cli.appareil.externe.fonction_absente", fonction=args.fonction, repere=ap.repere))
     for f in fonctions:
         regler_representation(session, f, args.representation)
+    noms = {"normale": msg("cli.representation.normale"), "externe": msg("cli.representation.externe"),
+            "graphique": msg("cli.representation.graphique")}
     print(f"{ap.repere}{deux_points()}" + ", ".join(
-        f"{f.nom}{':' + f.designation if f.designation else ''} {tr('cli.representation.' + representation_fonction(f))}"
+        f"{f.nom}{':' + f.designation if f.designation else ''} {traduit(noms[representation_fonction(f)])}"
         for f in fonctions))
     return 0
 
@@ -867,8 +869,10 @@ def cmd_appareil_selection(session, args) -> int:
              besoins=", ".join(f"{k}×{n}" for k, n in sorted(r["besoins"].items())) or "-"))
     if not r["articles"]:
         print(tr("cli.appareil.selection.aucun"))
+    genres = {"exacte": msg("cli.appareil.selection.exacte"), "couvre": msg("cli.appareil.selection.couvre"),
+              "groupe": msg("cli.appareil.selection.groupe")}
     for x in r["articles"]:
-        print(f"  {x['article']:<28} {tr('cli.appareil.selection.' + x['correspondance']):<12} "
+        print(f"  {x['article']:<28} {traduit(genres[x['correspondance']]):<12} "
               + (tr("cli.appareil.selection.en_trop", n=x["en_trop"]) if x["en_trop"] else "") + f" {x['designation']}".rstrip()
               + (tr("cli.appareil.selection.actuel") if x["article"] == r["actuel"] else ""))
     return 0

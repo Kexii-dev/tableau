@@ -2790,3 +2790,5 @@ aide.appareil.fonction.-nom: "function name (default: the definition code)"
 aide.appareil.fonction.-designation: "designation that tells it apart from the other functions of the device"
 aide.appareil.echanger: "exchange the tags of two devices"
 aide.appareil.selection: "device selection: parts that match the functions of the device"
+annulation.verbe.echanger: Exchange tags of
+annulation.verbe.nouvelle_fonction: New function

@@ -2790,3 +2790,5 @@ aide.appareil.fonction.-nom: "Name der Funktion (Vorgabe: Code der Funktionsdefi
 aide.appareil.fonction.-designation: "Bezeichnung, die sie von den anderen Funktionen des Betriebsmittels unterscheidet"
 aide.appareil.echanger: "Kennzeichen zweier Betriebsmittel tauschen"
 aide.appareil.selection: "Geräteauswahl: Artikel, die zu den Funktionen des Betriebsmittels passen"
+annulation.verbe.echanger: BMK tauschen von
+annulation.verbe.nouvelle_fonction: Neue Funktion
