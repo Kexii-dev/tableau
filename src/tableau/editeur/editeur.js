@@ -755,6 +755,7 @@ const T = {
     repere_renumerotes: "renumérotés : {l}",
     a_nouvelle_page_avant: "Nouvelle page avant…", a_nouvelle_page_apres: "Nouvelle page après…", a_exporter_pdf_structure: "PDF de la structure",
     a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte", a_automates: "Automates", a_mnemoniques_auto: "Mnémoniques automatiques…", a_deplacer_es: "Déplacer les E/S…", a_importer_affectation: "Importer une liste d'affectation…", a_exporter_affectation: "Exporter la liste d'affectation", a_modifier_point_automate: "Modifier le point…", r_un_point_automate: "choisir un point automate",
+    a_demarquer_suppression: "Garder (démarquer)", a_marquer_suppression: "Marquer pour suppression", col_a_supprimer: "À supprimer",
     a_placer_page: "Placer sur la page", a_placer_implantation: "Placer sur l'implantation", a_ajouter_bornes: "Ajouter des bornes…",
     a_ajouter_broches: "Ajouter des broches…", a_ajouter_points: "Ajouter des points…", a_numeroter_selection: "Numéroter les repères…",
     a_edition_masse_objets: "Modifier les appareils…", a_supprimer_appareil: "Supprimer…", a_placer_fonction: "Placer",
@@ -1490,6 +1491,7 @@ const T = {
     repere_renumerotes: "neu nummeriert: {l}",
     a_nouvelle_page_avant: "Neue Seite davor…", a_nouvelle_page_apres: "Neue Seite danach…", a_exporter_pdf_structure: "PDF der Struktur",
     a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen", a_automates: "SPS", a_mnemoniques_auto: "Automatische symbolische Adressen…", a_deplacer_es: "SPS-Ein-/Ausgänge verschieben…", a_importer_affectation: "Zuordnungsliste importieren…", a_exporter_affectation: "Zuordnungsliste exportieren", a_modifier_point_automate: "Anschluss bearbeiten…", r_un_point_automate: "einen SPS-Anschluss wählen",
+    a_demarquer_suppression: "Behalten (Markierung entfernen)", a_marquer_suppression: "Zum Löschen markieren", col_a_supprimer: "Zum Löschen markiert",
     a_placer_page: "Auf der Seite platzieren", a_placer_implantation: "Im Montageaufbau platzieren", a_ajouter_bornes: "Klemmen hinzufügen…",
     a_ajouter_broches: "Stifte hinzufügen…", a_ajouter_points: "Anschlüsse hinzufügen…", a_numeroter_selection: "Betriebsmittel nummerieren…",
     a_edition_masse_objets: "Betriebsmittel bearbeiten…", a_supprimer_appareil: "Löschen…", a_placer_fonction: "Platzieren",
@@ -2222,6 +2224,7 @@ const T = {
     repere_renumerotes: "renumbered: {l}",
     a_nouvelle_page_avant: "New page before…", a_nouvelle_page_apres: "New page after…", a_exporter_pdf_structure: "PDF of the structure",
     a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card", a_automates: "PLC", a_mnemoniques_auto: "Automatic symbolic addresses…", a_deplacer_es: "Move PLC inputs/outputs…", a_importer_affectation: "Import an assignment list…", a_exporter_affectation: "Export the assignment list", a_modifier_point_automate: "Edit point…", r_un_point_automate: "choose a PLC point",
+    a_demarquer_suppression: "Keep (clear the mark)", a_marquer_suppression: "Mark for deletion", col_a_supprimer: "Marked for deletion",
     a_placer_page: "Place on the page", a_placer_implantation: "Place in the panel layout", a_ajouter_bornes: "Add terminals…",
     a_ajouter_broches: "Add pins…", a_ajouter_points: "Add points…", a_numeroter_selection: "Number device tags…",
     a_edition_masse_objets: "Edit devices…", a_supprimer_appareil: "Delete…", a_placer_fonction: "Place",
@@ -2741,6 +2744,11 @@ const ACTIONS = {
   modifier_port_bus: ctx("a_modifier_port_bus", { ecriture: true, faire: (o) => modifierPortBus(o.ligne) }),
   modifier_point_automate: ctx("a_modifier_point_automate", { ecriture: true, faire: (o) => modifierPointAutomate(o.ligne) }),
   mnemoniques_auto_points: ctx("a_mnemoniques_auto", { ecriture: true, faire: (o) => mnemoniquesAutomatiques(o.ids) }),
+  // Marqué pour suppression (« Zum Löschen markiert » d'EPLAN, posé par l'import AML) : démarquer ou marquer les points choisis.
+  demarquer_suppression: ctx("a_demarquer_suppression", { ecriture: true, visible: (o) => marquesChoisis(o).some((l) => l.a_supprimer),
+                                                          faire: (o) => marquerSuppression(o, false) }),
+  marquer_suppression: ctx("a_marquer_suppression", { ecriture: true, visible: (o) => marquesChoisis(o).some((l) => !l.a_supprimer),
+                                                      faire: (o) => marquerSuppression(o, true) }),
   deplacer_es: ctx("a_deplacer_es", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 1 && (o?.ids?.length ?? 0) <= 2,
                                       raison: "r_un_point_automate", faire: (o) => deplacerEs(o.ids) }),
   relier_ports: ctx("a_relier_ports", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 2, raison: "r_deux_ports", faire: (o) => relierPorts(o.ids) }),
@@ -2914,7 +2922,8 @@ const MENUS_CONTEXTUELS = {
   cables: () => ["edition_masse_objets", "|", "supprimer_appareil"],
   fiche: () => ["ouvrir_fiche", "modifier_appareil", "|", ALLER_A, "|", "ajouter_broches", "|", "supprimer_appareil"],
   port_bus: () => ["modifier_port_bus", "ouvrir_automate", "|", "relier_ports", "delier_ports"],
-  point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es"],
+  point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es", "|",
+                          "demarquer_suppression", "marquer_suppression"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
@@ -5242,7 +5251,8 @@ async function afficherAutomates() {
   for (const c of r) {
     for (const pt of c.points) {
       lignes.push({ ...pt, carte: c.repere, carte_id: c.id, station: c.station, chassis: c.chassis, emplacement: c.emplacement,
-                    cpu: c.nom_cpu ?? (c.traitee_par ?? []).join(", ") });
+                    cpu: c.nom_cpu ?? (c.traitee_par ?? []).join(", "), a_supprimer: pt.a_supprimer || c.a_supprimer,
+                    point_a_supprimer: !!pt.a_supprimer, carte_a_supprimer: !!c.a_supprimer });
     }
   }
   etat.pointsAutomate = lignes;
@@ -5255,7 +5265,8 @@ async function afficherAutomates() {
   };
   vueListe({
     nav: "automates", hote: $("#automates-liste"), lignes, id: (l) => l.id, vide: "aucun_point_automate",
-    ouvrir: (l) => etat.ecriture && modifierPointAutomate(l), classe: (l) => (l.representations ? "" : "libre"),
+    ouvrir: (l) => etat.ecriture && modifierPointAutomate(l),
+    classe: (l) => [l.representations ? "" : "libre", l.a_supprimer ? "a-supprimer" : ""].filter(Boolean).join(" "),
     menu: (choisis, l) => ({ type: "point_automate", objet: { type: "point_automate", ligne: l, ids: choisis.map((x) => x.id), carte: l.carte_id,
                              entete: { titre: choisis.length > 1 ? t("n_objets", { n: choisis.length }) : l.repere,
                                        sous: [l.adresse, l.mnemonique].filter(Boolean).join(" · "), mono: choisis.length < 2 } } }),
@@ -5273,12 +5284,34 @@ async function afficherAutomates() {
       colonne("voie", t("col_voie"), (l) => l.voie ?? ""),
       colonne("cibles", t("raccordement"), (l) => l.cibles.join(", ")),
       colonne("pages", t("col_pages"), (l) => l.pages.join(" "), { defaut: false }),
+      colonne("a_supprimer", t("col_a_supprimer"), (l) => (l.a_supprimer ? "✓" : "")),
     ],
     actions: [
       { texte: t("mnemoniques_auto"), ecriture: true, faire: (ids) => mnemoniquesAutomatiques(ids) },
       { texte: t("deplacer_es"), ecriture: true, faire: (ids) => deplacerEs(ids) },
     ],
   });
+}
+
+/** Lignes du navigateur automate visées par un menu contextuel (la sélection). */
+function marquesChoisis(o) {
+  const ids = new Set(o?.ids ?? []);
+  return (etat.pointsAutomate ?? []).filter((l) => ids.has(l.id));
+}
+
+/** Marque pour suppression (ou démarque) les points choisis ; démarquer un point d'une carte marquée démarque aussi la
+ *  carte (elle est de nouveau voulue). Une écriture par point : chacune s'annule à part. */
+async function marquerSuppression(o, valeur) {
+  const lignes = marquesChoisis(o);
+  for (const l of lignes) {
+    if (l.point_a_supprimer !== valeur) await ecrire(`/points_automate/${l.id}`, "PATCH", { a_supprimer: valeur });
+  }
+  if (!valeur) {
+    for (const carte of new Set(lignes.filter((l) => l.carte_a_supprimer).map((l) => l.carte_id))) {
+      await ecrire(`/appareils/${carte}/automate`, "PATCH", { a_supprimer: false });
+    }
+  }
+  await afficherAutomates();
 }
 
 /** Saisie d'un point automate depuis le navigateur : adresse, mnémonique, texte de fonction, voie. */

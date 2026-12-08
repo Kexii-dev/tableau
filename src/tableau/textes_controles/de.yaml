@@ -23,6 +23,9 @@ automate.designation: "Anschluss {nom} ohne Bezeichnung"
 automate.emplacement: "Steckplatz {emplacement}"
 automate.emplacement_doublon: "{ou} von {n} Karten belegt{station}: {liste}"
 automate.hors_format: "Adresse {adresse} ausserhalb des Formats {code}"
+automate.a_supprimer.carte: 'Karte zum Löschen markiert (fehlt im letzten AML-Import): löschen oder Markierung entfernen'
+automate.a_supprimer.points: '{n} Anschluss/Anschlüsse zum Löschen markiert (fehlen im letzten AML-Import): {liste}'
+refus.automates.a_supprimer: '{repere}: nur eine SPS-Karte oder ein SPS-Anschluss wird zum Löschen markiert'
 automate.liaison_bus.bus: "Verbindung {liaison} zwischen zwei verschiedenen Bussen ({a}, {b})"
 automate.liaison_bus.sens: "Verbindung {liaison} zwischen zwei Ports der Richtung {sens}"
 automate.mnemonique_doublon: "Symbolische Adresse {mnemonique} doppelt{station}: {liste}"
@@ -1869,6 +1872,7 @@ cli.automate.point.maitre: ', Master'
 cli.automate.point.reseau: ', physikalisches Netz {reseau}'
 cli.automate.point.interface: ', Schnittstelle {interface}'
 cli.automate.point.principal: ', Hauptport'
+cli.automate.point.a_supprimer: ', zum Löschen markiert'
 cli.automate.adresser.total: '{cartes} SPS-Karte(n), {n} Adresse(n) geändert'
 cli.automate.montrer.de_la_station: ' (der Station)'
 cli.automate.montrer.standard: ' (Standard)'
@@ -2414,6 +2418,7 @@ aide.automate.ajouter.-adresse_depart: "Startbyte der Karte (adressiert die Kart
 aide.automate.ajouter.-format: "Adressformat des Standards"
 aide.automate.regler: "Einstellungen einer Karte: Station, Baugruppenträger, Steckplatz, Startadresse, Format"
 aide.automate.regler.-cpu: "oui: die Karte ist die CPU ihrer Station (ihre Einstellungen gelten für die Station); non"
+aide.automate.regler.-a_supprimer: "oui: die Karte zum Löschen markieren; non: Markierung entfernen"
 aide.automate.regler.-cpus: "durch Kommas getrennte CPU-Namen: der der CPU oder die der CPUs, die die Karte bearbeiten (Station mit mehreren CPUs); leer löscht"
 aide.automate.station: "Einstellungen je CPU: CPU der Station und von ihren Karten geerbtes Adressformat"
 aide.automate.station.-cpu: "BMK der CPU-Karte der Station (leer: keine CPU mehr)"
@@ -2436,6 +2441,7 @@ aide.automate.point.-poles: "Pole des mehrpoligen Anschlusses, durch Kommas getr
 aide.automate.point.-systeme: "Busport: Bussystem (profinet, profibus, asi…)"
 aide.automate.point.-sens: "Busport: entree oder sortie (leer: beide)"
 aide.automate.point.-maitre: "Busport: oui, wenn er der Master des Busses ist, sonst non"
+aide.automate.point.-a_supprimer: "oui: den Anschluss zum Löschen markieren; non: Markierung entfernen"
 aide.automate.point.-reseau_physique: "Busport: Name des physischen Netzes (Physisches Netz von EPLAN)"
 aide.automate.point.-interface: "Busport: Name der Busschnittstelle der Karte (X1…)"
 aide.automate.point.-principal: "Busport: oui, wenn er der Hauptport seiner Busschnittstelle ist, sonst non"

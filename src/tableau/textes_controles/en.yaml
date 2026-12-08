@@ -23,6 +23,9 @@ automate.designation: "point {nom} without designation"
 automate.emplacement: "slot {emplacement}"
 automate.emplacement_doublon: "{ou} occupied by {n} cards{station}: {liste}"
 automate.hors_format: "address {adresse} outside format {code}"
+automate.a_supprimer.carte: 'card marked for deletion (missing from the last AML import): delete it or clear the mark'
+automate.a_supprimer.points: '{n} point(s) marked for deletion (missing from the last AML import): {liste}'
+refus.automates.a_supprimer: '{repere}: only a PLC card or connection point can be marked for deletion'
 automate.liaison_bus.bus: "connection {liaison} between two different buses ({a}, {b})"
 automate.liaison_bus.sens: "connection {liaison} between two {sens} ports"
 automate.mnemonique_doublon: "symbolic address {mnemonique} duplicated{station}: {liste}"
@@ -1869,6 +1872,7 @@ cli.automate.point.maitre: ', master'
 cli.automate.point.reseau: ', physical network {reseau}'
 cli.automate.point.interface: ', interface {interface}'
 cli.automate.point.principal: ', main port'
+cli.automate.point.a_supprimer: ', marked for deletion'
 cli.automate.adresser.total: '{cartes} PLC card(s), {n} address(es) changed'
 cli.automate.montrer.de_la_station: ' (of the station)'
 cli.automate.montrer.standard: ' (standard)'
@@ -2414,6 +2418,7 @@ aide.automate.ajouter.-adresse_depart: "start byte of the card (addresses the ca
 aide.automate.ajouter.-format: "address format of the standard"
 aide.automate.regler: "settings of a card: station, rack, slot, start address, format"
 aide.automate.regler.-cpu: "oui: the card is the CPU of its station (its settings apply to the station); non"
+aide.automate.regler.-a_supprimer: "oui: mark the card for deletion; non: clear the mark"
 aide.automate.regler.-cpus: "CPU names separated by commas: that of the CPU, or those of the CPUs that handle the card (station with several CPUs); empty deletes"
 aide.automate.station: "settings per CPU: CPU of the station and address format inherited by its cards"
 aide.automate.station.-cpu: "device tag of the CPU card of the station (empty: no CPU any more)"
@@ -2436,6 +2441,7 @@ aide.automate.point.-poles: "poles of the multi-pole point, separated by commas 
 aide.automate.point.-systeme: "bus port: bus system (profinet, profibus, asi…)"
 aide.automate.point.-sens: "bus port: entree or sortie (empty: both)"
 aide.automate.point.-maitre: "bus port: oui if it is the bus master, otherwise non"
+aide.automate.point.-a_supprimer: "oui: mark the point for deletion; non: clear the mark"
 aide.automate.point.-reseau_physique: "bus port: name of the physical network (Physical network in EPLAN)"
 aide.automate.point.-interface: "bus port: name of the bus interface of the card (X1…)"
 aide.automate.point.-principal: "bus port: oui if it is the main port of its bus interface, otherwise non"

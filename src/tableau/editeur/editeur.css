@@ -724,6 +724,8 @@ svg [data-type="definition_cable"].selection line.cable { stroke: var(--selectio
 #automate #automate-fermer { margin-left: auto; }
 #automate td input { font: inherit; min-height: 24px; padding: 1px var(--e1); }
 #automate tr.libre td { color: var(--texte-2); }
+/* Navigateur automate : carte ou point marqué pour suppression par l'import AML (barré, couleur d'avertissement) */
+#automates-liste tr.a-supprimer td { text-decoration: line-through; color: var(--avert); }
 :is(#bornier, #fiche, #automate, #comparaison, #admin, #conflit) table { margin: var(--e2) var(--e4) var(--e4); }
 body:not(.page-implantation) .implantation-seul { display: none !important; }
 #implantation { border-bottom: 1px solid var(--bord); padding-bottom: var(--e2); margin-bottom: var(--e1); }

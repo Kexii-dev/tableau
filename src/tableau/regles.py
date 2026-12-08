@@ -67,7 +67,7 @@ VERIFIABLES_EN_LIGNE = frozenset({
     "cable.confection", "cable.entree", "cable.hors_article",
     # carte d'automate touchée : ses points
     "automate.sans_boite", "automate.format", "automate.designation", "automate.bus_sans_nom", "automate.bus",
-    "automate.type_signal", "automate.hors_format", "automate.sans_adresse",
+    "automate.type_signal", "automate.hors_format", "automate.sans_adresse", "automate.a_supprimer",
     # ports de bus de la carte touchée (plage d'adresse, liaisons) ; pôles de ses points multipolaires
     "automate.bus_plage", "automate.port_double", "automate.liaison_bus", "automate.poles",
     # interfaces de bus de la carte touchée : port principal, données contradictoires, nom d'interface
@@ -282,6 +282,8 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("automate.vue_ensemble_doublon", "automate", E, "carte deux fois en vue d'ensemble", "Karte doppelt in der Übersicht", "card twice in the overview"),
     _r("automate.type_signal", "automate", E, "type de signal incohérent", "Unstimmiger Signaltyp", "inconsistent signal type", variable=True),
     _r("automate.hors_format", "automate", A, "adresse hors format", "Adresse ausserhalb des Formats", "address outside the format"),
+    _r("automate.a_supprimer", "automate", A, "carte ou point automate marqué pour suppression",
+       "SPS-Karte oder -Anschluss zum Löschen markiert", "PLC card or connection point marked for deletion"),
     _r("automate.mnemonique_doublon", "automate", A, "mnémonique en double", "Doppeltes Symbol (Mnemonik)", "duplicate symbolic address"),
     _r("automate.sans_boite", "automate", A, "point automate sans boîte", "SPS-Anschluss ohne SPS-Kasten", "PLC connection point without PLC box"),
     _r("automate.sans_multipolaire", "automate", A, "carte sans représentation multipolaire", "Karte ohne mehrpolige Darstellung", "card without multi-line representation"),

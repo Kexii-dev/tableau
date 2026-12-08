@@ -24,6 +24,9 @@ automate.designation: point {nom} sans désignation
 automate.emplacement: emplacement {emplacement}
 automate.emplacement_doublon: '{ou} occupé(e) par {n} cartes{station} : {liste}'
 automate.hors_format: adresse {adresse} hors du format {code}
+automate.a_supprimer.carte: 'carte marquée pour suppression (absente du dernier import AML) : la supprimer ou la démarquer'
+automate.a_supprimer.points: '{n} point(s) marqué(s) pour suppression (absents du dernier import AML) : {liste}'
+refus.automates.a_supprimer: '{repere} : seule une carte ou un point automate se marque pour suppression'
 automate.liaison_bus.bus: liaison {liaison} entre deux bus différents ({a}, {b})
 automate.liaison_bus.sens: liaison {liaison} entre deux ports de sens {sens}
 automate.mnemonique_doublon: 'mnémonique {mnemonique} en double{station} : {liste}'
@@ -1870,6 +1873,7 @@ cli.automate.point.maitre: ', maître'
 cli.automate.point.reseau: ', réseau physique {reseau}'
 cli.automate.point.interface: ', interface {interface}'
 cli.automate.point.principal: ', port principal'
+cli.automate.point.a_supprimer: ', marqué pour suppression'
 cli.automate.adresser.total: '{cartes} carte(s), {n} adresse(s) changée(s)'
 cli.automate.montrer.de_la_station: ' (de la station)'
 cli.automate.montrer.standard: ' (standard)'
@@ -2415,6 +2419,7 @@ aide.automate.ajouter.-adresse_depart: "octet de départ de la carte (adresse la
 aide.automate.ajouter.-format: "format d'adresse du standard"
 aide.automate.regler: "réglages d'une carte : station, châssis, emplacement, adresse de départ, format"
 aide.automate.regler.-cpu: "oui : la carte est la CPU de sa station (ses réglages valent pour la station) ; non"
+aide.automate.regler.-a_supprimer: "oui : marquer la carte pour suppression ; non : la démarquer"
 aide.automate.regler.-cpus: "noms de CPU séparés par des virgules : celui de la CPU, ou ceux des CPU qui traitent la carte (station à plusieurs CPU) ; vide efface"
 aide.automate.station: "réglages par CPU : CPU de la station et format d'adresse hérité par ses cartes"
 aide.automate.station.-cpu: "repère de la carte CPU de la station (vide : plus de CPU)"
@@ -2437,6 +2442,7 @@ aide.automate.point.-poles: "pôles du point multipolaire, séparés par des vir
 aide.automate.point.-systeme: "port de bus : système de bus (profinet, profibus, asi…)"
 aide.automate.point.-sens: "port de bus : entree ou sortie (vide : les deux)"
 aide.automate.point.-maitre: "port de bus : oui s'il est le maître du bus, non sinon"
+aide.automate.point.-a_supprimer: "oui : marquer le point pour suppression ; non : le démarquer"
 aide.automate.point.-reseau_physique: "port de bus : nom du réseau physique (« Physisches Netz » d'EPLAN)"
 aide.automate.point.-interface: "port de bus : nom de l'interface de bus de la carte (X1…)"
 aide.automate.point.-principal: "port de bus : oui s'il est le port principal de son interface de bus, non sinon"
