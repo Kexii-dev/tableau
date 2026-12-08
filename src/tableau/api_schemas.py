@@ -2,7 +2,10 @@
 éditeur de bornier (`/appareils/{id}/bornier`, ponts, réserve, numérotation, déplacement, borne principale,
 article de plusieurs bornes, propriétés de plusieurs bornes `PATCH /appareils/{id}/bornes`, suppression d'une borne ou
 d'une broche `DELETE /fonctions/{id}`) ;
-numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": "manquants"|"tout"}`) ;
+numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": "manquants"|"tout", "pages", "simuler"}`) ;
+navigateur des connexions (`GET /projets/{id}/connexions`, propriétés `PATCH /projets/{id}/connexions`, corps
+`{"connexions": [[de, vers]…], "numero", "couleur", "section", "type_conducteur"}`) et des interruptions
+(`GET /projets/{id}/interruptions`) ;
 numérotation des repères d'appareil (`/projets/{id}/numeroter-reperes`, corps `{"mode", "structure", "simuler"}`, et pour
 une sélection `pages`, `appareils`) ; édition en masse des propriétés d'appareils et de câbles (`PATCH /projets/{id}/appareils`,
 corps `{"appareils": [...], "valeurs": {...}}`, tout ou rien) ;
@@ -1205,21 +1208,51 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.get("/projets/{ident}/connexions")
     def connexions(ident: str, s: L) -> list[dict[str, Any]]:
-        """Liste de liaisons ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel), `routage` son état."""
+        """Liste de liaisons et navigateur des connexions ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel),
+        `routage` son état ; `pages`, `cible` (« aller au graphique »), `definitions` : où la connexion est dessinée
+        (`depot_liaisons.place_connexion`)."""
+        from tableau.db.depot_liaisons import _definitions_par_segment, place_connexion
         from tableau.db.depot_routage import cle_connexion, fils_par_connexion
 
         p = objet(s, Projet, ident)
         sc = ds.calculer_schema(s, p)
         routes, vus, sortie = fils_par_connexion(s, p, sc), {}, []
+        definitions = _definitions_par_segment(sc)
         for c in sc.resultat.connexions:
             f = routes.get(cle_connexion(c, vus)) or {}
             if c in sc.connexions_externes:  # connexion externe (blindage, fonction ou connexion externe) : hors du navigateur, comme EPLAN
                 continue
-            sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "type": c.type, "de": c.a.designation,
+            sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "numero_potentiel": c.potentiel.numero,
+                           "type": c.type, "de": c.a.designation,
                            "vers": c.b.designation, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
                            "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
-                           "routage": None if not f else "perime" if f["perime"] else f["statut"]})
+                           "routage": None if not f else "perime" if f["perime"] else f["statut"],
+                           **place_connexion(sc, c, definitions)})
         return sortie
+
+    @app.patch("/projets/{ident}/connexions")
+    def modifier_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Propriétés de connexions modifiées depuis le navigateur des connexions (comme EPLAN) : `connexions`, paires
+        `[de, vers]` (désignations des bouts), et les valeurs à écrire (`numero`, `couleur`, `section`,
+        `type_conducteur` ; vide : effacée), sur tous les points de définition de chaque connexion (posé au besoin)."""
+        from tableau.db.depot_liaisons import CHAMPS_CONNEXION, modifier_connexion
+
+        p = objet(s, Projet, ident)
+        paires = corps.get("connexions")
+        if not isinstance(paires, list) or not paires or not all(isinstance(x, list) and len(x) == 2 for x in paires):
+            raise refus_http(422, "api.liste", cle="connexions")
+        valeurs = {k: corps[k] for k in CHAMPS_CONNEXION if k in corps}
+        ecrits = []
+        for de, vers in paires:
+            ecrits += modifier_connexion(s, p, str(de), str(vers), **valeurs)
+        return {"definitions": [{"id": str(d.id), "page": str(d.page_id), "x": d.x, "y": d.y} for d in dict.fromkeys(ecrits)]}
+
+    @app.get("/projets/{ident}/interruptions")
+    def interruptions(ident: str, s: L) -> list[dict[str, Any]]:
+        """Navigateur des interruptions (« Unterbrechungspunkte » d'EPLAN) : nom, page, potentiel, renvois."""
+        from tableau.db.depot_liaisons import interruptions_du_projet
+
+        return interruptions_du_projet(s, objet(s, Projet, ident))
 
     @app.post("/projets/{ident}/numeroter-reperes")
     def numeroter_reperes(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -1353,13 +1386,19 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.post("/projets/{ident}/numeroter-liaisons")
     def numeroter_liaisons(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Numérotation des liaisons (« Verbindungen nummerieren » d'EPLAN). Corps facultatif : `mode`
+        (`manquants` par défaut, ou `tout`), `pages` (ids ou noms de page : seules les connexions qui y passent),
+        `simuler` (aperçu : rien n'est écrit ; `changements` dit le numéro avant et après de chaque connexion)."""
         from tableau.db.depot_liaisons import numeroter_liaisons as numeroter
 
-        poses = numeroter(s, objet(s, Projet, ident), str(corps.get("mode") or "manquants"))
-        return {"poses": [{"id": str(d.id), "page": str(d.page_id), "numero": d.numero} for d in poses],
-                "bornes": [{"avant": a, "apres": n} for a, n in poses.bornes],
-                "interruptions": [{"avant": a, "apres": n} for a, n in poses.interruptions],
-                "interruptions_gardees": [{"cle": a, "numero": n} for a, n in poses.interruptions_gardees]}
+        p = objet(s, Projet, ident)
+        pages_choisies = None if corps.get("pages") is None else [_page_du_projet(s, p, x) for x in _liste(corps, "pages")]
+        r = numeroter(s, p, str(corps.get("mode") or "manquants"), pages_choisies, bool(corps.get("simuler", False)))
+        sortie = r.en_dict()
+        if not r.simulation:  # identifiants des points posés (ils existent)
+            for x, d in zip(sortie["poses"], r):
+                x["id"] = str(d.id)
+        return sortie
 
     def _nuages(s: Session, p: Projet) -> dict[str, Any]:
         from tableau.db.nuages import indice_en_cours, nuages_actifs, nuages_du_projet

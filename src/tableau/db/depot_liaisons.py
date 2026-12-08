@@ -30,6 +30,14 @@ elle réunirait deux potentiels).
 
 Le départ est le bout `a` de la connexion : la première borne dans l'ordre de lecture, ou l'origine quand
 l'ordre de câblage est choisi au nœud.
+
+**Portée** (« Verbindungsdefinitionspunkte platzieren » d'EPLAN sur des pages choisies) : `pages` limite la
+numérotation aux connexions qui passent par ces pages ; les points ne sont posés que sur leurs tronçons de ces pages,
+et le mode `tout` ne retire que les points automatiques de ces pages. **Aperçu** (`simuler`, fenêtre « Ergebnis
+anzeigen » d'EPLAN) : tout est joué dans un point de sauvegarde puis annulé ; le rapport dit, connexion par connexion,
+le numéro avant et après. **Nombre de points** (`points` de la règle, « Platzierung » d'EPLAN) : un par connexion, un
+par tronçon, un par page ou aux deux bouts. **Remise à zéro du compteur** (`remise_a_zero` d'un format,
+« Zählerrücksetzbereich ») : par structure, page ou colonne de la source.
 """
 
 from __future__ import annotations
@@ -43,7 +51,7 @@ from sqlalchemy.orm import Session
 from tableau.constats import msg
 from tableau.db.depot import ErreurDepot
 from tableau.db.depot_projets import moteur_projet
-from tableau.db.depot_schemas import SchemaCalcule, cadre, calculer_schema, pages
+from tableau.db.depot_schemas import SchemaCalcule, cadre, calculer_schema, nom_page, pages
 from tableau.db.projets import TYPES_BROCHE, TYPES_POINT_AUTOMATE, PointConnexion, Projet, texte_structure
 from tableau.db.schemas import DefinitionLiaison
 from tableau.schemas import graphe
@@ -77,10 +85,11 @@ def _valeurs(session: Session, sc: SchemaCalcule, c: graphe.Connexion) -> dict[s
             "arrivee_colonne": cadre(arrivee).chemin(c.b.ordre[2], c.b.ordre[1])}
 
 
-def _segment(sc: SchemaCalcule, c: graphe.Connexion, numerotees: set[graphe.Connexion]) -> tuple[uuid.UUID, int] | None:
+def _segment(sc: SchemaCalcule, c: graphe.Connexion, numerotees: set[graphe.Connexion],
+             chemin=None) -> tuple[uuid.UUID, int] | None:
     """Premier segment du chemin qui n'appartient qu'à cette connexion ; à défaut, le premier dont
     aucune connexion n'a encore de numéro (elles recevront le même)."""
-    chemin = sc.chemins.get(c) or []
+    chemin = sc.chemins.get(c) or [] if chemin is None else chemin
     for seg in chemin:
         if all(x is c for x in sc.connexions_segment[seg]):
             return seg
@@ -90,10 +99,34 @@ def _segment(sc: SchemaCalcule, c: graphe.Connexion, numerotees: set[graphe.Conn
     return None
 
 
+def _segments_a_poser(sc: SchemaCalcule, c: graphe.Connexion, numerotees: set[graphe.Connexion], points: str,
+                      choisies: set | None) -> list[tuple[uuid.UUID, int]]:
+    """Tronçons où poser le numéro de `c` selon le nombre de points voulu (`points` de la règle) ; seulement sur les
+    pages choisies. Les tronçons propres à la connexion d'abord ; un tronçon partagé (dérivation) seulement à défaut."""
+    chemin = [seg for seg in sc.chemins.get(c) or [] if choisies is None or seg[0] in choisies]
+    if not chemin:
+        return []
+    propres = [seg for seg in chemin if all(x is c for x in sc.connexions_segment[seg])]
+    if points == "connexion" or not propres:
+        seg = _segment(sc, c, numerotees, chemin)
+        return [seg] if seg is not None else []
+    if points == "segment":
+        return propres
+    if points == "page":
+        premiers: dict = {}
+        for seg in propres:
+            premiers.setdefault(seg[0], seg)
+        return list(premiers.values())
+    return list(dict.fromkeys((propres[0], propres[-1])))  # extremites
+
+
 class Numerotation(list):
     """Points de définition posés par la numérotation ; `bornes` : désignations de borne écrasées par le numéro de
     leur liaison, (repère avant, repère après) ; `interruptions` : clés d'interruption écrasées (avant, après) ;
-    `interruptions_gardees` : clés gardées parce que le numéro est déjà la clé d'autres interruptions."""
+    `interruptions_gardees` : clés gardées parce que le numéro est déjà la clé d'autres interruptions ;
+    `changements` : connexions numérotées (`de`, `vers`, `avant`, `apres`, `page` de la source) ; `points` : les points
+    posés en données simples (`page`, `x`, `y`, `numero`), lisibles même après l'aperçu ; `simulation` : aperçu, rien
+    n'est écrit ; `pages` : noms des pages choisies (None : tout le projet)."""
 
     bornes: list[tuple[str, str]]
     interruptions: list[tuple[str, str]]
@@ -104,6 +137,16 @@ class Numerotation(list):
         self.bornes = []
         self.interruptions = []
         self.interruptions_gardees = []
+        self.changements: list[dict] = []
+        self.points: list[dict] = []
+        self.simulation = False
+        self.pages: list[str] | None = None
+
+    def en_dict(self) -> dict:
+        return {"simulation": self.simulation, "pages": self.pages, "poses": self.points, "changements": self.changements,
+                "bornes": [{"avant": a, "apres": n} for a, n in self.bornes],
+                "interruptions": [{"avant": a, "apres": n} for a, n in self.interruptions],
+                "interruptions_gardees": [{"cle": a, "numero": n} for a, n in self.interruptions_gardees]}
 
 
 def reseaux(sc: SchemaCalcule, extension=(), fonctions=None) -> dict[graphe.Connexion, int]:
@@ -166,19 +209,41 @@ def _dans_groupe(session: Session, g: GroupeFormat, c: graphe.Connexion, fonctio
     return any(fnmatchcase(f.appareil.identifiant, m) or fnmatchcase(f.appareil.repere, m) for f in bouts for m in g.appareils)
 
 
-def numeroter_liaisons(session: Session, projet: Projet, mode: Literal["manquants", "tout"] = "manquants") -> Numerotation:
+def numeroter_liaisons(session: Session, projet: Projet, mode: Literal["manquants", "tout"] = "manquants",
+                       pages_choisies=None, simuler: bool = False) -> Numerotation:
     """Numérote les connexions sans numéro (`manquants`, idempotent) ou, après avoir retiré les points
     automatiques, toutes celles qui n'ont pas de numéro manuel (`tout`). Retourne les points posés.
 
     Les **groupes de formats** du standard (Formatgruppen d'EPLAN : liaisons vers un automate, des bornes, des fiches,
     potentiel PE, appareils choisis) sont traités dans leur ordre, chacun avec son schéma, son gabarit et ses
     compteurs ; les liaisons qu'aucun groupe ne prend reçoivent le format général, en dernier. Avec `ecraser_bornes`,
-    la désignation d'une borne prend le numéro de la première liaison qui y est raccordée."""
+    la désignation d'une borne prend le numéro de la première liaison qui y est raccordée.
+
+    `pages_choisies` (pages du projet) : seules les connexions qui y passent, points posés sur ces pages. `simuler` :
+    aperçu, rien n'est écrit (point de sauvegarde annulé) ; le rapport est le même."""
     if mode not in MODES:
         raise ErreurDepot(msg("refus.liaisons.numeroter_liaisons", liste=', '.join(MODES)))
+    if not simuler:
+        return _numeroter(session, projet, mode, pages_choisies)
+    point = session.begin_nested()
+    try:
+        r = _numeroter(session, projet, mode, pages_choisies)
+    finally:
+        point.rollback()
+    r.simulation = True
+    r[:] = []  # les points de l'aperçu n'existent pas : seules leurs données (`points`) restent
+    return r
+
+
+def _numeroter(session: Session, projet: Projet, mode: str, pages_choisies) -> Numerotation:
     liste = pages(session, projet)
-    if mode == "tout":
+    choisies = None if pages_choisies is None else {pg.id for pg in pages_choisies}
+    avant: dict[tuple, str] = {}
+    if mode == "tout":  # numéros d'avant, pour le rapport (les points automatiques vont être retirés)
+        avant = {(c.a.id, c.b.id): c.numero for c in calculer_schema(session, projet, nuages=False).resultat.connexions if c.numero}
         for pg in liste:
+            if choisies is not None and pg.id not in choisies:
+                continue
             for d in list(pg.definitions_liaison):
                 if d.automatique:
                     pg.definitions_liaison.remove(d)
@@ -210,6 +275,9 @@ def numeroter_liaisons(session: Session, projet: Projet, mode: Literal["manquant
                    for pt in (session.get(PointConnexion, b.id) for b in (c.a, c.b)))
 
     connexions = sorted(sc.resultat.connexions, key=lambda c: (c.a.ordre, c.b.ordre))
+
+    def choisie(c: graphe.Connexion) -> bool:
+        return choisies is None or any(seg[0] in choisies for seg in sc.chemins.get(c) or [])
     reseau = reseaux(sc, regle.extension_reseau, fonctions) if any(g.type == "reseau" for g in formats) else {}
 
     def portee(g: GroupeFormat, c: graphe.Connexion):
@@ -225,11 +293,13 @@ def numeroter_liaisons(session: Session, projet: Projet, mode: Literal["manquant
     numeros: dict[graphe.Connexion, str] = {c: c.numero for c in connexions if c.numero}
     par_groupe: list[list[graphe.Connexion]] = [[] for _ in formats]
     for c in connexions:
-        if c in numerotees or c.type in regle.exclure_types or (c.potentiel.role and c.potentiel.role in regle.exclure_roles):
+        if c in numerotees or c.type in regle.exclure_types or (c.potentiel.role and c.potentiel.role in regle.exclure_roles) \
+                or not choisie(c):
             continue
         k = next(k for k, g in enumerate(formats) if _dans_groupe(session, g, c, fonctions, est_terre))
         par_groupe[k].append(c)
     poses = Numerotation()
+    poses.pages = None if pages_choisies is None else [nom_page(pg) for pg in pages_choisies]
     par_id = {pg.id: pg for pg in liste}
 
     for g, gabarit, groupe in zip(formats, gabarits, par_groupe):
@@ -242,13 +312,14 @@ def numeroter_liaisons(session: Session, projet: Projet, mode: Literal["manquant
         for c in groupe:
             if c in numerotees:
                 continue  # numérotée avec une autre connexion du même segment
-            seg = _segment(sc, c, numerotees)
-            if seg is None:
+            segs = _segments_a_poser(sc, c, numerotees, regle.points, choisies)
+            if not segs:
                 continue  # sans chemin graphique (pont câblé) : rien où poser le numéro
             valeurs = _valeurs(session, sc, c)
             numero = par_portee.get(portee(g, c)) if g.type in PORTEES_PARTAGEES else None
             if numero is None:
-                cle = (valeurs["page"], valeurs["colonne"], c.a.ordre[0]) if g.type == "page_colonne" else None
+                criteres = g.remise_effective  # plage de remise à zéro du compteur (page : la page même, pas son nom)
+                cle = tuple(valeurs[k] for k in criteres) + ((c.a.ordre[0],) if "page" in criteres else ())
                 n = compteurs.get(cle, g.debut)
                 precedent = None
                 try:
@@ -263,14 +334,19 @@ def numeroter_liaisons(session: Session, projet: Projet, mode: Literal["manquant
                 compteurs[cle] = n
                 par_portee[portee(g, c)] = numero
             utilises.add(numero)
-            pid, k = seg
-            mx, my = sc.segments[pid][k].milieu
-            d = DefinitionLiaison(page=par_id[pid], x=mx, y=my, numero=numero, automatique=True)
-            session.add(d)
-            poses.append(d)
-            for x in sc.connexions_segment[seg]:
-                numerotees.add(x)
-                numeros.setdefault(x, numero)
+            for seg in segs:
+                pid, k = seg
+                mx, my = sc.segments[pid][k].milieu
+                d = DefinitionLiaison(page=par_id[pid], x=mx, y=my, numero=numero, automatique=True)
+                session.add(d)
+                poses.append(d)
+                poses.points.append({"page": str(pid), "nom_page": nom_page(par_id[pid]), "x": mx, "y": my, "numero": numero})
+                for x in sc.connexions_segment[seg]:
+                    if x not in numerotees:
+                        numerotees.add(x)
+                        numeros.setdefault(x, numero)
+                        poses.changements.append({"de": x.a.designation, "vers": x.b.designation, "avant": avant.get((x.a.id, x.b.id)),
+                                                  "apres": numero, "page": nom_page(sc.pages[x.a.ordre[0]])})
     session.flush()
     if regle.ecraser_bornes:
         poses.bornes = _ecraser_bornes(session, connexions, numeros, fonctions)
@@ -340,4 +416,141 @@ def _ecraser_bornes(session: Session, connexions, numeros: dict, fonctions) -> l
     return changements
 
 
-__all__ = ["MODES", "Numerotation", "numeroter_liaisons", "reseaux"]
+# --- navigateur des connexions et navigateur des interruptions (EPLAN : « Verbindungen », « Unterbrechungspunkte ») ---
+
+
+def _definitions_par_segment(sc: SchemaCalcule) -> dict[tuple, list[DefinitionLiaison]]:
+    par_id = {d.id: d for pg in sc.pages for d in pg.definitions_liaison}
+    sortie: dict[tuple, list[DefinitionLiaison]] = {}
+    for did, seg in sc.segment_definition.items():
+        if did in par_id:
+            sortie.setdefault(seg, []).append(par_id[did])
+    return sortie
+
+
+def place_connexion(sc: SchemaCalcule, c: graphe.Connexion, definitions: dict | None = None) -> dict:
+    """Où est dessinée une connexion, pour le navigateur des connexions : `pages` traversées (dans l'ordre de la source
+    vers la cible), `cible` (page et milieu de son premier tronçon : « Gehe zu Grafik »), `definitions` (ses points de
+    définition de liaison : id, page, automatique)."""
+    definitions = _definitions_par_segment(sc) if definitions is None else definitions
+    chemin = sc.chemins.get(c) or []
+    par_id = {pg.id: pg for pg in sc.pages}
+    pages_vues = list(dict.fromkeys(pid for pid, _ in chemin))
+    cible = None
+    if chemin:
+        pid, k = chemin[0]
+        x, y = sc.segments[pid][k].milieu
+        cible = {"page": str(pid), "x": x, "y": y}
+    defs = list(dict.fromkeys(d for seg in chemin for d in definitions.get(seg, [])))
+    return {"pages": [{"id": str(pid), "nom_page": nom_page(par_id[pid])} for pid in pages_vues], "cible": cible,
+            "definitions": [{"id": str(d.id), "page": str(d.page_id), "automatique": d.automatique} for d in defs]}
+
+
+def connexion_par_bouts(sc: SchemaCalcule, de: str, vers: str) -> graphe.Connexion:
+    """Connexion du navigateur désignée par ses deux bouts (désignations complètes `=A1+S01-K1:13` ou sans la
+    structure `-K1:13`), dans un sens ou dans l'autre."""
+    def egal(b: graphe.Borne, x: str) -> bool:
+        return b.designation == x or b.designation.endswith(x) and x.startswith("-") and b.designation[: -len(x)].count("-") == 0
+
+    for c in sc.connexions_listees():
+        if egal(c.a, de) and egal(c.b, vers) or egal(c.a, vers) and egal(c.b, de):
+            return c
+    raise ErreurDepot(msg("refus.liaisons.connexion_inconnue", de=de, vers=vers))
+
+
+CHAMPS_CONNEXION = ("numero", "couleur", "section", "type_conducteur")
+
+
+def modifier_connexion(session: Session, projet: Projet, de: str, vers: str, **valeurs) -> list[DefinitionLiaison]:
+    """Propriétés d'une connexion modifiées depuis le navigateur des connexions, comme EPLAN : les valeurs données
+    (`numero`, `couleur`, `section`, `type_conducteur` ; vide : effacée) sont écrites sur **tous ses points de
+    définition de liaison** ; sans point, un point est posé au milieu de son premier tronçon propre (« an eindeutigen
+    Stellen »). Un point qui reçoit un numéro devient manuel (la renumérotation `tout` le garde) ; un point qui ne
+    porte plus rien est retiré. Un point posé sur un tronçon partagé (dérivation) vaut aussi pour les autres connexions
+    de ce tronçon, comme sur le dessin. Retourne les points écrits."""
+    from tableau.db.depot_schemas import verifier_schema
+
+    inconnus = set(valeurs) - set(CHAMPS_CONNEXION)
+    if inconnus:
+        raise ErreurDepot(msg("refus.liaisons.modifier_connexion", liste=", ".join(CHAMPS_CONNEXION),
+                              liste2=", ".join(sorted(inconnus))))
+    lues: dict = {}
+    for champ, v in valeurs.items():
+        if champ == "section":
+            if v in (None, ""):
+                lues[champ] = None
+            else:
+                try:
+                    lues[champ] = float(str(v).replace(",", "."))
+                except ValueError:
+                    raise ErreurDepot(msg("refus.liaisons.modifier_connexion.section")) from None
+                if lues[champ] <= 0:
+                    raise ErreurDepot(msg("refus.liaisons.modifier_connexion.section"))
+        else:
+            v = None if v is None else str(v).strip() or None
+            lues[champ] = v.upper() if v and champ == "couleur" else v
+    if lues.get("couleur") and lues["couleur"] not in moteur_projet(projet).conducteurs.couleurs:
+        raise ErreurDepot(msg("refus.schemas.definir_liaison", couleur=lues["couleur"]))
+    sc = calculer_schema(session, projet, nuages=False)
+    c = connexion_par_bouts(sc, de, vers)
+    if not lues:
+        return []
+    definitions = _definitions_par_segment(sc)
+    chemin = sc.chemins.get(c) or []
+    points = list(dict.fromkeys(d for seg in chemin for d in definitions.get(seg, [])))
+    if not points:
+        if not any(v not in (None, "") for v in lues.values()):
+            return []
+        seg = _segment(sc, c, set())
+        if seg is None:
+            raise ErreurDepot(msg("refus.liaisons.modifier_connexion.sans_trace", de=c.a.designation, vers=c.b.designation))
+        page = next(pg for pg in sc.pages if pg.id == seg[0])
+        verifier_schema(page)
+        mx, my = sc.segments[seg[0]][seg[1]].milieu
+        d = DefinitionLiaison(page=page, x=round(mx, 4), y=round(my, 4))
+        session.add(d)
+        points = [d]
+    ecrits = []
+    for d in points:
+        verifier_schema(d.page)
+        for champ, v in lues.items():
+            setattr(d, champ, v)
+        if "numero" in lues:
+            d.automatique = False
+        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe)):
+            d.page.definitions_liaison.remove(d)
+            session.delete(d)
+            continue
+        ecrits.append(d)
+    session.flush()
+    return ecrits
+
+
+def interruptions_du_projet(session: Session, projet: Projet) -> list[dict]:
+    """Navigateur des interruptions (« Unterbrechungspunkte » d'EPLAN) : chaque interruption avec son nom (clé), sa
+    page, son point, son potentiel, le nombre d'interruptions du même nom et ses renvois (selon la forme du standard :
+    toutes, étoile, paires) ; `seule` : sans vis-à-vis (signalée par les contrôles)."""
+    sc = calculer_schema(session, projet, nuages=False)
+    nombre: dict[str, int] = {}
+    for pg in sc.pages:
+        for i in pg.interruptions:
+            nombre[i.cle] = nombre.get(i.cle, 0) + 1
+    sortie = []
+    for pg in sc.pages:
+        pot_de: dict = {}
+        for k, sg in enumerate(sc.segments.get(pg.id, [])):
+            for port in (sg.a, sg.b):
+                if isinstance(port, tuple) and port[0] == "interruption" and (pg.id, k) in sc.potentiel_segment:
+                    pot_de.setdefault(port[1], sc.potentiel_segment[(pg.id, k)])
+        for i in sorted(pg.interruptions, key=lambda i: (i.y, i.x)):
+            p = pot_de.get(i.id)
+            renvois = sc.renvois_interruption.get(i.id, [])
+            sortie.append({"id": str(i.id), "cle": i.cle, "page": str(pg.id), "nom_page": nom_page(pg), "x": i.x, "y": i.y,
+                           "direction": i.direction, "potentiel": p.libelle if p is not None else None,
+                           "numero_potentiel": p.numero if p is not None else None, "nombre": nombre[i.cle],
+                           "renvois": [r.texte for r in renvois], "seule": not renvois})
+    return sortie
+
+
+__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "connexion_par_bouts", "interruptions_du_projet", "modifier_connexion",
+           "numeroter_liaisons", "place_connexion", "reseaux"]
