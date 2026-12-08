@@ -62,6 +62,9 @@ les traductions ne bougent pas. C'est une seule opération : <kbd>Ctrl+Z</kbd> d
 que vous ne pouvez pas modifier (page ou appareil verrouillé par un collègue, droit manquant, repère refusé par le
 standard ou déjà pris) reste tel quel et s'affiche en tête de la liste avec la raison.
 
+La liste suit le projet : après <kbd>Ctrl+Z</kbd> ou <kbd>Ctrl+Y</kbd>, ou une modification faite par un collègue, la
+recherche se relance d'elle-même (les résultats cochés qui restent le restent), sans déplacer le curseur.
+
 ## La barre d'outils
 
 De gauche à droite : nouvelle page et ouvrir un projet, annuler et rétablir, la sélection, les outils de la page, le zoom, puis

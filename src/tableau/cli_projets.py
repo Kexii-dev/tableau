@@ -1048,9 +1048,10 @@ def _afficher_suiveurs(faits) -> None:
 
 def _afficher_lignes(lignes, titre) -> None:
     print(tr("cli.page.lot.entete", titre=titre, n=len(lignes),
-             changees=sum(x.en_dict()["change"] for x in lignes), conflits=sum(x.conflit for x in lignes)))
+             changees=sum(x.change for x in lignes), conflits=sum(x.conflit for x in lignes)))
     for x in lignes:
-        print(f"  {x.en_dict()['avant']:<28} → {x.apres}" + (tr("cli.page.lot.conflit") if x.conflit else ""))
+        print(f"  {x.en_dict()['avant']:<28} → {x.apres}" + (tr("cli.page.lot.conflit") if x.conflit else "")
+              + (tr("cli.page.lot.bloquee", raison=x.bloquee) if x.bloquee else ""))
 
 
 def _pages_cli(session, projet, noms):

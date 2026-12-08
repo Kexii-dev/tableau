@@ -641,6 +641,8 @@ const T = {
     sous_pages_numeroter: "Numéroter à la suite", sous_pages_principales: "Changer en pages principales",
     par_structure: "Par structure", apercu_resultat: "Aperçu du résultat",
     apercu_pages_titre: "Aperçu : {n} page(s), {c} changée(s)", apercu_conflit: "* nom déjà pris : rien n'est écrit tant qu'il en reste",
+    apercu_bloquee: "× page qui ne peut pas être écrite (verrouillée par un autre utilisateur, ou hors de vos droits) : la validation serait refusée. Retirez ces pages ou choisissez « Pages choisies » sans elles dans l'arborescence.",
+    apercu_retirer_bloquees: "Retirer les {n} page(s) bloquée(s)",
     pages_numerotees: "{n} page(s) numérotée(s)", coller_pages_titre: "Coller {n} page(s) : adapter la structure",
     structure_cible: "Structure d'arrivée", structure_cible_aide: "Ses aspects remplacent ceux de chaque page (=A2 : =A1+S01 → =A2+S01)",
     premier_numero: "Premier numéro", premier_numero_aide: "Vide : à la suite de la structure (copie) ou numéro gardé (déplacement)",
@@ -1270,6 +1272,8 @@ const T = {
     sous_pages_numeroter: "Fortlaufend nummerieren", sous_pages_principales: "In Hauptseiten umwandeln",
     par_structure: "Strukturorientiert", apercu_resultat: "Vorschau des Ergebnisses",
     apercu_pages_titre: "Vorschau: {n} Seite(n), {c} geändert", apercu_conflit: "* Name schon vergeben: nichts wird geschrieben, solange einer bleibt",
+    apercu_bloquee: "× Seite kann nicht geschrieben werden (von einem anderen Benutzer gesperrt oder ausserhalb Ihrer Rechte): die Ausführung würde abgelehnt. Entfernen Sie diese Seiten oder wählen Sie im Seitennavigator «Gewählte Seiten» ohne sie.",
+    apercu_retirer_bloquees: "{n} gesperrte Seite(n) entfernen",
     pages_numerotees: "{n} Seite(n) nummeriert", coller_pages_titre: "{n} Seite(n) einfügen: Struktur anpassen",
     structure_cible: "Zielstruktur", structure_cible_aide: "Ihre Strukturkennzeichen ersetzen die jeder Seite (=A2: =A1+S01 → =A2+S01)",
     premier_numero: "Erste Seitennummer", premier_numero_aide: "Leer: anhängen in der Struktur (Kopie) oder Nummer beibehalten (Verschieben)",
@@ -1896,6 +1900,8 @@ const T = {
     sous_pages_numeroter: "Number consecutively", sous_pages_principales: "Convert into main pages",
     par_structure: "Structure-oriented", apercu_resultat: "Preview of result",
     apercu_pages_titre: "Preview: {n} page(s), {c} changed", apercu_conflit: "* name already taken: nothing is written while one remains",
+    apercu_bloquee: "× page that cannot be written (locked by another user, or outside your rights): the command would be refused. Remove these pages or choose “Chosen pages” without them in the page navigator.",
+    apercu_retirer_bloquees: "Remove {n} blocked page(s)",
     pages_numerotees: "{n} page(s) numbered", coller_pages_titre: "Paste {n} page(s): adapt structure",
     structure_cible: "Target structure", structure_cible_aide: "Its identifiers replace those of each page (=A2: =A1+S01 → =A2+S01)",
     premier_numero: "First number", premier_numero_aide: "Empty: appended to the structure (copy) or number kept (move)",
@@ -3041,16 +3047,36 @@ function optionsRecherche() {
            pages: $("#re-page").checked && etat.page ? [etat.page] : null };
 }
 
-async function chercherDansProjet(options = optionsRecherche(), refuses = []) {
+async function chercherDansProjet(options = optionsRecherche(), refuses = [], relance = false) {
   if (!etat.projet || !options.terme) return;
   const q = new URLSearchParams({ terme: options.terme, casse: String(!!options.casse), mot_entier: String(!!options.mot_entier) });
   if (options.categories) q.set("categories", options.categories.join(","));
   for (const p of options.pages || []) q.append("page", p);
   try {
     const r = await api(`/projets/${etat.projet}/rechercher?${q}`);
-    Object.assign(resultats, { liste: r.resultats, tronquee: r.tronquee, options, choisis: new Set(), refuses });
-  } catch (e) { message(e.message, true); return; }
+    // Relance : les résultats cochés qui restent le restent.
+    const choisis = new Set(relance ? r.resultats.filter((x) => x.modifiable && resultats.choisis.has(x.id)).map((x) => x.id) : []);
+    Object.assign(resultats, { liste: r.resultats, tronquee: r.tronquee, options, choisis, refuses });
+  } catch (e) { if (!relance) message(e.message, true); return; }
   afficherResultats();
+}
+
+/** Relance la recherche active de l'onglet Résultats après un changement du projet (annuler, rétablir, modification ou
+ *  verrou reçus en direct) : la liste suit le projet au lieu de montrer l'état d'avant. Sans prendre le focus : s'il
+ *  était dans la liste, il revient au même rang ; ailleurs, il n'est pas touché. Regroupé pour une rafale d'événements. */
+function relancerRecherche() {
+  if (!resultats.options?.terme || !etat.projet) return;
+  clearTimeout(relancerRecherche.minuteur);
+  relancerRecherche.minuteur = setTimeout(async () => {
+    const ul = $("#re-liste");
+    const cibles = () => [...(ul?.querySelectorAll("input, button") || [])];
+    const rang = cibles().indexOf(document.activeElement);
+    await chercherDansProjet(resultats.options, [], true);
+    if (rang >= 0 && !ul.contains(document.activeElement)) {
+      const liste = cibles();
+      liste[Math.min(rang, liste.length - 1)]?.focus({ preventScroll: true });
+    }
+  }, 150);
 }
 
 /** « Texte (fr) », « Propriété (tension) », « Repère ». */
@@ -3546,6 +3572,7 @@ function actualiser() {
     if (!etat.projet) return;
     try {
       await recharger();
+      relancerRecherche();  // onglet Résultats : modification ou verrou reçus en direct
       const verrou = verrouAutre();
       document.body.classList.toggle("verrouillee", !!verrou);
       if (verrou && etat.outil !== "selection") choisirOutil("selection"); else aide();
@@ -6437,6 +6464,7 @@ async function rejouer(sens) {
     }
     if (r.page && r.page !== etat.page && etat.schema.pages.some((p) => p.id === r.page)) await ouvrirPageOnglet(r.page, false);
     rafraichirBarres();
+    relancerRecherche();  // onglet Résultats : la liste suit l'annulation (ou le rétablissement)
     message(() => t(sens === "annuler" ? "annule" : "retabli", { o: texteOperation(r) }));
   } catch (e) {
     // Verrou de la page tenu par un autre (409 avec détenteur) ; objet changé depuis par un autre (409, pile vidée).
@@ -12616,17 +12644,45 @@ async function modifierProprietesPage(p) {
   return v;
 }
 
-/** Lignes d'un aperçu (avant → après), `*` devant un nom déjà pris, comme l'aperçu de la numérotation d'EPLAN. */
+/** Lignes d'un aperçu (avant → après), `*` devant un nom déjà pris, comme l'aperçu de la numérotation d'EPLAN, `×`
+ *  devant une page qui ne pourra pas être écrite (verrou d'un autre utilisateur, droit), avec la raison du serveur. */
 function texteApercuPages(lignes) {
-  return lignes.map((x) => `${x.conflit ? "* " : "  "}${x.avant}  →  ${x.apres}`).join("\n")
-    + (lignes.some((x) => x.conflit) ? `\n\n${t("apercu_conflit")}` : "");
+  return lignes.map((x) => `${x.conflit ? "* " : x.bloquee ? "× " : "  "}${x.avant}  →  ${x.apres}${x.bloquee ? `  — ${x.bloquee}` : ""}`).join("\n")
+    + (lignes.some((x) => x.conflit) ? `\n\n${t("apercu_conflit")}` : "")
+    + (lignes.some((x) => x.bloquee) ? `\n\n${t("apercu_bloquee")}` : "");
 }
 
-/** Montre l'aperçu ; vrai si l'utilisateur valide (impossible tant qu'un nom est déjà pris). */
+/** Montre l'aperçu ; vrai si l'utilisateur valide, impossible tant qu'un nom est déjà pris ou qu'une page ne peut pas
+ *  être écrite (la validation serait refusée en bloc) : le bouton d'écriture n'est alors pas proposé. Avec des pages
+ *  bloquées et sans conflit, le bouton propose de les retirer : rend `"retirer"` (l'appelant refait l'aperçu sans elles). */
 async function confirmerApercuPages(r, ok) {
   const c = r.lignes.filter((x) => x.change).length;
-  return (await saisir({ titre: t("apercu_pages_titre", { n: r.lignes.length, c }), texte: texteApercuPages(r.lignes),
-                         ok: r.conflits ? t("ok") : ok, annuler: r.conflits ? null : t("annuler") })) !== null && !r.conflits;
+  const bloquees = r.lignes.filter((x) => x.bloquee).length;
+  const retirer = bloquees > 0 && !r.conflits && bloquees < r.lignes.length;
+  const seul = r.conflits || (bloquees && !retirer);
+  const v = await saisir({ titre: t("apercu_pages_titre", { n: r.lignes.length, c }), texte: texteApercuPages(r.lignes),
+                           ok: seul ? t("ok") : retirer ? t("apercu_retirer_bloquees", { n: bloquees }) : ok,
+                           annuler: seul ? null : t("annuler") });
+  if (v === null || seul) return false;
+  return retirer ? "retirer" : true;
+}
+
+/** Aperçu (simulation) puis confirmation, jusqu'à une sélection écrivable : « Retirer les pages bloquées » refait
+ *  l'aperçu sur les seules pages libres de la simulation, et le montre. Rend le corps à écrire, ou null (annulé, refus). */
+async function apercuPagesEcrivable(chemin, corps, montrer, ok) {
+  for (;;) {
+    let a;
+    try { a = await api(chemin, { method: "POST", body: { ...corps, simuler: true } }); }
+    catch (e) { message(e.message, true); return null; }
+    if (!(montrer || a.conflits || a.bloquees)) return corps;
+    const c = await confirmerApercuPages(a, ok);
+    if (c !== "retirer") return c ? corps : null;
+    const bloquees = new Set(a.lignes.filter((x) => x.bloquee).map((x) => x.id));
+    const garder = (corps.pages || a.lignes.map((x) => x.id)).map((id, i) => [id, i]).filter(([id]) => !bloquees.has(id));
+    // Les numéros donnés page par page (coller) suivent l'ordre des pages : ceux des pages retirées partent avec elles.
+    corps = { ...corps, pages: garder.map(([id]) => id), ...(corps.numeros ? { numeros: garder.map(([, i]) => corps.numeros[i]) } : {}) };
+    montrer = true;  // la sélection a changé (et les numéros d'arrivée avec elle) : l'aperçu se montre à nouveau
+  }
 }
 
 /** Numéroter les pages (« Seiten nummerieren » d'EPLAN) : pages choisies, une structure ou tout le projet ; départ,
@@ -12648,13 +12704,12 @@ async function numeroterPages(o) {
     { nom: "par_structure", libelle: t("par_structure"), type: "case", valeur: true },
     { nom: "apercu", libelle: t("apercu_resultat"), type: "case", valeur: true }] });
   if (v === null) return;
-  const corps = { debut: +v.debut, pas: +v.pas, garder_intervalle: v.garder_intervalle, garder_texte: v.garder_texte,
-                  sous_pages: v.sous_pages, par_structure: v.par_structure,
-                  ...(v.portee === "selection" ? { pages: visees.map((p) => p.id) } : {}) };
-  let a;
-  try { a = await api(`/projets/${etat.projet}/numeroter-pages`, { method: "POST", body: { ...corps, simuler: true } }); }
-  catch (e) { message(e.message, true); return; }
-  if ((v.apercu || a.conflits) && !(await confirmerApercuPages(a, t("a_numeroter_pages").replace(/…$/, "")))) return;
+  const chemin = `/projets/${etat.projet}/numeroter-pages`;
+  const corps = await apercuPagesEcrivable(chemin, {
+    debut: +v.debut, pas: +v.pas, garder_intervalle: v.garder_intervalle, garder_texte: v.garder_texte,
+    sous_pages: v.sous_pages, par_structure: v.par_structure,
+    ...(v.portee === "selection" ? { pages: visees.map((p) => p.id) } : {}) }, v.apercu, t("a_numeroter_pages").replace(/…$/, ""));
+  if (!corps) return;
   const r = await enOperation("numeroter", () => ecrire(`/projets/${etat.projet}/numeroter-pages`, "POST", corps));
   if (r) message(() => t("pages_numerotees", { n: r.changees }));
 }
@@ -12688,13 +12743,11 @@ async function collerPages(o) {
     { nom: "apercu", libelle: t("apercu_resultat"), type: "case", valeur: true }] });
   if (v === null) return;
   const numeros = v.numeros ? v.numeros.split(",").map((x) => x.trim()) : null;
-  const corps = { pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null,
-                  ...(numeros ? { numeros } : {}), ...(copie ? { appareils: v.appareils } : {}) };
   const chemin = `/projets/${etat.projet}/${copie ? "copier" : "deplacer"}-pages`;
-  let a;
-  try { a = await api(chemin, { method: "POST", body: { ...corps, simuler: true } }); }
-  catch (e) { message(e.message, true); return; }
-  if ((v.apercu || a.conflits) && !(await confirmerApercuPages(a, t("a_coller_pages").replace(/…$/, "")))) return;
+  const corps = await apercuPagesEcrivable(chemin, {
+    pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null,
+    ...(numeros ? { numeros } : {}), ...(copie ? { appareils: v.appareils } : {}) }, v.apercu, t("a_coller_pages").replace(/…$/, ""));
+  if (!corps) return;
   const r = await enOperation(copie ? "copier" : "deplacer", () => ecrire(chemin, "POST", corps));
   if (!r) return;
   if (!copie) etat.pressePages = null;

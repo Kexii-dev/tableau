@@ -66,6 +66,10 @@ der Sprache, in der er gefunden wurde: Übersetzungen bleiben unverändert. Das 
 Betriebsmittel von einer Kollegin gesperrt, fehlendes Recht, BMK vom Standard abgelehnt oder bereits vergeben), bleibt
 unverändert und erscheint mit dem Grund oben in der Liste.
 
+Die Liste folgt dem Projekt: nach <kbd>Strg+Z</kbd> oder <kbd>Strg+Y</kbd> oder einer Änderung durch eine Kollegin wird
+die Suche von selbst neu ausgeführt (angekreuzte Ergebnisse, die bleiben, bleiben angekreuzt), ohne den Fokus zu
+verschieben.
+
 ## Die Symbolleiste {#la-barre-d-outils}
 
 Von links nach rechts: neue Seite und Projekt öffnen, rückgängig und wiederherstellen, die Auswahl, die Werkzeuge der

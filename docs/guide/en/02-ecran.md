@@ -61,6 +61,9 @@ translations do not move. It is a single operation: <kbd>Ctrl+Z</kbd> undoes the
 cannot change (page or device locked by a colleague, missing right, device tag refused by the standard or already
 used) stays as it is and is listed at the top of the list with the reason.
 
+The list follows the project: after <kbd>Ctrl+Z</kbd> or <kbd>Ctrl+Y</kbd>, or a change made by a colleague, the search
+runs again by itself (ticked results that remain stay ticked), without moving the focus.
+
 ## The toolbar {#la-barre-d-outils}
 
 From left to right: new page and open a project, undo and redo, selection, the page tools, zoom, then

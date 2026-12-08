@@ -98,7 +98,10 @@ valeur vide retire la propriété).
 - **Par structure** (coché) : chaque structure repart de la valeur de départ ; décoché, la numérotation court sur tout
   le projet.
 - **Aperçu du résultat** : la liste avant → après. Un nom qui tomberait sur une autre page est marqué `*` : rien
-  n'est écrit tant qu'il en reste un (changer la valeur de départ, le pas ou la sélection).
+  n'est écrit tant qu'il en reste un (changer la valeur de départ, le pas ou la sélection). Une page qui changerait
+  de nom mais que vous ne pouvez pas écrire (verrouillée par un collègue, hors de vos droits) est marquée `×`, avec
+  la raison : l'aperçu ne propose pas d'écrire, son bouton **Retirer les pages bloquées** refait l'aperçu sans elles.
+  Une page verrouillée qui garde son nom ne gêne pas. L'aperçu se montre toujours dans ces deux cas, même décoché.
 
 ## Copier ou déplacer des pages
 
@@ -113,7 +116,8 @@ structure » demande :
 - pour une copie, le **mode d'insertion des repères** : renuméroter si le repère est pris (défaut), ne pas modifier,
   numéroter, numéroter avec marque « ? » (comme [Coller](04-symboles-et-appareils.md)).
 
-L'aperçu montre les noms d'arrivée. **Copier** recrée le contenu des pages : symboles, liaisons, textes, appareils
+L'aperçu montre les noms d'arrivée (pour un déplacement, une page verrouillée par un collègue est marquée `×` et peut
+être retirée, comme pour la numérotation). **Copier** recrée le contenu des pages : symboles, liaisons, textes, appareils
 avec leurs articles. Dans la même structure, un repère déjà pris est renuméroté (`-K1` → `-K2`) ; dans une autre
 structure, il reste (`=A2-K1`). Un appareil dessiné sur plusieurs pages copiées n'est créé qu'une fois.
 **Déplacer** (couper, coller) change la structure et le numéro des pages ; leurs appareils suivent, comme dans les

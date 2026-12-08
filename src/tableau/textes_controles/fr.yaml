@@ -2664,6 +2664,7 @@ cli.page.modifier.modifiee: 'page {avant} → {apres}'
 cli.page.appareils_suivent: '  appareils qui suivent : {liste}'
 cli.page.lot.entete: '{titre} : {n} page(s), {changees} changée(s), {conflits} conflit(s)'
 cli.page.lot.conflit: ' (nom déjà pris)'
+cli.page.lot.bloquee: ' (ne peut pas être écrite : {raison})'
 cli.page.numeroter.simulation: Aperçu de la numérotation des pages (rien n'est écrit)
 cli.page.numeroter.applique: Pages numérotées
 cli.page.copier.simulation: Aperçu de la copie des pages (rien n'est écrit)

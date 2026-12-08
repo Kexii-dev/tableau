@@ -96,7 +96,10 @@ removes the property).
 - **Structure-oriented** (ticked): each structure starts again at the start value; unticked, numbering runs over
   the whole project.
 - **Preview of result**: the list old → new. A name that would fall on another page is marked `*`: nothing is
-  written while one remains (change the start value, the increment or the selection).
+  written while one remains (change the start value, the increment or the selection). A page whose name would
+  change but that you cannot write (locked by a colleague, outside your rights) is marked `×` with the reason: the
+  preview does not offer to write; its **Remove blocked pages** button redoes the preview without them. A locked page
+  that keeps its name is no obstacle. In both cases the preview always shows, even when unticked.
 
 ## Copying or moving pages {#copier-ou-deplacer-des-pages}
 
@@ -110,7 +113,8 @@ pages…** (<kbd>Ctrl+V</kbd>). The "adapt structure" window asks for:
 - for a copy, the **insert mode** of device tags: renumber if the tag is taken (default), do not change, number,
   number with "?" marker (as in [Paste](04-symboles-et-appareils.md)).
 
-The preview shows the target names. **Copy** recreates the content of the pages: symbols, connections, texts,
+The preview shows the target names (for a move, a page locked by a colleague is marked `×` and can be removed, as
+when numbering). **Copy** recreates the content of the pages: symbols, connections, texts,
 devices with their parts. In the same structure, a tag already taken is renumbered (`-K1` → `-K2`); in another
 structure, it stays (`=A2-K1`). A device shown on several copied pages is created once. **Move** (cut, paste)
 changes the structure and number of the pages; their devices follow, as in the page properties. A single
