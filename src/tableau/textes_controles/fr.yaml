@@ -3045,3 +3045,42 @@ aide.appareil.importer.-mettre_a_jour: "appareils déjà présents : reprendre l
 aide.appareil.importer.-simuler: "montrer ce qui serait fait, sans rien écrire"
 aide.appareil.importer.-forcer: "écrire les lignes sans conflit même s'il en reste"
 api.import_appareils.affectation: 'affectation : objet JSON {{champ: propriété}} attendu'
+# --- lot B7 : liste d'affectation, mnémoniques automatiques, déplacer des entrées-sorties ---
+refus.automates_liste.format: 'format de liste d''affectation inconnu : {format} ({liste})'
+refus.automates_liste.base64: contenu base64 illisible
+refus.automates_liste.format_mnemonique: 'format de mnémonique illisible : {fmt} (jetons : {jetons})'
+refus.automates_liste.sans_voie: '{repere} n''a pas de voie : le déplacement par voie demande une désignation de voie'
+refus.automates_liste.pas_un_point: '{repere} n''est pas un point d''entrée-sortie ou d''alimentation automate'
+refus.automates_liste.projet: les deux points ne sont pas du même projet
+refus.automates_liste.type: '{a} ({sa}) et {b} ({sb}) : seul un point de même type de signal peut recevoir les entrées-sorties'
+refus.automates_liste.poles: '{a} et {b} n''ont pas le même nombre de pôles'
+refus.automates_liste.boite: '{repere} est dessiné dans la boîte d''automate de {carte} : il ne peut aller vers {cible} d''une autre carte (dessinez-le seul, par son symbole)'
+refus.automates_liste.meme_point: source et cible sont le même point
+refus.automates_liste.meme_voie: source et cible sont dans la même voie
+refus.automates_liste.voies: 'les deux voies n''ont pas autant de points ({a} et {b})'
+cli.automate.liste.exportee: 'liste d''affectation exportée : {fichier} ({octets} octets)'
+cli.automate.mnemoniques_auto.deja_saisi: mnémonique déjà saisi
+cli.automate.mnemoniques_auto.sans_cible: aucune cible raccordée
+cli.automate.mnemoniques_auto.vide: mnémonique vide
+cli.automate.mnemoniques_auto.rien_a_changer: rien à changer
+cli.automate.mnemoniques_auto.doublon: 'conflit : mnémonique déjà porté par {autre}'
+cli.automate.mnemoniques_auto.bilan: '{appliques} à écrire, {ignores} ignoré(s), {conflits} en conflit — '
+cli.automate.deplacer.paire: '{a} → {b}'
+aide.automate.mnemoniques.-format: "format du fichier (défaut : son extension, sinon deviné)"
+aide.automate.liste-affectation: "exporter la liste d'affectation (SDF, SEQ, ASC de STEP 7, ou csv)"
+aide.automate.liste-affectation.-format: "format du fichier (défaut : sdf)"
+aide.automate.liste-affectation.-station: "seulement les cartes de cette station"
+aide.automate.liste-affectation.-cpu: "seulement les cartes de cette CPU (station à plusieurs CPU)"
+aide.automate.liste-affectation.-sortie: "fichier ou dossier de sortie (défaut : le dossier courant)"
+aide.automate.mnemoniques-auto: "mnémoniques automatiques par suivi des cibles (repère du capteur ou de l'actionneur raccordé)"
+aide.automate.mnemoniques-auto.-station: "seulement les cartes de cette station"
+aide.automate.mnemoniques-auto.-format: "format du mnémonique : {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (défaut : {nom})"
+aide.automate.mnemoniques-auto.-remplacer: "remplacer un mnémonique déjà saisi"
+aide.automate.mnemoniques-auto.-simuler: "rapport seulement, rien n'est écrit"
+aide.automate.deplacer: "déplacer les entrées-sorties d'un point automate vers un autre (mnémonique, texte, représentations échangés)"
+aide.automate.deplacer.-source: "point automate source (-A1:I0)"
+aide.automate.deplacer.-cible: "point automate cible (-A1:I5)"
+aide.automate.deplacer.-voie: "déplacer toute la voie du point source vers la voie du point cible"
+api.points_projet: les points automate doivent être du projet
+refus.automates_liste.xlsx: 'import xlsx : installer l''extra « tableur » (openpyxl)'
+refus.automates_liste.xlsx_illisible: fichier xlsx illisible

@@ -101,7 +101,8 @@ chaque option est dans `--help`.
 | `automate ajouter`, `regler`, `changer-article` | les cartes d'automate |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations et topologie de bus |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, adresses, liste des entrées-sorties |
-| `automate aml`, `importer-aml`, `mnemoniques` | échange AutomationML ; table de mnémoniques en CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | échange AutomationML ; table de mnémoniques en CSV, ou liste d'affectation SDF, SEQ, ASC |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | liste d'affectation pour le logiciel d'automate ; mnémoniques par suivi des cibles ; déplacer des entrées-sorties |
 
 ### Implantation et fabrication
 
