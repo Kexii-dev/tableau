@@ -1235,9 +1235,10 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 #page g.commentaires .commentaire.surligne .commentaire-bulle,
 #page g.commentaires .commentaire.surligne .commentaire-forme { stroke: var(--selection); stroke-width: .8; }
 /* Ancres des objets de remplacement (Platzhalterobjekte d'EPLAN) : objets d'édition, vert des bords de macro. */
+#page g.ancres-macro { --ancre-fond: rgb(10 122 62 / .1); --ancre-trait: #0a7a3e; }
 #page g.ancres-macro .ancre-macro { cursor: pointer; }
-#page g.ancres-macro .ancre-fond { fill: rgb(10 122 62 / .1); stroke: #0a7a3e; stroke-width: .25; }
-#page g.ancres-macro .ancre-trait { fill: none; stroke: #0a7a3e; stroke-width: .35; stroke-linecap: round; }
+#page g.ancres-macro .ancre-fond { fill: var(--ancre-fond); stroke: var(--ancre-trait); stroke-width: .25; }
+#page g.ancres-macro .ancre-trait { fill: none; stroke: var(--ancre-trait); stroke-width: .35; stroke-linecap: round; }
 #page g.ancres-macro .ancre-macro.choisie .ancre-fond,
 #page g.ancres-macro .ancre-macro.choisie .ancre-trait { stroke: var(--selection); }
 .liste-commentaires { max-height: 50vh; overflow: auto; }

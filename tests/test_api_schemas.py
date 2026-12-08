@@ -88,6 +88,7 @@ def test_edition_d_une_page(base):
     connexions = c.get(f"/projets/{projet}/connexions").json()
     for x in connexions:  # champs du navigateur des connexions
         assert x.pop("pages") and x.pop("cible") and x.pop("numero_potentiel") == 1 and x.pop("definitions") == []
+        assert (x.pop("de_appareil"), x.pop("vers_appareil")) == ("=A1+S01-G1", "=A1+S01-K1")  # vue arbre
     assert connexions == [
         {"numero": None, "potentiel": "P1", "type": "liaison", "de": "=A1+S01-G1:+", "vers": "=A1+S01-K1:A1", "couleur": None,
          "section": None, "type_conducteur": None, "cable": None, "conducteur": None, "longueur": None, "chemin": None,
