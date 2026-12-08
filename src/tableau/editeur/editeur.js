@@ -329,6 +329,9 @@ const T = {
     th_champ: "{l} · armoire {a} : {p} W dissipés par {n} appareil(s)", th_echauffement: "A = {s} m² · échauffement {dt} K : {ti} °C dedans pour {te} °C dehors ({tm} °C admis)",
     th_refroidir: "Refroidissement à prévoir : {q} W", th_sans_dims: "Échauffement non calculé : l'armoire n'a pas d'article avec largeur, hauteur et profondeur.",
     th_sans_valeur: "Placés sans puissance dissipée : {l}", th_appareil: "  {r} : {p} W × {q} × {f} = {w} W", th_aucun: "Aucune page d'implantation dans le projet.",
+    th_densite: "Point chaud : {r}, {d} W/dm²", th_repartition: "Moitié haute {h} W, moitié basse {b} W ; centre de dissipation à {c} mm du bas",
+    th_desequilibre: "Pertes mal réparties : déplacer des appareils ou guider l'air.",
+    densite_puissance: "Densité de puissance", densite_puissance_titre: "Colorer les appareils placés selon leur puissance dissipée par surface (cinq niveaux, du vert au rouge ; affichage de l'éditeur, pas imprimé)",
     simultaneite_titre: "Facteur de simultanéité {r}", simultaneite_libelle: "Facteur (0 à 1 ; vide : celui de l'armoire) :",
     a_importer_appareils: "Appareils d'un tableur…", ia_titre: "Importer des appareils ({f})",
     ia_aide: "{n} ligne(s). Affecter chaque champ du fichier à une propriété : le repère est obligatoire, l'article donne les fonctions. Les appareils créés sont non placés.",
@@ -752,6 +755,7 @@ const T = {
     repere_renumerotes: "renumérotés : {l}",
     a_nouvelle_page_avant: "Nouvelle page avant…", a_nouvelle_page_apres: "Nouvelle page après…", a_exporter_pdf_structure: "PDF de la structure",
     a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte", a_automates: "Automates", a_mnemoniques_auto: "Mnémoniques automatiques…", a_deplacer_es: "Déplacer les E/S…", a_importer_affectation: "Importer une liste d'affectation…", a_exporter_affectation: "Exporter la liste d'affectation", a_modifier_point_automate: "Modifier le point…", r_un_point_automate: "choisir un point automate",
+    a_demarquer_suppression: "Garder (démarquer)", a_marquer_suppression: "Marquer pour suppression", col_a_supprimer: "À supprimer",
     a_placer_page: "Placer sur la page", a_placer_implantation: "Placer sur l'implantation", a_ajouter_bornes: "Ajouter des bornes…",
     a_ajouter_broches: "Ajouter des broches…", a_ajouter_points: "Ajouter des points…", a_numeroter_selection: "Numéroter les repères…",
     a_edition_masse_objets: "Modifier les appareils…", a_supprimer_appareil: "Supprimer…", a_placer_fonction: "Placer",
@@ -1061,6 +1065,9 @@ const T = {
     th_champ: "{l} · Schaltschrank {a}: {p} W Verlustleistung von {n} Betriebsmittel(n)", th_echauffement: "A = {s} m² · Erwärmung {dt} K: {ti} °C innen bei {te} °C aussen ({tm} °C zulässig)",
     th_refroidir: "Kühlleistung vorsehen: {q} W", th_sans_dims: "Erwärmung nicht berechnet: der Schaltschrank hat keinen Artikel mit Breite, Höhe und Tiefe.",
     th_sans_valeur: "Platziert ohne Verlustleistung: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "Keine Aufbauseite im Projekt.",
+    th_densite: "Hotspot: {r}, {d} W/dm²", th_repartition: "Obere Hälfte {h} W, untere Hälfte {b} W; Verlustleistungsschwerpunkt {c} mm über dem Boden",
+    th_desequilibre: "Ungleiche Verlustleistungsverteilung: Betriebsmittel umplatzieren oder Luftführung vorsehen.",
+    densite_puissance: "Verlustleistungsdichte", densite_puissance_titre: "Die platzierten Betriebsmittel nach ihrer Verlustleistung je Fläche einfärben (fünf Stufen, von grün bis rot; nur im Editor, nicht gedruckt)",
     simultaneite_titre: "Gleichzeitigkeitsfaktor {r}", simultaneite_libelle: "Faktor (0 bis 1; leer: der des Schaltschranks):",
     a_importer_appareils: "Betriebsmittel aus einer Tabelle…", ia_titre: "Betriebsmittel importieren ({f})",
     ia_aide: "{n} Zeile(n). Jedes Feld der Datei einer Eigenschaft zuordnen: das BMK ist Pflicht, der Artikel gibt die Funktionen. Die erzeugten Betriebsmittel sind unplatziert.",
@@ -1484,6 +1491,7 @@ const T = {
     repere_renumerotes: "neu nummeriert: {l}",
     a_nouvelle_page_avant: "Neue Seite davor…", a_nouvelle_page_apres: "Neue Seite danach…", a_exporter_pdf_structure: "PDF der Struktur",
     a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen", a_automates: "SPS", a_mnemoniques_auto: "Automatische symbolische Adressen…", a_deplacer_es: "SPS-Ein-/Ausgänge verschieben…", a_importer_affectation: "Zuordnungsliste importieren…", a_exporter_affectation: "Zuordnungsliste exportieren", a_modifier_point_automate: "Anschluss bearbeiten…", r_un_point_automate: "einen SPS-Anschluss wählen",
+    a_demarquer_suppression: "Behalten (Markierung entfernen)", a_marquer_suppression: "Zum Löschen markieren", col_a_supprimer: "Zum Löschen markiert",
     a_placer_page: "Auf der Seite platzieren", a_placer_implantation: "Im Montageaufbau platzieren", a_ajouter_bornes: "Klemmen hinzufügen…",
     a_ajouter_broches: "Stifte hinzufügen…", a_ajouter_points: "Anschlüsse hinzufügen…", a_numeroter_selection: "Betriebsmittel nummerieren…",
     a_edition_masse_objets: "Betriebsmittel bearbeiten…", a_supprimer_appareil: "Löschen…", a_placer_fonction: "Platzieren",
@@ -1794,6 +1802,9 @@ const T = {
     th_champ: "{l} · enclosure {a}: {p} W dissipated by {n} device(s)", th_echauffement: "A = {s} m² · temperature rise {dt} K: {ti} °C inside for {te} °C outside ({tm} °C permitted)",
     th_refroidir: "Plan cooling of {q} W", th_sans_dims: "Temperature rise not calculated: the enclosure has no part with width, height and depth.",
     th_sans_valeur: "Placed without power dissipation: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "No panel layout page in the project.",
+    th_densite: "Hot spot: {r}, {d} W/dm²", th_repartition: "Upper half {h} W, lower half {b} W; dissipation centre {c} mm above the bottom",
+    th_desequilibre: "Unequal dissipation layout: rearrange devices or add air guidance.",
+    densite_puissance: "Power dissipation density", densite_puissance_titre: "Colour the placed devices by their power dissipation per area (five levels, green to red; editor display, not printed)",
     simultaneite_titre: "Simultaneity factor {r}", simultaneite_libelle: "Factor (0 to 1; empty: that of the enclosure):",
     a_importer_appareils: "Devices from a spreadsheet…", ia_titre: "Import devices ({f})",
     ia_aide: "{n} row(s). Assign each field of the file to a property: the device tag is required, the part gives the functions. Created devices are unplaced.",
@@ -2213,6 +2224,7 @@ const T = {
     repere_renumerotes: "renumbered: {l}",
     a_nouvelle_page_avant: "New page before…", a_nouvelle_page_apres: "New page after…", a_exporter_pdf_structure: "PDF of the structure",
     a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card", a_automates: "PLC", a_mnemoniques_auto: "Automatic symbolic addresses…", a_deplacer_es: "Move PLC inputs/outputs…", a_importer_affectation: "Import an assignment list…", a_exporter_affectation: "Export the assignment list", a_modifier_point_automate: "Edit point…", r_un_point_automate: "choose a PLC point",
+    a_demarquer_suppression: "Keep (clear the mark)", a_marquer_suppression: "Mark for deletion", col_a_supprimer: "Marked for deletion",
     a_placer_page: "Place on the page", a_placer_implantation: "Place in the panel layout", a_ajouter_bornes: "Add terminals…",
     a_ajouter_broches: "Add pins…", a_ajouter_points: "Add points…", a_numeroter_selection: "Number device tags…",
     a_edition_masse_objets: "Edit devices…", a_supprimer_appareil: "Delete…", a_placer_fonction: "Place",
@@ -2436,6 +2448,8 @@ const ACTIONS = {
                  faire: () => basculerTracesPage() },
   degagements: { cle: "degagements_montage", titre: "degagements_montage_titre", ...IMPLANTATION, coche: () => etat.degagements,
                  faire: () => basculerDegagements() },
+  densite_puissance: { cle: "densite_puissance", titre: "densite_puissance_titre", ...IMPLANTATION, coche: () => etat.densite,
+                       faire: () => basculerDensite() },
   vue_3d: { cle: "a_vue_3d", court: "vue_3d", icone: "vue_3d", ...IMPLANTATION, faire: () => ouvrirVue3d() },
   page_precedente: { cle: "a_page_precedente", touche: "PageUp", actif: () => indicePage() > 0, raison: "r_premiere_page",
                      faire: () => changerPage(-1) },
@@ -2733,6 +2747,11 @@ const ACTIONS = {
   modifier_port_bus: ctx("a_modifier_port_bus", { ecriture: true, faire: (o) => modifierPortBus(o.ligne) }),
   modifier_point_automate: ctx("a_modifier_point_automate", { ecriture: true, faire: (o) => modifierPointAutomate(o.ligne) }),
   mnemoniques_auto_points: ctx("a_mnemoniques_auto", { ecriture: true, faire: (o) => mnemoniquesAutomatiques(o.ids) }),
+  // Marqué pour suppression (« Zum Löschen markiert » d'EPLAN, posé par l'import AML) : démarquer ou marquer les points choisis.
+  demarquer_suppression: ctx("a_demarquer_suppression", { ecriture: true, visible: (o) => marquesChoisis(o).some((l) => l.a_supprimer),
+                                                          faire: (o) => marquerSuppression(o, false) }),
+  marquer_suppression: ctx("a_marquer_suppression", { ecriture: true, visible: (o) => marquesChoisis(o).some((l) => !l.a_supprimer),
+                                                      faire: (o) => marquerSuppression(o, true) }),
   deplacer_es: ctx("a_deplacer_es", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 1 && (o?.ids?.length ?? 0) <= 2,
                                       raison: "r_un_point_automate", faire: (o) => deplacerEs(o.ids) }),
   relier_ports: ctx("a_relier_ports", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 2, raison: "r_deux_ports", faire: (o) => relierPorts(o.ids) }),
@@ -2815,7 +2834,7 @@ const MENUS = [
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
     "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
-    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "vue_3d", "usinages", "|",
+    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "densite_puissance", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
@@ -2907,7 +2926,8 @@ const MENUS_CONTEXTUELS = {
   cables: () => ["edition_masse_objets", "|", "supprimer_appareil"],
   fiche: () => ["ouvrir_fiche", "modifier_appareil", "|", ALLER_A, "|", "ajouter_broches", "|", "supprimer_appareil"],
   port_bus: () => ["modifier_port_bus", "ouvrir_automate", "|", "relier_ports", "delier_ports"],
-  point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es"],
+  point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es", "|",
+                          "demarquer_suppression", "marquer_suppression"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
@@ -3039,6 +3059,7 @@ const etat = {
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,
   cable: null, debutCable: null, fiche: null, automate: null, implantation: null, aPlacer: null, vue3d: null, dessin: null,
   selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1", degagements: lireMemo("tableau.degagements") !== "0",
+  densite: lireMemo("tableau.densite") === "1",
 };
 const $ = (s) => document.querySelector(s);
 const t = (cle, v = {}) => (T[etat.langue][cle] ?? T.fr[cle] ?? cle).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -5234,7 +5255,8 @@ async function afficherAutomates() {
   for (const c of r) {
     for (const pt of c.points) {
       lignes.push({ ...pt, carte: c.repere, carte_id: c.id, station: c.station, chassis: c.chassis, emplacement: c.emplacement,
-                    cpu: c.nom_cpu ?? (c.traitee_par ?? []).join(", ") });
+                    cpu: c.nom_cpu ?? (c.traitee_par ?? []).join(", "), a_supprimer: pt.a_supprimer || c.a_supprimer,
+                    point_a_supprimer: !!pt.a_supprimer, carte_a_supprimer: !!c.a_supprimer });
     }
   }
   etat.pointsAutomate = lignes;
@@ -5247,7 +5269,8 @@ async function afficherAutomates() {
   };
   vueListe({
     nav: "automates", hote: $("#automates-liste"), lignes, id: (l) => l.id, vide: "aucun_point_automate",
-    ouvrir: (l) => etat.ecriture && modifierPointAutomate(l), classe: (l) => (l.representations ? "" : "libre"),
+    ouvrir: (l) => etat.ecriture && modifierPointAutomate(l),
+    classe: (l) => [l.representations ? "" : "libre", l.a_supprimer ? "a-supprimer" : ""].filter(Boolean).join(" "),
     menu: (choisis, l) => ({ type: "point_automate", objet: { type: "point_automate", ligne: l, ids: choisis.map((x) => x.id), carte: l.carte_id,
                              entete: { titre: choisis.length > 1 ? t("n_objets", { n: choisis.length }) : l.repere,
                                        sous: [l.adresse, l.mnemonique].filter(Boolean).join(" · "), mono: choisis.length < 2 } } }),
@@ -5265,12 +5288,34 @@ async function afficherAutomates() {
       colonne("voie", t("col_voie"), (l) => l.voie ?? ""),
       colonne("cibles", t("raccordement"), (l) => l.cibles.join(", ")),
       colonne("pages", t("col_pages"), (l) => l.pages.join(" "), { defaut: false }),
+      colonne("a_supprimer", t("col_a_supprimer"), (l) => (l.a_supprimer ? "✓" : "")),
     ],
     actions: [
       { texte: t("mnemoniques_auto"), ecriture: true, faire: (ids) => mnemoniquesAutomatiques(ids) },
       { texte: t("deplacer_es"), ecriture: true, faire: (ids) => deplacerEs(ids) },
     ],
   });
+}
+
+/** Lignes du navigateur automate visées par un menu contextuel (la sélection). */
+function marquesChoisis(o) {
+  const ids = new Set(o?.ids ?? []);
+  return (etat.pointsAutomate ?? []).filter((l) => ids.has(l.id));
+}
+
+/** Marque pour suppression (ou démarque) les points choisis ; démarquer un point d'une carte marquée démarque aussi la
+ *  carte (elle est de nouveau voulue). Une écriture par point : chacune s'annule à part. */
+async function marquerSuppression(o, valeur) {
+  const lignes = marquesChoisis(o);
+  for (const l of lignes) {
+    if (l.point_a_supprimer !== valeur) await ecrire(`/points_automate/${l.id}`, "PATCH", { a_supprimer: valeur });
+  }
+  if (!valeur) {
+    for (const carte of new Set(lignes.filter((l) => l.carte_a_supprimer).map((l) => l.carte_id))) {
+      await ecrire(`/appareils/${carte}/automate`, "PATCH", { a_supprimer: false });
+    }
+  }
+  await afficherAutomates();
 }
 
 /** Saisie d'un point automate depuis le navigateur : adresse, mnémonique, texte de fonction, voie. */
@@ -11728,6 +11773,15 @@ function basculerDegagements() {
 
 function appliquerDegagements() {
   svg()?.querySelector("g.impl g.degagements")?.toggleAttribute("hidden", !etat.degagements);
+  svg()?.querySelector("g.impl g.densite-puissance")?.toggleAttribute("hidden", !etat.densite);
+}
+
+/** Affichage › Densité de puissance (page d'implantation ; vue thermique « Verlustleistungsdichte » d'EPLAN) : la couche
+ *  `g.densite-puissance` (appareils colorés en cinq niveaux) montrée ou cachée, retenu par navigateur web ; cachée par défaut. */
+function basculerDensite() {
+  etat.densite = !etat.densite;
+  ecrireMemo("tableau.densite", etat.densite ? "1" : "0");
+  appliquerDegagements();
 }
 
 /** Dégagements de montage d'un appareil placé : propres au placement (vus de face avant rotation), ou ceux de l'article
@@ -11778,6 +11832,11 @@ function texteBilanThermique(b, detail = true) {
     if (b.refroidissement > 0) l.push(t("th_refroidir", { q: n(b.refroidissement) }));
   } else l.push(t("th_sans_dims"));
   if (b.sans_valeur.length) l.push(t("th_sans_valeur", { l: b.sans_valeur.join(", ") }));
+  if (b.point_chaud) l.push(t("th_densite", { r: b.point_chaud, d: n(b.densite_max) }));
+  if (b.repartition) {
+    l.push(t("th_repartition", { h: n(b.repartition.haut), b: n(b.repartition.bas), c: n(b.repartition.centre) }));
+    if (b.repartition.desequilibre) l.push(t("th_desequilibre"));
+  }
   if (detail) for (const a of b.appareils) l.push(t("th_appareil", { r: a.repere, p: n(a.p_unitaire), q: n(a.quantite), f: n(a.facteur), w: n(a.puissance) }));
   return l.join("\n");
 }

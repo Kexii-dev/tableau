@@ -58,7 +58,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-10-089 | Générer les adresses de départ | partiel | ◐ | C | une carte sans départ suit la précédente (`adresser`) |
 | E-10-092 | Réglages généraux automate | partiel | ◐ | C | `standard/automates.yaml` |
 | E-10-093 | Dialogue « Données automate » | partiel | ◐ | C | fenêtre de carte |
-| E-10-094 | Liste d'adresses de toutes les CPU | partiel | ◐ | B | lot B7 : navigateur automate (toutes les CPU, colonnes station, CPU, châssis, emplacement, voie, saisie) ; **reportée** pour le reste : lignes libres sans carte, « marqué pour suppression », table de comparaison à l'import (demande un modèle d'adresses libres, voir E-10-088) |
+| E-10-094 | Liste d'adresses de toutes les CPU | partiel | ◐ | B | lot B7 : navigateur automate (toutes les CPU, colonnes station, CPU, châssis, emplacement, voie, saisie) ; lot V5-2 : « marqué pour suppression » (cartes et points absents d'un import AML marqués, colonne du navigateur et de la liste, contrôle `automate.a_supprimer`, démarqués par menu, API, CLI ou réimport) ; **reportée** pour le reste : lignes libres sans carte, table de comparaison à l'import (demande un modèle d'adresses libres, voir E-10-088) |
 | E-10-095 | Éditer le châssis (positions) | partiel | ◐ | C | emplacement par carte |
 | E-10-098 | Options de l'export AR APC | partiel | ◐ | C | options non comparées |
 | E-10-099 | Importer / synchroniser une liste | partiel | ◐ | C | import csv avec rapport |

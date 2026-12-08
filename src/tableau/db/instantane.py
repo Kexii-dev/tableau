@@ -419,6 +419,9 @@ def _profondeurs_chemin(o) -> str:
     if o.type in ("plaque", "porte") and (o.proprietes or {}).get("legende"):  # légende d'armoire et sa position
         return "/legende=" + ",".join(f"{o.proprietes[k]}" for k in ("legende", "legende_x", "legende_y")
                                       if o.proprietes.get(k) is not None)
+    if o.type == "armoire" and (o.proprietes or {}).get("thermique"):  # conception thermique (absente avant : pas d'écart)
+        th = o.proprietes["thermique"]
+        return "/thermique=" + ",".join(f"{k}={th[k]}" for k in sorted(th))
     if o.type != "chemin" or not o.proprietes:
         return ""
     return "/" + ",".join(f"{k}={o.proprietes[k]:g}" for k in ("z", "z2", "section_utile") if o.proprietes.get(k) is not None)

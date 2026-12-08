@@ -1825,6 +1825,11 @@ def cmd_implantation_thermique(session, args) -> int:
             print(tr("cli.implantation.thermique.sans_dimensions"))
         if b["sans_valeur"]:
             print(tr("cli.implantation.thermique.sans_valeur", liste=", ".join(b["sans_valeur"])))
+        if b["point_chaud"]:  # densité de puissance (« Verlustleistungsdichte ») : le point chaud
+            print(tr("cli.implantation.thermique.densite", repere=b["point_chaud"], densite=Nombre(b["densite_max"])))
+        if (rep := b["repartition"]) is not None:  # répartition haut / bas des pertes
+            print(tr("cli.implantation.thermique.repartition", haut=Nombre(rep["haut"]), bas=Nombre(rep["bas"]),
+                     centre=Nombre(rep["centre"])))
         if args.detail:
             for a in b["appareils"]:
                 print(tr("cli.implantation.thermique.appareil", repere=a["repere"], article=a["article"], p=Nombre(a["p_unitaire"]),
@@ -3605,13 +3610,15 @@ def cmd_automate_ajouter(session, args) -> int:
 
 @_ecrire
 def cmd_automate_regler(session, args) -> int:
-    from tableau.db.depot_automates import est_cpu, noms_cpu, regler_carte, reglages
+    from tableau.db.depot_automates import INCHANGE, est_cpu, marquer_a_supprimer, noms_cpu, regler_carte, reglages
     from tableau.db.depot_projets import appareil_par_repere
 
     a = appareil_par_repere(_projet(session, args), args.repere)
     regler_carte(session, a, *(_vide_en_none(v) for v in (args.station, args.adresse_depart, args.format, args.chassis,
                                                           args.emplacement)), cpu=_oui_non(args.cpu),
                  cpus=_vide_en_none(args.cpus))
+    if (marque := _oui_non(args.a_supprimer)) is not INCHANGE:  # marqué pour suppression (import AML)
+        marquer_a_supprimer(session, a, bool(marque))
     r = reglages(a)
     print(tr("cli.automate.regler.carte", repere=a.repere, station=r["station"] or "-", chassis=r["chassis"] or "-",
              emplacement=r["emplacement"] or "-", depart=r["adresse_depart"] if r["adresse_depart"] is not None else "-",
@@ -3765,9 +3772,19 @@ def cmd_automate_points(session, args) -> int:
 
 @_ecrire
 def cmd_automate_point(session, args) -> int:
-    from tableau.db.depot_automates import INCHANGE, modifier_point_automate, point_automate_par_repere, poles, reglages_port, signal
+    from tableau.db.depot_automates import (
+        INCHANGE,
+        marquer_a_supprimer,
+        modifier_point_automate,
+        point_automate_par_repere,
+        poles,
+        reglages_port,
+        signal,
+    )
 
     f = point_automate_par_repere(_projet(session, args), args.repere)
+    if (marque := _oui_non(args.a_supprimer)) is not INCHANGE:  # marqué pour suppression (import AML)
+        marquer_a_supprimer(session, f, bool(marque))
     port = {k: v for k, v in (("systeme", _vide_en_none(args.systeme)), ("sens", _vide_en_none(args.sens)),
                               ("maitre", _oui_non(args.maitre)), ("reseau_physique", _vide_en_none(args.reseau_physique)),
                               ("interface", _vide_en_none(args.interface)), ("principal", _oui_non(args.principal)))
@@ -3784,7 +3801,8 @@ def cmd_automate_point(session, args) -> int:
           + (tr("cli.automate.point.maitre") if r["maitre"] else "")
           + (tr("cli.automate.point.reseau", reseau=r["reseau_physique"]) if r["reseau_physique"] else "")
           + (tr("cli.automate.point.interface", interface=r["interface"]) if r["interface"] else "")
-          + (tr("cli.automate.point.principal") if r["principal"] else ""))
+          + (tr("cli.automate.point.principal") if r["principal"] else "")
+          + (tr("cli.automate.point.a_supprimer") if (f.proprietes or {}).get("a_supprimer") else ""))
     return 0
 
 
@@ -5870,6 +5888,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--cpu", help="oui : la carte est la CPU de sa station (ses réglages valent pour la station) ; non")
     x.add_argument("--cpus", help="noms de CPU séparés par des virgules : celui de la CPU, ou ceux des CPU qui traitent "
                                   "la carte (station à plusieurs CPU) ; vide efface")
+    x.add_argument("--a-supprimer", help="oui : marquer la carte pour suppression ; non : la démarquer")
     x.set_defaults(fn=cmd_automate_regler, ecrit=True)
     x = au.add_parser("station", help="réglages par CPU : CPU de la station et format d'adresse hérité par ses cartes")
     for a in ("profil", "projet", "station"):
@@ -5922,6 +5941,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--reseau-physique", help="port de bus : nom du réseau physique (« Physisches Netz » d'EPLAN)")
     x.add_argument("--interface", help="port de bus : nom de l'interface de bus de la carte (X1…)")
     x.add_argument("--principal", help="port de bus : oui s'il est le port principal de son interface de bus, non sinon")
+    x.add_argument("--a-supprimer", help="oui : marquer le point pour suppression ; non : le démarquer")
     x.set_defaults(fn=cmd_automate_point, ecrit=True)
     x = au.add_parser("adresser", help="adresser les points des cartes (depuis leur adresse de départ)")
     x.add_argument("profil")

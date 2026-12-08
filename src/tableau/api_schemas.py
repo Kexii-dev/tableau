@@ -1936,6 +1936,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if "cpu" in corps:
             champs["cpu"] = bool(corps["cpu"])
         da.regler_carte(s, ap, **champs)
+        if "a_supprimer" in corps:  # marquée pour suppression (import AML) : marquer ou démarquer
+            da.marquer_a_supprimer(s, ap, bool(corps["a_supprimer"]))
         return ok(ap)
 
     @app.get("/projets/{ident}/stations")
@@ -2078,7 +2080,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Corps : `adresse`, `mnemonique`, `texte` (texte de fonction), `voie`, `designation`, `poles` (liste, ou
         texte séparé par des virgules), et pour un port de bus `bus`, `adresse_station`, `systeme`, `sens`
         (`entree`, `sortie`), `maitre`, `reseau_physique`, `interface` (interface de bus), `principal` (port
-        principal de l'interface) (présents seulement)."""
+        principal de l'interface), `a_supprimer` (marqué pour suppression ; faux : démarqué) (présents seulement)."""
         f = objet(s, Fonction, ident)
         champs = _champs(corps, "adresse", "mnemonique", "texte", "voie", "designation", "bus", "adresse_station",
                          "systeme", "sens", "reseau_physique", "interface")
@@ -2089,8 +2091,11 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             v = corps["poles"]
             champs["poles"] = [x.strip() for x in v.split(",") if x.strip()] if isinstance(v, str) else (v or None)
         da.modifier_point_automate(s, f, **champs)
+        if "a_supprimer" in corps:  # marqué pour suppression (import AML) : marquer ou démarquer
+            da.marquer_a_supprimer(s, f, bool(corps["a_supprimer"]))
         return {"id": str(f.id), "repere": f.repere, "adresse": f.adresse, "mnemonique": f.mnemonique,
-                "bus": f.bus, "adresse_station": f.adresse_station, "poles": da.poles(f), **da.reglages_port(f)}
+                "bus": f.bus, "adresse_station": f.adresse_station, "poles": da.poles(f), **da.reglages_port(f),
+                "a_supprimer": da.a_supprimer(f)}
 
     @app.post("/projets/{ident}/adresser")
     def adresser(ident: str, s: E, corps: B) -> dict[str, Any]:

@@ -24,6 +24,9 @@ automate.designation: point {nom} sans désignation
 automate.emplacement: emplacement {emplacement}
 automate.emplacement_doublon: '{ou} occupé(e) par {n} cartes{station} : {liste}'
 automate.hors_format: adresse {adresse} hors du format {code}
+automate.a_supprimer.carte: 'carte marquée pour suppression (absente du dernier import AML) : la supprimer ou la démarquer'
+automate.a_supprimer.points: '{n} point(s) marqué(s) pour suppression (absents du dernier import AML) : {liste}'
+refus.automates.a_supprimer: '{repere} : seule une carte ou un point automate se marque pour suppression'
 automate.liaison_bus.bus: liaison {liaison} entre deux bus différents ({a}, {b})
 automate.liaison_bus.sens: liaison {liaison} entre deux ports de sens {sens}
 automate.mnemonique_doublon: 'mnémonique {mnemonique} en double{station} : {liste}'
@@ -1870,6 +1873,7 @@ cli.automate.point.maitre: ', maître'
 cli.automate.point.reseau: ', réseau physique {reseau}'
 cli.automate.point.interface: ', interface {interface}'
 cli.automate.point.principal: ', port principal'
+cli.automate.point.a_supprimer: ', marqué pour suppression'
 cli.automate.adresser.total: '{cartes} carte(s), {n} adresse(s) changée(s)'
 cli.automate.montrer.de_la_station: ' (de la station)'
 cli.automate.montrer.standard: ' (standard)'
@@ -2415,6 +2419,7 @@ aide.automate.ajouter.-adresse_depart: "octet de départ de la carte (adresse la
 aide.automate.ajouter.-format: "format d'adresse du standard"
 aide.automate.regler: "réglages d'une carte : station, châssis, emplacement, adresse de départ, format"
 aide.automate.regler.-cpu: "oui : la carte est la CPU de sa station (ses réglages valent pour la station) ; non"
+aide.automate.regler.-a_supprimer: "oui : marquer la carte pour suppression ; non : la démarquer"
 aide.automate.regler.-cpus: "noms de CPU séparés par des virgules : celui de la CPU, ou ceux des CPU qui traitent la carte (station à plusieurs CPU) ; vide efface"
 aide.automate.station: "réglages par CPU : CPU de la station et format d'adresse hérité par ses cartes"
 aide.automate.station.-cpu: "repère de la carte CPU de la station (vide : plus de CPU)"
@@ -2437,6 +2442,7 @@ aide.automate.point.-poles: "pôles du point multipolaire, séparés par des vir
 aide.automate.point.-systeme: "port de bus : système de bus (profinet, profibus, asi…)"
 aide.automate.point.-sens: "port de bus : entree ou sortie (vide : les deux)"
 aide.automate.point.-maitre: "port de bus : oui s'il est le maître du bus, non sinon"
+aide.automate.point.-a_supprimer: "oui : marquer le point pour suppression ; non : le démarquer"
 aide.automate.point.-reseau_physique: "port de bus : nom du réseau physique (« Physisches Netz » d'EPLAN)"
 aide.automate.point.-interface: "port de bus : nom de l'interface de bus de la carte (X1…)"
 aide.automate.point.-principal: "port de bus : oui s'il est le port principal de son interface de bus, non sinon"
@@ -3048,6 +3054,7 @@ refus.thermique.armoire: '{designation} : les réglages thermiques se portent su
 refus.thermique.installation: 'installation « {valeur} » inconnue : {liste}'
 refus.thermique.champ: 'réglages thermiques : désigner un lieu de montage (--lieu {lieu}) qui a une armoire posée en vue de face ({n} lieu(x) trouvé(s))'
 implantation.thermique: 'armoire {armoire} : {t_int} °C attendus à l''intérieur ({t_int_max} °C admis) pour {puissance} W dissipés ; refroidissement à prévoir : {refroidissement} W'
+implantation.thermique_repartition: 'armoire {armoire} : pertes mal réparties, {haut} W dans la moitié haute contre {bas} W dans la moitié basse (centre de dissipation à {centre} mm du bas) ; déplacer des appareils ou guider l''air'
 thermique.installation.libre: 'seule, libre de tous côtés'
 thermique.installation.mural: 'seule, contre un mur'
 thermique.installation.extremite_libre: 'en bout de rangée, libre'
@@ -3060,6 +3067,8 @@ cli.implantation.thermique.echauffement: '  A = {surface} m², échauffement {ec
 cli.implantation.thermique.sans_dimensions: '  échauffement non calculé : l''armoire n''a pas d''article avec largeur, hauteur et profondeur'
 cli.implantation.thermique.sans_valeur: '  placés sans puissance dissipée (P_dissipee) : {liste}'
 cli.implantation.thermique.appareil: '  {repere} {article} : {p} W × {quantite} × {facteur} = {puissance} W'
+cli.implantation.thermique.densite: '  point chaud : {repere}, {densite} W/dm²'
+cli.implantation.thermique.repartition: '  moitié haute {haut} W, moitié basse {bas} W ; centre de dissipation à {centre} mm du bas'
 aide.implantation.thermique: "conception thermique : puissance dissipée et échauffement de chaque armoire"
 aide.implantation.thermique.-lieu: "lieu de montage (+S01) : le seul montré, celui que les réglages visent"
 aide.implantation.thermique.-installation: "installation de l'armoire (IEC/TR 60890) ; vide : libre"

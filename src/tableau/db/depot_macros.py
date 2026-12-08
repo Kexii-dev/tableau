@@ -525,6 +525,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
             di.regler_zone(session, x, o.portee)
         if o.legende is not None:  # légende d'armoire de la plaque (sa légende de fenêtre reprend sa place par défaut)
             di.regler_legende(session, x, o.legende)
+        if o.type == "armoire" and o.thermique:  # conception thermique du champ, portée par l'armoire
+            from tableau.db.depot_thermique import REGLAGES, regler_thermique
+
+            regler_thermique(session, x, **{k: o.thermique[k] for k in REGLAGES if k in o.thermique})
         for acc in o.accessoires:  # accessoires du rail : butées, plaques d'extrémité, séparateurs
             voulu = acc.designation if acc.designation and acc.designation not in pris else None
             position = None if acc.position is None else acc.position + (dx if x.horizontal else dy)
@@ -2223,7 +2227,8 @@ def _objet_implantation(o, x0: float, y0: float, identifiants: set[str] = frozen
     portee = di.portee_zone(o) if o.type == "zone_interdite" and di.portee_zone(o) != "percage" else None
     return sb.ObjetImplantationMacro(type=o.type, designation=o.designation, x=x, y=y, largeur=o.largeur, hauteur=o.hauteur, article=article,
                                      forme=forme if forme in ("ronde", "contour") else None, points=points, portee=portee,
-                                     legende=di.mode_legende(o))
+                                     legende=di.mode_legende(o),
+                                     thermique=dict((o.proprietes or {}).get("thermique") or {}) or None if o.type == "armoire" else None)
 
 
 def _de_macro(a, rail, identifiants: set[str]) -> str | None:

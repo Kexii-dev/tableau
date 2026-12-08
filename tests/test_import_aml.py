@@ -203,8 +203,10 @@ def test_absents_signales_rien_supprime(scene, session):
             parent.remove(a9)
     r = importer_aml(session, p, _ecrire(racine))
     assert sorted((x["type"], x["objet"]) for x in r["absents"]) == [("carte", "=A1+S01-A9"), ("point", "=A1+S01-A1:Q1")]
-    assert not r["ecrit"]
+    # Rien supprimé : marqués pour suppression (« Zum Löschen markiert » d'EPLAN, lot V5-2), seule écriture de l'import.
+    assert r["ecrit"]
     assert appareil_par_repere(p, "-A9") and point_automate_par_repere(p, "-A1:Q1")
+    assert appareil_par_repere(p, "-A9").proprietes.get("a_supprimer") and point_automate_par_repere(p, "-A1:Q1").proprietes.get("a_supprimer")
     # Avec une station : seules les cartes de cette station sont importées et signalées.
     r = importer_aml(session, p, exporter_aml(session, p), station="API2")
     assert r["absents"] == [] and len(r["ignores"]) == 3
