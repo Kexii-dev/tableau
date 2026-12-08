@@ -699,7 +699,9 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                 imp.poser(x, LigneLiaison(page=p, **seg(x), points=sommets or None))
             elif t == "interruption":
                 imp.poser(x, Interruption(page=p, cle=_requis(x, "cle"), x=n(x, "x"), y=n(x, "y"),
-                                          direction=x.get("direction") or "gauche"))
+                                          direction=x.get("direction") or "gauche",
+                                          source_etoile=bool(_bool(x.get("source-etoile"))),
+                                          tous_renvois=bool(_bool(x.get("tous-renvois")))))
             elif t == "definition-potentiel":
                 imp.poser(x, DefinitionPotentiel(page=p, x=n(x, "x"), y=n(x, "y"), nom=x.get("nom"), nature=x.get("nature"),
                                                  role=x.get("role"), tension=x.get("tension"), couleur=x.get("couleur"),

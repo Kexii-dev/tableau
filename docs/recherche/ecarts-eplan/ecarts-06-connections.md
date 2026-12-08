@@ -8,11 +8,11 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 27 | 28 | 25 | 22 | 1 | 103 |
+| 28 | 27 | 25 | 22 | 1 | 103 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 2 | 52 |
+| 0 | 2 | 51 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -49,7 +49,7 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 | E-06-047 | Points de connexion de barre | non | ❌ | C | |
 | E-06-048 | Épissures et connecteurs de ligne | non | ❌ | C | |
 | E-06-049 | Transformateur de courant à traversée | modélisable | ◐ | C | deux points d'un même point logique sont reliés dans l'appareil ; pas de type de point « traversée » |
-| E-06-052 | Renvois d'interruption en étoile ou par paires | tous, étoile, paires | ◐ | C | lot B10 : `liaisons.interruptions` du standard : `tous`, `etoile` (source : la première dans l'ordre des pages puis de lecture), `paires` (1re-2e, 3e-4e ; sans partenaire : signalée) ; reste : source d'étoile choisie point par point (propriété de l'interruption, migration), liste formatée des renvois à la source |
+| E-06-052 | Renvois d'interruption en étoile ou par paires | chaîne, étoile | ✅ | B | lot B9, voir [ecarts-07](ecarts-07-cross-references.md) E-07-017 (étoile) et E-07-018 (chaîne) ; le navigateur des interruptions (lot B10, E-06-054) montre ces renvois |
 | E-06-053 | Code de tri des interruptions | non | ❌ | C | |
 | E-06-054 | Navigateur des interruptions | navigateur de l'éditeur | ✅ | B | lot B10 : Fenêtre › Navigateurs › Navigateur des interruptions (nom, page, potentiel, nombre, renvois ; sans vis-à-vis souligné ; clic : l'interruption sélectionnée ; renommer toutes celles d'un nom en une opération) ; `GET /projets/{id}/interruptions`, `tableau liaisons interruptions` ; ni affectation à un composant ni code de tri (E-06-053) |
 | E-06-055 | Position par défaut de la description de l'interruption | non | ❌ | C | |
@@ -102,7 +102,7 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 - E-06-065 : surligner un potentiel (« Surligner le potentiel », guide 05)
 - E-06-066 : contrôle des potentiels (constats)
 - E-06-084 : lignes d'autoconnexion seulement entre points face à face
-- E-06-015, E-06-054 : propriétés modifiées dans le navigateur des connexions, navigateur des interruptions (lot B10, lignes gardées dans le tableau ci-dessus)
+- E-06-015, E-06-054 : propriétés modifiées dans le navigateur des connexions, navigateur des interruptions (lot B10) ; E-06-052 : renvois en chaîne et en étoile (lot B9) ; lignes gardées dans le tableau ci-dessus
 
 ## Hors cible (—)
 

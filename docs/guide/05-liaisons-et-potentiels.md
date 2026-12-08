@@ -32,14 +32,9 @@ Une interruption porte une **clé** (souvent le nom du potentiel, `L1`, `24V`), 
 interruptions de même clé sont reliées, même sur deux pages : chacune affiche le renvoi vers l'autre (`/12.3`). Pour
 changer la clé : clic droit › « Renommer l'interruption… ».
 
-**Fenêtre › Navigateurs › Navigateur des interruptions** les liste toutes : nom, page, potentiel, renvois. Une
+**Fenêtre › Navigateurs › Navigateur des interruptions** les liste toutes : nom, page, potentiel, renvois (en chaîne ou en étoile, tels que dessinés). Une
 interruption sans vis-à-vis est soulignée. Un clic sélectionne l'interruption sur sa page ; clic droit › « Renommer
 (toutes celles de ce nom)… » change la clé de toutes les interruptions du même nom en une seule opération.
-
-Le profil choisit la forme des renvois (`liaisons.interruptions` du standard, comme EPLAN) : `tous` (chacune montre
-toutes les autres), `etoile` (la première dans l'ordre des pages est la source : elle montre toutes les autres, qui ne
-renvoient qu'à elle) ou `paires` (la 1re avec la 2e, la 3e avec la 4e… ; une interruption sans partenaire est
-signalée).
 
 ## Potentiels
 

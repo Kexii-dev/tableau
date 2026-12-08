@@ -63,7 +63,7 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       <liaison type="t" x="…" y="…" rotation="90" cibles="bas,gauche" representation="point"/>  <!-- point ou t propre au nœud -->
       <liaison type="double" x="…" y="…" cibles="bas,droite,gauche"/>
       <ligne-liaison x1="…" y1="…" x2="…" y2="…"><sommet x="…" y="…"/></ligne-liaison>
-      <interruption cle="+24V" x="…" y="…" direction="droite"/>
+      <interruption cle="+24V" x="…" y="…" direction="droite" source-etoile="true" tous-renvois="true"/>  <!-- étoile, tous les renvois : absents = faux (chaîne) -->
       <definition-potentiel x="…" y="…" nom="…" nature="DC" role="…" tension="24V" couleur="RD" section="1.5"/>
       <definition-liaison x="…" y="…" numero="…" couleur="…" section="…" type-conducteur="…" paire="1.1" externe="true" automatique="true"/>
       <definition-cable fonction="A7.F1" x1="…" y1="…" x2="…" y2="…"/>

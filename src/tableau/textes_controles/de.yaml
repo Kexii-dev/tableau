@@ -446,6 +446,7 @@ routage.liste.trace.impose: vorgegeben
 schema.definition: "Potenzialdefinitionspunkt ausserhalb einer Verbindung"
 schema.definition_liaison: "Verbindungsdefinitionspunkt ausserhalb einer Verbindung"
 schema.interruption: "Unterbrechungsstelle »{cle}« ohne Gegenstück"
+schema.interruption_etoile: "Unterbrechungsstelle »{cle}«: mehrere Sternquellen, nur die erste zählt"
 schema.ligne_liaison: "Verbindungslinie: Ende {texte} auf keinem Anschluss (die Linie verbindet nichts)"
 schema.ligne_sur_point: "Verbindungslinie: die Linie läuft über den Anschluss {point}, verbindet ihn aber nicht"
 schema.non_raccorde: "{designation} nicht angeschlossen"
@@ -1743,6 +1744,10 @@ cli.liaisons.lister.pont: (Brücke)
 cli.liaisons.definir.paire: Paar {paire}
 cli.liaisons.definir.definition: 'Verbindungsdefinitionspunkt auf {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: Verbindungslinie auf {page} {trace}
+cli.liaisons.interruption.absente: keine Unterbrechungsstelle bei X Y; mit --cle eine setzen
+cli.liaisons.interruption.ligne: 'Unterbrechungsstelle {cle} auf {page} ({x}, {y}) → {renvois}'
+cli.liaisons.interruption.etoile: Sternquelle
+cli.liaisons.interruption.tous: alle Querverweise
 cli.liaisons.dessiner.relie_rien: ': ein Ende liegt auf keinem Anschluss, sie verbindet nichts'
 cli.liaisons.noeud.symbole: 'Verbindungssymbol {type} auf {page} ({x}, {y}): '
 cli.liaisons.noeud.cibles: von {origine} nach {cibles}
@@ -2461,6 +2466,10 @@ aide.liaisons.noeud.-variante: "Variante A bis D des gesetzten Symbols"
 aide.liaisons.noeud.-cibles: "1. und 2. Ziel eines T (rechts,unten), die drei eines Doppelabzweigs, das Ziel einer Ecke, in Richtungen der Seite"
 aide.liaisons.noeud.-lecture: "Lesereihenfolge des Schaltplans (Ziele gelöscht)"
 aide.liaisons.noeud.-representation: "T-Abzweig als Punkt oder als T gezeichnet, eigen für den Knoten (projet: die Einstellung des Projekts)"
+aide.liaisons.interruption: "Unterbrechungsstelle: Querverweis als Kette (Standard) oder Stern, alle Querverweise (wie EPLAN)"
+aide.liaisons.interruption.-cle: "Schlüssel (Name des Potenzials oder der Verbindung); setzt die Unterbrechungsstelle, wenn bei X Y keine ist"
+aide.liaisons.interruption.-etoile: "Sternquelle: die anderen verweisen nur auf sie"
+aide.liaisons.interruption.-tous: "alle Querverweise des Schlüssels anzeigen, nicht nur den Partner"
 aide.potentiel: "Navigator der Potenziale"
 aide.potentiel.lister: "Potenziale des Projekts: Name, Art, Typ, Farbe, Querschnitt, Klemmen"
 aide.potentiel.modifier: "ein Potenzial ändern (in seine Definitionspunkte geschrieben)"
@@ -2694,6 +2703,7 @@ refus.atelier.sans_surcharge: 'Artikel {cle} ohne Überschreibung: er ist bereit
 refus.atelier.action: 'Unbekannte Aktion der Artikelverwaltung {action!r} (supprimer, masquer, afficher, original)'
 refus.pages.numero: 'Seitennummer abgelehnt: {numero!r} (höchstens {n} Zeichen, ohne «/»)'
 refus.pages.autre_projet: 'die Seite {page} gehört zu einem anderen Projekt'
+refus.pages.autre_profil: 'das Projekt {source} gehört nicht zum Profil des Projekts {projet}: Seiten werden nur zwischen Projekten desselben Profils kopiert'
 refus.pages.appareil_pris: 'Betriebsmittelkennzeichen in der Zielstruktur schon vergeben: {liste} (zuerst umbenennen oder die Betriebsmittel nicht mitnehmen)'
 refus.pages.type_contenu: 'die Seite {page} enthält Schaltplaninhalt: ihr Seitentyp wechselt nicht von {avant} zu {apres} (nur eine leere Seite oder eine Seite mit freier Grafik wechselt den Typ)'
 refus.pages.proprietes: 'Seiteneigenschaften: ein Objekt Name → Wert erwartet'
@@ -2750,6 +2760,7 @@ aide.page.deplacer.-numero: "erste Nummer (Standard: Kopie angehängt in der Str
 aide.page.deplacer.-numeros: "Nummer jeder Seite, in der angegebenen Reihenfolge"
 aide.page.deplacer.-simuler: "Vorschau der Zielnamen, nichts wird geschrieben"
 aide.page.copier.-appareils: "Einfügemodus der Kennzeichen (Standard: neu nummeriert, wenn vergeben)"
+aide.page.copier.-depuis: "Projekt desselben Profils, aus dem die Seiten stammen (Kopie zwischen Projekten)"
 aide.page.deplacer.-sans_appareils: "die Betriebsmittel der Seiten folgen nicht"
 aide.commentaire: "Kommentare auf den Seiten, Import der Kommentare eines geprüften PDF"
 aide.commentaire.ajouter: "einen Kommentar auf einer Seite einfügen"
@@ -3047,3 +3058,42 @@ aide.appareil.importer.-mettre_a_jour: "vorhandene Betriebsmittel: Text und Eige
 aide.appareil.importer.-simuler: "zeigen, was gemacht würde, ohne etwas zu schreiben"
 aide.appareil.importer.-forcer: "konfliktfreie Zeilen schreiben, auch wenn Konflikte bleiben"
 api.import_appareils.affectation: 'Zuordnung: JSON-Objekt {{Feld: Eigenschaft}} erwartet'
+# --- Los B7: Zuordnungsliste, automatische symbolische Adressen, SPS-Ein-/Ausgänge verschieben ---
+refus.automates_liste.format: 'Format der Zuordnungsliste unbekannt: {format} ({liste})'
+refus.automates_liste.base64: Base64-Inhalt nicht lesbar
+refus.automates_liste.format_mnemonique: 'Format der symbolischen Adresse nicht lesbar: {fmt} (Platzhalter: {jetons})'
+refus.automates_liste.sans_voie: '{repere} hat keine Kanalbezeichnung: kanalorientiertes Verschieben braucht eine Kanalbezeichnung'
+refus.automates_liste.pas_un_point: '{repere} ist kein SPS-Ein-/Ausgang und keine SPS-Versorgung'
+refus.automates_liste.projet: die beiden Anschlüsse gehören nicht zum selben Projekt
+refus.automates_liste.type: '{a} ({sa}) und {b} ({sb}): nur ein Anschluss mit gleichem Signaltyp kann die Ein-/Ausgänge aufnehmen'
+refus.automates_liste.poles: '{a} und {b} haben nicht gleich viele Pole'
+refus.automates_liste.boite: '{repere} ist im SPS-Kasten von {carte} dargestellt: er kann nicht nach {cible} einer anderen Karte (einzeln über sein Symbol darstellen)'
+refus.automates_liste.meme_point: Quelle und Ziel sind derselbe Anschluss
+refus.automates_liste.meme_voie: Quelle und Ziel liegen im selben Kanal
+refus.automates_liste.voies: 'die beiden Kanäle haben nicht gleich viele Anschlüsse ({a} und {b})'
+cli.automate.liste.exportee: 'Zuordnungsliste exportiert: {fichier} ({octets} Bytes)'
+cli.automate.mnemoniques_auto.deja_saisi: symbolische Adresse schon eingegeben
+cli.automate.mnemoniques_auto.sans_cible: kein angeschlossenes Ziel
+cli.automate.mnemoniques_auto.vide: symbolische Adresse leer
+cli.automate.mnemoniques_auto.rien_a_changer: nichts zu ändern
+cli.automate.mnemoniques_auto.doublon: 'Konflikt: symbolische Adresse schon bei {autre}'
+cli.automate.mnemoniques_auto.bilan: '{appliques} zu schreiben, {ignores} ignoriert, {conflits} im Konflikt — '
+cli.automate.deplacer.paire: '{a} → {b}'
+aide.automate.mnemoniques.-format: "Dateiformat (Vorgabe: die Dateiendung, sonst erkannt)"
+aide.automate.liste-affectation: "Zuordnungsliste exportieren (SDF, SEQ, ASC von STEP 7, oder CSV)"
+aide.automate.liste-affectation.-format: "Dateiformat (Vorgabe: sdf)"
+aide.automate.liste-affectation.-station: "nur die Karten dieser Station"
+aide.automate.liste-affectation.-cpu: "nur die Karten dieser CPU (Station mit mehreren CPUs)"
+aide.automate.liste-affectation.-sortie: "Ausgabedatei oder -ordner (Vorgabe: der aktuelle Ordner)"
+aide.automate.mnemoniques-auto: "automatische symbolische Adressen per Zielverfolgung (BMK des angeschlossenen Sensors oder Aktors)"
+aide.automate.mnemoniques-auto.-station: "nur die Karten dieser Station"
+aide.automate.mnemoniques-auto.-format: "Format der symbolischen Adresse: {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (Vorgabe: {nom})"
+aide.automate.mnemoniques-auto.-remplacer: "eine schon eingegebene symbolische Adresse ersetzen"
+aide.automate.mnemoniques-auto.-simuler: "nur Bericht, nichts wird geschrieben"
+aide.automate.deplacer: "SPS-Ein-/Ausgänge auf einen anderen Anschluss verschieben (symbolische Adresse, Funktionstext, Darstellungen getauscht)"
+aide.automate.deplacer.-source: "Quell-SPS-Anschluss (-A1:I0)"
+aide.automate.deplacer.-cible: "Ziel-SPS-Anschluss (-A1:I5)"
+aide.automate.deplacer.-voie: "den ganzen Kanal des Quellanschlusses in den Kanal des Zielanschlusses verschieben"
+api.points_projet: die SPS-Anschlüsse müssen zum Projekt gehören
+refus.automates_liste.xlsx: 'XLSX-Import: das Extra «tableur» (openpyxl) installieren'
+refus.automates_liste.xlsx_illisible: XLSX-Datei nicht lesbar

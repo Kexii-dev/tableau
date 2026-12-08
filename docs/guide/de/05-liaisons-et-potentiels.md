@@ -34,15 +34,10 @@ Ein Unterbrechungspunkt trägt einen **Schlüssel** (oft den Potenzialnamen, `L1
 wird. Zwei Unterbrechungspunkte mit demselben Schlüssel sind verbunden, auch über zwei Seiten hinweg: Jeder zeigt den
 Querverweis auf den anderen (`/12.3`). Um den Schlüssel zu ändern: Rechtsklick › «Unterbrechungspunkt umbenennen…».
 
-**Fenster › Navigatoren › Unterbrechungspunkt-Navigator** listet sie alle auf: Name, Seite, Potenzial, Querverweise.
+**Fenster › Navigatoren › Unterbrechungspunkt-Navigator** listet sie alle auf: Name, Seite, Potenzial, Querverweise (Kette oder Stern, wie gezeichnet).
 Ein Unterbrechungspunkt ohne Gegenstück ist unterstrichen. Ein Klick wählt den Unterbrechungspunkt auf seiner Seite
 aus; Rechtsklick › «Umbenennen (alle mit diesem Namen)…» ändert den Schlüssel aller gleichnamigen Unterbrechungspunkte
 in einem einzigen Vorgang.
-
-Das Profil wählt die Darstellung der Querverweise (`liaisons.interruptions` des Standards, wie EPLAN): `tous` (jeder
-zeigt alle anderen), `etoile` (der erste in der Seitenreihenfolge ist die Sternquelle: er zeigt alle anderen, die nur
-auf ihn verweisen) oder `paires` (der 1. mit dem 2., der 3. mit dem 4. …; ein Unterbrechungspunkt ohne Partner wird
-gemeldet).
 
 ## Potenziale {#potentiels}
 

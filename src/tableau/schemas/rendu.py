@@ -485,7 +485,9 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
     for i in page.interruptions:
         (xc, yc, ancre), (xr, yr) = disposition_interruption(i.direction, i.cle)
         renvois = _renvois_cote_a_cote(sc.renvois_interruption.get(i.id, []), xr, yr, ancre, i.x, i.y)
-        out.append(f'<g data-type="interruption" data-id="{i.id}"{_pos(i)} data-direction="{i.direction}" transform="translate({i.x:g} {i.y:g})">'
+        mode = (' data-source-etoile="true"' if i.source_etoile else "") + (' data-tous-renvois="true"' if i.tous_renvois else "")
+        out.append(f'<g data-type="interruption" data-id="{i.id}"{_pos(i)} data-direction="{i.direction}" data-cle="{escape(i.cle)}"{mode} '
+                   f'transform="translate({i.x:g} {i.y:g})">'
                    f'<polyline class="fil" points="{fleches[i.direction]}"/>'
                    f'<circle r="2" fill="transparent"/>'
                    f'{_texte(xc, yc, i.cle, "pot", ancre)}{renvois}</g>')

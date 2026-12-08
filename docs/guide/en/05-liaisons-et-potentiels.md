@@ -32,14 +32,10 @@ An interruption point carries a **key** (often the name of the potential, `L1`, 
 Two interruption points with the same key are connected, even on two pages: each one shows the cross-reference to the
 other (`/12.3`). To change the key: right-click › "Rename interruption point…".
 
-**Window › Navigators › Interruption point navigator** lists them all: name, page, potential, cross-references. An
+**Window › Navigators › Interruption point navigator** lists them all: name, page, potential, cross-references (chain or star, as drawn). An
 interruption point without a counterpart is underlined. A click selects the interruption point on its page;
 right-click › "Rename (all with this name)…" changes the key of all interruption points of the same name in a single
 operation.
-
-The profile chooses how the cross-references are shown (`liaisons.interruptions` in the standard, as in EPLAN): `tous`
-(each one shows all the others), `etoile` (the first in page order is the star source: it shows all the others, which
-refer only to it) or `paires` (1st with 2nd, 3rd with 4th…; an interruption point without a partner is reported).
 
 ## Potentials {#potentiels}
 

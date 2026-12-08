@@ -27,6 +27,21 @@ câblée, qui lui renvoie. Il ne crée ni liaison, ni seconde ligne de nomenclat
 ## Interruptions
 
 Deux interruptions de même clé se renvoient l'une à l'autre (voir [Liaisons](05-liaisons-et-potentiels.md#interruptions)).
+Quand une clé revient sur plus de deux pages, deux façons de renvoyer, comme dans EPLAN :
+
+- **En chaîne** (par défaut) : les interruptions vont par paires, dans l'ordre des pages puis de gauche à droite — la
+  première avec la deuxième, la troisième avec la quatrième… Une dernière restée seule renvoie à celle qui la précède.
+- **En étoile** : clic droit sur une interruption › « Source d'étoile ». Elle liste toutes les autres, qui ne
+  renvoient plus qu'à elle. Une seule source par clé : s'il y en a plusieurs, la première compte et le contrôle
+  `schema.interruption_etoile` signale les autres. Décocher la case rend la chaîne.
+
+« Afficher tous les renvois » (même menu) fait lister à une interruption toutes les autres de sa clé, quel que soit le
+mode — utile sur la première flèche d'une chaîne. En ligne de commande :
+`tableau liaisons interruption PROFIL PROJET PAGE X Y --etoile oui|non --tous oui|non` (avec `--cle`, pose
+l'interruption si elle n'existe pas) affiche les renvois de toute la clé.
+
+Les projets créés avant cette version gardent leurs renvois « tous vers tous » : leurs interruptions dont la clé
+revient plus de deux fois ont reçu « Afficher tous les renvois ».
 
 ## Naviguer par les renvois
 

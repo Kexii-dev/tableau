@@ -312,20 +312,12 @@ PORTEES_PARTAGEES = ("reseau", "signal", "potentiel")
 RepresentationNoeud = Literal["point", "t"]
 
 
-RenvoisInterruption = Literal["tous", "etoile", "paires"]
-
-
 class RegleLiaisons(Modele):
     numerotation: RegleNumerotationLiaisons = RegleNumerotationLiaisons()
     noeuds: RepresentationNoeud = "point"
     """Représentation des dérivations en T : `point` (le point de connexion, « Als Punkt darstellen » d'EPLAN) ou
     `t` (la dérivation dessinée en T, « mit Zielfestlegung »). Une double dérivation garde toujours son point (un
     croisement sans point n'est pas relié, CEI 60617)."""
-    interruptions: RenvoisInterruption = "tous"
-    """Renvois entre interruptions de même nom (« Darstellung der Unterbrechungspunkte » d'EPLAN) : `tous` (chacune
-    montre toutes les autres), `etoile` (la première dans l'ordre des pages, puis de lecture, est la source de
-    l'étoile : elle montre toutes les autres, qui ne renvoient qu'à elle) ou `paires` (chaînage par paires dans le même
-    ordre : la 1re avec la 2e, la 3e avec la 4e ; une interruption sans partenaire est signalée)."""
 
 
 class RegleRoutage(Modele):

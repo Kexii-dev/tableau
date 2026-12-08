@@ -1,11 +1,9 @@
 """Lot B10, liaisons et numérotation comme EPLAN : aperçu et portée (pages) de la numérotation des liaisons, nombre de
-points par connexion, remise à zéro du compteur, renvois d'interruption en étoile ou par paires, navigateur des
+points par connexion, remise à zéro du compteur, navigateur des
 connexions (propriétés écrites sur les points de définition) et navigateur des interruptions ; API et ligne de
 commande."""
 
 from __future__ import annotations
-
-import copy
 
 import pytest
 
@@ -35,15 +33,6 @@ def _liaison_p22(session, projet, page):
     """-X1:3 (150, 40)/(150, 50) et -X1:4 (150, 80)/(150, 90) sur la page 22 : une connexion -X1:3 → -X1:4."""
     placer(session, page, _fonction(projet, "-X1", designation="3"), 147.5, 40)
     placer(session, page, _fonction(projet, "-X1", designation="4"), 147.5, 80)
-
-
-def _standard(projet, **liaisons):
-    from sqlalchemy.orm.attributes import set_committed_value
-
-    vs = projet.version_standard
-    contenu = copy.deepcopy(vs.contenu)
-    contenu["standard"]["liaisons"].update(liaisons)
-    set_committed_value(vs, "contenu", contenu)
 
 
 def _points(page):
@@ -119,7 +108,7 @@ def test_remise_a_zero_du_compteur(session, projet):
 def test_reglages_du_standard(profil_demo):
     from pydantic import ValidationError
 
-    from tableau.standard.schema import RegleLiaisons, RegleNumerotationLiaisons
+    from tableau.standard.schema import RegleNumerotationLiaisons
 
     p = profil_demo.profil
 
@@ -134,41 +123,12 @@ def test_reglages_du_standard(profil_demo):
     assert RegleNumerotationLiaisons(remise_a_zero=["page", "structure"]).formats()[-1].remise_effective == ("structure", "page")
     with pytest.raises(ValidationError):
         RegleNumerotationLiaisons(points="partout")
-    with pytest.raises(ValidationError):
-        RegleLiaisons(interruptions="chaine")
-
-
-# --- renvois d'interruption en étoile ou par paires ---------------------------------------------------------------
 
 
 def _trois_interruptions(session, projet):
     s = _schema(session, projet)
     i3 = ajouter_interruption(session, s["p22"], "+24VDC", 200, 70, "haut")
     return s, i3
-
-
-def test_renvois_interruption_tous(session, projet):
-    s, i3 = _trois_interruptions(session, projet)
-    sc = calculer_schema(session, projet)
-    assert len(sc.renvois_interruption[s["i21"].id]) == 2 and len(sc.renvois_interruption[i3.id]) == 2
-
-
-def test_renvois_interruption_etoile(session, projet):
-    s, i3 = _trois_interruptions(session, projet)
-    _standard(projet, interruptions="etoile")
-    sc = calculer_schema(session, projet)
-    assert len(sc.renvois_interruption[s["i21"].id]) == 2  # la source de l'étoile : la première (page 21)
-    assert [r.page for r in sc.renvois_interruption[s["i22"].id]] == [r.page for r in sc.renvois_interruption[i3.id]]
-    assert len(sc.renvois_interruption[i3.id]) == 1
-
-
-def test_renvois_interruption_paires(session, projet):
-    s, i3 = _trois_interruptions(session, projet)
-    _standard(projet, interruptions="paires")
-    sc = calculer_schema(session, projet)
-    assert len(sc.renvois_interruption[s["i21"].id]) == len(sc.renvois_interruption[s["i22"].id]) == 1
-    assert sc.renvois_interruption[i3.id] == []  # sans partenaire : signalée
-    assert [c for c in sc.constats if c.regle == "schema.interruption"]
 
 
 # --- navigateur des connexions ---------------------------------------------------------------------------------
@@ -224,9 +184,14 @@ def test_navigateur_des_interruptions(session, projet):
     liste = {i["id"]: i for i in interruptions_du_projet(session, projet)}
     i21 = liste[str(s["i21"].id)]
     assert (i21["cle"], i21["nom_page"], i21["nombre"], i21["seule"]) == ("+24VDC", "=A1+S01&EFS/21", 3, False)
-    assert i21["potentiel"] and len(i21["renvois"]) == 2
+    assert i21["potentiel"] and len(i21["renvois"]) == 1  # renvoi en chaîne (lot B9) : par paires
     seule = next(i for i in liste.values() if i["cle"] == "SEULE")
     assert seule["seule"] and seule["nombre"] == 1 and seule["renvois"] == []
+    # Source d'étoile (modèle du lot B9) : le navigateur montre les renvois calculés.
+    s["i21"].source_etoile = True
+    session.flush()
+    liste = {i["id"]: i for i in interruptions_du_projet(session, projet)}
+    assert len(liste[str(s["i21"].id)]["renvois"]) == 2 and len(liste[str(i3.id)]["renvois"]) == 1
 
 
 # --- API et ligne de commande ------------------------------------------------------------------------------------

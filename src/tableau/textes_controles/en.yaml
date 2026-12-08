@@ -446,6 +446,7 @@ routage.liste.trace.impose: specified
 schema.definition: "potential definition point outside a connection"
 schema.definition_liaison: "connection definition point outside a connection"
 schema.interruption: "interruption point \"{cle}\" without counterpart"
+schema.interruption_etoile: "interruption point \"{cle}\": several star sources, only the first counts"
 schema.ligne_liaison: "connection line: end {texte} on no connection point (the line connects nothing)"
 schema.ligne_sur_point: "connection line: the line runs over connection point {point} without connecting it"
 schema.non_raccorde: "{designation} not connected"
@@ -1743,6 +1744,10 @@ cli.liaisons.lister.pont: (jumper)
 cli.liaisons.definir.paire: pair {paire}
 cli.liaisons.definir.definition: 'connection definition point on {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: connection line on {page} {trace}
+cli.liaisons.interruption.absente: no interruption point at X Y; give --cle to place one
+cli.liaisons.interruption.ligne: 'interruption point {cle} on {page} ({x}, {y}) → {renvois}'
+cli.liaisons.interruption.etoile: star source
+cli.liaisons.interruption.tous: all cross-references
 cli.liaisons.dessiner.relie_rien: ': one end is on no connection point, it connects nothing'
 cli.liaisons.noeud.symbole: 'connection symbol {type} on {page} ({x}, {y}): '
 cli.liaisons.noeud.cibles: from {origine} to {cibles}
@@ -2461,6 +2466,10 @@ aide.liaisons.noeud.-variante: "variant A to D of the placed symbol"
 aide.liaisons.noeud.-cibles: "1st and 2nd target of a T (right,down), the three of a double junction, the target of a corner, in page directions"
 aide.liaisons.noeud.-lecture: "reading order of the schematic (targets deleted)"
 aide.liaisons.noeud.-representation: "T junction drawn as a dot or as a T, specific to the node (projet: the project setting)"
+aide.liaisons.interruption: "interruption point: chain (default) or star cross-reference, all cross-references (as in EPLAN)"
+aide.liaisons.interruption.-cle: "key (name of the potential or connection); places the interruption point if there is none at X Y"
+aide.liaisons.interruption.-etoile: "star source: the others refer to it alone"
+aide.liaisons.interruption.-tous: "display all cross-references of the key, not only the partner"
 aide.potentiel: "potential navigator"
 aide.potentiel.lister: "potentials of the project: name, kind, type, colour, cross-section, terminals"
 aide.potentiel.modifier: "modify a potential (written on its definition points)"
@@ -2694,6 +2703,7 @@ refus.atelier.sans_surcharge: 'part {cle} has no override: it is already the ori
 refus.atelier.action: 'unknown part management action {action!r} (supprimer, masquer, afficher, original)'
 refus.pages.numero: 'page number refused: {numero!r} (at most {n} characters, without "/")'
 refus.pages.autre_projet: 'page {page} belongs to another project'
+refus.pages.autre_profil: 'project {source} is not in the profile of project {projet}: pages are copied only between projects of the same profile'
 refus.pages.appareil_pris: 'device tag already taken in the target structure: {liste} (rename it first, or leave the devices where they are)'
 refus.pages.type_contenu: 'page {page} holds schematic content: its type does not change from {avant} to {apres} (only an empty page or a page of free graphics changes type)'
 refus.pages.proprietes: 'page properties: an object name → value expected'
@@ -2750,6 +2760,7 @@ aide.page.deplacer.-numero: "first number (default: copy appended to the structu
 aide.page.deplacer.-numeros: "number of each page, in the given order"
 aide.page.deplacer.-simuler: "preview of the target names, nothing is written"
 aide.page.copier.-appareils: "insert mode of the tags (default: renumbered if taken)"
+aide.page.copier.-depuis: "project of the same profile the pages come from (copy between projects)"
 aide.page.deplacer.-sans_appareils: "the devices of the pages do not follow"
 aide.commentaire: "review comments on pages, import of the annotations of a reviewed PDF"
 aide.commentaire.ajouter: "place a comment on a page"
@@ -3047,3 +3058,42 @@ aide.appareil.importer.-mettre_a_jour: "devices already present: take the text a
 aide.appareil.importer.-simuler: "show what would be done, without writing anything"
 aide.appareil.importer.-forcer: "write the rows without conflict even if some remain"
 api.import_appareils.affectation: 'assignment: JSON object {{field: property}} expected'
+# --- batch B7: assignment list, automatic symbolic addresses, move PLC inputs and outputs ---
+refus.automates_liste.format: 'unknown assignment list format: {format} ({liste})'
+refus.automates_liste.base64: unreadable base64 content
+refus.automates_liste.format_mnemonique: 'unreadable symbolic address format: {fmt} (tokens: {jetons})'
+refus.automates_liste.sans_voie: '{repere} has no channel: moving by channel needs a channel designation'
+refus.automates_liste.pas_un_point: '{repere} is not a PLC input, output or supply point'
+refus.automates_liste.projet: the two points are not in the same project
+refus.automates_liste.type: '{a} ({sa}) and {b} ({sb}): only a point of the same signal type can take the inputs and outputs'
+refus.automates_liste.poles: '{a} and {b} do not have the same number of poles'
+refus.automates_liste.boite: '{repere} is drawn in the PLC box of {carte}: it cannot go to {cible} on another card (draw it alone, with its symbol)'
+refus.automates_liste.meme_point: source and target are the same point
+refus.automates_liste.meme_voie: source and target are in the same channel
+refus.automates_liste.voies: 'the two channels do not have as many points ({a} and {b})'
+cli.automate.liste.exportee: 'assignment list exported: {fichier} ({octets} bytes)'
+cli.automate.mnemoniques_auto.deja_saisi: symbolic address already entered
+cli.automate.mnemoniques_auto.sans_cible: no connected target
+cli.automate.mnemoniques_auto.vide: empty symbolic address
+cli.automate.mnemoniques_auto.rien_a_changer: nothing to change
+cli.automate.mnemoniques_auto.doublon: 'conflict: symbolic address already used by {autre}'
+cli.automate.mnemoniques_auto.bilan: '{appliques} to write, {ignores} ignored, {conflits} in conflict — '
+cli.automate.deplacer.paire: '{a} → {b}'
+aide.automate.mnemoniques.-format: "file format (default: its extension, otherwise guessed)"
+aide.automate.liste-affectation: "export the assignment list (STEP 7 SDF, SEQ, ASC, or CSV)"
+aide.automate.liste-affectation.-format: "file format (default: sdf)"
+aide.automate.liste-affectation.-station: "only the cards of this station"
+aide.automate.liste-affectation.-cpu: "only the cards of this CPU (station with several CPUs)"
+aide.automate.liste-affectation.-sortie: "output file or folder (default: the current folder)"
+aide.automate.mnemoniques-auto: "automatic symbolic addresses by target tracking (tag of the connected sensor or actuator)"
+aide.automate.mnemoniques-auto.-station: "only the cards of this station"
+aide.automate.mnemoniques-auto.-format: "symbolic address format: {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (default: {nom})"
+aide.automate.mnemoniques-auto.-remplacer: "replace a symbolic address already entered"
+aide.automate.mnemoniques-auto.-simuler: "report only, nothing is written"
+aide.automate.deplacer: "move the inputs and outputs of a PLC point to another one (symbolic address, text, representations swapped)"
+aide.automate.deplacer.-source: "source PLC point (-A1:I0)"
+aide.automate.deplacer.-cible: "target PLC point (-A1:I5)"
+aide.automate.deplacer.-voie: "move the whole channel of the source point to the channel of the target point"
+api.points_projet: the PLC points must belong to the project
+refus.automates_liste.xlsx: 'xlsx import: install the "tableur" extra (openpyxl)'
+refus.automates_liste.xlsx_illisible: unreadable xlsx file

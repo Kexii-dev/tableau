@@ -399,7 +399,15 @@ rapports, API.
                                          cartes et points avec adresse, mnémonique, texte de fonction et bus)
     tableau automate mnemoniques PROFIL PROJET FICHIER.csv [--station A] [--simuler] [--remplacer] [--forcer]
                                         (table de mnémoniques du logiciel d'automate : adresse → mnémonique et
-                                         texte de fonction ; rapport appliqué / ignoré / conflit)
+                                         texte de fonction ; rapport appliqué / ignoré / conflit ; aussi SDF, SEQ,
+                                         ASC de STEP 7 : --format, défaut l'extension)
+    tableau automate liste-affectation PROFIL PROJET [--format sdf|seq|asc|csv] [--station A] [--cpu C] [--sortie F]
+                                        (liste d'affectation pour le logiciel d'automate)
+    tableau automate mnemoniques-auto PROFIL PROJET [--station A] [--format "{nom}"] [--remplacer] [--simuler]
+                                        (mnémoniques par suivi des cibles : repère du capteur ou de l'actionneur)
+    tableau automate deplacer PROFIL PROJET SOURCE CIBLE [--voie]
+                                        (déplacer des entrées-sorties : mnémonique, texte et représentations
+                                         échangés entre deux points, ou deux voies)
     tableau automate importer-aml PROFIL PROJET FICHIER.aml [--station A] [--simuler] [--changer-articles]
                                         (import AutomationML, comme EPLAN : mise à jour par repère, cartes et
                                          points absents créés, rien supprimé ; rien d'écrit en cas de conflit ;
@@ -1405,12 +1413,15 @@ def cmd_page_copier(session, args) -> int:
     from tableau.db.depot_pages import copier_pages, planifier_copie
     from tableau.db.depot_schemas import nom_page
 
+    from tableau.db.depot_projets import projet_par_code
+
     p = _projet(session, args)
-    pages = _pages_cli(session, p, args.pages)
+    src = projet_par_code(session, p.profil, args.depuis) if args.depuis else p  # copie depuis un autre projet du profil
+    pages = _pages_cli(session, src, args.pages)
     if args.simuler:
-        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args)), msg("cli.page.copier.simulation"))
+        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args), source=src), msg("cli.page.copier.simulation"))
         return 0
-    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils)
+    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils, source=src)
     print(tr("cli.page.lot.entete", titre=msg("cli.page.copier.applique"), n=len(r.pages), changees=len(r.pages), conflits=0))
     for a, b in r.pages:
         print(f"  {nom_page(a):<28} → {nom_page(b)}")
@@ -3050,6 +3061,40 @@ def cmd_liaisons_noeud(session, args) -> int:
 
 
 @_ecrire
+def cmd_liaisons_interruption(session, args) -> int:
+    """Interruption en X Y (posée si absente, avec `--cle`) : source d'étoile, tous les renvois ; affiche les renvois de
+    toutes les interruptions de sa clé (chaîne ou étoile, comme EPLAN)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import ajouter_interruption, calculer_schema, nom_page, page_par_nom, pages
+
+    p = _projet(session, args)
+    page = page_par_nom(session, p, args.page)
+    i = next((x for x in page.interruptions if abs(x.x - args.x) < 0.01 and abs(x.y - args.y) < 0.01), None)
+    if i is None:
+        if not args.cle:
+            raise ErreurDepot(msg("cli.liaisons.interruption.absente"))
+        i = ajouter_interruption(session, page, args.cle, args.x, args.y, args.direction or "gauche")
+    elif args.cle:
+        i.cle = args.cle.strip() or i.cle
+    if args.direction:
+        i.direction = args.direction
+    if args.etoile is not None:
+        i.source_etoile = args.etoile == "oui"
+    if args.tous is not None:
+        i.tous_renvois = args.tous == "oui"
+    session.flush()
+    sc = calculer_schema(session, p, nuages=False)
+    for q in sorted((q for pg in pages(session, p) for q in pg.interruptions if q.cle == i.cle),
+                    key=lambda q: (sc.rang_page.get(q.page_id, (0, 0))[0], q.x, q.y)):
+        marques = [tr("cli.liaisons.interruption.etoile") if q.source_etoile else None,
+                   tr("cli.liaisons.interruption.tous") if q.tous_renvois else None]
+        print(tr("cli.liaisons.interruption.ligne", cle=q.cle, page=nom_page(q.page), x=Nombre(q.x), y=Nombre(q.y),
+                 renvois=", ".join(r.texte for r in sc.renvois_interruption.get(q.id, [])) or "—")
+              + "".join(f" [{m}]" for m in marques if m))
+    return 0
+
+
+@_ecrire
 def cmd_potentiel_lister(session, args) -> int:
     from tableau.db.depot_schemas import potentiels_du_projet
 
@@ -3777,9 +3822,15 @@ def cmd_automate_mnemoniques(session, args) -> int:
 
     from tableau.db.depot_automates import importer_mnemoniques
 
+    from tableau.db.depot_automates_liste import format_de, importer_liste
+
     p = _projet(session, args)
-    rapport = importer_mnemoniques(session, p, Path(args.fichier).read_bytes(), args.station, not args.simuler,
-                                   args.remplacer, args.forcer)
+    contenu = Path(args.fichier).read_bytes()
+    if (args.format or format_de(args.fichier, contenu)) == "csv":
+        rapport = importer_mnemoniques(session, p, contenu, args.station, not args.simuler, args.remplacer, args.forcer)
+    else:  # liste d'affectation SDF, SEQ, ASC (STEP 7)
+        rapport = importer_liste(session, p, contenu, args.format, args.fichier, args.station, not args.simuler,
+                                 args.remplacer, args.forcer)
     for cle, titre in (("appliques", msg("cli.automate.mnemoniques.applique")), ("conflits", msg("cli.automate.changer_article.conflit")),
                        ("ignores", msg("cli.automate.mnemoniques.ignore"))):
         for x in rapport[cle]:
@@ -3789,6 +3840,53 @@ def cmd_automate_mnemoniques(session, args) -> int:
     print(tr("cli.automate.mnemoniques.bilan", lignes=rapport["lignes"], appliques=len(rapport["appliques"]), ignores=len(rapport["ignores"]),
              conflits=len(rapport["conflits"])) + _ecrit(rapport["ecrit"]))
     return 0 if rapport["ecrit"] or not rapport["conflits"] else 1
+
+
+@_ecrire
+def cmd_automate_liste_affectation(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_automates_liste import exporter_liste
+
+    p = _projet(session, args)
+    contenu = exporter_liste(p, args.format, args.station, args.cpu)
+    chemin = Path(args.sortie or ".")
+    if chemin.is_dir():
+        chemin = chemin / f"Affectation_{p.code}{'_' + args.station if args.station else ''}.{args.format}"
+    chemin.write_bytes(contenu)
+    print(tr("cli.automate.liste.exportee", fichier=chemin, octets=len(contenu)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_mnemoniques_auto(session, args) -> int:
+    from tableau.db.depot_automates_liste import FORMAT_MNEMONIQUE, mnemoniques_automatiques
+
+    p = _projet(session, args)
+    r = mnemoniques_automatiques(session, p, station=args.station, format=args.format or FORMAT_MNEMONIQUE,
+                                 remplacer=args.remplacer, appliquer=not args.simuler)
+    for x in r["appliques"]:
+        print(f"  {x['point']:<24} → {x['mnemonique']:<20} ({x['cible']})")
+    motifs = {"deja_saisi": msg("cli.automate.mnemoniques_auto.deja_saisi"), "sans_cible": msg("cli.automate.mnemoniques_auto.sans_cible"),
+              "vide": msg("cli.automate.mnemoniques_auto.vide"), "rien_a_changer": msg("cli.automate.mnemoniques_auto.rien_a_changer")}
+    for x in r["conflits"]:
+        print(f"  {x['point']:<24} {tr('cli.automate.mnemoniques_auto.doublon', autre=x['autre'])}")
+    for x in r["ignores"]:
+        print(f"  {x['point']:<24} {traduit(motifs[x['motif']])}")
+    print(tr("cli.automate.mnemoniques_auto.bilan", appliques=len(r["appliques"]), ignores=len(r["ignores"]),
+             conflits=len(r["conflits"])) + _ecrit(r["ecrit"]))
+    return 0
+
+
+@_ecrire
+def cmd_automate_deplacer(session, args) -> int:
+    from tableau.db.depot_automates import point_automate_par_repere
+    from tableau.db.depot_automates_liste import deplacer_points
+
+    p = _projet(session, args)
+    for a, b in deplacer_points(session, point_automate_par_repere(p, args.source), point_automate_par_repere(p, args.cible), args.voie):
+        print(tr("cli.automate.deplacer.paire", a=a, b=b))
+    return 0
 
 
 @_ecrire
@@ -4997,6 +5095,7 @@ def ajouter_commandes(s) -> None:
         if nom == "copier":
             x.add_argument("--appareils", choices=("nouveaux", "inchanges", "numeroter", "marquer"), default="nouveaux",
                            help="mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)")
+            x.add_argument("--depuis", metavar="PROJET", help="projet du même profil d'où viennent les pages (copie entre projets)")
         else:
             x.add_argument("--sans-appareils", action="store_true", help="les appareils des pages ne suivent pas")
         x.set_defaults(fn=fn, ecrit=True)
@@ -5739,7 +5838,31 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
     x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
     x.add_argument("--forcer", action="store_true", help="écrire ce qui s'applique malgré les conflits")
+    x.add_argument("--format", choices=("csv", "sdf", "seq", "asc", "xlsx"), help="format du fichier (défaut : son extension, sinon deviné)")
     x.set_defaults(fn=cmd_automate_mnemoniques, ecrit=True)
+    x = au.add_parser("liste-affectation", help="exporter la liste d'affectation (SDF, SEQ, ASC de STEP 7, ou csv)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--format", choices=("sdf", "seq", "asc", "csv"), default="sdf", help="format du fichier (défaut : sdf)")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--cpu", help="seulement les cartes de cette CPU (station à plusieurs CPU)")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.set_defaults(fn=cmd_automate_liste_affectation)
+    x = au.add_parser("mnemoniques-auto", help="mnémoniques automatiques par suivi des cibles (repère du capteur ou de l'actionneur raccordé)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--format", help="format du mnémonique : {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (défaut : {nom})")
+    x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_automate_mnemoniques_auto, ecrit=True)
+    x = au.add_parser("deplacer", help="déplacer les entrées-sorties d'un point automate vers un autre (mnémonique, texte, représentations échangés)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("source", help="point automate source (-A1:I0)")
+    x.add_argument("cible", help="point automate cible (-A1:I5)")
+    x.add_argument("--voie", action="store_true", help="déplacer toute la voie du point source vers la voie du point cible")
+    x.set_defaults(fn=cmd_automate_deplacer, ecrit=True)
     x = au.add_parser("importer-aml", help="importer la configuration automate d'un fichier AutomationML (mise à jour "
                       "par repère, cartes et points absents créés, rien supprimé)")
     x.add_argument("profil")
@@ -5810,6 +5933,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--representation", choices=("point", "t", "projet"),
                    help="dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)")
     x.set_defaults(fn=cmd_liaisons_noeud, ecrit=True)
+    x = li.add_parser("interruption", help="interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y"):
+        x.add_argument(a, type=float)
+    x.add_argument("--cle", help="clé (nom du potentiel ou de la liaison) ; pose l'interruption s'il n'y en a pas en X Y")
+    x.add_argument("--direction", choices=("haut", "bas", "gauche", "droite"))
+    x.add_argument("--etoile", choices=("oui", "non"), help="source d'étoile (Sternquelle) : les autres renvoient à elle seule")
+    x.add_argument("--tous", choices=("oui", "non"), help="afficher tous les renvois de la clé, pas seulement le partenaire")
+    x.set_defaults(fn=cmd_liaisons_interruption, ecrit=True)
 
     po = s.add_parser("potentiel", help="navigateur des potentiels").add_subparsers(dest="action", required=True)
     x = po.add_parser("lister", help="potentiels du projet : nom, nature, type, couleur, section, bornes")
