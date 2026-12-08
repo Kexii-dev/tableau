@@ -2729,3 +2729,35 @@ cli.remplacer.fait: 'replaced: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'refused: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} value(s) replaced, {r} refused'
 cli.remplacer.simulation: 'simulation: nothing is written'
+refus.implantation.portee: 'unknown area scope « {valeur} »: {liste}'
+refus.implantation.regler_zone: '{designation} is not a restricted area'
+refus.implantation.zone_verrouillee: '{nom}: placement refused in the locked area {designation} (area restricted for placement)'
+refus.implantation.legende: '{designation}: the enclosure legend is set on a mounting panel or a door'
+refus.implantation.legende.mode: 'unknown legend mode « {valeur} »: {liste} (empty: none)'
+refus.implantation.legende.position: 'legend position: a number (mm) is expected'
+refus.implantation.dimensions_saisies: 'entered dimensions: width and height, two positive numbers (mm), are expected'
+refus.implantation.placer_fonction.6: '{repere}: part {cle} has dimensions, they are not entered at placement'
+implantation.zone_verrouillee: '{nom_occupant} in the locked area {designation} (placement forbidden)'
+implantation.legende.titre: 'Legend {designation}'
+implantation.legende.position: 'Item'
+implantation.legende.repere: 'Device tag'
+implantation.legende.article: 'Part'
+implantation.legende.designation: 'Description'
+implantation.legende.mode.fenetre: 'window legend'
+implantation.legende.mode.page: 'page legend (report)'
+implantation.legende.mode.aucune: 'no legend'
+implantation.portee.percage: 'drilling'
+implantation.portee.placement: 'placement'
+implantation.portee.tout: 'drilling and placement'
+cli.implantation.zone.zone: 'restricted area {designation}: {largeur} × {hauteur} mm, forbidden: {portee}'
+cli.implantation.legende.etat: 'enclosure legend of {designation}: {mode}'
+cli.implantation.legende.ligne: '  {position}: {repere} ({article})'
+aide.implantation.zone: "scope of a restricted area: drilling, placement (locked area) or both"
+aide.implantation.zone.-portee: "without option: show it"
+aide.implantation.legende: "enclosure legend of a mounting panel: item numbers, window or page legend"
+aide.implantation.legende.-mode: "fenetre: numbers and legend on the page; page: numbers, legend as a report; aucune: device tags"
+aide.implantation.legende.-x: "window legend: top left corner (real mm; empty: right of the panel)"
+aide.implantation.legende.-y: "window legend: top left corner (real mm; empty: top of the panel)"
+aide.implantation.placer.-largeur: "part without dimensions: entered width (mm, before rotation)"
+aide.implantation.placer.-hauteur: "part without dimensions: entered height (mm, before rotation)"
+aide.implantation.objet.-portee: "restricted area: drilling (default), placement (locked area) or both"

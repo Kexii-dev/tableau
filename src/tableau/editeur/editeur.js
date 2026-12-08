@@ -304,6 +304,13 @@ const T = {
     chaine: "chaîne {r}", enficher: "Enficher…", embase: "Embase :",
     zone_interdite: "Zone interdite", aide_zone_interdite: "Cliquer le coin haut gauche de la zone interdite au perçage",
     taille_zone: "Largeur × hauteur de la zone interdite (mm) :",
+    portee_zone: "Interdit :", portee_percage: "le perçage (usinages)", portee_placement: "le placement d'appareils (zone verrouillée)",
+    portee_tout: "le perçage et le placement", a_legende_armoire: "Légende d'armoire…", legende_titre: "Légende d'armoire {p}",
+    legende_aide: "Avec une légende, chaque appareil de la plaque porte un numéro de position à la place de son repère.",
+    legende_mode: "Légende :", legende_aucune: "aucune (repères écrits)", legende_fenetre: "légende de fenêtre (sur la page)",
+    legende_page: "légende de page (rapport « Légende d'armoire »)", legende_x: "Légende de fenêtre, X (mm ; vide : à droite de la plaque) :",
+    legende_y: "Légende de fenêtre, Y (mm ; vide : en haut de la plaque) :", a_dimensions_pose: "Saisir les dimensions et placer…",
+    dimensions_pose_titre: "Dimensions de {r}", dimensions_pose_aide: "L'article {a} n'a pas de dimensions : saisir celles à placer (avant rotation).",
     forme_contour: "contour libre (sommets)", points_contour: "Sommets x,y; x,y; … (mm depuis le coin haut gauche, y vers le bas) :",
     article_porte: "Article de la porte (vide : dimensions de l'armoire) :", article_supp: "article {n}",
     accessoires_proposes: "Accessoires proposés", poser: "Poser", ne_pas_poser: "Ne pas poser",
@@ -935,6 +942,13 @@ const T = {
     chaine: "Kette {r}", enficher: "Stecken…", embase: "Einbaubuchse:",
     zone_interdite: "Sperrfläche", aide_zone_interdite: "Linke obere Ecke der Sperrfläche (keine Bearbeitung) klicken",
     taille_zone: "Breite × Höhe der Sperrfläche (mm):",
+    portee_zone: "Gesperrt:", portee_percage: "Bohrung (Bearbeitung)", portee_placement: "Platzierung von Betriebsmitteln (gesperrter Bereich)",
+    portee_tout: "Bohrung und Platzierung", a_legende_armoire: "Schaltschranklegende…", legende_titre: "Schaltschranklegende {p}",
+    legende_aide: "Mit einer Legende trägt jedes Betriebsmittel der Platte eine Positionsnummer statt seines BMK.",
+    legende_mode: "Legende:", legende_aucune: "keine (BMK beschriftet)", legende_fenetre: "Fensterlegende (auf der Seite)",
+    legende_page: "Seitenlegende (Auswertung « Schaltschranklegende »)", legende_x: "Fensterlegende, X (mm; leer: rechts der Platte):",
+    legende_y: "Fensterlegende, Y (mm; leer: oben an der Platte):", a_dimensions_pose: "Abmessungen eingeben und platzieren…",
+    dimensions_pose_titre: "Abmessungen von {r}", dimensions_pose_aide: "Der Artikel {a} hat keine Abmessungen: die zu platzierenden eingeben (vor der Drehung).",
     forme_contour: "freie Kontur (Eckpunkte)", points_contour: "Eckpunkte x,y; x,y; … (mm ab linker oberer Ecke, y nach unten):",
     article_porte: "Artikel der Tür (leer: Abmessungen des Gehäuses):", article_supp: "Artikel {n}",
     accessoires_proposes: "Vorgeschlagenes Zubehör", poser: "Platzieren", ne_pas_poser: "Nicht platzieren",
@@ -1567,6 +1581,13 @@ const T = {
     chaine: "chain {r}", enficher: "Plug in…", embase: "Socket:",
     zone_interdite: "Restricted area", aide_zone_interdite: "Click the top left corner of the area where drilling is forbidden",
     taille_zone: "Width × height of the restricted area (mm):",
+    portee_zone: "Forbidden:", portee_percage: "drilling (machining)", portee_placement: "placing devices (locked area)",
+    portee_tout: "drilling and placing", a_legende_armoire: "Enclosure legend…", legende_titre: "Enclosure legend {p}",
+    legende_aide: "With a legend, each device of the panel shows an item number instead of its device tag.",
+    legende_mode: "Legend:", legende_aucune: "none (device tags written)", legende_fenetre: "window legend (on the page)",
+    legende_page: "page legend (report « Enclosure legend »)", legende_x: "Window legend, X (mm; empty: right of the panel):",
+    legende_y: "Window legend, Y (mm; empty: top of the panel):", a_dimensions_pose: "Enter dimensions and place…",
+    dimensions_pose_titre: "Dimensions of {r}", dimensions_pose_aide: "Part {a} has no dimensions: enter those to place (before rotation).",
     forme_contour: "free contour (vertices)", points_contour: "Vertices x,y; x,y; … (mm from the top left corner, y downwards):",
     article_porte: "Door part (empty: enclosure dimensions):", article_supp: "part {n}",
     accessoires_proposes: "Proposed accessories", poser: "Place", ne_pas_poser: "Do not place",
@@ -2263,6 +2284,12 @@ const ACTIONS = {
   accessoires_proposes: ctx("a_accessoires_proposes", { ecriture: "page", visible: (o) => o?.type === "implantation" || (o?.type === "objet_implantation" && o.objet === "rail"),
                                                         faire: (o) => accessoiresProposes(o) }),
   dimensions_objet: ctxTouche("a_dimensions_objet", "d", ["objet_implantation"]),
+  // Légende d'armoire d'une plaque ou d'une porte (numéros de position, légende de fenêtre ou de page, comme EPLAN).
+  legende_armoire: ctx("a_legende_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && ["plaque", "porte"].includes(o.objet),
+                                              faire: (o) => reglerLegende(o) }),
+  // Appareil sans dimensions dans l'article : les saisir pour le poser (dialogue « Abmessungen » d'EPLAN).
+  dimensions_pose: ctx("a_dimensions_pose", { ecriture: "page", visible: (o) => o?.type === "implantation_nav" && !o.fImpl?.largeur
+                                              && !o.fImpl?.placements.length && !o.fImpl?.rang, faire: (o) => saisirDimensionsPose(o.fImpl) }),
   // Dégagements de montage d'un appareil placé (Einbauabstand du placement d'EPLAN) : propres au placement, ou ceux de l'article.
   degagements_appareil: ctx("a_degagements_appareil", { ecriture: "page", visible: deType("implantation"), faire: (o) => reglerDegagements(o) }),
   // Propriétés de l'objet › article (Pro Panel) : l'article d'un rail, d'une goulotte, d'une plaque… après la pose.
@@ -2456,7 +2483,7 @@ const MENUS_CONTEXTUELS = {
   // Implantation
   implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil",
                        "vue_3d", "|", "pivoter", "|", "supprimer_selection"],
-  objet_implantation: () => ["dimensions_objet", "article_objet", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
+  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
@@ -2479,7 +2506,7 @@ const MENUS_CONTEXTUELS = {
                    "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "numeroter_selection", "|", "supprimer_appareil"],
   appareils: () => ["edition_masse_objets", "numeroter_selection", "|", "supprimer_appareil"],
   fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "|", "supprimer_borne"],
-  implantation_nav: () => ["choisir_implantation", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
+  implantation_nav: () => ["choisir_implantation", "dimensions_pose", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
   cable: () => ["ouvrir_cable", "modifier_appareil", "|", ALLER_A, "|", "affecter_cable", "changer_article_cable", "reglages_cable", "|",
                 "supprimer_appareil"],
   cables: () => ["edition_masse_objets", "|", "supprimer_appareil"],
@@ -5364,7 +5391,8 @@ async function appui(ev) {
     }
     case "implanter": {
       if (!etat.aPlacer) return;
-      await implanter(etat.aPlacer.cle, etat.aPlacer.id, etat.aPlacer.largeur, etat.aPlacer.hauteur, ev, etat.aPlacer.rang);
+      await implanter(etat.aPlacer.cle, etat.aPlacer.id, etat.aPlacer.largeur, etat.aPlacer.hauteur, ev, etat.aPlacer.rang,
+                      etat.aPlacer.saisie);
       return;
     }
     case "rail":
@@ -5473,13 +5501,15 @@ async function appui(ev) {
           ecrireMemo("tableau.taille_decoupe", v.texte);
           Object.assign(corps, { largeur: v.largeur, hauteur: v.hauteur, forme: v.forme });
         }
-      } else if (etat.outil === "zone_interdite") {  // Sperrfläche : rectangle où aucun usinage ne doit tomber
+      } else if (etat.outil === "zone_interdite") {  // Sperrfläche : aucun usinage (perçage), aucun appareil (placement), ou les deux
         const v = await saisir({ titre: t("zone_interdite"), champs: [
-          { nom: "taille", libelle: t("taille_zone"), requis: true, motif: RE_TAILLE, valeur: lireMemo("tableau.taille_zone") || "100 × 60" }] });
+          { nom: "taille", libelle: t("taille_zone"), requis: true, motif: RE_TAILLE, valeur: lireMemo("tableau.taille_zone") || "100 × 60" },
+          champPortee(lireMemo("tableau.portee_zone") || "percage")] });
         const m = v && lireTaille(v.taille);
         if (!m) return;
         ecrireMemo("tableau.taille_zone", v.taille);
-        Object.assign(corps, { largeur: m[0], hauteur: m[1] });
+        ecrireMemo("tableau.portee_zone", v.portee);
+        Object.assign(corps, { largeur: m[0], hauteur: m[1], portee: v.portee });
       } else {
         const v = await saisir({ titre: t("porte"), champs: [{ nom: "article", libelle: t("article_porte"), articles: true }] });
         if (v === null) return;
@@ -6048,6 +6078,15 @@ async function toucheBoiteNoire(k, sel, el) {
     if (!m) return true;
     const n = (x) => (x === "" || x == null ? null : nombre(x));
     await ecrire(`/objets_implantation/${sel.id}`, "PATCH", { largeur: m[0], hauteur: m[1], z: n(v.z), z2: n(v.z2) });
+    return true;
+  }
+  if (sel.type === "objet_implantation" && k === "d" && el?.dataset.objet === "zone_interdite") {  // taille et portée d'une zone
+    const o = etat.implantation?.objets.find((x) => x.id === sel.id) || {};
+    const v = await saisir({ titre: `${t("zone_interdite")} ${o.designation || ""}`, champs: [
+      { nom: "taille", libelle: t("taille_zone"), requis: true, motif: RE_TAILLE, valeur: `${el.dataset.largeur} × ${el.dataset.hauteur}` },
+      champPortee(o.portee || "percage")] });
+    const m = v && lireTaille(v.taille);
+    if (m) await ecrire(`/objets_implantation/${sel.id}`, "PATCH", { largeur: m[0], hauteur: m[1], portee: v.portee });
     return true;
   }
   if (sel.type === "objet_implantation" && k === "d" && el?.dataset.objet === "decoupe") {  // forme et taille d'une découpe
@@ -7940,9 +7979,10 @@ function cleAideImplanter(fixation) {
   return !fixation || fixation.startsWith("rail") ? "aide_implanter" : "aide_implanter_libre";
 }
 
-function armerImplantation(cle, id, libelle, largeur, hauteur, rang = null, fixation = null, degagements = null) {
+function armerImplantation(cle, id, libelle, largeur, hauteur, rang = null, fixation = null, degagements = null, saisie = false) {
   choisirOutil("implanter");
-  etat.aPlacer = { cle, id, libelle, largeur, hauteur, rang, fixation, degagements, cle_unite: rang === null ? null : `${id}:${rang}` };
+  // `saisie` : dimensions saisies pour un article qui n'en a pas (envoyées avec la pose)
+  etat.aPlacer = { cle, id, libelle, largeur, hauteur, rang, fixation, degagements, saisie, cle_unite: rang === null ? null : `${id}:${rang}` };
   aide();
   afficherImplantation();
 }
@@ -8055,6 +8095,7 @@ async function choisirImplantation(x, f) {
   if (ici.length) { etat.selection = { type: "implantation", id: ici[0].id }; marquerSelection(); return; }
   if (f.placements.length) { etat.selection = { type: "implantation", id: f.placements[0].id }; await choisirPage(f.placements[0].page); return; }
   if (f.largeur && pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation, f.degagements);
+  else if (!f.largeur && !f.rang && pageLibre() && ecriturePage()) await saisirDimensionsPose(f);  // dimensions saisies à la pose
 }
 
 // Vue liste du navigateur d'implantation : une ligne par fonction à placer (appareil, borne), colonnes et tri au choix ;
@@ -8088,7 +8129,7 @@ function listeImplantation(x) {
 }
 
 /** Pose un appareil ou une fonction sur la page d'implantation, centré sous le pointeur (outil ou glisser-déposer). */
-async function implanter(cle, id, largeur, hauteur, ev, rang = null) {
+async function implanter(cle, id, largeur, hauteur, ev, rang = null, saisie = false) {
   const [rx, ry] = coordonneesReelles(ev);
   // Rotation en cours (touche R) : à 90 et 270, les dimensions de l'article s'échangent.
   const tourne = etat.rotation % 180 !== 0;
@@ -8097,6 +8138,7 @@ async function implanter(cle, id, largeur, hauteur, ev, rang = null) {
   const a = accrocher({ x: rx - w / 2, y: ry - h / 2, l: w, h }, rectsImplantation(), !!ev.altKey);
   const corps = { [cle]: id, x: a.x, y: a.y, rotation: etat.rotation };
   if (rang !== null && rang !== undefined && cle === "fonction") corps.article = rang;  // un placement par article
+  if (saisie) Object.assign(corps, { largeur, hauteur });  // article sans dimensions : celles saisies, avant rotation
   const r = await ecrire(`/pages/${etat.page}/implantation`, "POST", corps);
   if (r) etat.selection = { type: "implantation", id: r.ids[0] };
   choisirOutil("selection");
@@ -10319,6 +10361,37 @@ async function reglerDegagements(o) {
   const corps = v.article ? { degagements: null }
     : { degagements: Object.fromEntries(["haut", "bas", "gauche", "droite"].map((k) => [k, nombre(v[k]) ?? 0])) };
   await ecrire(`/placements_implantation/${o.id}`, "PATCH", corps);
+}
+
+/** Portée d'une zone interdite : usinages (Sperrfläche de perçage), placement d'appareils (zone verrouillée d'EPLAN), ou les deux. */
+function champPortee(valeur) {
+  return { nom: "portee", libelle: t("portee_zone"), type: "liste", valeur,
+           options: ["percage", "placement", "tout"].map((p) => ({ valeur: p, libelle: t(`portee_${p}`) })) };
+}
+
+/** Légende d'armoire d'une plaque (ou d'une porte), comme EPLAN : numéros de position à la place des repères, légende
+ *  de fenêtre dessinée sur la page (position en mm réels, vide : à droite de la plaque) ou légende de page (rapport). */
+async function reglerLegende(o) {
+  const x = etat.implantation?.objets.find((y) => y.id === o.id) || {};
+  const v = await saisir({ titre: t("legende_titre", { p: x.designation || "" }), texte: t("legende_aide"), champs: [
+    { nom: "legende", libelle: t("legende_mode"), type: "liste", valeur: x.legende || "",
+      options: ["", "fenetre", "page"].map((m) => ({ valeur: m, libelle: t(`legende_${m || "aucune"}`) })) },
+    { nom: "x", libelle: t("legende_x"), type: "nombre", valeur: nombreSaisi(x.legende_x) },
+    { nom: "y", libelle: t("legende_y"), type: "nombre", valeur: nombreSaisi(x.legende_y) }] });
+  if (v === null) return;
+  const n = (z) => (z === "" || z == null ? null : nombre(z));
+  await ecrire(`/objets_implantation/${o.id}`, "PATCH", { legende: v.legende || null, legende_x: n(v.x), legende_y: n(v.y) });
+}
+
+/** Article sans dimensions (dialogue « Abmessungen » d'EPLAN) : largeur × hauteur saisies, puis la pose comme un autre. */
+async function saisirDimensionsPose(f) {
+  const v = await saisir({ titre: t("dimensions_pose_titre", { r: f.repere }), texte: t("dimensions_pose_aide", { a: f.article || "" }),
+                           champs: [{ nom: "taille", libelle: t("taille_plaque"), requis: true, motif: RE_TAILLE,
+                                      valeur: lireMemo("tableau.dimensions_pose") || "50 × 80" }] });
+  const m = v && lireTaille(v.taille);
+  if (!m) return;
+  ecrireMemo("tableau.dimensions_pose", v.taille);
+  armerImplantation("fonction", f.id, f.repere, m[0], m[1], f.rang || 0, f.fixation, f.degagements, true);
 }
 
 /** Affichage › Tracés dessinés (page d'implantation) : affichage de l'éditeur, retenu par navigateur web. */

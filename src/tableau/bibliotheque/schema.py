@@ -1103,6 +1103,11 @@ class ObjetImplantationMacro(Modele):
     points: list[tuple[Coordonnee, Coordonnee]] | None = Field(default=None, exclude_if=lambda v: v is None)
     """Découpe en contour libre : sommets depuis (`x`, `y`), mm, y vers le bas (comme la page) ; chaque coordonnée peut
     venir d'une variable."""
+    portee: Literal["percage", "placement", "tout"] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Zone interdite : portée (`placement` : zone verrouillée, aucun appareil ne s'y place ; `tout` : les deux) ;
+    absente : perçage."""
+    legende: Literal["fenetre", "page"] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Plaque, porte : légende d'armoire (numéros de position ; `fenetre` : légende dessinée sur la page)."""
 
 
 class AppareilImplantationMacro(Modele):
