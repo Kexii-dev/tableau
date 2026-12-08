@@ -371,7 +371,7 @@ def _contenu(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: fl
         note(dessiner_liaison(session, page, li.x1 + dx, li.y1 + dy, li.x2 + dx, li.y2 + dy,
                               [[px + dx, py + dy] for px, py in li.points] if li.points else None))
     for i in c.interruptions:
-        note(ajouter_interruption(session, page, i.cle, i.x + dx, i.y + dy, i.direction))
+        note(ajouter_interruption(session, page, i.cle, i.x + dx, i.y + dy, i.direction, i.source_etoile, i.tous_renvois))
     for d in c.potentiels:  # sur une liaison : après les symboles et les liaisons
         note(definir_potentiel(session, page, d.x + dx, d.y + dy, d.nom, d.nature, d.role, d.tension, d.couleur, d.section))
     for d in c.definitions_liaison:
@@ -2028,7 +2028,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
                                              points=[(r(px, x0), r(py, y0)) for px, py in li.points] if li.points else None)
                         for li in sorted(page.lignes_liaison, key=lambda li: (li.y1, li.x1))
                                         if pris(li, *li.sommets) and boite is None],
-        interruptions=[sb.InterruptionMacro(cle=i.cle, x=r(i.x, x0), y=r(i.y, y0), direction=i.direction)
+        interruptions=[sb.InterruptionMacro(cle=i.cle, x=r(i.x, x0), y=r(i.y, y0), direction=i.direction,
+                                            source_etoile=bool(i.source_etoile), tous_renvois=bool(i.tous_renvois))
                        for i in sorted(page.interruptions, key=lambda i: (i.y, i.x)) if pris(i, (i.x, i.y)) and boite is None],
         potentiels=[sb.PotentielMacro(x=r(d.x, x0), y=r(d.y, y0), nom=d.nom, nature=d.nature, role=d.role, tension=d.tension,
                                       couleur=d.couleur, section=d.section)

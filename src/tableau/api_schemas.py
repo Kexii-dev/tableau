@@ -3039,7 +3039,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.post("/pages/{ident}/interruptions")
     def nouvelle_interruption(ident: str, s: E, corps: B) -> dict[str, str]:
         return ok(ds.ajouter_interruption(s, objet(s, Page, ident), str(corps.get("cle", "")), nombre(corps, "x"), nombre(corps, "y"),
-                                          corps.get("direction", "gauche")))
+                                          corps.get("direction", "gauche"), bool(corps.get("source_etoile")),
+                                          bool(corps.get("tous_renvois"))))
 
     @app.post("/pages/{ident}/definitions")
     def nouvelle_definition(ident: str, s: E, corps: B) -> dict[str, str]:
@@ -3345,11 +3346,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return {"simulation": simuler, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes),
                 "bloquees": sum(x.bloquee is not None for x in lignes), "changees": sum(x.change for x in lignes)}
 
-    def _plan_copie(s: Session, ident: str, corps: dict[str, Any]) -> tuple[Projet, list[Page], dict[str, Any]]:
+    def _plan_copie(s: Session, ident: str, corps: dict[str, Any], source: bool = False) -> tuple[Projet, list[Page], dict[str, Any]]:
         p = objet(s, Projet, ident)
-        pages = _pages_corps(s, p, corps)
-        return p, pages, {"structure": _texte_ou_rien(corps, "structure"), "numero": _texte_ou_rien(corps, "numero"),
-                          "pas": _entier(corps, "pas", 1), "numeros": _numeros(corps)}
+        plan: dict[str, Any] = {"structure": _texte_ou_rien(corps, "structure"), "numero": _texte_ou_rien(corps, "numero"),
+                                "pas": _entier(corps, "pas", 1), "numeros": _numeros(corps)}
+        if source and corps.get("source") not in (None, "", ident):  # copie depuis un autre projet (lu seulement)
+            src = objet(s, Projet, str(corps["source"]))
+            return p, _pages_corps(s, src, corps), {**plan, "source": src}
+        return p, _pages_corps(s, p, corps), plan
 
     @app.post("/projets/{ident}/copier-pages")
     def copier_pages(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -3357,10 +3361,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         d'EPLAN) : `pages` (ids ou noms), `structure` (aspects qui remplacent ceux de chaque page : `=A2`), `numero`
         (premier numéro ; absent : à la suite de la plus haute page de la structure d'arrivée), `pas`, `numeros`
         (numéro de chaque page, dans l'ordre de `pages`), `appareils`, `types`, `prefixe` (mode d'insertion des repères,
-        comme `coller`), `simuler` (aperçu des noms d'arrivée). Une seule opération à annuler."""
+        comme `coller`), `simuler` (aperçu des noms d'arrivée) ; `source` : projet des pages (id), s'il n'est pas celui
+        de l'adresse — copie entre projets du même profil, le projet source n'est que lu. Une seule opération à
+        annuler."""
         from tableau.db import depot_pages as dpg
 
-        p, pages, plan = _plan_copie(s, ident, corps)
+        p, pages, plan = _plan_copie(s, ident, corps, source=True)
         if corps.get("simuler"):
             lignes = dpg.planifier_copie(s, p, pages, **plan)
             return {"simulation": True, "lignes": [x.en_dict() for x in lignes], "conflits": sum(x.conflit for x in lignes)}
@@ -3508,6 +3514,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 if corps["direction"] not in ("haut", "bas", "gauche", "droite"):
                     raise ErreurDepot(msg("refus.api_schemas.modifier"))
                 o.direction = corps["direction"]
+            for champ in ("source_etoile", "tous_renvois"):  # renvoi en étoile ou en chaîne (`partenaires_interruption`)
+                if champ in corps:
+                    setattr(o, champ, bool(corps[champ]))
         if isinstance(o, ObjetGraphique):
             if "contenu" in corps or "textes" in corps:
                 ds.modifier_texte(s, o, corps.get("contenu") if "contenu" in corps else None,

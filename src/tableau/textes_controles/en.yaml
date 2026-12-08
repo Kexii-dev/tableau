@@ -442,6 +442,7 @@ routage.liste.trace.impose: specified
 schema.definition: "potential definition point outside a connection"
 schema.definition_liaison: "connection definition point outside a connection"
 schema.interruption: "interruption point \"{cle}\" without counterpart"
+schema.interruption_etoile: "interruption point \"{cle}\": several star sources, only the first counts"
 schema.ligne_liaison: "connection line: end {texte} on no connection point (the line connects nothing)"
 schema.ligne_sur_point: "connection line: the line runs over connection point {point} without connecting it"
 schema.non_raccorde: "{designation} not connected"
@@ -1729,6 +1730,10 @@ cli.liaisons.lister.pont: (jumper)
 cli.liaisons.definir.paire: pair {paire}
 cli.liaisons.definir.definition: 'connection definition point on {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: connection line on {page} {trace}
+cli.liaisons.interruption.absente: no interruption point at X Y; give --cle to place one
+cli.liaisons.interruption.ligne: 'interruption point {cle} on {page} ({x}, {y}) → {renvois}'
+cli.liaisons.interruption.etoile: star source
+cli.liaisons.interruption.tous: all cross-references
 cli.liaisons.dessiner.relie_rien: ': one end is on no connection point, it connects nothing'
 cli.liaisons.noeud.symbole: 'connection symbol {type} on {page} ({x}, {y}): '
 cli.liaisons.noeud.cibles: from {origine} to {cibles}
@@ -2424,6 +2429,10 @@ aide.liaisons.noeud.-variante: "variant A to D of the placed symbol"
 aide.liaisons.noeud.-cibles: "1st and 2nd target of a T (right,down), the three of a double junction, the target of a corner, in page directions"
 aide.liaisons.noeud.-lecture: "reading order of the schematic (targets deleted)"
 aide.liaisons.noeud.-representation: "T junction drawn as a dot or as a T, specific to the node (projet: the project setting)"
+aide.liaisons.interruption: "interruption point: chain (default) or star cross-reference, all cross-references (as in EPLAN)"
+aide.liaisons.interruption.-cle: "key (name of the potential or connection); places the interruption point if there is none at X Y"
+aide.liaisons.interruption.-etoile: "star source: the others refer to it alone"
+aide.liaisons.interruption.-tous: "display all cross-references of the key, not only the partner"
 aide.potentiel: "potential navigator"
 aide.potentiel.lister: "potentials of the project: name, kind, type, colour, cross-section, terminals"
 aide.potentiel.modifier: "modify a potential (written on its definition points)"
@@ -2657,6 +2666,7 @@ refus.atelier.sans_surcharge: 'part {cle} has no override: it is already the ori
 refus.atelier.action: 'unknown part management action {action!r} (supprimer, masquer, afficher, original)'
 refus.pages.numero: 'page number refused: {numero!r} (at most {n} characters, without "/")'
 refus.pages.autre_projet: 'page {page} belongs to another project'
+refus.pages.autre_profil: 'project {source} is not in the profile of project {projet}: pages are copied only between projects of the same profile'
 refus.pages.appareil_pris: 'device tag already taken in the target structure: {liste} (rename it first, or leave the devices where they are)'
 refus.pages.type_contenu: 'page {page} holds schematic content: its type does not change from {avant} to {apres} (only an empty page or a page of free graphics changes type)'
 refus.pages.proprietes: 'page properties: an object name → value expected'
@@ -2713,6 +2723,7 @@ aide.page.deplacer.-numero: "first number (default: copy appended to the structu
 aide.page.deplacer.-numeros: "number of each page, in the given order"
 aide.page.deplacer.-simuler: "preview of the target names, nothing is written"
 aide.page.copier.-appareils: "insert mode of the tags (default: renumbered if taken)"
+aide.page.copier.-depuis: "project of the same profile the pages come from (copy between projects)"
 aide.page.deplacer.-sans_appareils: "the devices of the pages do not follow"
 aide.commentaire: "review comments on pages, import of the annotations of a reviewed PDF"
 aide.commentaire.ajouter: "place a comment on a page"

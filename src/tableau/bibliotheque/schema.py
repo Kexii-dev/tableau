@@ -957,6 +957,8 @@ class InterruptionMacro(Modele):
     x: Coordonnee
     y: Coordonnee
     direction: Direction = "gauche"
+    source_etoile: bool = False
+    tous_renvois: bool = False
 
 
 class PotentielMacro(Modele):

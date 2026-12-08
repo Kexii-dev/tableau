@@ -443,6 +443,7 @@ routage.liste.trace.impose: imposé
 schema.definition: point de définition de potentiel hors liaison
 schema.definition_liaison: point de définition de liaison hors liaison
 schema.interruption: interruption « {cle} » sans correspondant
+schema.interruption_etoile: "interruption « {cle} » : plusieurs sources d'étoile, seule la première compte"
 schema.ligne_liaison: 'ligne de liaison : bout {texte} sur aucun point de connexion (la ligne ne relie rien)'
 schema.ligne_sur_point: 'ligne de liaison : la ligne passe sur le point {point} sans le raccorder'
 schema.non_raccorde: '{designation} non raccordé'
@@ -1730,6 +1731,10 @@ cli.liaisons.lister.pont: (pont)
 cli.liaisons.definir.paire: paire {paire}
 cli.liaisons.definir.definition: 'définition de liaison sur {page} ({x}, {y}) : {valeurs}'
 cli.liaisons.dessiner.ligne: ligne de liaison sur {page} {trace}
+cli.liaisons.interruption.absente: aucune interruption en X Y ; donner --cle pour en poser une
+cli.liaisons.interruption.ligne: 'interruption {cle} sur {page} ({x}, {y}) → {renvois}'
+cli.liaisons.interruption.etoile: source d'étoile
+cli.liaisons.interruption.tous: tous les renvois
 cli.liaisons.dessiner.relie_rien: ' : un bout n''est sur aucun point de connexion, elle ne relie rien'
 cli.liaisons.noeud.symbole: 'symbole de liaison {type} sur {page} ({x}, {y}) : '
 cli.liaisons.noeud.cibles: de {origine} vers {cibles}
@@ -2425,6 +2430,10 @@ aide.liaisons.noeud.-variante: "variante A à D du symbole posé"
 aide.liaisons.noeud.-cibles: "1re et 2e cible d'un T (droite,bas), les trois d'une double dérivation, la cible d'un angle, en directions de la page"
 aide.liaisons.noeud.-lecture: "ordre de lecture du schéma (cibles effacées)"
 aide.liaisons.noeud.-representation: "dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)"
+aide.liaisons.interruption: "interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)"
+aide.liaisons.interruption.-cle: "clé (nom du potentiel ou de la liaison) ; pose l'interruption s'il n'y en a pas en X Y"
+aide.liaisons.interruption.-etoile: "source d'étoile (Sternquelle) : les autres renvoient à elle seule"
+aide.liaisons.interruption.-tous: "afficher tous les renvois de la clé, pas seulement le partenaire"
 aide.potentiel: "navigateur des potentiels"
 aide.potentiel.lister: "potentiels du projet : nom, nature, type, couleur, section, bornes"
 aide.potentiel.modifier: "modifier un potentiel (écrit sur ses points de définition)"
@@ -2658,6 +2667,7 @@ refus.atelier.sans_surcharge: 'article {cle} sans surcharge : il est déjà l''o
 refus.atelier.action: 'action de gestion des articles inconnue {action!r} (supprimer, masquer, afficher, original)'
 refus.pages.numero: 'numéro de page refusé : {numero!r} ({n} caractères au plus, sans « / »)'
 refus.pages.autre_projet: 'la page {page} est d''un autre projet'
+refus.pages.autre_profil: 'le projet {source} n''est pas du profil du projet {projet} : on ne copie des pages qu''entre projets d''un même profil'
 refus.pages.appareil_pris: 'repère déjà pris dans la structure d''arrivée : {liste} (le renommer d''abord, ou laisser les appareils où ils sont)'
 refus.pages.type_contenu: 'la page {page} porte du contenu de schéma : son type ne passe pas de {avant} à {apres} (seule une page vide ou de dessin libre change de type)'
 refus.pages.proprietes: 'propriétés de page : un objet nom → valeur attendu'
@@ -2714,6 +2724,7 @@ aide.page.deplacer.-numero: "premier numéro (défaut : copie à la suite de la 
 aide.page.deplacer.-numeros: "numéro de chaque page, dans l'ordre donné"
 aide.page.deplacer.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
 aide.page.copier.-appareils: "mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)"
+aide.page.copier.-depuis: "projet du même profil d'où viennent les pages (copie entre projets)"
 aide.page.deplacer.-sans_appareils: "les appareils des pages ne suivent pas"
 aide.commentaire: "commentaires de relecture des pages, import des annotations d'un PDF relu"
 aide.commentaire.ajouter: "poser un commentaire sur une page"

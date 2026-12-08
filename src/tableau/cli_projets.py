@@ -1376,12 +1376,15 @@ def cmd_page_copier(session, args) -> int:
     from tableau.db.depot_pages import copier_pages, planifier_copie
     from tableau.db.depot_schemas import nom_page
 
+    from tableau.db.depot_projets import projet_par_code
+
     p = _projet(session, args)
-    pages = _pages_cli(session, p, args.pages)
+    src = projet_par_code(session, p.profil, args.depuis) if args.depuis else p  # copie depuis un autre projet du profil
+    pages = _pages_cli(session, src, args.pages)
     if args.simuler:
-        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args)), msg("cli.page.copier.simulation"))
+        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args), source=src), msg("cli.page.copier.simulation"))
         return 0
-    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils)
+    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils, source=src)
     print(tr("cli.page.lot.entete", titre=msg("cli.page.copier.applique"), n=len(r.pages), changees=len(r.pages), conflits=0))
     for a, b in r.pages:
         print(f"  {nom_page(a):<28} → {nom_page(b)}")
@@ -2941,6 +2944,40 @@ def cmd_liaisons_noeud(session, args) -> int:
              else tr("cli.liaisons.noeud.ordre_lecture"))
           + (tr("cli.liaisons.noeud.dessine", forme=msg("cli.liaisons.noeud.point") if s.representation == "point" else "T")
              if s.representation else ""))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_interruption(session, args) -> int:
+    """Interruption en X Y (posée si absente, avec `--cle`) : source d'étoile, tous les renvois ; affiche les renvois de
+    toutes les interruptions de sa clé (chaîne ou étoile, comme EPLAN)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import ajouter_interruption, calculer_schema, nom_page, page_par_nom, pages
+
+    p = _projet(session, args)
+    page = page_par_nom(session, p, args.page)
+    i = next((x for x in page.interruptions if abs(x.x - args.x) < 0.01 and abs(x.y - args.y) < 0.01), None)
+    if i is None:
+        if not args.cle:
+            raise ErreurDepot(msg("cli.liaisons.interruption.absente"))
+        i = ajouter_interruption(session, page, args.cle, args.x, args.y, args.direction or "gauche")
+    elif args.cle:
+        i.cle = args.cle.strip() or i.cle
+    if args.direction:
+        i.direction = args.direction
+    if args.etoile is not None:
+        i.source_etoile = args.etoile == "oui"
+    if args.tous is not None:
+        i.tous_renvois = args.tous == "oui"
+    session.flush()
+    sc = calculer_schema(session, p, nuages=False)
+    for q in sorted((q for pg in pages(session, p) for q in pg.interruptions if q.cle == i.cle),
+                    key=lambda q: (sc.rang_page.get(q.page_id, (0, 0))[0], q.x, q.y)):
+        marques = [tr("cli.liaisons.interruption.etoile") if q.source_etoile else None,
+                   tr("cli.liaisons.interruption.tous") if q.tous_renvois else None]
+        print(tr("cli.liaisons.interruption.ligne", cle=q.cle, page=nom_page(q.page), x=Nombre(q.x), y=Nombre(q.y),
+                 renvois=", ".join(r.texte for r in sc.renvois_interruption.get(q.id, [])) or "—")
+              + "".join(f" [{m}]" for m in marques if m))
     return 0
 
 
@@ -4798,6 +4835,7 @@ def ajouter_commandes(s) -> None:
         if nom == "copier":
             x.add_argument("--appareils", choices=("nouveaux", "inchanges", "numeroter", "marquer"), default="nouveaux",
                            help="mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)")
+            x.add_argument("--depuis", metavar="PROJET", help="projet du même profil d'où viennent les pages (copie entre projets)")
         else:
             x.add_argument("--sans-appareils", action="store_true", help="les appareils des pages ne suivent pas")
         x.set_defaults(fn=fn, ecrit=True)
@@ -5564,6 +5602,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--representation", choices=("point", "t", "projet"),
                    help="dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)")
     x.set_defaults(fn=cmd_liaisons_noeud, ecrit=True)
+    x = li.add_parser("interruption", help="interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y"):
+        x.add_argument(a, type=float)
+    x.add_argument("--cle", help="clé (nom du potentiel ou de la liaison) ; pose l'interruption s'il n'y en a pas en X Y")
+    x.add_argument("--direction", choices=("haut", "bas", "gauche", "droite"))
+    x.add_argument("--etoile", choices=("oui", "non"), help="source d'étoile (Sternquelle) : les autres renvoient à elle seule")
+    x.add_argument("--tous", choices=("oui", "non"), help="afficher tous les renvois de la clé, pas seulement le partenaire")
+    x.set_defaults(fn=cmd_liaisons_interruption, ecrit=True)
 
     po = s.add_parser("potentiel", help="navigateur des potentiels").add_subparsers(dest="action", required=True)
     x = po.add_parser("lister", help="potentiels du projet : nom, nature, type, couleur, section, bornes")
