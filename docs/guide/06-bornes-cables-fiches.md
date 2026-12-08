@@ -112,7 +112,7 @@ projet :
 
 Les câbles générés sont marqués **automatiques**. **Projet › Supprimer les câbles automatiques…** les retire (traits et
 conducteurs compris) pour relancer la génération autrement ; un câble dont on décoche « Généré automatiquement » dans
-ses réglages devient manuel et reste. Tout s'annule d'un coup (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). En ligne de commande :
+ses réglages devient manuel et reste. Tout s'annule d'un coup (<kbd>Ctrl+Z</kbd>). En ligne de commande :
 `tableau cable generer` et `tableau cable supprimer-automatiques`.
 
 ## Fiches (connecteurs)

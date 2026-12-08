@@ -110,7 +110,7 @@ they pass through.
 
 Generated cables are marked **automatic**. **Project › Delete automatic cables…** removes them (lines and conductors
 included) to run the generation again differently; a cable whose "Automatically generated" box is cleared in its
-settings becomes manual and stays. Everything is undone in one step (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). Command line:
+settings becomes manual and stays. Everything is undone in one step (<kbd>Ctrl+Z</kbd>). Command line:
 `tableau cable generer` and `tableau cable supprimer-automatiques`.
 
 ## Plugs (connectors) {#fiches-connecteurs}

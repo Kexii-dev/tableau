@@ -115,7 +115,7 @@ wechseln** (von einem Schaltschrank `+S01` ins Feld `+FELD`), auf den angegebene
 
 Erzeugte Kabel sind als **automatisch** markiert. **Projekt › Automatisch erzeugte Kabel löschen…** entfernt sie (mit
 Linien und Adern), um die Erzeugung anders neu zu starten; ein Kabel, bei dem man in den Einstellungen «Automatisch
-erzeugt» abwählt, wird manuell und bleibt. Alles wird in einem Schritt rückgängig gemacht (<kbd>Ctrl</kbd>+<kbd>Z</kbd>).
+erzeugt» abwählt, wird manuell und bleibt. Alles wird in einem Schritt rückgängig gemacht (<kbd>Strg+Z</kbd>).
 Befehlszeile: `tableau cable generer` und `tableau cable supprimer-automatiques`.
 
 ## Stecker (Steckverbinder) {#fiches-connecteurs}
