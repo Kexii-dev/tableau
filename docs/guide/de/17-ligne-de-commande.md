@@ -51,12 +51,16 @@ Optionen stehen in `--help`.
 | Befehl | Wozu |
 |---|---|
 | `projet creer`, `lister`, `montrer`, `modifier` | ein Projekt anlegen, die Projekte auflisten, seinen Inhalt und seine Eigenschaften anzeigen |
+| `projet renommer`, `supprimer` | den Projektcode ändern; das Projekt endgültig löschen (`--confirmer CODE`) |
+| `projet standard` | das Projekt auf die aktive Version des Standards umstellen (`--simuler`: Vorschau) |
 | `projet base lister`, `nouveau`, `enregistrer` | die Basisprojekte des Profils: von einem ausgehen, eines speichern |
 | `projet controler`, `schema-controle` | das Projekt prüfen; sein Prüfschema anzeigen oder ändern |
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | die Meldungen der Prüfung: als bearbeitet markieren, wieder öffnen, gegenstandslose Markierungen löschen |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | der XML-Austausch (siehe [Exportieren](13-exports.md)) |
 | `projet traduire` | fehlende Sprachen aus dem Wörterbuch ergänzen |
 | `structure ajouter` | ein Strukturkennzeichen hinzufügen |
+| `structure lister`, `modifier`, `supprimer` | Kennzeichen in ihrer Reihenfolge; umbenennen, beschreiben; ein nicht verwendetes löschen (`--inutilises`: alle) |
+| `structure deplacer`, `trier` | Reihenfolge der Kennzeichen eines Aspekts (die Seitenreihenfolge folgt) |
 
 ### Schaltplan {#schema}
 

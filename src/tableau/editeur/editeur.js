@@ -483,6 +483,21 @@ const T = {
     modifier_structure: "Modifier le repère", code_structure: "Code (après {a})",
     code_structure_aide: "Renommé partout où il sert (pages, appareils)",
     structures_ajoutees: "repère(s) {s}", structure_modifiee: "repère {s} modifié",
+    structure_inutilisee: "inutilisé", monter_structure: "Monter", descendre_structure: "Descendre",
+    supprimer_structure: "Supprimer le repère", r_structure_utilisee: "Repère utilisé (pages, appareils…) : il ne se supprime pas",
+    supprimer_structure_texte: "Supprimer le repère de structure {s} ?", structure_supprimee: "repère {s} supprimé",
+    trier_structures: "Trier", structures_triees: "Repères triés par code",
+    nettoyer_structures: "Supprimer les inutilisés", aucune_structure_inutilisee: "Aucun repère inutilisé",
+    nettoyer_structures_texte: "Supprimer les {n} repère(s) qu'aucune page ni aucun appareil n'utilise ?\n{s}",
+    structures_supprimees: "{n} repère(s) supprimé(s)",
+    a_renommer_projet: "Renommer le projet…", projet_renomme: "Projet renommé {c}",
+    a_supprimer_projet: "Supprimer le projet…", r_droit_supprimer_projet: "Droit « Supprimer un projet » requis",
+    supprimer_projet_texte: "Le projet {c} « {t} » sera supprimé définitivement : {p} page(s), {a} appareil(s), {r} révision(s), {n} objet(s) en tout. Cette suppression ne s'annule pas.",
+    supprimer_projet_confirmation: "Retaper le code du projet ({c}) pour confirmer", projet_supprime: "Projet {c} supprimé",
+    a_passer_standard: "Passer au standard actif…", standard_a_jour: "Le projet suit déjà le standard actif ({v})",
+    standard_passage: "Standard du projet : {de} → {vers}", standard_passe: "Projet passé au standard {v}",
+    a_cadre_structure: "Cadre de structure", cadre_structure_aide: "Les appareils créés dans le cadre prennent cette structure à la place de celle de la page (aspects donnés seulement, sans &).",
+    aide_cadre_structure: "Cliquer le coin haut gauche, puis le coin opposé, puis saisir la structure · Échap annule",
     nouvelle_page_titre: "Nouvelle page", structure_aide: "Repères existants proposés ; un repère nouveau se crée dans le panneau Structures",
     seulement_implantation: "page d'implantation seulement", seulement_garde: "page de garde seulement",
     page_existe: "la page {p} existe déjà",
@@ -1140,6 +1155,21 @@ const T = {
     modifier_structure: "Kennzeichen ändern", code_structure: "Code (nach {a})",
     code_structure_aide: "Überall umbenannt, wo es verwendet wird (Seiten, Betriebsmittel)",
     structures_ajoutees: "Kennzeichen {s}", structure_modifiee: "Kennzeichen {s} geändert",
+    structure_inutilisee: "nicht verwendet", monter_structure: "Nach oben", descendre_structure: "Nach unten",
+    supprimer_structure: "Kennzeichen löschen", r_structure_utilisee: "Kennzeichen wird verwendet (Seiten, Betriebsmittel…): es lässt sich nicht löschen",
+    supprimer_structure_texte: "Strukturkennzeichen {s} löschen?", structure_supprimee: "Kennzeichen {s} gelöscht",
+    trier_structures: "Sortieren", structures_triees: "Kennzeichen nach Code sortiert",
+    nettoyer_structures: "Nicht verwendete löschen", aucune_structure_inutilisee: "Kein nicht verwendetes Kennzeichen",
+    nettoyer_structures_texte: "Die {n} Kennzeichen löschen, die keine Seite und kein Betriebsmittel verwendet?\n{s}",
+    structures_supprimees: "{n} Kennzeichen gelöscht",
+    a_renommer_projet: "Projekt umbenennen…", projet_renomme: "Projekt umbenannt in {c}",
+    a_supprimer_projet: "Projekt löschen…", r_droit_supprimer_projet: "Recht «Projekt löschen» erforderlich",
+    supprimer_projet_texte: "Das Projekt {c} «{t}» wird endgültig gelöscht: {p} Seite(n), {a} Betriebsmittel, {r} Revision(en), {n} Objekt(e) insgesamt. Das Löschen lässt sich nicht rückgängig machen.",
+    supprimer_projet_confirmation: "Projektcode ({c}) zur Bestätigung erneut eingeben", projet_supprime: "Projekt {c} gelöscht",
+    a_passer_standard: "Auf aktiven Standard umstellen…", standard_a_jour: "Das Projekt folgt bereits dem aktiven Standard ({v})",
+    standard_passage: "Standard des Projekts: {de} → {vers}", standard_passe: "Projekt auf Standard {v} umgestellt",
+    a_cadre_structure: "Strukturkasten", cadre_structure_aide: "Im Kasten erzeugte Betriebsmittel erhalten diese Struktur statt derjenigen der Seite (nur die angegebenen Aspekte, ohne &).",
+    aide_cadre_structure: "Linke obere Ecke, dann die Gegenecke klicken, dann die Struktur eingeben · Esc bricht ab",
     nouvelle_page_titre: "Neue Seite", structure_aide: "Vorhandene Kennzeichen vorgeschlagen; ein neues entsteht im Bereich Strukturen",
     seulement_implantation: "nur Montageaufbau-Seite", seulement_garde: "nur Deckblatt",
     page_existe: "Seite {p} gibt es schon",
@@ -1794,6 +1824,21 @@ const T = {
     modifier_structure: "Edit the identifier", code_structure: "Code (after {a})",
     code_structure_aide: "Renamed wherever it is used (pages, devices)",
     structures_ajoutees: "identifier(s) {s}", structure_modifiee: "identifier {s} modified",
+    structure_inutilisee: "unused", monter_structure: "Move up", descendre_structure: "Move down",
+    supprimer_structure: "Delete identifier", r_structure_utilisee: "Identifier in use (pages, devices…): it cannot be deleted",
+    supprimer_structure_texte: "Delete structure identifier {s}?", structure_supprimee: "identifier {s} deleted",
+    trier_structures: "Sort", structures_triees: "Identifiers sorted by code",
+    nettoyer_structures: "Delete unused", aucune_structure_inutilisee: "No unused identifier",
+    nettoyer_structures_texte: "Delete the {n} identifier(s) that no page and no device uses?\n{s}",
+    structures_supprimees: "{n} identifier(s) deleted",
+    a_renommer_projet: "Rename project…", projet_renomme: "Project renamed {c}",
+    a_supprimer_projet: "Delete project…", r_droit_supprimer_projet: "Right “Delete a project” required",
+    supprimer_projet_texte: "Project {c} “{t}” will be deleted permanently: {p} page(s), {a} device(s), {r} revision(s), {n} object(s) in all. This deletion cannot be undone.",
+    supprimer_projet_confirmation: "Type the project code ({c}) again to confirm", projet_supprime: "Project {c} deleted",
+    a_passer_standard: "Switch to the active standard…", standard_a_jour: "The project already follows the active standard ({v})",
+    standard_passage: "Project standard: {de} → {vers}", standard_passe: "Project switched to standard {v}",
+    a_cadre_structure: "Structure box", cadre_structure_aide: "Devices created inside the box take this structure instead of the page's (given aspects only, without &).",
+    aide_cadre_structure: "Click the top left corner, then the opposite corner, then enter the structure · Esc cancels",
     nouvelle_page_titre: "New page", structure_aide: "Existing identifiers proposed; a new identifier is created in the Structures panel",
     seulement_implantation: "panel layout page only", seulement_garde: "title page only",
     page_existe: "page {p} already exists",
@@ -2042,7 +2087,7 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
                   point_appareil: "points_appareil", definition_cable: "definitions_cable", blindage: "blindages",
                   implantation: "placements_implantation", objet_implantation: "objets_implantation",
                   accessoire_implantation: "accessoires_implantation", bord_macro: "bords_macro" };
-const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne"];
+const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
 const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte",
                      "cable", "blindage", "reprise", "coller",
                      "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN];
@@ -2070,6 +2115,15 @@ const projetOuvert = () => !!etat.projet;
 /** Écriture hors de tout projet (créer, importer un projet) : l'éditeur en écriture et, droits gérés, `projet.creer`
  *  parmi les droits du compte — pas les droits du projet ouvert (`etat.ecriture`), revue du 21/11 b, n° 25. */
 const ecritureGlobale = () => !!etat.config?.ecriture && (!etat.config.gestion_droits || !!etat.config.droits?.includes("projet.creer"));
+const projetCourant = () => etat.projets?.find((x) => x.id === etat.projet) || null;
+
+/** Droit de supprimer ce projet : pour tout, ou par un rôle donné pour ce projet (le serveur tranche, 403 sinon). */
+function peutSupprimerProjet(p) {
+  const c = etat.config;
+  if (!p || !c?.ecriture) return false;
+  return !c.gestion_droits || !!c.droits?.includes("projet.supprimer")
+    || (c.portees || []).some((x) => x.projet === p.id && !x.structure && x.droits?.includes("projet.supprimer"));
+}
 const pageOuverte = () => !!pageCourante() && !surAccueil();  // l'écran d'accueil cache la page
 const surImplantation = () => pageCourante()?.type === "implantation";
 /** Page de schéma (ni rapport, ni garde, ni implantation) : ses textes se contrôlent et se décalent. */
@@ -2215,6 +2269,8 @@ const ACTIONS = {
   outil_cercle: outil("cercle", "c"),
   outil_polyligne: outil("polyligne", "y"),
   outil_bord_macro: outil("bord_macro", "k"),
+  // Cadre de structure (« Strukturkasten » d'EPLAN) : un rectangle qui donne sa structure aux appareils créés dedans.
+  outil_cadre_structure: outil("cadre_structure", null, { cle: "a_cadre_structure" }),
   outil_armoire: outilImplantation("armoire"),
   outil_plaque: outilImplantation("plaque"),
   outil_rail: outilImplantation("rail"),
@@ -2244,6 +2300,11 @@ const ACTIONS = {
   numeroter_liaisons: { cle: "a_numeroter_liaisons", ecriture: true, ...SANS_PROJET, faire: () => numeroterLiaisons() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
+  renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
+  passer_standard: { cle: "a_passer_standard", ecriture: true, ...SANS_PROJET, faire: () => passerStandard() },
+  supprimer_projet: { cle: "a_supprimer_projet", ecriture: true, danger: true,
+                      actif: () => projetOuvert() && peutSupprimerProjet(projetCourant()), raison: "r_droit_supprimer_projet",
+                      faire: () => supprimerProjet(projetCourant()) },
   creer_projet_base: { cle: "a_creer_projet_base", ecriture: true, ...SANS_PROJET, faire: () => creerProjetBase() },
   // Outils
   controles: { cle: "a_controles", ...SANS_PROJET, faire: () => montrerControles("#choix-controle") },
@@ -2322,7 +2383,7 @@ const ACTIONS = {
   representation_noeud: ctxTouche("a_representation_noeud", "d", ["liaison"], { visible: (o) => o?.type === "liaison" && o.noeud === "t" }),
   ordre_noeud: ctxTouche("a_ordre_noeud", "o", ["liaison"]),
   cle_interruption: ctx("a_cle_interruption", { ecriture: "page", visible: deType("interruption"), faire: (o) => modifierInterruption(o) }),
-  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre"].includes(o.objet) }),
+  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure"].includes(o.objet) }),
   style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
   modifier_point: ctxTouche("a_modifier_point", "e", ["point_appareil"]),
@@ -2453,6 +2514,10 @@ const ACTIONS = {
                                               faire: (o) => supprimerBorneOuBroche(o, o.f?.type?.startsWith("broche_") ? "broche" : "borne") }),
   ouvrir_projet_objet: ctx("a_ouvrir", { faire: (o) => ouvrirDepuisAccueil(o.projet.id) }),
   copier_projet: ctx("a_copier_projet", { ecriture: true, faire: (o) => nouveauDepuisModele(o.projet.id) }),
+  // Organiser (gestion de projets d'EPLAN) : renommer (code), supprimer définitivement (droit projet.supprimer).
+  renommer_projet_objet: ctx("a_renommer_projet", { actif: () => !!etat.config?.ecriture, raison: "r_lecture", faire: (o) => renommerProjet(o.projet) }),
+  supprimer_projet_objet: ctx("a_supprimer_projet", { danger: true, actif: (o) => peutSupprimerProjet(o?.projet),
+                                                      raison: "r_droit_supprimer_projet", faire: (o) => supprimerProjet(o.projet) }),
   exporter_projet_xml: ctx("a_exporter_projet_xml", { faire: (o) => { window.location.href = `/projets/${o.projet.id}/projet.xml`; } }),
   aller_insertion: ctx("a_aller_insertion", { actif: (o) => !!o?.insertion?.page_id, raison: "r_sans_page", faire: (o) => choisirPage(o.insertion.page_id) }),
   actualiser_insertion: ctx("a_actualiser_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat === "perimee", faire: (o) => actualiserInsertion(o.insertion) }),
@@ -2465,6 +2530,8 @@ const ACTIONS = {
   actualiser_rapports: boutonPanneau("#ra-actualiser", "actualiser", () => actualiserRapports(),
                                      { ecriture: true, icone: "actualiser", titre: "actualiser_rapports_titre" }),
   ajouter_structure: boutonPanneau("#st-ajouter", "ajouter_structure", () => ajouterStructure(), { ecriture: true }),
+  trier_structures: boutonPanneau("#st-trier", "trier_structures", () => trierStructures(), { ecriture: true }),
+  nettoyer_structures: boutonPanneau("#st-nettoyer", "nettoyer_structures", () => nettoyerStructures(), { ecriture: true }),
   creer_revision: boutonPanneau("#rev-creer", "creer_revision", () => creerRevision(), { ecriture: true }),
   figer_revision: boutonPanneau("#rev-figer", "figer_revision", () => figerRevision(), { ecriture: true }),
   viser_revision: boutonPanneau("#rev-viser", "viser_revision", () => viserRevision(), { ecriture: true }),
@@ -2499,13 +2566,13 @@ const MENUS = [
   { cle: "menu_insertion", entrees: [
     "outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_boite_noire", "outil_reprise", "outil_cable",
     "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
-    "outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "|",
+    "outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
-    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "creer_projet_base"] },
+    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
@@ -2585,7 +2652,7 @@ const MENUS_CONTEXTUELS = {
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "|", "detacher_insertion"],
   // Écran d'accueil : un projet (vignette, liste)
-  projet: () => ["ouvrir_projet_objet", "|", "copier_projet", "exporter_projet_xml"],
+  projet: () => ["ouvrir_projet_objet", "|", "renommer_projet_objet", "copier_projet", "exporter_projet_xml", "|", "supprimer_projet_objet"],
 };
 // --- barre d'outils (étape 3) : groupes d'actions du registre selon le type de page ---------------------------------
 // Chaque bouton lit son action : libellé (`cle`, ou `court` pour un bouton à texte), touche, icône (`icone` → ICONES),
@@ -2605,7 +2672,7 @@ const BARRES_OUTILS = {
                                   "outil_potentiel", "outil_definition_liaison"],
       familles: [{ cle: "fam_points_liaison", ids: ["outil_angle", "outil_t", "outil_double"] },
                  { cle: "fam_points_definition", ids: ["outil_potentiel", "outil_definition_liaison"] }] },
-    { groupe: "g_appareils", ids: ["outil_cable", "outil_reprise", "outil_boite_noire", "outil_bord_macro", "nouvel_appareil", "macro"] },
+    { groupe: "g_appareils", ids: ["outil_cable", "outil_reprise", "outil_boite_noire", "outil_bord_macro", "outil_cadre_structure", "nouvel_appareil", "macro"] },
     GROUPE_DESSIN, { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE], principale: "exporter_pdf" },
   implantation: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_montage", ids: ["outil_armoire", "outil_plaque", "outil_porte", "outil_decoupe", "outil_zone_interdite"] },
@@ -2646,6 +2713,7 @@ const ICONES = {
   texte: '<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
   ligne: '<path d="M6.1 17.9L17.9 6.1"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/>',
   rectangle: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+  cadre_structure: '<rect x="3.5" y="4.5" width="17" height="15" rx="1" stroke-dasharray="5 1.6 .6 1.6 .6 1.6"/><path d="M7 9.5h4M7 12h4M14.5 8v5M12 10.5h5"/>',
   cercle: '<circle cx="12" cy="12" r="7.5"/>',
   polyligne: `<path d="M4 18l5-9.5 5 6L20 5.5"/><circle cx="4" cy="18" r="1.5" ${PLEIN}/><circle cx="9" cy="8.5" r="1.5" ${PLEIN}/><circle cx="14" cy="14.5" r="1.5" ${PLEIN}/><circle cx="20" cy="5.5" r="1.5" ${PLEIN}/>`,
   supprimer: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.85 12.1A1.5 1.5 0 0 0 8.85 20.5h6.3a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v5.5M14 11v5.5"/>',
@@ -3771,13 +3839,49 @@ function afficherStructures() {
     li.innerHTML = '<span class="code"></span><span class="desc"></span>';
     li.querySelector(".code").textContent = r.texte;
     li.querySelector(".desc").textContent = r.description || "";
+    if (!r.utilise) li.querySelector(".desc").append(Object.assign(document.createElement("span"), { className: "etiquette neutre", textContent: t("structure_inutilisee") }));
     if (etat.ecriture) {
+      // Ordre parmi les repères de l'aspect (glisser dans la gestion des structures d'EPLAN) : l'ordre des pages suit.
+      const freres = liste.filter((x) => x.aspect === r.aspect);
+      const rang = freres.indexOf(r);
+      const haut = bouton("↑", () => deplacerStructure(r, rang - 1), t("monter_structure"));
+      const bas = bouton("↓", () => deplacerStructure(r, rang + 1), t("descendre_structure"));
+      haut.disabled = rang <= 0;
+      bas.disabled = rang >= freres.length - 1;
       const b = bouton("✎", () => modifierStructure(r), t("modifier_structure"));
-      b.className = "ecriture";
-      li.append(b);
+      const sup = bouton("✕", () => supprimerStructure(r), r.utilise ? t("r_structure_utilisee") : t("supprimer_structure"));
+      sup.disabled = !!r.utilise;
+      sup.classList.add("danger");
+      for (const x of [haut, bas, b, sup]) { x.classList.add("ecriture"); x.setAttribute("aria-label", `${x.title} ${r.texte}`); }
+      li.append(haut, bas, b, sup);
     }
     ul.append(li);
   }
+}
+
+async function deplacerStructure(r, position) {
+  await ecrire(`/projets/${etat.projet}/structures/${encodeURIComponent(r.texte)}/deplacer`, "POST", { position });
+}
+
+async function supprimerStructure(r) {
+  if (!(await confirmer(t("supprimer_structure_texte", { s: r.texte }), t("supprimer")))) return;
+  const res = await ecrire(`/projets/${etat.projet}/structures/${encodeURIComponent(r.texte)}`, "DELETE");
+  if (res) message(() => t("structure_supprimee", { s: res.supprime }));
+}
+
+async function trierStructures() {
+  if (await ecrire(`/projets/${etat.projet}/structures-trier`, "POST", {})) message(() => t("structures_triees"));
+}
+
+/** Supprimer les repères inutilisés : la liste d'abord (simulation), puis la confirmation. */
+async function nettoyerStructures() {
+  let apercu;
+  try { apercu = await api(`/projets/${etat.projet}/structures-inutilisees`, { method: "POST", body: { simuler: true } }); }
+  catch (e) { message(e.message, true); return; }
+  if (!apercu.structures.length) { message(() => t("aucune_structure_inutilisee")); return; }
+  if (!(await confirmer(t("nettoyer_structures_texte", { n: apercu.structures.length, s: apercu.structures.join(" ") }), t("supprimer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/structures-inutilisees`, "POST", {});
+  if (r) message(() => t("structures_supprimees", { n: r.structures.length }));
 }
 
 async function ajouterStructure() {
@@ -5349,7 +5453,7 @@ function fantome(ev) {
   }
   if (OUTILS_DESSIN.includes(etat.outil) && etat.dessin) {
     const [x1, y1] = etat.dessin.debut;
-    g.innerHTML = etat.outil === "rectangle"
+    g.innerHTML = etat.outil === "rectangle" || etat.outil === "cadre_structure"
       ? `<rect x="${Math.min(x1, x)}" y="${Math.min(y1, y)}" width="${Math.abs(x - x1)}" height="${Math.abs(y - y1)}"/>`
       : etat.outil === "cercle"
       ? `<circle cx="${x1}" cy="${y1}" r="${Math.hypot(x - x1, y - y1)}"/>`
@@ -5694,6 +5798,7 @@ async function appui(ev) {
     case "rectangle":
     case "cercle":
     case "polyligne":
+    case "cadre_structure":
       return await poserDessin(x, y, ev);
     case "supprimer":
       if (CHEMINS[c.type]) await ecrire(`/${CHEMINS[c.type]}/${c.id}`, "DELETE");
@@ -5780,9 +5885,16 @@ async function poserDessin(x, y, ev) {
   if (etat.outil === "ligne") {
     if (x1 === x && y1 === y) return;
     Object.assign(corps, { x2: x, y2: y });
-  } else if (etat.outil === "rectangle") {
+  } else if (etat.outil === "rectangle" || etat.outil === "cadre_structure") {
     Object.assign(corps, { x: Math.min(x1, x), y: Math.min(y1, y), largeur: Math.abs(x - x1), hauteur: Math.abs(y - y1) });
     if (!corps.largeur || !corps.hauteur) return;
+    if (etat.outil === "cadre_structure") {  // sa structure : celle des appareils qui y naîtront (sans &)
+      const v = await saisir({ titre: t("a_cadre_structure").replace(/…$/, ""), texte: t("cadre_structure_aide"), champs: [
+        { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
+          valeur: (pageCourante()?.structure || "").replace(/&[A-Za-z0-9_.]+/, ""), aide: t("repere_structure_aide") }] });
+      if (v === null) return;
+      Object.assign(corps, { type: "structure", contenu: v.structure });
+    }
   } else {  // cercle : premier clic au centre, second sur le cercle
     const r = Math.round(Math.hypot(x - x1, y - y1) / 2.5) * 2.5;
     if (!r) return;
@@ -6070,6 +6182,14 @@ async function toucheBoiteNoire(k, sel, el) {
     if (v.repere_affiche) Object.assign(corps, { repere_affiche: v.repere_affiche, fonction_affichee: v.fonction_affichee || null });
     if (await ecrire(`/${CHEMINS[sel.type]}/${sel.id}`, "PATCH", corps) && v.repere_affiche)
       message(() => t("paire_autre_repere", { r: v.repere_affiche }));
+    return true;
+  }
+  // Cadre de structure : sa structure (les appareils déjà créés dedans gardent la leur).
+  if (sel.type === "objet" && k === "e" && el?.dataset.objet === "structure") {
+    const v = await saisir({ titre: t("a_cadre_structure").replace(/…$/, ""), texte: t("cadre_structure_aide"), champs: [
+      { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
+        valeur: el.querySelector("text")?.textContent || "", aide: t("repere_structure_aide") }] });
+    if (v !== null) await ecrire(`/objets/${sel.id}`, "PATCH", { contenu: v.structure });
     return true;
   }
   // Texte, note ou cadre : texte et hyperlien (site, courriel ou document, comme l'hyperlien d'EPLAN).
@@ -10480,6 +10600,62 @@ async function proprietesProjet() {
   $("#choix-projet").value = etat.projet;
   afficherTitreProjet();
   message(() => t("projet_modifie", { c: r.code }));
+}
+
+/** Projet › Renommer le projet… (Organiser › Renommer d'EPLAN) : son code ; le titre se change dans les propriétés. */
+async function renommerProjet(p) {
+  if (!p) return;
+  const v = await saisir({ titre: `${t("a_renommer_projet").replace(/…$/, "")} ${p.code}`, ok: t("op_renommer"), champs: [
+    { nom: "code", libelle: t("code_projet"), valeur: p.code, requis: true, motif: /^[\w.-]+$/ }],
+    valider: (x) => (x.code !== p.code && etat.projets.some((q) => q.profil === p.profil && q.code === x.code) ? t("projet_existe", { c: x.code }) : null) });
+  if (v === null || v.code === p.code) return;
+  let r;
+  try { r = await api(`/projets/${p.id}`, { method: "PATCH", body: { code: v.code } }); }
+  catch (e) { message(texteRefus(e), true); return; }
+  p.code = r.code;
+  options($("#choix-projet"), etat.projets, (x) => x.id, (x) => `${x.code} — ${x.titre}`);
+  $("#choix-projet").value = etat.projet || "";
+  afficherTitreProjet();
+  if (surAccueil()) afficherAccueil();
+  message(() => t("projet_renomme", { c: r.code }));
+}
+
+/** Supprimer un projet (Organiser › Supprimer d'EPLAN) : bilan de ce qui disparaît, puis le code du projet retapé ;
+ *  définitif, non annulable. Le projet ouvert supprimé : retour à l'accueil. */
+async function supprimerProjet(p) {
+  if (!p) return;
+  let b;
+  try { b = await api(`/projets/${p.id}/suppression`); } catch (e) { message(e.message, true); return; }
+  const v = await saisir({ titre: `${t("a_supprimer_projet").replace(/…$/, "")} ${p.code}`, ok: t("supprimer"), danger: true,
+    texte: t("supprimer_projet_texte", { c: p.code, t: p.titre, p: b.pages, a: b.appareils, r: b.revisions, n: b.objets }),
+    champs: [{ nom: "confirmation", libelle: t("supprimer_projet_confirmation", { c: p.code }), requis: true }],
+    valider: (x) => (x.confirmation.trim() === p.code ? null : t("supprimer_projet_confirmation", { c: p.code })) });
+  if (v === null) return;
+  try { await api(`/projets/${p.id}`, { method: "DELETE", body: { confirmation: v.confirmation.trim() } }); }
+  catch (e) { message(texteRefus(e), true); return; }
+  ecrireMemo("tableau.projets_recents", JSON.stringify(projetsRecents().filter((x) => x !== p.id)));
+  if (p.id === etat.projet) {  // le projet ouvert n'existe plus : l'éditeur repart de l'accueil
+    location.replace(location.pathname);
+    return;
+  }
+  etat.projets = etat.projets.filter((x) => x.id !== p.id);
+  options($("#choix-projet"), etat.projets, (x) => x.id, (x) => `${x.code} — ${x.titre}`);
+  $("#choix-projet").value = etat.projet || "";
+  if (surAccueil()) afficherAccueil();
+  message(() => t("projet_supprime", { c: p.code }));
+}
+
+/** Projet › Passer au standard actif… (« Stammdaten synchronisieren » d'EPLAN) : de quelle version vers laquelle, ce
+ *  qui bloquerait (cartouche, formulaire, langue absents), puis le passage. */
+async function passerStandard() {
+  let r;
+  try { r = await api(`/projets/${etat.projet}/standard`); } catch (e) { message(e.message, true); return; }
+  if (r.a_jour) { message(() => t("standard_a_jour", { v: r.vers })); return; }
+  const lignes = [t("standard_passage", { de: r.de, vers: r.vers }), ...r.bloquants.map((x) => `✕ ${x}`), ...r.avertissements.map((x) => `⚠ ${x}`)];
+  if (r.bloquants.length) { await saisir({ titre: t("a_passer_standard").replace(/…$/, ""), annuler: null, ok: t("fermer"), texte: lignes.join("\n") }); return; }
+  if ((await saisir({ titre: t("a_passer_standard").replace(/…$/, ""), ok: t("appliquer"), texte: lignes.join("\n") })) === null) return;
+  const res = await ecrire(`/projets/${etat.projet}/standard`, "POST", {});
+  if (res?.applique) message(() => t("standard_passe", { v: res.vers }));
 }
 
 // Outils › Comparer des révisions : les deux états dans une fenêtre, puis la comparaison.

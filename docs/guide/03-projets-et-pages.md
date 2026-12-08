@@ -22,6 +22,28 @@ l'écran d'accueil (**Fichier › Accueil**).
 **Projet › Propriétés du projet…** montre le code, le profil, la langue, et permet de changer le titre et les
 propriétés libres (client, numéro d'affaire, lieu…). Le cartouche et les rapports les lisent.
 
+## Renommer ou supprimer un projet
+
+Comme le menu « Organiser » de la gestion de projets d'EPLAN :
+
+- **Projet › Renommer le projet…** (ou clic droit sur un projet de l'écran d'accueil) change son **code** ; il doit
+  rester unique dans le profil. Le titre se change dans les propriétés du projet.
+- **Projet › Supprimer le projet…** (ou clic droit sur un projet de l'accueil) supprime le projet **définitivement**,
+  avec toutes ses pages, ses appareils, ses révisions et ses rapports. La fenêtre dit ce qui va disparaître et
+  demande de **retaper le code du projet** : la suppression ne se fait pas par mégarde, et elle ne s'annule pas. Il
+  faut le droit « Supprimer un projet » (administrateur par défaut) ; si un autre utilisateur travaille dans le projet
+  (il y tient une page), la suppression est refusée en le nommant. Le journal garde la trace de la suppression.
+
+Pour garder une copie avant de supprimer : clic droit › **Exporter le projet XML**.
+
+## Passer au standard actif
+
+Un projet suit la version du standard de son profil qui était active à sa création. Quand une version plus récente est
+publiée, le contrôle du projet le signale, et **Projet › Passer au standard actif…** y fait passer le projet (comme la
+synchronisation des données de base d'EPLAN). La fenêtre montre d'abord la version actuelle et la nouvelle, et ce qui
+bloquerait : un cartouche, un formulaire de page de garde ou de rapport, ou la langue du projet absents de la nouvelle
+version. Un schéma de vérification absent n'est qu'un avertissement : celui du standard s'applique alors.
+
 ## Repères de structure
 
 Les repères de structure suivent la norme IEC 81346, comme dans EPLAN : `==` fonction supérieure, `=` installation,
@@ -30,6 +52,25 @@ Les repères de structure suivent la norme IEC 81346, comme dans EPLAN : `==` fo
 
 **Projet › Repères de structure…** les liste avec leur description. « + Repère de structure » en ajoute un. Chaque
 page et chaque appareil porte sa structure ; un appareil sans structure prend celle de sa page.
+
+Dans cette liste, comme dans la gestion des structures d'EPLAN :
+
+- **↑** et **↓** changent l'**ordre** d'un repère parmi ceux de son aspect ; **Trier** les range par code (`A2` avant
+  `A10`). L'arborescence des pages et l'ordre des pages suivent cet ordre.
+- **✎** renomme le repère (partout où il sert) ou change sa description.
+- **✕** supprime un repère **inutilisé** (marqué « inutilisé ») : aucune page, aucun appareil, aucun rôle ni cadre de
+  structure ne le cite. **Supprimer les inutilisés** les retire tous, après la liste.
+
+Supprimer ou déplacer un repère s'annule par **Édition › Annuler**.
+
+## Cadre de structure
+
+**Insertion › Cadre de structure** dessine un rectangle en trait mixte qui porte une structure, comme le
+« Strukturkasten » d'EPLAN : cliquer deux coins, puis saisir la structure (`=A2+S02`, sans `&`). Un appareil **créé**
+dans le cadre (symbole posé, repère proposé ou saisi sans structure) prend cette structure à la place de celle de la
+page, pour les aspects donnés. On évite ainsi de saisir la structure appareil par appareil quand une page montre une
+partie d'une autre installation ou d'un autre lieu. <kbd>E</kbd> sur le cadre change sa structure (les appareils déjà
+créés gardent la leur) ; renommer un repère dans la liste des structures met le cadre à jour.
 
 ## Ajouter une page
 

@@ -174,11 +174,28 @@ def modifier_repere_structure(session: Session, projet: Projet, aspect: str, cod
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure", nouveau_code=nouveau_code))
         if any(x.aspect == aspect and x.code == nouveau_code for x in projet.structures):
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure.2", aspect=aspect, nouveau_code=nouveau_code))
+        _renommer_dans_cadres(session, projet, aspect, r.code, nouveau_code)
         r.code = nouveau_code
     if description is not None:
         r.description = ({projet.langue: description} if description else {}) if isinstance(description, str) else dict(description)
     session.flush()
     return r
+
+
+def _renommer_dans_cadres(session: Session, projet: Projet, aspect: str, ancien: str, nouveau: str) -> None:
+    """Les cadres de structure (Strukturkasten) qui portent le repère renommé le suivent (ils le désignent par son
+    texte)."""
+    from tableau.db.schemas import ObjetGraphique, Page
+
+    for o in session.scalars(select(ObjetGraphique).join(Page).where(Page.projet_id == projet.id,
+                                                                      ObjetGraphique.type == "structure")):
+        try:
+            valeurs = lire_structure(o.contenu)
+        except ErreurDepot:
+            continue
+        if valeurs.get(aspect) == ancien:
+            valeurs[aspect] = nouveau
+            o.contenu = "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs)
 
 
 def appliquer_structure(session: Session, objet, projet: Projet, structure: str | Mapping[str, str] | None,

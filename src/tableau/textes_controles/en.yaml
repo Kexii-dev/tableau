@@ -1249,7 +1249,7 @@ refus.schemas.remplacer_symbole: "symbol {symbole!r} incompatible with function 
 refus.schemas.remplacer_symbole.ports: "symbol {symbole} has {n} connection points, more than {ancien} ({m}): symbol not exchanged"
 refus.projets.modifier_projet.titre: "project title expected"
 refus.projets.modifier_projet.cle: "empty property name"
-refus.projets.modifier_projet.corps: "titre, proprietes or traduction_saisie expected"
+refus.projets.modifier_projet.corps: "code, titre, proprietes or traduction_saisie expected"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false or null (standard setting) expected"
 refus.pdf.pdfa_documents: "PDF/A: linked documents are not copied in this format (as in EPLAN); export without PDF/A for the zip"
 refus.pdf.pdfa_police: "PDF/A: font(s) not embedded: {liste}"
@@ -2729,6 +2729,63 @@ cli.remplacer.fait: 'replaced: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'refused: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} value(s) replaced, {r} refused'
 cli.remplacer.simulation: 'simulation: nothing is written'
+# --- lot B4 : organiser les projets et les repères de structure ---
+refus.organiser.code_projet: 'invalid project code: {code!r} (letters, digits, _, . and -)'
+refus.organiser.confirmation: 'deletion not confirmed: type the project code again ({code})'
+refus.organiser.verrou: 'project {code} is in use: {qui} holds {quoi}'
+refus.organiser.supprimer_profondeur: 'project deletion: table {table} too far from the project'
+refus.organiser.version: 'standard version {numero!r} unknown or not published in profile {profil}'
+refus.organiser.passage: 'switch to standard {vers} refused: {n} problem(s), first: {premier}'
+refus.organiser.repere_utilise: 'structure identifier {repere} is in use ({detail}): it cannot be deleted'
+refus.organiser.position: 'position expected (whole number, 0: first)'
+refus.organiser.confirmation_corps: 'confirmation: project code expected'
+organiser.journal_suppression: 'project and {n} object(s) deleted'
+organiser.passage.langue: 'project language {langue} missing from the standard ({langues})'
+organiser.passage.cartouche: 'title block {code} missing from the standard ({n} page(s))'
+organiser.passage.formulaire_garde: 'title page form {code} missing from the standard'
+organiser.passage.formulaire_rapport: 'report form {code} missing from the standard'
+organiser.passage.schema_controle: 'check scheme {code} missing from the standard: the standard''s one will apply'
+organiser.usage.page: 'pages'
+organiser.usage.appareil: 'devices'
+organiser.usage.routage_lieu: 'routing'
+organiser.usage.trace_routage: 'routing paths'
+organiser.usage.role: 'roles'
+organiser.usage.cadre_structure: 'structure boxes'
+cli.projet.renomme: 'project {ancien} renamed {code}'
+cli.projet.supprimer.bilan: 'project {code} "{titre}": {pages} page(s), {appareils} device(s), {revisions} revision(s), {objets} object(s) in all'
+cli.projet.supprimer.confirmer: 'permanent deletion: run again with --confirmer {code}'
+cli.projet.supprime: 'project {code} deleted ({objets} object(s))'
+cli.projet.standard.a_jour: 'project {code}: already on standard {vers}'
+cli.projet.standard.passe: 'project {code}: standard {de} → {vers}'
+cli.projet.standard.apercu: 'project {code}: standard {de} → {vers} (preview, nothing written)'
+cli.projet.standard.bloquant: '  blocking: {texte}'
+cli.projet.standard.avertissement: '  warning: {texte}'
+cli.structure.modifie: 'structure identifier {repere}'
+cli.structure.supprime: 'structure identifier {repere} deleted'
+cli.structure.inutilises: '{n} unused identifier(s): {liste}'
+cli.structure.inutilises_aucun: 'no unused structure identifier'
+cli.structure.ordre: 'order {aspect}: {liste}'
+cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
+cli.structure.inutilise: '  (unused)'
+cli.structure.modifier.options: '--code or --description expected'
+cli.structure.supprimer.options: 'REPERE or --inutilises expected'
+refus.schemas.cadre_structure: 'structure box: structure expected (=A2+S02, without &)'
+aide.projet.renommer: "change the project code (Organize › Rename in EPLAN)"
+aide.projet.supprimer: "delete the project and all its content permanently (right projet.supprimer)"
+aide.projet.supprimer.-confirmer: "the project code typed again: without it, only the summary"
+aide.projet.standard: "switch the project to the active version of its profile's standard"
+aide.projet.standard.-version: "number of a published version (default: the active version)"
+aide.projet.standard.-simuler: "preview: what would block, nothing is written"
+aide.structure.lister: "structure identifiers in their order, unused ones marked"
+aide.structure.modifier: "rename an identifier (everywhere it is used) or change its description"
+aide.structure.modifier.-code: "new code (without the aspect sign)"
+aide.structure.modifier.-description: "empty: cleared"
+aide.structure.supprimer: "delete an unused identifier, or all of them (--inutilises)"
+aide.structure.supprimer.-inutilises: "all identifiers that no page and no device uses"
+aide.structure.supprimer.-simuler: "with --inutilises: list them without deleting"
+aide.structure.deplacer: "move an identifier to a position among those of its aspect (1: first)"
+aide.structure.trier: "sort the identifiers by code (natural order: A2 before A10)"
+aide.structure.trier.-aspect: "==, =, ++, +, & or #; default: all"
 refus.implantation.portee: 'unknown area scope « {valeur} »: {liste}'
 refus.implantation.regler_zone: '{designation} is not a restricted area'
 refus.implantation.zone_verrouillee: '{nom}: placement refused in the locked area {designation} (area restricted for placement)'

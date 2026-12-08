@@ -563,6 +563,53 @@ def cmd_projet_modifier(session, args) -> int:
 
 
 @_ecrire
+def cmd_projet_renommer(session, args) -> int:
+    from tableau.db.depot_organiser import renommer_projet
+
+    p = _projet(session, args)
+    ancien = p.code
+    renommer_projet(session, p, args.code)
+    print(tr("cli.projet.renomme", ancien=ancien, code=p.code))
+    return 0
+
+
+@_ecrire
+def cmd_projet_supprimer(session, args) -> int:
+    from tableau.db.depot_organiser import bilan_suppression, supprimer_projet
+
+    p = _projet(session, args)
+    print(tr("cli.projet.supprimer.bilan", **bilan_suppression(session, p).en_dict()))
+    if args.confirmer is None:
+        print(tr("cli.projet.supprimer.confirmer", code=p.code), file=sys.stderr)
+        return 1
+    code = p.code
+    b = supprimer_projet(session, p, args.confirmer)
+    print(tr("cli.projet.supprime", code=code, objets=b.total))
+    return 0
+
+
+@_ecrire
+def cmd_projet_standard(session, args) -> int:
+    from tableau.db.depot_organiser import passer_standard
+
+    p = _projet(session, args)
+    r = passer_standard(session, p, args.version, simuler=True)
+    for b in r.bloquants:
+        print(tr("cli.projet.standard.bloquant", texte=b.texte()))
+    for a in r.avertissements:
+        print(tr("cli.projet.standard.avertissement", texte=a.texte()))
+    if r.de == r.vers:
+        print(tr("cli.projet.standard.a_jour", code=p.code, vers=r.vers))
+        return 0
+    if args.simuler:
+        print(tr("cli.projet.standard.apercu", code=p.code, de=r.de, vers=r.vers))
+        return 0
+    passer_standard(session, p, args.version)
+    print(tr("cli.projet.standard.passe", code=p.code, de=r.de, vers=r.vers))
+    return 0
+
+
+@_ecrire
 def cmd_projet_lister(session, args) -> int:
     from sqlalchemy import select
 
@@ -762,6 +809,85 @@ def cmd_structure_ajouter(session, args) -> int:
     for aspect, code in lire_structure(args.repere).items():
         r = repere_structure(session, p, aspect, code, args.description)
         print(tr("cli.structure.ajouter.structure", repere=r.texte))
+    return 0
+
+
+def _un_repere(texte: str) -> tuple[str, str]:
+    from tableau.db.depot_projets import lire_structure
+
+    lu = lire_structure(texte)
+    if len(lu) != 1:
+        raise ValueError(msg("api.un_repere_structure", repere=texte))
+    return next(iter(lu.items()))
+
+
+@_ecrire
+def cmd_structure_lister(session, args) -> int:
+    from tableau.db.depot_organiser import usages_repere
+    from tableau.db.projets import ASPECTS
+
+    p = _projet(session, args)
+    for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code)):
+        print(tr("cli.structure.ligne", rang=r.ordre + 1, repere=r.texte, description=(r.description or {}).get(p.langue, ""),
+                 usage="" if usages_repere(session, r) else tr("cli.structure.inutilise")))
+    return 0
+
+
+@_ecrire
+def cmd_structure_modifier(session, args) -> int:
+    from tableau.db.depot_projets import modifier_repere_structure
+
+    if args.code is None and args.description is None:
+        raise SystemExit(tr("cli.structure.modifier.options"))
+    aspect, code = _un_repere(args.repere)
+    r = modifier_repere_structure(session, _projet(session, args), aspect, code, args.code, args.description)
+    print(tr("cli.structure.modifie", repere=r.texte))
+    return 0
+
+
+@_ecrire
+def cmd_structure_supprimer(session, args) -> int:
+    from tableau.db.depot_organiser import supprimer_repere_structure, supprimer_reperes_inutilises
+
+    p = _projet(session, args)
+    if args.inutilises:
+        liste = supprimer_reperes_inutilises(session, p, simuler=args.simuler)
+        print(tr("cli.structure.inutilises", n=len(liste), liste=" ".join(liste)) if liste
+              else tr("cli.structure.inutilises_aucun"))
+        return 0
+    if not args.repere:
+        raise SystemExit(tr("cli.structure.supprimer.options"))
+    aspect, code = _un_repere(args.repere)
+    supprimer_repere_structure(session, p, aspect, code)
+    print(tr("cli.structure.supprime", repere=f"{aspect}{code}"))
+    return 0
+
+
+def _ordre_aspect(p, aspect: str) -> str:
+    return " ".join(r.texte for r in sorted((r for r in p.structures if r.aspect == aspect), key=lambda r: (r.ordre, r.code)))
+
+
+@_ecrire
+def cmd_structure_deplacer(session, args) -> int:
+    from tableau.db.depot_organiser import deplacer_repere_structure
+
+    p = _projet(session, args)
+    aspect, code = _un_repere(args.repere)
+    deplacer_repere_structure(session, p, aspect, code, args.position - 1)
+    print(tr("cli.structure.ordre", aspect=aspect, liste=_ordre_aspect(p, aspect)))
+    return 0
+
+
+@_ecrire
+def cmd_structure_trier(session, args) -> int:
+    from tableau.db.depot_organiser import trier_reperes_structure
+    from tableau.db.projets import ASPECTS
+
+    p = _projet(session, args)
+    trier_reperes_structure(session, p, args.aspect)
+    for a in [args.aspect] if args.aspect else ASPECTS:
+        if any(r.aspect == a for r in p.structures):
+            print(tr("cli.structure.ordre", aspect=a, liste=_ordre_aspect(p, a)))
     return 0
 
 
@@ -4094,6 +4220,21 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--traduction-saisie", choices=("oui", "non", "standard"),
                    help="traduction à la saisie (« Bei Eingabe übersetzen ») ; standard : suivre le réglage du standard")
     x.set_defaults(fn=cmd_projet_modifier, ecrit=True)
+    x = projet.add_parser("renommer", help="changer le code du projet (Organiser › Renommer d'EPLAN)")
+    for a in ("profil", "projet", "code"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_projet_renommer, ecrit=True)
+    x = projet.add_parser("supprimer", help="supprimer définitivement le projet et tout son contenu (droit projet.supprimer)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--confirmer", metavar="CODE", help="le code du projet retapé : sans lui, seulement le bilan")
+    x.set_defaults(fn=cmd_projet_supprimer, ecrit=True)
+    x = projet.add_parser("standard", help="passer le projet à la version active du standard de son profil")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--version", help="numéro d'une version publiée (défaut : la version active)")
+    x.add_argument("--simuler", action="store_true", help="aperçu : ce qui bloquerait, rien n'est écrit")
+    x.set_defaults(fn=cmd_projet_standard, ecrit=True)
     x = projet.add_parser("lister", help="projets d'un profil")
     x.add_argument("profil")
     x.set_defaults(fn=cmd_projet_lister)
@@ -4211,6 +4352,33 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a)
     x.add_argument("--description")
     x.set_defaults(fn=cmd_structure_ajouter, ecrit=True)
+    x = st.add_parser("lister", help="repères de structure dans leur ordre, inutilisés signalés")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_structure_lister)
+    x = st.add_parser("modifier", help="renommer un repère (partout où il sert) ou changer sa description")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--code", help="nouveau code (sans le signe d'aspect)")
+    x.add_argument("--description", help="vide : effacée")
+    x.set_defaults(fn=cmd_structure_modifier, ecrit=True)
+    x = st.add_parser("supprimer", help="supprimer un repère inutilisé, ou tous (--inutilises)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("repere", nargs="?")
+    x.add_argument("--inutilises", action="store_true", help="tous les repères qu'aucune page ni aucun appareil n'utilise")
+    x.add_argument("--simuler", action="store_true", help="avec --inutilises : les lister sans les supprimer")
+    x.set_defaults(fn=cmd_structure_supprimer, ecrit=True)
+    x = st.add_parser("deplacer", help="placer un repère à un rang parmi ceux de son aspect (1 : premier)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("position", type=int)
+    x.set_defaults(fn=cmd_structure_deplacer, ecrit=True)
+    x = st.add_parser("trier", help="trier les repères par code (ordre naturel : A2 avant A10)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("aspect", nargs="?", help="==, =, ++, +, & ou # ; défaut : tous")
+    x.set_defaults(fn=cmd_structure_trier, ecrit=True)
 
     app = s.add_parser("appareil", help="appareils : création, propriétés, numérotation des repères").add_subparsers(dest="action", required=True)
     x = app.add_parser("ajouter", help="créer un appareil (depuis un article, ou vide)")

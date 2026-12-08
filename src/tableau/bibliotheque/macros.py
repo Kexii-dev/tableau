@@ -130,7 +130,7 @@ def _boite(x: float, y: float, w: float, h: float, r: int, m: bool = False) -> t
 def _objet(o: dict[str, Any], r: int, m: bool, ox: float = 0.0, oy: float = 0.0) -> None:
     """Objet graphique de la macro transformé ; `ox`, `oy` : origine de ses coordonnées (coin d'une boîte noire)."""
     x, y = o["x"] + ox, o["y"] + oy
-    if o.get("largeur") is not None and o.get("type") in ("cadre", "rectangle", "cercle", "ellipse"):
+    if o.get("largeur") is not None and o.get("type") in ("cadre", "structure", "rectangle", "cercle", "ellipse"):
         w = o["largeur"]
         h = o.get("hauteur") if o.get("hauteur") is not None else w
         nx, ny, nw, nh = _boite(x, y, w, h, r, m)
