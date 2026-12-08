@@ -6,6 +6,10 @@
 // - `ecarts` : cotes d'écart au voisin le plus proche, ou au bord intérieur de la surface qui contient la boîte.
 // - `longueurLibre`, `surfaceSous`, `armoireSous`, `positionCentree` : même calcul que `tableau.db.depot_implantation`
 //   (`longueur_libre`, `surface_sous`, `armoire_sous`, `position_centree`), comparé par les tests.
+// - Dégagements de montage (« Einbauabstände » d'EPLAN) : un rectangle peut porter `dg` ({ haut, bas, gauche, droite },
+//   vus sur la page). L'aimant accroche aussi le bord d'un voisin au bord du dégagement de la boîte, et la boîte au bord
+//   du dégagement d'un voisin (jamais deux dégagements entre eux : ils peuvent se recouvrir). `tournerDegagements` et
+//   `empietements` : même calcul que `tourner_degagements` et le contrôle `implantation.degagement` du serveur.
 // Sans dépendance (module pur).
 
 export const RAYON_AIMANT = 8;  // px à l'écran
@@ -72,17 +76,54 @@ export function profilPrecedent(rects, x, y, vertical, longueur) {
   return mieux;
 }
 
-/** Lignes d'accrochage des voisins : bords (et bouts) et milieux, en x et en y. */
+/** Lignes d'accrochage des voisins : bords (et bouts) et milieux, en x et en y ; bords de leurs dégagements. */
 export function lignes(voisins) {
   const x = [], y = [];
   for (const r of voisins) {
     x.push({ v: r.x, r, genre: "bord" }, { v: r.x + r.l / 2, r, genre: "milieu" }, { v: r.x + r.l, r, genre: "bord" });
     y.push({ v: r.y, r, genre: "bord" }, { v: r.y + r.h / 2, r, genre: "milieu" }, { v: r.y + r.h, r, genre: "bord" });
+    const d = r.dg;
+    if (!d) continue;
+    if (d.gauche) x.push({ v: r.x - d.gauche, r, genre: "degagement" });
+    if (d.droite) x.push({ v: r.x + r.l + d.droite, r, genre: "degagement" });
+    if (d.haut) y.push({ v: r.y - d.haut, r, genre: "degagement" });
+    if (d.bas) y.push({ v: r.y + r.h + d.bas, r, genre: "degagement" });
   }
   return { x, y };
 }
 
 const POINTS = ["debut", "milieu", "fin"];
+const TOUR = ["haut", "droite", "bas", "gauche"];
+
+/** Dégagements vus sur la page d'un article tourné de `rotation` (0, 90, 180, 270 ; sens des aiguilles d'une montre :
+ *  à 90°, le haut de l'article passe à droite). */
+export function tournerDegagements(d, rotation = 0) {
+  const k = (Math.round((rotation || 0) / 90) % 4 + 4) % 4;
+  const r = {};
+  TOUR.forEach((c, i) => { r[TOUR[(i + k) % 4]] = +(d?.[c] || 0); });
+  return r;
+}
+
+const aDegagement = (d) => !!d && TOUR.some((c) => d[c] > 0);
+const recouvre = (a, b) => Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x) > TOLERANCE
+  && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > TOLERANCE;
+/** Rectangle de `r` et de ses dégagements. */
+export const zoneDegagement = (r) => ({ x: r.x - r.dg.gauche, y: r.y - r.dg.haut, l: r.l + r.dg.gauche + r.dg.droite,
+                                        h: r.h + r.dg.haut + r.dg.bas });
+
+/** Empiètements de dégagement entre la boîte (avec ses `dg` éventuels) et ses voisins (appareils, goulottes, accessoires :
+ *  `types`) : un voisin dans le dégagement de la boîte, ou la boîte dans le dégagement d'un voisin ; deux corps qui se
+ *  chevauchent ne comptent pas (autre contrôle), deux dégagements qui se recouvrent non plus. [{ r, sens }] : sens
+ *  `sien` (le voisin entre dans le dégagement de la boîte) ou `voisin`. */
+export function empietements(boite, voisins, types = ["appareil", "goulotte", "accessoire"]) {
+  const res = [];
+  for (const r of voisins) {
+    if (!types.includes(r.type) || recouvre(boite, r)) continue;
+    if (aDegagement(boite.dg) && recouvre(zoneDegagement(boite), r)) res.push({ r, sens: "sien" });
+    else if (aDegagement(r.dg) && recouvre(zoneDegagement(r), boite)) res.push({ r, sens: "voisin" });
+  }
+  return res;
+}
 
 /** La boîte { x, y, l, h } accrochée aux voisins dans `seuil` mm : par ses bords et son centre (`points.x`,
  *  `points.y` : parmi debut, milieu, fin). Rend { x, y, accroche: { x, y } (vrai si accroché sur l'axe), guides :
@@ -95,9 +136,16 @@ export function aimanter(boite, voisins, seuil, points = {}) {
     const taille = axe === "x" ? boite.l : boite.h;
     const pos = boite[axe];
     let mieux = null;
-    for (const p of points[axe] || POINTS) {
-      const decal = p === "debut" ? 0 : p === "milieu" ? taille / 2 : taille;
+    // Dégagements de la boîte : ses bords de dégagement s'accrochent aux bords des voisins (pas à leurs dégagements).
+    const [avant, apres] = axe === "x" ? ["gauche", "droite"] : ["haut", "bas"];
+    const siens = points[axe] ? [] : [["dg_debut", -(boite.dg?.[avant] || 0)], ["dg_fin", taille + (boite.dg?.[apres] || 0)]]
+      .filter(([nom]) => (nom === "dg_debut" ? boite.dg?.[avant] : boite.dg?.[apres]) > 0);
+    for (const p of [...(points[axe] || POINTS), ...siens.map(([nom]) => nom)]) {
+      const propre = p.startsWith("dg_");
+      const decal = propre ? siens.find(([nom]) => nom === p)[1] : p === "debut" ? 0 : p === "milieu" ? taille / 2 : taille;
       for (const c of L[axe]) {
+        if (c.genre === "degagement" && (propre || p === "milieu")) continue;
+        if (propre && c.genre !== "bord") continue;
         const d = Math.abs(pos + decal - c.v);
         const score = d + (c.genre === "milieu" || p === "milieu" ? 1e-3 : 0);
         if (d <= seuil && (!mieux || score < mieux.score - 1e-9)) mieux = { score, v: c.v, decal };

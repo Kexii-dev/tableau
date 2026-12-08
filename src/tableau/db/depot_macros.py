@@ -536,7 +536,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
             raise ErreurDepot(msg("refus.macros.implantation", repere=ap.repere, valeur=':' + q.designation if q.designation else ''))
         if q.rail is not None and q.rail not in objets:
             raise ErreurDepot(msg("refus.macros.implantation.2", rail=q.rail))
-        note(di.placer_fonction(session, page, f, q.x + dx, q.y + dy, objets[q.rail] if q.rail else None, q.rotation, q.article))
+        pose = di.placer_fonction(session, page, f, q.x + dx, q.y + dy, objets[q.rail] if q.rail else None, q.rotation, q.article)
+        if q.degagements is not None:  # dégagements propres au placement copié
+            pose.degagements = q.degagements.model_dump(mode="json")
+        note(pose)
     if rotation:
         _tourner_implantation(session, poses, rotation, dx, dy)
     return (len(c.objets_implantation) + len(c.appareils_implantation)
@@ -2032,7 +2035,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
         appareils_implantation=[sb.AppareilImplantationMacro(
             appareil=q.fonction.appareil.identifiant, x=r(q.x, x0), y=r(q.y, y0), rotation=q.rotation or 0,
             designation=q.fonction.designation if len(fonctions_placables(q.fonction.appareil)) > 1 else None,
-            rail=q.rail.designation if q.rail is not None and q.rail in objets_impl else None, article=q.rang_article or 0)
+            rail=q.rail.designation if q.rail is not None and q.rail in objets_impl else None, article=q.rang_article or 0,
+            degagements=sb.Degagements(**q.degagements) if q.degagements is not None else None)
             for q in sorted(places_impl, key=lambda q: (q.y, q.x))],
     )
     if type_ == "symbole" and len(contenu.placements) + len(contenu.boites_noires) != 1:

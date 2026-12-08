@@ -11,7 +11,7 @@ Construite d'après la référence EPLAN publiée par le projet OpenECraft (fork
 | Pages | E-02-005, 023, 025, 026 | propriétés de page modifiables, renumérotation, copie de pages, menu de l'arborescence |
 | Pose d'abord | E-04-001, 076, E-05-011, 012, E-25-032 | poser un symbole crée l'appareil, pose en série, centre d'insertion |
 | Propriétés | E-11-055, 082, 089 | propriétés affichées près du symbole, rechercher et remplacer dans le projet |
-| Dégagements | E-16-009, 109 | dégagements de montage dessinés et contrôlés |
+| Dégagements | E-16-009, 109 | dégagements de montage dessinés et contrôlés (fait le 08/12) |
 | Articles | E-13-146 | gestion des articles hors `atelier.yaml` |
 
 Domaines non traités : 17 fluide, 18 préplanification, 20 collaboration, 23 interface, 24 automatisation, 27 Harness/Cable proD, 28 EEC.

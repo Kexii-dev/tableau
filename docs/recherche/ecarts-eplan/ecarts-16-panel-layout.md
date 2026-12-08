@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 217 | 54 | 50 | 63 | 49 | 1 | 2 | 19 | 92 |
+| 217 | 56 | 49 | 62 | 49 | 1 | 0 | 19 | 92 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -19,7 +19,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-002 | Plaque = boîte avec son propre repère d'appareil | plaque = objet d'implantation désigné `P1`, sans repère d'appareil ni structure propre | ◐ | C | manque : repère d'appareil de la plaque qui fixe la structure de ce qui est posé dessus (c'est le lieu de la page qui le fait) |
 | E-16-006 | Représentations « implantation » et « implantation détaillée » | une seule représentation d'implantation | ◐ | C | manque : représentation détaillée (vue de détail du même appareil) |
 | E-16-008 | Placement unitaire et multiple | unitaire (navigateur, glisser-déposer) ; bornier posé à la suite | ◐ | C | manque : placement multiple de plusieurs appareils choisis en une passe |
-| E-16-009 | Dégagements de montage appliqués au placement | `degagements` (haut, bas, gauche, droite) lus de l'EDZ et stockés dans l'article, jamais utilisés | ◐ | A | `bibliotheque/schema.py` `Degagements`, `catalogues.py` ; manque : les appliquer au placement et dans le contrôle de chevauchement (effort S) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_k_platzierungsarten.htm)) |
 | E-16-010 | Poignée (point de prise) du placement | pose par le coin haut gauche ou centrée sur le rail | ◐ | C | manque : choix de la poignée (coins, milieux) au placement |
 | E-16-011 | Réglages de placement : sens, rotation, source des dimensions | rotation 0/90/180/270 (R, Tab) ; dimensions de l'article | ◐ | C | manque : sens d'équipement horizontal/vertical par défaut, choix de la source des dimensions |
 | E-16-012 | Dialogue étendue et écarts à la pose | D règle taille et longueur ; écart au profilé précédent proposé | ◐ | C | guide 10 ; manque : saisie de la taille et des écarts à la pose d'un appareil |
@@ -70,7 +69,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-102 | Reporter un modèle local vers l'article | absent (pas de modèle local au placement) | ❌ | C | les points vivent dans l'article |
 | E-16-103 | Changer la direction de raccordement | direction déduite du côté du port sur le schéma | ◐ | C | inv. § 12 ; manque : direction réglable par appareil |
 | E-16-107 | Aligner sans écart sur un rail | un appareil sans position va après le dernier du rail | ◐ | C | DI ; manque : commande « serrer » des appareils déjà posés |
-| E-16-109 | Afficher les dégagements de montage | absent | ❌ | A | dégagements stockés (voir E-16-009), ni dessinés ni contrôlés (effort S) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_einbauabstaende.htm)) |
 | E-16-110 | Lignes auxiliaires | absent | ❌ | C | seuls aimant et repères temporaires |
 | E-16-111 | Aperçu des liaisons à la pose | absent | ❌ | C | aucun aperçu des fils pendant le placement |
 | E-16-112 | Mesurer | absent | ❌ | C | cotes de page et cote d'écart à la pose seulement |
@@ -169,7 +167,9 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-16-104 : Grille et accrochage (guide 10 « Aimant et repères », `editeur/aimant_implantation.js`)
 - E-16-105 : Aligner horizontalement ou verticalement (guide 10 ; DI `ALIGNEMENTS`)
 - E-16-106 : Répartir régulièrement (guide 10)
-- E-16-108 : Contrôle de collision (inv. § 12 « étape 1 »)
+- E-16-009 : Dégagements de montage appliqués au placement (lot « dégagements », 08/12 : DI `degagements_effectifs`, pose sur rail à l'écart du plus grand des deux dégagements, aimant, dégagements propres au placement ; guide 10 « Dégagements de montage »)
+- E-16-108 : Contrôle de collision (inv. § 12 « étape 1 » ; les dégagements comptent : `implantation.degagement`)
+- E-16-109 : Afficher les dégagements de montage (lot « dégagements », 08/12 : couche hachurée masquable en 2D, Affichage › Dégagements de montage ; volumes transparents en 3D, bouton Dégagements de `V3D`)
 - E-16-113 : Échanger l'article d'une armoire (guide 10)
 - E-16-119 : Réglages et règles d'import 3D (inv. § 12 « suite (STEP) »)
 - E-16-139 : Connexion routée comme représentation (inv. § 12 « étape 2 »)
@@ -242,4 +242,4 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 
 ## Notes
 
-Le seul écart de priorité A est celui des **dégagements de montage** (E-16-009, E-16-109) : la donnée est déjà importée des EDZ et stockée, mais ni le placement ni le contrôle de chevauchement ne l'utilisent, si bien qu'un variateur ou un disjoncteur posé trop près de son voisin passe sans alerte. Le reste de l'implantation 2D, de la 3D, du routage et des usinages est couvert (inventaire § 12), souvent au-delà du minimum.
+Le seul écart de priorité A, celui des **dégagements de montage** (E-16-009, E-16-109), est comblé le 08/12 : les dégagements de l'article (EDZ) ou du placement écartent la pose sur un rail, guident l'aimant, se dessinent en 2D (couche masquable) et en 3D, et le contrôle `implantation.degagement` signale un appareil, un accessoire ou une goulotte qui y entre (deux dégagements peuvent se recouvrir). Reste ouvert : un dégagement en profondeur (l'article n'en porte pas), et la saisie des écarts au moment de la pose (E-16-012). Le reste de l'implantation 2D, de la 3D, du routage et des usinages est couvert (inventaire § 12), souvent au-delà du minimum.

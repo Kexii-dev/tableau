@@ -265,6 +265,11 @@ implantation.chemin.plage: 'Verlegebereich {designation} mit keinem Kabelkanal, 
 implantation.chevauchement.chevauche_goulotte: "{nom_occupant} überlappt den Kabelkanal {designation}"
 implantation.chevauchement.se_chevauchent: "{nom_occupant} und {nom_occupant2} überlappen sich"
 implantation.collision: "{nom} und {nom2} durchdringen sich in 3D ({mm} mm in der Tiefe)"
+implantation.cote.bas: "darunter"
+implantation.cote.droite: "rechts"
+implantation.cote.gauche: "links"
+implantation.cote.haut: "darüber"
+implantation.degagement: "{nom} im Einbauabstand von {repere_place}: {ecart} mm {cote}, {requis} mm erforderlich"
 implantation.depassement.armoire: "{nom} ragt über den Schaltschrank {liste} hinaus"
 implantation.depassement.porte: "{nom} ragt über die Tür {liste} hinaus"
 implantation.dimensions: "{repere_place}: platziert mit {largeur:g} × {hauteur:g} mm, Artikel mit {l:g} × {h:g} mm (Betriebsmittel neu platzieren)"
@@ -365,6 +370,8 @@ potentiel.contradiction: "{champ} widersprüchlich: {liste}"
 potentiel.gabarit: "Unbekannte Platzhalter {liste} (zulässig: tension, source)"
 projet.standard: "Das Projekt folgt der Version {numero} des Standards (aktiv: {numero2})"
 projet.vide: "Projekt ohne Betriebsmittel"
+refus.implantation.degagements: "Einbauabstände: nur die Seiten {liste}"
+refus.implantation.degagements.nombre: "Einbauabstand {cote}: Zahl von 0 bis 9999 mm erwartet"
 refus.implantation.passage.vue: 'Verdrahtungsdurchbruch: nur auf einer Frontansicht (Montageplatte)'
 refus.implantation.plage.article: 'Verlegebereich: ohne Artikel'
 refus.implantation.plage.vue: 'Verlegebereich: nur auf einer Frontansicht (Montageplatte)'
@@ -760,6 +767,8 @@ refus.cli_projets.cmd_exporter: Exportvorlage {gabarit!r} nicht im Standard {num
 refus.cli_projets.cmd_fiche_apparier: Buchse erwartet (oder --retirer)
 refus.cli_projets.cmd_implantation_accessoires: '{cible}: eine Schiene oder ein platziertes Betriebsmittel bietet Zubehör an'
 refus.cli_projets.cmd_implantation_decoupe: 'Ausschnitt: --forme oder --points erwartet'
+refus.cli_projets.cmd_implantation_degagements: '{cible}: nur ein platziertes Betriebsmittel hat Einbauabstände'
+refus.cli_projets.cmd_implantation_degagements.2: '--article oder --haut, --bas, --gauche, --droite: nicht beides'
 refus.cli_projets.cmd_implantation_tourner: '{cible}: nur ein platziertes Betriebsmittel kann gedreht werden'
 refus.cli_projets.cmd_implantation_usinages: '--svg: das Teil angeben (--piece P1)'
 refus.cli_projets.cmd_macro_bord_objets: 'Makrokasten {nom}{valeur}: {valeur2}'
@@ -1512,6 +1521,10 @@ cli.projet.fusionner_xml.bilan: 'Projekt {projet}: {appareils} Betriebsmittel hi
 cli.projet.fusionner_xml.fusionne: zusammengeführt
 cli.oui: ja
 cli.non: nein
+cli.implantation.degagements.article: 'des Artikels'
+cli.implantation.degagements.ligne: '{repere}: Einbauabstände {source}: oben {haut} mm, unten {bas} mm, links {gauche} mm, rechts {droite} mm'
+cli.implantation.degagements.propres: 'der Platzierung'
+cli.implantation.degagements.tourne: '; um {rotation}° gedreht, auf der Seite: oben {haut2}, unten {bas2}, links {gauche2}, rechts {droite2} mm'
 cli.implantation.regler.page: 'Seite {page}: Massstab {echelle}, Bemassung {cotes}, Ansicht {vue}'
 cli.implantation.objet.pose: '{nom} {designation} platziert bei ({x}, {y}): {largeur} × {hauteur} mm'
 cli.implantation.passage.passage: 'Verdrahtungsdurchbruch {designation}: {largeur} × {hauteur} mm, z {z} → {z2} mm, Kapazität {capacite} mm²'
@@ -2079,6 +2092,12 @@ aide.page.importer-dxf.-echelle: "Faktor nach der Umrechnung der Einheiten in mm
 aide.page.importer-dxf.-calque: "zu importierende DXF-Ebene (wiederholbar); Standard: alle"
 aide.page.importer-dxf.-simuler: "nur Bericht, nichts wird geschrieben"
 aide.implantation: "2D-Montageaufbau: Massstab, Schaltschrank, Montageplatte, Tragschienen, Kabelkanäle, platzierte Betriebsmittel"
+aide.implantation.degagements: "Einbauabstände eines platzierten Betriebsmittels: anzeigen oder einstellen"
+aide.implantation.degagements.-article: "die Einbauabstände des Artikels übernehmen"
+aide.implantation.degagements.-bas: "Einbauabstand unten der Platzierung (mm, Vorderansicht vor der Drehung)"
+aide.implantation.degagements.-droite: "Einbauabstand rechts der Platzierung (mm, Vorderansicht vor der Drehung)"
+aide.implantation.degagements.-gauche: "Einbauabstand links der Platzierung (mm, Vorderansicht vor der Drehung)"
+aide.implantation.degagements.-haut: "Einbauabstand oben der Platzierung (mm, Vorderansicht vor der Drehung)"
 aide.implantation.regler: "Massstab und Bemassung einer Montageaufbauseite"
 aide.implantation.regler.-echelle: "1:5, 1:10…; leer: 1:1"
 aide.implantation.regler.-vue: "gezeichnete Ansicht (Tür: in der Tür montierte Betriebsmittel)"

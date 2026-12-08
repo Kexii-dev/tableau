@@ -78,7 +78,7 @@ VERIFIABLES_EN_LIGNE = frozenset({
     "macro.bord_double", "macro.bord_vide", "macro.bord_symbole", "macro.bord_reference",
     # page d'implantation touchée : ce qui y est posé
     "implantation.chevauchement", "implantation.hors_plaque", "implantation.rail_plein", "implantation.dimensions",
-    "implantation.vue", "implantation.depassement",
+    "implantation.vue", "implantation.depassement", "implantation.degagement",
     # lieu de montage d'une page d'implantation touchée : son modèle 3D (Pro Panel)
     "implantation.collision", "implantation.profondeur", "implantation.porte", "implantation.vue_cote",
     # réseau de routage du lieu de montage (Pro Panel, étape 2) ; le routage lui-même demande le schéma : hors ligne
@@ -335,6 +335,8 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("implantation.non_place", "implantation", I, "article non placé", "Artikel nicht platziert", "part not placed"),
     _r("implantation.vue", "implantation", A, "appareil placé dans une autre vue que sa fixation",
        "Betriebsmittel in einer Ansicht platziert, die nicht zur Befestigung passt", "device placed in a view that does not match its mounting"),
+    _r("implantation.degagement", "implantation", A, "appareil dans un dégagement de montage", "Betriebsmittel im Einbauabstand",
+       "device within a mounting clearance"),
     _r("implantation.depassement", "implantation", A, "dépasse de la porte ou de l'armoire", "Ragt über Tür oder Gehäuse hinaus", "protrudes beyond the door or the enclosure"),
     # Pro Panel (modèle 3D tiré de l'implantation)
     _r("implantation.collision", "implantation", A, "collision en 3D", "Kollision im 3D-Aufbau", "3D collision"),

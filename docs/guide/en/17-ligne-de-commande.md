@@ -100,6 +100,7 @@ option are in `--help`.
 | `implantation objet`, `decoupe` | enclosure, mounting panel, rail, wire duct, door, cut-out, routing path, restricted area |
 | `implantation chemin`, `passage`, `plage`, `trace` | routing settings: routing paths, wiring openings, routing ranges, imposed tracks |
 | `implantation placer`, `tourner`, `deplacer`, `retirer` | place a device (or a terminal strip) and handle it |
+| `implantation degagements` | mounting clearances of a placed device |
 | `implantation accessoires`, `accessoire` | suggested rail accessories; end stop, end plate, separator |
 | `implantation router` | route the wires through the wire ducts: lengths, paths |
 | `implantation usinages` | drilling plan, DXF, CSV, machine files |

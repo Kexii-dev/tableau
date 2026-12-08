@@ -645,6 +645,11 @@ svg .fantome.cadre-collage { fill: none; stroke: var(--selection); stroke-width:
 svg .reperes-aimant { pointer-events: none; }
 svg .reperes-aimant line { stroke: var(--aimant); fill: none; }
 svg .reperes-aimant text { fill: var(--aimant); stroke: var(--papier); paint-order: stroke; font-family: var(--mono); }
+/* Dégagements de montage : couche masquable (Affichage › Dégagements de montage), tireté de l'appareil à poser,
+   empiètement d'un dégagement pendant la pose ou le déplacement (comme la vérification de collision d'EPLAN) */
+svg g.impl g.degagements[hidden] { display: none; }
+svg .fantome .fantome-degagement { fill: none; }
+svg .reperes-aimant rect.empietement { fill: none; stroke: var(--erreur); }
 svg .fantome.fantome-implantation rect { fill: var(--selection); fill-opacity: .08; }
 /* Schéma : repères d'alignement des points de connexion (pose, déplacement) ; verts : les points se relieront. */
 svg .reperes-schema line { stroke-width: .25; stroke-dasharray: 1.5 1; }

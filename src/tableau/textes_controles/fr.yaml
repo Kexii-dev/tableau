@@ -266,6 +266,11 @@ implantation.chemin.plage: 'plage de routage {designation} reliée à aucune gou
 implantation.chevauchement.chevauche_goulotte: '{nom_occupant} chevauche la goulotte {designation}'
 implantation.chevauchement.se_chevauchent: '{nom_occupant} et {nom_occupant2} se chevauchent'
 implantation.collision: '{nom} et {nom2} s''interpénètrent en 3D ({mm} mm en profondeur)'
+implantation.cote.bas: 'en dessous'
+implantation.cote.droite: 'à droite'
+implantation.cote.gauche: 'à gauche'
+implantation.cote.haut: 'au-dessus'
+implantation.degagement: '{nom} dans le dégagement de montage de {repere_place} : {ecart} mm {cote}, {requis} mm requis'
 implantation.depassement.armoire: '{nom} dépasse de l''armoire {liste}'
 implantation.depassement.porte: '{nom} dépasse de la porte {liste}'
 implantation.dimensions: '{repere_place} : placé en {largeur:g} × {hauteur:g} mm, article en {l:g} × {h:g} mm (replacer l''appareil)'
@@ -366,6 +371,8 @@ potentiel.contradiction: '{champ} contradictoire : {liste}'
 potentiel.gabarit: 'jetons inconnus {liste} (admis : tension, source)'
 projet.standard: 'le projet suit la version {numero} du standard (active : {numero2})'
 projet.vide: projet sans appareil
+refus.implantation.degagements: 'dégagements de montage : côtés {liste} seulement'
+refus.implantation.degagements.nombre: 'dégagement {cote} : un nombre de 0 à 9999 mm est attendu'
 refus.implantation.passage.vue: 'passage de câblage : sur une vue de face (plaque de montage) seulement'
 refus.implantation.plage.article: 'plage de routage : sans article'
 refus.implantation.plage.vue: 'plage de routage : sur une vue de face (plaque de montage) seulement'
@@ -761,6 +768,8 @@ refus.cli_projets.cmd_exporter: gabarit d'export {gabarit!r} absent du standard 
 refus.cli_projets.cmd_fiche_apparier: fiche femelle attendue (ou --retirer)
 refus.cli_projets.cmd_implantation_accessoires: '{cible} : un rail ou un appareil placé propose des accessoires'
 refus.cli_projets.cmd_implantation_decoupe: 'découpe : --forme ou --points attendu'
+refus.cli_projets.cmd_implantation_degagements: '{cible} : seul un appareil placé a des dégagements de montage'
+refus.cli_projets.cmd_implantation_degagements.2: '--article ou --haut, --bas, --gauche, --droite : pas les deux'
 refus.cli_projets.cmd_implantation_tourner: '{cible} : seul un appareil placé se tourne'
 refus.cli_projets.cmd_implantation_usinages: '--svg : donner la pièce (--piece P1)'
 refus.cli_projets.cmd_macro_bord_objets: 'bord de macro {nom}{valeur} : {valeur2}'
@@ -1513,6 +1522,10 @@ cli.projet.fusionner_xml.bilan: 'projet {projet} : {appareils} appareil(s) ajout
 cli.projet.fusionner_xml.fusionne: fusionné
 cli.oui: oui
 cli.non: non
+cli.implantation.degagements.article: 'de l''article'
+cli.implantation.degagements.ligne: '{repere} : dégagements de montage {source} : haut {haut} mm, bas {bas} mm, gauche {gauche} mm, droite {droite} mm'
+cli.implantation.degagements.propres: 'propres au placement'
+cli.implantation.degagements.tourne: ' ; tourné de {rotation}°, sur la page : haut {haut2}, bas {bas2}, gauche {gauche2}, droite {droite2} mm'
 cli.implantation.regler.page: 'page {page} : échelle {echelle}, cotes {cotes}, vue {vue}'
 cli.implantation.objet.pose: '{nom} {designation} posé(e) en ({x}, {y}) : {largeur} × {hauteur} mm'
 cli.implantation.passage.passage: 'passage de câblage {designation} : {largeur} × {hauteur} mm, z {z} → {z2} mm, capacité {capacite} mm²'
@@ -2080,6 +2093,12 @@ aide.page.importer-dxf.-echelle: "facteur appliqué après conversion des unité
 aide.page.importer-dxf.-calque: "calque du DXF à importer (répétable) ; défaut : tous"
 aide.page.importer-dxf.-simuler: "rapport seulement, rien n'est écrit"
 aide.implantation: "implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
+aide.implantation.degagements: "dégagements de montage d'un appareil placé : les montrer, ou les régler"
+aide.implantation.degagements.-article: "reprendre les dégagements de l'article"
+aide.implantation.degagements.-bas: "dégagement bas propre au placement (mm, vu de face avant rotation)"
+aide.implantation.degagements.-droite: "dégagement droite propre au placement (mm, vu de face avant rotation)"
+aide.implantation.degagements.-gauche: "dégagement gauche propre au placement (mm, vu de face avant rotation)"
+aide.implantation.degagements.-haut: "dégagement haut propre au placement (mm, vu de face avant rotation)"
 aide.implantation.regler: "échelle et cotes d'une page d'implantation"
 aide.implantation.regler.-echelle: "1:5, 1:10… ; vide : 1:1"
 aide.implantation.regler.-vue: "vue dessinée (porte : appareils montés en porte)"

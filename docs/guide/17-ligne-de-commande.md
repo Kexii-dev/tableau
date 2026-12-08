@@ -100,6 +100,7 @@ chaque option est dans `--help`.
 | `implantation objet`, `decoupe` | armoire, plaque, rail, goulotte, porte, découpe, chemin, zone interdite |
 | `implantation chemin`, `passage`, `plage`, `trace` | réglages du routage : chemins, passages, plages, tracés imposés |
 | `implantation placer`, `tourner`, `deplacer`, `retirer` | placer un appareil (ou un bornier) et le manipuler |
+| `implantation degagements` | dégagements de montage propres à un appareil placé |
 | `implantation accessoires`, `accessoire` | accessoires de rail proposés ; butée, plaque d'extrémité, séparateur |
 | `implantation router` | router les fils dans les goulottes : longueurs, chemins |
 | `implantation usinages` | plan de perçage, DXF, CSV, fichiers machine |
