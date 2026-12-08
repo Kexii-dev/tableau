@@ -1,6 +1,6 @@
 # Écarts EPLAN : repères de structure (03)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. État de tableau relevé le 2026-12-08 dans le code (`src/tableau`) et la documentation (`docs/`), sans lancer de test ni de serveur.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. État de tableau relevé le 2026-12-08 dans le code (`src/tableau`) et la documentation (`docs/`), sans lancer de test ni de serveur. Lot V6-4 : E-03-036 et E-03-039 passées à ✅ ; E-03-028 complétée (colonne usage), reste ◐.
 
 Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible ; ? non vérifié. Priorité (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 19 | 10 | 14 | 15 | 0 | 58 | 0 | 2 | 22 |
+| 21 | 10 | 12 | 15 | 0 | 58 | 0 | 2 | 20 |
 
 ## Écarts et points non vérifiés
 
@@ -32,14 +32,14 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-03-023 | Cadre en polyligne, coin rentrant | Absent | ❌ | C | suit E-03-018 |
 | E-03-024 | Cadres de structure imbriqués | Imbrication réservée aux boîtes noires | ❌ | C | `reperage.imbrication` (appareils, borniers, fiches, câbles) ; suit E-03-018 |
 | E-03-025 | Onglet repère d'un cadre de structure | Absent | ❌ | C | suit E-03-018 |
-| E-03-028 | Colonnes de la gestion (description, nom d'origine, usage…) | Repère et description multilingue | ◐ | C | pas de colonne usage ni de nom d'origine après renommage |
+| E-03-028 | Colonnes de la gestion (description, nom d'origine, usage…) | Repère, description multilingue, usage (nombre) | ◐ | C | pas de nom d'origine après renommage |
 | E-03-032 | Ordonner les repères (glisser) | ordre modifiable | ✅ | B | lot B4 : ↑ ↓ et Trier dans Projet › Repères de structure, `tableau structure deplacer|trier`, `POST /projets/{id}/structures/{repère}/deplacer` ; l'ordre des pages suit ; annulable |
 | E-03-033 | Renommer un repère et ses sous-repères | Renommage propagé aux pages et appareils | ◐ | C | `modifier_repere_structure` ; les sous-repères (`A1.B2` sous `A1`) ne suivent pas |
 | E-03-034 | Fusion par renommage vers un repère existant | Refusée | ❌ | C | `refus.projets.modifier_repere_structure.2` |
 | E-03-035 | Rechercher et remplacer dans les repères | Absent | ❌ | C | — |
-| E-03-036 | Contrôler l'usage d'un repère | Absent | ❌ | C | pas de compteur d'usage ni de repérage des inutilisés |
+| E-03-036 | Contrôler l'usage d'un repère | Usage affiché dans la gestion des structures : nombre d'usages (pages, appareils, objets, rôles, cadres), « inutilisé », « inutilisé \* » si un sous-repère est utilisé ; toujours à jour, non stocké | ✅ | C | `compter_usages_reperes`, `sous_reperes_utilises` (`db/depot_organiser.py`), `usages` et `sous_reperes_utilises` des structures du schéma, `tableau structure lister` (lot V6-4) |
 | E-03-038 | Supprimer un repère inutilisé | suppression d'un repère inutilisé | ✅ | B | lot B4 : ✕ et « Supprimer les inutilisés », `tableau structure supprimer [--inutilises]`, `DELETE /projets/{id}/structures/{repère}` ; refus nommant ce qui l'utilise ; annulable |
-| E-03-039 | Trier les repères | Absent | ❌ | C | — |
+| E-03-039 | Trier les repères | Bouton **Trier** de la gestion des structures : par code, ordre naturel (`A2` avant `A10`), d'un aspect ou de tous ; ordre gardé, l'ordre des pages suit | ✅ | C | `trier_reperes_structure`, `POST /projets/{id}/structures-trier`, `tableau structure trier` (déjà fait, constaté au lot V6-4) ; critères d'EPLAN non documentés |
 | E-03-041 | Protection en écriture d'un repère | Droits d'écriture par structure | ◐ | C | affectations de rôle par structure (`db/acces.py`) ; pas de verrou propre au repère |
 | E-03-042 | Ajouter aux résultats de recherche depuis la gestion | Absent | ❌ | C | pas de liste de résultats de recherche persistante |
 | E-03-058 | Ordre mémorisé des repères | colonne `ordre` modifiable | ✅ | B | lot B4 : voir E-03-032 |

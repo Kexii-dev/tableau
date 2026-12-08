@@ -22,6 +22,14 @@ asks for:
 The final message gives the number of translated texts and of segments missing from the dictionary. The "Translate"
 button of the Checks block does the same.
 
+## Removing a translation {#retirer-une-traduction}
+
+**Tools › Remove translation…** (as in EPLAN): tick one or more languages; their texts are removed from all texts of
+the project (structures, devices, functions, page names, free texts of the drawing), including those not shown. The
+project language is not offered. **Edit › Undo** brings them back. The languages remain those of the profile:
+**Translate the project** would fill them again from the dictionary.
+Command line: `tableau projet retirer-traduction PROFIL PROJET --langue de [--simuler]`.
+
 ## Translating on input {#traduire-a-la-saisie}
 
 **Tools › Translate on input** (check box): each text entered immediately receives its other languages, if it is in

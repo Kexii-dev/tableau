@@ -93,3 +93,35 @@ def resumer_projets(session: Session, projets: list[Projet]) -> dict[uuid.UUID, 
             if revision else None,
         }
     return resultat
+
+
+def statistiques_projet(session: Session, projet: Projet) -> dict[str, Any]:
+    """Statistiques du projet (onglet « Statistik » des propriétés du projet d'EPLAN) : pour **chaque type de page**
+    du programme (même ceux qui ne servent pas, comme EPLAN), le nombre de pages, la date de la dernière modification
+    (la page ou un objet posé dessus, ISO 8601 avec fuseau ; vide sans page) et le nombre de pages de rapport figées ;
+    puis les pages créées (hors rapports générés), les pages de rapport générées, le total, les **espaces de montage**
+    (lieux distincts des pages d'implantation : la vue de l'armoire d'un lieu tient lieu d'espace de montage d'EPLAN)
+    et le nombre d'appareils. Calculé à la demande, rien n'est stocké."""
+    from tableau.db.schemas import TYPES_PAGE, Rapport
+
+    pages = list(session.scalars(select(Page).where(Page.projet_id == projet.id)))
+    figees = set(session.scalars(select(Rapport.id).where(Rapport.projet_id == projet.id, Rapport.fige.is_(True))))
+    dernier: dict[uuid.UUID, datetime] = {pg.id: pg.modifie_le for pg in pages if pg.modifie_le is not None}
+    for modele in OBJETS_DE_PAGE:
+        requete = (select(modele.page_id, func.max(modele.modifie_le)).join(Page, modele.page_id == Page.id)
+                   .where(Page.projet_id == projet.id).group_by(modele.page_id))
+        for page_id, quand in session.execute(requete):
+            if quand is not None and (page_id not in dernier or _naif(quand) > _naif(dernier[page_id])):
+                dernier[page_id] = quand
+    types = []
+    for type_ in TYPES_PAGE:
+        du_type = [pg for pg in pages if pg.type == type_]
+        dates = [dernier[pg.id] for pg in du_type if pg.id in dernier]
+        types.append({"type": type_, "pages": len(du_type),
+                      "modifie_le": horodatage(max(dates, key=_naif)) if dates else None,
+                      "figees": sum(1 for pg in du_type if pg.rapport_id in figees)})
+    generees = sum(1 for pg in pages if pg.rapport_id is not None)
+    lieux = {pg.lieu_id for pg in pages if pg.type == "implantation"}
+    appareils = session.scalar(select(func.count()).select_from(Appareil).where(Appareil.projet_id == projet.id)) or 0
+    return {"types": types, "pages_creees": len(pages) - generees, "pages_rapport": generees, "total": len(pages),
+            "espaces_montage": len(lieux), "appareils": appareils}

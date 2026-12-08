@@ -1173,6 +1173,8 @@ refus.textes.nombre: 'textes du symbole : {nom} attend un nombre (mm, entre -500
 refus.textes.reglages: 'textes du symbole : réglages attendus {liste}'
 refus.textes.symbole: 'décaler les textes : symboles placés de la page seulement'
 refus.traduction.segment: 'segment {segment!r} inconnu ({liste})'
+refus.traduction.retirer_sans_langue: 'retirer une traduction : aucune langue donnée'
+refus.traduction.retirer_principale: 'la langue du projet ({langue}) ne se retire pas'
 refus.verrous.verrouille: '{quoi} verrouillé par {detenteur} depuis {depuis} (UTC){suite}'
 refus.verrous.verrouille.reprise: ' (reprise : --forcer)'
 refus.verrous.verrouille.rendre: ' : rendre impossible (--forcer)'
@@ -1270,6 +1272,7 @@ refus.projets.modifier_projet.cle: "nom de propriété vide"
 refus.projets.modifier_projet.corps: "code, titre, proprietes ou traduction_saisie attendus"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie : true, false ou null (réglage du standard) attendu"
 refus.pdf.langue: "export PDF : langue de sortie {langue} inconnue du projet (langues : {liste})"
+refus.sortie.couleur: "mode de couleur {mode} inconnu ({liste})"
 refus.pdf.pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format (comme EPLAN) ; exporter sans PDF/A pour le zip"
 refus.pdf.pdfa_police: "PDF/A : police(s) non incorporée(s) : {liste}"
 refus.schemas.ilots_polyligne: "îlots (contours intérieurs) : sur une polyligne fermée seulement, pas sur {type_}"
@@ -1456,6 +1459,8 @@ cli.projet.montrer.entete: projet {code} « {titre} » (standard {standard}, lan
 cli.projet.montrer.structure: '  structure {repere}  {description}'
 cli.projet.montrer.principale: 'principale '
 cli.projet.montrer.page: '  page {page}  {type}  {nom}'
+cli.projet.statistiques.type: '  {type:<14} {n} page(s)  modifiée(s) le {quand}  rapport(s) figé(s) : {figees}'
+cli.projet.statistiques.totaux: 'pages créées : {creees} ; pages de rapport générées : {rapports} ; total : {total} ; espaces de montage : {espaces} ; appareils : {appareils}'
 cli.message.dont_traites: ', dont {n} traité(s)'
 cli.message.masques: ' (masqués)'
 cli.projet.controler.entete: 'projet {code} — schéma de contrôle : {schema}'
@@ -1485,6 +1490,7 @@ cli.projet.traduire.entete: 'dictionnaire : {n} entrée(s) ; langues visées : {
 cli.projet.traduire.absent: '  absent du dictionnaire  [{langue}] {source}'
 cli.simulation: 'simulation : '
 cli.projet.traduire.resume: '{simulation}{traduits} texte(s) traduit(s), {presents} déjà présent(s), {absents} absent(s) du dictionnaire'
+cli.projet.retirer_traduction.bilan: '{simulation}{n} traduction(s) retirée(s)'
 cli.structure.ajouter.structure: structure {repere}
 cli.appareil.ajouter.appareil: 'appareil {repere} : {fonctions}'
 cli.appareil.article.ajoute: '{repere} : article {article} × {quantite} ajouté'
@@ -2014,6 +2020,7 @@ aide.projet.modifier.-propriete: "valeur vide : propriété retirée"
 aide.projet.modifier.-traduction_saisie: "traduction à la saisie (« Bei Eingabe übersetzen ») ; standard : suivre le réglage du standard"
 aide.projet.lister: "projets d'un profil"
 aide.projet.montrer: "structure, appareils, fonctions et pages du projet"
+aide.projet.statistiques: "pages par type (dernière modification, rapports figés) et totaux, comme EPLAN"
 aide.projet.controler: "contrôler le projet selon son schéma de vérification"
 aide.projet.controler.-schema: "schéma de vérification à appliquer (défaut : celui du projet)"
 aide.projet.controler.-masquer_traites: "ne pas lister les messages traités"
@@ -2044,6 +2051,9 @@ aide.projet.traduire.-segment: "entrée entière, phrase ou mot ; défaut : rég
 aide.projet.traduire.-separateurs: "séparateurs de mots supplémentaires en segment mot (« -/ »)"
 aide.projet.traduire.-casse: "respecter la casse (« Gross-/Kleinschreibung beachten »)"
 aide.projet.traduire.-casse_sortie: "casse des traductions (défaut : réglage du standard, celle du dictionnaire)"
+aide.projet.retirer-traduction: "retirer les traductions d'une ou plusieurs langues (« Übersetzung entfernen » d'EPLAN) ; pas la langue du projet"
+aide.projet.retirer-traduction.-langue: "langue à retirer (répétable)"
+aide.projet.retirer-traduction.-simuler: "aperçu : rien n'est écrit"
 aide.message: "gestion des messages : constats traités, avec commentaire"
 aide.message.lister: "constats du projet numérotés, traités ou non, et marquages sans objet"
 aide.message.lister.-masquer_traites: "ne pas lister les messages traités"
@@ -2561,6 +2571,7 @@ aide.pdf.-langue: "langue de sortie (« PDF-Ausgabesprache » d'EPLAN) : l'une d
 aide.projet.controler.-structure: "portée : les pages sous cette structure (+S01)"
 aide.projet.controler.-page: "portée : cette page (=A1+S01/3 ou numéro unique ; répétable)"
 aide.pdf.-pdfa: "PDF/A-2b pour l'archivage (polices incorporées, profil ICC sRGB, métadonnées XMP), comme « Archivierungsformat PDF/A » d'EPLAN ; sans documents liés"
+aide.pdf.-couleur: "mode de couleur, comme « Ausgabe » d'EPLAN : en couleur (défaut), noir et blanc (tout en noir sur blanc) ou en gris ; les images gardent leurs couleurs"
 aide.api: "servir l'API HTTP de lecture (FastAPI)"
 aide.api.-ecriture: "autoriser l'écriture (éditeur), au nom de --acteur ou de l'utilisateur connecté"
 aide.api.-authentification: "aucune : acteur déclaré, poste local (défaut) ; mot_de_passe : chaque requête porte son utilisateur"
@@ -2886,6 +2897,8 @@ cli.structure.inutilises_aucun: 'aucun repère de structure inutilisé'
 cli.structure.ordre: 'ordre {aspect} : {liste}'
 cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
 cli.structure.inutilise: '  (inutilisé)'
+cli.structure.inutilise_sous: '  (inutilisé *, un sous-repère l''est)'
+cli.structure.usages: '  ({n} usage(s))'
 cli.structure.modifier.options: '--code ou --description attendu'
 cli.structure.supprimer.options: 'REPERE ou --inutilises attendu'
 refus.schemas.cadre_structure: 'cadre de structure : structure attendue (=A2+S02, sans &)'

@@ -1,6 +1,6 @@
 # Écarts EPLAN : projets (01)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. État de tableau relevé le 2026-12-08 dans le code (`src/tableau`) et la documentation (`docs/`), sans lancer de test ni de serveur.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. État de tableau relevé le 2026-12-08 dans le code (`src/tableau`) et la documentation (`docs/`), sans lancer de test ni de serveur. Lot V6-4 : E-01-099 passée à ✅ (statistiques du projet).
 
 Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible ; ? non vérifié. Priorité (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 39 | 36 | 29 | 83 | 16 | 203 | 0 | 7 | 58 |
+| 40 | 36 | 28 | 83 | 16 | 203 | 0 | 7 | 57 |
 
 ## Écarts et points non vérifiés
 
@@ -29,7 +29,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-01-045 | Synchroniser les données de base à l'ouverture | Absent | ❌ | C | suit E-01-121 |
 | E-01-200 | Projets épinglés, ouverture par glisser-déposer | Absent | ❌ | C | — |
 | E-01-201 | Format de date, heure et nombres du projet | Dates ISO au cartouche ; séparateur décimal selon la langue en CLI | ◐ | C | pas de format propre au projet |
-| E-01-047 | Commandes « backstage » (informations, statistiques…) | Propriétés du projet | ◐ | C | pas d'onglets statistiques ni état |
+| E-01-047 | Commandes « backstage » (informations, statistiques…) | Propriétés du projet, Statistiques du projet | ◐ | C | statistiques faites (E-01-099) ; pas d'onglet état |
 | E-01-062 | Projets de base récents | Liste des projets de base du profil | ◐ | C | pas de liste des derniers choisis |
 | E-01-063 | Date de création et créateur à la création | Remplis d'office (`cree_le`, `cree_par`) | ◐ | C | pas de saisie au choix |
 | E-01-064 | Copier un projet avec une portée | Copie entière sans révisions | ◐ | B | « Nouveau projet depuis celui-ci » ; pas de portées (sans rapports, en-tête seul, pages choisies) ; reportée (lot B4) : portées de copie à définir (pages choisies, sans rapports) avec la copie de pages existante |
@@ -41,7 +41,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-01-094 | Menu « Organiser » (ouvrir, déplacer, renommer, copier, supprimer…) | ouvrir, renommer, copier, exporter, supprimer | ✅ | B | lot B4 : menu contextuel d'un projet de l'accueil (déplacer : sans objet, pas de dossiers de projets) |
 | E-01-095 | Menu « Extras » (liste des projets…) | Absent | ❌ | C | — |
 | E-01-096 | Données client lues de la gestion des articles | Absent | ❌ | C | — |
-| E-01-099 | Onglet statistiques | Absent | ❌ | C | — |
+| E-01-099 | Onglet statistiques | **Projet › Statistiques du projet…** : chaque type de page (pages, dernière modification de la page ou d'un objet posé dessus, pages de rapport figées), pages créées, pages de rapport générées, total, espaces de montage, appareils | ✅ | C | `statistiques_projet` (`db/resume_projets.py`), `GET /projets/{id}/statistiques`, `tableau projet statistiques` ; espace de montage = lieu qui a une page d'implantation (lot V6-4) |
 | E-01-100 | Onglet structure (repérage étendu, schémas) | Voir E-03-004 | ◐ | B | pas de schéma de structure par projet ; reportée (lot B4) : voir E-03-004 |
 | E-01-101 | Onglet état (dernières vérifications) | Absent | ❌ | C | contrôle recalculé à la demande, pas d'historique des passages |
 | E-01-202 | Onglet structure : choix de la structure | Voir E-03-004 | ◐ | B | pas de schéma de structure par projet ; reportée (lot B4) : voir E-03-004 |

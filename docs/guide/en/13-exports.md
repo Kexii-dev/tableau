@@ -13,6 +13,9 @@ the PDF of the project.
   target object;
 - **Copy linked documents next to the PDF**: a `.zip` with the PDF and the linked data sheets;
 - **Archiving format PDF/A** (PDF/A-2b), for long-term archiving (without copied linked documents);
+- **Output**: colour, **black and white** (everything black on white; very light backgrounds stay white) or
+  **grayscale** (EPLAN "Output"). Images (photos, pixel logos) keep their colours, as in EPLAN. The single page as SVG
+  takes the same setting (`/pages/{id}.svg?couleur=noir_blanc`);
 - **Output language**: the project language, or another of its languages (EPLAN's PDF output language). The
   multilingual texts (page names, device labels, function texts, free texts, title block, bookmarks) are written in
   it; a text without a translation keeps the project language (**Tools › Translate the project** first, see

@@ -29,6 +29,11 @@ ist). Ein Wert ausserhalb des Typs oder der Liste wird mit Begründung abgelehnt
 Seiteneigenschaften und, für Betriebsmittel, in der Massenbearbeitung (die Auswahlliste wird unter dem Wert
 vorgeschlagen).
 
+**Projekt › Projektstatistik…** (Registerkarte «Statistik» von EPLAN) listet jeden Seitentyp, auch wenn er im Projekt
+fehlt: Anzahl Seiten, Datum der letzten Änderung (der Seite oder eines Objekts darauf) und eingefrorene
+Auswertungsseiten; dann die erstellten Seiten, die generierten Auswertungsseiten, die Gesamtzahl, die Bauräume (Orte
+mit einer Montageaufbau-Seite) und die Anzahl Betriebsmittel. Befehlszeile: `tableau projet statistiques PROFIL PROJET`.
+
 ## Ein Projekt umbenennen oder löschen {#renommer-ou-supprimer-un-projet}
 
 Wie das Menü «Organisieren» der Projektverwaltung von EPLAN:
@@ -66,6 +71,10 @@ In dieser Liste, wie in der Strukturkennzeichenverwaltung von EPLAN:
 - **↑** und **↓** ändern die **Reihenfolge** eines Kennzeichens unter denen seines Aspekts; **Sortieren** ordnet sie
   nach Code (`A2` vor `A10`). Der Seitenbaum und die Reihenfolge der Seiten folgen dieser Reihenfolge.
 - **✎** benennt das Kennzeichen um (überall, wo es verwendet wird) oder ändert seine Beschreibung.
+- Die **Verwendung** jedes Kennzeichens wird angezeigt («Verwendung prüfen» von EPLAN): die Zahl der Seiten,
+  Betriebsmittel und Objekte, die es nennen (`3×`, Einzelheiten beim Darüberfahren), «nicht verwendet» oder «nicht
+  verwendet \*», wenn ein untergeordnetes Kennzeichen (`+S02.T1` unter `+S02`) verwendet ist. Immer aktuell, nichts
+  wird gespeichert; `tableau structure lister` gibt sie ebenfalls aus.
 - **✕** löscht ein **nicht verwendetes** Kennzeichen (markiert «nicht verwendet»): keine Seite, kein Betriebsmittel,
   keine Rolle und kein Strukturkasten nennt es. **Nicht verwendete löschen** entfernt sie alle, nach der Liste.
 

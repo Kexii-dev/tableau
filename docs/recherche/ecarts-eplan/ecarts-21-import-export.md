@@ -1,6 +1,6 @@
 # Écarts EPLAN : import, export, impression (21-import-export)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot V5-4 : E-21-050 complétée (pages de rapport dans la langue de sortie), reste ◐ (langues superposées, reportée).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot V5-4 : E-21-050 complétée (pages de rapport dans la langue de sortie), reste ◐ (langues superposées, reportée). Lot V6-4 : E-21-042 passée à ✅ (mode de couleur du PDF) ; E-21-038 à ◐.
 
 Remarque de fond : l'impression passe par le PDF (ouvert dans le navigateur ou une visionneuse) ; le dialogue d'impression Windows d'EPLAN est hors cible. Les formats d'échange de tableau sont décrits dans `docs/guide/13-exports.md` et `docs/architecture/inventaire-eplan.md` § 9.
 
@@ -8,11 +8,11 @@ Remarque de fond : l'impression passe par le PDF (ouvert dans le navigateur ou u
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 17 | 29 | 40 | 26 | 0 | 112 |
+| 18 | 30 | 38 | 26 | 0 | 112 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 4 | 65 |
+| 0 | 4 | 64 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -54,9 +54,9 @@ Remarque de fond : l'impression passe par le PDF (ouvert dans le navigateur ou u
 | E-21-035 | Pages en fichiers image | SVG par page | ◐ | C | `GET /pages/{id}.svg` ; pas de BMP, GIF, JPG, PNG, TIFF |
 | E-21-036 | Noms et dossiers de l'export image | non | ❌ | C | — |
 | E-21-037 | Schéma d'export image | non | ❌ | C | — |
-| E-21-038 | Noir et blanc, blancs inversés | non | ❌ | C | — |
+| E-21-038 | Noir et blanc, blancs inversés | Page SVG en noir et blanc ou en gris (`GET /pages/{id}.svg?couleur=noir_blanc`) | ◐ | C | pas d'inversion des blancs ; pas de format image en pixels (E-21-035) |
 | E-21-041 | Noms de fichiers, dossiers et filtre du PDF | structure ou pages | ◐ | C | `--structure`, `--page`, `--sortie` |
-| E-21-042 | Mode couleur du PDF (couleur, noir et blanc, gris) | couleur seulement | ❌ | C | aucune option dans `exports/pdf.py` |
+| E-21-042 | Mode couleur du PDF (couleur, noir et blanc, gris) | Réglage **Sortie** de l'export PDF : en couleur, noir et blanc (tout en noir sur blanc, fonds très clairs blancs, translucides retirés), niveaux de gris (luminance) ; images gardées en couleur, comme EPLAN | ✅ | C | `exports/couleurs.py`, `exporter_pdf(couleur=…)`, `?couleur=`, `tableau pdf --couleur` (lot V6-4) ; pas de liste de numéros de couleur imprimés en noir (EPLAN 8, 255…) : tableau n'a pas de table de couleurs numérotées |
 | E-21-043 | Taille de sortie et formats de papier | taille d'origine | ❌ | C | pas de mise à l'échelle vers un format |
 | E-21-044 | Marges d'impression dans le PDF | non | ❌ | C | — |
 | E-21-047 | Lecture seule et PDF/A | PDF/A ✅ | ◐ | C | PDF/A-2b (`exports/pdfa.py`) ; pas de PDF protégé en écriture |

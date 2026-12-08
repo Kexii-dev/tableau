@@ -28,6 +28,11 @@ name, grouped by category, with the right field: yes/no, number, date (YYYY-MM-D
 is refused with the reason. The same goes for the page properties and, for devices, for bulk editing (the value
 list is suggested under the value).
 
+**Project › Project statistics…** (EPLAN "Statistics" tab) lists every page type, even one missing from the project:
+number of pages, date of the last change (of the page or of an object on it) and frozen report pages; then the
+created pages, the generated report pages, the total, the layout spaces (locations with a panel layout page) and the
+number of devices. Command line: `tableau projet statistiques PROFIL PROJET`.
+
 ## Renaming or deleting a project {#renommer-ou-supprimer-un-projet}
 
 Like the "Organize" menu of EPLAN's project management:
@@ -64,6 +69,9 @@ In this list, as in EPLAN's structure identifier management:
 - **↑** and **↓** change the **order** of an identifier among those of its aspect; **Sort** orders them by code (`A2`
   before `A10`). The page tree and the page order follow this order.
 - **✎** renames the identifier (everywhere it is used) or changes its description.
+- The **usage** of each identifier is shown (EPLAN "Check usage"): the number of pages, devices and objects that cite
+  it (`3×`, details on hover), "unused", or "unused \*" when a subordinate identifier (`+S02.T1` under `+S02`) is used.
+  Always current, nothing is stored; `tableau structure lister` gives it too.
 - **✕** deletes an **unused** identifier (marked "unused"): no page, no device, no role and no structure box cites it.
   **Delete unused** removes them all, after the list.
 

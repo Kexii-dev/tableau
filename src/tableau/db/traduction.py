@@ -173,6 +173,39 @@ def traduire_projet(session: Session, projet: Projet, dictionnaire: Dictionnaire
     return rapport
 
 
+def retirer_traduction(session: Session, projet: Projet, langues: Iterable[str],
+                       simuler: bool = False) -> list[tuple[str, str, str]]:
+    """Retire les traductions des `langues` de tous les textes multilingues du projet (« Übersetzung entfernen »
+    d'EPLAN : structures, appareils, fonctions, noms de page, textes libres du dessin), même celles qui ne sont pas
+    affichées. La langue du projet ne se retire pas (refus), comme la langue principale d'EPLAN. Rend la liste
+    `(objet, langue, texte retiré)`. Une écriture comme une autre : annulable (`tableau annuler`, Ctrl+Z).
+
+    Différence voulue : chez EPLAN, les langues retirées cessent d'être des langues de traduction du projet ; dans
+    tableau, les langues de traduction sont celles du profil (`organisation.langues` du standard), partagées par ses
+    projets : elles restent proposées, et `traduire` les remplirait de nouveau depuis le dictionnaire."""
+    langues = list(dict.fromkeys(l.strip() for l in langues if l and l.strip()))
+    if not langues:
+        raise ErreurDepot(msg("refus.traduction.retirer_sans_langue"))
+    if projet.langue in langues:
+        raise ErreurDepot(msg("refus.traduction.retirer_principale", langue=projet.langue))
+    retires: list[tuple[str, str, str]] = []
+    for t in textes_du_projet(session, projet):
+        presentes = [l for l in langues if l in (t.textes or {})]
+        if not presentes:
+            continue
+        retires += [(t.objet, l, t.textes[l]) for l in presentes]
+        if simuler:
+            continue
+        if t.collection == "texte":  # texte libre : `contenu` (langue du projet) ne bouge pas, ses traductions oui
+            o = t.porteur
+            o.textes = {k: v for k, v in (o.textes or {}).items() if k not in langues}
+        else:
+            setattr(t.porteur, t.champ, {k: v for k, v in t.textes.items() if k not in langues})
+    if not simuler:
+        session.flush()
+    return retires
+
+
 def lignes_a_traduire(session: Session, projet: Projet, dictionnaire: Dictionnaire | None = None,
                       langues: Iterable[str] | None = None, manquants_seulement: bool = True,
                       segment: str | None = None, separateurs: str | None = None) -> list[tuple[str, str, dict[str, str]]]:

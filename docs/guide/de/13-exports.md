@@ -13,6 +13,9 @@ Montageaufbau-Seite) erzeugt das PDF des Projekts.
 - **Extern verknüpfte Dokumente neben das PDF kopieren**: eine `.zip`-Datei mit dem PDF und den verknüpften
   Datenblättern;
 - **Archivierungsformat PDF/A** (PDF/A-2b), für die Langzeitarchivierung (ohne kopierte verknüpfte Dokumente);
+- **Ausgabe**: farbig, **Schwarz-Weiss** (alles schwarz auf weiss; sehr helle Hintergründe bleiben weiss) oder
+  **Graustufen** (wie «Ausgabe» in EPLAN). Bilder (Fotos, Pixel-Logos) behalten ihre Farben, wie in EPLAN. Die einzelne
+  Seite als SVG kennt dieselbe Einstellung (`/pages/{id}.svg?couleur=noir_blanc`);
 - **Ausgabesprache**: die Projektsprache oder eine andere seiner Sprachen («PDF-Ausgabesprache» von EPLAN). Die
   mehrsprachigen Texte (Seitennamen, Betriebsmittelbeschriftungen, Funktionstexte, freie Texte, Schriftfeld,
   Lesezeichen) erscheinen in dieser Sprache; ein Text ohne Übersetzung bleibt in der Projektsprache (zuerst
