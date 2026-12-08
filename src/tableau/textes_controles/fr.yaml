@@ -3151,3 +3151,15 @@ implantation.fil_machine.court: 'fil {fil} : {longueur} mm, écrit à la longueu
 cli.confection.machine: '{nom} ({libelle}) : .{extension}, longueur {lmin:g} à {lmax:g} mm, section {smin:g} à {smax:g} mm²'
 cli.confection.aucune: 'aucune machine de fils au standard (routage.machines_fils)'
 cli.confection.ecrit: 'fils pour {machine} : {fichier} ({n} fil(s), {octets} octets)'
+# --- lot V5-1 : section alternative de la connexion, type de potentiel des étages de borne
+refus.borniers.type_potentiel: 'type de potentiel inconnu : {valeur} (attendu : {liste}, ou indefini)'
+borne.type_potentiel: 'étage {repere} de type {type} sur le potentiel {potentiel} de rôle {role}'
+borne.type_potentiel.melange: 'potentiel {potentiel} : étages de bornes de types incompatibles ({liste})'
+cli.bornier.type_potentiel.fait: '{repere} étage {niveau} : type de potentiel {type}'
+cli.bornier.type_potentiel.indefini: 'indéfini'
+aide.bornier.modifier.-type_potentiel: "type de potentiel de tous les étages : L, N, PE, PEN, M, plus, moins, SH (vide : celui de la catégorie)"
+aide.bornier.type-potentiel: "type de potentiel d'un étage de borne (Potenzialtyp) : L, N, PE, PEN, M, plus, moins, SH"
+aide.bornier.type-potentiel.-type: "type de potentiel ; indefini : celui de la catégorie"
+aide.bornier.type-potentiel.-niveau: "étage de la borne (tous les étages par défaut)"
+aide.liaisons.modifier.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil (vide : effacée)"
+aide.liaisons.definir.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil"

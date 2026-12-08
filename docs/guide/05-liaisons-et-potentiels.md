@@ -50,7 +50,8 @@ les contacts traversants.
 
 ## Définitions de liaison
 
-**Insertion › Définition de liaison** (<kbd>L</kbd>), puis un clic sur un segment : numéro, couleur, section, indice
+**Insertion › Définition de liaison** (<kbd>L</kbd>), puis un clic sur un segment : numéro, couleur, section,
+section alternative (`14 AWG`, `250 kcmil` : saisie à la main, hors gestion des articles, comme EPLAN), indice
 de paire. Elle s'applique aux liaisons qui passent par ce segment et prime sur le potentiel. Clic droit ›
 « Connexion externe » sort la connexion de la liste de liaisons et des contrôles de câble (elle reste dans le
 bornier).
@@ -58,8 +59,8 @@ bornier).
 **Fenêtre › Navigateurs › Navigateur des connexions** liste les connexions du projet : numéro, de, vers, potentiel,
 couleur, section, pages (colonnes au choix). Un clic va au graphique : le point de définition de la connexion est
 sélectionné, ou, sans point, un repère passager marque son premier tronçon. Double-clic, ou clic droit › « Propriétés
-de la connexion… » (plusieurs lignes choisies : « Modifier… ») : numéro, couleur, section et type de
-conducteur s'écrivent sur **tous** les points de définition de la connexion ; s'il n'y en a pas, un point est posé
+de la connexion… » (plusieurs lignes choisies : « Modifier… ») : numéro, couleur, section, section alternative et type
+de conducteur s'écrivent sur **tous** les points de définition de la connexion ; s'il n'y en a pas, un point est posé
 sur son premier tronçon. Un numéro saisi ici devient manuel : la renumérotation le garde. Un point posé sur un
 tronçon commun à plusieurs connexions (dérivation) vaut pour toutes, comme sur le dessin.
 

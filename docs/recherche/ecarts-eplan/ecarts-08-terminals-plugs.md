@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : bornes et fiches
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 51 | 36 | 17 | 20 | 0 | 0 | 5 | 48 | 124 |
+| 52 | 35 | 17 | 20 | 0 | 0 | 4 | 48 | 124 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -16,7 +16,6 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 |---|---|---|---|---|---|
 | E-08-001 | Borne et bornier indépendants l'un de l'autre | partiel | ◐ | C | bornier sans borne possible ; borne hors d'un bornier écartée par décision (« Borne = appareil séparé », restes.md § d ; modele-de-donnees.md) |
 | E-08-002 | Jusqu'à 50 références d'article par borne et par bornier | partiel | ◐ | C | la borne principale porte l'article, la définition de bornier ses accessoires (en-tête de db/depot_borniers.py, db/nomenclature.py) ; plusieurs articles par borne non exposés dans la fenêtre de bornier |
-| E-08-007 | Type de potentiel par borne et par étage | partiel | ◐ | B | nature et rôle (N, PE) portés par le potentiel calculé ; aucun type de potentiel saisi par étage (aucune occurrence de `type_potentiel`) ; reportée (lot B1) : type de potentiel saisi par étage, à brancher sur le calcul des potentiels (nature N/PE) — plus d'une demi-journée |
 | E-08-008 | Logique des points de connexion (nombre de cibles, ponts admis, type de potentiel, transmission) | partiel | ◐ | B | points logiques du modèle de fonctions ; ni nombre de cibles ni transmission de potentiel paramétrables (db/depot_liaisons.py, en-tête : aucune fonction ne transmet le potentiel) ; reportée (lot B1) : logique des points de connexion paramétrable (nombre de cibles, transmission) — touche le modèle de fonctions |
 | E-08-010 | Import et export de borniers | partiel | ◐ | C | seulement l'échange XML du projet entier (db/depot_xml.py) ; rien de propre au bornier |
 | E-08-012 | Champs de la définition de bornier | partiel | ◐ | C | repère, structure, article et accessoires, propriétés libres ; pas de formulaires propres ni de tous les champs d'EPLAN |
@@ -67,6 +66,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 ## Présents (✅)
 
 - E-08-006 : Catégorie de borne (passage, sectionnable, diode…) lue par les rapports (propriété `categorie` des étages (passage, sectionnable, commutation, diode, fusible, terre, neutre, potentiel, capteur), tirée de l'article sinon saisie ; colonne de l'éditeur, champ `categorie` des collections `bornes`/`rangee`, comptes de `borniers` (db/depot_borniers.py `categorie_de`))
+- E-08-007 : Type de potentiel par borne et par étage (lot V5-1 : `type_potentiel` par étage, défaut tiré de la catégorie, type commun ou « indéfini », rôle donné au potentiel sans rôle, contrôle `borne.type_potentiel` (db/depot_borniers.py))
 - E-08-023 : Créer plusieurs bornes d'après un motif de numérotation (« + bornes » avec un motif (`L1;L2;N;PE`, `1-12`, `A1-A8`) : une borne par désignation (`ajouter_bornes(motif=)`, `--motif`, champ de l'éditeur))
 - E-08-028 : Permuter côté intérieur et côté extérieur (`permuter_cotes` (propriété `cotes_permutes`), `tableau bornier permuter`, bouton et clic droit de la fenêtre de bornier)
 - E-08-046 : Cinq types de ponts (général, fil, enfichable, à étrier, commutable) (`TYPES_PONT` = enfichable, à vis (à étrier), fil, général, commutable (migration 0060))

@@ -233,6 +233,8 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("schema.tension_bobine", "schema", E, "tension de bobine différente du potentiel", "Spulenspannung weicht vom Potenzial ab", "coil voltage differs from the potential"),
     _r("potentiel.contradiction", "schema", E, "potentiels contradictoires", "Widersprüchliche Potenziale", "contradictory potentials"),
     _r("potentiel.cles", "schema", A, "clés de potentiel incohérentes", "Unstimmige Potenzialschlüssel", "inconsistent potential keys"),
+    _r("borne.type_potentiel", "schema", A, "type de potentiel de borne contraire au potentiel", "Potenzialtyp der Klemme passt nicht zum Potenzial",
+       "terminal potential type does not match the potential"),
     _r("liaison.contradiction", "schema", E, "liaisons contradictoires", "Widersprüchliche Verbindungen", "contradictory connections"),
     _r("liaison.doublon", "schema", A, "liaison en double", "Doppelte Verbindung", "duplicate connection"),
     _r("unifilaire.doublon", "schema", E, "fonction représentée deux fois en unifilaire", "Funktion doppelt einpolig dargestellt", "function shown twice in single-line"),

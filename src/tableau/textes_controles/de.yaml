@@ -3150,3 +3150,15 @@ implantation.fil_machine.court: 'Draht {fil}: {longueur} mm, mit der Mindestlän
 cli.confection.machine: '{nom} ({libelle}): .{extension}, Länge {lmin:g} bis {lmax:g} mm, Querschnitt {smin:g} bis {smax:g} mm²'
 cli.confection.aucune: 'keine Drahtmaschine im Standard (routage.machines_fils)'
 cli.confection.ecrit: 'Drähte für {machine}: {fichier} ({n} Draht/Drähte, {octets} Bytes)'
+# --- Los V5-1: alternativer Querschnitt der Verbindung, Potenzialtyp der Klemmenetagen
+refus.borniers.type_potentiel: 'Unbekannter Potenzialtyp: {valeur} (erwartet: {liste} oder indefini)'
+borne.type_potentiel: 'Etage {repere} vom Typ {type} auf dem Potenzial {potentiel} mit der Rolle {role}'
+borne.type_potentiel.melange: 'Potenzial {potentiel}: Klemmenetagen mit unverträglichen Potenzialtypen ({liste})'
+cli.bornier.type_potentiel.fait: '{repere} Etage {niveau}: Potenzialtyp {type}'
+cli.bornier.type_potentiel.indefini: 'undefiniert'
+aide.bornier.modifier.-type_potentiel: "Potenzialtyp aller Etagen: L, N, PE, PEN, M, plus, moins, SH (leer: der der Kategorie)"
+aide.bornier.type-potentiel: "Potenzialtyp einer Klemmenetage: L, N, PE, PEN, M, plus, moins, SH"
+aide.bornier.type-potentiel.-type: "Potenzialtyp; indefini: der der Kategorie"
+aide.bornier.type-potentiel.-niveau: "Etage der Klemme (standardmässig alle Etagen)"
+aide.liaisons.modifier.-section_alternative: "alternativer Querschnitt / Durchmesser: 14 AWG, 250 kcmil (leer: gelöscht)"
+aide.liaisons.definir.-section_alternative: "alternativer Querschnitt / Durchmesser: 14 AWG, 250 kcmil"

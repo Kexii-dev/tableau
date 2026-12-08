@@ -229,7 +229,8 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                                             for li in p.lignes_liaison)
         if p.definitions_liaison:
             page["definitions_liaison"] = sorted(
-                f"@{d.x:g},{d.y:g}/" + "/".join(str(v) for v in (d.numero, d.couleur, d.section, d.type_conducteur) if v)
+                f"@{d.x:g},{d.y:g}/" + "/".join(str(v) for v in (d.numero, d.couleur, d.section, d.type_conducteur,
+                                                                           d.section_alternative) if v)
                 + (f"/paire {d.paire}" if d.paire else "") + ("/externe" if d.externe else "") + ("/auto" if d.automatique else "")
                 for d in p.definitions_liaison)
         if p.interruptions:  # la position d'une interruption ne se lit pas dans `interruptions` (clé seule)

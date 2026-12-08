@@ -3150,3 +3150,15 @@ implantation.fil_machine.court: 'wire {fil}: {longueur} mm, written at the minim
 cli.confection.machine: '{nom} ({libelle}): .{extension}, length {lmin:g} to {lmax:g} mm, cross-section {smin:g} to {smax:g} mm²'
 cli.confection.aucune: 'no wire machine in the standard (routage.machines_fils)'
 cli.confection.ecrit: 'wires for {machine}: {fichier} ({n} wire(s), {octets} bytes)'
+# --- lot V5-1: alternative cross-section of the connection, potential type of terminal levels
+refus.borniers.type_potentiel: 'unknown potential type: {valeur} (expected: {liste}, or indefini)'
+borne.type_potentiel: 'level {repere} of type {type} on potential {potentiel} with role {role}'
+borne.type_potentiel.melange: 'potential {potentiel}: terminal levels of incompatible types ({liste})'
+cli.bornier.type_potentiel.fait: '{repere} level {niveau}: potential type {type}'
+cli.bornier.type_potentiel.indefini: 'undefined'
+aide.bornier.modifier.-type_potentiel: "potential type of all levels: L, N, PE, PEN, M, plus, moins, SH (empty: the category's)"
+aide.bornier.type-potentiel: "potential type of a terminal level: L, N, PE, PEN, M, plus, moins, SH"
+aide.bornier.type-potentiel.-type: "potential type; indefini: the category's"
+aide.bornier.type-potentiel.-niveau: "level of the terminal (all levels by default)"
+aide.liaisons.modifier.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil (empty: cleared)"
+aide.liaisons.definir.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil"
