@@ -132,6 +132,8 @@ option are in `--help`.
 | `revision creer`, `figer`, `viser`, `montrer` | open, freeze and sign off a revision; list them |
 | `revision verifier`, `valider` | checked by and approved by, on a frozen revision or a page |
 | `revision pages`, `nuages`, `comparer` | page revisions, clouds, comparison of two revisions or two projects |
+| `revision decrire` | description and reason for change of a revised page |
+| `commentaire ajouter`, `lister`, `modifier`, `repondre`, `supprimer`, `importer` | review comments; `importer` takes over the annotations of a reviewed PDF |
 | `annuler`, `retablir`, `historique` | the undo stack (see [Undo and redo](16-annuler.md)) |
 | `rechercher`, `remplacer` | find a text in the project, replace it in a single undoable operation (see [Finding and replacing in the project](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | locks; `prendre --forcer` takes over someone else's, `nettoyer` clears the expired ones |

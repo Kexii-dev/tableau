@@ -478,6 +478,8 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
                            indice=rp.indice, base_indice=rp.base_indice, verifie_par=rp.verifie_par,
                            verifie_le=_iso(rp.verifie_le), valide_par=rp.valide_par, valide_le=_iso(rp.valide_le))
                 _json(ep, "champs", list(rp.champs or []))
+                _texte(ep, "description", rp.description)
+                _texte(ep, "motif", rp.motif)
             _json(e, "instantane", r.instantane)
             _json(e, "diff", r.diff)
 

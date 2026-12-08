@@ -514,6 +514,11 @@ class RevisionPage(Trace, Base):
     verifie_le: Mapped[date | None] = mapped_column()
     valide_par: Mapped[str | None] = mapped_column(String(120))
     valide_le: Mapped[date | None] = mapped_column()
+    description: Mapped[str | None] = mapped_column(Text)
+    """Description de la modification de cette page (« Beschreibung der Seitenänderung » d'EPLAN) ; vide : celle de
+    la révision du projet. Saisie au figeage ou après (données de révision modifiables, comme EPLAN)."""
+    motif: Mapped[str | None] = mapped_column(Text)
+    """Motif de la modification de cette page (« Änderungsgrund » d'EPLAN)."""
 
     revision: Mapped[Revision] = relationship(back_populates="pages")
     page_revisee: Mapped[object | None] = relationship("Page")
@@ -523,3 +528,8 @@ class RevisionPage(Trace, Base):
     @property
     def affichage(self) -> str:
         return self.indice or (f"({self.base_indice})" if self.base_indice else "(-)")
+
+    @property
+    def description_affichee(self) -> str:
+        """Description de la modification de la page, à défaut celle de la révision du projet."""
+        return self.description or self.revision.description

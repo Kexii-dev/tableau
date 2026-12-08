@@ -429,7 +429,7 @@ reperage.syntaxe.jetons_inconnus: "unknown tokens {liste} in syntaxe_produit (al
 reperage.syntaxe.repere_hors: "DT outside syntax {syntaxe_produit!r}"
 reperage.syntaxe.syntaxe_produit: "syntaxe_produit must contain {{lettre}} and {{n}} (outside the optional part)"
 reperage.syntaxe.syntaxe_produit_commence: "syntaxe_produit does not start with prefix {produit!r}"
-revision.format: "the format must contain {{majeur}} and {{mineur}}"
+revision.format: "the format must contain {{majeur}}, and at most {{mineur}} besides"
 revision.visa: "revision {valeur}: approval(s) {liste} missing"
 routage.liste.etat.non_routable: not routable
 routage.liste.etat.perime: out of date
@@ -1039,6 +1039,7 @@ refus.revisions_pages.signer: 'unknown step: {etape!r} (verifie or valide)'
 refus.revisions_pages.signer.2: '{quoi}: only a frozen revision can be checked and approved (freeze it first)'
 refus.revisions_pages.signer.3: '{quoi}: already {participe} by {deja}'
 refus.revisions_pages.signer.4: '{quoi}: check it before approving it'
+refus.revisions_pages.texte: "description or reason for change: {n} characters at most"
 refus.routage.page_implantation: 'page {nom_page}: page of type {type}, not a panel layout page'
 refus.routage.reglages: 'unknown routing setting: {k} ({liste})'
 refus.routage.reglages.2: 'routing: {k} must be positive'
@@ -1910,6 +1911,8 @@ cli.revision.diff.aucun: no diff
 cli.revision.diff.premiere: first frozen revision
 cli.revision.diff.resume: '{ajouts} addition(s), {modifications} change(s), {suppressions} deletion(s)'
 cli.revision.comparer.etat_courant: '{code} (current state)'
+cli.revision.motif: "reason: {motif}"
+cli.revision.decrire.fait: "page {page} ({indice}): {description}"
 cli.page.importer_dxf.calques_doubles: 'layer(s) {liste} of a tableau export imported: the page frame and title block are doubled (choose the layers)'
 cli.page.importer_dxf.cotes: '{n} dimension(s) or leader(s) exploded into graphic elements'
 cli.page.importer_dxf.hachures: '{n} hatch(es): solid → filled area, patterned → lines of the pattern'
@@ -2452,6 +2455,12 @@ aide.revision.comparer.-de: "start index (empty: the current state)"
 aide.revision.comparer.-a: "end index (empty: the current state)"
 aide.revision.comparer.-autre_projet: "compare with another project"
 aide.revision.comparer.-autre_profil: "profile of the other project (default: the same)"
+aide.revision.figer.-motif: "reason for change of the revised pages"
+aide.revision.decrire: "description and reason for change of a revised page"
+aide.revision.decrire.-page: "page (=A1+S01/1)"
+aide.revision.decrire.-indice: "revision concerned (default: the last frozen one)"
+aide.revision.decrire.-description: "description of the page modification (empty: that of the revision)"
+aide.revision.decrire.-motif: "reason for change (empty: cleared)"
 aide.exporter: "export according to an export template of the standard"
 aide.exporter.-structure: "structure filter (+S01)"
 aide.rapport: "reports as pages (forms of the standard)"
@@ -2578,6 +2587,7 @@ annulation.type.accessoire_implantation: Accessory
 annulation.type.bord_macro: Macro box
 annulation.type.page: Page
 annulation.type.autre: Object
+annulation.type.commentaire: "Comment"
 cli.annulation.annuler: 'Undone: {texte}'
 cli.annulation.retablir: 'Redone: {texte}'
 cli.annulation.pile_videe: 'undo list cleared up to this action'
@@ -2659,6 +2669,7 @@ refus.pages.copier_rapport: 'report page {page} is not copied: it comes from its
 refus.macros.inserer_macro.numeros: '{n} page number(s) for {pages} page(s) of the macro'
 api.page_proprietes: 'a page property expected: {liste}'
 api.texte: '{cle}: text expected'
+api.pages_revision: "pages: object {{page: {{description, motif}}}} expected"
 cli.page.modifier.modifiee: 'page {avant} → {apres}'
 cli.page.appareils_suivent: '  devices that follow: {liste}'
 cli.page.lot.entete: '{titre}: {n} page(s), {changees} changed, {conflits} conflict(s)'
@@ -2703,6 +2714,20 @@ aide.page.deplacer.-numeros: "number of each page, in the given order"
 aide.page.deplacer.-simuler: "preview of the target names, nothing is written"
 aide.page.copier.-appareils: "insert mode of the tags (default: renumbered if taken)"
 aide.page.deplacer.-sans_appareils: "the devices of the pages do not follow"
+aide.commentaire: "review comments on pages, import of the annotations of a reviewed PDF"
+aide.commentaire.ajouter: "place a comment on a page"
+aide.commentaire.ajouter.-x: "mm from the left edge"
+aide.commentaire.ajouter.-y: "mm from the top edge"
+aide.commentaire.ajouter.-points: "further vertices of a polygon: x,y;x,y"
+aide.commentaire.lister: "comments of the project"
+aide.commentaire.lister.-page: "limit to one page (=A1+S01/1)"
+aide.commentaire.modifier: "change the text or the review state of a comment"
+aide.commentaire.repondre: "reply to a comment"
+aide.commentaire.supprimer: "delete a comment, or all those of the project, of a page or of a state"
+aide.commentaire.supprimer.-tous: "all comments of the project"
+aide.commentaire.supprimer.-page: "those of this page (=A1+S01/1)"
+aide.commentaire.importer: "take over the annotations of a reviewed PDF as comments"
+aide.commentaire.importer.-remplacer: "first delete the comments imported from a PDF"
 
 # Find and replace, properties displayed next to the symbol (Display tab)
 refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste} or prop.<name>, each once'
@@ -2710,6 +2735,16 @@ refus.textes.valeur: 'symbol texts: {nom} expects {liste}'
 refus.recherche.terme: 'find: the search term is empty'
 refus.recherche.categories: 'find: unknown categories {inconnues} (expected: {liste})'
 refus.recherche.resultat: 'replace: unknown result {id}'
+refus.commentaires.texte: "comment text: {n} characters at most"
+refus.commentaires.texte_vide: "comment without text: enter a text"
+refus.commentaires.statut: "unknown review state: {statut} ({liste})"
+refus.commentaires.nombre: "comment: {nom} must be a number (mm)"
+refus.commentaires.polygone: "polygon comment: at least three vertices, [[x, y], …] in mm"
+refus.commentaires.forme: "unknown comment shape: {forme} ({liste})"
+refus.commentaires.taille: "rectangle comment: positive width and height"
+refus.commentaires.pdf_extra: "import of PDF comments: install the \"pdf\" extra (pypdf)"
+refus.commentaires.pdf_illisible: "unreadable PDF: {erreur}"
+refus.commentaires.inconnu: "unknown comment: {ident}"
 recherche.refus.revision_figee: 'frozen revision: it no longer changes'
 recherche.refus.revision_ouverte: 'revision: its description is set in Project › Revisions'
 recherche.refus.page_rapport: 'report page: named by its report'
@@ -2786,6 +2821,22 @@ aide.structure.supprimer.-simuler: "with --inutilises: list them without deletin
 aide.structure.deplacer: "move an identifier to a position among those of its aspect (1: first)"
 aide.structure.trier: "sort the identifiers by code (natural order: A2 before A10)"
 aide.structure.trier.-aspect: "==, =, ++, +, & or #; default: all"
+cli.commentaire.forme.texte: "text"
+cli.commentaire.forme.rectangle: "rectangle"
+cli.commentaire.forme.polygone: "polygon"
+cli.commentaire.statut.aucun: "no state"
+cli.commentaire.statut.en_cours: "in progress"
+cli.commentaire.statut.accepte: "accepted"
+cli.commentaire.statut.rejete: "rejected"
+cli.commentaire.statut.annule: "cancelled"
+cli.commentaire.statut.termine: "completed"
+cli.commentaire.introuvable: "no comment starts with {id}"
+cli.commentaire.ambigu: "several comments start with {id}: give more characters"
+cli.commentaire.ajoute: "comment {id} placed on {page}"
+cli.commentaire.aucun: "no comments"
+cli.commentaire.supprimer.quoi: "give a comment identifier, or --tous, --page, --statut"
+cli.commentaire.supprimes: "{n} comment(s) deleted"
+cli.commentaire.importes: "{importes} comment(s) imported, {sautes} already imported, {hors_projet} outside the project pages, {supprimes} replaced"
 refus.implantation.portee: 'unknown area scope « {valeur} »: {liste}'
 refus.implantation.regler_zone: '{designation} is not a restricted area'
 refus.implantation.zone_verrouillee: '{nom}: placement refused in the locked area {designation} (area restricted for placement)'

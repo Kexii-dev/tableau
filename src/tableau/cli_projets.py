@@ -3581,7 +3581,7 @@ def cmd_revision_figer(session, args) -> int:
 
     p = _projet(session, args)
     r = revision_par_indice(p)
-    constats = figer_revision(session, r)
+    constats = figer_revision(session, r, motif=args.motif)
     print(tr("cli.revision.figer.figee", indice=r.indice or r.numero, resume=resume_diff(r.diff)))
     if r.pages:
         print(tr("cli.revision.figer.pages", n=len(r.pages), liste=", ".join(f"{e.nom} {e.affichage}" for e in r.pages)))
@@ -3617,7 +3617,9 @@ def cmd_revision_montrer(session, args) -> int:
         if r.pages and args.indice:
             for e in r.pages:
                 print(tr("cli.revision.montrer.page", page=e.nom, indice=e.affichage)
-                      + (f"{deux_points()}{', '.join(e.champs)}" if e.champs else ""))
+                      + (f"{deux_points()}{', '.join(e.champs)}" if e.champs else "")
+                      + (f"  « {e.description} »" if e.description else "")
+                      + (f"  ({tr('cli.revision.motif', motif=e.motif)})" if e.motif else ""))
         if r.diff and args.indice:
             for cle in ("ajoutes", "modifies", "supprimes"):
                 for d in r.diff.get(cle, []):
@@ -3688,8 +3690,127 @@ def cmd_revision_pages(session, args) -> int:
             r = e.revision
             sig = "".join(f", {traduit(nom)} {texte_signature(par, le)}" for nom, par, le in (
                 (msg("cli.revision.verifiee"), e.verifie_par, e.verifie_le), (msg("cli.revision.validee"), e.valide_par, e.valide_le)) if par)
-            print(f"  {e.affichage}  " + tr("cli.revision.pages.revision", indice=r.indice or r.numero) + f"  {r.date_revision}  {r.description}"
+            print(f"  {e.affichage}  " + tr("cli.revision.pages.revision", indice=r.indice or r.numero) + f"  {r.date_revision}  {e.description_affichee}"
+                  + (f"  ({tr('cli.revision.motif', motif=e.motif)})" if e.motif else "")
                   + (f"  [{', '.join(e.champs)}]" if e.champs else "") + sig)
+    return 0
+
+
+@_ecrire
+def cmd_revision_decrire(session, args) -> int:
+    """Description et motif de la modification d'une page dans une révision figée (« Revisionsdaten nachbearbeiten »
+    d'EPLAN) ; droit `revision.figer`."""
+    from tableau.db.revisions_pages import modifier_donnees_page
+
+    r, page = _revision_et_page(session, args)
+    e = modifier_donnees_page(session, r, page, args.description, args.motif)
+    print(tr("cli.revision.decrire.fait", page=e.nom, indice=e.affichage, description=e.description_affichee)
+          + (f"  ({tr('cli.revision.motif', motif=e.motif)})" if e.motif else ""))
+    return 0
+
+
+# --- commentaires ------------------------------------------------------------------------------
+
+
+_FORMES_COMMENTAIRE = {"texte": "cli.commentaire.forme.texte", "rectangle": "cli.commentaire.forme.rectangle",
+                       "polygone": "cli.commentaire.forme.polygone"}
+_STATUTS_COMMENTAIRE = {"aucun": "cli.commentaire.statut.aucun", "en_cours": "cli.commentaire.statut.en_cours",
+                        "accepte": "cli.commentaire.statut.accepte", "rejete": "cli.commentaire.statut.rejete",
+                        "annule": "cli.commentaire.statut.annule", "termine": "cli.commentaire.statut.termine"}
+
+
+def _commentaire_ligne(c) -> str:
+    from tableau.db.commentaires import en_dict
+
+    d = en_dict(c)
+    ligne = (f"{d['id'][:8]}  {d['page_nom']}  {tr(_FORMES_COMMENTAIRE[d['forme']])}  {d['auteur']}  "
+             f"[{tr(_STATUTS_COMMENTAIRE[d['statut']])}]  {d['texte']}")
+    for rep in d["reponses"]:
+        ligne += f"\n    ↳ {rep['auteur']} {rep['le'][:16]}{deux_points()}{rep['texte']}"
+    return ligne
+
+
+def _commentaire(session, args):
+    from tableau.db.commentaires import commentaires
+
+    projet = _projet(session, args)
+    trouves = [c for c in commentaires(session, projet) if str(c.id).startswith(args.id)]
+    if len(trouves) != 1:
+        raise ValueError(msg("cli.commentaire.introuvable" if not trouves else "cli.commentaire.ambigu", id=args.id))
+    return trouves[0]
+
+
+@_ecrire
+def cmd_commentaire_ajouter(session, args) -> int:
+    from tableau.db.commentaires import ajouter_commentaire
+    from tableau.db.depot_schemas import page_par_nom
+
+    projet = _projet(session, args)
+    points = [[float(v) for v in p.split(",")] for p in args.points.split(";")] if args.points else None
+    c = ajouter_commentaire(session, page_par_nom(session, projet, args.page), args.texte, args.x, args.y, args.forme,
+                            args.largeur, args.hauteur, points, args.statut)
+    print(tr("cli.commentaire.ajoute", id=str(c.id)[:8], page=args.page))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_lister(session, args) -> int:
+    from tableau.db.commentaires import commentaires
+    from tableau.db.depot_schemas import page_par_nom
+
+    projet = _projet(session, args)
+    page = page_par_nom(session, projet, args.page) if args.page else None
+    liste = commentaires(session, projet, page, args.statut)
+    if not liste:
+        print(tr("cli.commentaire.aucun"))
+    for c in liste:
+        print(_commentaire_ligne(c))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_modifier(session, args) -> int:
+    from tableau.db.commentaires import modifier_commentaire
+
+    c = modifier_commentaire(session, _commentaire(session, args), args.texte, args.statut)
+    print(_commentaire_ligne(c))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_repondre(session, args) -> int:
+    from tableau.db.commentaires import repondre
+
+    print(_commentaire_ligne(repondre(session, _commentaire(session, args), args.texte)))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_supprimer(session, args) -> int:
+    from tableau.db.commentaires import supprimer_commentaire, supprimer_commentaires
+    from tableau.db.depot_schemas import page_par_nom
+
+    if args.id:
+        supprimer_commentaire(session, _commentaire(session, args))
+        n = 1
+    elif args.tous or args.statut or args.page:
+        projet = _projet(session, args)
+        n = supprimer_commentaires(session, projet, page_par_nom(session, projet, args.page) if args.page else None, args.statut)
+    else:
+        raise ValueError(msg("cli.commentaire.supprimer.quoi"))
+    print(tr("cli.commentaire.supprimes", n=n))
+    return 0
+
+
+@_ecrire
+def cmd_commentaire_importer(session, args) -> int:
+    """Annotations d'un PDF relu → commentaires (« Kommentare importieren » d'EPLAN)."""
+    from pathlib import Path
+
+    from tableau.db.commentaires import importer_pdf
+
+    r = importer_pdf(session, _projet(session, args), Path(args.fichier).read_bytes(), args.remplacer)
+    print(tr("cli.commentaire.importes", **r))
     return 0
 
 
@@ -5386,7 +5507,16 @@ def ajouter_commandes(s) -> None:
     x = rev.add_parser("figer", help="figer la révision ouverte")
     x.add_argument("profil")
     x.add_argument("projet")
+    x.add_argument("--motif", help="motif de la modification des pages révisées")
     x.set_defaults(fn=cmd_revision_figer, ecrit=True)
+    x = rev.add_parser("decrire", help="description et motif de la modification d'une page révisée")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("page", help="page (=A1+S01/1)")
+    x.add_argument("--indice", help="révision visée (défaut : la dernière figée)")
+    x.add_argument("--description", help="description de la modification de la page (vide : celle de la révision)")
+    x.add_argument("--motif", help="motif de la modification (vide : effacé)")
+    x.set_defaults(fn=cmd_revision_decrire, ecrit=True)
     x = rev.add_parser("viser", help="apposer un visa (établi, vérifié…) sur une révision (--indice ; défaut : la dernière)")
     for a in ("profil", "projet", "etape"):
         x.add_argument(a)
@@ -5427,6 +5557,48 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--autre-projet", help="comparer avec un autre projet")
     x.add_argument("--autre-profil", help="profil de l'autre projet (défaut : le même)")
     x.set_defaults(fn=cmd_revision_comparer)
+
+    com = s.add_parser("commentaire", help="commentaires de relecture des pages, import des annotations d'un PDF relu").add_subparsers(dest="action", required=True)
+    x = com.add_parser("ajouter", help="poser un commentaire sur une page")
+    for a in ("profil", "projet", "page", "texte"):
+        x.add_argument(a)
+    x.add_argument("--forme", default="texte", choices=["texte", "rectangle", "polygone"])
+    x.add_argument("--x", type=float, default=20.0, help="mm depuis le bord gauche")
+    x.add_argument("--y", type=float, default=20.0, help="mm depuis le bord haut")
+    x.add_argument("--largeur", type=float)
+    x.add_argument("--hauteur", type=float)
+    x.add_argument("--points", help="sommets suivants d'un polygone : x,y;x,y")
+    x.add_argument("--statut", default="aucun", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_ajouter, ecrit=True)
+    x = com.add_parser("lister", help="commentaires du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--page", help="limiter à une page (=A1+S01/1)")
+    x.add_argument("--statut", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_lister)
+    x = com.add_parser("modifier", help="changer le texte ou l'état de relecture d'un commentaire")
+    for a in ("profil", "projet", "id"):
+        x.add_argument(a)
+    x.add_argument("--texte")
+    x.add_argument("--statut", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_modifier, ecrit=True)
+    x = com.add_parser("repondre", help="répondre à un commentaire")
+    for a in ("profil", "projet", "id", "texte"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_commentaire_repondre, ecrit=True)
+    x = com.add_parser("supprimer", help="supprimer un commentaire, ou tous ceux du projet, d'une page ou d'un état")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("id", nargs="?")
+    x.add_argument("--tous", action="store_true", help="tous les commentaires du projet")
+    x.add_argument("--page", help="ceux de cette page (=A1+S01/1)")
+    x.add_argument("--statut", choices=["aucun", "en_cours", "accepte", "rejete", "annule", "termine"])
+    x.set_defaults(fn=cmd_commentaire_supprimer, ecrit=True)
+    x = com.add_parser("importer", help="reprendre les annotations d'un PDF relu comme commentaires")
+    for a in ("profil", "projet", "fichier"):
+        x.add_argument(a)
+    x.add_argument("--remplacer", action="store_true", help="supprimer d'abord les commentaires importés d'un PDF")
+    x.set_defaults(fn=cmd_commentaire_importer, ecrit=True)
 
     x = s.add_parser("exporter", help="exporter selon un gabarit d'export du standard")
     for a in ("profil", "projet", "gabarit"):

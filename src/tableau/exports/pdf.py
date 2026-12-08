@@ -35,6 +35,9 @@ dossier des documents (`documents/` du dossier du profil, ou celui donné) sans 
 n'est lu que si l'appelant le permet (ligne de commande), jamais par l'API. Un document introuvable garde son lien et
 est signalé.
 
+**Relecture** (commentaires d'EPLAN) : chaque page du PDF porte l'identifiant de sa page (`/PieceInfo /Tableau`) ;
+`tableau.db.commentaires.importer_pdf` reprend les annotations d'un relecteur comme commentaires, page par page.
+
 **PDF/A** (« Archivierungsformat PDF/A » d'EPLAN : `pdfa`) : PDF/A-2b, polices incorporées, profil ICC sRGB, métadonnées
 XMP (`tableau.exports.pdfa`) ; comme EPLAN, les documents liés ne sont pas copiés dans ce format.
 """
@@ -127,6 +130,7 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
     (document copié à côté du PDF) ou `None` pour garder le lien tel quel (`exporter_pdf_documents`). `pdfa` : PDF/A-2b
     pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN, `tableau.exports.pdfa`)."""
     from tableau.db.depot_projets import lire_structure
+    from tableau.db.commentaires import marquer_page_pdf
     from tableau.db.depot_schemas import calculer_schema, nom_page
     from tableau.schemas.rendu import rendre_page
 
@@ -156,6 +160,7 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
         rang = len(sortie.pages)
         for p in lecteur.pages:
             sortie.add_page(p)
+        marquer_page_pdf(sortie.pages[rang], page.id)  # l'import des commentaires du PDF relu retrouve la page
         rangs.setdefault(nom_page(page), rang)
         rangs_id.setdefault(page.id, rang)
         tailles[rang] = _dimensions(svg)

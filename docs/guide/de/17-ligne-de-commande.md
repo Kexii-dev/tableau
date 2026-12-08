@@ -132,6 +132,8 @@ Optionen stehen in `--help`.
 | `revision creer`, `figer`, `viser`, `montrer` | eine Revision eröffnen, abschliessen und mit Visum versehen; die Revisionen auflisten |
 | `revision verifier`, `valider` | geprüft von und freigegeben von, auf einer abgeschlossenen Revision oder einer Seite |
 | `revision pages`, `nuages`, `comparer` | Seitenrevisionen, Revisionswolken, Vergleich zweier Revisionen oder zweier Projekte |
+| `revision decrire` | Beschreibung und Änderungsgrund einer revidierten Seite |
+| `commentaire ajouter`, `lister`, `modifier`, `repondre`, `supprimer`, `importer` | Kommentare; `importer` übernimmt die Kommentare eines geprüften PDF |
 | `annuler`, `retablir`, `historique` | der Rückgängig-Stapel (siehe [Rückgängig und Wiederherstellen](16-annuler.md)) |
 | `rechercher`, `remplacer` | Text im Projekt suchen und in einem einzigen rückgängig machbaren Vorgang ersetzen (siehe [Im Projekt suchen und ersetzen](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | die Sperren; `prendre --forcer` übernimmt die eines anderen, `nettoyer` löscht die abgelaufenen |

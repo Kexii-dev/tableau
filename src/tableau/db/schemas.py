@@ -113,6 +113,9 @@ class Page(_Structure, Trace, Base):
     definitions: Mapped[list[DefinitionPotentiel]] = relationship(back_populates="page", cascade="all, delete-orphan")
     definitions_liaison: Mapped[list[DefinitionLiaison]] = relationship(back_populates="page", cascade="all, delete-orphan")
     objets: Mapped[list[ObjetGraphique]] = relationship(back_populates="page", cascade="all, delete-orphan")
+    commentaires: Mapped[list[Commentaire]] = relationship(back_populates="page", cascade="all, delete-orphan",
+                                                         order_by="Commentaire.cree_le")
+    """Commentaires de relecture posés sur la page (`tableau.db.commentaires`)."""
     boites_noires: Mapped[list[BoiteNoire]] = relationship(back_populates="page", cascade="all, delete-orphan")
     definitions_cable: Mapped[list[DefinitionCable]] = relationship(back_populates="page", cascade="all, delete-orphan")
     blindages: Mapped[list[Blindage]] = relationship(back_populates="page", cascade="all, delete-orphan")
@@ -567,6 +570,49 @@ class ObjetGraphique(Trace, Base):
         if self.type == "ligne":
             return [(self.x, self.y), (self.x2 or self.x, self.y2 or self.y)]
         return [(self.x, self.y), *((float(p[0]), float(p[1])) for p in (self.points or []))]
+
+
+FORMES_COMMENTAIRE = ("texte", "rectangle", "polygone")
+"""Formes d'un commentaire, comme EPLAN : texte (une bulle à un point), rectangle, polygone."""
+
+STATUTS_COMMENTAIRE = ("aucun", "en_cours", "accepte", "rejete", "annule", "termine")
+"""États de relecture d'un commentaire, les six d'EPLAN (« ReviewStateType » : None, InProgress, Accepted,
+Rejected, Cancelled, Completed)."""
+
+
+class Commentaire(Trace, Base):
+    """Commentaire de relecture posé sur une page (« Kommentar » d'EPLAN) : texte, rectangle ou polygone, avec son
+    auteur, son état de relecture et ses réponses. Il ne fait pas partie du schéma : ni nuage de révision, ni
+    instantané, ni macro, ni rapport ; une page supprimée l'emporte. Création et modification : `cree_le`,
+    `modifie_le` de `Trace` (« Erstellungsdatum », « Änderungsdatum »).
+
+    `x`, `y` : point du commentaire (coin haut gauche d'un rectangle, premier sommet d'un polygone) en mm sur la page ;
+    `largeur`, `hauteur` : boîte d'un rectangle ; `points` : sommets suivants d'un polygone (`[[x, y], …]`)."""
+
+    __tablename__ = "commentaire"
+    __table_args__ = (CheckConstraint("forme IN ('texte', 'rectangle', 'polygone')", name="ck_commentaire_forme"),
+                      CheckConstraint("statut IN ('aucun', 'en_cours', 'accepte', 'rejete', 'annule', 'termine')",
+                                      name="ck_commentaire_statut"))
+
+    page_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("page.id", ondelete="CASCADE"), index=True)
+    forme: Mapped[str] = mapped_column(String(20), default="texte")
+    x: Mapped[float] = mapped_column(Float)
+    y: Mapped[float] = mapped_column(Float)
+    largeur: Mapped[float | None] = mapped_column(Float)
+    hauteur: Mapped[float | None] = mapped_column(Float)
+    points: Mapped[list | None] = mapped_column()
+    texte: Mapped[str] = mapped_column(Text, default="")
+    auteur: Mapped[str] = mapped_column(String(120))
+    """Auteur (« Autor » d'EPLAN) : initiales de l'utilisateur qui l'a posé, ou auteur de l'annotation PDF importée."""
+    statut: Mapped[str] = mapped_column(String(20), default="aucun")
+    reponses: Mapped[list] = mapped_column(default=list)
+    """Réponses, dans l'ordre : `[{"auteur", "le" (date et heure ISO), "texte"}]`."""
+    origine: Mapped[str | None] = mapped_column(String(20))
+    """`pdf` : importé des annotations d'un PDF relu ; vide : posé dans tableau."""
+    cle_import: Mapped[str | None] = mapped_column(String(200))
+    """Identité de l'annotation PDF importée (son nom `/NM`, à défaut son contenu) : un second import la saute."""
+
+    page: Mapped[Page] = relationship(back_populates="commentaires")
 
 
 TYPES_OBJET_IMPLANTATION = ("armoire", "plaque", "rail", "goulotte", "porte", "decoupe", "chemin", "zone_interdite", "entree_cable",

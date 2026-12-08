@@ -430,7 +430,7 @@ reperage.syntaxe.jetons_inconnus: 'jetons inconnus {liste} dans syntaxe_produit 
 reperage.syntaxe.repere_hors: repère hors syntaxe {syntaxe_produit!r}
 reperage.syntaxe.syntaxe_produit: syntaxe_produit doit contenir {{lettre}} et {{n}} (hors partie optionnelle)
 reperage.syntaxe.syntaxe_produit_commence: syntaxe_produit ne commence pas par le préfixe {produit!r}
-revision.format: le format doit contenir {{majeur}} et {{mineur}}
+revision.format: le format doit contenir {{majeur}}, et en plus {{mineur}} seulement
 revision.visa: 'révision {valeur} : visa(s) {liste} manquant(s)'
 routage.liste.etat.non_routable: non routable
 routage.liste.etat.perime: périmé
@@ -1040,6 +1040,7 @@ refus.revisions_pages.signer: 'étape inconnue : {etape!r} (verifie ou valide)'
 refus.revisions_pages.signer.2: '{quoi} : seule une révision figée se vérifie et se valide (la figer d''abord)'
 refus.revisions_pages.signer.3: '{quoi} : déjà {participe} par {deja}'
 refus.revisions_pages.signer.4: '{quoi} : la vérifier avant de la valider'
+refus.revisions_pages.texte: "description ou motif de modification : {n} caractères au plus"
 refus.routage.page_implantation: 'page {nom_page} : page de type {type}, pas une page d''implantation'
 refus.routage.reglages: 'réglage de routage inconnu : {k} ({liste})'
 refus.routage.reglages.2: 'routage : {k} positif attendu'
@@ -1911,6 +1912,8 @@ cli.revision.diff.aucun: aucun diff
 cli.revision.diff.premiere: première révision figée
 cli.revision.diff.resume: '{ajouts} ajout(s), {modifications} modification(s), {suppressions} suppression(s)'
 cli.revision.comparer.etat_courant: '{code} (état courant)'
+cli.revision.motif: "motif : {motif}"
+cli.revision.decrire.fait: "page {page} ({indice}) : {description}"
 cli.page.importer_dxf.calques_doubles: 'calque(s) {liste} d''un export de tableau importé(s) : le cadre et le cartouche de la page sont doublés (choisir les calques)'
 cli.page.importer_dxf.cotes: '{n} cote(s) ou renvoi(s) éclaté(s) en éléments graphiques'
 cli.page.importer_dxf.hachures: '{n} hachure(s) : pleine → surface remplie, à motif → lignes du motif'
@@ -2453,6 +2456,12 @@ aide.revision.comparer.-de: "indice de départ (vide : l'état courant)"
 aide.revision.comparer.-a: "indice d'arrivée (vide : l'état courant)"
 aide.revision.comparer.-autre_projet: "comparer avec un autre projet"
 aide.revision.comparer.-autre_profil: "profil de l'autre projet (défaut : le même)"
+aide.revision.figer.-motif: "motif de la modification des pages révisées"
+aide.revision.decrire: "description et motif de la modification d'une page révisée"
+aide.revision.decrire.-page: "page (=A1+S01/1)"
+aide.revision.decrire.-indice: "révision visée (défaut : la dernière figée)"
+aide.revision.decrire.-description: "description de la modification de la page (vide : celle de la révision)"
+aide.revision.decrire.-motif: "motif de la modification (vide : effacé)"
 aide.exporter: "exporter selon un gabarit d'export du standard"
 aide.exporter.-structure: "filtre de structure (+S01)"
 aide.rapport: "rapports en pages (formulaires du standard)"
@@ -2579,6 +2588,7 @@ annulation.type.accessoire_implantation: Accessoire
 annulation.type.bord_macro: Bord de macro
 annulation.type.page: Page
 annulation.type.autre: Objet
+annulation.type.commentaire: "Commentaire"
 cli.annulation.annuler: 'Annulé : {texte}'
 cli.annulation.retablir: 'Rétabli : {texte}'
 cli.annulation.pile_videe: 'pile d''annulation vidée jusqu''à cette opération'
@@ -2660,6 +2670,7 @@ refus.pages.copier_rapport: 'la page de rapport {page} ne se copie pas : elle na
 refus.macros.inserer_macro.numeros: '{n} numéro(s) de page pour {pages} page(s) de la macro'
 api.page_proprietes: 'une propriété de page attendue : {liste}'
 api.texte: '{cle} : texte attendu'
+api.pages_revision: "pages : objet {{page: {{description, motif}}}} attendu"
 cli.page.modifier.modifiee: 'page {avant} → {apres}'
 cli.page.appareils_suivent: '  appareils qui suivent : {liste}'
 cli.page.lot.entete: '{titre} : {n} page(s), {changees} changée(s), {conflits} conflit(s)'
@@ -2704,6 +2715,20 @@ aide.page.deplacer.-numeros: "numéro de chaque page, dans l'ordre donné"
 aide.page.deplacer.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
 aide.page.copier.-appareils: "mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)"
 aide.page.deplacer.-sans_appareils: "les appareils des pages ne suivent pas"
+aide.commentaire: "commentaires de relecture des pages, import des annotations d'un PDF relu"
+aide.commentaire.ajouter: "poser un commentaire sur une page"
+aide.commentaire.ajouter.-x: "mm depuis le bord gauche"
+aide.commentaire.ajouter.-y: "mm depuis le bord haut"
+aide.commentaire.ajouter.-points: "sommets suivants d'un polygone : x,y;x,y"
+aide.commentaire.lister: "commentaires du projet"
+aide.commentaire.lister.-page: "limiter à une page (=A1+S01/1)"
+aide.commentaire.modifier: "changer le texte ou l'état de relecture d'un commentaire"
+aide.commentaire.repondre: "répondre à un commentaire"
+aide.commentaire.supprimer: "supprimer un commentaire, ou tous ceux du projet, d'une page ou d'un état"
+aide.commentaire.supprimer.-tous: "tous les commentaires du projet"
+aide.commentaire.supprimer.-page: "ceux de cette page (=A1+S01/1)"
+aide.commentaire.importer: "reprendre les annotations d'un PDF relu comme commentaires"
+aide.commentaire.importer.-remplacer: "supprimer d'abord les commentaires importés d'un PDF"
 
 # Rechercher et remplacer (« Suchen », « Ersetzen » d'EPLAN), propriétés affichées près du symbole (« Anzeige »)
 refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste} ou prop.<nom>, chacune une fois'
@@ -2711,6 +2736,16 @@ refus.textes.valeur: 'textes du symbole : {nom} attend {liste}'
 refus.recherche.terme: 'rechercher : le terme cherché est vide'
 refus.recherche.categories: 'rechercher : catégories inconnues {inconnues} (attendu : {liste})'
 refus.recherche.resultat: 'remplacer : résultat inconnu {id}'
+refus.commentaires.texte: "texte de commentaire : {n} caractères au plus"
+refus.commentaires.texte_vide: "commentaire sans texte : saisir un texte"
+refus.commentaires.statut: "état de relecture inconnu : {statut} ({liste})"
+refus.commentaires.nombre: "commentaire : {nom} doit être un nombre (mm)"
+refus.commentaires.polygone: "commentaire en polygone : trois sommets au moins, [[x, y], …] en mm"
+refus.commentaires.forme: "forme de commentaire inconnue : {forme} ({liste})"
+refus.commentaires.taille: "commentaire en rectangle : largeur et hauteur positives"
+refus.commentaires.pdf_extra: "import des commentaires d'un PDF : installer l'extra « pdf » (pypdf)"
+refus.commentaires.pdf_illisible: "PDF illisible : {erreur}"
+refus.commentaires.inconnu: "commentaire inconnu : {ident}"
 recherche.refus.revision_figee: 'révision figée : elle ne change plus'
 recherche.refus.revision_ouverte: 'révision : sa description se règle dans Projet › Révisions'
 recherche.refus.page_rapport: 'page de rapport : nommée par son rapport'
@@ -2787,6 +2822,22 @@ aide.structure.supprimer.-simuler: "avec --inutilises : les lister sans les supp
 aide.structure.deplacer: "placer un repère à un rang parmi ceux de son aspect (1 : premier)"
 aide.structure.trier: "trier les repères par code (ordre naturel : A2 avant A10)"
 aide.structure.trier.-aspect: "==, =, ++, +, & ou # ; défaut : tous"
+cli.commentaire.forme.texte: "texte"
+cli.commentaire.forme.rectangle: "rectangle"
+cli.commentaire.forme.polygone: "polygone"
+cli.commentaire.statut.aucun: "sans état"
+cli.commentaire.statut.en_cours: "en cours"
+cli.commentaire.statut.accepte: "accepté"
+cli.commentaire.statut.rejete: "rejeté"
+cli.commentaire.statut.annule: "annulé"
+cli.commentaire.statut.termine: "terminé"
+cli.commentaire.introuvable: "aucun commentaire ne commence par {id}"
+cli.commentaire.ambigu: "plusieurs commentaires commencent par {id} : donner plus de caractères"
+cli.commentaire.ajoute: "commentaire {id} posé sur {page}"
+cli.commentaire.aucun: "aucun commentaire"
+cli.commentaire.supprimer.quoi: "donner l'identifiant d'un commentaire, ou --tous, --page, --statut"
+cli.commentaire.supprimes: "{n} commentaire(s) supprimé(s)"
+cli.commentaire.importes: "{importes} commentaire(s) importé(s), {sautes} déjà importé(s), {hors_projet} hors des pages du projet, {supprimes} remplacé(s)"
 refus.implantation.portee: 'portée de zone « {valeur} » inconnue : {liste}'
 refus.implantation.regler_zone: '{designation} n''est pas une zone interdite'
 refus.implantation.zone_verrouillee: '{nom} : placement refusé dans la zone verrouillée {designation} (zone interdite au placement)'

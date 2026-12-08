@@ -1219,3 +1219,19 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .re-liste .r-champ, .re-liste .r-page { font-size: var(--t-xs); color: var(--texte-2); }
 .re-liste .r-valeur { flex-basis: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .re-liste .non-modifiable .r-valeur { color: var(--texte-2); font-style: italic; }
+
+/* Commentaires de relecture (Kommentare d'EPLAN) : dessinés par l'éditeur par-dessus la page, jamais imprimés. */
+#page g.commentaires .commentaire { cursor: pointer; }
+#page g.commentaires { --com-zone: rgb(255 170 0 / .08); --com-trait: #c77700; --com-bulle: #ffb020; --com-bord: #8a5200;
+  --com-ok: #7cc47f; --com-ok-bord: #2e6b31; --com-clos: #b9b9b9; --com-clos-bord: #666; }
+#page g.commentaires .commentaire-forme { fill: var(--com-zone); stroke: var(--com-trait); stroke-width: .35; stroke-dasharray: 2 1; }
+#page g.commentaires .commentaire-bulle { fill: var(--com-bulle); stroke: var(--com-bord); stroke-width: .25; }
+#page g.commentaires .statut-accepte .commentaire-bulle,
+#page g.commentaires .statut-termine .commentaire-bulle { fill: var(--com-ok); stroke: var(--com-ok-bord); }
+#page g.commentaires .statut-rejete .commentaire-bulle,
+#page g.commentaires .statut-annule .commentaire-bulle { fill: var(--com-clos); stroke: var(--com-clos-bord); }
+#page g.commentaires .commentaire.surligne .commentaire-bulle,
+#page g.commentaires .commentaire.surligne .commentaire-forme { stroke: var(--selection); stroke-width: .8; }
+.liste-commentaires { max-height: 50vh; overflow: auto; }
+.liste-commentaires li { cursor: pointer; padding: 2px 4px; white-space: pre-wrap; }
+.liste-commentaires li:hover, .liste-commentaires li:focus { background: var(--survol); }

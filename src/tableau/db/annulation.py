@@ -83,7 +83,7 @@ TYPES_PAGE = {"placement_symbole": "placement", "symbole_liaison": "liaison", "l
               "objet_graphique": "objet", "boite_noire": "boite_noire", "point_appareil": "point_appareil",
               "definition_cable": "definition_cable", "blindage": "blindage", "placement_implantation": "implantation",
               "objet_implantation": "objet_implantation", "accessoire_implantation": "accessoire_implantation",
-              "bord_macro": "bord_macro", "page": "page"}
+              "bord_macro": "bord_macro", "commentaire": "commentaire", "page": "page"}
 """Tables des objets d'une page (et la page) → type d'objet de l'éditeur (`sel_<type>` de ses textes)."""
 
 
