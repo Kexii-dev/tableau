@@ -2573,6 +2573,7 @@ async function appelApi(chemin, options = {}) {
     e.cible_id = corps?.cible_id ?? null;
     e.utilisateur = corps?.utilisateur ?? null;
     e.existe = !!corps?.existe;  // écriture dans le profil : déjà dans le fichier, à confirmer (409)
+    e.utilise = corps?.utilise ?? null;  // gestion des articles : projets qui emploient l'article, à confirmer (409)
     throw e;
   }
   return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();

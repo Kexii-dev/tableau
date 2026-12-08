@@ -87,6 +87,9 @@ bibliotheque.composition: "an assembly does not contain itself"
 bibliotheque.definition.point_avec: "point with `conducteur` without `nature_conducteurs`"
 bibliotheque.definition.role_absent: "role {nature_conducteurs}/{conducteur} missing from the standard"
 bibliotheque.doublon: "{quoi}: duplicated"
+bibliotheque.masque_inconnu: 'hidden part {cle} unknown to the library (masques in articles/atelier.yaml): ignored'
+bibliotheque.surcharge_sans_original: 'override of {cle}: the original ({origine}) is no longer defined; the override remains the part'
+bibliotheque.surcharge_original_modifie: 'override of {cle}: the original ({origine}) has changed since; the override still wins (review it, or revert to the original)'
 bibliotheque.fiche.broche_designation: "pin {nom} without designation"
 bibliotheque.fiche.broche_double: "pin {d} duplicated"
 bibliotheque.fiche.broche_hors: "pin outside a plug (no plug definition)"
@@ -1323,6 +1326,10 @@ cli.biblio.step.modele: '{chemin}: {sommets} vertices, {triangles} triangles, bo
 cli.ecrit: 'written: {fichier}'
 cli.ecrit_octets: 'written: {fichier} ({octets} bytes)'
 cli.biblio.chercher.total: '{n} part(s)'
+cli.biblio.gestion.ligne: '{cle}  [{nature}]  {fichier}{etat}  {designation}'
+cli.biblio.gestion.fait: '{action}: {cle} ({fichier}); library {chargement}'
+cli.biblio.gestion.projets: '  used by: {projets}'
+cli.biblio.gestion.masque: ' (hidden)'
 cli.biblio.importer.defini_dans: '  (defined in {fichier}, not rewritten)'
 cli.biblio.importer.bilan: '{format}: {compte}{fabricants}{fournisseurs}{images}'
 cli.biblio.importer.fabricants: '; manufacturer(s) added: {liste}'
@@ -1926,6 +1933,18 @@ aide.biblio.importer.-sortie: "name of the file produced in bibliotheque/catalog
 aide.biblio.step: "mesh a manufacturer STEP 3D model (OpenCASCADE, extra `step`)"
 aide.biblio.step.-fichier: ".stp / .step file"
 aide.biblio.step.-sortie: "binary glTF (.glb) to write"
+aide.biblio.articles: "parts management: parts of the profile, hidden ones included, with their file"
+aide.biblio.articles.-texte: "search (part number, description, identifier…)"
+aide.biblio.supprimer: "delete a part: removed from articles/atelier.yaml, or hidden if defined in another file (never rewritten)"
+aide.biblio.supprimer.-cle: "manufacturer:part number"
+aide.biblio.supprimer.-confirmer: "part used by a project: do it anyway (it stays in the database for the project, hidden)"
+aide.biblio.masquer: "hide a part from another file: no longer offered for selection"
+aide.biblio.masquer.-cle: "manufacturer:part number"
+aide.biblio.masquer.-confirmer: "part used by a project: do it anyway (it stays in the database for the project, hidden)"
+aide.biblio.afficher: "offer a hidden part for selection again"
+aide.biblio.afficher.-cle: "manufacturer:part number"
+aide.biblio.original: "revert to the original: remove the override of the part"
+aide.biblio.original.-cle: "manufacturer:part number"
 aide.regles: "catalogue of check rules and check schemes"
 aide.regles.lister: "catalogue of the rules known to the core"
 aide.regles.lister.-en_ligne: "only the rules that can be checked online (on input)"
@@ -2573,7 +2592,6 @@ refus.atelier.profil_croise: 'drawn profile: sides {a} and {b} cross (simple out
 refus.atelier.gabarit: 'unknown template {code!r} (templates: {liste})'
 refus.atelier.trop_fin: 'model too fine: {n} vertices, at most {max}'
 refus.atelier.invalide: 'invalid part, {lieu}: {raison}'
-refus.atelier.ailleurs: 'part {cle} defined in {fichier} of the profile: never rewritten from the part workshop (edit it in that file, or choose another part number)'
 refus.atelier.fabricant: 'manufacturer {fabricant!r} unknown to the profile: pick it from the list or give its name to create it'
 refus.atelier.format_modele: '3D model: format {format!r} not supported (glb, stl, stp, step)'
 refus.atelier.trop_gros: 'file of {n} bytes, at most {max} allowed'
@@ -2581,3 +2599,13 @@ refus.atelier.format_import: '{nom}: format not recognised (EDZ, BMEcat or EPLAN
 refus.atelier.jeton: 'the imported file is no longer in memory: drop it again'
 refus.atelier.step_absent: 'STEP read without preview: the conversion (OpenCASCADE, extra "step") is not installed on the server; the file will be kept as is and the part will keep its box'
 refus.atelier.modele: '3D model refused: {exc}'
+refus.atelier.surcharge_a_confirmer: 'part {cle} defined in {fichier}: that file is never rewritten; confirm to save an override in {atelier}, which wins over the original (reversible: revert to the original)'
+refus.atelier.surcharge_existe: 'part {cle} (defined in {fichier}) already overridden in {atelier}: confirm to replace the override'
+refus.atelier.employe: 'part {cle} used by {n} project(s) ({projets}): confirm; it stays in the database for these projects, but is no longer offered'
+refus.atelier.article_inconnu: 'part {cle} unknown to the profile library on disk'
+refus.atelier.pas_dans_atelier: 'part {cle} not in {fichier}: nothing to delete'
+refus.atelier.masquer_propre: 'part {cle} belongs to {fichier}: delete it rather than hide it'
+refus.atelier.deja_masque: 'part {cle} already hidden'
+refus.atelier.pas_masque: 'part {cle} is not hidden'
+refus.atelier.sans_surcharge: 'part {cle} has no override: it is already the original'
+refus.atelier.action: 'unknown part management action {action!r} (supprimer, masquer, afficher, original)'

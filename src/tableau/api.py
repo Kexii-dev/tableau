@@ -136,6 +136,8 @@ def langue_requete(request: Request) -> str:
 
 def _article(a: Article, detail: bool = False) -> dict[str, Any]:
     d = {"cle": a.cle, "designation": a.designation, "categorie": a.categorie, "version": a.version}
+    if a.masque:
+        d["masque"] = True  # gestion des articles : gardé pour les projets, plus proposé à la sélection
     if detail:
         d.update(
             attributs=a.attributs, dimensions=a.dimensions, modele_3d=a.modele_3d, fixation=a.fixation, est_ensemble=a.est_ensemble,
@@ -248,12 +250,16 @@ def creer_app(url: str | None = None, acteur: str | None = None, ecriture: bool 
 
     @app.get("/profils/{code}/articles")
     def articles(code: str, s: S, q: str | None = None, categorie: str | None = None,
-                 limite: Annotated[int, Query(ge=1, le=500)] = 100) -> list[dict[str, Any]]:
+                 limite: Annotated[int, Query(ge=1, le=500)] = 100, masques: bool = False) -> list[dict[str, Any]]:
+        """Articles du profil (sélection) ; les articles masqués par la gestion des articles n'y sont pas, sauf
+        `masques=true`."""
         p = profil(s, code)
         if q:
-            trouves = chercher_articles(s, p, q, limite)
+            trouves = chercher_articles(s, p, q, limite, masques)
         else:
             requete = select(Article).where(Article.profil_id == p.id)
+            if not masques:
+                requete = requete.where(Article.masque.is_(False))
             if categorie:
                 requete = requete.where((Article.categorie == categorie) | Article.categorie.startswith(categorie + "/"))
             trouves = list(s.scalars(requete.order_by(Article.categorie, Article.reference).limit(limite)))

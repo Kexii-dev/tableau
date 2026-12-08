@@ -88,6 +88,9 @@ bibliotheque.composition: un ensemble ne se contient pas lui-même
 bibliotheque.definition.point_avec: point avec `conducteur` sans `nature_conducteurs`
 bibliotheque.definition.role_absent: rôle {nature_conducteurs}/{conducteur} absent du standard
 bibliotheque.doublon: '{quoi} : en double'
+bibliotheque.masque_inconnu: 'article masqué {cle} inconnu de la bibliothèque (masques de articles/atelier.yaml) : ignoré'
+bibliotheque.surcharge_sans_original: 'surcharge de {cle} : l''original ({origine}) n''est plus défini ; la surcharge reste l''article'
+bibliotheque.surcharge_original_modifie: 'surcharge de {cle} : l''original ({origine}) a changé depuis ; la surcharge l''emporte toujours (la revoir, ou revenir à l''original)'
 bibliotheque.fiche.broche_designation: broche {nom} sans désignation
 bibliotheque.fiche.broche_double: broche {d} en double
 bibliotheque.fiche.broche_hors: broche hors d'une fiche (aucune définition de fiche)
@@ -1324,6 +1327,10 @@ cli.biblio.step.modele: '{chemin} : {sommets} sommets, {triangles} triangles, bo
 cli.ecrit: 'écrit : {fichier}'
 cli.ecrit_octets: 'écrit : {fichier} ({octets} octets)'
 cli.biblio.chercher.total: '{n} article(s)'
+cli.biblio.gestion.ligne: '{cle}  [{nature}]  {fichier}{etat}  {designation}'
+cli.biblio.gestion.fait: '{action} : {cle} ({fichier}) ; bibliothèque {chargement}'
+cli.biblio.gestion.projets: '  employé par : {projets}'
+cli.biblio.gestion.masque: ' (masqué)'
 cli.biblio.importer.defini_dans: '  (défini dans {fichier}, non réécrit)'
 cli.biblio.importer.bilan: '{format} : {compte}{fabricants}{fournisseurs}{images}'
 cli.biblio.importer.fabricants: ' ; fabricant(s) ajouté(s) : {liste}'
@@ -1927,6 +1934,18 @@ aide.biblio.importer.-sortie: "nom du fichier produit dans bibliotheque/catalogu
 aide.biblio.step: "mailler un modèle 3D STEP de fabricant (OpenCASCADE, extra `step`)"
 aide.biblio.step.-fichier: "fichier .stp / .step"
 aide.biblio.step.-sortie: "glTF binaire (.glb) à écrire"
+aide.biblio.articles: "gestion des articles : articles du profil, masqués compris, avec leur fichier"
+aide.biblio.articles.-texte: "recherche (référence, désignation, identifiant…)"
+aide.biblio.supprimer: "supprimer un article : retiré de articles/atelier.yaml, ou masqué s'il est défini dans un autre fichier (jamais réécrit)"
+aide.biblio.supprimer.-cle: "fabricant:référence"
+aide.biblio.supprimer.-confirmer: "article employé par un projet : le faire quand même (il reste en base pour le projet, masqué)"
+aide.biblio.masquer: "masquer un article d'un autre fichier : plus proposé à la sélection"
+aide.biblio.masquer.-cle: "fabricant:référence"
+aide.biblio.masquer.-confirmer: "article employé par un projet : le faire quand même (il reste en base pour le projet, masqué)"
+aide.biblio.afficher: "rendre un article masqué à la sélection"
+aide.biblio.afficher.-cle: "fabricant:référence"
+aide.biblio.original: "revenir à l'original : retirer la surcharge de l'article"
+aide.biblio.original.-cle: "fabricant:référence"
 aide.regles: "catalogue des règles de contrôle et schémas de vérification"
 aide.regles.lister: "catalogue des règles connues du noyau"
 aide.regles.lister.-en_ligne: "seulement les règles vérifiables en ligne (à la saisie)"
@@ -2574,7 +2593,6 @@ refus.atelier.profil_croise: 'profil dessiné : les côtés {a} et {b} se croise
 refus.atelier.gabarit: 'gabarit inconnu {code!r} (gabarits : {liste})'
 refus.atelier.trop_fin: 'modèle trop fin : {n} sommets, au plus {max}'
 refus.atelier.invalide: 'article invalide, {lieu} : {raison}'
-refus.atelier.ailleurs: 'article {cle} défini dans {fichier} du profil : jamais réécrit depuis l''atelier (le modifier dans ce fichier, ou choisir une autre référence)'
 refus.atelier.fabricant: 'fabricant {fabricant!r} inconnu du profil : le choisir dans la liste ou donner son nom pour le créer'
 refus.atelier.format_modele: 'modèle 3D : format {format!r} non pris en charge (glb, stl, stp, step)'
 refus.atelier.trop_gros: 'fichier de {n} octets, au plus {max} admis'
@@ -2582,3 +2600,13 @@ refus.atelier.format_import: '{nom} : format non reconnu (EDZ, BMEcat ou XML d''
 refus.atelier.jeton: 'le fichier importé n''est plus en mémoire : le déposer à nouveau'
 refus.atelier.step_absent: 'STEP lu sans aperçu : la conversion (OpenCASCADE, extra « step ») n''est pas installée sur le serveur ; le fichier sera gardé tel quel et l''article gardera sa boîte'
 refus.atelier.modele: 'modèle 3D refusé : {exc}'
+refus.atelier.surcharge_a_confirmer: 'article {cle} défini dans {fichier} : ce fichier n''est jamais réécrit ; confirmer pour enregistrer une surcharge dans {atelier}, qui l''emporte sur l''original (réversible : revenir à l''original)'
+refus.atelier.surcharge_existe: 'article {cle} (défini dans {fichier}) déjà surchargé dans {atelier} : confirmer pour remplacer la surcharge'
+refus.atelier.employe: 'article {cle} employé par {n} projet(s) ({projets}) : confirmer ; il reste en base pour ces projets, mais n''est plus proposé'
+refus.atelier.article_inconnu: 'article {cle} inconnu de la bibliothèque du profil sur disque'
+refus.atelier.pas_dans_atelier: 'article {cle} absent de {fichier} : rien à supprimer'
+refus.atelier.masquer_propre: 'article {cle} propre à {fichier} : le supprimer plutôt que le masquer'
+refus.atelier.deja_masque: 'article {cle} déjà masqué'
+refus.atelier.pas_masque: 'article {cle} n''est pas masqué'
+refus.atelier.sans_surcharge: 'article {cle} sans surcharge : il est déjà l''original'
+refus.atelier.action: 'action de gestion des articles inconnue {action!r} (supprimer, masquer, afficher, original)'

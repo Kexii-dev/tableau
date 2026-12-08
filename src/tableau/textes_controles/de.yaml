@@ -87,6 +87,9 @@ bibliotheque.composition: "Ein Artikelset enthält sich nicht selbst"
 bibliotheque.definition.point_avec: "Anschluss mit `conducteur` ohne `nature_conducteurs`"
 bibliotheque.definition.role_absent: "Rolle {nature_conducteurs}/{conducteur} fehlt im Standard"
 bibliotheque.doublon: "{quoi}: doppelt"
+bibliotheque.masque_inconnu: 'Ausgeblendeter Artikel {cle} in den Stammdaten unbekannt (masques in articles/atelier.yaml): ignoriert'
+bibliotheque.surcharge_sans_original: 'Überschreibung von {cle}: das Original ({origine}) ist nicht mehr definiert; die Überschreibung bleibt der Artikel'
+bibliotheque.surcharge_original_modifie: 'Überschreibung von {cle}: das Original ({origine}) wurde seither geändert; die Überschreibung gilt weiterhin (prüfen oder zum Original zurückkehren)'
 bibliotheque.fiche.broche_designation: "Pin {nom} ohne Bezeichnung"
 bibliotheque.fiche.broche_double: "Pin {d} doppelt"
 bibliotheque.fiche.broche_hors: "Pin ausserhalb eines Steckers (keine Steckerdefinition)"
@@ -1323,6 +1326,10 @@ cli.biblio.step.modele: '{chemin}: {sommets} Eckpunkte, {triangles} Dreiecke, Qu
 cli.ecrit: 'geschrieben: {fichier}'
 cli.ecrit_octets: 'geschrieben: {fichier} ({octets} Bytes)'
 cli.biblio.chercher.total: '{n} Artikel'
+cli.biblio.gestion.ligne: '{cle}  [{nature}]  {fichier}{etat}  {designation}'
+cli.biblio.gestion.fait: '{action}: {cle} ({fichier}); Stammdaten {chargement}'
+cli.biblio.gestion.projets: '  verwendet in: {projets}'
+cli.biblio.gestion.masque: ' (ausgeblendet)'
 cli.biblio.importer.defini_dans: '  (definiert in {fichier}, nicht überschrieben)'
 cli.biblio.importer.bilan: '{format}: {compte}{fabricants}{fournisseurs}{images}'
 cli.biblio.importer.fabricants: '; Hersteller hinzugefügt: {liste}'
@@ -1926,6 +1933,18 @@ aide.biblio.importer.-sortie: "Name der erzeugten Datei in bibliotheque/catalogu
 aide.biblio.step: "ein STEP-3D-Modell des Herstellers vernetzen (OpenCASCADE, Extra `step`)"
 aide.biblio.step.-fichier: "Datei .stp / .step"
 aide.biblio.step.-sortie: "zu schreibendes binäres glTF (.glb)"
+aide.biblio.articles: "Artikelverwaltung: Artikel des Profils, ausgeblendete eingeschlossen, mit ihrer Datei"
+aide.biblio.articles.-texte: "Suche (Bestellnummer, Bezeichnung, Kennung…)"
+aide.biblio.supprimer: "einen Artikel löschen: aus articles/atelier.yaml entfernt, oder ausgeblendet, wenn er in einer anderen Datei definiert ist (nie überschrieben)"
+aide.biblio.supprimer.-cle: "Hersteller:Bestellnummer"
+aide.biblio.supprimer.-confirmer: "von einem Projekt verwendeter Artikel: trotzdem ausführen (er bleibt für das Projekt in der Datenbank, ausgeblendet)"
+aide.biblio.masquer: "einen Artikel aus einer anderen Datei ausblenden: nicht mehr zur Auswahl angeboten"
+aide.biblio.masquer.-cle: "Hersteller:Bestellnummer"
+aide.biblio.masquer.-confirmer: "von einem Projekt verwendeter Artikel: trotzdem ausführen (er bleibt für das Projekt in der Datenbank, ausgeblendet)"
+aide.biblio.afficher: "einen ausgeblendeten Artikel wieder zur Auswahl anbieten"
+aide.biblio.afficher.-cle: "Hersteller:Bestellnummer"
+aide.biblio.original: "zum Original zurückkehren: die Überschreibung des Artikels entfernen"
+aide.biblio.original.-cle: "Hersteller:Bestellnummer"
 aide.regles: "Katalog der Prüfregeln und Prüfschemas"
 aide.regles.lister: "Katalog der dem Kern bekannten Regeln"
 aide.regles.lister.-en_ligne: "nur die online prüfbaren Regeln (bei der Eingabe)"
@@ -2573,7 +2592,6 @@ refus.atelier.profil_croise: 'gezeichnetes Profil: die Seiten {a} und {b} kreuze
 refus.atelier.gabarit: 'unbekannte Vorlage {code!r} (Vorlagen: {liste})'
 refus.atelier.trop_fin: 'Modell zu fein: {n} Eckpunkte, höchstens {max}'
 refus.atelier.invalide: 'ungültiger Artikel, {lieu}: {raison}'
-refus.atelier.ailleurs: 'Artikel {cle} in {fichier} des Profils definiert: von der Artikelwerkstatt nie überschrieben (in dieser Datei ändern oder eine andere Bestellnummer wählen)'
 refus.atelier.fabricant: 'Hersteller {fabricant!r} im Profil unbekannt: aus der Liste wählen oder seinen Namen angeben, um ihn anzulegen'
 refus.atelier.format_modele: '3D-Modell: Format {format!r} nicht unterstützt (glb, stl, stp, step)'
 refus.atelier.trop_gros: 'Datei mit {n} Bytes, höchstens {max} zulässig'
@@ -2581,3 +2599,13 @@ refus.atelier.format_import: '{nom}: Format nicht erkannt (EDZ, BMEcat oder EPLA
 refus.atelier.jeton: 'die importierte Datei ist nicht mehr im Speicher: erneut ablegen'
 refus.atelier.step_absent: 'STEP ohne Vorschau gelesen: die Umwandlung (OpenCASCADE, Extra «step») ist auf dem Server nicht installiert; die Datei wird unverändert behalten und der Artikel behält seinen Quader'
 refus.atelier.modele: '3D-Modell abgelehnt: {exc}'
+refus.atelier.surcharge_a_confirmer: 'Artikel {cle} in {fichier} definiert: diese Datei wird nie überschrieben; bestätigen, um eine Überschreibung in {atelier} zu speichern, die das Original ersetzt (umkehrbar: zum Original zurückkehren)'
+refus.atelier.surcharge_existe: 'Artikel {cle} (in {fichier} definiert) bereits in {atelier} überschrieben: bestätigen, um die Überschreibung zu ersetzen'
+refus.atelier.employe: 'Artikel {cle} wird in {n} Projekt(en) verwendet ({projets}): bestätigen; er bleibt für diese Projekte erhalten, wird aber nicht mehr angeboten'
+refus.atelier.article_inconnu: 'Artikel {cle} in den Stammdaten des Profils auf der Festplatte unbekannt'
+refus.atelier.pas_dans_atelier: 'Artikel {cle} nicht in {fichier}: nichts zu löschen'
+refus.atelier.masquer_propre: 'Artikel {cle} gehört zu {fichier}: löschen statt ausblenden'
+refus.atelier.deja_masque: 'Artikel {cle} bereits ausgeblendet'
+refus.atelier.pas_masque: 'Artikel {cle} ist nicht ausgeblendet'
+refus.atelier.sans_surcharge: 'Artikel {cle} ohne Überschreibung: er ist bereits das Original'
+refus.atelier.action: 'Unbekannte Aktion der Artikelverwaltung {action!r} (supprimer, masquer, afficher, original)'

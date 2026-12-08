@@ -149,7 +149,9 @@ def test_api_atelier_lecture_et_apercu(api):
     r = c.post("/profils/demo/atelier/apercu", json={"gabarit": "profil", "parametres": {"points": [[0, 0], [1, 1]]}})
     assert r.status_code == 422 and "profil dessiné" in r.json()["detail"]
     f = c.get("/profils/demo/atelier/articles/acme:TB-2.5-GR").json()
-    assert f["fichier"] == "articles/bornes.yaml" and f["modifiable"] is False and f["article"]["reference"] == "TB-2.5-GR"
+    # article d'un autre fichier : modifiable par une surcharge dans atelier.yaml (gestion des articles)
+    assert f["fichier"] == "articles/bornes.yaml" and f["article"]["reference"] == "TB-2.5-GR"
+    assert f["modifiable"] is True and f["enregistrement"] == "surcharge" and f["nature"] == "fichier"
 
 
 def test_api_valider_sans_rien_ecrire(api):
@@ -195,10 +197,11 @@ def test_api_refus_surs(api):
 
     c, dossier, url = api
     avant = (dossier / "bibliotheque" / "articles" / "bornes.yaml").read_bytes()
-    # article d'un autre fichier du profil : jamais réécrit, même avec `remplacer`
-    r = c.post("/profils/demo/atelier/articles", json={"article": {**ARTICLE, "fabricant": "acme", "reference": "TB-2.5-GR"},
-                                                       "remplacer": True})
-    assert r.status_code == 422 and "jamais réécrit" in r.json()["detail"]
+    # article d'un autre fichier du profil : jamais réécrit ; sans confirmation, rien n'est écrit (409), avec,
+    # une surcharge dans atelier.yaml (tests/test_gestion_articles.py)
+    r = c.post("/profils/demo/atelier/articles", json={"article": {**ARTICLE, "fabricant": "acme", "reference": "TB-2.5-GR"}})
+    assert r.status_code == 409 and "jamais réécrit" in r.json()["detail"]
+    assert not (dossier / "bibliotheque" / "articles" / "atelier.yaml").exists()
     assert (dossier / "bibliotheque" / "articles" / "bornes.yaml").read_bytes() == avant
     # fabricant inconnu sans nom : refusé
     r = c.post("/profils/demo/atelier/articles", json={"article": ARTICLE})

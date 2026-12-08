@@ -16,7 +16,14 @@
 - `POST /profils/{code}/atelier/modele` : le modèle d'un jeton tourné (`rotation`) → ses dimensions et son plan
   d'appui sur le rail, relus à chaque quart de tour ;
 - `POST /profils/{code}/atelier/articles` (écriture, droit `bibliotheque.ecrire`) : écrit l'article dans
-  `bibliotheque/articles/atelier.yaml` avec son modèle 3D, puis recharge la bibliothèque (`depot_atelier`).
+  `bibliotheque/articles/atelier.yaml` avec son modèle 3D, puis recharge la bibliothèque (`depot_atelier`) ; un article
+  d'un autre fichier y est écrit en **surcharge** (confirmée, 409 sinon) ;
+- `GET /profils/{code}/atelier/gestion` : la gestion des articles (« Artikelverwaltung » d'EPLAN) : tous les articles,
+  masqués compris, avec leur fichier, leur nature (`atelier`, `fichier`, `surcharge`) et s'ils sont masqués ;
+  recherche (`q`), filtre (`filtre` : `atelier`, `fichier`, `surcharge`, `masque`) et catégorie ;
+- `POST /profils/{code}/atelier/gestion/{action}` (écriture ; corps `cle`, `confirmer`) : `supprimer` (article de
+  l'atelier retiré, article d'un autre fichier masqué), `masquer`, `afficher`, `original` (retire la surcharge). Un
+  article employé par un projet : 409 (`utilise` : les projets), rejoué avec `confirmer`.
 
 Les lectures ne touchent ni au disque ni à la base ; l'aperçu et la validation passent par la session de lecture.
 """
@@ -36,6 +43,8 @@ from tableau.api_connexion import refus_http
 from tableau.constats import msg, texte_erreur
 from tableau.db.depot import ErreurDepot, profil_par_code
 
+FICHIER_GESTION = "bibliotheque/articles/atelier.yaml"
+"""Fichier où la gestion des articles écrit (articles propres, surcharges, masques), relatif au profil."""
 TAILLE_IMPORT = 20 * 1024 * 1024
 JETONS_MAX = 24
 FIXATIONS = ("rail_din_35", "rail_din_15", "vis", "porte", "rack_19", "aucune", "autre")
@@ -184,9 +193,71 @@ def installer(app: FastAPI, L, E) -> None:
                 matrice = None
             modele = {**(modele or {}), "url": f"/profils/{p.code}/modeles-3d/{m['empreinte']}", "format": m["format"],
                       "matrice": matrice}
-        return {"cle": cle, "article": forme, "fichier": fichier,
-                "modifiable": fichier is None or fichier == FICHIER,
+        from tableau.db.depot_atelier import nature_article
+
+        nature = nature_article(biblio, cle)
+        s_ = biblio.surcharges.get(cle) if biblio is not None else None
+        # Tout article s'ouvre en modification : un article d'un autre fichier s'enregistre en surcharge dans
+        # atelier.yaml (`enregistrement`), son fichier n'est jamais réécrit.
+        return {"cle": cle, "article": forme, "fichier": fichier, "nature": nature,
+                "modifiable": True, "enregistrement": "surcharge" if nature in ("fichier", "surcharge") else "atelier",
+                "surcharge": ({"fichier": FICHIER, "original_modifie": s_.original_modifie} if nature == "surcharge" else None),
+                "masque": bool(a.masque),
                 "dessin": lire_parametres(p.dossier, cle), "modele": modele}
+
+    @app.get("/profils/{code}/atelier/gestion")
+    def gestion(code: str, s: L, q: str | None = None, filtre: str | None = None, categorie: str | None = None,
+                limite: int = 300) -> dict[str, Any]:
+        """Gestion des articles : articles du profil, masqués compris, avec leur fichier et leur nature."""
+        from tableau.db.bibliotheque import Article
+        from tableau.db.depot_atelier import nature_article
+        from tableau.db.depot_bibliotheque import chercher_articles
+
+        p = _profil(s, code)
+        limite = max(1, min(int(limite), 1000))
+        if q:
+            trouves = chercher_articles(s, p, q, 1000, masques=True)
+        else:
+            requete = select(Article).where(Article.profil_id == p.id)
+            trouves = list(s.scalars(requete.order_by(Article.categorie, Article.reference)))
+        if categorie:
+            trouves = [a for a in trouves if a.categorie == categorie or a.categorie.startswith(categorie + "/")]
+        biblio = _bibliotheque_disque(p)
+        lignes = []
+        for a in trouves:
+            cle = a.cle
+            nature = nature_article(biblio, cle) if biblio is not None else None
+            o = biblio.origines.get(f"article {cle}") if biblio is not None else None
+            s_ = biblio.surcharges.get(cle) if biblio is not None else None
+            ligne = {"cle": cle, "designation": a.designation, "categorie": a.categorie, "version": a.version,
+                     "fichier": o.relative_to(biblio.dossier).as_posix() if o is not None else None,
+                     "nature": nature or "base", "masque": bool(a.masque),
+                     "original_modifie": bool(s_ and s_.original_modifie)}
+            if filtre in ("atelier", "fichier", "surcharge") and ligne["nature"] != filtre:
+                continue
+            if filtre == "masque" and not ligne["masque"]:
+                continue
+            lignes.append(ligne)
+        return {"articles": lignes[:limite], "total": len(lignes), "fichier": FICHIER_GESTION}
+
+    @app.post("/profils/{code}/atelier/gestion/{action}")
+    def gerer(code: str, action: str, s: E, corps: dict[str, Any] = Body()) -> dict[str, Any]:
+        """Commande de la gestion des articles sur `cle` : `supprimer`, `masquer`, `afficher`, `original`. 409
+        (`utilise`) : article employé par des projets, à confirmer (`confirmer`)."""
+        from tableau.api_schemas import _ecrit_profil
+        from tableau.db import depot_atelier as d
+
+        faire = {"supprimer": d.supprimer_article, "masquer": d.masquer_article,
+                 "afficher": d.afficher_article, "original": d.revenir_original}.get(action)
+        if faire is None:
+            raise ErreurDepot(msg("refus.atelier.action", action=action))
+        p = _profil(s, code)
+        cle = str(corps.get("cle") or "")
+        if action in ("supprimer", "masquer"):
+            r = faire(s, p, cle, bool(corps.get("confirmer")))
+        else:
+            r = faire(s, p, cle)
+        return {"cle": cle, "action": r.action, "projets": r.projets, **_ecrit_profil(r)}
 
     @app.post("/profils/{code}/atelier/apercu")
     def apercu(code: str, s: L, corps: dict[str, Any] = Body()) -> dict[str, Any]:
@@ -299,7 +370,7 @@ def installer(app: FastAPI, L, E) -> None:
             article.pop("modele_3d", None)
         r = ecrire_article_atelier(s, p, article, modele, dessin, corps.get("fabricant") or None, bool(corps.get("remplacer")))
         cle = f"{article.get('fabricant')}:{article.get('reference')}"
-        return {"cle": cle, **_ecrit_profil(r)}
+        return {"cle": cle, "action": r.action, **_ecrit_profil(r)}
 
 
 def _texte_grandeur(v: Any) -> Any:

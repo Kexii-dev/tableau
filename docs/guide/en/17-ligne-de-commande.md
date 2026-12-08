@@ -40,6 +40,8 @@ option are in `--help`.
 | `biblio chercher` | search for a part (part number, identifier, supplier part number) |
 | `biblio importer` | convert a BMEcat or EDZ manufacturer catalogue into a parts file of the profile; the EDZ (zip or 7-Zip, the one from EPLAN Data Portal) can stay inside the zip downloaded from CADENAS PARTcommunity, whose STEP model is reported, to be meshed with `biblio step` |
 | `biblio step` | mesh a manufacturer's STEP 3D model (requires the `step` extra) |
+| `biblio articles` | parts management: all parts of the profile, hidden ones included, with their file and origin (`--filtre atelier\|fichier\|surcharge\|masque`) |
+| `biblio supprimer`, `masquer`, `afficher`, `original` | delete a workshop part or hide a part from another file (`--confirmer` if a project uses it); show it again; remove its override |
 | `repere verifier`, `convertir` | check device tags against the standard; convert old device tags |
 | `regles lister`, `schema` | the catalogue of check rules; the check scheme of a profile |
 | `dictionnaire lister`, `exporter`, `importer` | the translation dictionary (see [Translation](12-traduction.md)) |

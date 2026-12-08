@@ -8,7 +8,9 @@ paramètres ou en traçant son profil de côté.
 Il s'ouvre par **Outils › Atelier d'articles…**, avec ou sans projet ouvert (sans projet : le premier profil de la
 base). La fenêtre a trois colonnes :
 
-- à gauche, les **articles** du profil (recherche par référence ou désignation) ;
+- à gauche, la **gestion des articles** : tous les articles du profil, quel que soit leur fichier (recherche par
+  référence ou désignation, filtre par origine), avec leurs commandes au clic droit (voir
+  [Gérer les articles](#gerer-les-articles-modifier-supprimer-masquer)) ;
 - au centre, l'**aperçu 3D** et, pour un profil dessiné, l'éditeur du profil de côté ;
 - à droite, la **fiche** de l'article en cinq onglets : Forme, Article, Raccordement, Perçage, Accessoires ; en bas,
   « Vérifier » et « Enregistrer dans le profil ».
@@ -52,7 +54,7 @@ le gabarit.
 - **Depuis un fichier fabricant (EDZ, BMEcat)…** : voir [Importer un fichier du fabricant](#importer-un-fichier-du-fabricant) ;
 - **Depuis un modèle 3D (STEP, glb, STL)…** : un nouvel article aux dimensions du modèle ;
 - **Copier l'article ouvert** : même fiche et même modèle 3D ; on tape une nouvelle référence (onglet Article), puis
-  on enregistre. C'est le chemin pour dériver un article d'un autre fichier du profil ;
+  on enregistre : un nouvel article, dérivé de l'article ouvert ;
 - puis les **gabarits** (voir [Dessiner un article sans fichier](#dessiner-un-article-sans-fichier)).
 
 ## Où l'article est écrit
@@ -74,9 +76,54 @@ Règles de sûreté :
   absent ou protégé en écriture) ;
 - l'article est **validé avant d'être écrit** ; si la bibliothèque ne se recharge pas, tout est remis en l'état ;
 - un article déjà dans `atelier.yaml` n'est remplacé qu'après confirmation ;
-- un article défini dans **un autre fichier** du profil (saisi à la main, importé d'un catalogue) n'est **jamais
-  réécrit** depuis l'atelier : sa fiche s'ouvre en lecture ; on l'enregistre sous une autre référence pour en dériver
-  un nouvel article.
+- un article défini dans **un autre fichier** du profil (saisi à la main, importé d'un catalogue) : ce fichier n'est
+  **jamais réécrit** ; la modification s'enregistre en **surcharge** dans `atelier.yaml` (voir ci-dessous).
+
+## Gérer les articles : modifier, supprimer, masquer
+
+Comme la gestion des articles d'EPLAN, la liste de gauche donne **tous** les articles du profil, et chacun s'ouvre en
+modification, d'où qu'il vienne. Une pastille dit son origine : **atelier** (écrit par l'atelier), **surcharge**
+(article d'un autre fichier, modifié ici), **masqué** (barré). Le survol donne son fichier. La liste
+**Filtre** au-dessus ne montre que les articles de l'atelier, ceux d'autres fichiers, les surchargés ou les masqués.
+
+Clic droit sur un article (ou **Maj+F10**, touche Menu ; **Suppr** pour supprimer) :
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| **Ouvrir** (double-clic) | ouvre la fiche, en modification |
+| **Copier** | ouvre la fiche comme nouvel article, à enregistrer sous une autre référence |
+| **Revenir à l'original…** | article surchargé : retire la surcharge ; la définition de son fichier reprend effet |
+| **Afficher à nouveau** | article masqué : de nouveau proposé à la sélection |
+| **Supprimer…** / **Masquer…** | voir ci-dessous (toujours en dernier, en rouge) |
+
+Les mêmes commandes sont en tête de la fiche ouverte, qui dit aussi d'où vient l'article.
+
+**Modifier un article d'un autre fichier.** On l'ouvre, on le change, on enregistre. L'atelier demande confirmation :
+le fichier d'origine n'est pas touché, l'article modifié est écrit en entier dans `atelier.yaml` (liste `surcharges`)
+et l'emporte au chargement, partout où l'article est employé. Si l'original change ensuite (catalogue réimporté,
+fichier corrigé), le chargement le signale (« l'original a changé depuis la surcharge ») : on revoit la surcharge, ou
+on revient à l'original.
+
+**Supprimer.** Un article de l'atelier est retiré de `atelier.yaml`, avec son modèle 3D et son dessin. Un article d'un
+autre fichier ne peut pas en être retiré : la commande s'appelle **Masquer…** ; l'article est ajouté à la liste
+`masques` de `atelier.yaml`. Il reste chargé, mais il n'est **plus proposé** : ni dans la recherche des articles, ni
+dans « Changer d'article », ni dans `tableau biblio chercher`. **Afficher à nouveau** l'annule.
+
+**Article employé par un projet.** Avant de masquer ou de supprimer, l'atelier vérifie si des projets l'emploient
+(appareil, borne, pont, objet ou accessoire d'implantation). Si oui, il les nomme et demande une seconde
+confirmation. Les projets ne cassent pas : l'article reste dans la base pour eux, masqué.
+
+En ligne de commande :
+
+```
+tableau biblio articles demo --filtre surcharge          # la liste, avec le fichier de chaque article
+tableau --acteur DR biblio masquer demo acme:TB-2.5-PE --confirmer
+tableau --acteur DR biblio afficher demo acme:TB-2.5-PE
+tableau --acteur DR biblio supprimer demo maison:BP-ESSAI
+tableau --acteur DR biblio original demo acme:TB-2.5-GR  # retirer la surcharge
+```
+
+Le format de ces deux listes est décrit dans le format du profil (`docs/architecture/format-profil.md` du dépôt).
 
 ## Remplir la fiche
 

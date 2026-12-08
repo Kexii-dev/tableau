@@ -1163,6 +1163,18 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .at-menu-entree:hover, .at-menu-entree:focus-visible { background: var(--accent-fond); outline: none; }
 .at-menu-titre { font-weight: 600; }
 .at-menu-detail { font-size: var(--t-xs); color: var(--texte-2); }
+.at-menu.contextuel { min-width: 220px; }
+.at-menu.contextuel .at-menu-titre { font-weight: 400; }
+.at-menu.contextuel .principal .at-menu-titre { font-weight: 600; }
+.at-menu-entree.danger { color: var(--erreur); }
+.at-menu-entree.danger:hover, .at-menu-entree.danger:focus-visible { background: var(--erreur-fond); }
+.at-menu-entree[aria-disabled=true] { color: var(--texte-2); cursor: default; }
+.at-filtre { margin: 0 var(--e2) var(--e2); min-height: 28px; border: 1px solid var(--bord-champ); border-radius: var(--r-m); background: var(--surface); color: var(--texte); font: inherit; font-size: var(--t-s); }
+.at-badge { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: var(--r-s); background: var(--accent-fond); color: var(--texte); font-size: var(--t-xs); }
+.at-badge.surcharge { background: var(--avert); color: var(--surface); }
+.at-badge.masque { background: var(--surface-2); border: 1px solid var(--bord); color: var(--texte-2); }
+.at-articles li.masque .at-cle, .at-articles li.masque .at-designation { color: var(--texte-2); text-decoration: line-through; }
+.at-tete-ligne { display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; }
 
 /* --- Mouvement réduit : pas d'animation ni de transition ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {

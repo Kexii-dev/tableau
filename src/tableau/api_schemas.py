@@ -349,8 +349,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                              "constats": [_constat(c) for c in exc.constats]}, status_code=422)
 
     from tableau.db.acces import ErreurDroit
-    from tableau.db.depot_ecriture_profil import ErreurExiste
+    from tableau.db.depot_ecriture_profil import ErreurExiste, ErreurUtilise
     from tableau.db.verrous import ErreurVerrou
+
+    @app.exception_handler(ErreurUtilise)
+    def _refus_utilise(_request: Request, exc: ErreurUtilise) -> JSONResponse:
+        """Gestion des articles : l'article à masquer ou supprimer est employé par des projets (409, `utilise` : leurs
+        codes) ; l'éditeur demande confirmation, puis rejoue la demande avec `confirmer`."""
+        return JSONResponse({"detail": texte_erreur(exc), "constats": [], "utilise": exc.projets}, status_code=409)
 
     @app.exception_handler(ErreurExiste)
     def _refus_existe(_request: Request, exc: ErreurExiste) -> JSONResponse:
