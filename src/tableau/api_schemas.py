@@ -43,6 +43,8 @@ automates (`POST|GET /projets/{id}/automates`, liste des entrées-sorties d'une 
 vue d'ensemble automate `POST /pages/{id}/vue_ensemble`, configuration en AutomationML
 `GET /projets/{id}/automates.aml`, import AutomationML `POST /projets/{id}/automates.aml` (corps : le fichier,
 `?simuler=true`, `?station=`, `?changer_articles=true`), import d'une table de mnémoniques `POST /projets/{id}/mnemoniques`,
+import d'appareils d'un tableur `POST /projets/{id}/appareils_tableur[/apercu]` (corps : le fichier ; `?format=`,
+`?affectation=` JSON, `?schema=`, `?enregistrer=`, `?simuler=true`), conception thermique `GET /projets/{id}/thermique`,
 réglages par CPU `GET /projets/{id}/stations` et `PATCH /projets/{id}/stations/{station}` (`cpu`, `format`), changement
 d'article d'une carte `POST /appareils/{id}/changer_article` (`article`, `simuler`), topologie de bus
 `GET /projets/{id}/bus` (liaisons saisies et déduites du schéma, réseaux physiques), liaisons de bus `POST /projets/{id}/liaisons_bus` (`a`, `b`, `cable`),
@@ -2159,6 +2161,47 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                        corps.get("station") or None, not corps.get("simuler"),
                                        bool(corps.get("remplacer")), bool(corps.get("forcer")))
 
+    @app.post("/projets/{ident}/appareils_tableur/apercu")
+    def apercu_appareils_tableur(ident: str, s: L, contenu: Annotated[bytes, Body(media_type="application/octet-stream")],
+                                 format: str = "csv", feuille: str | None = None, separateur: str | None = None,
+                                 entetes: int = 1, schema: str | None = None) -> dict[str, Any]:
+        """Import d'appareils d'un tableur, étape 1 (source de données d'EPLAN) : champs du fichier, premières lignes,
+        feuilles d'un classeur, schéma d'affectation proposé (ou celui gardé sous `schema`) et schémas gardés."""
+        from tableau.db.depot_import_appareils import apercu
+
+        return apercu(projet_entier(s, ident), contenu, format, feuille or None, separateur or None, entetes, schema or None)
+
+    @app.post("/projets/{ident}/appareils_tableur")
+    def importer_appareils_tableur(ident: str, s: E, contenu: Annotated[bytes, Body(media_type="application/octet-stream")],
+                                   format: str = "csv", affectation: str | None = None, schema: str | None = None,
+                                   feuille: str | None = None, separateur: str | None = None, entetes: int = 1,
+                                   simuler: bool = False, mettre_a_jour: bool = False, forcer: bool = False,
+                                   enregistrer: str | None = None) -> dict[str, Any]:
+        """Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : corps = le fichier (CSV, TXT, XLSX,
+        XLSM) ; `affectation` : schéma d'affectation en JSON ({champ: propriété}), sinon celui gardé sous `schema`,
+        sinon proposé ; `enregistrer` : le garder dans le projet sous ce nom. Rapport : créés, repris, conflits, écrit."""
+        import json
+
+        from tableau.db.depot_import_appareils import importer
+
+        try:
+            table = json.loads(affectation) if affectation else None
+        except ValueError:
+            raise refus_http(422, "api.import_appareils.affectation") from None
+        if table is not None and not isinstance(table, dict):
+            raise refus_http(422, "api.import_appareils.affectation")
+        return importer(s, projet_entier(s, ident), contenu, format, table, schema or None, feuille or None,
+                        separateur or None, entetes, not simuler, mettre_a_jour, forcer, enregistrer or None)
+
+    @app.get("/projets/{ident}/thermique")
+    def thermique(ident: str, s: L) -> dict[str, Any]:
+        """Conception thermique (« Gesamtverlustleistung » d'EPLAN Pro Panel, IEC/TR 60890) : par lieu de montage, réglages
+        (portés par son armoire), appareils placés comptés avec leur puissance dissipée et leur facteur de simultanéité,
+        total, surface effective, échauffement, température intérieure et refroidissement à prévoir."""
+        from tableau.db.depot_thermique import INSTALLATIONS, bilans
+
+        return {"champs": bilans(s, projet_entier(s, ident)), "installations": list(INSTALLATIONS)}
+
     # --- implantation 2D (navigateur d'implantation) -----------------------------------------------
 
     def rail_du_corps(s: Session, pg: Page, corps: dict[str, Any]) -> ObjetImplantation | None:
@@ -3364,11 +3407,18 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def renommer_repere(ident: str, s: E, corps: B) -> dict[str, str]:
         """Renommer le repère d'un appareil (F2, comme « Betriebsmittelkennzeichen ändern » d'EPLAN) : corps
         `identifiant` (`-K12`), dans la structure de l'appareil ; refusé s'il est déjà pris (portée d'unicité du standard).
-        Ses repères subordonnés suivent ; le repère devient posé à la main."""
+        Ses repères subordonnés suivent ; le repère devient posé à la main. `simultaneite` : facteur de simultanéité propre
+        à l'appareil pour la conception thermique (0 à 1 ; vide : celui du champ), seul ou avec `identifiant`."""
         from tableau.db.depot_macros import _pris
         from tableau.db.projets import structure_de
 
         ap = objet(s, Appareil, ident)
+        if "simultaneite" in corps:
+            from tableau.db.depot_thermique import regler_simultaneite
+
+            regler_simultaneite(s, ap, corps["simultaneite"])
+            if "identifiant" not in corps:
+                return {"id": ident, "repere": ap.repere}
         nouveau = str(corps.get("identifiant") or "").strip()
         if not nouveau:
             raise refus_http(422, "api.identifiant")
@@ -3433,6 +3483,11 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if isinstance(o, ObjetImplantation) and any(k in corps for k in ("legende", "legende_x", "legende_y")):
             # légende d'armoire d'une plaque ou d'une porte : fenetre, page, vide (aucune) ; position de la légende de fenêtre
             di.regler_legende(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("legende", "legende_x", "legende_y")))
+        if isinstance(o, ObjetImplantation) and isinstance(corps.get("thermique"), dict):
+            # conception thermique du lieu, portée par son armoire : installation, t_ext, t_int_max, simultaneite (vide : défaut)
+            from tableau.db.depot_thermique import REGLAGES, regler_thermique
+
+            regler_thermique(s, o, **{k: corps["thermique"][k] for k in REGLAGES if k in corps["thermique"]})
         if isinstance(o, BoiteNoire) and ("largeur" in corps or "hauteur" in corps):
             dbn.redimensionner(s, o, nombre_facultatif(corps, "largeur"), nombre_facultatif(corps, "hauteur"))
         retour_a = None

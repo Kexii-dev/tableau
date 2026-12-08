@@ -46,6 +46,14 @@ rapports, API.
     tableau dictionnaire exporter PROFIL PROJET [--fichier F] [--langue L]… [--tous]
     tableau dictionnaire importer DOSSIER FICHIER.csv [--sortie F]
     tableau structure ajouter PROFIL PROJET REPERE [--description D]      (REPERE : =A1, +S01, &EFS…)
+    tableau appareil importer PROFIL PROJET FICHIER [--format csv|txt|xlsx|xlsm] [--feuille F] [--separateur S]
+                              [--entetes N] [--champ CHAMP=PROPRIETE]... [--schema NOM] [--enregistrer NOM]
+                              [--mettre-a-jour] [--simuler] [--forcer]
+                                        (import d'appareils d'un tableur, comme « Gerätedaten importieren » d'EPLAN :
+                                         schéma d'affectation des champs donné, gardé dans le projet ou proposé
+                                         d'après les noms de colonnes ; repère obligatoire ; l'article donne les
+                                         fonctions ; bornes d'un bornier par leur désignation ; appareils créés non
+                                         placés)
     tableau appareil ajouter PROFIL PROJET [--structure =A1+S01] [--identifiant -K1] [--article A] [--lettre K]
                              [--definition D] [--libelle L] [--propriete cle=valeur]…
     tableau appareil article PROFIL PROJET -- REPERE ARTICLE [--quantite Q]
@@ -135,6 +143,12 @@ rapports, API.
                                          place des repères ; fenetre : légende dessinée sur la page en X Y (mm réels,
                                          à droite de la plaque par défaut) ; page : légende en rapport (collection
                                          `legende`) ; sans option : les positions)
+    tableau implantation thermique PROFIL PROJET [--lieu L] [--installation I] [--t-ext T] [--t-int-max T]
+                                 [--simultaneite F] [--appareil REPERE=F]... [--detail]
+                                        (conception thermique, IEC/TR 60890 : puissance dissipée des appareils placés
+                                         (P_dissipee de l'article × facteur de simultanéité), échauffement, température
+                                         intérieure et refroidissement à prévoir de chaque lieu de montage ; réglages
+                                         portés par l'armoire du lieu, valeur vide : défaut)
     tableau implantation passage PROFIL PROJET PAGE DESIGNATION [--z Z] [--z2 Z] [--capacite C] [--longueur-supplementaire L]
                                         (Pro Panel, suite : règle un passage de câblage PC1, Verdrahtungsdurchbruch ;
                                          valeur vide : retirée)
@@ -1642,6 +1656,52 @@ def cmd_implantation_legende(session, args) -> int:
             art = article_de(q.fonction, q.rang_article or 0)
             print(tr("cli.implantation.legende.ligne", position=n, repere=q.fonction.repere,
                      article=art.cle if art is not None else "—"))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_thermique(session, args) -> int:
+    """Conception thermique : réglages du champ (armoire du lieu de montage), facteurs de simultanéité des appareils,
+    puis bilan de chaque champ (puissance dissipée, échauffement, refroidissement à prévoir)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import INCHANGE
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_thermique import NOMS_INSTALLATION, bilans, regler_simultaneite, regler_thermique
+
+    p = _projet(session, args)
+    reglages = {k: getattr(args, k) for k in ("installation", "t_ext", "t_int_max", "simultaneite")}
+    if any(v is not None for v in reglages.values()):
+        champs = [b for b in bilans(session, p) if args.lieu is None or (b["lieu"] or "").lstrip("+") == args.lieu.lstrip("+")]
+        if len(champs) != 1 or champs[0]["armoire_id"] is None:
+            raise ErreurDepot(msg("refus.thermique.champ", lieu=args.lieu or "", n=len(champs)))
+        import uuid
+
+        from tableau.db.schemas import ObjetImplantation
+
+        armoire = session.get(ObjetImplantation, uuid.UUID(champs[0]["armoire_id"]))
+        regler_thermique(session, armoire, **{k: INCHANGE if v is None else v for k, v in reglages.items()})
+    for x in args.appareil or ():
+        repere, _, valeur = x.partition("=")
+        regler_simultaneite(session, appareil_par_repere(p, repere.strip()), valeur)
+    for b in bilans(session, p):
+        if args.lieu is not None and (b["lieu"] or "").lstrip("+") != args.lieu.lstrip("+"):
+            continue
+        dims = " × ".join(str(Nombre(v)) for v in (b["largeur"], b["hauteur"], b["profondeur"]) if v is not None)
+        print(tr("cli.implantation.thermique.champ", lieu=b["lieu"] or "—", armoire=b["armoire"] or "—", dimensions=dims or "—",
+                 installation=msg(NOMS_INSTALLATION[b["installation"]]), puissance=Nombre(b["puissance"]),
+                 n=len(b["appareils"])))
+        if b["t_int"] is not None:
+            print(tr("cli.implantation.thermique.echauffement", surface=Nombre(b["surface"]), echauffement=Nombre(b["echauffement"]),
+                     t_ext=Nombre(b["t_ext"]), t_int=Nombre(b["t_int"]), t_int_max=Nombre(b["t_int_max"]),
+                     refroidissement=Nombre(b["refroidissement"])))
+        else:
+            print(tr("cli.implantation.thermique.sans_dimensions"))
+        if b["sans_valeur"]:
+            print(tr("cli.implantation.thermique.sans_valeur", liste=", ".join(b["sans_valeur"])))
+        if args.detail:
+            for a in b["appareils"]:
+                print(tr("cli.implantation.thermique.appareil", repere=a["repere"], article=a["article"], p=Nombre(a["p_unitaire"]),
+                         quantite=Nombre(a["quantite"]), facteur=Nombre(a["facteur"]), puissance=Nombre(a["puissance"])))
     return 0
 
 
@@ -3518,6 +3578,39 @@ def cmd_automate_aml(session, args) -> int:
 
 
 @_ecrire
+def cmd_appareil_importer(session, args) -> int:
+    """Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : schéma d'affectation donné (--champ),
+    gardé (--schema) ou proposé d'après les noms de colonnes ; rien n'est écrit s'il reste un conflit (sauf --forcer)."""
+    from pathlib import Path
+
+    from tableau.db.depot_import_appareils import importer
+
+    p = _projet(session, args)
+    chemin = Path(args.fichier)
+    schema = None
+    if args.champ:
+        schema = {}
+        for x in args.champ:
+            champ, _, prop = x.partition("=")
+            schema[champ.strip()] = prop.strip()
+    r = importer(session, p, chemin.read_bytes(), args.format or chemin.suffix.lstrip(".") or "csv", schema, args.schema,
+                 args.feuille, args.separateur, args.entetes, not args.simuler, args.mettre_a_jour, args.forcer,
+                 args.enregistrer)
+    print(tr("cli.import_appareils.schema", schema=", ".join(f"{c} → {v}" for c, v in r["schema"].items())))
+    for x in r["crees"]:
+        print(tr("cli.import_appareils.cree", ligne=x["ligne"], repere=x["repere"], borne=f":{x['borne']}" if x.get("borne") else "",
+                 article=x.get("article") or ""))
+    for x in r["repris"]:
+        print(tr("cli.import_appareils.repris", ligne=x["ligne"], repere=x["repere"], borne=f":{x['borne']}" if x.get("borne") else "",
+                 detail=traduit(x.get("motif") or ", ".join(x.get("champs") or ()))))
+    for x in r["conflits"]:
+        print(tr("cli.import_appareils.conflit", ligne=x["ligne"], repere=x["repere"] or "—", motif=traduit(x["motif"])))
+    print(tr("cli.import_appareils.bilan", lignes=r["lignes"], crees=len(r["crees"]), repris=len(r["repris"]),
+             conflits=len(r["conflits"])) + _ecrit(r["ecrit"]))
+    return 0 if r["ecrit"] or not r["conflits"] else 1
+
+
+@_ecrire
 def cmd_automate_mnemoniques(session, args) -> int:
     from pathlib import Path
 
@@ -4513,6 +4606,22 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--libelle")
     x.add_argument("--propriete", action="append", metavar="cle=valeur")
     x.set_defaults(fn=cmd_appareil_ajouter, ecrit=True)
+    x = app.add_parser("importer", help="importer des appareils d'un tableur (CSV, TXT, XLSX) avec un schéma d'affectation des champs")
+    for a in ("profil", "projet", "fichier"):
+        x.add_argument(a)
+    x.add_argument("--format", choices=("csv", "txt", "asc", "xlsx", "xlsm"), help="format du fichier (défaut : d'après son extension)")
+    x.add_argument("--feuille", help="classeur : feuille à lire (défaut : la première)")
+    x.add_argument("--separateur", help="texte : séparateur (défaut : ; , ou tabulation, reconnu)")
+    x.add_argument("--entetes", type=int, default=1, help="rang de la ligne des noms de champs (0 : aucune, champs #1, #2…)")
+    x.add_argument("--champ", action="append", metavar="CHAMP=PROPRIETE",
+                   help="affectation CHAMP=PROPRIETE (repere, article, definition, borne, libelle, propriete:NOM) ; "
+                        "défaut : proposée d'après les noms")
+    x.add_argument("--schema", help="schéma d'affectation gardé dans le projet sous ce nom")
+    x.add_argument("--enregistrer", metavar="NOM", help="garder le schéma d'affectation utilisé sous ce nom")
+    x.add_argument("--mettre-a-jour", action="store_true", help="appareils déjà présents : reprendre le texte et les propriétés du fichier")
+    x.add_argument("--simuler", action="store_true", help="montrer ce qui serait fait, sans rien écrire")
+    x.add_argument("--forcer", action="store_true", help="écrire les lignes sans conflit même s'il en reste")
+    x.set_defaults(fn=cmd_appareil_importer, ecrit=lambda a: not a.simuler)
     x = app.add_parser("article", help="ajouter un article à la fonction principale")
     for a in ("profil", "projet", "repere", "article"):
         x.add_argument(a)
@@ -4838,6 +4947,21 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--x", help="légende de fenêtre : coin haut gauche (mm réels ; vide : à droite de la plaque)")
     x.add_argument("--y", help="légende de fenêtre : coin haut gauche (mm réels ; vide : en haut de la plaque)")
     x.set_defaults(fn=cmd_implantation_legende, ecrit=lambda a: any(v is not None for v in (a.mode, a.x, a.y)))
+    x = im.add_parser("thermique", help="conception thermique : puissance dissipée et échauffement de chaque armoire")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("--lieu", help="lieu de montage (+S01) : le seul montré, celui que les réglages visent")
+    x.add_argument("--installation", choices=("libre", "mural", "extremite_libre", "extremite_murale", "milieu_libre",
+                                              "milieu_mural", "milieu_mural_couvert", ""),
+                   help="installation de l'armoire (IEC/TR 60890) ; vide : libre")
+    x.add_argument("--t-ext", help="température extérieure (°C ; vide : 35)")
+    x.add_argument("--t-int-max", help="température intérieure admise (°C ; vide : 40)")
+    x.add_argument("--simultaneite", help="facteur de simultanéité du champ (0 à 1 ; vide : 1)")
+    x.add_argument("--appareil", action="append", metavar="REPERE=FACTEUR",
+                   help="facteur de simultanéité propre à un appareil (vide après = : celui du champ)")
+    x.add_argument("--detail", action="store_true", help="une ligne par appareil compté")
+    x.set_defaults(fn=cmd_implantation_thermique,
+                   ecrit=lambda a: bool(a.appareil) or any(v is not None for v in (a.installation, a.t_ext, a.t_int_max, a.simultaneite)))
     x = im.add_parser("trace", help="tracé imposé d'une connexion ou d'un câble (Verlegestreckenvorgabe) ; sans clé : les "
                                     "tracés du lieu")
     for a in ("profil", "projet", "page"):

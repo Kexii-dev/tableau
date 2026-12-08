@@ -99,7 +99,8 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     """Source `schema` : connexions, extrémités (étiquettes de fils), bornes, appareils, potentiels, câbles et
     conducteurs (plan de câble, liste de câbles), fiches et broches (plan de fiche), cartes et points de
     connexion automate (liste des entrées-sorties, liste d'affectation), appareils placés ou à placer et objets
-    d'implantation (liste d'implantation, longueurs de rail et de goulotte), légende d'armoire, fils routés (Pro Panel : longueur et chemin
+    d'implantation (liste d'implantation, longueurs de rail et de goulotte), légende d'armoire, bilan thermique (par
+    lieu de montage) et puissance dissipée (par appareil), fils routés (Pro Panel : longueur et chemin
     de chaque connexion routée, liste des fils routés), usinages des pièces (Pro Panel : plan de perçage)."""
     from tableau.db.depot_borniers import lire_bornier
     from tableau.db.depot_projets import lire_structure, moteur_projet
@@ -184,8 +185,10 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     automates, points_automate = _automates(session, projet, sc, garde, langue, defaut)
     from tableau.db.depot_implantation import lignes as lignes_implantation
     from tableau.db.depot_implantation import lignes_legende
+    from tableau.db.depot_thermique import lignes as lignes_thermique
 
     implantation, objets_implantation = lignes_implantation(session, projet, garde, filtre, langue, defaut)
+    thermique, dissipation = lignes_thermique(session, projet, filtre)
     return {
         **_commun(projet, structure, None, options),
         "connexions": connexions, "extremites": extremites, "bornes": bornes, "rangee": rangee, "borniers": borniers, "appareils": appareils,
@@ -193,6 +196,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         "automates": automates, "points_automate": points_automate,
         "implantation": implantation, "objets_implantation": objets_implantation,
         "legende": lignes_legende(session, projet, filtre, langue, defaut),
+        "thermique": thermique, "dissipation": dissipation,
         "fils_routes": lignes_fils(session, projet, garde, langue, defaut, couleur, sc),
         "usinages": lignes_usinages(session, projet, filtre, langue),
         "potentiels": [{"numero": p.numero, "nom": p.libelle, "tension": p.tension, "couleur": p.couleur,

@@ -73,6 +73,7 @@ option are in `--help`.
 | `page dxf`, `importer-dxf` | export pages to DXF; place a DXF on a page |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | devices; `modifier` does bulk editing (all or nothing) |
 | `appareil numeroter` | number device tags according to the standard |
+| `appareil importer` | import devices from a spreadsheet (CSV, XLSX) with a field assignment scheme |
 | `appareil externe`, `representations`, `vue-ensemble` | external representation, pair cross-references, overview |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
@@ -111,6 +112,7 @@ option are in `--help`.
 | `implantation degagements` | mounting clearances of a placed device |
 | `implantation zone` | scope of a restricted area: drilling, placement (locked area) or both |
 | `implantation legende` | enclosure legend of a mounting panel: item numbers, window or page legend |
+| `implantation thermique` | thermal design: power dissipation, temperature rise and cooling need of each enclosure |
 | `implantation accessoires`, `accessoire` | suggested rail accessories; end stop, end plate, separator |
 | `implantation router` | route the wires through the wire ducts: lengths, paths |
 | `implantation usinages` | drilling plan, DXF, CSV, machine files |
