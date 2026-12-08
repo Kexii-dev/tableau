@@ -8,26 +8,26 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 25 | 29 | 26 | 22 | 1 | 103 |
+| 27 | 28 | 25 | 22 | 1 | 103 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 6 | 50 |
+| 0 | 2 | 52 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-06-003 | Point de coupure (interrompre l'autoconnexion sans dessin) | non | ❌ | B | aucun objet qui empêche deux points alignés de se relier ; il faut décaler un symbole |
+| E-06-003 | Point de coupure (interrompre l'autoconnexion sans dessin) | non | ❌ | B | aucun objet qui empêche deux points alignés de se relier ; il faut décaler un symbole ; reportée (lot B10) : nouvel objet de page (graphe de l'autoconnexion, rendu, outil et touche de l'éditeur, copier-coller, macros, XML, instantané), plus d'une demi-journée à lui seul |
 | E-06-005 | Source et cible selon l'ordre de tri des repères | ordre de lecture | ◐ | C | le départ est le premier bout dans l'ordre de lecture (`depot_liaisons.py`, en-tête) ; pas de règle par tri des repères |
 | E-06-007 | Source / cible imposée par la logique du point | non | ❌ | C | |
-| E-06-008 | Échanger source et cible | non | ❌ | B | seul l'ordre des cibles d'un T se choisit (touche O) ; pas de commande sur une connexion |
+| E-06-008 | Échanger source et cible | non | ❌ | B | seul l'ordre des cibles d'un T se choisit (touche O) ; pas de commande sur une connexion ; reportée (lot B10) : il faut garder le sens sur la connexion (propriété du point de définition, migration) et le reporter sur tout ce qui dépend d'un bout (fils routés et leur clé, affectation des conducteurs de câble, liste de liaisons, XML) : plus d'une demi-journée |
 | E-06-009 | Genre de connexion (câble, fil, pont, pont de selle, barre) | liaison, pont, conducteur de câble | ◐ | C | `exclure_types: liaison, pont` ; pas de pont de selle ni de barre |
 | E-06-010 | Type de gestion (placée, non placée, réseau, pont…) | placée seulement | ◐ | C | cf. E-06-018, E-06-067 |
 | E-06-011 | Réglages généraux des connexions | partiel | ◐ | C | `liaisons` du standard (numérotation, représentation des nœuds) ; pas les sept options d'EPLAN |
 | E-06-098 | Définir une connexion du général au précis | graphique seulement | ◐ | C | pas de connexion logique sans dessin |
-| E-06-014 | Navigateur des connexions (arbre et liste) | CLI, API, export | ◐ | B | `tableau liaisons lister`, `GET /projets/{id}/connexions`, liste de liaisons ; aucun navigateur des connexions dans l'éditeur (navigateurs : appareils, câbles, fiches, potentiels, bus, implantation) |
-| E-06-015 | Modifier les propriétés des connexions dans le navigateur | par point de définition | ◐ | B | il faut poser un point de définition sur le dessin |
+| E-06-014 | Navigateur des connexions (arbre et liste) | navigateur de l'éditeur (liste) | ◐ | C | lot B10 : Fenêtre › Navigateurs › Navigateur des connexions (vue liste : numéro, de, vers, potentiel, couleur, section, type, câble, points de définition, pages ; filtre, tri, colonnes ; clic : aller au graphique) ; `GET /projets/{id}/connexions` (`pages`, `cible`, `definitions`), `tableau liaisons lister` ; reste : vue arbre par structure, connexions non placées, routage depuis le navigateur |
+| E-06-015 | Modifier les propriétés des connexions dans le navigateur | navigateur des connexions | ✅ | B | lot B10 : numéro, couleur, section, type de conducteur écrits sur tous les points de définition de la connexion, un point posé sur son premier tronçon propre s'il n'y en a pas ; plusieurs connexions à la fois ; numéro saisi : point devenu manuel (`depot_liaisons.modifier_connexion`, `PATCH /projets/{id}/connexions`, `tableau liaisons modifier`) ; l'onglet graphique (calque, trait) relève de E-06-036 |
 | E-06-016 | Prochaine désignation libre d'une connexion | non | ❌ | C | |
 | E-06-017 | Report d'une désignation changée à la main | non | ❌ | C | |
 | E-06-018 | Connexion non placée | non | ❌ | C | |
@@ -49,9 +49,9 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 | E-06-047 | Points de connexion de barre | non | ❌ | C | |
 | E-06-048 | Épissures et connecteurs de ligne | non | ❌ | C | |
 | E-06-049 | Transformateur de courant à traversée | modélisable | ◐ | C | deux points d'un même point logique sont reliés dans l'appareil ; pas de type de point « traversée » |
-| E-06-052 | Renvois d'interruption en étoile ou par paires | tous vers tous | ◐ | B | chaque interruption montre toutes les autres de même clé (`depot_schemas.py` l. 1822) ; pas de source d'étoile ni de chaînage par paires |
+| E-06-052 | Renvois d'interruption en étoile ou par paires | tous, étoile, paires | ◐ | C | lot B10 : `liaisons.interruptions` du standard : `tous`, `etoile` (source : la première dans l'ordre des pages puis de lecture), `paires` (1re-2e, 3e-4e ; sans partenaire : signalée) ; reste : source d'étoile choisie point par point (propriété de l'interruption, migration), liste formatée des renvois à la source |
 | E-06-053 | Code de tri des interruptions | non | ❌ | C | |
-| E-06-054 | Navigateur des interruptions | non | ❌ | B | |
+| E-06-054 | Navigateur des interruptions | navigateur de l'éditeur | ✅ | B | lot B10 : Fenêtre › Navigateurs › Navigateur des interruptions (nom, page, potentiel, nombre, renvois ; sans vis-à-vis souligné ; clic : l'interruption sélectionnée ; renommer toutes celles d'un nom en une opération) ; `GET /projets/{id}/interruptions`, `tableau liaisons interruptions` ; ni affectation à un composant ni code de tri (E-06-053) |
 | E-06-055 | Position par défaut de la description de l'interruption | non | ❌ | C | |
 | E-06-056 | Réglages « smart connect » : symbole d'interruption par métier | non | ❌ | C | |
 | E-06-057 | Point de faisceau | non | ❌ | C | cf. ecarts-05, faisceaux |
@@ -102,6 +102,7 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 - E-06-065 : surligner un potentiel (« Surligner le potentiel », guide 05)
 - E-06-066 : contrôle des potentiels (constats)
 - E-06-084 : lignes d'autoconnexion seulement entre points face à face
+- E-06-015, E-06-054 : propriétés modifiées dans le navigateur des connexions, navigateur des interruptions (lot B10, lignes gardées dans le tableau ci-dessus)
 
 ## Hors cible (—)
 

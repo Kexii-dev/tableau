@@ -150,6 +150,7 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
+    navigateur_connexions: "Navigateur des connexions", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
     sens_aucun: "les deux", maitre_bus: "Maître", col_relie_a: "Relié à", col_cable_bus: "Câble de bus", relier_ports: "Relier",
@@ -851,6 +852,7 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
+    navigateur_connexions: "Verbindungs-Navigator", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
     sens_aucun: "beide", maitre_bus: "Master", col_relie_a: "Verbunden mit", col_cable_bus: "Buskabel", relier_ports: "Verbinden",
@@ -1548,6 +1550,7 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
+    navigateur_connexions: "Connection navigator", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
     sens_aucun: "both", maitre_bus: "Master", col_relie_a: "Connected to", col_cable_bus: "Bus cable", relier_ports: "Connect",
@@ -2428,6 +2431,8 @@ const ACTIONS = {
   nav_fiches: { cle: "navigateur_fiches", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-fiches") },
   nav_bus: { cle: "navigateur_bus", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-bus") },
   nav_potentiels: { cle: "navigateur_potentiels", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-potentiels") },
+  nav_connexions: { cle: "navigateur_connexions", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-connexions") },
+  nav_interruptions: { cle: "navigateur_interruptions", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-interruptions") },
   reinitialiser_disposition: { cle: "a_reinitialiser_disposition", faire: () => reinitialiserDisposition() },
   // Aide
   raccourcis: { cle: "a_raccourcis", faire: () => montrerRaccourcis() },
@@ -2548,6 +2553,11 @@ const ACTIONS = {
                                                         faire: (o) => proprietesPotentiel(o) }),
   surligner_potentiel: ctx("a_surligner_potentiel", { actif: (o) => o?.potentiel != null, raison: "r_sans_potentiel",
                                                       coche: (o) => o?.potentiel != null && etat.surligne === o.potentiel, faire: (o) => surlignerPotentiel(o.potentiel) }),
+  connexion_proprietes: ctx("a_connexion_proprietes", { ecriture: true, actif: (o) => !!o?.connexions?.length, raison: "r_sans_selection",
+                                                          faire: (o) => modifierConnexions(o.connexions) }),
+  connexion_graphique: ctx("a_connexion_graphique", { actif: (o) => !!o?.ligne?.cible, raison: "non_place", faire: (o) => allerConnexion(o.ligne) }),
+  interruption_graphique: ctx("a_interruption_graphique", { faire: (o) => allerInterruption(o.ligne) }),
+  interruption_renommer: ctx("a_interruption_renommer", { ecriture: true, faire: (o) => renommerInterruptions(o.ligne) }),
   potentiel_navigateur: ctx("a_potentiel_navigateur", { actif: (o) => o?.potentiel != null, raison: "r_sans_potentiel",
                                                         faire: (o) => potentielDansNavigateur(o) }),
   supprimer_segment: ctx("a_supprimer_segment", { touche: "Delete", ecriture: "page", danger: true, faire: () => supprimerSelection(etat.selection) }),
@@ -2691,7 +2701,8 @@ const MENUS = [
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
-    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_potentiels"] }, "|",
+    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_potentiels", "nav_connexions",
+                                   "nav_interruptions"] }, "|",
     "onglet_suivant", "onglet_precedent", "fermer_onglet", "fermer_autres_onglets", "|",
     "reinitialiser_disposition"] },
   { cle: "menu_aide", entrees: ["raccourcis", "documentation", "|", "a_propos"] },
@@ -2765,6 +2776,9 @@ const MENUS_CONTEXTUELS = {
   port_bus: () => ["modifier_port_bus", "ouvrir_automate", "|", "relier_ports", "delier_ports"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
+  connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
+                    "numeroter_liaisons"],
+  interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
                 "borne_permuter", "borne_accessoire", "|", "renumeroter_bornier", "proprietes_bornes", "|", "supprimer_borne"],
   // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
@@ -4619,6 +4633,8 @@ const NAVIGATEURS = [
   { details: "#nav-fiches", charger: () => afficherFiches() },
   { details: "#nav-bus", charger: () => afficherBus() },
   { details: "#nav-potentiels", charger: () => afficherPotentiels() },
+  { details: "#nav-connexions", charger: () => afficherConnexions() },
+  { details: "#nav-interruptions", charger: () => afficherInterruptions() },
 ];
 
 async function chargerNavigateurs() {
@@ -5093,6 +5109,112 @@ async function modifierPotentiel(p) {
   for (const [champ, x] of Object.entries(v)) if (x !== String(actuels[champ] ?? "")) valeurs[champ] = x;
   if (!Object.keys(valeurs).length) return;
   if (await ecrire(`/projets/${etat.projet}/potentiels/${p.numero}`, "PATCH", valeurs)) await afficherPotentiels();
+}
+
+// --- navigateur des connexions (« Verbindungen » d'EPLAN) : liste, aller au graphique, propriétés ----------------
+// Les propriétés saisies s'écrivent sur tous les points de définition de liaison des connexions choisies (un point est
+// posé sur la connexion qui n'en a pas), comme la modification dans le navigateur d'EPLAN.
+
+async function afficherConnexions() {
+  const liste = await chargerListe(`/projets/${etat.projet}/connexions`);
+  if (!liste) { $("#connexions-liste").replaceChildren(); return; }
+  const id = (c) => `${c.de}\u2192${c.vers}`;
+  const colonnes = [
+    colonne("numero", t("col_numero"), (c) => c.numero),
+    colonne("de", t("col_de"), (c) => c.de),
+    colonne("vers", t("col_vers"), (c) => c.vers),
+    colonne("potentiel", t("col_potentiel"), (c) => c.potentiel),
+    colonne("couleur", t("col_couleur"), (c) => c.couleur),
+    colonne("section", t("col_section"), (c) => c.section),
+    colonne("type_conducteur", t("col_type_conducteur"), (c) => c.type_conducteur, { defaut: false }),
+    colonne("cable", t("col_cable"), (c) => [c.cable, c.conducteur].filter(Boolean).join(" "), { defaut: false }),
+    colonne("definitions", t("col_definitions"), (c) => c.definitions.length, { defaut: false }),
+    colonne("pages", t("col_pages"), (c) => c.pages.map((x) => x.nom_page).join(" "), { rendu: cellulePages((c) => c.pages) }),
+  ];
+  vueListe({ nav: "connexions", hote: $("#connexions-liste"), lignes: liste, id, vide: "aucune_connexion", colonnes,
+             surClic: (c) => allerConnexion(c), ouvrir: (c) => etat.ecriture && modifierConnexions([c]),
+             menu: (choisis, c) => {
+               const lignes = liste.filter((x) => choisis.some((y) => id(y) === id(x)));
+               return { type: "connexion", objet: { type: "connexion", ligne: c, connexions: lignes.length ? lignes : [c],
+                        entete: { titre: c.numero || `${c.de} → ${c.vers}`, mono: true, sous: [c.potentiel, c.couleur].filter(Boolean).join(" · ") } } };
+             },
+             actions: [{ texte: t("modifier_selection"), ecriture: true,
+                         faire: (ids) => modifierConnexions(liste.filter((c) => ids.includes(id(c)))) }] });
+}
+
+/** Connexion du navigateur : son point de définition sélectionné, sinon sa page avec un repère sur son premier tronçon. */
+async function allerConnexion(c) {
+  const d = c.definitions?.[0];
+  if (d) return allerRepresentation({ page: d.page, id: d.id, type: "definition_liaison" });
+  if (!c.cible) { message(() => t("non_place")); return; }
+  if (c.cible.page !== etat.page) await choisirPage(c.cible.page);
+  if (etat.page === c.cible.page) reperePasse(c.cible.x, c.cible.y);
+}
+
+/** Repère passager (un cercle qui s'efface) sur un point de la page : ce que « aller au graphique » vise. */
+function reperePasse(x, y) {
+  const s = svg();
+  if (!s) return;
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 4);
+  c.setAttribute("class", "repere-passe");
+  s.append(c);
+  setTimeout(() => c.remove(), 1600);
+}
+
+async function modifierConnexions(lignes) {
+  if (!lignes?.length) return;
+  const commun = (champ) => { const v = [...new Set(lignes.map((c) => c[champ] ?? ""))]; return v.length === 1 ? v[0] : ""; };
+  const actuels = { numero: lignes.length === 1 ? commun("numero") : "", couleur: commun("couleur"), section: commun("section"),
+                    type_conducteur: commun("type_conducteur") };
+  const v = await saisir({ titre: t("modifier_connexions", { n: lignes.length }), champs: [
+    ...(lignes.length === 1 ? [{ nom: "numero", libelle: t("col_numero"), valeur: actuels.numero }] : []),
+    { nom: "couleur", libelle: t("col_couleur"), valeur: actuels.couleur, codes: couleursNommees() },
+    { nom: "section", libelle: t("col_section"), type: "nombre", valeur: actuels.section },
+    { nom: "type_conducteur", libelle: t("col_type_conducteur"), valeur: actuels.type_conducteur }] });
+  if (v === null) return;
+  const valeurs = {};
+  for (const [champ, x] of Object.entries(v)) if (String(x ?? "") !== String(actuels[champ] ?? "")) valeurs[champ] = x;
+  if (!Object.keys(valeurs).length) return;
+  const r = await ecrire(`/projets/${etat.projet}/connexions`, "PATCH", { connexions: lignes.map((c) => [c.de, c.vers]), ...valeurs });
+  if (r) { message(() => t("connexions_modifiees", { n: r.definitions.length })); await afficherConnexions(); }
+}
+
+// --- navigateur des interruptions (« Unterbrechungspunkte » d'EPLAN) : nom, page, potentiel, renvois -------------
+
+async function afficherInterruptions() {
+  const liste = await chargerListe(`/projets/${etat.projet}/interruptions`);
+  if (!liste) { $("#interruptions-liste").replaceChildren(); return; }
+  vueListe({ nav: "interruptions", hote: $("#interruptions-liste"), lignes: liste, id: (i) => i.id, vide: "aucune_interruption",
+             classe: (i) => (i.seule ? "seule" : ""), surClic: (i) => allerInterruption(i), ouvrir: (i) => etat.ecriture && renommerInterruptions(i),
+             colonnes: [
+               colonne("cle", t("col_cle"), (i) => i.cle),
+               colonne("pages", t("col_pages"), (i) => i.nom_page, { rendu: cellulePages((i) => [{ id: i.page, nom_page: i.nom_page }]) }),
+               colonne("potentiel", t("col_potentiel"), (i) => i.potentiel),
+               colonne("nombre", t("col_nombre"), (i) => i.nombre, { defaut: false }),
+               colonne("renvois", t("col_renvois"), (i) => (i.seule ? t("sans_vis_a_vis") : i.renvois.join(" "))),
+             ],
+             menu: (choisis, i) => ({ type: "interruption_nav", objet: { type: "interruption_nav", ligne: i,
+                                      entete: { titre: i.cle, mono: true, sous: [i.nom_page, i.potentiel].filter(Boolean).join(" · ") } } }) });
+}
+
+function allerInterruption(i) {
+  return allerRepresentation({ page: i.page, id: i.id, type: "interruption" });
+}
+
+/** Renomme toutes les interruptions du nom de `i` (comme le renommage dans le navigateur d'EPLAN). */
+async function renommerInterruptions(i) {
+  const v = await saisir({ titre: t("a_interruption_renommer").replace(/…$/, ""), champs: [{ nom: "cle", libelle: t("cle"), requis: true, valeur: i.cle,
+    suggestions: [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))] }] });
+  if (!v?.cle || v.cle === i.cle) return;
+  const liste = await chargerListe(`/projets/${etat.projet}/interruptions`);
+  const memes = (liste || []).filter((x) => x.cle === i.cle);
+  let n = 0;
+  await enOperation("renommer", async () => {  // une seule opération à annuler
+    for (const x of memes) if (await ecrire(`/interruptions/${x.id}`, "PATCH", { cle: v.cle })) n++;
+  }, true);
+  message(() => t("interruptions_renommees", { n }));
+  await afficherInterruptions();
 }
 
 /** Champs d'un potentiel (pose d'une définition, navigateur des potentiels) : nature et rôle en listes. */
@@ -9557,12 +9679,28 @@ async function reglerImplantation(corps) {
   if (etat.page) await ecrire(`/pages/${etat.page}/implantation`, "PATCH", corps);
 }
 
+// Comme EPLAN : portée (pages données, vide : tout le projet), aperçu du résultat (numéro avant → après), puis
+// application.
 async function numeroterLiaisons() {
   if (!etat.projet) return;
-  const mode = await choisirMode(t("numeroter_liaisons"), [{ valeur: "manquants", libelle: t("mode_liaisons_manquants") },
-                                                            { valeur: "tout", libelle: t("mode_liaisons_tout") }], "manquants");
-  if (!mode) return;
-  const r = await ecrire(`/projets/${etat.projet}/numeroter-liaisons`, "POST", { mode });
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const v = await saisir({ titre: t("numeroter_liaisons"), ok: t("apercu"), champs: [
+    { nom: "pages", libelle: t("pages_numerotation"), aide: t("pages_numerotation_aide") },
+    { nom: "mode", libelle: t("mode_numerotation"), type: "liste", valeur: "manquants",
+      options: [{ valeur: "manquants", libelle: t("mode_liaisons_manquants") }, { valeur: "tout", libelle: t("mode_liaisons_tout") }] }] });
+  if (v === null) return;
+  const corps = { mode: v.mode };
+  if (v.pages) corps.pages = v.pages.split(",").map((x) => x.trim()).filter(Boolean);
+  let apercu;
+  try {
+    apercu = await api(`/projets/${etat.projet}/numeroter-liaisons`, { method: "POST", body: { ...corps, simuler: true } });
+  } catch (e) { message(e.message, true); return; }
+  if (!apercu.changements.length) { message(() => t("aucune_liaison_a_numeroter")); return; }
+  const lignes = apercu.changements.slice(0, 30).map((c) => `${c.de} → ${c.vers}   ${c.avant ?? "—"} → ${c.apres}`);
+  if (apercu.changements.length > lignes.length) lignes.push("…");
+  const entete = apercu.pages ? t("apercu_liaisons_pages", { s: apercu.pages.join(", ") }) : "";
+  if (!(await confirmer(entete + t("apercu_liaisons", { n: apercu.changements.length, liste: lignes.join("\n") }), t("appliquer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/numeroter-liaisons`, "POST", corps);
   if (r) message(() => t("liaisons_numerotees", { n: r.poses.length })
     + (r.bornes?.length ? " · " + t("bornes_ecrasees", { l: r.bornes.map((b) => `${b.avant} → ${b.apres}`).join(", ") }) : "")
     + (r.interruptions?.length ? " · " + t("interruptions_ecrasees", { l: r.interruptions.map((b) => `${b.avant} → ${b.apres}`).join(", ") }) : ""));

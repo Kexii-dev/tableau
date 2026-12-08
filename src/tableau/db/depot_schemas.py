@@ -1841,9 +1841,18 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
     for page in liste:
         for i in page.interruptions:
             par_cle.setdefault(i.cle, []).append((page, i))
+    forme = moteur.standard.liaisons.interruptions  # tous, étoile ou paires (« Darstellung » d'EPLAN)
     for cle, groupe in par_cle.items():
-        for page, i in groupe:
-            autres = [renvoi(p2, i2.x, page, i2.y) for p2, i2 in groupe if i2 is not i]
+        if forme != "tous":
+            groupe.sort(key=lambda pi: (sc.rang_page[pi[0].id][0], pi[1].y, pi[1].x))
+        for n, (page, i) in enumerate(groupe):
+            if forme == "etoile":
+                vis_a_vis = groupe[1:] if n == 0 else groupe[:1]
+            elif forme == "paires":
+                vis_a_vis = groupe[n ^ 1:(n ^ 1) + 1]
+            else:
+                vis_a_vis = [x for x in groupe if x[1] is not i]
+            autres = [renvoi(p2, i2.x, page, i2.y) for p2, i2 in vis_a_vis]
             sc.renvois_interruption[i.id] = autres
             if not autres:
                 constats.append(avertissement("schema.interruption", msg("schema.interruption", cle=cle), ou(page, i.x, i.y)))

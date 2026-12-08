@@ -358,6 +358,7 @@ liaisons.gabarit.numerotation_depart: 'numérotation « depart_arrivee » sans {
 liaisons.gabarit.numerotation_jeton: 'numérotation « {type} » sans jeton {{n}} (hors partie optionnelle) : numéros en double'
 liaisons.gabarit.numerotation_page: numérotation « page_colonne » sans {{page}} ou {{colonne}}
 liaisons.gabarit.numerotation_potentiel: 'numérotation « potentiel » sans {{n}} ni {{potentiel}} : numéros en double'
+liaisons.gabarit.remise_a_zero: 'remise à zéro du compteur par {liste} sans ce jeton dans le gabarit : le compteur ne repart pas (numéros pris sautés)'
 macro.bord_double: bord de macro {nom} variante {variante} en double (aussi sur {liste})
 macro.bord_symbole: 'bord de macro de symbole {nom} ({variante}) : {n} représentations (un symbole ou une boîte noire attendu)'
 macro.bord_vide: bord de macro {nom} ({variante}) vide
@@ -908,6 +909,10 @@ refus.implantation.aligner.nombre: 'au moins {n} objets à aligner ou à répart
 refus.instantane.etat: 'révision {indice} du projet {code} : non figée, sans instantané'
 refus.liaisons.numeroter_liaisons: 'mode de numérotation : {liste}'
 refus.liaisons.numeroter_liaisons.2: 'numérotation des liaisons : {exc}'
+refus.liaisons.connexion_inconnue: 'aucune connexion entre {de} et {vers}'
+refus.liaisons.modifier_connexion: 'propriétés d''une connexion : {liste} (inconnues : {liste2})'
+refus.liaisons.modifier_connexion.section: 'section : un nombre positif (mm²)'
+refus.liaisons.modifier_connexion.sans_trace: 'connexion {de} → {vers} sans tracé sur un schéma : rien où poser un point de définition'
 refus.macros.actualiser: la page de l'insertion de {code} n'existe plus
 refus.macros.actualiser_insertion: 'modifications du projet : {liste}'
 refus.macros.actualiser_insertion.2: 'macro {code!r} absente du profil {code2} : insertion non actualisable'
@@ -1729,6 +1734,9 @@ cli.macro.bords.aucun: aucun bord de macro dans ce projet
 cli.macro.generer.ecrite: 'macro {code} ({type}) écrite dans {ou} : variantes {variantes}, {appareils} appareil(s)'
 cli.liaisons.numeroter.groupe: ', groupe {portee} : {type} {gabarit}'
 cli.liaisons.numeroter.total: '{n} liaison(s) numérotée(s) (schéma {schema}, gabarit {gabarit}{groupes})'
+cli.liaisons.numeroter.simulation: 'Aperçu (rien n''est écrit) : {n} liaison(s) numérotée(s) — de → vers, numéro avant → après, page'
+cli.liaisons.modifier.total: '{n} point(s) de définition écrit(s) pour {de} → {vers}'
+cli.liaisons.interruptions.seule: '(sans vis-à-vis)'
 cli.liaisons.numeroter.bornes: 'désignations de borne écrasées : {liste}'
 cli.liaisons.numeroter.interruptions: 'clés d''interruption écrasées : {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'clés d''interruption gardées (numéro déjà clé d''autres interruptions) : {liste}'

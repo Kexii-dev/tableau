@@ -78,7 +78,7 @@ option are in `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | numbers, connection lines, definition points, order at the node |
+| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud` | numbers (preview, chosen pages), connection and interruption point navigators, connection lines, definition points, order at the node |
 | `potentiel lister`, `modifier` | potentials |
 | `macro lister`, `inserer`, `inserees`, `actualiser` | insert a macro and track its insertions (see [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | link a content to its macro, or detach it |
