@@ -58,6 +58,13 @@ rapports, API.
     tableau appareil externe PROFIL PROJET [--fonction F] -- REPERE oui|non
                              (type de représentation externe, comme EPLAN : connexions hors de la liste de liaisons,
                               du navigateur et des contrôles, article hors de la nomenclature, appareil non contrôlé)
+    tableau appareil representation PROFIL PROJET [--fonction F] -- REPERE normale|externe|graphique
+                             (type de représentation ; graphique : dessin seul, évalué comme une externe)
+    tableau appareil fonction PROFIL PROJET [--nom N] [--designation D] -- REPERE DEFINITION
+                             (fonction non placée d'une définition quelconque, posée ensuite depuis le navigateur)
+    tableau appareil echanger PROFIL PROJET -- REPERE AUTRE   (échanger les repères complets de deux appareils)
+    tableau appareil selection PROFIL PROJET -- REPERE        (sélection d'appareils : articles dont le modèle de
+                             fonctions convient aux fonctions de l'appareil — mêmes, plus, ou même groupe)
     tableau appareil modifier PROFIL PROJET [--libelle L] [--structure S] [--propriete cle=valeur]… [--longueur M]
                              [--article A] -- REPERE…
                              (édition en masse des propriétés, comme EPLAN : mêmes valeurs sur tous les appareils
@@ -937,6 +944,70 @@ def cmd_appareil_externe(session, args) -> int:
         f"{f.nom}{':' + f.designation if f.designation else ''} "
         f"{tr('cli.representation.externe') if fonction_externe(f) or f.proprietes.get('externe') else tr('cli.representation.normale')}"
         for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_representation(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, regler_representation, representation_fonction
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    fonctions = [f for f in ap.fonctions if args.fonction in (None, f.nom, f.designation)]
+    if not fonctions:
+        raise ValueError(msg("cli.appareil.externe.fonction_absente", fonction=args.fonction, repere=ap.repere))
+    for f in fonctions:
+        regler_representation(session, f, args.representation)
+    noms = {"normale": msg("cli.representation.normale"), "externe": msg("cli.representation.externe"),
+            "graphique": msg("cli.representation.graphique")}
+    print(f"{ap.repere}{deux_points()}" + ", ".join(
+        f"{f.nom}{':' + f.designation if f.designation else ''} {traduit(noms[representation_fonction(f)])}"
+        for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_fonction(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, nouvelle_fonction
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    f = nouvelle_fonction(session, ap, args.definition, args.nom, args.designation)
+    print(tr("cli.appareil.fonction.ajoutee", repere=ap.repere, nom=f.nom + (":" + f.designation if f.designation else ""),
+             points=" ".join(pt.marquage for pt in f.points) or "-",
+             role=msg("cli.appareil.fonction.principale") if f.est_principale else msg("cli.appareil.fonction.auxiliaire")))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_echanger(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_reperes import echanger_reperes
+
+    p = _projet(session, args)
+    a, b = appareil_par_repere(p, args.repere), appareil_par_repere(p, args.autre)
+    avant_a, avant_b = a.repere, b.repere
+    echanger_reperes(session, a, b)
+    print(tr("cli.appareil.echanger.fait", a=avant_a, b=avant_b))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_selection(session, args) -> int:
+    from tableau.constats import LANGUE
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_selection import selection_appareils
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    r = selection_appareils(session, ap, LANGUE.get())
+    print(tr("cli.appareil.selection.besoins", repere=ap.repere,
+             besoins=", ".join(f"{k}×{n}" for k, n in sorted(r["besoins"].items())) or "-"))
+    if not r["articles"]:
+        print(tr("cli.appareil.selection.aucun"))
+    genres = {"exacte": msg("cli.appareil.selection.exacte"), "couvre": msg("cli.appareil.selection.couvre"),
+              "groupe": msg("cli.appareil.selection.groupe")}
+    for x in r["articles"]:
+        print(f"  {x['article']:<28} {traduit(genres[x['correspondance']]):<12} "
+              + (tr("cli.appareil.selection.en_trop", n=x["en_trop"]) if x["en_trop"] else "") + f" {x['designation']}".rstrip()
+              + (tr("cli.appareil.selection.actuel") if x["article"] == r["actuel"] else ""))
     return 0
 
 
@@ -4538,6 +4609,26 @@ def ajouter_commandes(s) -> None:
     x.add_argument("externe", choices=("oui", "non"))
     x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
     x.set_defaults(fn=cmd_appareil_externe, ecrit=True)
+    x = app.add_parser("representation", help="type de représentation des fonctions d'un appareil : normale, externe ou graphique")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("representation", choices=("normale", "externe", "graphique"))
+    x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
+    x.set_defaults(fn=cmd_appareil_representation, ecrit=True)
+    x = app.add_parser("fonction", help="ajouter une fonction non placée d'une définition quelconque")
+    for a in ("profil", "projet", "repere", "definition"):
+        x.add_argument(a)
+    x.add_argument("--nom", help="nom de la fonction (défaut : le code de la définition)")
+    x.add_argument("--designation", help="désignation qui la distingue des autres fonctions de l'appareil")
+    x.set_defaults(fn=cmd_appareil_fonction, ecrit=True)
+    x = app.add_parser("echanger", help="échanger les repères de deux appareils")
+    for a in ("profil", "projet", "repere", "autre"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_echanger, ecrit=True)
+    x = app.add_parser("selection", help="sélection d'appareils : articles qui conviennent aux fonctions de l'appareil")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_selection)
     x = app.add_parser("modifier", help="édition en masse : mêmes valeurs sur plusieurs appareils ou câbles (tout ou rien)")
     x.add_argument("profil")
     x.add_argument("projet")

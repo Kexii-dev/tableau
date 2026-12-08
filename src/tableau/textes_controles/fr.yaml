@@ -2870,6 +2870,37 @@ aide.implantation.legende.-y: "légende de fenêtre : coin haut gauche (mm réel
 aide.implantation.placer.-largeur: "article sans dimensions : largeur saisie (mm, avant rotation)"
 aide.implantation.placer.-hauteur: "article sans dimensions : hauteur saisie (mm, avant rotation)"
 aide.implantation.objet.-portee: "zone interdite : perçage (défaut), placement (zone verrouillée) ou les deux"
+refus.reperes.echanger.meme: 'il faut deux appareils différents pour échanger leurs repères'
+refus.reperes.echanger.projets: 'les deux appareils ne sont pas dans le même projet'
+refus.reperes.echanger.imbrique: '{repere} est imbriqué dans une boîte noire : son repère suit celui de la boîte'
+refus.reperes.echanger.subordonne: 'un repère est subordonné à l''autre ({a}, {b}) : pas d''échange'
+refus.projets.nouvelle_fonction.type: 'définition {code} ({type}) : utiliser « tableau {commande} »'
+refus.projets.representation: 'type de représentation {valeur!r} : {liste}'
+refus.projets.representation.blindage: 'un blindage est de représentation normale ou externe, pas graphique'
+api.representation: 'representation attendue (normale, externe, graphique)'
+api.definition: 'definition attendue'
+api.avec_appareil: 'avec attendu (id de l''autre appareil)'
+cli.representation.graphique: graphique
+cli.appareil.fonction.ajoutee: '{repere} : fonction {nom} ({role}, non placée), points {points}'
+cli.appareil.fonction.principale: principale
+cli.appareil.fonction.auxiliaire: auxiliaire
+cli.appareil.echanger.fait: 'repères échangés : {a} ↔ {b}'
+cli.appareil.selection.besoins: '{repere} : fonctions {besoins}'
+cli.appareil.selection.aucun: '  aucun article ne convient'
+cli.appareil.selection.exacte: exacte
+cli.appareil.selection.couvre: couvre
+cli.appareil.selection.groupe: groupe
+cli.appareil.selection.en_trop: '+{n} fonction(s) libre(s)'
+cli.appareil.selection.actuel: ' (actuel)'
+aide.appareil.representation: "type de représentation des fonctions d'un appareil : normale, externe ou graphique"
+aide.appareil.representation.-fonction: "nom ou désignation de la fonction (défaut : toutes celles de l'appareil)"
+aide.appareil.fonction: "ajouter une fonction non placée d'une définition quelconque"
+aide.appareil.fonction.-nom: "nom de la fonction (défaut : le code de la définition)"
+aide.appareil.fonction.-designation: "désignation qui la distingue des autres fonctions de l'appareil"
+aide.appareil.echanger: "échanger les repères de deux appareils"
+aide.appareil.selection: "sélection d'appareils : articles qui conviennent aux fonctions de l'appareil"
+annulation.verbe.echanger: Échanger les repères de
+annulation.verbe.nouvelle_fonction: Nouvelle fonction
 refus.borniers.accessoire.position: 'position d''accessoire inconnue : {position} (avant, apres)'
 refus.borniers.accessoire.nombre: 'de 1 à 50 accessoires par borne'
 refus.borniers.accessoire.alignable: 'l''article {article} ({categorie}) n''est pas un accessoire alignable (catégorie accessoire/… ou attribut alignable)'

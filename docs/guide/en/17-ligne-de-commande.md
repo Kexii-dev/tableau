@@ -74,6 +74,7 @@ option are in `--help`.
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | devices; `modifier` does bulk editing (all or nothing) |
 | `appareil numeroter` | number device tags according to the standard |
 | `appareil externe`, `representations`, `vue-ensemble` | external representation, pair cross-references, overview |
+| `appareil representation`, `fonction`, `echanger`, `selection` | normal, external or graphical representation, unplaced function, exchange two tags, device selection |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |

@@ -74,6 +74,7 @@ chaque option est dans `--help`.
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | les appareils ; `modifier` fait l'édition en masse (tout ou rien) |
 | `appareil numeroter` | numéroter les repères selon le standard |
 | `appareil externe`, `representations`, `vue-ensemble` | représentation externe, renvois de paire, vue d'ensemble |
+| `appareil representation`, `fonction`, `echanger`, `selection` | représentation normale, externe ou graphique, fonction non placée, échanger deux repères, sélection d'appareils |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
