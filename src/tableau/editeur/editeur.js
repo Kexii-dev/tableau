@@ -703,7 +703,7 @@ const T = {
     a_nb_conducteurs: "Nombre de conducteurs…", a_taille_boite: "Taille de la boîte…", a_point_boite: "Nouveau point de connexion…",
     a_symbole_boite: "Symbole dans la boîte…", a_representation_noeud: "Représentation du nœud…", a_ordre_noeud: "Ordre de câblage suivant",
     a_cle_interruption: "Renommer l'interruption…", a_modifier_texte: "Modifier le texte…", a_style_trait: "Trait…", a_ouvrir_lien: "Ouvrir le lien",
-    a_modifier_point: "Renommer le point…", a_connexion_externe: "Connexion externe", a_ouvrir_cable: "Ouvrir le câble",
+    a_modifier_point: "Renommer le point…", a_connexion_externe: "Connexion externe", a_source_etoile: "Source d'étoile", a_tous_renvois: "Afficher tous les renvois", a_ouvrir_cable: "Ouvrir le câble",
     a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…", a_generer_cables: "Générer les câbles…", a_supprimer_cables_auto: "Supprimer les câbles automatiques…", generer_cables_titre: "Générer les câbles", generer_pages: "Pages (vide : tout le projet) :", generer_pages_aide: "Noms séparés par des virgules ; seules les connexions qui changent de lieu de montage (+S01 → +FELD) sont câblées", generer_article: "Article (vide : choisi) :", generer_completer: "Seulement compléter les câbles existants", cables_generes: "{c} câble(s) créé(s), {k} complété(s), {l} connexion(s) laissée(s)", cables_laisses: "Laissées : {l}", supprimer_cables_auto_texte: "Supprimer les {n} câble(s) générés automatiquement ({l}) ? Les câbles manuels restent.", aucun_cable_auto: "Aucun câble généré automatiquement", cables_auto_supprimes: "{n} câble(s) automatique(s) supprimé(s)", section_alternative: "Section alternative (14 AWG) :", section_alternative_info: "alt. {s}", cable_automatique: "Généré automatiquement", cable_automatique_info: "automatique",
     a_voir_implantation: "Voir dans l'implantation", a_voir_schema: "Voir dans le schéma", a_accessoires_proposes: "Accessoires proposés…",
     a_dimensions_objet: "Dimensions…", a_article_objet: "Changer l'article…", a_accessoire_rail: "Accessoire de rail…", a_potentiel_proprietes: "Propriétés du potentiel…",
@@ -711,7 +711,7 @@ const T = {
     a_supprimer_segment: "Supprimer le segment", a_quitter_outil: "Terminer l'outil", a_proprietes_page: "Propriétés de la page…",
     a_inserer: "Insérer", a_ouvrir_page: "Ouvrir", a_ouvrir_page_onglet: "Ouvrir dans un nouvel onglet", a_renommer_page: "Renommer…",
     a_couper_pages: "Couper les pages", a_copier_pages: "Copier les pages", a_coller_pages: "Coller les pages…",
-    a_numeroter_pages: "Numéroter les pages…", r_presse_pages_vide: "Aucune page copiée ou coupée",
+    a_numeroter_pages: "Numéroter les pages…", r_presse_pages_vide: "Aucune page copiée ou coupée", r_couper_autre_projet: "Des pages coupées ne se collent que dans leur projet : copiez-les pour les reprendre dans un autre projet", pages_autre_projet: "pages du projet {p}",
     r_page_rapport_seule: "Une page de rapport naît de son rapport",
     pages_en_presse: "{n} page(s) {m} : Coller les pages sur une structure ou une page de l'arborescence",
     pages_mode_copiees: "copiée(s)", pages_mode_coupees: "coupée(s)", pages_choisies_n: "{n} page(s) choisie(s) (Maj+clic)",
@@ -1419,7 +1419,7 @@ const T = {
     a_nb_conducteurs: "Anzahl Leiter…", a_taille_boite: "Grösse der Black Box…", a_point_boite: "Neuer Geräteanschlusspunkt…",
     a_symbole_boite: "Symbol in die Black Box…", a_representation_noeud: "Darstellung des Knotens…", a_ordre_noeud: "Nächste Verbindungsreihenfolge",
     a_cle_interruption: "Unterbrechungspunkt umbenennen…", a_modifier_texte: "Text bearbeiten…", a_style_trait: "Linie…", a_ouvrir_lien: "Link öffnen",
-    a_modifier_point: "Anschlusspunkt umbenennen…", a_connexion_externe: "Externe Verbindung", a_ouvrir_cable: "Kabel öffnen",
+    a_modifier_point: "Anschlusspunkt umbenennen…", a_connexion_externe: "Externe Verbindung", a_source_etoile: "Sternquelle", a_tous_renvois: "Alle Querverweise anzeigen", a_ouvrir_cable: "Kabel öffnen",
     a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…", a_generer_cables: "Kabel automatisch erzeugen…", a_supprimer_cables_auto: "Automatisch erzeugte Kabel löschen…", generer_cables_titre: "Kabel automatisch erzeugen", generer_pages: "Seiten (leer: ganzes Projekt):", generer_pages_aide: "Namen durch Kommas getrennt; nur Verbindungen, die den Einbauort wechseln (+S01 → +FELD), werden verkabelt", generer_article: "Artikel (leer: ausgewählt):", generer_completer: "Nur vorhandene Kabel vervollständigen", cables_generes: "{c} Kabel erzeugt, {k} vervollständigt, {l} Verbindung(en) ausgelassen", cables_laisses: "Ausgelassen: {l}", supprimer_cables_auto_texte: "Die {n} automatisch erzeugten Kabel ({l}) löschen? Manuelle Kabel bleiben.", aucun_cable_auto: "Kein automatisch erzeugtes Kabel", cables_auto_supprimes: "{n} automatische(s) Kabel gelöscht", section_alternative: "Alternativer Querschnitt (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatisch erzeugt", cable_automatique_info: "automatisch",
     a_voir_implantation: "Im Montageaufbau zeigen", a_voir_schema: "Im Schaltplan zeigen", a_accessoires_proposes: "Vorgeschlagenes Zubehör…",
     a_dimensions_objet: "Abmessungen…", a_article_objet: "Artikel tauschen…", a_accessoire_rail: "Schienenzubehör…", a_potentiel_proprietes: "Potenzialeigenschaften…",
@@ -1427,7 +1427,7 @@ const T = {
     a_supprimer_segment: "Segment löschen", a_quitter_outil: "Werkzeug beenden", a_proprietes_page: "Seiteneigenschaften…",
     a_inserer: "Einfügen", a_ouvrir_page: "Öffnen", a_ouvrir_page_onglet: "In neuem Tab öffnen", a_renommer_page: "Umbenennen…",
     a_couper_pages: "Seiten ausschneiden", a_copier_pages: "Seiten kopieren", a_coller_pages: "Seiten einfügen…",
-    a_numeroter_pages: "Seiten nummerieren…", r_presse_pages_vide: "Keine Seite kopiert oder ausgeschnitten",
+    a_numeroter_pages: "Seiten nummerieren…", r_presse_pages_vide: "Keine Seite kopiert oder ausgeschnitten", r_couper_autre_projet: "Ausgeschnittene Seiten werden nur in ihr Projekt eingefügt: kopieren Sie sie, um sie in ein anderes Projekt zu übernehmen", pages_autre_projet: "Seiten des Projekts {p}",
     r_page_rapport_seule: "Eine Auswertungsseite entsteht aus ihrer Auswertung",
     pages_en_presse: "{n} Seite(n) {m}: Seiten einfügen auf einer Struktur oder Seite des Baums",
     pages_mode_copiees: "kopiert", pages_mode_coupees: "ausgeschnitten", pages_choisies_n: "{n} Seite(n) gewählt (Umschalt+Klick)",
@@ -2132,7 +2132,7 @@ const T = {
     a_nb_conducteurs: "Number of conductors…", a_taille_boite: "Black box size…", a_point_boite: "New connection point…",
     a_symbole_boite: "Symbol in the black box…", a_representation_noeud: "Node representation…", a_ordre_noeud: "Next wiring order",
     a_cle_interruption: "Rename interruption point…", a_modifier_texte: "Edit text…", a_style_trait: "Line…", a_ouvrir_lien: "Open link",
-    a_modifier_point: "Rename connection point…", a_connexion_externe: "External connection", a_ouvrir_cable: "Open cable",
+    a_modifier_point: "Rename connection point…", a_connexion_externe: "External connection", a_source_etoile: "Star source", a_tous_renvois: "Display all cross-references", a_ouvrir_cable: "Open cable",
     a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…", a_generer_cables: "Generate cables…", a_supprimer_cables_auto: "Delete automatic cables…", generer_cables_titre: "Generate cables", generer_pages: "Pages (empty: whole project):", generer_pages_aide: "Names separated by commas; only connections that change mounting location (+S01 → +FELD) are cabled", generer_article: "Part (empty: selected):", generer_completer: "Only complete existing cables", cables_generes: "{c} cable(s) created, {k} completed, {l} connection(s) left out", cables_laisses: "Left out: {l}", supprimer_cables_auto_texte: "Delete the {n} automatically generated cable(s) ({l})? Manual cables stay.", aucun_cable_auto: "No automatically generated cable", cables_auto_supprimes: "{n} automatic cable(s) deleted", section_alternative: "Alternative cross-section (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatically generated", cable_automatique_info: "automatic",
     a_voir_implantation: "Show in the panel layout", a_voir_schema: "Show in the schematic", a_accessoires_proposes: "Suggested accessories…",
     a_dimensions_objet: "Size…", a_article_objet: "Change part…", a_accessoire_rail: "Rail accessory…", a_potentiel_proprietes: "Potential properties…",
@@ -2140,7 +2140,7 @@ const T = {
     a_supprimer_segment: "Delete segment", a_quitter_outil: "End tool", a_proprietes_page: "Page properties…",
     a_inserer: "Insert", a_ouvrir_page: "Open", a_ouvrir_page_onglet: "Open in a new tab", a_renommer_page: "Rename…",
     a_couper_pages: "Cut pages", a_copier_pages: "Copy pages", a_coller_pages: "Paste pages…",
-    a_numeroter_pages: "Number pages…", r_presse_pages_vide: "No page copied or cut",
+    a_numeroter_pages: "Number pages…", r_presse_pages_vide: "No page copied or cut", r_couper_autre_projet: "Cut pages are pasted only into their project: copy them to take them into another project", pages_autre_projet: "pages of project {p}",
     r_page_rapport_seule: "A report page comes from its report",
     pages_en_presse: "{n} page(s) {m}: Paste pages on a structure or a page of the tree",
     pages_mode_copiees: "copied", pages_mode_coupees: "cut", pages_choisies_n: "{n} page(s) chosen (Shift+click)",
@@ -2552,6 +2552,11 @@ const ACTIONS = {
   representation_noeud: ctxTouche("a_representation_noeud", "d", ["liaison"], { visible: (o) => o?.type === "liaison" && o.noeud === "t" }),
   ordre_noeud: ctxTouche("a_ordre_noeud", "o", ["liaison"]),
   cle_interruption: ctx("a_cle_interruption", { ecriture: "page", visible: deType("interruption"), faire: (o) => modifierInterruption(o) }),
+  // Renvois des interruptions comme EPLAN : chaîne par défaut (1↔2, 3↔4…), étoile autour d'une source cochée.
+  source_etoile: ctx("a_source_etoile", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.sourceEtoile,
+                                           faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { source_etoile: !o.sourceEtoile }) }),
+  tous_renvois: ctx("a_tous_renvois", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.tousRenvois,
+                                         faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { tous_renvois: !o.tousRenvois }) }),
   modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure"].includes(o.objet) }),
   style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
@@ -2782,7 +2787,7 @@ const MENUS_CONTEXTUELS = {
   fil: () => [...POTENTIEL],
   definition: () => [...POTENTIEL, "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   definition_liaison: () => ["numeroter_liaisons", "connexion_externe", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
-  interruption: () => ["cle_interruption", "|", "couper", "copier", "dupliquer", "|", "pivoter", "|", "supprimer_selection"],
+  interruption: () => ["cle_interruption", "source_etoile", "tous_renvois", "|", "couper", "copier", "dupliquer", "|", "pivoter", "|", "supprimer_selection"],
   // Câbles
   definition_cable: () => ["ouvrir_cable", "proprietes", "|", ALLER_A, "|", "couper", "copier", "dupliquer", "|", "affecter_cable", "changer_article_cable", "reglages_cable",
                            "|", "supprimer_selection"],
@@ -13112,6 +13117,7 @@ function contexteObjetPage(el) {
            variantes: (el.dataset.variantes || "").split(" ").filter(Boolean), variante: el.dataset.variante || null,
            objet, noeud: el.dataset.noeud || null, unifilaire: !!el.dataset.unifilaire, paire: el.dataset.representation === "paire",
            vueEnsemble: !!el.dataset.vueEnsemble, externe: el.dataset.externe === "true", cle: el.dataset.cle || null,
+           sourceEtoile: el.dataset.sourceEtoile === "true", tousRenvois: el.dataset.tousRenvois === "true",
            potentiel: el.dataset.potentiel ? +el.dataset.potentiel : null, definition: type === "definition" ? id : null,
            lien: el.dataset.lienUrl || el.querySelector("[data-lien-url]")?.dataset.lienUrl || null,
            cable: type === "definition_cable" || type === "blindage" ? (el.dataset.cable || ap?.id || null) : null,
@@ -13767,7 +13773,10 @@ async function numeroterPages(o) {
 function pagesEnPresse(o, mode) {
   const ids = pagesVisees(o).filter((p) => !p.rapport).map((p) => p.id);
   if (!ids.length) return;
-  etat.pressePages = { mode, ids, projet: etat.projet };
+  // Les pages copiées se collent aussi dans un autre projet du profil (copie entre projets, comme EPLAN) : leur nom
+  // et leur structure sont retenus, l'arbre de l'autre projet ne les montre pas.
+  const pages = pagesVisees(o).filter((p) => !p.rapport).map((p) => ({ id: p.id, nom_complet: p.nom_complet, structure: p.structure }));
+  etat.pressePages = { mode, ids, projet: etat.projet, codeProjet: etat.schema?.projet?.code || "", pages };
   afficherArbrePages();
   message(() => t("pages_en_presse", { n: ids.length, m: t(mode === "couper" ? "pages_mode_coupees" : "pages_mode_copiees") }));
 }
@@ -13777,13 +13786,15 @@ function pagesEnPresse(o, mode) {
  *  aperçu des noms d'arrivée, puis copie (ou déplacement) en une opération. */
 async function collerPages(o) {
   const pp = etat.pressePages;
-  if (!pp?.ids.length || pp.projet !== etat.projet) { message(() => t("r_presse_pages_vide"), true); return; }
-  const sources = (etat.schema?.pages || []).filter((p) => pp.ids.includes(p.id));
+  if (!pp?.ids.length) { message(() => t("r_presse_pages_vide"), true); return; }
+  const autre = pp.projet !== etat.projet;
+  if (autre && pp.mode !== "copier") { message(() => t("r_couper_autre_projet"), true); return; }
+  const sources = autre ? pp.pages : (etat.schema?.pages || []).filter((p) => pp.ids.includes(p.id));
   if (!sources.length) { etat.pressePages = null; message(() => t("r_presse_pages_vide"), true); return; }
   const cible = o?.type === "structure_pages" ? o.structure : o?.page?.structure ?? sources[0].structure ?? "";
   const copie = pp.mode === "copier";
   const v = await saisir({ titre: t("coller_pages_titre", { n: sources.length }),
-                           texte: sources.map((p) => p.nom_complet).join(", "), champs: [
+                           texte: (autre ? t("pages_autre_projet", { p: pp.codeProjet }) + dp() : "") + sources.map((p) => p.nom_complet).join(", "), champs: [
     { nom: "structure", libelle: t("structure_cible"), valeur: cible, suggestions: structuresConnues(), aide: t("structure_cible_aide") },
     { nom: "numero", libelle: t("premier_numero"), valeur: "", motif: /^\d+$/, aide: t("premier_numero_aide") },
     { nom: "numeros", libelle: t("numeros_pages"), valeur: "", aide: t("numeros_pages_aide") },
@@ -13794,7 +13805,7 @@ async function collerPages(o) {
   const numeros = v.numeros ? v.numeros.split(",").map((x) => x.trim()) : null;
   const chemin = `/projets/${etat.projet}/${copie ? "copier" : "deplacer"}-pages`;
   const corps = await apercuPagesEcrivable(chemin, {
-    pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null,
+    pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null, ...(autre ? { source: pp.projet } : {}),
     ...(numeros ? { numeros } : {}), ...(copie ? { appareils: v.appareils } : {}) }, v.apercu, t("a_coller_pages").replace(/…$/, ""));
   if (!corps) return;
   const r = await enOperation(copie ? "copier" : "deplacer", () => ecrire(chemin, "POST", corps));

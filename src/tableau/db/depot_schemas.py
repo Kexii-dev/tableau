@@ -594,13 +594,16 @@ def representation_noeud(s: SymboleLiaison, defaut: str) -> str:
     return s.representation or defaut
 
 
-def ajouter_interruption(session: Session, page: Page, cle: str, x: float, y: float, direction_: str = "gauche") -> Interruption:
+def ajouter_interruption(session: Session, page: Page, cle: str, x: float, y: float, direction_: str = "gauche",
+                         source_etoile: bool = False, tous_renvois: bool = False) -> Interruption:
+    """Pose une interruption ; `source_etoile` et `tous_renvois` : voir `partenaires_interruption`."""
     verifier_schema(page)
     if not cle.strip():
         raise ErreurDepot(msg("refus.schemas.ajouter_interruption"))
     if direction_ not in ("haut", "bas", "gauche", "droite"):
         raise ErreurDepot(msg("refus.schemas.ajouter_interruption.2"))
-    i = Interruption(page=page, cle=cle.strip(), x=aligner(x), y=aligner(y), direction=direction_)
+    i = Interruption(page=page, cle=cle.strip(), x=aligner(x), y=aligner(y), direction=direction_,
+                     source_etoile=bool(source_etoile), tous_renvois=bool(tous_renvois))
     session.add(i)
     session.flush()
     return i
@@ -1659,6 +1662,32 @@ def controler_placements(page: Page) -> list[Constat]:
     return c
 
 
+def partenaires_interruption(groupe: list[Interruption]) -> dict[uuid.UUID, set[uuid.UUID]]:
+    """Interruptions de même clé (dans l'ordre des pages, puis de gauche à droite) → celles auxquelles chacune renvoie,
+    comme EPLAN (« Querverweisarten » des interruptions) :
+
+    - **étoile** : une interruption est cochée « source d'étoile » ; les autres renvoient à elle seule, elle les liste
+      toutes (plusieurs sources : la première compte, le contrôle `schema.interruption_etoile` signale les autres) ;
+    - **chaîne** (sans source) : par paires dans l'ordre, la première avec la deuxième, la troisième avec la quatrième…
+      Une dernière interruption sans partenaire (nombre impair) renvoie à celle qui la précède ;
+    - « afficher tous les renvois » (`tous_renvois`) sur une interruption : elle liste toutes les autres, quel que soit
+      le mode (EPLAN le propose pour la première flèche d'une chaîne)."""
+    ids = [i.id for i in groupe]
+    source = next((i.id for i in groupe if i.source_etoile), None)
+    res: dict[uuid.UUID, set[uuid.UUID]] = {}
+    for k, i in enumerate(groupe):
+        autres = {j for j in ids if j != i.id}
+        if i.tous_renvois or i.id == source:
+            res[i.id] = autres
+        elif source is not None:
+            res[i.id] = {source}
+        elif k % 2 == 0 and k + 1 < len(groupe):
+            res[i.id] = {ids[k + 1]}
+        else:
+            res[i.id] = {ids[k - 1]} if k > 0 else set()
+    return res
+
+
 def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None,
                     perimetre: tuple[Iterable[Page], set[uuid.UUID]] | None = None) -> SchemaCalcule:
     """`nuages` : calcule (ou non) les nuages de révision ; par défaut, le réglage du projet.
@@ -1836,16 +1865,19 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
     # Ponts de bornes dessinés (bornes représentées sur une même page).
     sc.ponts, sc.renvois_pont = _ponts_dessines(projet, places, renvoi)
 
-    # Renvois des interruptions.
+    # Renvois des interruptions : étoile ou chaîne, comme EPLAN (`partenaires_interruption`).
     par_cle: dict[str, list[tuple[Page, Interruption]]] = {}
     for page in liste:
-        for i in page.interruptions:
+        for i in sorted(page.interruptions, key=lambda i: (i.x, i.y)):
             par_cle.setdefault(i.cle, []).append((page, i))
     for cle, groupe in par_cle.items():
+        for page, i in [(p, i) for p, i in groupe if i.source_etoile][1:]:
+            constats.append(avertissement("schema.interruption_etoile", msg("schema.interruption_etoile", cle=cle),
+                                          ou(page, i.x, i.y)))
+        partenaires = partenaires_interruption([i for _, i in groupe])
         for page, i in groupe:
-            autres = [renvoi(p2, i2.x, page, i2.y) for p2, i2 in groupe if i2 is not i]
-            sc.renvois_interruption[i.id] = autres
-            if not autres:
+            sc.renvois_interruption[i.id] = [renvoi(p2, i2.x, page, i2.y) for p2, i2 in groupe if i2.id in partenaires[i.id]]
+            if len(groupe) == 1:
                 constats.append(avertissement("schema.interruption", msg("schema.interruption", cle=cle), ou(page, i.x, i.y)))
 
     # Renvois croisés et image des contacts (hors borniers), entre symboles placés et boîtes noires.
@@ -2357,7 +2389,7 @@ def modifier_potentiel(session: Session, projet: Projet, cle, **valeurs) -> list
 
 
 __all__ = [
-    "CHAMPS_POTENTIEL", "SchemaCalcule", "ajouter_interruption", "ajouter_liaison", "ajouter_objet", "cadre", "calculer_schema",
+    "CHAMPS_POTENTIEL", "SchemaCalcule", "ajouter_interruption", "partenaires_interruption", "ajouter_liaison", "ajouter_objet", "cadre", "calculer_schema",
     "cibles_liaison", "conducteurs_unifilaire", "lignes_qui_suivent", "constats_lignes_liaison", "controler_schema", "creer_page", "definir_liaison",
     "definir_potentiel", "deplacer", "deplacer_ligne_liaison", "dessiner_liaison", "liaisons_page", "origine_liaison", "regler_cibles",
     "regler_representation_noeud", "representation_noeud",

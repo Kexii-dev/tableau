@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 23 | 41 | 64 | 25 | 1 | 154 | 0 | 7 | 98 |
+| 24 | 40 | 64 | 25 | 1 | 154 | 0 | 6 | 98 |
 
 ## Écarts et points non vérifiés
 
@@ -20,7 +20,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-005 | Menu des pages (couper, copier, coller, renuméroter, tableau…) | Nouvelle avant/après, ouvrir, onglet, renommer, propriétés, couper, copier, coller (Ctrl+X/C/V), numéroter, PDF de la structure, supprimer ; menu d'un niveau de structure (coller, numéroter) ; Maj+clic pour plusieurs pages | ✅ | - | lot « pages » (`couper_pages`, `copier_pages`, `coller_pages`, `numeroter_pages` de `editeur.js`) ; reste l'édition en tableau des pages (C) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitenuebersicht.htm)) |
 | E-02-008 | Aperçu graphique de pages | Absent | ❌ | C | — |
 | E-02-009 | Filtre de pages (schémas de filtre) | Absent | ❌ | C | pas de filtre dans l'arbre des pages |
-| E-02-010 | Pages de documents externes (PDF, Word…) | Hyperliens et documents liés copiés à l'export | ◐ | B | pas de type de page « document externe » ; une fiche technique ne peut être rangée comme page du projet |
+| E-02-010 | Pages de documents externes (PDF, Word…) | Hyperliens et documents liés copiés à l'export | ◐ | B | pas de type de page « document externe » ; une fiche technique ne peut être rangée comme page du projet ; reportée (lot B9) : nouveau type de page et stockage de fichiers joints dans le projet (base, XML, PDF), plus d'une demi-journée |
 | E-02-013 | Sous-pages (1.a, 1.A, 1.1) | Numéro libre, sans notion de sous-page | ◐ | C | pas de réglage de sous-page ni de tri propre |
 | E-02-014 | Longueur minimale du nom de page (zéros de tête) | Absent | ❌ | C | — |
 | E-02-016 | Supplément de numéro de feuille | Absent | ❌ | C | — |
@@ -33,11 +33,10 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-023 | Fenêtre des propriétés de page (une ou plusieurs) | Numéro, structure, description, type (page sans contenu de schéma), cadre, formulaire, échelle, vue, propriétés libres ; appareils de la page qui suivent sa structure | ✅ | - | `depot_pages.modifier_page`, `PATCH /pages/{id}`, `tableau page modifier` ; une page à la fois (plusieurs : numéroter, déplacer) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenanlegen.htm)) |
 | E-02-025 | Numéroter les pages (début, pas, garder les trous) | Sélection, structure ou projet ; départ, pas, garder l'intervalle, garder le texte, sous-pages (garder, à la suite, principales), par structure ; aperçu avant → après, noms pris marqués | ✅ | - | `depot_pages.numeroter_pages`, `POST /projets/{id}/numeroter-pages`, `tableau page numeroter` ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitennummerierung.htm)) |
 | E-02-026 | Copier des pages dans le projet (adapter la structure) | Copier, couper, coller dans l'arborescence ; fenêtre « adapter la structure » (structure d'arrivée, premier numéro ou numéros, mode d'insertion des repères), aperçu | ✅ | - | `depot_pages.copier_pages`, `deplacer_pages` (macro de page sans lien) ; pas d'écrasement d'une page de même nom ni d'onglet des DT ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenkopieren.htm)) |
-| E-02-027 | Copier des pages entre projets | Fusion d'un projet XML ; macro de page | ◐ | B | `tableau projet fusionner-xml` : tout le fichier, pas un choix de pages d'un autre projet |
 | E-02-028 | Règles de structure à la copie | Repères du fichier repris tels quels | ◐ | C | pas de règle descriptif / absent (voir E-03-011) |
 | E-02-029 | Revenir à la structure d'origine | Absent | ❌ | C | — |
 | E-02-031 | Fichiers référencés copiés dans le projet | Documents liés copiés dans le zip du PDF | ◐ | C | `--documents` de l'export PDF ; pas de rangement dans le projet |
-| E-02-119 | Fenêtre « adapter la structure » (pages, repères) | Structure et numéro de première page à l'insertion d'une macro de page | ◐ | B | `structure`, `numero` de `POST /pages/{id}/macros` ; pas de table source → cible ni de repères d'appareils à adapter |
+| E-02-119 | Fenêtre « adapter la structure » (pages, repères) | Structure et numéro de première page à l'insertion d'une macro de page | ◐ | B | `structure`, `numero` de `POST /pages/{id}/macros` ; pas de table source → cible ni de repères d'appareils à adapter ; reportée (lot B9) : la table source → cible par aspect et les repères à adapter demandent un aperçu propre aux macros ; la copie de pages (E-02-026, E-02-027) couvre déjà le cas courant |
 | E-02-033 | Surbrillance et info-bulle au survol | Non vérifié sur la page | ? | - | survol des objets du dessin non relevé dans `editeur.js` lors de cette lecture |
 | E-02-034 | Curseur clavier par pas | Absent | ❌ | C | flèches non câblées sur la page |
 | E-02-035 | Sauts du curseur (point d'insertion suivant…) | Absent | ❌ | C | — |
@@ -64,21 +63,21 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-062 | Formes de base (ligne, polyligne, polygone, rectangle, cercle, arc…) | Ligne, polyligne, polygone, rectangle, cercle, ellipse | ◐ | C | `TYPES_OBJET_GRAPHIQUE` : pas d'arc ni de secteur |
 | E-02-063 | Lignes perpendiculaires et tangentes | Absent | ❌ | C | — |
 | E-02-064 | Splines | Converties en polylignes à l'import DXF | ◐ | C | `db/depot_dxf.py` ; pas de spline dessinée |
-| E-02-065 | Sortes de textes (libre, propriété, spécial, de chemin) | Textes libres et textes de propriétés | ◐ | B | pas de texte spécial lié à une propriété de page ou de projet hors cartouche, ni de texte de fonction de chemin |
+| E-02-065 | Sortes de textes (libre, propriété, spécial, de chemin) | Textes libres et textes de propriétés | ◐ | B | pas de texte spécial lié à une propriété de page ou de projet hors cartouche, ni de texte de fonction de chemin ; reportée (lot B9) : nouveau type d'objet graphique touchant rendu, éditeur, format, traduction, macros ; à faire avec E-02-072 |
 | E-02-066 | Boîtes d'alignement des textes | Absent | ❌ | C | — |
 | E-02-067 | Accrochage des textes, déplacement des textes de propriétés | Disposition et décalage des textes de propriétés | ◐ | C | « Disposition des textes… », « Décaler les textes » ; pas d'accrochage d'un texte à un autre |
-| E-02-068 | Fichiers image (JPG, PNG…) | Logo SVG de la page de garde seulement | ◐ | B | `logo` du formulaire (`standard/schema.py`) ; pas d'image posée sur une page |
+| E-02-068 | Fichiers image (JPG, PNG…) | Logo SVG de la page de garde seulement | ◐ | B | `logo` du formulaire (`standard/schema.py`) ; pas d'image posée sur une page ; reportée (lot B9) : stockage des images (base, XML, PDF/A, DXF) à décider, plus d'une demi-journée |
 | E-02-070 | Codes QR | Absent | ❌ | C | — |
 | E-02-071 | Réglages de l'éditeur | Thème, grille, langue | ◐ | C | pas de pages de réglages par projet et utilisateur comme EPLAN |
 | E-02-126 | Format des éléments graphiques | Épaisseur, style de trait, remplissage | ◐ | C | pas de couleur ni de calque (`ObjetGraphique`) |
 | E-02-127 | Onglet texte : texte de chemin, traduction | Parties exclues de la traduction `{{…}}` | ◐ | C | pas de drapeau « texte de fonction de chemin » |
-| E-02-072 | Texte de fonction de chemin (repli du texte de fonction) | Absent | ❌ | B | chaque fonction porte son texte ; pas de texte de chemin hérité par les fonctions sans texte |
+| E-02-072 | Texte de fonction de chemin (repli du texte de fonction) | Absent | ❌ | B | chaque fonction porte son texte ; pas de texte de chemin hérité par les fonctions sans texte ; reportée (lot B9) : règles de recherche par chemin et par type d'objet (E-02-073 à E-02-077), plus d'une demi-journée |
 | E-02-073 | Règle de recherche du texte de chemin | Absent | ❌ | C | suit E-02-072 |
 | E-02-074 | Comportement à la pose, au retrait, à la coupe | Absent | ❌ | C | suit E-02-072 |
 | E-02-075 | Portée de l'évaluation | Absent | ❌ | C | suit E-02-072 |
 | E-02-076 | Règles de recherche par objet (câbles, bornes…) | Absent | ❌ | C | suit E-02-072 |
 | E-02-077 | Insérer et modifier un texte de chemin | Absent | ❌ | C | suit E-02-072 |
-| E-02-078 | Cotes (valeur, lignes, flèches) | Cotes automatiques de l'implantation seulement | ◐ | B | `cotes` de la page d'implantation ; pas d'outil de cotation libre |
+| E-02-078 | Cotes (valeur, lignes, flèches) | Cotes automatiques de l'implantation seulement | ◐ | B | `cotes` de la page d'implantation ; pas d'outil de cotation libre ; reportée (lot B9) : outil de cotation complet (E-02-079 à E-02-086), plus d'une demi-journée |
 | E-02-079 | Cotes linéaires et alignées | Absent | ❌ | C | suit E-02-078 |
 | E-02-080 | Cotes continues, incrémentales, en ligne de base | Absent | ❌ | C | suit E-02-078 |
 | E-02-081 | Cotes angulaires et de rayon | Absent | ❌ | C | suit E-02-078 |
@@ -134,6 +133,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 - E-02-012 : Nom de page complet et identifiant (`nom_page`, `db/depot_schemas.py`)
 - E-02-015 : Description de page multilingue (`Page.nom` (dict), `PATCH /pages/{id}`)
 - E-02-024 : Supprimer des pages (`supprimer_page`, Fichier › Supprimer la page…)
+- E-02-027 : Copier des pages entre projets (lot B9 : `copier_pages(…, source=)`, `source` de `POST /projets/{id}/copier-pages`, `page copier --depuis`, coller les pages dans un autre projet ouvert ; même profil)
 - E-02-030 : Macros de page depuis le navigateur (`tableau macro`, `POST /projets/{id}/macros` (macro de page))
 - E-02-032 : Zone visible de la page (cadre) (gabarit de cartouche)
 - E-02-037 : Annuler et rétablir (`db/annulation.py`, guide `16-annuler.md`)
