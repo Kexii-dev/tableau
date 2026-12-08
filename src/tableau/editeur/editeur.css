@@ -688,6 +688,16 @@ svg [data-type="definition_cable"].selection line.cable { stroke: var(--selectio
 #ma-insertions li button { min-height: 24px; padding: 0 6px; }
 #ma-insertions .perimee a { color: var(--avert); font-weight: 600; }
 #ma-insertions .introuvable a { color: var(--erreur); }
+/* Centre d'insertion : symboles, articles, macros ; un clic arme la pose. */
+.centre-insertion #ci-filtre { width: 100%; }
+.ci-liste { list-style: none; margin: var(--e1) 0; padding: 0; font-size: var(--t-s); }
+.ci-liste li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--e1); align-items: center; padding: 2px var(--e1);
+  border-radius: 4px; cursor: pointer; }
+.ci-liste li:hover, .ci-liste li:focus-visible { background: var(--accent-fond); }
+.ci-liste li small { grid-column: 2; color: var(--texte-2); }
+.ci-liste li.vide { display: block; color: var(--texte-2); cursor: default; }
+.ci-liste .ci-favori { min-height: 24px; padding: 0 4px; border: 0; background: none; color: var(--avert); grid-row: span 2; }
+.aide-volet { font-size: var(--t-xs); color: var(--texte-2); }
 #appareils .ouvrir-fiche { font-size: var(--t-xs); padding: 0 var(--e1); margin-left: var(--e1); }
 #fiche #fiche-fermer { margin-left: auto; }
 #fiche tr.libre td { color: var(--texte-2); }

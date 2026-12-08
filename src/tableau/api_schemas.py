@@ -2319,6 +2319,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                        nombre(corps, "x"), nombre(corps, "y"), int(corps.get("rotation") or 0),
                                        corps.get("variante") or None, miroir=bool(corps.get("miroir", False)))
         conducteurs = corps.get("conducteurs")
+        if not corps.get("fonction"):  # pose « symbole d'abord » : fonction et appareil créés à la pose, comme EPLAN
+            from tableau.db.depot_pose import poser_symbole
+
+            return poser_symbole(s, page, nombre(corps, "x"), nombre(corps, "y"), corps.get("symbole") or None,
+                                 corps.get("repere") or None, corps.get("article") or None, corps.get("lettre") or None,
+                                 corps.get("texte"), corps.get("variante") or None, int(corps.get("rotation") or 0),
+                                 bool(corps.get("miroir", False)), int(conducteurs) if conducteurs not in (None, "") else None,
+                                 corps.get("type_representation") or None)
         return ds.placer(s, page, objet(s, Fonction, str(corps["fonction"])), nombre(corps, "x"), nombre(corps, "y"),
                          corps.get("symbole"), int(corps.get("rotation", 0)), bool(corps.get("miroir", False)),
                          int(conducteurs) if conducteurs not in (None, "") else None, corps.get("variante"),
@@ -2330,8 +2338,28 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         `rotation` et `miroir`, `conducteurs` (représentation unifilaire : nombre de conducteurs de la barre oblique),
         `type_representation` (`principale` ou `paire` : renvoi de paire ; vue d'ensemble sur une page `vue_ensemble`) ;
         `macro` : code d'une macro de symbole choisie dans la sélection de symboles (sa représentation est posée pour la
-        fonction, `rotation` la tourne entière, `miroir` la retourne)."""
+        fonction, `rotation` la tourne entière, `miroir` la retourne).
+
+        **Pose « symbole d'abord »** (sans `fonction`, comme EPLAN) : `symbole` (code) et/ou `article` ; facultatifs :
+        `repere` (défaut : proposé par la numérotation en ligne, `GET /pages/{id}/repere_propose` ; repère existant :
+        le symbole devient une fonction de cet appareil), `lettre` (si la définition n'en donne pas), `texte` (texte de
+        fonction). Appareil, fonction et symbole sont une seule écriture, annulée d'un coup (`tableau.db.depot_pose`)."""
         return ok(placer_fonction(s, objet(s, Page, ident), corps))
+
+    @app.get("/pages/{ident}/repere_propose")
+    def repere_propose(ident: str, s: L, symbole: str | None = None, article: str | None = None, x: float = 0.0,
+                       y: float = 0.0, lettre: str | None = None) -> dict[str, Any]:
+        """Repère proposé par la numérotation en ligne pour un symbole (ou un article) posé en (`x`, `y`) : `repere`,
+        `identifiant`, `structure`, `lettre`. Sans lettre de classe connue : `repere` vide et `raison` (le repère est à
+        saisir). Comme la boîte « Propriétés (éléments) » d'EPLAN à la pose."""
+        from tableau.db.depot_pose import proposer_repere
+
+        page = objet(s, Page, ident)
+        try:
+            return proposer_repere(s, page, symbole or None, article or None, x, y, lettre or None).en_dict()
+        except ErreurDepot as exc:
+            return {"repere": None, "identifiant": None, "structure": None, "lettre": None, "existe": False,
+                    "raison": texte_erreur(exc)}
 
     @app.post("/pages/{ident}/points_pose")
     def points_pose(ident: str, request: Request, corps: B) -> dict[str, Any]:
@@ -2350,6 +2378,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             try:
                 if corps.get("code"):
                     macro(s, page, corps, x0, y0)
+                elif not corps.get("fonction"):  # symbole d'abord : pose d'essai sur un appareil provisoire
+                    from tableau.db.depot_pose import apercu_symbole
+
+                    apercu_symbole(s, page, x0, y0, corps.get("symbole") or None, corps.get("article") or None,
+                                   corps.get("variante") or None, int(corps.get("rotation") or 0),
+                                   bool(corps.get("miroir", False)))
                 else:
                     placer_fonction(s, page, {**corps, "x": x0, "y": y0})
                 s.flush()

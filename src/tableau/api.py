@@ -290,8 +290,11 @@ def creer_app(url: str | None = None, acteur: str | None = None, ecriture: bool 
         requete = select(Symbole).where(Symbole.profil_id == profil(s, code).id)
         if representation:
             requete = requete.where(Symbole.representation == representation)
+        # `variantes` et le libellé de la définition : le centre d'insertion de l'éditeur les classe et les pose.
         return [{"code": sy.code, "nom": sy.nom or {}, "representation": sy.representation,
-                 "definition": sy.definition.code if sy.definition else None}
+                 "definition": sy.definition.code if sy.definition else None,
+                 "definition_libelle": (sy.definition.libelle or {}) if sy.definition else {},
+                 "type": sy.definition.type if sy.definition else None, "variantes": list(sy.admises)}
                 for sy in s.scalars(requete.order_by(Symbole.code))]
 
     @app.get("/profils/{code}/macros")

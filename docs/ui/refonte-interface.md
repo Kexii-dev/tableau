@@ -67,7 +67,9 @@ d'EPLAN : **page**, **repère** (`=`, `+`, `-`), **appareil**, **fonction**, **n
   « + Nouvelle page », vues du projet : implantation de l'armoire — qui crée la page d'implantation si le projet
   n'en a pas, et le dit en bulle et aux lecteurs d'écran — et rapports ; les navigateurs n'y sont pas répétés, ils
   ont leur onglet), **Navigateurs** (appareils,
-  implantation, câbles, fiches, bus, potentiels, bornier : vues arbre/liste existantes), **Macros**.
+  implantation, câbles, fiches, bus, potentiels, bornier : vues arbre/liste existantes), **Macros**, **Insertion**
+  (centre d'insertion d'EPLAN : symboles de la bibliothèque du type de la page, articles, macros, favoris ; un clic
+  arme la pose « symbole d'abord », voir `inserer_symbole` et `centre_insertion` du menu Insertion).
 - **Zone centrale** : onglets des pages ouvertes au-dessus de la page.
 - **Panneau droit** (260–300 px) : **Propriétés** de la sélection (en-tête : repère, type ; onglets Général /
   Renvois / Article ; lien « Voir dans l'implantation » / « Voir dans le schéma »), puis **Contrôles** (constats,
@@ -101,7 +103,8 @@ révision (`#nuages`) · Tracés de la page (`#traces-page`, implantation) · Vu
 liaison (F), Boîte noire (B), Reprise (H), Câble (W), Interruption (I), Potentiel (P), Définition de liaison (L),
 Texte (T), Ligne (G), Rectangle (U), Cercle (C), Polyligne (Y), Bord de macro (K) ; sur l'implantation : armoire,
 plaque, rail, goulotte, chemin, porte, découpe, zone interdite, entrée de câble, passage, plage, tracé · — ·
-Nouvel appareil… (`#nouvel-appareil`) · Macro… (`#macros`).
+Symbole… (`inserer_symbole`) · Centre d'insertion… (`centre_insertion`) · Nouvel appareil… (`#nouvel-appareil`) · Macro…
+(`#macros`).
 
 **Projet** — Structures… (`#structures`) · Révisions… (`#revisions`) · Rapports… (`#rapports`) · — · Numéroter les
 repères (`#numeroter-reperes`) · Numéroter les liaisons (`#numeroter-liaisons`) · Router les fils (`#im-router`) ·

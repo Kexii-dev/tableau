@@ -256,7 +256,7 @@ l'interface change) ; pas de panneau d'aide dans l'éditeur (le guide s'ouvre da
 
 | Reste | Décision |
 |---|---|
-| Symbole sans repère laissé avec un repère vide | inventaire § 4 : « contraire au modèle, où toute fonction appartient à un appareil repéré » ; refusé avec un message |
+| Symbole sans repère laissé avec un repère vide | inventaire § 4 : « contraire au modèle, où toute fonction appartient à un appareil repéré » ; refusé avec un message ; à la pose d'un symbole (pose d'abord), le réglage « à l'insertion d'un symbole » n'offre que le numéro suivant ou le numéro marqué « ? » (`numerotation_reperes.a_la_pose`), pas « vide » |
 | HTTPS intégré | inventaire § 1 : derrière un proxy inverse |
 | Traduction des données de bibliothèque | inventaire § 11 : la bibliothèque est en YAML tenu à la main ; la réécrire écraserait mise en forme et commentaires |
 | Groupe de fonctions « NEW », mise à jour d'un article défini dans un autre fichier du profil | inventaire § 7 : un fichier écrit à la main n'est jamais réécrit |

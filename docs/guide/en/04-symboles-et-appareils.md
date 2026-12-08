@@ -51,6 +51,30 @@ junction and an interruption point being placed.
 
 ![Device navigator and schematic page](images/schema.jpg)
 
+## Placing the symbol first {#poser-un-symbole-d-abord}
+
+As in EPLAN, you can also start from the **symbol**: the device and its function are created on placement.
+
+1. **Insert › Symbol…** (or **Insert › Insert center…**) opens the **Insert** tab of the left panel: the insert
+   center lists the **symbols** of the library for the page type, the **parts** and the **macros**, with a search, a
+   filter by category (function definition, part category, macro type) and your **favorites** (the star ☆ in front of
+   each line).
+2. Click a symbol, then the page. Before clicking: <kbd>Tab</kbd>, <kbd>R</kbd> and <kbd>M</kbd> change the variant,
+   as for a function.
+3. The **Properties** window opens with the DT **proposed** by numbering: the letter of the symbol's function
+   definition (a coil: `K`), then the next free number in the page's structure (`=A1+S01-K3`). Change it if needed
+   and enter the function text; **OK** places the symbol.
+4. The tool stays armed: **each click places the same symbol with the next DT** (`-K4`, `-K5`…). <kbd>Esc</kbd> ends.
+
+A **DT that already exists** adds the symbol to that device: a contact placed with `-K1` becomes a contact of `-K1`
+(the still free function of its part if there is one, otherwise an auxiliary function). A **part** chosen in the
+center creates the device with that part and places its main function; a **macro** is inserted as from the
+**Macros** tab.
+
+The device, its function and the symbol are one operation: **Edit › Undo** removes them together. If the profile
+does not know which letter to give the definition, the DT must be entered. On the command line:
+`tableau symbole placer demo P1 21 100 50 --symbole bobine --texte "Pump 1"` (without DT: proposed).
+
 ## Changing a placed symbol {#modifier-un-symbole-pose}
 
 Click the symbol with the selection tool (<kbd>S</kbd>):

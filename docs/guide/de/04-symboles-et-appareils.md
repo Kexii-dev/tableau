@@ -51,6 +51,31 @@ einen Doppelabzweig und einen Unterbrechungspunkt, die platziert werden.
 
 ![Betriebsmittel-Navigator und Schaltplanseite](images/schema.jpg)
 
+## Zuerst das Symbol platzieren {#poser-un-symbole-d-abord}
+
+Wie in EPLAN kann man auch vom **Symbol** ausgehen: Betriebsmittel und Funktion entstehen beim Platzieren.
+
+1. **Einfügen › Symbol…** (oder **Einfügen › Einfügezentrum…**) öffnet die Registerkarte **Einfügen** im linken
+   Fenster: das Einfügezentrum listet die **Symbole** der Bibliothek des Seitentyps, die **Artikel** und die
+   **Makros**, mit Suche, Filter nach Kategorie (Funktionsdefinition, Artikelkategorie, Makrotyp) und Ihren
+   **Favoriten** (der Stern ☆ vor jeder Zeile).
+2. Ein Symbol anklicken, dann die Seite. Vor dem Klick: <kbd>Tab</kbd>, <kbd>R</kbd> und <kbd>M</kbd> ändern die
+   Variante, wie bei einer Funktion.
+3. Das Fenster **Eigenschaften** öffnet sich mit dem von der Nummerierung **vorgeschlagenen BMK**: der Kennbuchstabe
+   der Funktionsdefinition des Symbols (eine Spule: `K`), dann die nächste freie Nummer in der Struktur der Seite
+   (`=A1+S01-K3`). Bei Bedarf ändern und den Funktionstext eingeben; **OK** platziert das Symbol.
+4. Das Werkzeug bleibt aktiv: **jeder Klick platziert dasselbe Symbol mit dem nächsten BMK** (`-K4`, `-K5`…).
+   <kbd>Esc</kbd> beendet.
+
+Ein **bereits bestehendes BMK** fügt das Symbol diesem Betriebsmittel hinzu: ein mit `-K1` platzierter Kontakt wird
+ein Kontakt von `-K1` (die noch freie Funktion seines Artikels, falls vorhanden, sonst eine Hilfsfunktion). Ein im
+Einfügezentrum gewählter **Artikel** erzeugt das Betriebsmittel mit diesem Artikel und platziert seine Hauptfunktion;
+ein **Makro** wird wie aus der Registerkarte **Makros** eingefügt.
+
+Betriebsmittel, Funktion und Symbol sind ein einziger Vorgang: **Bearbeiten › Rückgängig** entfernt sie zusammen.
+Weiss das Profil nicht, welchen Kennbuchstaben die Definition erhält, ist das BMK einzugeben. In der Befehlszeile:
+`tableau symbole placer demo P1 21 100 50 --symbole bobine --texte "Pumpe 1"` (ohne BMK: vorgeschlagen).
+
 ## Ein platziertes Symbol ändern {#modifier-un-symbole-pose}
 
 Klicken Sie das Symbol mit dem Auswahlwerkzeug (<kbd>S</kbd>) an:

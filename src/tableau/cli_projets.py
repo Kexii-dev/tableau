@@ -1912,10 +1912,48 @@ def _texte_orientation(p) -> str:
               miroir=msg("cli.symbole.miroir") if p.miroir else "")
 
 
+def _symbole_d_abord(session, args) -> bool:
+    """`symbole placer` pose un symbole sans appareil préalable (`depot_pose`) : avec `--article`, sans repère, ou avec un
+    repère inconnu ou dont la fonction principale n'est pas de la définition du symbole (le symbole s'ajoute alors à
+    l'appareil, comme EPLAN). Sinon, chemin « appareil d'abord » inchangé."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_boites_noires import fonction_de
+    from tableau.db.depot_projets import appareil_par_repere
+
+    if args.macro or args.fonction:
+        return False
+    if args.article:
+        return True
+    if not args.repere:
+        if not args.symbole:
+            raise ErreurDepot(msg("refus.pose.quoi"))
+        return True
+    if not args.symbole:
+        return False
+    try:
+        f = fonction_de(appareil_par_repere(_projet(session, args), args.repere), None)
+    except ErreurDepot:
+        return True
+    from tableau.db.depot_pose import symbole_par_code
+    from tableau.db.depot_schemas import page_par_nom
+
+    sy = symbole_par_code(session, page_par_nom(session, _projet(session, args), args.page), args.symbole)
+    return f.definition_id != sy.definition_id
+
+
 @_ecrire
 def cmd_symbole_placer(session, args) -> int:
-    from tableau.db.depot_schemas import nom_page, placer
+    from tableau.db.depot_schemas import nom_page, page_par_nom, placer
 
+    if _symbole_d_abord(session, args):
+        from tableau.db.depot_pose import poser_symbole
+
+        page = page_par_nom(session, _projet(session, args), args.page)
+        p = poser_symbole(session, page, args.x, args.y, args.symbole, args.repere, args.article, args.lettre, args.texte,
+                          args.variante, conducteurs=args.conducteurs, type_representation="paire" if args.paire else None)
+        print(tr("cli.symbole.placer.pose", repere=p.fonction.repere, nom=p.fonction.nom, symbole=p.symbole.code, genre="",
+                 page=nom_page(page), x=Nombre(p.x), y=Nombre(p.y), orientation=_texte_orientation(p)))
+        return 0
     page, f = _boite_de(session, args)
     if args.macro:  # macro de symbole choisie dans la sélection de symboles
         from tableau.db.depot_macros import poser_macro_symbole
@@ -4256,12 +4294,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.add_argument("code", nargs="?")
     x.set_defaults(fn=cmd_symbole_variantes)
-    x = sy.add_parser("placer", help="représenter une fonction par un symbole de la bibliothèque")
+    x = sy.add_parser("placer", help="représenter une fonction par un symbole de la bibliothèque, ou poser un symbole "
+                                     "sans appareil (fonction et appareil créés, repère suivant proposé, comme EPLAN)")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)
     x.add_argument("x", type=float)
     x.add_argument("y", type=float)
-    x.add_argument("repere")
+    x.add_argument("repere", nargs="?")
+    x.add_argument("--article", help="symbole d'abord : appareil créé avec cet article (fabricant:référence)")
+    x.add_argument("--lettre", help="symbole d'abord : lettre de classe du repère proposé, si la définition n'en donne pas")
+    x.add_argument("--texte", help="symbole d'abord : texte de fonction")
     x.add_argument("--fonction", help="nom de la fonction (défaut : la fonction principale)")
     x.add_argument("--symbole", help="code du symbole (défaut : le premier de la définition)")
     x.add_argument("--variante", default="A", help="A B C D : 0, 90, 180, 270° ; E F G H : les mêmes en miroir")

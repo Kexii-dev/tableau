@@ -8,17 +8,17 @@ Remarque de fond : tableau numérote par des **règles du standard du profil**, 
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 20 | 27 | 21 | 8 | 0 | 76 |
+| 21 | 26 | 21 | 8 | 0 | 76 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 1 | 5 | 42 |
+| 0 | 5 | 42 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-25-032 | Réglage « à l'insertion d'un symbole » (vide, numéro, numéro marqué ?) | à la création de l'appareil | ◐ | A | le repère suivant libre est proposé quand on crée l'appareil ; comme on ne pose pas de symbole sans appareil (ecarts-04, E-04-076), la numérotation à la pose d'un symbole n'existe pas. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_einstellnummerierung.htm) |
+| E-25-032 | Réglage « à l'insertion d'un symbole » (vide, numéro, numéro marqué ?) | à la création et à la pose d'un symbole | ✅ | A | numérotation en ligne : lettre de la définition (table des lettres `lettres[].definitions`, sinon articles du profil), numéro suivant dans la structure de la page, folio et colonne si la syntaxe en porte ; réglage `numerotation_reperes.a_la_pose` : `numero` ou `marque` (`-?K3`) ; « laisser vide » écarté (restes.md § d). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_einstellnummerierung.htm) |
 | E-25-001 | Deux traitements séparés : poser les points, numéroter | un seul | ◐ | C | `numeroter_liaisons` pose les points et les numérote en une fois (`db/depot_liaisons.py`) |
 | E-25-004 | Point automatique sans numéro affiché « ???? » | non | ❌ | C | |
 | E-25-006 | Nombre de points par connexion (chaque tronçon, une fois…) | un par connexion | ❌ | B | un seul point au milieu d'un segment ; pas de point à chaque tronçon ni aux deux bouts |
