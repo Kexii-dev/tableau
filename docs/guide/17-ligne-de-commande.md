@@ -86,6 +86,7 @@ chaque option est dans `--help`.
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | ajouter des bornes, voir le bornier, renuméroter, réordonner |
 | `bornier pont`, `reserve`, `principale` | ponts, bornes de réserve, borne principale |
 | `bornier article`, `modifier` | édition en masse des bornes |
+| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | permuter intérieur / extérieur, accessoires alignables, pont commutable |
 | `cable ajouter`, `regler`, `montrer` | créer un câble, ses réglages, ses conducteurs |
 | `cable poser`, `blindage` | tracer la définition de câble et le blindage sur la page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | affecter les conducteurs, les échanger, changer l'article, article confectionné |

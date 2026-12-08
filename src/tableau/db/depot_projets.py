@@ -471,11 +471,20 @@ def verifier_nombre(nombre: int) -> None:
         raise ErreurDepot(msg("refus.projets.nombre_max", nombre=nombre, valeur=NOMBRE_MAX))
 
 
-def ajouter_bornes(session: Session, bornier: Appareil, article: str, nombre: int, debut: int | None = None) -> list[Fonction]:
+def ajouter_bornes(session: Session, bornier: Appareil, article: str, nombre: int, debut: int | None = None,
+                   motif: str | None = None) -> list[Fonction]:
     """Ajoute `nombre` bornes au bornier, numérotées à la suite (`-X1:1`, `-X1:2`…), après les bornes existantes.
 
+    `motif` : schéma de numérotation (`L1;L2;L3;N;PE`, `1-12`, `A1-A8` : `depot_borniers.lire_schema_numerotation`),
+    une borne par désignation (`nombre` est alors ignoré), comme « Neue Funktionen » d'EPLAN d'après un motif.
     Chaque borne est une fonction principale de désignation propre, avec son article (comme EPLAN).
     Le bornier reçoit sa définition de bornier s'il n'en a pas (`assurer_definition_bornier`)."""
+    designations_motif = None
+    if motif:
+        from tableau.db.depot_borniers import lire_schema_numerotation
+
+        designations_motif = lire_schema_numerotation(motif)
+        nombre = len(designations_motif)
     verifier_nombre(nombre)
     if any(f.articles and f.type not in TYPES_BORNIER for f in bornier.fonctions):
         raise ErreurDepot(msg("refus.projets.ajouter_bornes", repere=bornier.repere))
@@ -489,7 +498,7 @@ def ajouter_bornes(session: Session, bornier: Appareil, article: str, nombre: in
     ordre = 1 + max((x.ordre for x in bornier.fonctions), default=-1)
     designees = {f.designation for f in bornier.fonctions}
     for i in range(nombre):
-        designation = str(n + i)
+        designation = designations_motif[i] if designations_motif else str(n + i)
         if designation in designees:
             raise ErreurDepot(msg("refus.projets.ajouter_bornes.3", repere=bornier.repere, designation=designation))
         designees.add(designation)

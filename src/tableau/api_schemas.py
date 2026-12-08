@@ -1398,7 +1398,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.post("/appareils/{ident}/bornes")
     def nouvelles_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
         fs = dp.ajouter_bornes(s, objet(s, Appareil, ident), str(corps["article"]),
-                               int(nombre(corps, "nombre")) if "nombre" in corps else 1)
+                               int(nombre(corps, "nombre")) if "nombre" in corps else 1, motif=corps.get("motif") or None)
         return {"ids": [str(f.id) for f in fs]}
 
     @app.delete("/fonctions/{ident}")
@@ -2371,7 +2371,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         fonctions de borne) ou `selection` (`1-4,7` ; vide : toutes), et `valeurs` : `texte` (texte de fonction ; vide :
         effacé), `reserve` (booléen), `proprietes` (`{nom: valeur}`, vide : retirée), `article` (les étages suivent
         l'article), `points` (désignations de tous les points de chaque borne, `["1", "2"]` ou `"1¶2"`, comme
-        « Anschlussbezeichnungen (alle) »)."""
+        « Anschlussbezeichnungen (alle) »), `categorie` (passage, sectionnable…), `ouverte` et `verrou` (borne
+        sectionnable ouverte, verrou de commutation), `adresse_automate` (saisie ; vide : recherchée)."""
         from tableau.db.depot_borniers import modifier_bornes
 
         valeurs = corps.get("valeurs")
@@ -2384,9 +2385,56 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def numeroter(ident: str, s: E, corps: B) -> dict[str, Any]:
         from tableau.db.depot_borniers import numeroter_bornes
 
-        changements = numeroter_bornes(s, objet(s, Appareil, ident), int(nombre_facultatif(corps, "debut") or 1),
-                                       bool(corps.get("garder_reserves", False)))
+        ap = objet(s, Appareil, ident)
+        choix = _bornes_choisies(s, ident, corps) if (corps.get("bornes") or corps.get("selection")) else None
+        changements = numeroter_bornes(s, ap, int(nombre_facultatif(corps, "debut") or 1),
+                                       bool(corps.get("garder_reserves", False)), str(corps.get("prefixe") or ""),
+                                       int(nombre_facultatif(corps, "pas") or 1), bool(corps.get("garder_terre", False)),
+                                       corps.get("schema") or None, choix)
         return {"changements": [{"avant": a, "apres": n} for a, n in changements]}
+
+    @app.post("/appareils/{ident}/bornes/permuter")
+    def permuter_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Intérieur / extérieur permuter » d'EPLAN : `bornes` (ids) ou `selection` (`1-4,7` ; vide : toutes)."""
+        from tableau.db.depot_borniers import permuter_cotes
+
+        return {"ids": [str(g[0].id) for g in permuter_cotes(s, _bornes_choisies(s, ident, corps))]}
+
+    @app.post("/appareils/{ident}/bornes/accessoires")
+    def accessoires_des_bornes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Accessoire alignable (plaque d'extrémité, butée, cloison) avant ou après chaque borne choisie : `bornes` (ids)
+        ou `selection`, `article`, facultatifs `position` (`avant`, `apres` : défaut) et `nombre` (1)."""
+        from tableau.db.depot_borniers import ajouter_accessoire
+
+        if not corps.get("article"):
+            raise ErreurDepot(msg("refus.api_schemas.article_des_bornes"))
+        bornes = ajouter_accessoire(s, _bornes_choisies(s, ident, corps), str(corps["article"]), str(corps.get("position") or "apres"),
+                                    int(nombre_facultatif(corps, "nombre") or 1))
+        return {"ids": [str(g[0].id) for g in bornes]}
+
+    @app.delete("/bornes/{ident}/accessoires/{index}")
+    def retirer_un_accessoire(ident: str, index: int, s: E) -> dict[str, Any]:
+        """Retire l'accessoire alignable de rang `index` (0 = premier) de la borne."""
+        from tableau.db.depot_borniers import retirer_accessoire
+
+        return {"id": ident, "retire": retirer_accessoire(s, objet(s, Fonction, ident), index)}
+
+    @app.post("/bornes/{ident}/accessoires/{index}/deplacer")
+    def deplacer_un_accessoire(ident: str, index: int, s: E, corps: B) -> dict[str, Any]:
+        """Détache l'accessoire de sa borne et l'attache à la borne `cible` (id), `position` facultative (`avant`, `apres`)."""
+        from tableau.db.depot_borniers import deplacer_accessoire
+
+        cible = objet(s, Fonction, str(corps.get("cible") or ""))
+        return {"id": str(cible.id), "deplace": deplacer_accessoire(s, objet(s, Fonction, ident), index, cible,
+                                                                     corps.get("position") or None)}
+
+    @app.patch("/ponts/{ident}")
+    def commuter_un_pont(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Pont commutable : `ouvert` (vrai : ouvert, ne relie plus les bornes ; faux : fermé)."""
+        from tableau.db.depot_borniers import commuter_pont
+
+        p = commuter_pont(s, objet(s, Pont, ident), bool(corps.get("ouvert")))
+        return {"id": str(p.id), "ouvert": bool((p.proprietes or {}).get("ouvert"))}
 
     # --- écriture : page ---------------------------------------------------------------
 

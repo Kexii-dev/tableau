@@ -147,7 +147,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         extremites.append({**base, "extremite": "A", "ici": c.a.designation, "texte": c.b.designation})
         extremites.append({**base, "extremite": "B", "ici": c.b.designation, "texte": c.a.designation})
 
-    bornes, appareils = [], []
+    bornes, rangee, appareils, borniers = [], [], [], []
     for ap in sorted(projet.appareils, key=lambda a: a.repere):
         if not garde(ap.repere):
             continue
@@ -158,17 +158,27 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         if not any(f.type == "borne" for f in ap.fonctions):
             continue
         par_id = {str(f.id): f for f in ap.fonctions}
-        for ligne in lire_bornier(session, ap, sc)["bornes"]:
+        b = lire_bornier(session, ap, sc)
+        for ligne in b["bornes"]:
             f = par_id[ligne["id"]]
             pots = [sc.potentiel_point(pt.id) for pt in f.points]
             dest = sorted({x.designation for p in pots if p for x in p.bornes if x.appareil != ap.repere})
-            bornes.append({"bornier": ap.repere, "ordre": ligne["rang"], "borne": f.designation, "niveau": ligne["niveau"],
+            commun = {"bornier": ap.repere, "ordre": ligne["rang"], "niveau": ligne["niveau"]}
+            # `rangee` : les bornes et leurs accessoires alignables en lignes à part (option « aneinanderreihbares Zubehör
+            # anzeigen » d'EPLAN) ; `bornes` : les bornes seules (étiquettes, listes), l'accessoire nommé sur sa borne.
+            rangee += [_ligne_accessoire(commun, x) for x in ligne["accessoires"] if x["position"] == "avant"]
+            bornes.append({**commun, "type_ligne": "borne", "borne": f.designation,
                            "texte": f.designation, "designation": f.repere, "texte_fonction": ligne["texte"],
                            "article": ligne["article"], "reference": ligne["reference"], "largeur_mm": ligne["largeur_mm"],
                            "potentiel": ligne["potentiel"], "destinations": ", ".join(dest) or None,
                            "exterieur": ", ".join(ligne["exterieur"]) or None, "interieur": ", ".join(ligne["interieur"]) or None,
                            "ponts": ", ".join(f"{p['vers_borne']} ({p['type']})" for p in ligne["ponts"]) or None,
-                           "reserve": ligne["reserve"], "represente": ligne["represente"], "principale": ligne["principale"]})
+                           "reserve": ligne["reserve"], "represente": ligne["represente"], "principale": ligne["principale"],
+                           "categorie": ligne["categorie"], "ouverte": ligne["ouverte"], "adresse_automate": ligne["adresse_automate"],
+                           "accessoires": ", ".join(x["reference"] or x["article"] for x in ligne["accessoires"]) or None})
+            rangee.append(bornes[-1])
+            rangee += [_ligne_accessoire(commun, x) for x in ligne["accessoires"] if x["position"] != "avant"]
+        borniers.append(_ligne_bornier(ap, b, langue, defaut))
     cables, conducteurs = _cables(session, projet, sc, garde, couleur, langue, defaut)
     fiches, broches = _fiches(session, projet, sc, garde, langue, defaut)
     automates, points_automate = _automates(session, projet, sc, garde, langue, defaut)
@@ -178,7 +188,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     implantation, objets_implantation = lignes_implantation(session, projet, garde, filtre, langue, defaut)
     return {
         **_commun(projet, structure, None, options),
-        "connexions": connexions, "extremites": extremites, "bornes": bornes, "appareils": appareils,
+        "connexions": connexions, "extremites": extremites, "bornes": bornes, "rangee": rangee, "borniers": borniers, "appareils": appareils,
         "cables": cables, "conducteurs": conducteurs, "fiches": fiches, "broches": broches,
         "automates": automates, "points_automate": points_automate,
         "implantation": implantation, "objets_implantation": objets_implantation,
@@ -188,6 +198,37 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         "potentiels": [{"numero": p.numero, "nom": p.libelle, "tension": p.tension, "couleur": p.couleur,
                         "bornes": ", ".join(p.designations)} for p in sc.resultat.potentiels],
     }
+
+
+def _ligne_accessoire(commun: Mapping[str, Any], x: Mapping[str, Any]) -> dict[str, Any]:
+    """Ligne d'un accessoire alignable dans le plan de bornes (EPLAN : « aneinanderreihbares Zubehör anzeigen »)."""
+    return {**commun, "type_ligne": "accessoire", "borne": None, "texte": x["designation"] or x["reference"], "designation": None,
+            "texte_fonction": x["designation"], "article": x["article"], "reference": x["reference"], "largeur_mm": x["largeur_mm"],
+            "potentiel": None, "destinations": None, "exterieur": None, "interieur": None, "ponts": None, "reserve": False,
+            "represente": False, "principale": False, "categorie": None, "ouverte": False, "adresse_automate": None, "accessoires": None,
+            "accessoire_de": x["borne"], "position_accessoire": x["position"]}
+
+
+def _ligne_bornier(ap, b: Mapping[str, Any], langue: str, defaut: str) -> dict[str, Any]:
+    """Ligne de la vue d'ensemble des borniers (« Klemmenleistenübersicht » d'EPLAN)."""
+    principales = [x for x in b["bornes"] if x["principale"]]
+    designations = list(dict.fromkeys(x["borne"] for x in b["bornes"] if x["borne"]))
+    largeur = sum(x["largeur_mm"] or 0 for x in principales) + sum(x["largeur_mm"] or 0 for x in b["accessoires"])
+    categories: dict[str, int] = {}
+    for x in principales:
+        categories[x["categorie"]] = categories.get(x["categorie"], 0) + 1
+    articles = sorted({x["reference"] for x in principales if x["reference"]})
+    definition = b["definition"] or {}
+    return {"bornier": ap.repere, "structure": texte_structure(ap), "libelle": texte_langue(ap.libelle, langue, defaut),
+            "identifiant": ap.identifiant, "nb_bornes": len(designations), "nb_etages": len(b["bornes"]),
+            "premiere": designations[0] if designations else None, "derniere": designations[-1] if designations else None,
+            "nb_reserves": len({x["borne"] for x in b["bornes"] if x["reserve"]}),
+            "nb_terre": categories.get("terre", 0), "nb_sectionnables": categories.get("sectionnable", 0),
+            "categories": ", ".join(f"{k} ({n})" for k, n in sorted(categories.items())) or None,
+            "nb_ponts": len(b["ponts"]), "nb_accessoires": len(b["accessoires"]),
+            "nb_representees": len({x["borne"] for x in b["bornes"] if x["represente"]}),
+            "articles": ", ".join(articles) or None, "longueur_mm": round(largeur, 1) if largeur else None,
+            "accessoires_definition": ", ".join(f"{a['article']}×{a['quantite']:g}" for a in definition.get("articles", [])) or None}
 
 
 def _cables(session: Session, projet: Projet, sc, garde, couleur, langue: str, defaut: str) -> tuple[list[dict], list[dict]]:

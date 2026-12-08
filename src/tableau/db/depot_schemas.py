@@ -1757,7 +1757,8 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
                 pt.id for pt in f.points if pt.id in bornes)
         groupes: dict[str, list[uuid.UUID]] = {}
         if f.definition is not None and f.definition.type in TYPES_TRAVERSANTS:
-            groupes["borne"] = [pt.id for pt in f.points]
+            if not f.proprietes.get("ouverte"):  # borne sectionnable ouverte (« Klemme geöffnet ») : côtés séparés
+                groupes["borne"] = [pt.id for pt in f.points]
         else:
             for pt in f.points:
                 if pt.point_logique:
@@ -2116,7 +2117,7 @@ def point_pont(f: Fonction, representes) -> PointConnexion | None:
 
 
 def _ponts(projet: Projet, bornes: Mapping[uuid.UUID, graphe.Borne]) -> tuple[list[tuple], list[tuple]]:
-    """Liaisons internes dues aux ponts (tous types), et paires de points des ponts câblés.
+    """Liaisons internes dues aux ponts (tous types, sauf un pont commutable ouvert), et paires de points des ponts câblés.
 
     Les bornes reliées par des ponts forment un groupe : tous leurs points représentés sont reliés,
     même si une borne intermédiaire n'est pas représentée."""
@@ -2131,6 +2132,8 @@ def _ponts(projet: Projet, bornes: Mapping[uuid.UUID, graphe.Borne]) -> tuple[li
     fil: list[tuple] = []
     for ap in projet.appareils:
         for p in ap.ponts:
+            if p.type == "commutable" and (p.proprietes or {}).get("ouvert"):
+                continue  # pont commutable ouvert : ne relie pas
             fonctions[p.borne_a_id], fonctions[p.borne_b_id] = p.borne_a, p.borne_b
             groupes[racine(p.borne_b_id)] = racine(p.borne_a_id)
             if p.type == "fil":
@@ -2139,7 +2142,10 @@ def _ponts(projet: Projet, bornes: Mapping[uuid.UUID, graphe.Borne]) -> tuple[li
                     fil.append((a.id, b.id))
     par_groupe: dict[uuid.UUID, list[uuid.UUID]] = {}
     for fid, f in fonctions.items():
-        par_groupe.setdefault(racine(fid), []).extend(pt.id for pt in f.points if pt.id in bornes)
+        points = sorted(f.points, key=lambda pt: pt.ordre)
+        if f.proprietes.get("ouverte"):  # borne ouverte : le pont ne relie que son premier point, pas les deux côtés
+            points = points[:1]
+        par_groupe.setdefault(racine(fid), []).extend(pt.id for pt in points if pt.id in bornes)
     liaisons = [paire for ids in par_groupe.values() for paire in zip(ids, ids[1:])]
     return liaisons, fil
 

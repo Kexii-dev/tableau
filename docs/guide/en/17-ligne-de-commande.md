@@ -86,6 +86,7 @@ option are in `--help`.
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | add terminals, see the terminal strip, renumber, reorder |
 | `bornier pont`, `reserve`, `principale` | jumpers, spare terminals, main terminal |
 | `bornier article`, `modifier` | bulk editing of terminals |
+| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | swap internal / external, alignable accessories, switching jumper |
 | `cable ajouter`, `regler`, `montrer` | create a cable, its settings, its conductors |
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | assign the conductors, exchange them, change the part, assembled cable part |

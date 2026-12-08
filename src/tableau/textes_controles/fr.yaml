@@ -2762,3 +2762,51 @@ aide.implantation.legende.-y: "légende de fenêtre : coin haut gauche (mm réel
 aide.implantation.placer.-largeur: "article sans dimensions : largeur saisie (mm, avant rotation)"
 aide.implantation.placer.-hauteur: "article sans dimensions : hauteur saisie (mm, avant rotation)"
 aide.implantation.objet.-portee: "zone interdite : perçage (défaut), placement (zone verrouillée) ou les deux"
+refus.borniers.accessoire.position: 'position d''accessoire inconnue : {position} (avant, apres)'
+refus.borniers.accessoire.nombre: 'de 1 à 50 accessoires par borne'
+refus.borniers.accessoire.alignable: 'l''article {article} ({categorie}) n''est pas un accessoire alignable (catégorie accessoire/… ou attribut alignable)'
+refus.borniers.accessoire.index: '{repere} : accessoire inconnu ({n} accessoire(s))'
+refus.borniers.accessoire.bornier: '{repere} est sur un autre bornier'
+refus.borniers.ajouter_pont.terre: 'pont {type_} refusé : {repere} est une borne de terre (PE)'
+refus.borniers.ajouter_pont.accessoire: 'pont {type_} refusé : un accessoire est intercalé entre {repere} et {repere2} (pont câblé possible)'
+refus.borniers.commuter_pont: 'seul un pont commutable s''ouvre ou se ferme (pont {type_})'
+refus.borniers.categorie: 'catégorie de borne inconnue : {categorie} ({liste})'
+refus.borniers.booleen: '{cle} : vrai ou faux attendu'
+refus.borniers.adresse_automate: 'adresse automate : texte de 40 caractères au plus'
+refus.borniers.ouverte: 'borne {borne} ({categorie}) : seule une borne sectionnable ou de commutation s''ouvre'
+refus.borniers.verrou: 'borne {borne} : verrou de commutation posé, retirer d''abord le verrou'
+refus.borniers.schema.plage: 'plage de numérotation invalide : {plage}'
+refus.borniers.schema.taille: 'schéma de numérotation : {n} désignations au plus'
+refus.borniers.schema.vide: 'schéma de numérotation : désignations attendues (20 caractères au plus)'
+refus.borniers.schema.double: 'schéma de numérotation : {designation} en double'
+refus.borniers.schema.court: 'schéma de numérotation : {n} désignation(s) pour {m} borne(s)'
+refus.borniers.schema.gardee: 'schéma de numérotation : {designation} est déjà portée par une borne gardée'
+refus.borniers.numeroter.pas: 'pas de numérotation : entier positif attendu'
+refus.borniers.numeroter.prefixe: 'préfixe de numérotation invalide : {prefixe!r} (10 caractères, sans « : »)'
+cli.bornier.permuter.fait: '{repere} : intérieur et extérieur permutés sur {n} borne(s) ({liste})'
+cli.bornier.accessoire.ajoute: '{repere} : accessoire {article} ajouté {position} {n} borne(s) ({liste})'
+cli.bornier.accessoire.avant: 'avant'
+cli.bornier.accessoire.apres: 'après'
+cli.bornier.accessoire.retire: '{repere} : accessoire {article} retiré'
+cli.bornier.pont.commute: 'pont {a} – {b} : {etat}'
+cli.bornier.pont.ouvert: 'ouvert'
+cli.bornier.pont.ferme: 'fermé'
+cli.bornier.montrer.accessoire: '  {rang:>4} [{position}] accessoire {article}{reference}'
+cli.bornier.montrer.etat: ' [{etat}]'
+aide.bornier.bornes.-motif: "schéma de numérotation (L1;L2;L3;N;PE, 1-12, A1-A8) : une borne par désignation, NOMBRE ignoré"
+aide.bornier.numeroter.-garder_terre: "les bornes de terre (PE) gardent leur désignation"
+aide.bornier.numeroter.-prefixe: "préfixe des numéros (X : X1, X2…)"
+aide.bornier.numeroter.-pas: "pas entre deux numéros"
+aide.bornier.numeroter.-schema: "table de désignations remises dans l'ordre : L1;L2;L3;N;PE, 1-12, A1-A8"
+aide.bornier.numeroter.-bornes: "seulement ces bornes : 1-4,7"
+aide.bornier.modifier.-categorie: "catégorie de borne : passage, sectionnable, commutation, diode, fusible, terre… (vide : celle de l'article)"
+aide.bornier.modifier.-ouverte: "borne sectionnable ouverte (« Klemme geöffnet »)"
+aide.bornier.modifier.-verrou: "verrou de commutation (« Schaltsperre »)"
+aide.bornier.modifier.-adresse_automate: "adresse automate saisie (vide : recherchée)"
+aide.bornier.permuter: "permuter intérieur et extérieur des bornes choisies (toutes par défaut)"
+aide.bornier.permuter.-bornes: "sélection : 1-4,7 ; toutes par défaut"
+aide.bornier.accessoire: "accessoire alignable (plaque d'extrémité, butée) avant ou après des bornes"
+aide.bornier.accessoire.-bornes: "sélection : 1-4,7 ; toutes par défaut"
+aide.bornier.retirer-accessoire: "retirer un accessoire alignable d'une borne (RANG : 1 = premier)"
+aide.bornier.commuter: "ouvrir ou fermer un pont commutable"
+aide.bornier.commuter.-niveau: "étage des bornes"

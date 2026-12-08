@@ -490,7 +490,24 @@ const T = {
     type_page_graphique: "graphique (dessin libre)", type_page_implantation: "implantation", type_page_garde: "page de garde",
     taille_sans_article: "sans article seulement (largeur × hauteur)", article_ou_taille: "Donner un article ou une taille",
     trait: "Trait", trait_continu: "continu", trait_tirets: "tirets", trait_mixte: "mixte", trait_pointille: "pointillé",
-    pont_enfichable: "enfichable", pont_a_vis: "à vis", pont_fil: "fil",
+    pont_enfichable: "enfichable", pont_a_vis: "à vis (à étrier)", pont_fil: "fil", pont_general: "général", pont_commutable: "commutable",
+    pont_ouvrir: "Ouvrir le pont commutable vers {b}", pont_fermer: "Fermer le pont commutable vers {b}",
+    categorie_col: "Catégorie", adresse_automate_col: "Adresse API", cotes_permutes: "intérieur et extérieur permutés",
+    borne_ouverte: "ouverte", borne_verrou: "verrou de commutation", accessoire_ligne: "accessoire",
+    categorie_borne_passage: "passage", categorie_borne_sectionnable: "sectionnable", categorie_borne_commutation: "commutation",
+    categorie_borne_diode: "diode", categorie_borne_fusible: "fusible", categorie_borne_terre: "terre (PE)",
+    categorie_borne_neutre: "neutre (N)", categorie_borne_potentiel: "potentiel", categorie_borne_capteur: "capteur",
+    categorie_bornes: "Catégorie", categorie_article: "celle de l'article", adresse_automate_bornes: "Adresse automate (vide : inchangée ; - : recherchée)",
+    ouverte_bornes: "Borne sectionnable", ouverte_oui: "ouverte", ouverte_non: "fermée", verrou_bornes: "Verrou de commutation", verrou_oui: "posé", verrou_non: "retiré",
+    accessoire_titre: "Accessoire alignable", accessoire_article: "Article (plaque d'extrémité, butée, cloison)", accessoire_position: "Position",
+    accessoire_avant: "avant la borne", accessoire_apres: "après la borne", accessoire_nombre: "Nombre", accessoire_borne: "Borne",
+    accessoires_ajoutes: "Accessoire {a} ajouté à {n} borne(s)", bornes_permutees: "Intérieur et extérieur permutés sur {n} borne(s)",
+    accessoire_bornes: "Accessoire…", permuter_bornes: "Permuter int./ext.", retirer_accessoire: "Retirer l'accessoire",
+    motif_bornes: "Motif de numérotation (L1;L2;N;PE, 1-12 — vide : nombre)", prefixe_numerotation: "Préfixe",
+    pas_numerotation: "Pas", garder_terre: "Les bornes de terre (PE) gardent leur désignation",
+    schema_numerotation: "Schéma de numérotation (L1;L2;L3;N;PE, 1-12 — vide : numéros)",
+    a_borne_permuter: "Permuter intérieur / extérieur", a_borne_accessoire: "Ajouter un accessoire…", a_borne_ouverte: "Borne ouverte",
+    a_accessoire_deplacer: "Attacher à une autre borne…", a_accessoire_retirer: "Retirer l'accessoire",
     broche_male: "mâle", broche_femelle: "femelle", broche_paire: "paire mâle-femelle", aucun_appariement: "(aucune : retirer l'appariement)",
     point_automate: "Point {p}", traiter_message: "Message traité",
     mode_numerotation: "Numéroter", mode_liaisons_manquants: "seulement les liaisons sans numéro",
@@ -1130,7 +1147,24 @@ const T = {
     type_page_graphique: "Grafik (freies Zeichnen)", type_page_implantation: "Montageaufbau", type_page_garde: "Deckblatt",
     taille_sans_article: "nur ohne Artikel (Breite × Höhe)", article_ou_taille: "Artikel oder Grösse angeben",
     trait: "Linie", trait_continu: "durchgezogen", trait_tirets: "gestrichelt", trait_mixte: "strichpunktiert", trait_pointille: "gepunktet",
-    pont_enfichable: "steckbar", pont_a_vis: "geschraubt", pont_fil: "Draht",
+    pont_enfichable: "steckbar", pont_a_vis: "geschraubt (Sattelbrücke)", pont_fil: "Draht", pont_general: "allgemein", pont_commutable: "Schaltbrücke",
+    pont_ouvrir: "Schaltbrücke zu {b} öffnen", pont_fermer: "Schaltbrücke zu {b} schliessen",
+    categorie_col: "Kategorie", adresse_automate_col: "SPS-Adresse", cotes_permutes: "innen und aussen vertauscht",
+    borne_ouverte: "geöffnet", borne_verrou: "Schaltsperre", accessoire_ligne: "Zubehör",
+    categorie_borne_passage: "Durchgang", categorie_borne_sectionnable: "Trennklemme", categorie_borne_commutation: "Schaltklemme",
+    categorie_borne_diode: "Diode", categorie_borne_fusible: "Sicherung", categorie_borne_terre: "Schutzleiter (PE)",
+    categorie_borne_neutre: "Neutralleiter (N)", categorie_borne_potentiel: "Potenzial", categorie_borne_capteur: "Initiator",
+    categorie_bornes: "Kategorie", categorie_article: "die des Artikels", adresse_automate_bornes: "SPS-Adresse (leer: unverändert; -: ermittelt)",
+    ouverte_bornes: "Trennklemme", ouverte_oui: "geöffnet", ouverte_non: "geschlossen", verrou_bornes: "Schaltsperre", verrou_oui: "gesetzt", verrou_non: "aufgehoben",
+    accessoire_titre: "Aneinanderreihbares Zubehör", accessoire_article: "Artikel (Abschlussplatte, Endklammer, Trennplatte)", accessoire_position: "Position",
+    accessoire_avant: "vor der Klemme", accessoire_apres: "nach der Klemme", accessoire_nombre: "Anzahl", accessoire_borne: "Klemme",
+    accessoires_ajoutes: "Zubehör {a} bei {n} Klemme(n) hinzugefügt", bornes_permutees: "Innen und aussen bei {n} Klemme(n) vertauscht",
+    accessoire_bornes: "Zubehör…", permuter_bornes: "Innen/aussen vertauschen", retirer_accessoire: "Zubehör entfernen",
+    motif_bornes: "Nummerierungsmuster (L1;L2;N;PE, 1-12 — leer: Anzahl)", prefixe_numerotation: "Präfix",
+    pas_numerotation: "Schrittweite", garder_terre: "Schutzleiterklemmen (PE) behalten ihre Bezeichnung",
+    schema_numerotation: "Nummerierungsschema (L1;L2;L3;N;PE, 1-12 — leer: Nummern)",
+    a_borne_permuter: "Innen / aussen vertauschen", a_borne_accessoire: "Zubehör hinzufügen…", a_borne_ouverte: "Klemme geöffnet",
+    a_accessoire_deplacer: "An andere Klemme anhängen…", a_accessoire_retirer: "Zubehör entfernen",
     broche_male: "Stift", broche_femelle: "Buchse", broche_paire: "Stift-Buchse-Paar", aucun_appariement: "(keiner: Paarung aufheben)",
     point_automate: "Anschluss {p}", traiter_message: "Meldung erledigt",
     mode_numerotation: "Nummerieren", mode_liaisons_manquants: "nur Verbindungen ohne Nummer",
@@ -1767,7 +1801,24 @@ const T = {
     type_page_graphique: "graphics (free drawing)", type_page_implantation: "panel layout", type_page_garde: "title page",
     taille_sans_article: "without a part only (width × height)", article_ou_taille: "Give a part or a size",
     trait: "Line", trait_continu: "solid", trait_tirets: "dashed", trait_mixte: "dash-dot", trait_pointille: "dotted",
-    pont_enfichable: "plug-in", pont_a_vis: "screw", pont_fil: "wire",
+    pont_enfichable: "plug-in", pont_a_vis: "screw (saddle)", pont_fil: "wire", pont_general: "general", pont_commutable: "switching",
+    pont_ouvrir: "Open the switching jumper to {b}", pont_fermer: "Close the switching jumper to {b}",
+    categorie_col: "Category", adresse_automate_col: "PLC address", cotes_permutes: "internal and external swapped",
+    borne_ouverte: "open", borne_verrou: "switching lock", accessoire_ligne: "accessory",
+    categorie_borne_passage: "feed-through", categorie_borne_sectionnable: "isolating", categorie_borne_commutation: "switching",
+    categorie_borne_diode: "diode", categorie_borne_fusible: "fuse", categorie_borne_terre: "ground (PE)",
+    categorie_borne_neutre: "neutral (N)", categorie_borne_potentiel: "potential", categorie_borne_capteur: "sensor",
+    categorie_bornes: "Category", categorie_article: "the part's", adresse_automate_bornes: "PLC address (empty: unchanged; -: determined)",
+    ouverte_bornes: "Isolating terminal", ouverte_oui: "open", ouverte_non: "closed", verrou_bornes: "Switching lock", verrou_oui: "set", verrou_non: "removed",
+    accessoire_titre: "Alignable accessory", accessoire_article: "Part (end plate, end clamp, partition)", accessoire_position: "Position",
+    accessoire_avant: "before the terminal", accessoire_apres: "after the terminal", accessoire_nombre: "Quantity", accessoire_borne: "Terminal",
+    accessoires_ajoutes: "Accessory {a} added to {n} terminal(s)", bornes_permutees: "Internal and external swapped on {n} terminal(s)",
+    accessoire_bornes: "Accessory…", permuter_bornes: "Swap int./ext.", retirer_accessoire: "Remove the accessory",
+    motif_bornes: "Numbering pattern (L1;L2;N;PE, 1-12 — empty: quantity)", prefixe_numerotation: "Prefix",
+    pas_numerotation: "Step", garder_terre: "Ground terminals (PE) keep their designation",
+    schema_numerotation: "Numbering scheme (L1;L2;L3;N;PE, 1-12 — empty: numbers)",
+    a_borne_permuter: "Swap internal / external", a_borne_accessoire: "Add an accessory…", a_borne_ouverte: "Terminal opened",
+    a_accessoire_deplacer: "Attach to another terminal…", a_accessoire_retirer: "Remove the accessory",
     broche_male: "male", broche_femelle: "female", broche_paire: "male-female pair", aucun_appariement: "(none: remove the pairing)",
     point_automate: "Point {p}", traiter_message: "Message processed",
     mode_numerotation: "Number", mode_liaisons_manquants: "only connections without a number",
@@ -2049,6 +2100,11 @@ const selectionDe = (...types) => () => !!etat.selection && (!types.length || ty
 // `contexte` (dans `ctx`) : hors de la recherche (rien à viser).
 const deType = (...types) => (o) => !!o && types.includes(o.type);
 const ctx = (cle, plus = {}) => ({ cle, contexte: true, ...plus });
+/** Les cinq types de ponts d'EPLAN (enfichable, à vis ou à étrier, câblé, général, commutable). */
+const TYPES_PONT = ["enfichable", "a_vis", "fil", "general", "commutable"];
+/** Catégories de borne (« Klemmenkategorie » d'EPLAN) ; sectionnable et commutation s'ouvrent. */
+const CATEGORIES_BORNE = ["passage", "sectionnable", "commutation", "diode", "fusible", "terre", "neutre", "potentiel", "capteur"];
+const BORNES_OUVRABLES = ["sectionnable", "commutation"];
 const ctxTouche = (cle, touche, types, plus = {}) => ctx(cle, { touche, ecriture: "page", visible: deType(...types), faire: toucher(touche), ...plus });
 const aOnglets = (n = 1) => (etat.onglets?.pages.length ?? 0) >= n;
 /** Pas de grille proposés (mm) : multiples de la grille du serveur (2,5 mm) sur un schéma, mm réels sur une implantation. */
@@ -2380,6 +2436,15 @@ const ACTIONS = {
                                               faire: (o) => actionBornier(`/bornes/${o.borne.id}/deplacer`, "POST", { position: o.borne.rang + 1 }) }),
   renumeroter_bornier: ctx("a_renumeroter_bornier", { ecriture: true, faire: () => renumeroterBornier() }),
   proprietes_bornes: ctx("a_proprietes_bornes", { ecriture: true, faire: () => proprietesDesBornes() }),
+  borne_permuter: ctx("a_borne_permuter", { ecriture: true, coche: (o) => !!o?.borne?.cotes_permutes, faire: (o) => permuterBornes(o?.borne) }),
+  borne_accessoire: ctx("a_borne_accessoire", { ecriture: true, faire: (o) => accessoireBornes(o?.borne) }),
+  borne_ouverte: ctx("a_borne_ouverte", { ecriture: true, visible: (o) => BORNES_OUVRABLES.includes(o?.borne?.categorie),
+                                          coche: (o) => !!o?.borne?.ouverte,
+                                          faire: (o) => actionBornier(`/appareils/${o.bornier.id}/bornes`, "PATCH",
+                                                                      { bornes: [o.borne.id], valeurs: { ouverte: !o.borne.ouverte } }) }),
+  accessoire_deplacer: ctx("a_accessoire_deplacer", { ecriture: true, faire: (o) => deplacerAccessoire(o.accessoire, o.bornier) }),
+  accessoire_retirer: ctx("a_accessoire_retirer", { ecriture: true, danger: true,
+                                                    faire: (o) => actionBornier(`/bornes/${o.accessoire.borne_id}/accessoires/${o.accessoire.index}`, "DELETE") }),
   // Borne (navigateur d'appareils, éditeur de bornier) ou broche ajoutée : DELETE /fonctions/{id} ; ce qui vient de l'article
   // de l'appareil est refusé par le serveur (message tel quel).
   supprimer_borne: ctx("a_supprimer_borne", { ecriture: true, danger: true,
@@ -2514,8 +2579,10 @@ const MENUS_CONTEXTUELS = {
   port_bus: () => ["modifier_port_bus", "ouvrir_automate", "|", "relier_ports", "delier_ports"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
-  borne: () => ["borne_principale", "borne_reserve", "borne_pont", "|", "borne_monter", "borne_descendre", "|", "renumeroter_bornier",
-                "proprietes_bornes", "|", "supprimer_borne"],
+  borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
+                "borne_permuter", "borne_accessoire", "|", "renumeroter_bornier", "proprietes_bornes", "|", "supprimer_borne"],
+  // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
+  accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "|", "detacher_insertion"],
   // Écran d'accueil : un projet (vignette, liste)
   projet: () => ["ouvrir_projet_objet", "|", "copier_projet", "exporter_projet_xml"],
@@ -7010,11 +7077,13 @@ async function ajouterBornes(ap) {
   const v = await saisir({ titre: `${t("bornes")} ${ap.repere}`, champs: [
     // L'article des bornes du bornier d'abord (celui d'où il vient), sinon le dernier article de borne saisi.
     { nom: "article", libelle: t("article_borne"), valeur: ap.article || etat.articleBorne, requis: true, articles: true },
-    { nom: "nombre", libelle: t("nombre_bornes"), valeur: "1", requis: true, motif: /^[1-9]\d*$/ }] });
+    { nom: "nombre", libelle: t("nombre_bornes"), valeur: "1", requis: true, motif: /^[1-9]\d*$/ },
+    // Motif de numérotation (« Neue Funktionen » d'EPLAN) : une borne par désignation, le nombre est alors ignoré.
+    { nom: "motif", libelle: t("motif_bornes"), valeur: "", indication: "L1;L2;L3;N;PE" }] });
   if (v === null) return;
   etat.articleBorne = v.article;
   ecrireMemo("tableau.article_borne", v.article);
-  await ecrire(`/appareils/${ap.id}/bornes`, "POST", { article: v.article, nombre: +v.nombre });
+  await ecrire(`/appareils/${ap.id}/bornes`, "POST", { article: v.article, nombre: +v.nombre, motif: v.motif || null });
 }
 
 // --- éditeur de bornier : bornes dans l'ordre, côtés extérieur (point 1) et intérieur (point 2) ---------
@@ -7043,9 +7112,23 @@ async function afficherBornier() {
   try { b = await api(`/appareils/${etat.bornier}/bornier`); } catch (e) { message(e.message, true); return; }
   $("#bornier-titre").textContent = `${t("bornier")} ${b.repere}`;
   const rangs = Math.max(0, ...b.bornes.map((x) => x.rang));
+  // Rangée comme l'éditeur de bornier d'EPLAN : les accessoires alignables (plaque d'extrémité, butée) en lignes grisées,
+  // avant la première ligne ou après la dernière ligne de leur borne.
+  const ligneAccessoire = (a, rang) => ({ id: `acc:${a.borne_id}:${a.index}`, accessoire: a, rang, borne: "", niveau: null, principale: true,
+                                          article: a.article, texte: a.designation, exterieur: [], interieur: [], potentiel: null,
+                                          ponts: [], categorie: "", adresse_automate: null });
+  const lignes = [];
+  b.bornes.forEach((x, i) => {
+    const premiere = i === 0 || b.bornes[i - 1].rang !== x.rang, derniere = i === b.bornes.length - 1 || b.bornes[i + 1].rang !== x.rang;
+    const acc = b.accessoires.filter((a) => a.borne === x.borne && b.bornes.find((y) => y.rang === x.rang && y.id === a.borne_id));
+    if (premiere) lignes.push(...acc.filter((a) => a.position === "avant").map((a) => ligneAccessoire(a, x.rang)));
+    lignes.push(x);
+    if (derniere) lignes.push(...acc.filter((a) => a.position !== "avant").map((a) => ligneAccessoire(a, x.rang)));
+  });
   // Navigateur de bornier en vue liste (colonnes, tri, filtre) ; la case de chaque borne (sur sa première ligne)
   // choisit les bornes de l'édition en masse de l'article.
   const choix = (x, td) => {
+    if (x.accessoire) return;
     const i = b.bornes.indexOf(x);
     if (i > 0 && b.bornes[i - 1].rang === x.rang) return;
     const c = document.createElement("input");
@@ -7055,6 +7138,11 @@ async function afficherBornier() {
     td.append(c);
   };
   const actions = (x, td) => {
+    if (x.accessoire) {
+      td.append(bouton("✕", () => actionBornier(`/bornes/${x.accessoire.borne_id}/accessoires/${x.accessoire.index}`, "DELETE"),
+                       t("retirer_accessoire")));
+      return;
+    }
     const i = b.bornes.indexOf(x);
     if (!x.principale) td.append(bouton("★", () => actionBornier(`/bornes/${x.id}/principale`, "POST", {}), t("rendre_principale")));
     td.append(bouton(x.reserve ? t("plus_reserve") : t("reserve"),
@@ -7063,18 +7151,26 @@ async function afficherBornier() {
       const suivante = b.bornes.slice(i + 1).find((y) => y.rang > x.rang && y.niveau === x.niveau);
       if (!suivante) { message(() => t("aucune_suivante"), true); return; }
       const type = await demander("type_pont", "enfichable", { titre: `${x.borne} → ${suivante.borne}`, champ: { type: "liste",
-        options: ["enfichable", "a_vis", "fil"].map((p) => ({ valeur: p, libelle: t(`pont_${p}`) })) } });
+        options: TYPES_PONT.map((p) => ({ valeur: p, libelle: t(`pont_${p}`) })) } });
       if (type) await actionBornier(`/appareils/${b.id}/ponts`, "POST", { a: x.id, b: suivante.id, type });
     }));
-    for (const p of x.ponts) td.append(bouton(`✕ ${p.vers_borne}`, () => actionBornier(`/ponts/${p.id}`, "DELETE"), t("supprimer_pont", { b: p.vers })));
+    for (const p of x.ponts) {
+      if (p.type === "commutable")  // pont commutable : ouvert ou fermé (« Schaltbrücke » d'EPLAN)
+        td.append(bouton(p.ouvert ? `⊘ ${p.vers_borne}` : `⇌ ${p.vers_borne}`, () => actionBornier(`/ponts/${p.id}`, "PATCH", { ouvert: !p.ouvert }),
+                         t(p.ouvert ? "pont_fermer" : "pont_ouvrir", { b: p.vers })));
+      td.append(bouton(`✕ ${p.vers_borne}`, () => actionBornier(`/ponts/${p.id}`, "DELETE"), t("supprimer_pont", { b: p.vers })));
+    }
     if (x.rang > 1) td.append(bouton("↑", () => actionBornier(`/bornes/${x.id}/deplacer`, "POST", { position: x.rang - 1 }), t("monter")));
     if (x.rang < rangs) td.append(bouton("↓", () => actionBornier(`/bornes/${x.id}/deplacer`, "POST", { position: x.rang + 1 }), t("descendre")));
   };
   vueListe({
-    nav: "bornier", hote: $("#bornier-liste"), lignes: b.bornes, id: (x) => x.id,
-    menu: (choisis, x) => ({ type: "borne", objet: { type: "borne", borne: x, bornier: b, rangs,
-                             entete: { titre: `${b.repere}:${x.borne}`, sous: [t(x.principale ? "borne_principale" : "borne_auxiliaire"), x.article].filter(Boolean).join(" · ") } } }),
-    classe: (x) => [x.reserve ? "reserve" : "", x.principale ? "" : "auxiliaire"].join(" ").trim(),
+    nav: "bornier", hote: $("#bornier-liste"), lignes, id: (x) => x.id,
+    menu: (choisis, x) => (x.accessoire
+      ? { type: "accessoire_bornier", objet: { type: "accessoire_bornier", accessoire: x.accessoire, bornier: b,
+                                               entete: { titre: x.accessoire.designation || x.accessoire.article, sous: `${t("accessoire_ligne")} · ${b.repere}:${x.accessoire.borne}` } } }
+      : { type: "borne", objet: { type: "borne", borne: x, bornier: b, rangs,
+                                  entete: { titre: `${b.repere}:${x.borne}`, sous: [t(x.principale ? "borne_principale" : "borne_auxiliaire"), x.article].filter(Boolean).join(" · ") } } }),
+    classe: (x) => [x.accessoire ? "accessoire" : "", x.reserve ? "reserve" : "", x.principale ? "" : "auxiliaire"].join(" ").trim(),
     colonnes: [
       colonne("choix", "", null, { fixe: true, classe: "ecriture", rendu: choix, entete: (th) => {
         const tout = document.createElement("input");
@@ -7095,7 +7191,15 @@ async function afficherBornier() {
       colonne("exterieur", t("exterieur"), (x) => x.exterieur.join(", ")),
       colonne("interieur", t("interieur"), (x) => x.interieur.join(", ")),
       colonne("potentiel", t("potentiel_col"), (x) => x.potentiel),
-      colonne("ponts", t("ponts"), (x) => x.ponts.map((p) => `${p.vers_borne} (${p.type})`).join(", ")),
+      colonne("ponts", t("ponts"), (x) => x.ponts.map((p) => `${p.vers_borne} (${t(`pont_${p.type}`)}${p.ouvert ? ` ${t("borne_ouverte")}` : ""})`).join(", ")),
+      colonne("categorie", t("categorie_col"), (x) => (x.accessoire ? t("accessoire_ligne") : [
+        t(`categorie_borne_${x.categorie}`), x.ouverte ? t("borne_ouverte") : "", x.verrou ? "🔒" : "", x.cotes_permutes ? "⇄" : ""].filter(Boolean).join(" ")),
+              { rendu: (x, td) => {
+                td.textContent = x.accessoire ? t("accessoire_ligne") : [t(`categorie_borne_${x.categorie}`), x.ouverte ? t("borne_ouverte") : "",
+                                                                         x.verrou ? "🔒" : "", x.cotes_permutes ? "⇄" : ""].filter(Boolean).join(" ");
+                if (x.cotes_permutes) td.title = t("cotes_permutes");
+              } }),
+      colonne("adresse_automate", t("adresse_automate_col"), (x) => x.adresse_automate),
       colonne("actions", "", null, { fixe: true, classe: "ecriture", rendu: actions }),
     ],
   });
@@ -7126,9 +7230,21 @@ async function proprietesDesBornes() {
       options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "oui", libelle: t("oui_reserve") }, { valeur: "non", libelle: t("non_reserve") }] },
     { nom: "proprietes", libelle: t("proprietes_libres_bornes"), valeur: "" },
     { nom: "article", libelle: t("article_masse"), valeur: "", articles: true },
-    { nom: "points", libelle: t("points_bornes"), valeur: "", indication: "1;2" }] });
+    { nom: "points", libelle: t("points_bornes"), valeur: "", indication: "1;2" },
+    { nom: "categorie", libelle: t("categorie_bornes"), type: "liste", valeur: "",
+      options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "-", libelle: t("categorie_article") },
+                ...CATEGORIES_BORNE.map((c) => ({ valeur: c, libelle: t(`categorie_borne_${c}`) }))] },
+    { nom: "ouverte", libelle: t("ouverte_bornes"), type: "liste", valeur: "",
+      options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "oui", libelle: t("ouverte_oui") }, { valeur: "non", libelle: t("ouverte_non") }] },
+    { nom: "verrou", libelle: t("verrou_bornes"), type: "liste", valeur: "",
+      options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "oui", libelle: t("verrou_oui") }, { valeur: "non", libelle: t("verrou_non") }] },
+    { nom: "adresse_automate", libelle: t("adresse_automate_bornes"), valeur: "", indication: "%I0.0" }] });
   if (v === null) return;
   const valeurs = {};
+  if (v.categorie) valeurs.categorie = v.categorie === "-" ? "" : v.categorie;
+  if (v.ouverte) valeurs.ouverte = v.ouverte === "oui";
+  if (v.verrou) valeurs.verrou = v.verrou === "oui";
+  if (v.adresse_automate) valeurs.adresse_automate = v.adresse_automate === "-" ? "" : v.adresse_automate;
   if (v.changer_texte) valeurs.texte = v.texte;
   if (v.points) valeurs.points = v.points;  // « Anschlussbezeichnungen (alle) » : ¶ entre les désignations
   if (v.reserve) valeurs.reserve = v.reserve === "oui";
@@ -7146,12 +7262,65 @@ async function proprietesDesBornes() {
   }
 }
 
+// Schéma de numérotation (EPLAN) : préfixe et pas, ou table de désignations remises dans l'ordre ; seulement les bornes
+// cochées s'il y en a.
 async function renumeroterBornier() {
+  const ids = [...document.querySelectorAll("#bornier .choix-borne:checked")].map((c) => c.value);
   const v = await saisir({ titre: t("renumeroter"), champs: [
     { nom: "debut", libelle: t("debut_numerotation"), valeur: "1", requis: true, motif: /^\d+$/ },
-    { nom: "garder", libelle: t("garder_reserves"), type: "case", valeur: true }] });
+    { nom: "pas", libelle: t("pas_numerotation"), valeur: "1", requis: true, motif: /^[1-9]\d*$/ },
+    { nom: "prefixe", libelle: t("prefixe_numerotation"), valeur: "" },
+    { nom: "schema", libelle: t("schema_numerotation"), valeur: "", indication: "L1;L2;L3;N;PE" },
+    { nom: "garder", libelle: t("garder_reserves"), type: "case", valeur: true },
+    { nom: "terre", libelle: t("garder_terre"), type: "case", valeur: false }] });
   if (v === null) return;
-  await actionBornier(`/appareils/${etat.bornier}/numeroter`, "POST", { debut: +v.debut, garder_reserves: v.garder });
+  await actionBornier(`/appareils/${etat.bornier}/numeroter`, "POST", { debut: +v.debut, pas: +v.pas, prefixe: v.prefixe,
+    schema: v.schema || null, garder_reserves: v.garder, garder_terre: v.terre, bornes: ids.length ? ids : null });
+}
+
+// Bornes visées : celles cochées dans l'éditeur de bornier, sinon celle du menu contextuel.
+function bornesVisees(borne) {
+  const ids = [...document.querySelectorAll("#bornier .choix-borne:checked")].map((c) => c.value);
+  return ids.length ? ids : borne ? [borne.id] : [];
+}
+
+// « Intérieur / extérieur permuter » d'EPLAN.
+async function permuterBornes(borne) {
+  const ids = bornesVisees(borne);
+  if (!ids.length) { message(() => t("aucune_cochee"), true); return; }
+  if (await ecrire(`/appareils/${etat.bornier}/bornes/permuter`, "POST", { bornes: ids })) {
+    message(() => t("bornes_permutees", { n: ids.length }));
+    await afficherBornier();
+  }
+}
+
+// Accessoire alignable (plaque d'extrémité, butée, cloison) avant ou après les bornes visées, comme EPLAN.
+async function accessoireBornes(borne) {
+  const ids = bornesVisees(borne);
+  if (!ids.length) { message(() => t("aucune_cochee"), true); return; }
+  const v = await saisir({ titre: t("accessoire_titre"), champs: [
+    { nom: "article", libelle: t("accessoire_article"), valeur: etat.articleAccessoire || "", requis: true, articles: true },
+    { nom: "position", libelle: t("accessoire_position"), type: "liste", valeur: "apres",
+      options: ["avant", "apres"].map((p) => ({ valeur: p, libelle: t(`accessoire_${p}`) })) },
+    { nom: "nombre", libelle: t("accessoire_nombre"), valeur: "1", requis: true, motif: /^[1-9]\d*$/ }] });
+  if (v === null) return;
+  etat.articleAccessoire = v.article;
+  if (await ecrire(`/appareils/${etat.bornier}/bornes/accessoires`, "POST", { bornes: ids, article: v.article, position: v.position, nombre: +v.nombre })) {
+    message(() => t("accessoires_ajoutes", { a: v.article, n: ids.length }));
+    await afficherBornier();
+  }
+}
+
+// Détacher un accessoire de sa borne et l'attacher à une autre (glisser-déposer de l'éditeur de bornier d'EPLAN).
+async function deplacerAccessoire(a, b) {
+  const principales = b.bornes.filter((x) => x.principale);
+  const v = await saisir({ titre: t("a_accessoire_deplacer"), champs: [
+    { nom: "cible", libelle: t("accessoire_borne"), type: "liste", valeur: a.borne_id,
+      options: principales.map((x) => ({ valeur: x.id, libelle: `${b.repere}:${x.borne}` })) },
+    { nom: "position", libelle: t("accessoire_position"), type: "liste", valeur: a.position,
+      options: ["avant", "apres"].map((p) => ({ valeur: p, libelle: t(`accessoire_${p}`) })) }] });
+  if (v === null) return;
+  await actionBornier(`/bornes/${a.borne_id}/accessoires/${a.index}/deplacer`, "POST", { cible: v.cible, position: v.position });
 }
 
 // --- éditeur de fiche : broches dans l'ordre, côtés extérieur (mâle) et intérieur (femelle) -------------
@@ -12599,7 +12768,7 @@ async function pontVersSuivante(o) {
   const suivante = b.bornes.slice(i + 1).find((y) => y.rang > x.rang && y.niveau === x.niveau);
   if (!suivante) { message(() => t("aucune_suivante"), true); return; }
   const type = await demander("type_pont", "enfichable", { titre: `${x.borne} → ${suivante.borne}`, champ: { type: "liste",
-    options: ["enfichable", "a_vis", "fil"].map((p) => ({ valeur: p, libelle: t(`pont_${p}`) })) } });
+    options: TYPES_PONT.map((p) => ({ valeur: p, libelle: t(`pont_${p}`) })) } });
   if (type) await actionBornier(`/appareils/${b.id}/ponts`, "POST", { a: x.id, b: suivante.id, type });
 }
 
@@ -13460,6 +13629,8 @@ $("#bornier-fermer").onclick = () => $("#bornier").close();
 $("#bornier-numeroter").onclick = renumeroterBornier;
 $("#bornier-article").onclick = articleDesBornes;
 $("#bornier-proprietes").onclick = proprietesDesBornes;
+$("#bornier-accessoire").onclick = () => accessoireBornes(null);
+$("#bornier-permuter").onclick = () => permuterBornes(null);
 $("#fiche-fermer").onclick = () => $("#fiche").close();
 $("#fiche-apparier").onclick = () => apparierFiche();
 $("#fiche-enficher").onclick = () => enficherFiche();

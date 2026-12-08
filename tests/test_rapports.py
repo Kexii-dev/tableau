@@ -44,7 +44,7 @@ def _noms(session, projet, rapport=None):
 def test_formulaires_du_profil_demo(profil_demo):
     assert not [c for c in verifier_profil(profil_demo.profil) if c.regle.startswith("formulaire.")]
     codes = [f.code for f in profil_demo.profil.standard.formulaires if f.usage == "rapport"]
-    assert codes == ["sommaire", "nomenclature", "liste-liaisons", "plan-bornier", "plan-cable", "plan-fiche", "liste-es", "revisions",
+    assert codes == ["sommaire", "nomenclature", "liste-liaisons", "plan-bornier", "vue-borniers", "plan-cable", "plan-fiche", "liste-es", "revisions",
                      "revisions-pages",
                      "comparaison", "liste-implantation", "rails-goulottes", "accessoires-rail", "legende-armoire", "fils-routes",
                      "plan-percage"]
