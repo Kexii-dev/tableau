@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 28 | 17 | 28 | 21 | 0 | 0 | 4 | 41 | 94 |
+| 30 | 17 | 26 | 21 | 0 | 0 | 2 | 41 | 94 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -34,19 +34,17 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-12-047 | Données d'article copiées depuis la macro de l'article | partiel | ◐ | C | macros de symbole d'un article |
 | E-12-050 | Préparer la génération automatique | absent | ❌ | C | aucun |
 | E-12-052 | Schéma de réglages de mise à jour | partiel | ◐ | C | conserver / écraser / choix champ par champ |
-| E-12-053 | Échanger la variante d'une macro posée | absent | ❌ | B | la mise à jour garde la variante (db/depot_macros.py `actualiser_insertion`) ; aucune commande d'échange |
 | E-12-054 | Variante préréglée sur l'article | absent | ❌ | C | aucune |
 | E-12-055 | Macros d'assemblages 3D | partiel | ◐ | C | macros d'implantation ; pas d'import STEP / JT combiné |
 | E-12-056 | Retirer un type de représentation des fichiers de macro | absent | ❌ | C | aucun |
 | E-12-093 | Nouvelles macros préparées depuis le navigateur | partiel | ◐ | C | bord de macro posé à la main |
-| E-12-059 | Objet de remplacement sur la page | partiel | ◐ | B | variables et jeux dans la macro ; aucun objet sur la page pour changer de jeu ensuite |
-| E-12-062 | Choisir un autre jeu de valeurs sur la page | absent | ❌ | B | jeu figé à l'insertion (gardé par la mise à jour) |
+| E-12-059 | Objet de remplacement sur la page | partiel | ◐ | B | jeu et valeurs changés après coup sur la macro posée (lot B11 : liste « Macros insérées », `tableau macro changer`) ; pas d'objet graphique sur la page à sélectionner (l'insertion en tient lieu) |
 | E-12-064 à E-12-065 | Étendre un objet de remplacement, en éditer plusieurs | absent | ❌ | C | dépend de E-12-059 |
 | E-12-067 | Calques des objets de remplacement | absent | ❌ | C | dépend de E-12-059 |
 | E-12-068 | Réglages des dialogues de jeux de valeurs | partiel | ◐ | C | choix du jeu dans le panneau |
 | E-12-092 | Dialogue de l'objet de remplacement | partiel | ◐ | C | variables déclarées dans le fichier de macro |
 | E-12-094 | Révisions gardées à l'insertion de pages copiées | absent | ❌ | C | non trouvé |
-| E-12-070 | Options de projet (un projet avec toutes les options machine) | absent | ❌ | B | aucune occurrence |
+| E-12-070 | Options de projet (un projet avec toutes les options machine) | absent | ❌ | B | aucune occurrence ; **reportée** (lot B11) : sous-système entier (options, sections, bascule, navigateur, rapports : E-12-071 à E-12-081) et décision métier sur leur usage |
 | E-12-071 à E-12-081 | Hiérarchie, sections, bascule, navigateur, dialogues et rapports des options | absent | ❌ | C | dépend de E-12-070 |
 
 ## Présents (✅)
@@ -79,6 +77,8 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-12-061 : Jeux de valeurs (`jeux` (format-profil.md))
 - E-12-063 : Affecter des propriétés aux variables (variables dans les textes et nombres (inventaire-eplan.md § 8))
 - E-12-069 : Presse-papiers et collage (presse-papiers en extrait de macro (inventaire-eplan.md § 4))
+- E-12-053 : Échanger la variante d'une macro posée (`tableau macro changer --variante`, `variante` de `POST /insertions/{id}/actualiser`, clic droit › « Variante et jeu de valeurs… » ; même représentation, repères et changements du projet gardés (lot B11))
+- E-12-062 : Choisir un autre jeu de valeurs sur la page (`--jeu`, `--valeur`, `jeu`/`valeurs` de l'API, même fenêtre ; valeurs saisies remplacées, mise à jour champ par champ (lot B11))
 
 ## Hors cible (—)
 

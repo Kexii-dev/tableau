@@ -1701,6 +1701,9 @@ cli.macro.actualiser.resume: 'macro {macro} : insertion {etat} (version {avant} 
 cli.macro.actualiser.simulee: simulée
 cli.macro.actualiser.mise_a_jour: mise à jour
 cli.macro.actualiser.objets: '{remplaces} objet(s) remplacé(s) par {poses}'
+cli.macro.actualiser.variante: 'variante {avant} → {apres}'
+cli.macro.actualiser.jeu: 'jeu de valeurs {avant} → {apres}'
+cli.macro.changer.aucun: "rien à changer : donner --variante, --jeu ou --valeur"
 cli.macro.actualiser.pages: 'pages : {ajoutees} ajoutée(s), {supprimees} supprimée(s)'
 cli.macro.actualiser.gardees: 'gardé du projet : {liste}'
 cli.macro.actualiser.ecrasees: 'écrasé : {liste}'
@@ -2286,6 +2289,12 @@ aide.macro.actualiser.-insertion: "début de l'identifiant d'une insertion (déf
 aide.macro.actualiser.-modifications: "valeur changée dans le projet depuis l'insertion : gardée (défaut) ou écrasée par la macro"
 aide.macro.actualiser.-simulation: "dire ce qui changerait, sans rien écrire"
 aide.macro.actualiser.-choix: "champ changé dans le projet et dans la macro (clé donnée par --simulation) : valeur gardée"
+aide.macro.changer: "échanger la variante ou le jeu de valeurs d'une macro posée"
+aide.macro.changer.-variante: "autre variante de la macro, de même représentation"
+aide.macro.changer.-jeu: "autre jeu de valeurs (« - » : aucun, les valeurs par défaut)"
+aide.macro.changer.-valeur: "valeur d'une variable (prime sur le jeu)"
+aide.macro.changer.-modifications: "valeur changée dans le projet depuis l'insertion : gardée (défaut) ou écrasée par la macro"
+aide.macro.changer.-simulation: "dire ce qui changerait, sans rien écrire"
 aide.macro.rattacher: "rattacher à sa macro un contenu posé avant le lien, pour le mettre à jour ensuite"
 aide.macro.rattacher.-macro: "code de la macro du profil (défaut : le nom du bord)"
 aide.macro.rattacher.-bord: "bord de macro de la page autour du contenu (nom, variante, point d'insertion)"
@@ -2684,6 +2693,8 @@ refus.pages.autre_projet: 'la page {page} est d''un autre projet'
 refus.pages.appareil_pris: 'repère déjà pris dans la structure d''arrivée : {liste} (le renommer d''abord, ou laisser les appareils où ils sont)'
 refus.pages.type_contenu: 'la page {page} porte du contenu de schéma : son type ne passe pas de {avant} à {apres} (seule une page vide ou de dessin libre change de type)'
 refus.pages.proprietes: 'propriétés de page : un objet nom → valeur attendu'
+refus.macros.echanger.liee: "macro {code} : insertion liée (autre représentation) : échanger la variante de l'insertion d'origine"
+refus.macros.echanger.representation: 'macro {code} : la variante {variante} est de représentation {representation}, pas {avant}'
 refus.pages.debut_pas: 'valeur de départ (0 ou plus) et pas (1 ou plus) entiers attendus'
 refus.pages.sous_pages: 'sous-pages : {liste}, pas {valeur}'
 refus.pages.conflit: 'nom de page déjà pris : {liste} (changer la valeur de départ, le pas, les numéros ou la structure)'
@@ -2754,7 +2765,7 @@ aide.commentaire.importer: "reprendre les annotations d'un PDF relu comme commen
 aide.commentaire.importer.-remplacer: "supprimer d'abord les commentaires importés d'un PDF"
 
 # Rechercher et remplacer (« Suchen », « Ersetzen » d'EPLAN), propriétés affichées près du symbole (« Anzeige »)
-refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste} ou prop.<nom>, chacune une fois'
+refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste}, prop.<nom> ou bloc.<nom>, chacune une fois'
 refus.textes.valeur: 'textes du symbole : {nom} attend {liste}'
 refus.recherche.terme: 'rechercher : le terme cherché est vide'
 refus.recherche.categories: 'rechercher : catégories inconnues {inconnues} (attendu : {liste})'
@@ -2900,6 +2911,12 @@ refus.reperes.echanger.subordonne: 'un repère est subordonné à l''autre ({a},
 refus.projets.nouvelle_fonction.type: 'définition {code} ({type}) : utiliser « tableau {commande} »'
 refus.projets.representation: 'type de représentation {valeur!r} : {liste}'
 refus.projets.representation.blindage: 'un blindage est de représentation normale ou externe, pas graphique'
+refus.proprietes.booleen: "propriété {nom} : {valeur!r} n'est pas oui ou non"
+refus.proprietes.nombre: 'propriété {nom} : {valeur!r} : nombre attendu'
+refus.proprietes.entier: 'propriété {nom} : {valeur!r} : entier attendu'
+refus.proprietes.date: 'propriété {nom} : {valeur!r} : date attendue (AAAA-MM-JJ ou JJ.MM.AAAA)'
+refus.proprietes.choix: 'propriété {nom} : {valeur!r} hors de la liste de choix ({liste})'
+refus.proprietes.objet: "propriété {nom} : pas pour un objet {objet} (objets : {liste})"
 api.representation: 'representation attendue (normale, externe, graphique)'
 api.definition: 'definition attendue'
 api.avec_appareil: 'avec attendu (id de l''autre appareil)'

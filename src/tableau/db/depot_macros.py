@@ -56,6 +56,7 @@ from tableau.db.depot import ErreurDepot
 from tableau.db.depot_bibliotheque import macro_par_code
 from tableau.db.depot_boites_noires import ajouter_point_appareil, fonction_de, poser_boite_noire
 from tableau.db.depot_projets import (
+    INCHANGE,
     ajouter_appareil,
     ajouter_article,
     ajouter_bornes,
@@ -950,6 +951,11 @@ class RapportActualisation:
     version_avant: int
     version_apres: int
     modifications: str = "conserver"
+    variante_avant: str | None = None
+    """Variante et jeu de valeurs de l'insertion avant et après (échange de variante, autre jeu de valeurs)."""
+    jeu_avant: str | None = None
+    variante: str | None = None
+    jeu: str | None = None
     conserves: list[str] = field(default_factory=list)
     """Repères des appareils gardés tels quels (repère du projet conservé)."""
     refaits: list[str] = field(default_factory=list)
@@ -985,6 +991,8 @@ class RapportActualisation:
 
     def en_dict(self) -> dict[str, Any]:
         return {"insertion": str(self.insertion.id), "macro": self.macro, "etat": self.etat,
+                "variante_avant": self.variante_avant, "variante": self.variante,
+                "jeu_avant": self.jeu_avant, "jeu": self.jeu,
                 "conflits": self.conflits, "affectations_reprises": self.affectations_reprises,
                 "affectations_perdues": self.affectations_perdues,
                 "bords_reaffectes": self.bords_reaffectes, "bords_perdus": self.bords_perdus,
@@ -1007,6 +1015,10 @@ class RapportActualisation:
                        avant=self.version_avant, apres=self.version_apres, conserves=len(self.conserves), refaits=len(self.refaits),
                        ajoutes=len(self.ajoutes), supprimes=len(self.supprimes))]
         parties.append(msg("cli.macro.actualiser.objets", remplaces=self.objets_remplaces, poses=self.objets_poses))
+        if self.variante_avant != self.variante:
+            parties.append(msg("cli.macro.actualiser.variante", avant=self.variante_avant or "—", apres=self.variante or "—"))
+        if self.jeu_avant != self.jeu:
+            parties.append(msg("cli.macro.actualiser.jeu", avant=self.jeu_avant or "—", apres=self.jeu or "—"))
         if self.pages_ajoutees or self.pages_supprimees:
             parties.append(msg("cli.macro.actualiser.pages", ajoutees=len(self.pages_ajoutees), supprimees=len(self.pages_supprimees)))
         for liste, gabarit in ((self.gardees, "cli.macro.actualiser.gardees"), (self.ecrasees, "cli.macro.actualiser.ecrasees"),
@@ -1264,7 +1276,8 @@ def _reprendre_fonctions(session: Session, ap: Appareil, anciennes: Mapping[str,
 
 def actualiser_insertion(session: Session, ins: InsertionMacro, modifications: str = "conserver",
                          simulation: bool = False, forcer: bool = False,
-                         choix: Mapping[str, str] | None = None) -> RapportActualisation:
+                         choix: Mapping[str, str] | None = None, *, variante: str | None = None,
+                         jeu: Any = INCHANGE, valeurs: Mapping[str, Any] | None = None) -> RapportActualisation:
     """Met l'insertion à jour sur la macro du profil (« Makros aktualisieren » d'EPLAN).
 
     Le contenu posé par l'insertion est remplacé par celui de la macro à jour. **Ce qui appartient au
@@ -1279,7 +1292,13 @@ def actualiser_insertion(session: Session, ins: InsertionMacro, modifications: s
     un appareil refait restent affectés (mêmes points sur l'appareil refait).
 
     `simulation` : tout est joué puis annulé, le rapport dit ce qui changerait. Rien n'est écrit en cas
-    de refus (transaction imbriquée)."""
+    de refus (transaction imbriquée).
+
+    **Échanger la variante** (« Variante tauschen » d'EPLAN) : `variante`, une autre variante de la macro de même
+    représentation (type de page). **Changer de jeu de valeurs** (« Wertesatz auswählen » d'un objet de remplacement
+    posé) : `jeu` (nom d'un jeu de la macro ; `None` ou `""` : aucun, les valeurs par défaut) remplace aussi les valeurs
+    saisies à l'insertion, sauf si `valeurs` (valeurs des variables, qui priment le jeu) est donné. Le contenu est alors
+    reposé même si la macro n'a pas changé, avec les mêmes règles (repères et changements du projet gardés)."""
     if modifications not in MODIFICATIONS:
         raise ErreurDepot(msg("refus.macros.actualiser_insertion", liste=', '.join(MODIFICATIONS)))
     choix = dict(choix or {})
@@ -1290,14 +1309,24 @@ def actualiser_insertion(session: Session, ins: InsertionMacro, modifications: s
     mdb = macro_de(session, ins)
     if mdb is None:
         raise ErreurDepot(msg("refus.macros.actualiser_insertion.2", code=ins.code, code2=projet.profil.code))
-    rapport = RapportActualisation(ins, ins.code, "a_jour", ins.version, mdb.version, modifications)
-    if mdb.empreinte == ins.empreinte and not forcer:
+    rapport = RapportActualisation(ins, ins.code, "a_jour", ins.version, mdb.version, modifications,
+                                   variante_avant=ins.variante, jeu_avant=ins.jeu, variante=ins.variante, jeu=ins.jeu)
+    macro = mdb.lire()
+    nouvelle_variante = ins.variante if variante in (None, "") else str(variante)
+    nouveau_jeu = ins.jeu if jeu is INCHANGE else (str(jeu) if jeu not in (None, "") else None)
+    if valeurs is not None:
+        nouvelles_valeurs = {str(k): str(x) for k, x in valeurs.items() if x not in (None, "")}
+    else:
+        nouvelles_valeurs = dict(ins.valeurs or {}) if nouveau_jeu == ins.jeu else {}
+    echange = (nouvelle_variante, nouveau_jeu, nouvelles_valeurs) != (ins.variante, ins.jeu, dict(ins.valeurs or {}))
+    if echange:
+        _verifier_echange(macro, ins, nouvelle_variante, nouveau_jeu)
+    if mdb.empreinte == ins.empreinte and not forcer and not echange:
         return rapport
     if mdb.type != ins.type:
         raise ErreurDepot(msg("refus.macros.actualiser_insertion.3", code=ins.code, type=mdb.type))
-    macro = mdb.lire()
     try:
-        appareils, v = resoudre(macro, ins.variante, ins.jeu, ins.valeurs)
+        appareils, v = resoudre(macro, nouvelle_variante, nouveau_jeu, nouvelles_valeurs)
         v = transformer_variante(v, ins.rotation or 0, bool(ins.miroir))
     except ErreurMacro as exc:
         raise ErreurDepot(str(exc)) from None
@@ -1305,7 +1334,9 @@ def actualiser_insertion(session: Session, ins: InsertionMacro, modifications: s
     rapport.etat = "simulation" if simulation else "actualisee"
     nested = session.begin_nested()
     try:
+        ins.jeu, ins.valeurs = nouveau_jeu, nouvelles_valeurs
         _actualiser(session, projet, ins, mdb, appareils, v, rapport, choix)
+        rapport.variante, rapport.jeu = v.code, nouveau_jeu
     except Exception:
         nested.rollback()
         session.expire_all()
@@ -1316,6 +1347,57 @@ def actualiser_insertion(session: Session, ins: InsertionMacro, modifications: s
     else:
         nested.commit()
     return rapport
+
+
+def choix_insertion(session: Session, ins: InsertionMacro, langue: str | None = None) -> dict[str, Any]:
+    """Ce qu'on peut changer sur une macro posée (objet de remplacement d'EPLAN) : les variantes de même représentation
+    (échange de variante), les jeux de valeurs et les variables (nom, description, valeur courante). Vide si la macro
+    n'est plus dans le profil."""
+    from tableau.bibliotheque.macros import valeurs_macro
+    from tableau.constats import dans_les_langues
+
+    mdb = macro_de(session, ins)
+    if mdb is None:
+        return {"variantes": [], "jeux": [], "variables": []}
+    macro = mdb.lire()
+    try:
+        rep = macro.variante(ins.variante).representation or None
+    except ValueError:
+        rep = None
+    variantes = [] if ins.liee_a_id is not None else [
+        {"code": x.code, "description": dans_les_langues(x.nom, langue) if x.nom else ""}
+        for x in macro.variantes if (x.representation or None) == rep]
+    try:
+        courantes = valeurs_macro(macro, ins.jeu, ins.valeurs)
+    except ErreurMacro:
+        courantes = dict(ins.valeurs or {})
+    return {"variantes": variantes,
+            "jeux": [{"nom": j.nom, "description": dans_les_langues(j.description, langue) if j.description else ""}
+                     for j in macro.jeux],
+            "variables": [{"nom": x.nom, "description": dans_les_langues(x.description, langue) if x.description else "",
+                           "defaut": x.defaut, "valeur": courantes.get(x.nom)} for x in macro.variables]}
+
+
+def _verifier_echange(macro: sb.Macro, ins: InsertionMacro, variante: str | None, jeu: str | None) -> None:
+    """Variante et jeu demandés : de la macro ; une variante échangée garde la représentation (type de page) de
+    l'ancienne, comme l'échange de variante d'EPLAN ; une insertion liée (autre représentation) suit la sienne."""
+    try:
+        nouvelle = macro.variante(variante)
+        if jeu is not None:
+            macro.jeu(jeu)
+    except ValueError as exc:
+        raise ErreurDepot(str(exc)) from None
+    if variante == ins.variante:
+        return
+    if ins.liee_a_id is not None:
+        raise ErreurDepot(msg("refus.macros.echanger.liee", code=ins.code))
+    try:
+        ancienne = macro.variante(ins.variante)
+    except ValueError:
+        return  # ancienne variante disparue de la macro : toute variante convient
+    if (ancienne.representation or None) != (nouvelle.representation or None):
+        raise ErreurDepot(msg("refus.macros.echanger.representation", code=ins.code, variante=nouvelle.code,
+                              representation=nouvelle.representation or "—", avant=ancienne.representation or "—"))
 
 
 def _actualiser(session: Session, projet: Projet, ins: InsertionMacro, mdb, appareils: list[sb.AppareilMacro],

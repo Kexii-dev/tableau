@@ -127,7 +127,10 @@ propriétés de la fonction s'écrivent près du symbole, et dans quel ordre :
 - texte de fonction (dans la langue du projet ; sans texte propre, la fonction principale prend celui de l'appareil) ;
 - caractéristiques techniques (la propriété `technique` de la fonction, sinon de l'appareil) ;
 - désignations des points de connexion (`A1 A2`) ;
-- toute propriété libre de la fonction ou de l'appareil, avec sa valeur dans la liste.
+- toute propriété libre de la fonction ou de l'appareil, avec sa valeur dans la liste ;
+- les **propriétés de bloc** du standard (« Bloc … » dans la liste), comme les « Blockeigenschaften » d'EPLAN :
+  plusieurs propriétés mises en forme ensemble sur une ligne (par exemple « 24VDC / IP54 » : tension de commande et
+  indice de protection). Elles se définissent dans le profil.
 
 Cochez les propriétés à écrire et rangez-les avec ↑ ↓ (ou <kbd>Alt</kbd> + flèche). « Propriétés du standard »
 cochée et la liste inchangée : le symbole suit le standard, et suivra ses changements. Une propriété vide n'écrit

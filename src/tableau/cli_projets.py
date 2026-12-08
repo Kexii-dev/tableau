@@ -2711,6 +2711,27 @@ def cmd_macro_actualiser(session, args) -> int:
 
 
 @_ecrire
+def cmd_macro_changer(session, args) -> int:
+    """Échanger la variante (« Variante tauschen ») ou le jeu de valeurs d'une macro posée."""
+    from tableau.db.depot_macros import actualiser_insertion
+
+    _, (ins,) = _insertion(session, args)
+    options = {}
+    if args.variante:
+        options["variante"] = args.variante
+    if args.jeu is not None:
+        options["jeu"] = None if args.jeu in ("", "-") else args.jeu
+    if args.valeur:
+        options["valeurs"] = {**dict(ins.valeurs or {}), **_kv(args.valeur)} if args.jeu is None else _kv(args.valeur)
+    if not options:
+        print(tr("cli.macro.changer.aucun"))
+        return 1
+    r = actualiser_insertion(session, ins, args.modifications, args.simulation, **options)
+    print(traduit(r.resume()))
+    return 0
+
+
+@_ecrire
 def cmd_macro_oublier(session, args) -> int:
     from tableau.db.depot_macros import oublier_insertion
 
@@ -5387,6 +5408,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--choix", action="append", metavar="CLE=projet|macro",
                    help="champ changé dans le projet et dans la macro (clé donnée par --simulation) : valeur gardée")
     x.set_defaults(fn=cmd_macro_actualiser, ecrit=True)
+    x = ma.add_parser("changer", help="échanger la variante ou le jeu de valeurs d'une macro posée")
+    for a in ("profil", "projet", "insertion"):
+        x.add_argument(a)
+    x.add_argument("--variante", help="autre variante de la macro, de même représentation")
+    x.add_argument("--jeu", help="autre jeu de valeurs (« - » : aucun, les valeurs par défaut)")
+    x.add_argument("--valeur", action="append", metavar="cle=valeur", help="valeur d'une variable (prime sur le jeu)")
+    x.add_argument("--modifications", choices=("conserver", "ecraser"), default="conserver",
+                   help="valeur changée dans le projet depuis l'insertion : gardée (défaut) ou écrasée par la macro")
+    x.add_argument("--simulation", action="store_true", help="dire ce qui changerait, sans rien écrire")
+    x.set_defaults(fn=cmd_macro_changer, ecrit=True)
     x = ma.add_parser("rattacher", help="rattacher à sa macro un contenu posé avant le lien, pour le mettre à jour ensuite")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)

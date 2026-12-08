@@ -1700,6 +1700,9 @@ cli.macro.actualiser.resume: 'Makro {macro}: Einfügung {etat} (Version {avant} 
 cli.macro.actualiser.simulee: simuliert
 cli.macro.actualiser.mise_a_jour: aktualisiert
 cli.macro.actualiser.objets: '{remplaces} Objekt(e) ersetzt durch {poses}'
+cli.macro.actualiser.variante: 'Variante {avant} → {apres}'
+cli.macro.actualiser.jeu: 'Wertesatz {avant} → {apres}'
+cli.macro.changer.aucun: 'nichts zu ändern: --variante, --jeu oder --valeur angeben'
 cli.macro.actualiser.pages: 'Seiten: {ajoutees} hinzugefügt, {supprimees} gelöscht'
 cli.macro.actualiser.gardees: 'aus dem Projekt beibehalten: {liste}'
 cli.macro.actualiser.ecrasees: 'überschrieben: {liste}'
@@ -2285,6 +2288,12 @@ aide.macro.actualiser.-insertion: "Anfang der Kennung einer Einfügung (Standard
 aide.macro.actualiser.-modifications: "seit der Einfügung im Projekt geänderter Wert: behalten (Standard) oder durch das Makro überschrieben"
 aide.macro.actualiser.-simulation: "sagen, was sich ändern würde, ohne etwas zu schreiben"
 aide.macro.actualiser.-choix: "im Projekt und im Makro geändertes Feld (Schlüssel von --simulation): Wert behalten"
+aide.macro.changer: "Variante oder Wertesatz eines platzierten Makros tauschen"
+aide.macro.changer.-variante: "andere Variante des Makros, gleiche Darstellungsart"
+aide.macro.changer.-jeu: "anderer Wertesatz («-»: keiner, die Standardwerte)"
+aide.macro.changer.-valeur: "Wert einer Variable (hat Vorrang vor dem Wertesatz)"
+aide.macro.changer.-modifications: "seit der Einfügung im Projekt geänderter Wert: behalten (Standard) oder durch das Makro überschrieben"
+aide.macro.changer.-simulation: "sagen, was sich ändern würde, ohne etwas zu schreiben"
 aide.macro.rattacher: "einen vor der Verknüpfung gesetzten Inhalt seinem Makro zuordnen, um ihn danach zu aktualisieren"
 aide.macro.rattacher.-macro: "Code des Makros des Profils (Standard: der Name des Makrokastens)"
 aide.macro.rattacher.-bord: "Makrokasten der Seite um den Inhalt (Name, Variante, Einfügepunkt)"
@@ -2683,6 +2692,8 @@ refus.pages.autre_projet: 'die Seite {page} gehört zu einem anderen Projekt'
 refus.pages.appareil_pris: 'Betriebsmittelkennzeichen in der Zielstruktur schon vergeben: {liste} (zuerst umbenennen oder die Betriebsmittel nicht mitnehmen)'
 refus.pages.type_contenu: 'die Seite {page} enthält Schaltplaninhalt: ihr Seitentyp wechselt nicht von {avant} zu {apres} (nur eine leere Seite oder eine Seite mit freier Grafik wechselt den Typ)'
 refus.pages.proprietes: 'Seiteneigenschaften: ein Objekt Name → Wert erwartet'
+refus.macros.echanger.liee: 'Makro {code}: verknüpfte Einfügung (andere Darstellungsart): die Variante der ursprünglichen Einfügung tauschen'
+refus.macros.echanger.representation: 'Makro {code}: die Variante {variante} hat die Darstellungsart {representation}, nicht {avant}'
 refus.pages.debut_pas: 'ganzzahliger Startwert (0 oder mehr) und ganzzahlige Schrittweite (1 oder mehr) erwartet'
 refus.pages.sous_pages: 'Unterseiten: {liste}, nicht {valeur}'
 refus.pages.conflit: 'Seitenname schon vergeben: {liste} (Startwert, Schrittweite, Nummern oder Struktur ändern)'
@@ -2753,7 +2764,7 @@ aide.commentaire.importer: "die Kommentare eines geprüften PDF als Kommentare �
 aide.commentaire.importer.-remplacer: "zuerst die aus einem PDF importierten Kommentare löschen"
 
 # Suchen und Ersetzen, angezeigte Eigenschaften beim Symbol (Anzeige)
-refus.textes.proprietes: 'Symboltexte: angezeigte Eigenschaften erwartet aus {liste} oder prop.<Name>, jede einmal'
+refus.textes.proprietes: 'Symboltexte: angezeigte Eigenschaften erwartet aus {liste}, prop.<Name> oder bloc.<Name>, jede einmal'
 refus.textes.valeur: 'Symboltexte: {nom} erwartet {liste}'
 refus.recherche.terme: 'Suchen: der Suchbegriff ist leer'
 refus.recherche.categories: 'Suchen: unbekannte Kategorien {inconnues} (erwartet: {liste})'
@@ -2899,6 +2910,12 @@ refus.reperes.echanger.subordonne: 'ein Kennzeichen ist dem anderen untergeordne
 refus.projets.nouvelle_fonction.type: 'Funktionsdefinition {code} ({type}): «tableau {commande}» verwenden'
 refus.projets.representation: 'Darstellungsart {valeur!r}: {liste}'
 refus.projets.representation.blindage: 'ein Schirm hat die Darstellungsart normal oder extern, nicht grafisch'
+refus.proprietes.booleen: 'Eigenschaft {nom}: {valeur!r} ist weder ja noch nein'
+refus.proprietes.nombre: 'Eigenschaft {nom}: {valeur!r}: Zahl erwartet'
+refus.proprietes.entier: 'Eigenschaft {nom}: {valeur!r}: ganze Zahl erwartet'
+refus.proprietes.date: 'Eigenschaft {nom}: {valeur!r}: Datum erwartet (JJJJ-MM-TT oder TT.MM.JJJJ)'
+refus.proprietes.choix: 'Eigenschaft {nom}: {valeur!r} nicht in der Auswahlliste ({liste})'
+refus.proprietes.objet: 'Eigenschaft {nom}: nicht für ein Objekt {objet} (Objekttypen: {liste})'
 api.representation: 'representation erwartet (normale, externe, graphique)'
 api.definition: 'definition erwartet'
 api.avec_appareil: 'avec erwartet (ID des anderen Betriebsmittels)'

@@ -24,6 +24,11 @@ ob sie aktuell oder veraltet ist (das Makro im Profil hat sich seither geändert
 
 - «Gehe zur Seite»;
 - «Aktualisieren»: fügt das neue Makro an derselben Stelle neu ein;
+- «Variante und Wertesatz…»: **tauscht die Variante** (eine andere mit gleicher Darstellungsart, etwa senkrecht gegen
+  waagerecht), wählt einen **anderen Wertesatz** (24 V → 48 V) oder ändert die **Werte der Variablen**, wie das
+  Platzhalterobjekt und «Variante tauschen» in EPLAN. Das Makro wird an derselben Stelle neu platziert; BMK und Ihre
+  Änderungen im Projekt bleiben (bei einem Konflikt lässt Sie dasselbe Fenster wie beim Aktualisieren wählen). Ein
+  anderer Wertesatz verwirft die beim Einfügen eingegebenen Werte, ausser denen, die Sie im selben Fenster ändern;
 - «Lösen…»: Der Inhalt bleibt, die Verbindung wird vergessen.
 
 «Makros aktualisieren» aktualisiert alle veralteten Einfügungen.

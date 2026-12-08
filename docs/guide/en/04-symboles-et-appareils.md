@@ -126,7 +126,10 @@ are written next to the symbol, and in which order:
 - function text (in the project language; without its own text, the main function takes the device's);
 - technical characteristics (the `technique` property of the function, otherwise of the device);
 - connection point designations (`A1 A2`);
-- any free property of the function or the device, with its value in the list.
+- any free property of the function or the device, with its value in the list;
+- the **block properties** of the standard ("Block …" in the list), like EPLAN's block properties: several properties
+  formatted together on one line (e.g. "24VDC / IP54": control voltage and degree of protection). They are defined in
+  the profile.
 
 Tick the properties to write and order them with ↑ ↓ (or <kbd>Alt</kbd> + arrow). With "Properties from the
 standard" ticked and the list unchanged, the symbol follows the standard, and its later changes. An empty property

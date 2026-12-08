@@ -167,6 +167,11 @@ def modifier_appareils(session: Session, projet: Projet, appareils: Iterable[Any
         reservees = [k for k in proprietes if k in PROPRIETES_RESERVEES]
         if reservees:
             raise ErreurDepot(msg("refus.navigateurs.modifier_appareils.6", liste=', '.join(reservees)))
+        from tableau.db.depot_projets import proprietes_controlees
+
+        for ap in choisis:  # une propriété réservée aux câbles refuse tout si un appareil choisi n'en est pas un
+            converties = proprietes_controlees(projet, "appareil", proprietes, dc.est_cable(ap))
+        proprietes = converties
     if any(k in valeurs for k in CHAMPS_CABLE):
         pas_cables = [ap.repere for ap in choisis if not dc.est_cable(ap)]
         if pas_cables:

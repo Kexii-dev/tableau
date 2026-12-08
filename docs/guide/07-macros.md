@@ -23,6 +23,12 @@ jour ou périmée (la macro du profil a changé depuis). Clic droit sur une inse
 
 - « Aller à la page » ;
 - « Mettre à jour » : refait l'insertion sur la nouvelle macro ;
+- « Variante et jeu de valeurs… » : **échange la variante** (une autre de même représentation, par exemple la
+  verticale contre l'horizontale), choisit un **autre jeu de valeurs** (24 V → 48 V) ou change les **valeurs des
+  variables**, comme l'objet de remplacement et « Variante tauschen » d'EPLAN. La macro est reposée au même endroit ;
+  les repères et ce que vous avez changé dans le projet restent (en cas de conflit, la même fenêtre que la mise à
+  jour vous laisse choisir). Un autre jeu efface les valeurs saisies à l'insertion, sauf celles que vous changez
+  dans la même fenêtre ;
 - « Détacher… » : le contenu reste, le lien est oublié.
 
 « Mettre à jour les macros » met à jour toutes les insertions périmées.

@@ -1,0 +1,34 @@
+# Propriétés définies par l'utilisateur (« Benutzerdefinierte Eigenschaften » d'EPLAN, Extras › Eigenschaften
+# verwalten) : une propriété libre (`proprietes` d'un projet, d'une page, d'un appareil) qui porte un de ces noms
+# est contrôlée et convertie à l'écriture, et les dialogues de l'éditeur en font un champ typé.
+#   nom          identifiant (lettres, chiffres, _ ; des points pour grouper)
+#   libelle      nom affiché, par langue (à défaut : le nom)
+#   type         texte (défaut), nombre, entier, booleen (oui/non), date (AAAA-MM-JJ)
+#   objets       projet, page, appareil (câbles compris), cable ; vide : tous
+#   categorie    regroupe les propriétés dans les dialogues
+#   choix        liste de choix ; saisie_libre: true = la liste est proposée, une autre valeur reste admise
+# Une propriété libre sans définition reste du texte libre.
+proprietes:
+  - nom: date_livraison
+    libelle: {fr: Date de livraison, de: Liefertermin, en: Delivery date}
+    type: date
+    objets: [projet]
+    categorie: {fr: Commande, de: Auftrag, en: Order}
+  - nom: installation_existante
+    libelle: {fr: Installation existante, de: Bestehende Anlage, en: Existing installation}
+    type: booleen
+    objets: [projet]
+    categorie: {fr: Commande, de: Auftrag, en: Order}
+  - nom: indice_protection
+    libelle: {fr: Indice de protection, de: Schutzart, en: Degree of protection}
+    objets: [appareil]
+    choix: [IP20, IP54, IP65]
+  - nom: tension_commande
+    libelle: {fr: Tension de commande, de: Steuerspannung, en: Control voltage}
+    objets: [appareil]
+    choix: [24VDC, 48VDC, 230VAC]
+    saisie_libre: true
+  - nom: exemplaires
+    libelle: {fr: Exemplaires imprimés, de: Gedruckte Exemplare, en: Printed copies}
+    type: entier
+    objets: [page]

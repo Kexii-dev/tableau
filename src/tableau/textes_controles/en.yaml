@@ -1700,6 +1700,9 @@ cli.macro.actualiser.resume: 'macro {macro}: insertion {etat} (version {avant} �
 cli.macro.actualiser.simulee: simulated
 cli.macro.actualiser.mise_a_jour: updated
 cli.macro.actualiser.objets: '{remplaces} object(s) replaced by {poses}'
+cli.macro.actualiser.variante: 'variant {avant} → {apres}'
+cli.macro.actualiser.jeu: 'value set {avant} → {apres}'
+cli.macro.changer.aucun: 'nothing to change: give --variante, --jeu or --valeur'
 cli.macro.actualiser.pages: 'pages: {ajoutees} added, {supprimees} deleted'
 cli.macro.actualiser.gardees: 'kept from the project: {liste}'
 cli.macro.actualiser.ecrasees: 'overwritten: {liste}'
@@ -2285,6 +2288,12 @@ aide.macro.actualiser.-insertion: "start of the identifier of an insertion (defa
 aide.macro.actualiser.-modifications: "value changed in the project since the insertion: kept (default) or overwritten by the macro"
 aide.macro.actualiser.-simulation: "tell what would change, without writing anything"
 aide.macro.actualiser.-choix: "field changed in the project and in the macro (key given by --simulation): value kept"
+aide.macro.changer: "swap the variant or the value set of a placed macro"
+aide.macro.changer.-variante: "other variant of the macro, same representation type"
+aide.macro.changer.-jeu: "other value set (\"-\": none, the default values)"
+aide.macro.changer.-valeur: "value of a variable (takes precedence over the value set)"
+aide.macro.changer.-modifications: "value changed in the project since the insertion: kept (default) or overwritten by the macro"
+aide.macro.changer.-simulation: "tell what would change, without writing anything"
 aide.macro.rattacher: "attach content placed before the link to its macro, in order to update it later"
 aide.macro.rattacher.-macro: "code of the profile macro (default: the name of the macro box)"
 aide.macro.rattacher.-bord: "macro box of the page around the content (name, variant, insertion point)"
@@ -2683,6 +2692,8 @@ refus.pages.autre_projet: 'page {page} belongs to another project'
 refus.pages.appareil_pris: 'device tag already taken in the target structure: {liste} (rename it first, or leave the devices where they are)'
 refus.pages.type_contenu: 'page {page} holds schematic content: its type does not change from {avant} to {apres} (only an empty page or a page of free graphics changes type)'
 refus.pages.proprietes: 'page properties: an object name → value expected'
+refus.macros.echanger.liee: 'macro {code}: linked insertion (other representation type): swap the variant of the original insertion'
+refus.macros.echanger.representation: 'macro {code}: variant {variante} has representation type {representation}, not {avant}'
 refus.pages.debut_pas: 'whole start value (0 or more) and increment (1 or more) expected'
 refus.pages.sous_pages: 'subpages: {liste}, not {valeur}'
 refus.pages.conflit: 'page name already taken: {liste} (change the start value, the increment, the numbers or the structure)'
@@ -2753,7 +2764,7 @@ aide.commentaire.importer: "take over the annotations of a reviewed PDF as comme
 aide.commentaire.importer.-remplacer: "first delete the comments imported from a PDF"
 
 # Find and replace, properties displayed next to the symbol (Display tab)
-refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste} or prop.<name>, each once'
+refus.textes.proprietes: 'symbol texts: displayed properties expected among {liste}, prop.<name> or bloc.<name>, each once'
 refus.textes.valeur: 'symbol texts: {nom} expects {liste}'
 refus.recherche.terme: 'find: the search term is empty'
 refus.recherche.categories: 'find: unknown categories {inconnues} (expected: {liste})'
@@ -2899,6 +2910,12 @@ refus.reperes.echanger.subordonne: 'one tag is subordinate to the other ({a}, {b
 refus.projets.nouvelle_fonction.type: 'function definition {code} ({type}): use “tableau {commande}”'
 refus.projets.representation: 'representation type {valeur!r}: {liste}'
 refus.projets.representation.blindage: 'a shield has a normal or external representation, not graphical'
+refus.proprietes.booleen: 'property {nom}: {valeur!r} is neither yes nor no'
+refus.proprietes.nombre: 'property {nom}: {valeur!r}: number expected'
+refus.proprietes.entier: 'property {nom}: {valeur!r}: integer expected'
+refus.proprietes.date: 'property {nom}: {valeur!r}: date expected (YYYY-MM-DD or DD.MM.YYYY)'
+refus.proprietes.choix: 'property {nom}: {valeur!r} not in the value list ({liste})'
+refus.proprietes.objet: 'property {nom}: not for a {objet} object (object types: {liste})'
 api.representation: 'representation expected (normale, externe, graphique)'
 api.definition: 'definition expected'
 api.avec_appareil: 'avec expected (id of the other device)'

@@ -18,7 +18,7 @@ main `GET|PUT|DELETE /bords_macro/{id}/objets`), création d'une
 macro depuis les bords d'un nom (`GET /bords_macro/{id}/macro`) ou d'une macro de boîte noire
 (`GET /boites_noires/{id}/macro`), écrite dans le profil puis rechargée (`POST` sur les mêmes chemins, comme EPLAN
 écrit dans la bibliothèque de macros), et mise à jour des
-macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actualiser`,
+macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actualiser` (échange de variante, autre jeu de valeurs), `GET /insertions/{id}/choix`,
 `POST /projets/{id}/insertions/actualiser`, `DELETE /insertions/{id}`) ;
 boîtes noires (`POST /pages/{id}/boites_noires`, `PATCH|DELETE /boites_noires/{id}` : position et taille)
 et leurs points de connexion d'appareil (`POST /boites_noires/{id}/points`, `PATCH|DELETE /points_appareil/{id}`) et
@@ -191,6 +191,7 @@ from tableau.db.schemas import (
     SymboleLiaison,
 )
 from tableau.schemas.geometrie import variante as variante_de
+from tableau.standard.proprietes import description_definitions
 
 DOSSIER_EDITEUR = Path(__file__).parent / "editeur"
 POULS = 15.0
@@ -787,7 +788,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                        "visas": [{"code": v.code, "libelle": _texte_interface(v.libelle, langue) if v.libelle else v.code}
                                  for v in dp.moteur_projet(p).standard.revision.visas],
                        "formulaires": [{"code": f.code, "libelle": _texte_interface(f.libelle, langue) if f.libelle else f.code,
-                                        "usage": f.usage} for f in dp.moteur_projet(p).standard.formulaires]},
+                                        "usage": f.usage} for f in dp.moteur_projet(p).standard.formulaires],
+                       # Propriétés définies par l'utilisateur (nom affiché, type, liste de choix) : dialogues typés.
+                       "proprietes_definies": description_definitions(dp.moteur_projet(p).standard, interface, langue)},
             "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else "",
                             "rang": r.ordre, "utilise": r.id in utilises}
                            for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code))],
@@ -1307,7 +1310,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Propriétés écrites près du symbole (onglet « Anzeige » d'EPLAN) : celles affichées dans l'ordre
         (`proprietes`), le réglage propre au symbole (`reglees`, `null` : le standard), la place et l'alignement du
         bloc, le réglage du standard, et les propriétés qu'on peut afficher avec leur valeur (`disponibles`)."""
-        from tableau.schemas.rendu import disposition_textes, liste_proprietes, reglage_affichage, valeur_propriete
+        from tableau.schemas.rendu import disposition_textes, liste_proprietes, reglage_affichage, valeur_bloc, valeur_propriete
         from tableau.standard.schema import PROPRIETES_AFFICHABLES
 
         pl = objet(s, PlacementSymbole, ident)
@@ -1318,6 +1321,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         libres = sorted({*(f.proprietes or {}), *(f.appareil.proprietes or {})} - {"technique"})
         disponibles = [{"cle": c, "valeur": None} for c in PROPRIETES_AFFICHABLES]
         disponibles += [{"cle": f"prop.{n}", "valeur": valeur_propriete(f, n, langue)} for n in libres]
+        disponibles += [{"cle": f"bloc.{b.nom}", "valeur": valeur_bloc(f, pl.page, b.nom) or None,
+                         "libelle": _texte_interface(b.libelle, langue) if b.libelle else b.nom} for b in standard.blocs]
         reglages = pl.textes or {}
         return {"proprietes": d["proprietes"], "reglees": liste_proprietes(reglages.get("proprietes")),
                 "position": d["position"], "alignement": d["alignement"],
@@ -2991,16 +2996,33 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         """Met l'insertion à jour sur la macro du profil. Corps facultatif : `modifications`
         (`conserver` par défaut, ou `ecraser` : les valeurs changées dans le projet depuis l'insertion),
         `simulation` (vrai : rien n'est écrit), `forcer`, `choix` ({clé du conflit: `projet` ou `macro`} : choix champ
-        par champ, comme le dialogue de mise à jour ; une simulation donne les `conflits` et leurs clés)."""
+        par champ, comme le dialogue de mise à jour ; une simulation donne les `conflits` et leurs clés). Échange de
+        variante et autre jeu de valeurs (objet de remplacement posé) : `variante`, `jeu` (`null` : aucun), `valeurs`
+        ({variable: valeur}) ; `GET /insertions/{id}/choix` dit ce qui se propose."""
         from tableau.db.depot_macros import actualiser_insertion as actualiser
 
         choix = corps.get("choix") or {}
         if not isinstance(choix, dict):
             raise refus_http(422, "api.choix")
+        valeurs = corps.get("valeurs")
+        if valeurs is not None and not isinstance(valeurs, dict):
+            raise refus_http(422, "api.valeurs_champs")
+        options = {"variante": corps.get("variante") or None, "valeurs": valeurs}
+        if "jeu" in corps:
+            options["jeu"] = corps.get("jeu") or None
         r = actualiser(s, objet(s, InsertionMacro, ident), str(corps.get("modifications") or "conserver"),
                        bool(corps.get("simulation", False)), bool(corps.get("forcer", False)),
-                       {str(k): str(v) for k, v in choix.items()})
+                       {str(k): str(v) for k, v in choix.items()}, **options)
         return r.en_dict()
+
+    @app.get("/insertions/{ident}/choix")
+    def choix_insertion(ident: str, s: L) -> dict[str, Any]:
+        """Variantes de même représentation, jeux de valeurs et variables (valeur courante) de la macro posée : ce que
+        proposent « Échanger la variante » et « Jeu de valeurs » (objet de remplacement d'EPLAN)."""
+        from tableau.db.depot_macros import choix_insertion as choix
+
+        ins = objet(s, InsertionMacro, ident)
+        return {**_insertion(s, ins), **choix(s, ins, LANGUE.get())}
 
     @app.post("/pages/{ident}/insertions")
     def rattacher_insertion(ident: str, s: E, corps: B) -> dict[str, Any]:
