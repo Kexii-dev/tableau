@@ -8836,7 +8836,7 @@ async function exporterFilsMachine() {
   let machines;
   try { machines = await api(`/projets/${etat.projet}/machines_fils`); }
   catch (e) { message(e.message, true); return; }
-  if (!machines.length) { message(t("aucune_machine_fils"), true); return; }
+  if (!machines.length) { message(() => t("aucune_machine_fils"), true); return; }
   const memo = lireMemo("tableau.machine_fils");
   const v = await saisir({ titre: t("a_exporter_fils_machine"), champs: [
     { nom: "machine", libelle: t("machine_fils"), type: "liste",
