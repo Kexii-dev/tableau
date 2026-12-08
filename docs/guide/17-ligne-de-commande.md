@@ -122,6 +122,7 @@ chaque option est dans `--help`.
 | `revision verifier`, `valider` | vérifié par et validé par, sur une révision figée ou une page |
 | `revision pages`, `nuages`, `comparer` | révisions de page, nuages, comparaison de deux révisions ou de deux projets |
 | `annuler`, `retablir`, `historique` | la pile d'annulation (voir [Annuler et rétablir](16-annuler.md)) |
+| `rechercher`, `remplacer` | chercher un texte dans le projet, le remplacer en une seule opération annulable (voir [Rechercher et remplacer dans le projet](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | les verrous ; `prendre --forcer` reprend celui d'un autre, `nettoyer` efface les expirés |
 
 ### Utilisateurs et serveur

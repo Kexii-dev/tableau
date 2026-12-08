@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 20 | 34 | 36 | 16 | 1 | 3 | 8 | 59 | 107 |
+| 28 | 32 | 30 | 16 | 1 | 0 | 7 | 55 | 107 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -47,7 +47,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-046 | Langue de la valeur | partiel | ◐ | C | langue du projet |
 | E-11-047 | Liste de choix des propriétés du format | absent | ❌ | C | saisie YAML |
 | E-11-049 | Élément commentaire | absent | ❌ | C | commentaires YAML seulement |
-| E-11-051 | Afficher des propriétés de bloc sur le schéma | partiel | ◐ | B | voir E-11-055 |
+| E-11-051 | Afficher des propriétés de bloc sur le schéma | partiel | ◐ | B | propriétés affichées près du symbole faites (E-11-055) ; pas de propriétés de bloc d'une macro |
 | E-11-054 | Objet bloc (graphismes groupés) | absent | ❌ | C | aucun |
 | E-11-096 | Groupes de format par sorte d'objet | partiel | ◐ | C | collections de rapport par sorte d'objet |
 | E-11-097 | Propriétés calculées : où et avec quelles données | partiel | ◐ | C | dans les rapports et le standard, pas sur le schéma |
@@ -55,7 +55,6 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-100 | Unités et format du résultat | partiel | ◐ | C | séparateur décimal ; pas d'unité |
 | E-11-101 | Dialogue des remplacements | absent | ❌ | C | aucun |
 | E-11-102 | Définir un format sur un objet | absent | ❌ | C | aucun |
-| E-11-055 | Placement d'une propriété sur la page (texte de propriété) | partiel | ◐ | A | le symbole n'écrit que repère, adresse et mnémonique, article et renvois (schemas/rendu.py `_textes_fonction`) : ni texte de fonction, ni caractéristiques techniques, ni propriété libre — source : [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Graphics.PropertyPlacement.html), affichage décrit dans [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_h_blockeigenschaftenanzeigen.htm) |
 | E-11-056 | Réglages du texte d'une propriété (police, hauteur, angle, alignement) | partiel | ◐ | C | textes libres : taille, angle, alignement ; textes de fonction : décalage et vertical seulement |
 | E-11-058 | Propriétés de la page ou du projet placées | partiel | ◐ | C | dans le cartouche (`page.<propriété>`, `projet.<propriété>`) ; pas ailleurs sur la page |
 | E-11-060 | Schémas de placement (agencements) | partiel | ◐ | C | disposition des textes par symbole posé (dx, dy, vertical) ; pas de schéma nommé |
@@ -70,15 +69,8 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-104 | Créer des fonctions d'après un motif | partiel | ◐ | C | « + bornes », « + broches » |
 | E-11-078 | Éditer la seule représentation choisie | partiel | ◐ | C | disposition des textes par placement ; le reste est commun |
 | E-11-080 | Édition depuis une page de rapport | non vérifié | ? |  | lien appareil → ligne vérifié, ligne → objet non vérifié |
-| E-11-082 | Rechercher dans le projet (textes, repères, symboles, câbles, potentiels…) | partiel | ◐ | A | Ctrl+K trouve commande, page, repère, projet (guide 02) et filtre du navigateur ; pas de recherche dans les textes et propriétés — source : [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_start.htm) |
-| E-11-083 | Règles du terme cherché | partiel | ◐ | C | sous-chaîne |
-| E-11-084 | Jokers * et ? | absent | ❌ | C | aucun |
-| E-11-086 | Options de recherche (filtre de fonctions, pages, casse) | absent | ❌ | C | aucune |
-| E-11-087 | Liste de résultats | absent | ❌ | B | aucune |
-| E-11-088 | Liste « aller à » et navigation | absent | ❌ | C | dépend de E-11-087 |
-| E-11-089 | Remplacer | absent | ❌ | A | aucune commande de remplacement dans le projet — source : [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_ersetzen.htm) |
 | E-11-090 | Synchroniser la sélection | partiel | ◐ | C | appareil trouvé : page ouverte et appareil sélectionné (guide 02) |
-| E-11-105 à E-11-107 | Commandes de la liste de résultats | absent | ❌ | C | dépend de E-11-087 |
+| E-11-105 à E-11-107 | Commandes de la liste de résultats | partiel | ◐ | C | choisir, aller à et remplacer faits (onglet Résultats) ; ni export ni tri de la liste |
 
 ## Présents (✅)
 
@@ -92,6 +84,14 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-11-050 : Élément calcul (évaluateur sûr (expressions.py))
 - E-11-052 : Propriétés de bloc dans les formulaires (expressions des colonnes de formulaire (rapports.yaml `joindre`))
 - E-11-099 : Conditions dans un calcul (`a if c else b`, comparaisons (expressions.py))
+- E-11-055 : Placement d'une propriété sur la page (texte de propriété) (règle `affichage.proprietes` du standard, réglage par placement (schemas/rendu.py `lignes_fonction`, `place_bloc`))
+- E-11-082 : Rechercher dans le projet (db/recherche.py, onglet Résultats, `tableau rechercher` (guide 02))
+- E-11-083 : Règles du terme cherché (sous-chaîne, mot entier, casse (db/recherche.py `motif`))
+- E-11-084 : Jokers * et ? (db/recherche.py `motif`)
+- E-11-086 : Options de recherche (catégories, pages, casse, mot entier)
+- E-11-087 : Liste de résultats (onglet Résultats de l'éditeur, `tableau rechercher`)
+- E-11-088 : Liste « aller à » et navigation (clic sur un résultat : page ouverte, objet sélectionné)
+- E-11-089 : Remplacer (résultats choisis ou tous, une seule opération annulable, refus listés (`tableau remplacer`, `POST /projets/{id}/remplacer`))
 - E-11-057 : Textes ancrés au symbole (groupe `data-textes` qui suit le symbole (schemas/rendu.py))
 - E-11-062 : Édition en bloc des objets choisis (édition en masse (guide 04, inventaire-eplan.md § 4))
 - E-11-064 : Édition commune à des fonctions différentes (champs communs, `<<Différentes valeurs>>` (inventaire-eplan.md § 4))

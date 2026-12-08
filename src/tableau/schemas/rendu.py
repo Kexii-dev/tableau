@@ -71,6 +71,7 @@ from tableau.db.depot_schemas import (
 from tableau.db.projets import StatutRevision, structure_de, texte_structure
 from tableau.db.schemas import BoiteNoire, ObjetImplantation, Page, PlacementImplantation, PlacementSymbole
 from tableau.schemas.geometrie import HAUTEUR_CARTOUCHE, VARIANTES_SANS_MIROIR, direction, transform_svg, transformer, variante
+from tableau.standard.schema import ALIGNEMENTS_BLOC, POSITIONS_BLOC, propriete_affichable
 from tableau.traduction import affichable
 
 _VIEWBOX = re.compile(r'viewBox="([-\d.\s]+)"')
@@ -90,6 +91,7 @@ STYLE = """
 .noeud-t{fill:none;stroke:#000;stroke-width:.5}
 .rep{font:3.5px sans-serif;fill:#000}
 .mar{font:2.2px sans-serif;fill:#333}
+.fct{font:2.5px sans-serif;fill:#000}
 .renvoi{font:2.5px sans-serif;fill:#00488c}
 .pot{font:2.5px sans-serif;fill:#8a1c00}
 .cart{font:2.5px sans-serif;fill:#000}
@@ -839,28 +841,105 @@ def renvois_affiches(representation, sc: SchemaCalcule) -> list:
             *sc.renvois_paire.get(rid, []), *sc.renvois_vue_ensemble.get(rid, [])]
 
 
-def _textes_fonction(f, page: Page, representation, sc: SchemaCalcule, x: float, y: float, *, court: bool = False,
-                     article: bool = True, vertical: bool = False) -> list[str]:
-    """Repère (sans la structure quand c'est celle de la page, comme EPLAN), article, renvois et image
-    des contacts, à droite de la représentation.
+def _texte_affiche(valeur, langue: str) -> str:
+    """Valeur d'une propriété telle qu'écrite sur la page : un texte multilingue dans la langue du projet, une liste
+    jointe par des espaces, sinon son texte."""
+    if valeur is None or valeur == "":
+        return ""
+    if isinstance(valeur, dict):
+        from tableau.db.nomenclature import texte_langue
 
-    `court` : la désignation seule (`:2`), pour une borne qui suit la première de sa suite (`disposition_textes`) ;
-    `article` : la référence d'article écrite ; `vertical` : textes écrits de bas en haut, côte à côte vers la
-    droite, (x, y) étant le coin bas gauche du premier."""
+        return texte_langue({k: str(v) for k, v in valeur.items() if v not in (None, "")}, langue) or ""
+    if isinstance(valeur, (list, tuple)):
+        return " ".join(str(v) for v in valeur if v not in (None, ""))
+    if isinstance(valeur, bool):
+        return "oui" if valeur else "non"
+    if isinstance(valeur, float):
+        return f"{valeur:g}"
+    return str(valeur)
+
+
+def _morceaux_texte(texte: str) -> list[str]:
+    """Lignes d'un texte de propriété : saut de ligne, ou `¶` comme le saut de ligne des textes d'EPLAN."""
+    return [x for x in re.split(r"[\n\r¶]+", texte or "") if x.strip()]
+
+
+def valeur_propriete(f, cle: str, langue: str) -> str:
+    """Valeur d'une propriété libre de la fonction (`proprietes`), à défaut de son appareil, écrite comme sur la page."""
+    v = (f.proprietes or {}).get(cle)
+    if v in (None, "", {}, []):
+        v = (f.appareil.proprietes or {}).get(cle)
+    return _texte_affiche(v, langue)
+
+
+def lignes_fonction(f, page: Page, representation, sc: SchemaCalcule, *, court: bool = False, article: bool = True,
+                    proprietes=None) -> list[tuple[str, str, Any]]:
+    """Lignes du bloc de propriétés d'une représentation (`(texte, classe, renvoi)`), dans l'ordre de `proprietes`
+    (`PROPRIETES_AFFICHABLES` et `prop.<nom>` ; défaut : le réglage `affichage.proprietes` du standard), comme
+    l'onglet « Anzeige » d'EPLAN. Une propriété vide n'écrit rien.
+
+    `court` : la désignation seule (`:2`) pour le repère d'une borne qui suit la première de sa suite ;
+    `article` : la référence d'article peut s'écrire (réglage `article` du symbole ou des bornes)."""
     ap = f.appareil
-    meme = structure_de(ap) == {a: r for a, r in structure_de(page).items() if a != "&"}  # le type de document ne qualifie que la page
-    if court and f.designation:
-        libelle = f":{f.designation}"
-    else:
-        libelle = (ap.identifiant if meme else ap.repere) + (f":{f.designation}" if f.designation else "")
-    lignes: list[tuple[str, str, Any]] = [(libelle, "rep", None)]
-    for t in (f.adresse, f.mnemonique):  # point de connexion automate dessiné seul
-        if t:
-            lignes.append((t, "mar", None))
-    if article and f.articles and representation.principal:
-        lignes.append((f.articles[0].article.reference, "mar", None))
-    for r in renvois_affiches(representation, sc):
-        lignes.append((r.texte, "renvoi", r))
+    langue = page.projet.langue
+    if proprietes is None:
+        proprietes = reglage_affichage(page.projet).proprietes
+    lignes: list[tuple[str, str, Any]] = []
+    for cle in proprietes:
+        if cle == "repere":
+            meme = structure_de(ap) == {a: r for a, r in structure_de(page).items() if a != "&"}  # le type de document ne qualifie que la page
+            if court and f.designation:
+                libelle = f":{f.designation}"
+            else:
+                libelle = (ap.identifiant if meme else ap.repere) + (f":{f.designation}" if f.designation else "")
+            lignes.append((libelle, "rep", None))
+        elif cle == "adresse":
+            for t in (f.adresse, f.mnemonique):  # point de connexion automate dessiné seul
+                if t:
+                    lignes.append((t, "mar", None))
+        elif cle == "article":
+            if article and f.articles and representation.principal:
+                lignes.append((f.articles[0].article.reference, "mar", None))
+        elif cle == "renvois":
+            for r in renvois_affiches(representation, sc):
+                lignes.append((r.texte, "renvoi", r))
+        elif cle == "libelle":
+            texte = _texte_affiche(f.libelle, langue) or (_texte_affiche(ap.libelle, langue) if f.est_principale else "")
+            lignes += [(x, "fct", None) for x in _morceaux_texte(affichable(texte))]
+        elif cle == "technique":
+            lignes += [(x, "fct", None) for x in _morceaux_texte(valeur_propriete(f, "technique", langue))]
+        elif cle == "points":
+            marquages = " ".join(p.marquage for p in f.points if p.marquage)
+            if marquages:
+                lignes.append((marquages, "mar", None))
+        elif cle.startswith("prop."):
+            lignes += [(x, "fct", None) for x in _morceaux_texte(valeur_propriete(f, cle[5:], langue))]
+    return lignes
+
+
+PAS_LIGNE = 3.0
+"""Écart (mm) entre deux lignes du bloc de propriétés."""
+ANCRES = {"gauche": "start", "centre": "middle", "droite": "end"}
+"""Alignement des lignes du bloc → ancrage du texte SVG (repris tel quel par le PDF et le DXF)."""
+
+
+def largeur_lignes(lignes) -> float:
+    """Largeur (mm) du bloc de propriétés : sa plus longue ligne (`LARGEUR_CARACTERE`)."""
+    return max((LARGEUR_CARACTERE * TAILLES_TEXTE.get(c, 2.5) * len(t) for t, c, _ in lignes), default=0.0)
+
+
+def _textes_fonction(f, page: Page, representation, sc: SchemaCalcule, x: float, y: float, *, court: bool = False,
+                     article: bool = True, vertical: bool = False, proprietes=None, alignement: str = "gauche",
+                     lignes=None) -> list[str]:
+    """Bloc de propriétés (repère sans la structure quand c'est celle de la page, comme EPLAN ; texte de fonction,
+    caractéristiques techniques, adresse, désignations des points, article, renvois, propriétés libres :
+    `lignes_fonction`) et image des contacts.
+
+    (x, y) : point d'ancrage de la première ligne ; `alignement` (`gauche`, `centre`, `droite`) : celui des lignes
+    sur ce point (le bloc commence au point, y est centré ou y finit). `vertical` : textes écrits de bas en haut, côte
+    à côte vers la droite, (x, y) étant le coin bas gauche du premier."""
+    if lignes is None:
+        lignes = lignes_fonction(f, page, representation, sc, court=court, article=article, proprietes=proprietes)
     if vertical:  # chaque ligne tournée de -90° autour de son point, la suivante à sa droite
         morceaux = []
         tx = x + TAILLES_TEXTE["rep"] * 0.85
@@ -873,12 +952,17 @@ def _textes_fonction(f, page: Page, representation, sc: SchemaCalcule, x: float,
             else:
                 morceaux.append(_texte(tx, y, texte, classe, transform=rot))
         return morceaux
+    ancre = ANCRES.get(alignement, "start")
+    largeur = largeur_lignes(lignes)
+    gauche = x - {"start": 0.0, "middle": largeur / 2, "end": largeur}[ancre]
     morceaux = []
     for k, (texte, classe, renvoi) in enumerate(lignes):
         if k:
-            y += 3
-        morceaux.append(_texte_renvoi(x, y, texte, classe, page=renvoi) if renvoi is not None else _texte(x, y, texte, classe))
-    # Image des contacts (Kontaktspiegel) sous les textes de la fonction principale.
+            y += PAS_LIGNE
+        morceaux.append(_texte_renvoi(x, y, texte, classe, ancre, page=renvoi) if renvoi is not None
+                        else _texte(x, y, texte, classe, ancre))
+    # Image des contacts (Kontaktspiegel) sous les textes de la fonction principale, au bord gauche du bloc.
+    x = round(gauche, 4)
     for e in sc.miroirs.get(representation.id, []):
         y += 2.8
         tx = x
@@ -893,7 +977,7 @@ def _textes_fonction(f, page: Page, representation, sc: SchemaCalcule, x: float,
     return morceaux
 
 
-TAILLES_TEXTE = {"rep": 3.5, "mar": 2.2, "renvoi": 2.5, "pot": 2.5, "cable-rep": 3.0, "conducteur": 2.2, "conducteurs": 2.5,
+TAILLES_TEXTE = {"rep": 3.5, "mar": 2.2, "fct": 2.5, "renvoi": 2.5, "pot": 2.5, "cable-rep": 3.0, "conducteur": 2.2, "conducteurs": 2.5,
                  "cible-noeud": 1.6, "bord-macro-nom": 2.5}
 """Hauteur (mm) des textes de propriétés, par classe (`STYLE`)."""
 
@@ -915,15 +999,20 @@ def _nombre(valeur) -> float:
 _AFFICHAGE_BORNES: dict[tuple, Any] = {}
 
 
-def affichage_bornes(projet) -> Any:
-    """Réglage `affichage.bornes` du standard du projet (gardé par version et empreinte : le rendu le lit par symbole)."""
+def reglage_affichage(projet) -> Any:
+    """Réglage `affichage` du standard du projet (gardé par version et empreinte : le rendu le lit par symbole)."""
     v = projet.version_standard
     cle = (v.id, v.empreinte)
     if cle not in _AFFICHAGE_BORNES:
         from tableau.db.depot_projets import moteur_projet
 
-        _AFFICHAGE_BORNES[cle] = moteur_projet(projet).standard.affichage.bornes
+        _AFFICHAGE_BORNES[cle] = moteur_projet(projet).standard.affichage
     return _AFFICHAGE_BORNES[cle]
+
+
+def affichage_bornes(projet) -> Any:
+    """Réglage `affichage.bornes` du standard du projet."""
+    return reglage_affichage(projet).bornes
 
 
 TYPES_BORNE = ("borne", "broche_male", "broche_femelle")
@@ -965,33 +1054,81 @@ def disposition_textes(p, textes: dict | None = None) -> dict[str, Any]:
     `textes` : ces réglages au lieu de ceux du symbole."""
     textes = (getattr(p, "textes", None) or {}) if textes is None else textes
     borne = isinstance(p, PlacementSymbole) and _est_borne(p)
-    reglage = affichage_bornes(p.page.projet) if borne else None
+    general = reglage_affichage(p.page.projet)
+    reglage = general.bornes if borne else None
     article = _oui(textes.get("article"))
     vertical = _oui(textes.get("vertical"))
+    proprietes = liste_proprietes(textes.get("proprietes"))
+    position = textes.get("position") if textes.get("position") in POSITIONS_BLOC else general.position
+    alignement = textes.get("alignement") if textes.get("alignement") in ALIGNEMENTS_BLOC else general.alignement
     return {
         "court": bool(borne and reglage.repere == "premiere" and suite_de_bornes(p)),
         "article": article if article is not None else (reglage.article if borne else True),
         "vertical": vertical if vertical is not None else (reglage.vertical if borne else False),
         "dx": _nombre(textes.get("dx")), "dy": _nombre(textes.get("dy")),
+        "proprietes": proprietes if proprietes is not None else list(general.proprietes),
+        "position": position,
+        "alignement": alignement or {"droite": "gauche", "gauche": "droite"}.get(position, "centre"),
     }
+
+
+SEPARATEUR_PROPRIETES = ";"
+"""Séparateur des propriétés affichées gardées dans `PlacementSymbole.textes["proprietes"]` (`repere;libelle;prop.U`) :
+les réglages des textes restent des textes (export XML)."""
+
+
+def liste_proprietes(valeur) -> list[str] | None:
+    """Propriétés affichées réglées sur un symbole (texte `repere;libelle` ou liste) ; `None` : celles du standard.
+    Un texte vide (`""` gardé comme `-`) n'en affiche aucune."""
+    if valeur is None:
+        return None
+    if isinstance(valeur, str):
+        if valeur == "-":
+            return []
+        valeur = valeur.split(SEPARATEUR_PROPRIETES)
+    return [c.strip() for c in valeur if str(c).strip() and propriete_affichable(str(c).strip())]
+
+
+def place_bloc(boite: tuple[float, float, float, float], lignes, position: str, alignement: str, nb_miroirs: int = 0
+               ) -> tuple[float, float]:
+    """Point d'ancrage (x, y) de la première ligne du bloc de propriétés autour du symbole de boîte `boite`, comme
+    le bloc de propriétés d'EPLAN : à droite (défaut), à gauche, au-dessus ou au-dessous, les lignes alignées dans
+    le bloc (`alignement`)."""
+    xmin, ymin, xmax, ymax = boite
+    largeur = largeur_lignes(lignes)
+    if position == "gauche":
+        bord = xmin - 1.5 - largeur
+        y = ymin + 3.5
+    elif position in ("haut", "bas"):
+        bord = (xmin + xmax) / 2 - largeur / 2
+        premiere = TAILLES_TEXTE.get(lignes[0][1], 2.5) if lignes else 2.5
+        hauteur = PAS_LIGNE * max(len(lignes) - 1, 0) + 2.8 * nb_miroirs
+        y = ymin - 1.5 - hauteur - 0.6 if position == "haut" else ymax + 1.5 + premiere * 0.85
+    else:
+        bord, y = xmax + 1.5, ymin + 3.5
+    x = bord + {"gauche": 0.0, "centre": largeur / 2, "droite": largeur}.get(alignement, 0.0)
+    return round(x, 4), round(y, 4)
 
 
 def textes_du_placement(p: PlacementSymbole, sc: SchemaCalcule, disposition: dict[str, Any] | None = None) -> str:
     """Groupe des textes de la fonction d'un symbole placé (`data-textes` : l'id du symbole), à sa place réglée
     (ou à `disposition`, pour essayer une autre place : « Décaler les textes »)."""
     d = disposition or disposition_textes(p)
-    xmin, ymin, xmax, ymax = boite_symbole(p)
+    boite = boite_symbole(p)
+    lignes = lignes_fonction(p.fonction, p.page, p, sc, court=d["court"], article=d["article"], proprietes=d["proprietes"])
     if d["vertical"]:
-        x, y = xmax + 1.5, ymax
+        x, y = boite[2] + 1.5, boite[3]
     else:
-        x, y = xmax + 1.5, ymin + 3.5
-    morceaux = _textes_fonction(p.fonction, p.page, p, sc, round(x + d["dx"], 4), round(y + d["dy"], 4), court=d["court"],
-                                article=d["article"], vertical=d["vertical"])
+        x, y = place_bloc(boite, lignes, d["position"], d["alignement"], len(sc.miroirs.get(p.id, [])))
+    morceaux = _textes_fonction(p.fonction, p.page, p, sc, round(x + d["dx"], 4), round(y + d["dy"], 4),
+                                vertical=d["vertical"], alignement=d["alignement"], lignes=lignes)
     attrs = "".join(f' data-textes-{k}="{d[k]:g}"' for k in ("dx", "dy") if d[k])
     attrs += ' data-textes-vertical="true"' if d["vertical"] else ""
     reglages = p.textes or {}  # réglages propres au symbole (sinon : le standard), pour le dialogue de l'éditeur
     attrs += "".join(f' data-reglage-{k}="{"oui" if _oui(reglages[k]) else "non"}"' for k in ("article", "vertical")
                      if _oui(reglages.get(k)) is not None)
+    attrs += "".join(f' data-reglage-{k}="{escape(str(reglages[k]))}"' for k in ("proprietes", "position", "alignement")
+                     if reglages.get(k))
     return f'<g data-textes="{p.id}"{attrs}>' + "".join(morceaux) + "</g>"
 
 

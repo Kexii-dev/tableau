@@ -1159,3 +1159,29 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
   .etat-enregistrement.en-cours .icone { animation: none; }
 }
+
+/* Propriétés affichées près du symbole (champ « ordre » de la saisie : cases rangées, ↑ ↓) */
+#saisie-champs .ordre-champ { display: flex; gap: var(--e2); align-items: flex-start; margin: var(--e2) var(--e4); font-size: var(--t-s); }
+#saisie-champs .ordre-champ > span { min-width: 120px; color: var(--texte-2); }
+.ordre { flex: 1; min-width: 0; max-height: 260px; overflow: auto; border: 1px solid var(--bord); border-radius: 4px; padding: 2px 0; }
+.ordre-ligne { display: flex; align-items: center; gap: var(--e1); padding: 0 var(--e1); min-height: 28px; }
+.ordre-ligne:hover { background: var(--survol); }
+#saisie-champs .ordre-ligne label.case { flex: 1; min-width: 0; margin: 0; }
+#saisie-champs .ordre-ligne label.case > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ordre-ligne button.pas { min-width: 28px; min-height: 28px; padding: 0; }
+
+/* Résultats de recherche (« Suchergebnisse » d'EPLAN) */
+#re-categories { margin: 0 0 10px; padding: var(--e1) var(--e2); border: 1px solid var(--bord); border-radius: 4px; font-size: var(--t-s); }
+#re-categories legend { color: var(--texte-2); padding: 0 var(--e1); }
+#re-bilan { margin: var(--e1) 0; font-size: var(--t-s); color: var(--texte-2); }
+.re-liste, .re-refuses { list-style: none; margin: 0; padding: 0; }
+.re-refuses { margin-bottom: var(--e2); font-size: var(--t-xs); color: var(--avert); }
+.re-liste .resultat { display: flex; align-items: flex-start; gap: var(--e1); border-bottom: 1px solid var(--bord); }
+.re-liste .resultat > input { margin: 8px 2px 0; }
+.re-liste .aller-resultat { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 var(--e2); text-align: left; border: 0;
+  background: transparent; padding: 4px 2px; min-height: 28px; color: var(--texte); cursor: pointer; }
+.re-liste .aller-resultat:hover { background: var(--survol); }
+.re-liste .r-nom { font-family: ui-monospace, monospace; }
+.re-liste .r-champ, .re-liste .r-page { font-size: var(--t-xs); color: var(--texte-2); }
+.re-liste .r-valeur { flex-basis: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.re-liste .non-modifiable .r-valeur { color: var(--texte-2); font-style: italic; }

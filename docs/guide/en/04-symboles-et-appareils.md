@@ -78,6 +78,26 @@ Right-clicking the symbol gives the rest:
   "as in the standard", yes or no; "Put the texts back in their default place" cancels an offset;
 - "Shift texts": see below.
 
+## Properties written next to the symbol {#proprietes-ecrites-pres-du-symbole}
+
+Like the EPLAN "Display" tab, "Text arrangement…" (right click on a symbol) chooses which properties of the function
+are written next to the symbol, and in which order:
+
+- device tag, PLC address and symbolic address, part number, cross-references (the default);
+- function text (in the project language; without its own text, the main function takes the device's);
+- technical characteristics (the `technique` property of the function, otherwise of the device);
+- connection point designations (`A1 A2`);
+- any free property of the function or the device, with its value in the list.
+
+Tick the properties to write and order them with ↑ ↓ (or <kbd>Alt</kbd> + arrow). With "Properties from the
+standard" ticked and the list unchanged, the symbol follows the standard, and its later changes. An empty property
+writes nothing; a text on several lines (line break or `¶`) writes several lines.
+
+The properties form a block: "Block position" puts it right of the symbol (default), left, above or below; "Line
+alignment" aligns the lines left, centred or right. The PDF and the DXF take the block as it is on screen. The default
+comes from the standard (`affichage.proprietes`, `affichage.position`, `affichage.alignement`); a black box always
+follows the standard.
+
 ## Overlapping texts {#textes-qui-se-chevauchent}
 
 The device tag, the part and the cross-references of a symbol are written to its right. When symbols are close

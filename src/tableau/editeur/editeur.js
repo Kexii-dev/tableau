@@ -255,6 +255,23 @@ const T = {
     a_decaler_textes: "Décaler les textes", a_decaler_textes_titre: "Replacer les textes de propriétés qui se chevauchent ou touchent un trait (une seule opération, Ctrl+Z)",
     op_decaler_textes: "Décaler les textes de", textes_decales: "Textes décalés : {n} symbole(s)", textes_restants: "{n} conflit(s) restent (Outils › Contrôles)",
     aucun_texte_decale: "Aucun texte à décaler", a_disposition_textes: "Disposition des textes…", textes_article: "Référence d'article",
+    // Propriétés affichées (onglet « Anzeige » d'EPLAN) ; rechercher et remplacer dans le projet (« Suchen », « Ersetzen »)
+    proprietes_affichees: "Propriétés affichées", proprietes_affichees_aide: "Cochées : écrites près du symbole, dans cet ordre (↑ ↓)",
+    aff_repere: "Repère", aff_libelle: "Texte de fonction", aff_technique: "Caractéristiques techniques", aff_adresse: "Adresse et mnémonique automate",
+    aff_points: "Désignations des points de connexion", aff_article: "Référence d'article", aff_renvois: "Renvois croisés", aff_prop: "Propriété {n}",
+    proprietes_du_standard: "Propriétés du standard", position_bloc: "Place du bloc", position_droite: "à droite du symbole",
+    position_gauche: "à gauche du symbole", position_haut: "au-dessus", position_bas: "au-dessous", alignement_bloc: "Alignement des lignes",
+    a_rechercher_projet: "Rechercher dans le projet…", a_remplacer_projet: "Remplacer…", op_remplacer: "Remplacer", onglet_resultats: "Résultats",
+    titre_resultats: "Résultats de recherche", recherche_terme: "Rechercher", recherche_casse: "Respecter la casse", recherche_mot_entier: "Mot entier",
+    recherche_page_seule: "Page ouverte seulement", recherche_categories: "Chercher dans", recherche_jokers: "Jokers : * plusieurs caractères, ? un caractère",
+    a_chercher: "Chercher", recherche_bilan: "{n} résultat(s)", recherche_tronquee: "{n} résultats (liste tronquée)", recherche_choisis: "{n} choisi(s)",
+    cat_repere: "Repères", cat_libelle: "Textes de fonction", cat_proprietes: "Propriétés", cat_automate: "Adresses automate", cat_texte: "Textes libres",
+    cat_liaison: "Numéros de liaison", cat_potentiel: "Potentiels", cat_page: "Pages", cat_revision: "Révisions",
+    rch_identifiant: "Repère", rch_libelle: "Texte", rch_proprietes: "Propriété", rch_contenu: "Texte", rch_textes: "Texte", rch_numero: "Numéro de liaison",
+    rch_nom: "Nom", rch_cle: "Interruption", rch_adresse: "Adresse", rch_mnemonique: "Mnémonique", rch_description: "Description",
+    resultat_choisir: "Choisir pour remplacer", resultat_non_modifiable: "Non modifiable : {r}", resultat_aller: "Aller à l'objet",
+    remplacer_par: "Remplacer par", remplacer_portee: "Remplacer dans", remplacer_choisis: "les résultats choisis ({n})", remplacer_tous: "tous les résultats",
+    remplacer_bilan: "{n} valeur(s) remplacée(s), {r} refusée(s) (Ctrl+Z annule)", remplacer_refuse: "Refusé : {r}",
     textes_vertical: "Texte vertical", textes_standard: "comme le standard", textes_oui: "oui", textes_non: "non",
     textes_replacer: "Remettre les textes à leur place par défaut",
     article_armoire: "Article de l'armoire :", horizontal: "horizontal", vertical: "vertical",
@@ -833,6 +850,22 @@ const T = {
     a_decaler_textes: "Texte verschieben", a_decaler_textes_titre: "Überlappende oder von Linien berührte Eigenschaftstexte neu anordnen (ein Vorgang, Strg+Z)",
     op_decaler_textes: "Texte verschieben von", textes_decales: "Texte verschoben: {n} Symbol(e)", textes_restants: "{n} Konflikt(e) bleiben (Extras › Prüfungen)",
     aucun_texte_decale: "Keine Texte zu verschieben", a_disposition_textes: "Eigenschaftsanordnung…", textes_article: "Artikelnummer",
+    proprietes_affichees: "Angezeigte Eigenschaften", proprietes_affichees_aide: "Angehakt: beim Symbol geschrieben, in dieser Reihenfolge (↑ ↓)",
+    aff_repere: "Betriebsmittelkennzeichen", aff_libelle: "Funktionstext", aff_technique: "Technische Kenngrössen", aff_adresse: "SPS-Adresse und Symbolische Adresse",
+    aff_points: "Anschlussbezeichnungen", aff_article: "Artikelnummer", aff_renvois: "Querverweise", aff_prop: "Eigenschaft {n}",
+    proprietes_du_standard: "Eigenschaften aus dem Standard", position_bloc: "Position des Blocks", position_droite: "rechts vom Symbol",
+    position_gauche: "links vom Symbol", position_haut: "oberhalb", position_bas: "unterhalb", alignement_bloc: "Ausrichtung der Zeilen",
+    a_rechercher_projet: "Im Projekt suchen…", a_remplacer_projet: "Ersetzen…", op_remplacer: "Ersetzen", onglet_resultats: "Suchergebnisse",
+    titre_resultats: "Suchergebnisse", recherche_terme: "Suchen nach", recherche_casse: "Gross-/Kleinschreibung beachten", recherche_mot_entier: "Nur ganze Wörter",
+    recherche_page_seule: "Nur geöffnete Seite", recherche_categories: "Suchen in", recherche_jokers: "Platzhalter: * mehrere Zeichen, ? ein Zeichen",
+    a_chercher: "Suchen", recherche_bilan: "{n} Ergebnis(se)", recherche_tronquee: "{n} Ergebnisse (Liste gekürzt)", recherche_choisis: "{n} ausgewählt",
+    cat_repere: "Betriebsmittelkennzeichen", cat_libelle: "Funktionstexte", cat_proprietes: "Eigenschaften", cat_automate: "SPS-Adressen", cat_texte: "Freie Texte",
+    cat_liaison: "Verbindungsnummern", cat_potentiel: "Potenziale", cat_page: "Seiten", cat_revision: "Revisionen",
+    rch_identifiant: "BMK", rch_libelle: "Text", rch_proprietes: "Eigenschaft", rch_contenu: "Text", rch_textes: "Text", rch_numero: "Verbindungsnummer",
+    rch_nom: "Name", rch_cle: "Unterbrechungspunkt", rch_adresse: "Adresse", rch_mnemonique: "Symbolische Adresse", rch_description: "Beschreibung",
+    resultat_choisir: "Zum Ersetzen auswählen", resultat_non_modifiable: "Nicht änderbar: {r}", resultat_aller: "Zum Objekt springen",
+    remplacer_par: "Ersetzen durch", remplacer_portee: "Ersetzen in", remplacer_choisis: "den ausgewählten Ergebnissen ({n})", remplacer_tous: "allen Ergebnissen",
+    remplacer_bilan: "{n} Wert(e) ersetzt, {r} abgelehnt (Strg+Z macht rückgängig)", remplacer_refuse: "Abgelehnt: {r}",
     textes_vertical: "Senkrechter Text", textes_standard: "wie im Standard", textes_oui: "ja", textes_non: "nein",
     textes_replacer: "Texte an ihre Standardposition zurücksetzen",
     article_armoire: "Artikel des Gehäuses:", horizontal: "waagerecht", vertical: "senkrecht",
@@ -1409,6 +1442,22 @@ const T = {
     a_decaler_textes: "Shift texts", a_decaler_textes_titre: "Move property texts that overlap or touch a line (one operation, Ctrl+Z)",
     op_decaler_textes: "Shift texts of", textes_decales: "Texts shifted: {n} symbol(s)", textes_restants: "{n} conflict(s) remain (Tools › Checks)",
     aucun_texte_decale: "No texts to shift", a_disposition_textes: "Text arrangement…", textes_article: "Part number",
+    proprietes_affichees: "Displayed properties", proprietes_affichees_aide: "Checked: written next to the symbol, in this order (↑ ↓)",
+    aff_repere: "Device tag", aff_libelle: "Function text", aff_technique: "Technical characteristics", aff_adresse: "PLC address and symbolic address",
+    aff_points: "Connection point designations", aff_article: "Part number", aff_renvois: "Cross-references", aff_prop: "Property {n}",
+    proprietes_du_standard: "Properties from the standard", position_bloc: "Block position", position_droite: "right of the symbol",
+    position_gauche: "left of the symbol", position_haut: "above", position_bas: "below", alignement_bloc: "Line alignment",
+    a_rechercher_projet: "Find in project…", a_remplacer_projet: "Replace…", op_remplacer: "Replace", onglet_resultats: "Results",
+    titre_resultats: "Search results", recherche_terme: "Find what", recherche_casse: "Match case", recherche_mot_entier: "Whole word",
+    recherche_page_seule: "Open page only", recherche_categories: "Search in", recherche_jokers: "Placeholders: * several characters, ? one character",
+    a_chercher: "Find", recherche_bilan: "{n} result(s)", recherche_tronquee: "{n} results (list cut)", recherche_choisis: "{n} selected",
+    cat_repere: "Device tags", cat_libelle: "Function texts", cat_proprietes: "Properties", cat_automate: "PLC addresses", cat_texte: "Free texts",
+    cat_liaison: "Connection numbers", cat_potentiel: "Potentials", cat_page: "Pages", cat_revision: "Revisions",
+    rch_identifiant: "Device tag", rch_libelle: "Text", rch_proprietes: "Property", rch_contenu: "Text", rch_textes: "Text", rch_numero: "Connection number",
+    rch_nom: "Name", rch_cle: "Interruption point", rch_adresse: "Address", rch_mnemonique: "Symbolic address", rch_description: "Description",
+    resultat_choisir: "Select for replace", resultat_non_modifiable: "Not modifiable: {r}", resultat_aller: "Go to the object",
+    remplacer_par: "Replace with", remplacer_portee: "Replace in", remplacer_choisis: "the selected results ({n})", remplacer_tous: "all results",
+    remplacer_bilan: "{n} value(s) replaced, {r} refused (Ctrl+Z undoes)", remplacer_refuse: "Refused: {r}",
     textes_vertical: "Vertical text", textes_standard: "as in the standard", textes_oui: "yes", textes_non: "no",
     textes_replacer: "Put the texts back in their default place",
     article_armoire: "Enclosure part:", horizontal: "horizontal", vertical: "vertical",
@@ -1929,6 +1978,9 @@ const ACTIONS = {
   edition_masse: { cle: "a_edition_masse", ecriture: true, page: true, actif: () => selectionNavigateurs().ids.length > 0, raison: "r_selection_liste",
                    faire: () => { const s = selectionNavigateurs(); ouvrirEditionMasse(s.ids, s.cables); } },
   rechercher: { cle: "a_rechercher", touche: "Ctrl+K", faire: () => ouvrirRecherche() },
+  // « Suchen » et « Ersetzen » d'EPLAN : textes, repères, propriétés du projet → onglet Résultats (Suchergebnisse)
+  rechercher_projet: { cle: "a_rechercher_projet", touche: "Ctrl+F", ...SANS_PROJET, faire: () => ouvrirResultats() },
+  remplacer_projet: { cle: "a_remplacer_projet", touche: "Ctrl+H", ecriture: true, ...SANS_PROJET, faire: () => remplacerDansProjet() },
   // Affichage
   zoom_avant: { cle: "a_zoom_avant", icone: "zoom_avant", ...SANS_PAGE, faire: () => zoomer(1.25) },
   zoom_arriere: { cle: "a_zoom_arriere", icone: "zoom_arriere", ...SANS_PAGE, faire: () => zoomer(0.8) },
@@ -2216,7 +2268,7 @@ const MENUS = [
   { cle: "menu_edition", entrees: [
     "annuler", "retablir", "|", "couper", "copier", "coller", "dupliquer", "supprimer_selection", "mode_insertion", "|",
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
-    "edition_masse", "rechercher"] },
+    "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
     "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
@@ -2665,7 +2717,8 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
   hote.replaceChildren();
   const entrees = {};
   const valeurs = () => Object.fromEntries(champs.map((c) => [c.nom, c.type === "case" ? entrees[c.nom].checked
-    : c.codes ? codeDeLibelle(c.codes, entrees[c.nom].value.trim()) : entrees[c.nom].value.trim()]));
+    : c.type === "ordre" ? [...entrees[c.nom].querySelectorAll("input:checked")].map((x) => x.value)
+      : c.codes ? codeDeLibelle(c.codes, entrees[c.nom].value.trim()) : entrees[c.nom].value.trim()]));
   const remplir = (c) => {
     const s = entrees[c.nom], garde = s.value;
     const liste = typeof c.options === "function" ? c.options(valeurs()) : c.options || [];
@@ -2678,11 +2731,14 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     if (liste.some((o) => String(o.valeur) === garde)) s.value = garde;
   };
   for (const c of champs) {
-    const l = document.createElement("label");
+    const l = document.createElement(c.type === "ordre" ? "div" : "label");
     const span = document.createElement("span");
     span.textContent = (c.libelle || c.nom).replace(/\s*:\s*$/, "");
     let e;
-    if (c.type === "liste") {
+    if (c.type === "ordre") {
+      e = champOrdre(c);
+      l.className = "ordre-champ";
+    } else if (c.type === "liste") {
       e = document.createElement("select");
     } else {
       e = document.createElement("input");
@@ -2715,6 +2771,7 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
   }
   for (const c of champs) {
     const e = entrees[c.nom];
+    if (c.type === "ordre") continue;
     if (c.type === "liste") { remplir(c); if (c.valeur != null) e.value = String(c.valeur); }
     else if (c.type === "case") e.checked = !!c.valeur;
     else e.value = c.codes ? libelleDeCode(c.codes, c.valeur ?? "") : c.valeur ?? "";
@@ -2786,6 +2843,171 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     premier.focus();
     premier.select?.();
   });
+}
+
+/** Liste ordonnée à cocher d'une saisie (`type: "ordre"`, `options` : { valeur, libelle, coche }) : chaque ligne a sa
+ *  case et ses boutons ↑ ↓ ; Alt+↑ / Alt+↓ sur une case la déplace aussi. La valeur : les cochées, dans l'ordre. */
+function champOrdre(c) {
+  const g = document.createElement("div");
+  g.className = "ordre";
+  g.setAttribute("role", "group");
+  g.setAttribute("aria-label", c.libelle || c.nom);
+  const deplacer = (ligne, sens) => {
+    const autre = sens < 0 ? ligne.previousElementSibling : ligne.nextElementSibling;
+    if (!autre) return;
+    if (sens < 0) g.insertBefore(ligne, autre); else g.insertBefore(autre, ligne);
+    ligne.querySelector("input").focus();
+  };
+  for (const o of c.options || []) {
+    const ligne = document.createElement("div");
+    ligne.className = "ordre-ligne";
+    const l = document.createElement("label");
+    l.className = "case";
+    const x = document.createElement("input");
+    x.type = "checkbox";
+    x.value = o.valeur;
+    x.checked = !!o.coche;
+    x.addEventListener("keydown", (ev) => {
+      if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); deplacer(ligne, ev.key === "ArrowUp" ? -1 : 1); }
+    });
+    const span = document.createElement("span");
+    span.textContent = o.libelle ?? o.valeur;
+    l.append(x, span);
+    const boutons = [["monter", -1, "↑"], ["descendre", 1, "↓"]].map(([cle, sens, signe]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pas";
+      b.textContent = signe;
+      b.title = t(cle);
+      b.setAttribute("aria-label", `${t(cle)} : ${o.libelle ?? o.valeur}`);
+      b.onclick = () => deplacer(ligne, sens);
+      return b;
+    });
+    ligne.append(l, ...boutons);
+    g.append(ligne);
+  }
+  return g;
+}
+
+// --- rechercher et remplacer dans le projet (« Suchen », « Ersetzen » d'EPLAN) ------------------------------------
+// GET /projets/{id}/rechercher : repères, textes de fonction, propriétés, adresses automate, textes libres, numéros de
+// liaison, potentiels, pages, révisions ; la liste (onglet Résultats, « Suchergebnisse ») mène à chaque objet sur sa page.
+// POST /projets/{id}/remplacer : dans les résultats cochés ou dans tous, une seule opération (Ctrl+Z) ; refus listés.
+
+const CATEGORIES_RECHERCHE = ["repere", "libelle", "proprietes", "automate", "texte", "liaison", "potentiel", "page", "revision"];
+const resultats = { liste: [], choisis: new Set(), options: null, tronquee: false, refuses: [] };
+
+function ouvrirResultats() {
+  montrerOnglet("resultats", "#re-terme");
+  const champ = $("#re-terme");
+  const choisi = String(window.getSelection?.() || "").trim();
+  if (choisi && choisi.length <= 80 && !choisi.includes("\n")) champ.value = choisi;
+  champ.select();
+}
+
+function optionsRecherche() {
+  const categories = CATEGORIES_RECHERCHE.filter((c) => $(`#re-cat-${c}`)?.checked);
+  return { terme: $("#re-terme").value.trim(), casse: $("#re-casse").checked, mot_entier: $("#re-mot").checked,
+           categories: categories.length === CATEGORIES_RECHERCHE.length || !categories.length ? null : categories,
+           pages: $("#re-page").checked && etat.page ? [etat.page] : null };
+}
+
+async function chercherDansProjet(options = optionsRecherche(), refuses = []) {
+  if (!etat.projet || !options.terme) return;
+  const q = new URLSearchParams({ terme: options.terme, casse: String(!!options.casse), mot_entier: String(!!options.mot_entier) });
+  if (options.categories) q.set("categories", options.categories.join(","));
+  for (const p of options.pages || []) q.append("page", p);
+  try {
+    const r = await api(`/projets/${etat.projet}/rechercher?${q}`);
+    Object.assign(resultats, { liste: r.resultats, tronquee: r.tronquee, options, choisis: new Set(), refuses });
+  } catch (e) { message(e.message, true); return; }
+  afficherResultats();
+}
+
+/** « Texte (fr) », « Propriété (tension) », « Repère ». */
+function libelleChampResultat(champ) {
+  const [nom, ...reste] = champ.split(".");
+  const suite = reste.join(".");
+  return T.fr[`rch_${nom}`] ? `${t(`rch_${nom}`)}${suite ? ` (${suite})` : ""}` : champ;
+}
+
+function afficherResultats() {
+  const ul = $("#re-liste");
+  if (!ul) return;
+  ul.replaceChildren();
+  ul.setAttribute("aria-label", t("titre_resultats"));
+  for (const r of resultats.liste) {
+    const li = document.createElement("li");
+    li.className = r.modifiable ? "resultat" : "resultat non-modifiable";
+    const c = document.createElement("input");
+    c.type = "checkbox";
+    c.checked = resultats.choisis.has(r.id);
+    c.disabled = !r.modifiable;
+    c.setAttribute("aria-label", `${t("resultat_choisir")} : ${r.nom} ${r.valeur}`);
+    c.onchange = () => { if (c.checked) resultats.choisis.add(r.id); else resultats.choisis.delete(r.id); bilanResultats(); };
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "aller-resultat";
+    b.title = r.modifiable ? t("resultat_aller") : t("resultat_non_modifiable", { r: r.raison || "" });
+    for (const [classe, texte] of [["r-nom", r.nom], ["r-champ", libelleChampResultat(r.champ)], ["r-valeur", r.valeur],
+                                   ["r-page", r.nom_page && r.nom_page !== r.nom ? r.nom_page : ""]]) {
+      const x = document.createElement("span");
+      x.className = classe;
+      x.textContent = texte;
+      if (texte) b.append(x);
+    }
+    b.onclick = () => allerResultat(r).catch((e) => message(e.message, true));
+    li.append(c, b);
+    ul.append(li);
+  }
+  const refus = $("#re-refuses");
+  refus.replaceChildren(...resultats.refuses.map((r) => {
+    const li = document.createElement("li");
+    li.textContent = `${r.nom} · ${libelleChampResultat(r.champ)} — ${t("remplacer_refuse", { r: r.raison })}`;
+    return li;
+  }));
+  refus.hidden = !resultats.refuses.length;
+  bilanResultats();
+}
+
+function bilanResultats() {
+  const n = resultats.liste.length;
+  $("#re-bilan").textContent = !resultats.options ? "" : !n ? t("recherche_aucun")
+    : [t(resultats.tronquee ? "recherche_tronquee" : "recherche_bilan", { n }),
+       resultats.choisis.size ? t("recherche_choisis", { n: resultats.choisis.size }) : ""].filter(Boolean).join(" · ");
+}
+
+/** Saut à l'objet d'un résultat : sa page, l'objet sélectionné (comme la liste des résultats d'EPLAN). */
+async function allerResultat(r) {
+  if (r.page && r.cible) return allerRepresentation({ page: r.page, id: r.cible, type: r.cible_type });
+  if (r.page) { if (r.page !== etat.page) await choisirPage(r.page); return; }
+  if (r.type === "revision") return executer("revisions");
+  if (r.type === "projet") return executer("proprietes_projet");
+  message(() => t("non_place"));
+}
+
+async function remplacerDansProjet() {
+  const o = resultats.options || optionsRecherche();
+  const n = resultats.choisis.size;
+  const v = await saisir({ titre: t("a_remplacer_projet"), texte: t("recherche_jokers"), champs: [
+    { nom: "terme", libelle: t("recherche_terme"), requis: true, valeur: o.terme || $("#re-terme").value.trim() },
+    { nom: "par", libelle: t("remplacer_par"), valeur: "" },
+    { nom: "portee", libelle: t("remplacer_portee"), type: "liste", valeur: n ? "choisis" : "tous",
+      options: [...(n ? [{ valeur: "choisis", libelle: t("remplacer_choisis", { n }) }] : []), { valeur: "tous", libelle: t("remplacer_tous") }] },
+    { nom: "casse", libelle: t("recherche_casse"), type: "case", valeur: !!o.casse },
+    { nom: "mot_entier", libelle: t("recherche_mot_entier"), type: "case", valeur: !!o.mot_entier }] });
+  if (v === null) return;
+  const options = { ...o, terme: v.terme, casse: v.casse, mot_entier: v.mot_entier };
+  const corps = { terme: v.terme, remplacement: v.par, casse: v.casse, mot_entier: v.mot_entier, categories: o.categories,
+                  pages: o.pages, ...(v.portee === "choisis" ? { resultats: [...resultats.choisis] } : {}) };
+  const r = await enOperation("remplacer", () => ecrire(`/projets/${etat.projet}/remplacer`, "POST", corps));
+  if (!r) return;
+  message(() => t("remplacer_bilan", { n: r.remplaces.length, r: r.refuses.length }), r.refuses.length > 0);
+  montrerOnglet("resultats");
+  $("#re-terme").value = v.terme;
+  $("#re-casse").checked = v.casse;
+  $("#re-mot").checked = v.mot_entier;
+  await chercherDansProjet(options, r.refuses);  // ce qui reste : les refusés, ou ce que le remplacement contient encore
 }
 
 let rechercheSaisie = 0;
@@ -7107,14 +7329,49 @@ async function decalerTextes(o) {
 async function dispositionTextes(o) {
   const el = o?.el?.closest?.("[data-type]") || svg()?.querySelector(`[data-type="placement"][data-id="${o.id}"]`);
   const bloc = el?.querySelector("[data-textes]");
+  let aff = null;  // propriétés affichées (GET /placements/{id}/proprietes_affichees) ; indisponibles : le reste du dialogue
+  try { aff = await api(`/placements/${o.id}/proprietes_affichees`); } catch (e) { message(e.message, true); }
   const choix = (nom) => ({ nom, libelle: t(`textes_${nom}`), type: "liste", valeur: bloc?.dataset[`reglage${nom[0].toUpperCase()}${nom.slice(1)}`] || "standard",
                             options: ["standard", "oui", "non"].map((v) => ({ valeur: v, libelle: t(`textes_${v}`) })) });
-  const v = await saisir({ titre: `${t("a_disposition_textes").replace("…", "")} ${el?.dataset.appareil || ""}`, champs: [
-    choix("article"), choix("vertical"), { nom: "replacer", libelle: t("textes_replacer"), type: "case", valeur: false }] });
+  const standard = (v) => ({ valeur: "standard", libelle: `${t("textes_standard")} (${v})` });
+  const champs = [choix("article"), choix("vertical")];
+  if (aff) {
+    champs.push(
+      { nom: "proprietes", libelle: t("proprietes_affichees"), type: "ordre", aide: t("proprietes_affichees_aide"),
+        options: ordreProprietes(aff).map((d) => ({ valeur: d.cle, libelle: libelleProprieteAffichee(d), coche: aff.proprietes.includes(d.cle) })) },
+      { nom: "du_standard", libelle: t("proprietes_du_standard"), type: "case", valeur: aff.reglees === null },
+      { nom: "position", libelle: t("position_bloc"), type: "liste", valeur: aff.position_reglee || "standard",
+        options: [standard(t(`position_${aff.standard.position}`)), ...["droite", "gauche", "haut", "bas"].map((v) => ({ valeur: v, libelle: t(`position_${v}`) }))] },
+      { nom: "alignement", libelle: t("alignement_bloc"), type: "liste", valeur: aff.alignement_reglee || "standard",
+        options: [standard(t(`alignement_${aff.standard.alignement || ({ droite: "gauche", gauche: "droite" }[aff.standard.position] || "centre")}`)),
+                  ...["gauche", "centre", "droite"].map((v) => ({ valeur: v, libelle: t(`alignement_${v}`) }))] });
+  }
+  champs.push({ nom: "replacer", libelle: t("textes_replacer"), type: "case", valeur: false });
+  const v = await saisir({ titre: `${t("a_disposition_textes").replace("…", "")} ${el?.dataset.appareil || ""}`, champs });
   if (v === null) return;
   const textes = { article: v.article === "standard" ? null : v.article, vertical: v.vertical === "standard" ? null : v.vertical };
+  if (aff) {
+    const memes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+    // « Propriétés du standard » cochée et liste inchangée : le réglage du standard (il suivra ses changements)
+    textes.proprietes = v.du_standard && memes(v.proprietes, aff.standard.proprietes) ? null
+      : v.du_standard && memes(v.proprietes, aff.proprietes) ? null : v.proprietes;
+    textes.position = v.position === "standard" ? null : v.position;
+    textes.alignement = v.alignement === "standard" ? null : v.alignement;
+  }
   if (v.replacer) Object.assign(textes, { dx: null, dy: null });
   await ecrire(`/placements/${o.id}`, "PATCH", { textes });
+}
+
+/** Propriétés qu'on peut écrire près du symbole, les affichées d'abord dans leur ordre, puis les autres. */
+function ordreProprietes(aff) {
+  const par = Object.fromEntries(aff.disponibles.map((d) => [d.cle, d]));
+  return [...aff.proprietes.map((c) => par[c] || { cle: c, valeur: null }), ...aff.disponibles.filter((d) => !aff.proprietes.includes(d.cle))];
+}
+
+/** « Texte de fonction », « Propriété tension (230 V) ». */
+function libelleProprieteAffichee(d) {
+  const nom = d.cle.startsWith("prop.") ? t("aff_prop", { n: d.cle.slice(5) }) : t(`aff_${d.cle}`);
+  return d.valeur ? `${nom} (${d.valeur})` : nom;
 }
 
 /** Aligner ou répartir la sélection (objets d'implantation, appareils placés) : une seule opération (Ctrl+Z). */
@@ -9503,7 +9760,8 @@ function raccourciClavier(ev) {
     return;
   }
   if (!id || !etatAction(ACTIONS[id]).actif) return;
-  if (id !== "rechercher" && (["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName) || ev.target.isContentEditable)) return;
+  if (!["rechercher", "rechercher_projet"].includes(id)
+      && (["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName) || ev.target.isContentEditable)) return;
   ev.preventDefault();
   fermerMenus();
   executer(id);
@@ -10341,6 +10599,7 @@ function traduire() {
   afficherVuesProjet();
   afficherProprietes();
   afficherOnglets();
+  afficherResultats();
   afficherTitreProjet();
   afficherAccueil();
   afficherEtatAccueil();
@@ -10782,7 +11041,7 @@ function rafraichirBarres() {
 
 const DISPOSITION = { gauche: 260, droite: 300, onglet: "projet", blocs: {} };
 const LARGEURS = { gauche: [200, 480], droite: [240, 520] };
-const ONGLETS = ["projet", "navigateurs", "macros"];
+const ONGLETS = ["projet", "navigateurs", "macros", "resultats"];
 
 /** Disposition retenue par navigateur web (largeurs, onglet, sections repliées) ; illisible : celle par défaut. */
 function lireDisposition() {
@@ -12411,6 +12670,7 @@ $("#choix-projet").onchange = () => choisirProjet();
 $("#choix-page").onchange = () => choisirPage();
 // Boutons des barres et des panneaux : chacun appelle son action du registre (même logique que menus et touches).
 for (const b of document.querySelectorAll("[data-action]")) b.onclick = () => executer(b.dataset.action);
+$("#re-formulaire").addEventListener("submit", (ev) => { ev.preventDefault(); chercherDansProjet(); });
 for (const [id, a] of Object.entries(ACTIONS)) if (a.bouton) $(a.bouton).onclick = () => executer(id);
 construireBarreMenus();
 $("#recherche").addEventListener("input", afficherRecherche);

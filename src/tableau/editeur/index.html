@@ -65,6 +65,7 @@
       <button type="button" role="tab" id="onglet-projet" data-onglet="projet" aria-controls="volet-projet" data-t="onglet_projet"></button>
       <button type="button" role="tab" id="onglet-navigateurs" data-onglet="navigateurs" aria-controls="volet-navigateurs" data-t="onglet_navigateurs"></button>
       <button type="button" role="tab" id="onglet-macros" data-onglet="macros" aria-controls="volet-macros" data-t="onglet_macros"></button>
+      <button type="button" role="tab" id="onglet-resultats" data-onglet="resultats" aria-controls="volet-resultats" data-t="onglet_resultats"></button>
       <span class="ressort"></span>
       <button type="button" class="replier" data-action="panneau_gauche" data-icone="panneau_gauche"></button>
     </div>
@@ -134,6 +135,32 @@
         <ul id="ma-insertions"></ul>
         <button id="ma-actualiser" data-t="actualiser_macros" class="ecriture"></button>
       </div>
+    </section>
+    <section id="volet-resultats" class="volet" role="tabpanel" aria-labelledby="onglet-resultats" hidden>
+      <h2 class="titre-volet" data-t="titre_resultats"></h2>
+      <form id="re-formulaire" class="champs" role="search">
+        <label><span data-t="recherche_terme"></span><input id="re-terme" type="search" autocomplete="off" data-t-title="recherche_jokers"></label>
+        <label class="case"><input type="checkbox" id="re-casse"> <span data-t="recherche_casse"></span></label>
+        <label class="case"><input type="checkbox" id="re-mot"> <span data-t="recherche_mot_entier"></span></label>
+        <label class="case"><input type="checkbox" id="re-page"> <span data-t="recherche_page_seule"></span></label>
+        <fieldset id="re-categories">
+          <legend data-t="recherche_categories"></legend>
+          <label class="case"><input type="checkbox" id="re-cat-repere" checked> <span data-t="cat_repere"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-libelle" checked> <span data-t="cat_libelle"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-proprietes" checked> <span data-t="cat_proprietes"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-automate" checked> <span data-t="cat_automate"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-texte" checked> <span data-t="cat_texte"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-liaison" checked> <span data-t="cat_liaison"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-potentiel" checked> <span data-t="cat_potentiel"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-page" checked> <span data-t="cat_page"></span></label>
+          <label class="case"><input type="checkbox" id="re-cat-revision" checked> <span data-t="cat_revision"></span></label>
+        </fieldset>
+        <p class="boutons"><button type="submit" id="re-chercher" class="principal" data-t="a_chercher"></button>
+          <button type="button" id="re-remplacer" class="ecriture" data-action="remplacer_projet" data-t="a_remplacer_projet"></button></p>
+      </form>
+      <p id="re-bilan" role="status"></p>
+      <ul id="re-refuses" class="re-refuses" hidden></ul>
+      <ul id="re-liste" class="re-liste"></ul>
     </section>
   </aside>
   <div id="poignee-gauche" class="poignee" role="separator" aria-orientation="vertical" aria-controls="gauche" tabindex="0"></div>

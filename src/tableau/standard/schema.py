@@ -589,10 +589,47 @@ class AffichageBornes(Modele):
     """Textes de la borne écrits verticalement, lus de bas en haut (défaut : non ; réglable par symbole placé)."""
 
 
+PROPRIETES_AFFICHABLES = ("repere", "libelle", "technique", "adresse", "points", "article", "renvois")
+"""Propriétés d'une fonction écrites près de son symbole (onglet « Anzeige » d'EPLAN), en plus des propriétés libres
+`prop.<nom>` : repère (Betriebsmittelkennzeichen), texte de fonction (Funktionstext), caractéristiques techniques
+(Technische Kenngrössen, propriété libre `technique`), adresse et mnémonique d'un point automate, désignations des
+points de connexion (Anschlussbezeichnungen), référence d'article, renvois croisés."""
+POSITIONS_BLOC = ("droite", "gauche", "haut", "bas")
+"""Place du bloc de propriétés autour du symbole."""
+ALIGNEMENTS_BLOC = ("gauche", "centre", "droite")
+"""Alignement des lignes dans le bloc de propriétés."""
+
+
+def propriete_affichable(cle: str) -> bool:
+    """Clé d'une propriété affichable : une de `PROPRIETES_AFFICHABLES`, ou `prop.<nom>` (propriété libre)."""
+    if cle in PROPRIETES_AFFICHABLES:
+        return True
+    nom = cle[5:] if cle.startswith("prop.") else ""
+    return bool(nom) and len(nom) <= 60 and not any(c in nom for c in ";\n\r\t")
+
+
 class RegleAffichage(Modele):
     """Affichage des textes de propriétés sur les pages de schéma."""
 
     bornes: AffichageBornes = AffichageBornes()
+    proprietes: list[str] = ["repere", "adresse", "article", "renvois"]
+    """Propriétés écrites par défaut près d'un symbole, dans l'ordre (« Eigenschaftsanordnung » par défaut d'EPLAN) :
+    `PROPRIETES_AFFICHABLES` ou `prop.<nom>` ; chaque symbole placé peut la changer (`PlacementSymbole.textes`)."""
+    position: Literal["droite", "gauche", "haut", "bas"] = "droite"
+    """Place par défaut du bloc de propriétés : à droite du symbole (défaut), à gauche, au-dessus, au-dessous."""
+    alignement: Literal["gauche", "centre", "droite"] | None = None
+    """Alignement des lignes du bloc ; vide : selon la place (à gauche à droite du symbole, à droite à sa gauche,
+    centré au-dessus et au-dessous)."""
+
+    @field_validator("proprietes")
+    @classmethod
+    def _proprietes(cls, v: list[str]) -> list[str]:
+        faux = [c for c in v if not propriete_affichable(c)]
+        if faux:
+            raise ValueError(f"propriétés inconnues : {', '.join(faux)} (attendu : {', '.join(PROPRIETES_AFFICHABLES)}, prop.<nom>)")
+        if len(set(v)) != len(v):
+            raise ValueError("propriété écrite deux fois")
+        return v
 
 
 class GrilleFolio(Modele):

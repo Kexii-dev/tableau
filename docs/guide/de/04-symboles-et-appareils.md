@@ -78,6 +78,27 @@ Der Rechtsklick auf das Symbol bietet den Rest:
   «wie im Standard», ja oder nein; «Texte an ihre Standardposition zurücksetzen» hebt eine Verschiebung auf;
 - «Texte verschieben»: siehe unten.
 
+## Beim Symbol angezeigte Eigenschaften {#proprietes-ecrites-pres-du-symbole}
+
+Wie die Registerkarte «Anzeige» von EPLAN wählt «Eigenschaftsanordnung…» (Rechtsklick auf ein Symbol), welche
+Eigenschaften der Funktion beim Symbol geschrieben werden, und in welcher Reihenfolge:
+
+- BMK, SPS-Adresse und symbolische Adresse, Artikelnummer, Querverweise (die Voreinstellung);
+- Funktionstext (in der Projektsprache; ohne eigenen Text übernimmt die Hauptfunktion den des Betriebsmittels);
+- technische Kenngrössen (die Eigenschaft `technique` der Funktion, sonst des Betriebsmittels);
+- Anschlussbezeichnungen (`A1 A2`);
+- jede freie Eigenschaft der Funktion oder des Betriebsmittels, mit ihrem Wert in der Liste.
+
+Kreuzen Sie die anzuzeigenden Eigenschaften an und ordnen Sie sie mit ↑ ↓ (oder <kbd>Alt</kbd> + Pfeil). Ist
+«Eigenschaften aus dem Standard» angekreuzt und die Liste unverändert, folgt das Symbol dem Standard und auch dessen
+späteren Änderungen. Eine leere Eigenschaft schreibt nichts; ein mehrzeiliger Text (Zeilenumbruch oder `¶`) schreibt
+mehrere Zeilen.
+
+Die Eigenschaften bilden einen Block: «Position des Blocks» setzt ihn rechts vom Symbol (Voreinstellung), links,
+oberhalb oder unterhalb; «Ausrichtung der Zeilen» richtet die Zeilen links, zentriert oder rechts aus. PDF und DXF
+übernehmen den Block so, wie er am Bildschirm steht. Die Voreinstellung kommt aus dem Standard
+(`affichage.proprietes`, `affichage.position`, `affichage.alignement`); eine Black Box folgt immer dem Standard.
+
 ## Überlappende Texte {#textes-qui-se-chevauchent}
 
 BMK, Artikel und Querverweise eines Symbols werden rechts davon geschrieben. Wenn die Symbole eng stehen, können sich

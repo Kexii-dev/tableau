@@ -78,6 +78,26 @@ Le clic droit sur le symbole donne le reste :
   « comme le standard », oui ou non ; « Remettre les textes à leur place par défaut » annule un décalage ;
 - « Décaler les textes » : voir ci-dessous.
 
+## Propriétés écrites près du symbole
+
+Comme l'onglet « Anzeige » d'EPLAN, « Disposition des textes… » (clic droit sur un symbole) choisit quelles
+propriétés de la fonction s'écrivent près du symbole, et dans quel ordre :
+
+- repère, adresse et mnémonique automate, référence d'article, renvois croisés (le réglage par défaut) ;
+- texte de fonction (dans la langue du projet ; sans texte propre, la fonction principale prend celui de l'appareil) ;
+- caractéristiques techniques (la propriété `technique` de la fonction, sinon de l'appareil) ;
+- désignations des points de connexion (`A1 A2`) ;
+- toute propriété libre de la fonction ou de l'appareil, avec sa valeur dans la liste.
+
+Cochez les propriétés à écrire et rangez-les avec ↑ ↓ (ou <kbd>Alt</kbd> + flèche). « Propriétés du standard »
+cochée et la liste inchangée : le symbole suit le standard, et suivra ses changements. Une propriété vide n'écrit
+rien ; un texte sur plusieurs lignes (saut de ligne ou `¶`) en écrit plusieurs.
+
+Les propriétés forment un bloc : « Place du bloc » le met à droite du symbole (défaut), à gauche, au-dessus ou
+au-dessous ; « Alignement des lignes » aligne les lignes à gauche, au centre ou à droite. Le PDF et le DXF reprennent
+le bloc tel qu'il est à l'écran. Le réglage par défaut est celui du standard (`affichage.proprietes`,
+`affichage.position`, `affichage.alignement`) ; une boîte noire suit toujours le standard.
+
 ## Textes qui se chevauchent
 
 Le repère, l'article et les renvois d'un symbole s'écrivent à sa droite. Quand les symboles sont serrés, ces textes

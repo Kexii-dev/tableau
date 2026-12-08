@@ -40,6 +40,32 @@ Ein gefundenes Betriebsmittel führt zu seiner Hauptfunktion (zum Beispiel der S
 sich und das Betriebsmittel ist ausgewählt. Die letzte Zeile, «Betriebsmittel filtern», filtert stattdessen den
 Betriebsmittelnavigator.
 
+## Im Projekt suchen und ersetzen {#rechercher-et-remplacer-dans-le-projet}
+
+**Bearbeiten › Im Projekt suchen…** (<kbd>Strg+F</kbd>) öffnet die Registerkarte **Suchergebnisse** im linken Bereich,
+wie die Suche in EPLAN. Geben Sie den Begriff ein und klicken Sie auf **Suchen**: tableau durchsucht die
+Betriebsmittelkennzeichen (und die Schlüssel der Unterbrechungspunkte), die Funktions- und Betriebsmitteltexte in jeder
+Sprache, die freien Eigenschaften (Betriebsmittel, Funktionen, Seiten, Projekt), die SPS-Adressen und symbolischen
+Adressen, die freien Texte, die Verbindungsnummern, die Potenzialnamen sowie die Beschreibungen der Seiten und
+Revisionen. «Suchen in» beschränkt die Suche auf einige dieser Kategorien, «Nur geöffnete Seite» auf die angezeigte
+Seite.
+
+Der Begriff wird an beliebiger Stelle im Text gefunden, ohne Gross-/Kleinschreibung zu beachten; kreuzen Sie bei Bedarf
+«Gross-/Kleinschreibung beachten» oder «Nur ganze Wörter» an. Die Platzhalter von EPLAN funktionieren: `*` für mehrere
+Zeichen (`pomp*`), `?` für ein Zeichen (`-K?`); ein `*` oder `?`, das als solches gesucht wird, steht in eckigen
+Klammern (`[*]`).
+
+Jede Zeile der Liste nennt das Objekt (BMK oder Seite), die Eigenschaft, den gefundenen Wert und die Seite. Ein Klick
+öffnet die Seite und wählt das Objekt aus. Ein grau dargestellter Wert lässt sich nicht ersetzen: eine abgeschlossene
+Revision oder die Beschreibung einer Auswertungsseite.
+
+**Bearbeiten › Ersetzen…** (<kbd>Strg+H</kbd>, oder die Schaltfläche der Registerkarte) fragt nach dem Begriff und dem
+Ersatztext und ersetzt dann in den angekreuzten Ergebnissen oder in allen. Nur der gefundene Begriff ändert sich, in
+der Sprache, in der er gefunden wurde: Übersetzungen bleiben unverändert. Das ist ein einziger Vorgang:
+<kbd>Strg+Z</kbd> macht das ganze Ersetzen rückgängig. Ein Objekt, das Sie nicht ändern dürfen (Seite oder
+Betriebsmittel von einer Kollegin gesperrt, fehlendes Recht, BMK vom Standard abgelehnt oder bereits vergeben), bleibt
+unverändert und erscheint mit dem Grund oben in der Liste.
+
 ## Die Symbolleiste {#la-barre-d-outils}
 
 Von links nach rechts: neue Seite und Projekt öffnen, rückgängig und wiederherstellen, die Auswahl, die Werkzeuge der
@@ -49,13 +75,14 @@ Maus über eine Schaltfläche: Der Tooltip nennt ihren Namen und ihre Taste.
 
 ## Der linke Bereich {#le-panneau-gauche}
 
-Drei Registerkarten:
+Vier Registerkarten:
 
 - **Projekt**: der Seitenbaum, gegliedert nach Strukturkennzeichen, die Schaltfläche «+ Neue Seite» und die Ansichten
   des Projekts (Schaltschrankaufbau, Auswertungen).
 - **Navigatoren**: die Betriebsmittel (als Baum oder als Liste), je nach Seite der Aufbaunavigator, dann die
   Navigatoren für Kabel, Stecker, Busse und Potenziale.
 - **Makros**: ein Makro aus dem Profil einfügen und die bereits eingefügten Makros verfolgen.
+- **Suchergebnisse**: im Projekt suchen und ersetzen (siehe oben).
 
 **Fenster › Navigatoren** öffnet direkt einen Navigator. **Fenster › Linker Bereich** und
 **Fenster › Rechter Bereich** blenden sie aus oder wieder ein; ihre Breite stellen Sie durch Ziehen am Rand ein.
@@ -120,6 +147,7 @@ Projekttexte ändert sich nicht (siehe [Übersetzung](12-traduction.md)).
 | <kbd>Entf</kbd> | Auswahl löschen |
 | <kbd>Strg+A</kbd> | alles auf der Seite auswählen |
 | <kbd>Strg+K</kbd> | suchen |
+| <kbd>Strg+F</kbd> / <kbd>Strg+H</kbd> | im Projekt suchen / ersetzen |
 | <kbd>S</kbd> | Auswahlwerkzeug |
 | <kbd>Esc</kbd> | aktives Werkzeug verlassen |
 | <kbd>R</kbd> / <kbd>M</kbd> | gewähltes Objekt drehen / spiegeln |
