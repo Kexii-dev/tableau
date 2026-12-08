@@ -160,9 +160,13 @@ def supprimer_projet(session: Session, projet: Projet, confirmation: str | None)
     for t, _ in tables:
         session.execute(delete(t).where(_condition(t, cles, projet.id)))
     session.expire_all()  # les objets chargés des lignes effacées ne doivent pas être réécrits ni re-supprimés
-    session.info["raison"] = session.info.get("raison") or str(msg("organiser.journal_suppression", n=bilan.total - 1))
+    raison = session.info.get("raison")
+    session.info["raison"] = raison or str(msg("organiser.journal_suppression", n=bilan.total - 1))
     session.delete(projet)
-    session.flush()
+    try:
+        session.flush()
+    finally:
+        session.info["raison"] = raison  # la raison ne vaut que pour l'entrée de la suppression
     return bilan
 
 
