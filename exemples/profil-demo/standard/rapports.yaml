@@ -46,7 +46,7 @@ formulaires:
 
   - code: plan-bornier
     type: schema
-    source: bornes
+    source: rangee  # bornes et accessoires alignables (plaques d'extrémité, butées) en lignes à part
     libelle: {fr: Plan de bornier, de: Klemmenplan, en: Terminal diagram}
     groupe: ligne.bornier
     entete:
@@ -59,6 +59,26 @@ formulaires:
       - {entete: Potentiel, valeur: ligne.potentiel, largeur: 2}
       - {entete: Article, valeur: ligne.reference, largeur: 2}
       - {entete: Réserve, valeur: ligne.reserve, largeur: 1, alignement: centre}
+      - {entete: Catégorie, valeur: ligne.categorie, largeur: 2}
+      - {entete: Adresse API, valeur: ligne.adresse_automate, largeur: 2}
+
+  # Vue d'ensemble des borniers (« Klemmenleistenübersicht » d'EPLAN) : une ligne par bornier.
+  - code: vue-borniers
+    type: schema
+    source: borniers
+    libelle: {fr: Vue d'ensemble des borniers, de: Klemmenleistenübersicht, en: Terminal strip overview}
+    colonnes:
+      - {entete: Bornier, valeur: ligne.bornier, largeur: 3}
+      - {entete: Désignation, valeur: ligne.libelle, largeur: 4}
+      - {entete: Bornes, valeur: ligne.nb_bornes, largeur: 1, alignement: droite}
+      - {entete: De, valeur: ligne.premiere, largeur: 1, alignement: centre}
+      - {entete: À, valeur: ligne.derniere, largeur: 1, alignement: centre}
+      - {entete: Réserves, valeur: ligne.nb_reserves, largeur: 1, alignement: droite}
+      - {entete: Ponts, valeur: ligne.nb_ponts, largeur: 1, alignement: droite}
+      - {entete: Accessoires, valeur: ligne.nb_accessoires, largeur: 1, alignement: droite}
+      - {entete: Catégories, valeur: ligne.categories, largeur: 4}
+      - {entete: Articles, valeur: ligne.articles, largeur: 3}
+      - {entete: Longueur (mm), valeur: ligne.longueur_mm, largeur: 2, alignement: droite}
 
   - code: plan-cable
     type: schema

@@ -63,13 +63,14 @@ rapports, API.
                              (édition en masse des propriétés, comme EPLAN : mêmes valeurs sur tous les appareils
                               donnés ; longueur : câbles ; article : de la sorte des appareils — câble, carte, fiche,
                               appareil simple ; tout ou rien)
-    tableau bornier bornes PROFIL PROJET [--structure =A1+S01] [--definition D] -- REPERE ARTICLE NOMBRE
+    tableau bornier bornes PROFIL PROJET [--structure =A1+S01] [--definition D] [--motif L1;L2;N;PE] -- REPERE ARTICLE NOMBRE
                                                                         (REPERE : =A1+S01-X1 ou -X1)
     tableau bornier montrer PROFIL PROJET -- REPERE                     (éditeur de bornier, en texte)
-    tableau bornier pont PROFIL PROJET [--type enfichable|a_vis|fil] [--article A] [--niveau N] [--supprimer]
+    tableau bornier pont PROFIL PROJET [--type enfichable|a_vis|fil|general|commutable] [--article A] [--niveau N] [--supprimer]
                                        -- BORNE BORNE                   (BORNE : =A1+S01-X1:3 ou -X1:3)
     tableau bornier reserve PROFIL PROJET [--non] -- BORNE
-    tableau bornier numeroter PROFIL PROJET [--debut 1] [--garder-reserves] -- REPERE
+    tableau bornier numeroter PROFIL PROJET [--debut 1] [--pas 1] [--prefixe X] [--garder-reserves] [--garder-terre]
+                                            [--schema L1;L2;N;PE] [--bornes 1-4] -- REPERE   (schéma de numérotation)
     tableau bornier deplacer PROFIL PROJET -- BORNE POSITION             (POSITION : rang dans le bornier, 1 = première)
     tableau bornier principale PROFIL PROJET [--niveau N] [--fonction NOM] -- BORNE
                                         (borne principale de sa borne ; les autres fonctions deviennent auxiliaires)
@@ -77,7 +78,13 @@ rapports, API.
                                         (édition en masse : l'article des bornes choisies, toutes par défaut)
     tableau bornier modifier PROFIL PROJET [--bornes 1-4,7] [--texte T] [--reserve oui|non] [--propriete cle=valeur]…
                                         [--article A] -- REPERE
-                                        (édition en masse des propriétés des bornes ; les étages suivent l'article)
+                                        (édition en masse des propriétés des bornes ; les étages suivent l'article ;
+                                         aussi --categorie, --ouverte oui|non, --verrou oui|non, --adresse-automate)
+    tableau bornier permuter PROFIL PROJET [--bornes 1-4,7] -- REPERE   (intérieur et extérieur permutés)
+    tableau bornier accessoire PROFIL PROJET [--bornes 1-4] [--position avant|apres] [--nombre N] -- REPERE ARTICLE
+                                        (accessoire alignable dans la rangée : plaque d'extrémité, butée)
+    tableau bornier retirer-accessoire PROFIL PROJET -- BORNE RANG
+    tableau bornier commuter PROFIL PROJET -- BORNE BORNE ouvert|ferme  (pont commutable)
     tableau page ajouter PROFIL PROJET NUMERO [--structure =A1+S01&EFS] [--nom N] [--type T] [--cartouche C]
                                         [--echelle 1:5] [--vue porte] [--formulaire F]
                                         (TYPE : multipolaire, unifilaire, vue_ensemble, graphique, implantation,
@@ -886,8 +893,10 @@ def cmd_bornier_bornes(session, args) -> int:
         bornier = appareil_par_repere(p, repere)
     except ErreurDepot:
         bornier = creer_bornier(session, p, identifiant, structure or None, args.definition)
-    fs = ajouter_bornes(session, bornier, args.article, args.nombre)
-    designations = sorted({f.designation for f in fs}, key=lambda d: int(d) if d.isdigit() else 0)
+    fs = ajouter_bornes(session, bornier, args.article, args.nombre, motif=args.motif)
+    designations = list(dict.fromkeys(f.designation for f in fs))
+    if not args.motif:
+        designations.sort(key=lambda d: int(d) if d.isdigit() else 0)
     print(tr("cli.bornier.bornes.ajoutees", repere=bornier.repere, de=designations[0], a=designations[-1]))
     return 0
 
@@ -904,12 +913,28 @@ def cmd_bornier_montrer(session, args) -> int:
         print(tr("cli.bornier.montrer.definition", definition=b["definition"]["definition"] or "-")
               + (f"{deux_points()}{accessoires}" if accessoires else ""))
     print(tr("cli.bornier.montrer.colonnes"))
+
+    def accessoire(a):
+        print(tr("cli.bornier.montrer.accessoire", rang="", position=msg("cli.bornier.accessoire.avant" if a["position"] == "avant" else "cli.bornier.accessoire.apres"),
+                 article=a["article"], reference=f" ({a['designation']})" if a["designation"] else ""))
+
     for x in b["bornes"]:
-        ponts = " ".join(f"⟷{p['vers_borne']}({p['type']})" for p in x["ponts"])
+        ponts = " ".join(f"⟷{p['vers_borne']}({p['type']}{'/' + msg('cli.bornier.pont.ouvert') if p['ouvert'] else ''})"
+                         for p in x["ponts"])
         pa = "P" if x["principale"] else "a"
+        etats = [e for e in (x["categorie"] if x["categorie"] != "passage" else None,
+                             msg("cli.bornier.pont.ouvert") if x["ouverte"] else None,
+                             "⇄" if x["cotes_permutes"] else None, x["adresse_automate"]) if e]
+        for a in x["accessoires"]:
+            if a["position"] == "avant":
+                accessoire(a)
         print(f"  {x['rang']:>4} {x['borne'] or '':<6} {x['niveau'] or '':<4} {pa:<3} {x['article'] or '-':<18} "
               f"{', '.join(x['exterieur']) or '-':<28} {', '.join(x['interieur']) or '-':<28} "
-              f"{x['potentiel'] or '-'}{' ' + ponts if ponts else ''}{tr('cli.bornier.montrer.reserve') if x['reserve'] else ''}")
+              f"{x['potentiel'] or '-'}{' ' + ponts if ponts else ''}{tr('cli.bornier.montrer.reserve') if x['reserve'] else ''}"
+              f"{tr('cli.bornier.montrer.etat', etat=', '.join(etats)) if etats else ''}")
+        for a in x["accessoires"]:
+            if a["position"] != "avant":
+                accessoire(a)
     return 0
 
 
@@ -947,8 +972,11 @@ def cmd_bornier_numeroter(session, args) -> int:
     from tableau.db.depot_borniers import numeroter_bornes
     from tableau.db.depot_projets import appareil_par_repere
 
+    from tableau.db.depot_borniers import selection_de_bornes
+
     ap = appareil_par_repere(_projet(session, args), args.repere)
-    changements = numeroter_bornes(session, ap, args.debut, args.garder_reserves)
+    changements = numeroter_bornes(session, ap, args.debut, args.garder_reserves, args.prefixe or "", args.pas,
+                                   args.garder_terre, args.schema, selection_de_bornes(ap, args.bornes) if args.bornes else None)
     print(tr("cli.bornier.numeroter.total", repere=ap.repere, n=len(changements))
           + (" (" + ", ".join(f"{a}→{n}" for a, n in changements) + ")" if changements else ""))
     return 0
@@ -1004,10 +1032,66 @@ def cmd_bornier_modifier(session, args) -> int:
         valeurs["article"] = args.article
     if args.points is not None:
         valeurs["points"] = args.points
+    if args.categorie is not None:
+        valeurs["categorie"] = args.categorie
+    for cle in ("ouverte", "verrou"):
+        if getattr(args, cle) is not None:
+            valeurs[cle] = getattr(args, cle) == "oui"
+    if args.adresse_automate is not None:
+        valeurs["adresse_automate"] = args.adresse_automate
     ap = appareil_par_repere(_projet(session, args), args.repere)
     bornes = modifier_bornes(session, selection_de_bornes(ap, args.bornes), valeurs)
     print(tr("cli.bornier.modifier.modifiees", repere=ap.repere, n=len(bornes), liste=", ".join(
         f"{g[0].designation or '?'}" + (tr("cli.bornier.modifier.etages", n=len(g)) if len(g) > 1 else "") for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_permuter(session, args) -> int:
+    from tableau.db.depot_borniers import permuter_cotes, selection_de_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    bornes = permuter_cotes(session, selection_de_bornes(ap, args.bornes))
+    print(tr("cli.bornier.permuter.fait", repere=ap.repere, n=len(bornes), liste=", ".join(g[0].designation or "?" for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_accessoire(session, args) -> int:
+    from tableau.db.depot_borniers import ajouter_accessoire, selection_de_bornes
+    from tableau.db.depot_projets import appareil_par_repere
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    bornes = ajouter_accessoire(session, selection_de_bornes(ap, args.bornes), args.article, args.position, args.nombre)
+    print(tr("cli.bornier.accessoire.ajoute", repere=ap.repere, article=args.article, n=len(bornes),
+             position=msg("cli.bornier.accessoire.avant" if args.position == "avant" else "cli.bornier.accessoire.apres"), liste=", ".join(g[0].designation or "?" for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_retirer_accessoire(session, args) -> int:
+    from tableau.db.depot_borniers import borne_par_repere, retirer_accessoire
+
+    f = borne_par_repere(_projet(session, args), args.borne)
+    retire = retirer_accessoire(session, f, args.rang - 1)
+    print(tr("cli.bornier.accessoire.retire", repere=f.repere, article=retire["article"]))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_commuter(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_borniers import borne_par_repere, commuter_pont
+
+    p = _projet(session, args)
+    a, b = (borne_par_repere(p, r, args.niveau) for r in (args.borne_a, args.borne_b))
+    pont = next((x for x in a.appareil.ponts if {x.borne_a_id, x.borne_b_id} == {a.id, b.id}), None)
+    if pont is None:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_bornier_pont", repere=a.repere, repere2=b.repere))
+    commuter_pont(session, pont, args.etat == "ouvert")
+    print(tr("cli.bornier.pont.commute", a=a.repere, b=b.repere,
+             etat=msg("cli.bornier.pont.ouvert" if args.etat == "ouvert" else "cli.bornier.pont.ferme")))
     return 0
 
 
@@ -4139,6 +4223,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("nombre", type=int)
     x.add_argument("--structure")
     x.add_argument("--definition", help="définition de la fonction « définition de bornier », si le bornier est créé")
+    x.add_argument("--motif", help="schéma de numérotation (L1;L2;L3;N;PE, 1-12, A1-A8) : une borne par désignation, NOMBRE ignoré")
     x.set_defaults(fn=cmd_bornier_bornes, ecrit=True)
     x = bo.add_parser("montrer", help="bornes dans l'ordre : côtés extérieur et intérieur, potentiels, ponts, réserve")
     for a in ("profil", "projet", "repere"):
@@ -4147,7 +4232,7 @@ def ajouter_commandes(s) -> None:
     x = bo.add_parser("pont", help="ponter deux bornes d'un même bornier (ou supprimer le pont)")
     for a in ("profil", "projet", "borne_a", "borne_b"):
         x.add_argument(a)
-    x.add_argument("--type", default="enfichable", choices=["enfichable", "a_vis", "fil"])
+    x.add_argument("--type", default="enfichable", choices=["enfichable", "a_vis", "fil", "general", "commutable"])
     x.add_argument("--article", help="article du pont (peigne, pont enfichable), compté dans la nomenclature")
     x.add_argument("--niveau", type=int, help="étage des bornes, pour une borne à plusieurs niveaux")
     x.add_argument("--supprimer", action="store_true")
@@ -4162,6 +4247,11 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a)
     x.add_argument("--debut", type=int, default=1)
     x.add_argument("--garder-reserves", action="store_true", help="les bornes de réserve gardent leur désignation")
+    x.add_argument("--garder-terre", action="store_true", help="les bornes de terre (PE) gardent leur désignation")
+    x.add_argument("--prefixe", help="préfixe des numéros (X : X1, X2…)")
+    x.add_argument("--pas", type=int, default=1, help="pas entre deux numéros")
+    x.add_argument("--schema", help="table de désignations remises dans l'ordre : L1;L2;L3;N;PE, 1-12, A1-A8")
+    x.add_argument("--bornes", help="seulement ces bornes : 1-4,7")
     x.set_defaults(fn=cmd_bornier_numeroter, ecrit=True)
     x = bo.add_parser("deplacer", help="déplacer une borne (avec ses étages) dans le bornier")
     for a in ("profil", "projet", "borne"):
@@ -4189,7 +4279,34 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--article", help="article des bornes (les étages suivent l'article)")
     x.add_argument("--points", metavar="1¶2",
                    help="désignations de tous les points de chaque borne, séparées par ¶ (« Anschlussbezeichnungen (alle) »)")
+    x.add_argument("--categorie", help="catégorie de borne : passage, sectionnable, commutation, diode, fusible, terre… (vide : celle de l'article)")
+    x.add_argument("--ouverte", choices=["oui", "non"], help="borne sectionnable ouverte (« Klemme geöffnet »)")
+    x.add_argument("--verrou", choices=["oui", "non"], help="verrou de commutation (« Schaltsperre »)")
+    x.add_argument("--adresse-automate", help="adresse automate saisie (vide : recherchée)")
     x.set_defaults(fn=cmd_bornier_modifier, ecrit=True)
+    x = bo.add_parser("permuter", help="permuter intérieur et extérieur des bornes choisies (toutes par défaut)")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--bornes", help="sélection : 1-4,7 ; toutes par défaut")
+    x.set_defaults(fn=cmd_bornier_permuter, ecrit=True)
+    x = bo.add_parser("accessoire", help="accessoire alignable (plaque d'extrémité, butée) avant ou après des bornes")
+    for a in ("profil", "projet", "repere", "article"):
+        x.add_argument(a)
+    x.add_argument("--bornes", help="sélection : 1-4,7 ; toutes par défaut")
+    x.add_argument("--position", choices=["avant", "apres"], default="apres")
+    x.add_argument("--nombre", type=int, default=1)
+    x.set_defaults(fn=cmd_bornier_accessoire, ecrit=True)
+    x = bo.add_parser("retirer-accessoire", help="retirer un accessoire alignable d'une borne (RANG : 1 = premier)")
+    for a in ("profil", "projet", "borne"):
+        x.add_argument(a)
+    x.add_argument("rang", type=int)
+    x.set_defaults(fn=cmd_bornier_retirer_accessoire, ecrit=True)
+    x = bo.add_parser("commuter", help="ouvrir ou fermer un pont commutable")
+    for a in ("profil", "projet", "borne_a", "borne_b"):
+        x.add_argument(a)
+    x.add_argument("etat", choices=["ouvert", "ferme"])
+    x.add_argument("--niveau", type=int, help="étage des bornes")
+    x.set_defaults(fn=cmd_bornier_commuter, ecrit=True)
 
     pg = s.add_parser("page", help="pages du projet : création, dessin libre, DXF").add_subparsers(dest="action", required=True)
     x = pg.add_parser("ajouter", help="créer une page (multipolaire, implantation, garde…)")

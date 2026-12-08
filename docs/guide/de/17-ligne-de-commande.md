@@ -86,6 +86,7 @@ Optionen stehen in `--help`.
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | Klemmen hinzufügen, die Klemmleiste anzeigen, neu nummerieren, umsortieren |
 | `bornier pont`, `reserve`, `principale` | Brücken, Reserveklemmen, Hauptklemme |
 | `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
+| `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke |
 | `cable ajouter`, `regler`, `montrer` | ein Kabel anlegen, seine Einstellungen, seine Adern |
 | `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |
 | `cable affecter`, `echanger`, `changer-article`, `article` | die Adern zuordnen, tauschen, den Artikel tauschen, konfektionierter Artikel |

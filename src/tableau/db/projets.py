@@ -371,8 +371,9 @@ TYPES_TRAVERSANTS = ("borne", "broche_paire")
 """Fonctions dont tous les points sont au même potentiel (borne de passage, paire de broches)."""
 
 
-TYPES_PONT = ("enfichable", "a_vis", "fil")
-"""Pont enfichable (peigne), pont à vis, pont câblé (fil) : comme les ponts de bornes d'EPLAN."""
+TYPES_PONT = ("enfichable", "a_vis", "fil", "general", "commutable")
+"""Les cinq types de ponts d'EPLAN : enfichable (peigne), à vis (à étrier, « Sattelbrücke »), câblé (fil), général,
+commutable (« Schaltbrücke », ouvert ou fermé : `proprietes["ouvert"]`)."""
 
 
 class Pont(Trace, Base):
@@ -382,7 +383,7 @@ class Pont(Trace, Base):
     Il peut porter un article (peigne, pont enfichable), compté dans la nomenclature."""
 
     __tablename__ = "pont"
-    __table_args__ = (CheckConstraint("type IN ('enfichable', 'a_vis', 'fil')", name="ck_pont_type"),)
+    __table_args__ = (CheckConstraint("type IN ('enfichable', 'a_vis', 'fil', 'general', 'commutable')", name="ck_pont_type"),)
 
     bornier_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("appareil.id"))
     borne_a_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("fonction.id"))

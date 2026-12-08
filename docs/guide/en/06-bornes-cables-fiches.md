@@ -29,6 +29,35 @@ At the top: "Renumber" renumbers the terminals in their order; "Part of the chec
 Multi-level terminals come from their part: each level is a function, the main level carries the
 part.
 
+### Row, categories and numbering {#rangee-categories-et-numerotation}
+
+Like EPLAN's terminal strip editor, the terminal strip window also handles:
+
+- **Alignable accessories** (end plate, end clamp, partition): "Accessory…" at the top, or right-click a terminal ›
+  "Add an accessory…", puts the accessory before or after each checked terminal. It shows as a shaded row in the
+  strip, follows its terminal when it moves, and counts in the bill of materials and the terminal diagram.
+  Right-click the row › "Attach to another terminal…" or "Remove the accessory". The part must be an accessory
+  (category `accessoire/…`). A plug-in or screw jumper does not pass over an accessory, nor onto a ground terminal:
+  use a wire jumper.
+- **Swap internal / external**: "Swap int./ext." (or right-click) exchanges the two sides of the checked terminals
+  (⇄ in the "Category" column).
+- **Terminal category** (feed-through, isolating, switching, diode, fuse, ground, neutral…): "Properties of the
+  checked terminals". Without a choice it comes from the part. An **isolating** terminal can be **opened**
+  (right-click › "Terminal opened"): the potential no longer passes from one side to the other. The **switching
+  lock** prevents opening or closing it.
+- **Jumpers**: plug-in, screw (saddle), wire, general or **switching**; a switching jumper opens and closes with its
+  ⇌ / ⊘ button.
+- **PLC address**: the "PLC address" column shows the address of the PLC connection point behind the terminal
+  (internal side first). An address entered in "Properties of the checked terminals" wins (`-`: determined again).
+- **Numbering schemes**: "Renumber" takes a prefix and a step (`X10`, `X20`…), keeps spare or ground terminals, or
+  follows a scheme: a table of designations handed out in order (`L1;L2;L3;N;PE`, ranges `1-12`, `A1-A8`). With
+  checked terminals, only those are renumbered. "+ terminals" takes the same pattern to create one terminal per
+  designation.
+
+On the command line: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, and the options
+`--schema`, `--prefixe`, `--pas`, `--garder-terre` of `tableau bornier numeroter` (see
+[Command line](17-ligne-de-commande.md)).
+
 ### Terminal texts on the schematic {#textes-des-bornes-sur-le-schema}
 
 As in EPLAN, terminals of the same terminal strip placed side by side (same row, less than 15 mm between two, nothing

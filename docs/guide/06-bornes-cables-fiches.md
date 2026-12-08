@@ -29,6 +29,36 @@ En haut : « Renuméroter » renumérote les bornes dans leur ordre ; « Article
 Les bornes à plusieurs étages viennent de leur article : chaque étage est une fonction, l'étage principal porte
 l'article.
 
+### Rangée, catégories et numérotation
+
+Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
+
+- **Accessoires alignables** (plaque d'extrémité, butée, cloison) : « Accessoire… » en haut, ou clic droit sur une
+  borne › « Ajouter un accessoire… », pose l'accessoire avant ou après chaque borne cochée. Il apparaît en ligne
+  grisée dans la rangée, suit sa borne quand elle se déplace, compte dans la nomenclature et le plan de bornes. Clic
+  droit sur la ligne › « Attacher à une autre borne… » ou « Retirer l'accessoire ». L'article doit être un accessoire
+  (catégorie `accessoire/…`). Un pont enfichable ou à vis ne passe pas par-dessus un accessoire, ni sur une borne de
+  terre : posez un pont câblé.
+- **Permuter intérieur / extérieur** : « Permuter int./ext. » (ou clic droit) échange les deux côtés des bornes
+  cochées (⇄ dans la colonne « Catégorie »).
+- **Catégorie de borne** (passage, sectionnable, commutation, diode, fusible, terre, neutre…) : « Propriétés des
+  bornes cochées ». Sans choix, elle vient de l'article. Une borne **sectionnable** peut être **ouverte** (clic droit
+  › « Borne ouverte ») : le potentiel ne passe plus d'un côté à l'autre. Le **verrou de commutation** empêche de
+  l'ouvrir ou de la fermer.
+- **Ponts** : enfichable, à vis (à étrier), câblé, général ou **commutable** ; un pont commutable s'ouvre et se ferme
+  par son bouton ⇌ / ⊘.
+- **Adresse automate** : la colonne « Adresse API » montre l'adresse du point d'automate raccordé derrière la borne
+  (côté intérieur d'abord). Une adresse saisie dans « Propriétés des bornes cochées » l'emporte (`-` : la recherche
+  revient).
+- **Schémas de numérotation** : « Renuméroter » accepte un préfixe et un pas (`X10`, `X20`…), garde les bornes de
+  réserve ou de terre, ou suit un schéma : une table de désignations remises dans l'ordre (`L1;L2;L3;N;PE`, plages
+  `1-12`, `A1-A8`). Avec des bornes cochées, seules elles sont renumérotées. « + bornes » accepte le même motif pour
+  créer une borne par désignation.
+
+En ligne de commande : `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, et les options
+`--schema`, `--prefixe`, `--pas`, `--garder-terre` de `tableau bornier numeroter` (voir
+[Ligne de commande](17-ligne-de-commande.md)).
+
 ### Textes des bornes sur le schéma
 
 Comme dans EPLAN, des bornes du même bornier posées côte à côte (même ligne, moins de 15 mm entre deux, rien

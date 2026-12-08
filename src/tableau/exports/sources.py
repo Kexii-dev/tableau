@@ -35,7 +35,7 @@ declarer_source("nomenclature", {"projet", "structure", "revision", "totaux"}, {
 declarer_source(
     "schema",
     {"projet", "structure", "revision"},
-    {"connexions", "extremites", "bornes", "appareils", "potentiels", "cables", "conducteurs", "fiches", "broches", "automates",
+    {"connexions", "extremites", "bornes", "rangee", "borniers", "appareils", "potentiels", "cables", "conducteurs", "fiches", "broches", "automates",
      "points_automate", "implantation", "objets_implantation", "fils_routes", "usinages"},
     "connexions",
 )

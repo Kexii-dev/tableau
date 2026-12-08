@@ -17,11 +17,29 @@ Une borne auxiliaire peut être un autre étage (`niveau` distinct) ou une autre
 
 **Côtés d'une borne** : EPLAN distingue le côté extérieur et le côté intérieur d'une borne. Ici, le
 point de connexion de rang 1 d'un étage est le côté **extérieur**, celui de rang 2 le côté
-**intérieur** (ordre des points du modèle de fonctions de l'article).
+**intérieur** (ordre des points du modèle de fonctions de l'article). La commande « Permuter intérieur / extérieur »
+d'EPLAN (`permuter_cotes`) inverse les deux côtés d'une borne : propriété `cotes_permutes` de ses étages.
+
+**Catégorie de borne** (« Klemmenkategorie » d'EPLAN : passage, sectionnable, commutation, diode…) : propriété
+`categorie` des étages ; sans elle, la catégorie se lit dans la catégorie de l'article (`borne/terre` → `terre`), sinon
+`passage`. Une **borne sectionnable** (Trennklemme) peut être **ouverte** (« Klemme geöffnet ») : ses points ne sont plus
+reliés entre eux, le potentiel ne passe plus d'un côté à l'autre ; le **verrou de commutation** (« Schaltsperre »)
+interdit de l'ouvrir ou de la fermer tant qu'il est posé.
+
+**Accessoires alignables** (« aneinanderreihbares Zubehör » d'EPLAN : plaque d'extrémité, butée, cloison) : ils prennent
+place dans la rangée, avant ou après une borne, et sont portés, comme dans EPLAN, par sa borne principale (propriété
+`accessoires`, liste de `{article, position}`) : borne et accessoires forment un bloc qui se déplace ensemble. L'article
+doit être un accessoire (catégorie `accessoire/…`, ou attribut `alignable` vrai). Ils comptent dans la nomenclature, sont
+montrés par l'éditeur de bornier et le plan de bornes (une ligne chacun), et un pont enfichable ou à vis ne passe pas
+par-dessus (contrôle de faisabilité des ponts, comme EPLAN : ni accessoire intercalé, ni borne de terre).
+
+**Schémas de numérotation** (`numeroter_bornes`, `ajouter_bornes`) : préfixe et pas, bornes de terre gardées, ou table de
+désignations remises dans l'ordre (`L1;L2;L3;N;PE`, plages `1-12`, `A1-A8`), comme les schémas de numérotation d'EPLAN.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -32,6 +50,14 @@ from tableau.constats import Constat, avertissement, erreur, msg
 from tableau.db.depot import ErreurDepot
 from tableau.db.depot_projets import _article, definition_du_bornier
 from tableau.db.projets import TYPES_PONT, Appareil, ArticleFonction, Fonction, Pont
+
+CATEGORIES_BORNE = ("passage", "sectionnable", "commutation", "diode", "fusible", "terre", "neutre", "potentiel", "capteur")
+"""Catégories de borne (« Klemmenkategorie » d'EPLAN). `sectionnable` et `commutation` peuvent être ouvertes."""
+CATEGORIES_OUVRABLES = ("sectionnable", "commutation")
+POSITIONS_ACCESSOIRE = ("avant", "apres")
+TYPES_PONT_ADJACENTS = ("enfichable", "a_vis")
+"""Ponts posés sur des bornes voisines de la rangée (peigne, pont à vis ou à étrier) : pas d'accessoire intercalé, pas de
+borne de terre (EPLAN, conditions d'un pont)."""
 
 
 def est_borne(f: Fonction) -> bool:
@@ -105,9 +131,11 @@ def _bornes_du_pont(p: Pont) -> set:
             p.borne_b_id if p.borne_b_id is not None else p.borne_b.id}
 
 
-def controler_pont(a: Fonction, b: Fonction, type_: str, quantite: float) -> None:
+def controler_pont(a: Fonction, b: Fonction, type_: str, quantite: float, faisabilite: bool = False) -> None:
     """Règles d'un pont, à la saisie (`ajouter_pont`) comme à l'import XML : type connu, deux bornes différentes d'un
-    même bornier et d'un même niveau, quantité positive, pas déjà pontées. Refus : `ErreurDepot`."""
+    même bornier et d'un même niveau, quantité positive, pas déjà pontées. `faisabilite` (à la saisie seulement, pour
+    ne pas refuser l'import d'un projet existant) : un pont posé sur la rangée ne va ni sur une borne de terre ni
+    par-dessus un accessoire alignable. Refus : `ErreurDepot`."""
     if type_ not in TYPES_PONT:
         raise ErreurDepot(msg("refus.borniers.ajouter_pont", type_=type_, liste=', '.join(TYPES_PONT)))
     for f in (a, b):
@@ -123,12 +151,31 @@ def controler_pont(a: Fonction, b: Fonction, type_: str, quantite: float) -> Non
         raise ErreurDepot(msg("refus.borniers.ajouter_pont.5"))
     if any(_bornes_du_pont(p) == {a.id, b.id} for p in a.appareil.ponts):
         raise ErreurDepot(msg("refus.borniers.ajouter_pont.6", repere=a.repere, repere2=b.repere))
+    if faisabilite and type_ in TYPES_PONT_ADJACENTS:  # pont posé sur la rangée : ni borne de terre, ni accessoire intercalé (EPLAN)
+        for f in (a, b):
+            if categorie_de(borne_de(f)) == "terre":
+                raise ErreurDepot(msg("refus.borniers.ajouter_pont.terre", repere=f.repere, type_=type_))
+        ligne = rangee(a.appareil)
+        rangs = [i for i, (genre, x) in enumerate(ligne) if genre == "borne" and (a in x or b in x)]
+        if len(rangs) == 2 and any(genre == "accessoire" for genre, _ in ligne[rangs[0] + 1:rangs[1]]):
+            raise ErreurDepot(msg("refus.borniers.ajouter_pont.accessoire", repere=a.repere, repere2=b.repere, type_=type_))
+
+
+def commuter_pont(session: Session, pont: Pont, ouvert: bool) -> Pont:
+    """Pont commutable (« Schaltbrücke » d'EPLAN) : ouvert, il ne relie plus les deux bornes ; fermé, il les relie."""
+    if pont.type != "commutable":
+        raise ErreurDepot(msg("refus.borniers.commuter_pont", type_=pont.type))
+    autres = {k: v for k, v in (pont.proprietes or {}).items() if k != "ouvert"}
+    pont.proprietes = {**autres, "ouvert": True} if ouvert else autres
+    session.flush()
+    return pont
 
 
 def ajouter_pont(session: Session, a: Fonction, b: Fonction, type_: str = "enfichable", article: str | None = None,
                  quantite: float = 1) -> Pont:
-    """Pont entre deux bornes d'un même bornier, au même niveau (pont enfichable, à vis, ou câblé `fil`)."""
-    controler_pont(a, b, type_, quantite)
+    """Pont entre deux bornes d'un même bornier, au même niveau : enfichable, à vis (à étrier), câblé (`fil`), général
+    ou commutable (les cinq types de ponts d'EPLAN)."""
+    controler_pont(a, b, type_, quantite, faisabilite=True)
     bornier = a.appareil
     art = _article(session, bornier.projet.profil, article)
     p = Pont(borne_a=a, borne_b=b, type=type_, article=art, quantite=quantite)
@@ -157,26 +204,87 @@ def marquer_reserve(session: Session, fonction: Fonction, reserve: bool = True) 
     return borne
 
 
-def numeroter_bornes(session: Session, bornier: Appareil, debut: int = 1, garder_reserves: bool = False) -> list[tuple[str | None, str]]:
-    """Renumérote les bornes dans leur ordre, à partir de `debut` (« Klemmen nummerieren » d'EPLAN).
+MAX_SCHEMA = 2000
+"""Désignations au plus dans un schéma de numérotation."""
 
-    `garder_reserves` : les bornes de réserve gardent leur désignation et ne prennent pas de numéro ;
-    les numéros qu'elles portent sont sautés. Rend les couples (ancienne, nouvelle désignation)."""
-    groupes = bornes_du_bornier(bornier)
-    gardees = {g[0].designation for g in groupes if garder_reserves and est_reserve(g)}
-    changements: list[tuple[str | None, str]] = []
-    n = debut
-    for g in groupes:
-        if garder_reserves and est_reserve(g):
+
+def lire_schema_numerotation(texte: str | Iterable[str]) -> list[str]:
+    """Table de désignations d'un schéma de numérotation (« Nummerierungsschema » d'EPLAN : une désignation par ligne,
+    remises dans l'ordre). Un texte est découpé aux `;`, `,`, `¶` et sauts de ligne ; une plage `1-12` ou `A1-A8` (même
+    préfixe, nombres croissants) donne ses désignations une à une ; `\\-` garde un tiret littéral."""
+    morceaux = [str(x) for x in texte] if not isinstance(texte, str) else \
+        texte.replace("\r", "").replace("¶", "\n").replace(";", "\n").replace(",", "\n").split("\n")
+    out: list[str] = []
+    for m in (x.strip() for x in morceaux):
+        if not m:
             continue
-        while str(n) in gardees:
-            n += 1
+        plage = re.fullmatch(r"([^\d-]*)(\d+)-\1?(\d+)", m)
+        if plage and "\\-" not in m:
+            prefixe, a, b = plage.group(1), int(plage.group(2)), int(plage.group(3))
+            if b < a or b - a >= MAX_SCHEMA:
+                raise ErreurDepot(msg("refus.borniers.schema.plage", plage=m))
+            out += [f"{prefixe}{n}" for n in range(a, b + 1)]
+        else:
+            out.append(m.replace("\\-", "-"))
+        if len(out) > MAX_SCHEMA:
+            raise ErreurDepot(msg("refus.borniers.schema.taille", n=MAX_SCHEMA))
+    if not out or any(len(x) > 20 for x in out):
+        raise ErreurDepot(msg("refus.borniers.schema.vide"))
+    if len(set(out)) != len(out):
+        double = next(x for x in out if out.count(x) > 1)
+        raise ErreurDepot(msg("refus.borniers.schema.double", designation=double))
+    return out
+
+
+def numeroter_bornes(session: Session, bornier: Appareil, debut: int = 1, garder_reserves: bool = False, prefixe: str = "",
+                     pas: int = 1, garder_terre: bool = False, schema: str | Iterable[str] | None = None,
+                     bornes: Iterable[Fonction | list[Fonction]] | None = None) -> list[tuple[str | None, str]]:
+    """Renumérote les bornes dans leur ordre (« Klemmen nummerieren » d'EPLAN), selon un schéma de numérotation.
+
+    - numéros : `prefixe` puis `debut`, `debut + pas`… (`X1`, `X2` ; pas de 10 : 10, 20…) ;
+    - `schema` : table de désignations remises dans l'ordre (`lire_schema_numerotation` : `L1;L2;L3;N;PE`, `1-12`), à la
+      place des numéros ; elle doit en avoir assez pour les bornes à numéroter ;
+    - `garder_reserves` : les bornes de réserve gardent leur désignation et ne prennent pas de numéro ;
+    - `garder_terre` : de même pour les bornes de catégorie `terre` (PE) ;
+    - `bornes` : seulement ces bornes (les autres gardent leur désignation).
+    Une désignation gardée n'est pas redonnée (numéros sautés ; dans un schéma : refus). Rend les couples
+    (ancienne, nouvelle désignation)."""
+    if not isinstance(pas, int) or pas < 1:
+        raise ErreurDepot(msg("refus.borniers.numeroter.pas"))
+    if prefixe and (len(prefixe) > 10 or prefixe.strip() != prefixe or ":" in prefixe):
+        raise ErreurDepot(msg("refus.borniers.numeroter.prefixe", prefixe=prefixe))
+    groupes = bornes_du_bornier(bornier)
+    choisies = None if bornes is None else _groupes(bornes)
+
+    def numerotee(g) -> bool:
+        if choisies is not None and not any(g == h for h in choisies):
+            return False
+        return not ((garder_reserves and est_reserve(g)) or (garder_terre and categorie_de(g) == "terre"))
+
+    gardees = {g[0].designation for g in groupes if not numerotee(g)}
+    a_numeroter = [g for g in groupes if numerotee(g)]
+    if schema is not None:
+        table = lire_schema_numerotation(schema)
+        if len(table) < len(a_numeroter):
+            raise ErreurDepot(msg("refus.borniers.schema.court", n=len(table), m=len(a_numeroter)))
+        prise = next((d for d in table[:len(a_numeroter)] if d in gardees), None)
+        if prise is not None:
+            raise ErreurDepot(msg("refus.borniers.schema.gardee", designation=prise))
+        nouvelles = table[:len(a_numeroter)]
+    else:
+        nouvelles, n = [], debut
+        for _ in a_numeroter:
+            while f"{prefixe}{n}" in gardees:
+                n += pas
+            nouvelles.append(f"{prefixe}{n}")
+            n += pas
+    changements: list[tuple[str | None, str]] = []
+    for g, d in zip(a_numeroter, nouvelles):
         ancienne = g[0].designation
         for f in g:
-            f.designation = str(n)
-        if ancienne != str(n):
-            changements.append((ancienne, str(n)))
-        n += 1
+            f.designation = d
+        if ancienne != d:
+            changements.append((ancienne, d))
     session.flush()
     return changements
 
@@ -349,9 +457,10 @@ def changer_article_bornes(session: Session, bornes: Iterable[Fonction | list[Fo
     return changes
 
 
-CHAMPS_BORNES = ("texte", "reserve", "proprietes", "article", "points")
+CHAMPS_BORNES = ("texte", "reserve", "proprietes", "article", "points", "categorie", "ouverte", "verrou", "adresse_automate")
 """Propriétés des bornes modifiables en masse (`modifier_bornes`)."""
-PROPRIETES_BORNE_RESERVEES = ("niveau", "reserve", "section", "voie")
+PROPRIETES_BORNE_RESERVEES = ("niveau", "reserve", "section", "voie", "categorie", "ouverte", "verrou", "cotes_permutes",
+                              "accessoires", "adresse_automate")
 """Propriétés tenues par le programme (étage, réserve) : pas en propriété libre."""
 
 
@@ -366,7 +475,12 @@ def modifier_bornes(session: Session, bornes: Iterable[Fonction | list[Fonction]
     - `article` : l'article des bornes (`changer_article_bornes` : les étages suivent l'article) ;
     - `points` : désignations de **tous** les points de connexion de chaque borne, dans l'ordre (étages, puis points de
       l'étage), comme la propriété « Anschlussbezeichnungen (alle) » d'EPLAN : une liste, ou un texte séparé par `¶`, `;`
-      ou des sauts de ligne (`1¶2`) ; autant de désignations que la borne a de points.
+      ou des sauts de ligne (`1¶2`) ; autant de désignations que la borne a de points ;
+    - `categorie` : catégorie de borne (`CATEGORIES_BORNE` ; vide : celle de l'article) ;
+    - `ouverte` : borne sectionnable ou de commutation ouverte (« Klemme geöffnet ») : refusé pour une autre catégorie,
+      ou si le verrou de commutation est posé (et n'est pas retiré dans la même saisie) ;
+    - `verrou` : verrou de commutation (« Schaltsperre ») ;
+    - `adresse_automate` : adresse automate saisie (« angeschlossene SPS-Adresse ») ; vide : recherchée.
 
     **Tout ou rien** : tout est vérifié avant la première écriture ; un refus pendant l'écriture (droit, verrou d'un
     autre, vérification en ligne au commit) annule le tout, dans la transaction de l'appelant. Rend les bornes."""
@@ -400,6 +514,15 @@ def modifier_bornes(session: Session, bornes: Iterable[Fonction | list[Fonction]
     if "article" in valeurs and not valeurs["article"]:
         raise ErreurDepot(msg("refus.borniers.modifier_bornes.7"))
     designations = lire_designations_points(valeurs["points"]) if "points" in valeurs else None
+    categorie = valeurs.get("categorie")
+    if categorie not in (None, "") and categorie not in CATEGORIES_BORNE:
+        raise ErreurDepot(msg("refus.borniers.categorie", categorie=categorie, liste=", ".join(CATEGORIES_BORNE)))
+    for cle in ("ouverte", "verrou"):
+        if cle in valeurs and not isinstance(valeurs[cle], bool):
+            raise ErreurDepot(msg("refus.borniers.booleen", cle=cle))
+    adresse = valeurs.get("adresse_automate")
+    if adresse is not None and (not isinstance(adresse, str) or len(adresse) > 40):
+        raise ErreurDepot(msg("refus.borniers.adresse_automate"))
     if valeurs.get("article"):  # vérifie (et refuse) avant toute autre écriture
         groupes = changer_article_bornes(session, groupes, str(valeurs["article"]))
     if designations is not None:  # chaque borne doit avoir autant de points que de désignations saisies
@@ -408,9 +531,28 @@ def modifier_bornes(session: Session, bornes: Iterable[Fonction | list[Fonction]
             if n != len(designations):
                 raise ErreurDepot(msg("refus.borniers.modifier_bornes.points", borne=g[0].designation or "?", n=n,
                                       m=len(designations)))
+    for g in groupes:  # catégorie et état de commutation : vérifiés avant toute écriture
+        cat = categorie if "categorie" in valeurs else None
+        cat = cat or (categorie_de(g) if "categorie" not in valeurs else _categorie_par_article(g))
+        # Le verrou déjà posé bloque la commutation, sauf s'il est retiré dans la même saisie ; posé avec elle, il la suit.
+        verrou = any(f.proprietes.get("verrou") for f in g) and valeurs.get("verrou") is not False
+        if valeurs.get("ouverte") and cat not in CATEGORIES_OUVRABLES:
+            raise ErreurDepot(msg("refus.borniers.ouverte", borne=g[0].designation or "?", categorie=cat))
+        if "ouverte" in valeurs and verrou and valeurs["ouverte"] != any(f.proprietes.get("ouverte") for f in g):
+            raise ErreurDepot(msg("refus.borniers.verrou", borne=g[0].designation or "?"))
     langue = groupes[0][0].appareil.projet.langue
     for g in groupes:
         for f in g:
+            for cle in ("categorie", "adresse_automate"):
+                if cle in valeurs:
+                    autres = {k: v for k, v in f.proprietes.items() if k != cle}
+                    f.proprietes = {**autres, cle: valeurs[cle]} if valeurs[cle] else autres
+            if "categorie" in valeurs and "ouverte" not in valeurs and categorie_de(g) not in CATEGORIES_OUVRABLES:
+                f.proprietes = {k: v for k, v in f.proprietes.items() if k != "ouverte"}
+            for cle in ("ouverte", "verrou"):
+                if cle in valeurs:
+                    autres = {k: v for k, v in f.proprietes.items() if k != cle}
+                    f.proprietes = {**autres, cle: True} if valeurs[cle] else autres
             if "texte" in valeurs:
                 textes = {k: v for k, v in (f.libelle or {}).items() if k != langue}
                 if texte:
@@ -443,6 +585,188 @@ def lire_designations_points(valeur) -> list[str]:
     return liste
 
 
+# --- catégorie, borne sectionnable, côtés -------------------------------------------------------------
+
+
+def categorie_de(borne: Iterable[Fonction]) -> str:
+    """Catégorie d'une borne (de ses étages) : propriété `categorie`, sinon tirée de la catégorie de l'article de la borne
+    principale (`borne/terre` → `terre`), sinon `passage`."""
+    borne = list(borne)
+    for f in borne:
+        if f.proprietes.get("categorie") in CATEGORIES_BORNE:
+            return f.proprietes["categorie"]
+    return _categorie_par_article(borne)
+
+
+def _categorie_par_article(borne: list[Fonction]) -> str:
+    """Catégorie tirée de l'article de la borne principale (`borne/terre` → `terre`), sinon `passage`."""
+    p = principale_de(borne)
+    art = p.articles[0].article if p is not None and p.articles else None
+    if art is not None and art.categorie:
+        for morceau in reversed(art.categorie.split("/")):
+            if morceau in CATEGORIES_BORNE:
+                return morceau
+    return "passage"
+
+
+def est_ouverte(f: Fonction) -> bool:
+    """Étage d'une borne sectionnable ouverte : ses points ne sont pas reliés entre eux."""
+    return bool(f.proprietes.get("ouverte"))
+
+
+def _points_cotes(f: Fonction) -> tuple[Any, Any]:
+    """(point extérieur, point intérieur) d'un étage : rang 1 et 2, inversés si les côtés sont permutés."""
+    points = sorted(f.points, key=lambda p: p.ordre)
+    ext = points[0] if len(points) > 0 else None
+    inte = points[1] if len(points) > 1 else None
+    return (inte, ext) if f.proprietes.get("cotes_permutes") else (ext, inte)
+
+
+def _groupes(bornes: Iterable[Fonction | list[Fonction]]) -> list[list[Fonction]]:
+    groupes: list[list[Fonction]] = []
+    for x in bornes:
+        g = list(x) if isinstance(x, list) else borne_de(x)
+        if not any(g == h for h in groupes):
+            groupes.append(g)
+    if not groupes:
+        raise ErreurDepot(msg("refus.borniers.modifier_bornes"))
+    return groupes
+
+
+def permuter_cotes(session: Session, bornes: Iterable[Fonction | list[Fonction]]) -> list[list[Fonction]]:
+    """« Intérieur / extérieur permuter » d'EPLAN : les cibles intérieures et extérieures des bornes choisies (tous leurs
+    étages) changent de côté ; une seconde permutation les remet."""
+    groupes = _groupes(bornes)
+    for g in groupes:
+        for f in g:
+            autres = {k: v for k, v in f.proprietes.items() if k != "cotes_permutes"}
+            f.proprietes = autres if f.proprietes.get("cotes_permutes") else {**autres, "cotes_permutes": True}
+    session.flush()
+    return groupes
+
+
+# --- accessoires alignables ---------------------------------------------------------------------------
+
+
+def est_alignable(article) -> bool:
+    """Article qui peut prendre place dans la rangée d'un bornier (plaque d'extrémité, butée, cloison…) : accessoire
+    (catégorie `accessoire/…`) ou attribut `alignable` vrai, comme la case « aneinanderreihbar » d'EPLAN."""
+    alignable = (article.attributs or {}).get("alignable")
+    if alignable is not None:
+        return alignable in (True, "oui", "true", "1", 1)
+    return (article.categorie or "").split("/")[0] == "accessoire"
+
+
+def accessoires_de(borne: Iterable[Fonction]) -> list[dict[str, Any]]:
+    """Accessoires alignables d'une borne (portés par sa borne principale), dans l'ordre de saisie."""
+    p = principale_de(borne)
+    return list(p.proprietes.get("accessoires") or []) if p is not None else []
+
+
+def ajouter_accessoire(session: Session, bornes: Iterable[Fonction | list[Fonction]], article: str, position: str = "apres",
+                       nombre: int = 1) -> list[list[Fonction]]:
+    """Ajoute un accessoire alignable (`nombre` pièces) avant ou après chaque borne choisie, comme l'éditeur de bornier
+    d'EPLAN (plusieurs bornes marquées : l'accessoire va à chacune). Il est porté par la borne principale."""
+    if position not in POSITIONS_ACCESSOIRE:
+        raise ErreurDepot(msg("refus.borniers.accessoire.position", position=position))
+    if not 1 <= nombre <= 50:
+        raise ErreurDepot(msg("refus.borniers.accessoire.nombre"))
+    groupes = _groupes(bornes)
+    art = _article(session, groupes[0][0].appareil.projet.profil, article)
+    if not est_alignable(art):
+        raise ErreurDepot(msg("refus.borniers.accessoire.alignable", article=art.cle, categorie=art.categorie))
+    for g in groupes:
+        p = principale_de(g)
+        if p is None:
+            raise ErreurDepot(msg("borne.sans_principale", valeur=g[0].designation or "?"))
+        liste = list(p.proprietes.get("accessoires") or [])
+        if len(liste) + nombre > 50:
+            raise ErreurDepot(msg("refus.borniers.accessoire.nombre"))
+        nouveaux = [{"article": art.cle, "position": position}] * nombre
+        p.proprietes = {**p.proprietes, "accessoires": liste + nouveaux}
+    session.flush()
+    return groupes
+
+
+def retirer_accessoire(session: Session, fonction: Fonction, index: int) -> dict[str, Any]:
+    """Retire l'accessoire de rang `index` (0 = premier) de la borne (supprimer de l'éditeur de bornier d'EPLAN)."""
+    borne = borne_de(fonction)
+    p = principale_de(borne)
+    liste = accessoires_de(borne)
+    if not 0 <= index < len(liste):
+        raise ErreurDepot(msg("refus.borniers.accessoire.index", repere=borne[0].repere, n=len(liste)))
+    retire = liste.pop(index)
+    autres = {k: v for k, v in p.proprietes.items() if k != "accessoires"}
+    p.proprietes = {**autres, "accessoires": liste} if liste else autres
+    session.flush()
+    return retire
+
+
+def deplacer_accessoire(session: Session, fonction: Fonction, index: int, cible: Fonction, position: str | None = None
+                        ) -> dict[str, Any]:
+    """Détache l'accessoire de rang `index` de sa borne et l'attache à la borne `cible` (même bornier), avant ou après
+    elle (`position` ; défaut : la même), comme le glisser-déposer d'un accessoire dans l'éditeur de bornier d'EPLAN."""
+    if cible.appareil is not fonction.appareil:
+        raise ErreurDepot(msg("refus.borniers.accessoire.bornier", repere=cible.repere))
+    borne_de(cible)  # refus si la cible n'est pas une borne
+    retire = retirer_accessoire(session, fonction, index)
+    ajouter_accessoire(session, [cible], retire["article"], position or retire.get("position", "apres"))
+    return retire
+
+
+def rangee(bornier: Appareil) -> list[tuple[str, Any]]:
+    """Rangée du bornier dans l'ordre : `("borne", [étages])` et `("accessoire", (borne, index, accessoire))`."""
+    out: list[tuple[str, Any]] = []
+    for g in bornes_du_bornier(bornier):
+        acc = list(enumerate(accessoires_de(g)))
+        out += [("accessoire", (g, i, a)) for i, a in acc if a.get("position") == "avant"]
+        out.append(("borne", g))
+        out += [("accessoire", (g, i, a)) for i, a in acc if a.get("position") != "avant"]
+    return out
+
+
+# --- adresse automate derrière une borne --------------------------------------------------------------
+
+
+def index_automate(projet) -> dict[Any, str]:
+    """Point de connexion automate adressé (entrée-sortie) → son adresse."""
+    from tableau.db.projets import TYPES_POINT_AUTOMATE, TYPES_POINT_AUTOMATE_SANS_ADRESSE
+
+    index: dict[Any, str] = {}
+    for ap in projet.appareils:
+        for f in ap.fonctions:
+            if f.adresse and f.type in TYPES_POINT_AUTOMATE and f.type not in TYPES_POINT_AUTOMATE_SANS_ADRESSE:
+                for pt in f.points:
+                    index[pt.id] = f.adresse
+    return index
+
+
+def adresse_automate(sc, etage: Fonction, index: Mapping[Any, str]) -> str | None:
+    """Adresse automate derrière un étage de borne (« angeschlossene SPS-Adresse » d'EPLAN) : la propriété saisie
+    `adresse_automate` l'emporte ; sinon la recherche : cibles du côté intérieur d'abord, puis du côté extérieur ; puis,
+    au-delà des bornes, fiches et ponts, les points automate du même potentiel (intérieur d'abord). Aucune : `None`."""
+    saisie = etage.proprietes.get("adresse_automate")
+    if saisie:
+        return str(saisie)
+    ext, inte = _points_cotes(etage)
+    points = [p for p in (inte, ext) if p is not None]
+    for pt in points:
+        for c in sc.resultat.connexions:
+            if c.type == "pont" or pt.id not in (c.a.id, c.b.id):
+                continue
+            autre = c.b if c.a.id == pt.id else c.a
+            if autre.id in index:
+                return index[autre.id]
+    for pt in points:
+        pot = sc.potentiel_point(pt.id)
+        if pot is None:
+            continue
+        trouvees = sorted((x.ordre, index[x.id]) for x in pot.bornes if x.id in index)
+        if trouvees:
+            return trouvees[0][1]
+    return None
+
+
 # --- éditeur et plan de bornier ---------------------------------------------------------------------
 
 
@@ -464,25 +788,50 @@ def _cibles(sc, point_id, raccordes: bool = False) -> list[str]:
 def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]:
     """Bornier tel que le montre l'éditeur de bornier : une ligne par étage, dans l'ordre des bornes.
 
-    Côté extérieur : point de rang 1 ; côté intérieur : point de rang 2 (voir l'en-tête du module). Un câble réglé
-    « Angeschlossene Geräte als Quelle und Ziel verwenden » montre, au lieu d'une broche, les appareils raccordés au-delà
-    de la fiche (comme EPLAN, aussi dans le plan de bornes). `texte` : texte de fonction de l'étage."""
+    Côté extérieur : point de rang 1 ; côté intérieur : point de rang 2 (voir l'en-tête du module), inversés si la borne a
+    ses côtés permutés. Un câble réglé « Angeschlossene Geräte als Quelle und Ziel verwenden » montre, au lieu d'une broche,
+    les appareils raccordés au-delà de la fiche (comme EPLAN, aussi dans le plan de bornes). `texte` : texte de fonction
+    de l'étage ; `categorie`, `ouverte`, `verrou` : catégorie et état de commutation ; `adresse_automate` : adresse automate
+    derrière l'étage. `accessoires` (sur la ligne de la borne principale, et la liste d'ensemble) : accessoires
+    alignables de la borne, avant ou après elle."""
+    from tableau.db.depot_projets import _article
     from tableau.db.depot_schemas import calculer_schema
     from tableau.db.nomenclature import texte_langue
 
     if sc is None:
         sc = calculer_schema(session, bornier.projet)
     langue = bornier.projet.langue
+    defaut = bornier.projet.version_standard.contenu["organisation"]["langue_defaut"]
+    index = index_automate(bornier.projet)
     ponts_de: dict[Any, list[dict[str, Any]]] = {}
     for p in bornier.ponts:
         for ici, la in ((p.borne_a, p.borne_b), (p.borne_b, p.borne_a)):
             ponts_de.setdefault(ici.id, []).append({"id": str(p.id), "type": p.type, "vers": la.repere, "vers_borne": la.designation,
-                                                    "vers_id": str(la.id), "article": p.article.cle if p.article else None})
-    lignes = []
+                                                    "vers_id": str(la.id), "article": p.article.cle if p.article else None,
+                                                    "ouvert": bool((p.proprietes or {}).get("ouvert"))})
+    articles: dict[str, Any] = {}
+
+    def accessoire(g, i, a) -> dict[str, Any]:
+        if a["article"] not in articles:
+            try:
+                articles[a["article"]] = _article(session, bornier.projet.profil, a["article"])
+            except ErreurDepot:
+                articles[a["article"]] = None
+        art = articles[a["article"]]
+        return {"borne_id": str(principale_de(g).id), "borne": g[0].designation, "index": i, "article": a["article"],
+                "position": a.get("position", "apres"), "reference": art.reference if art else None,
+                "designation": texte_langue(art.designation, langue, defaut) if art else None,
+                "largeur_mm": (art.dimensions or {}).get("largeur") if art else None}
+
+    lignes, tous_accessoires = [], []
     for rang, borne in enumerate(bornes_du_bornier(bornier), 1):
+        categorie = categorie_de(borne)
+        acc = [accessoire(borne, i, a) for i, a in enumerate(accessoires_de(borne))]
+        tous_accessoires += acc
         for f in borne:
             art = f.articles[0].article if f.articles else None
             points = list(f.points)
+            ext, inte = _points_cotes(f)
             pots = sorted({p.libelle for pt in points if (p := sc.potentiel_point(pt.id)) is not None})
             lignes.append({
                 "id": str(f.id), "rang": rang, "borne": f.designation, "designation": f.repere, "niveau": f.proprietes.get("niveau"),
@@ -492,8 +841,12 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
                 "reserve": bool(f.proprietes.get("reserve")), "represente": bool(f.placements),
                 "potentiel": ", ".join(pots) or None,
                 "texte": texte_langue(f.libelle, langue),
-                "exterieur": _cibles(sc, points[0].id, True) if len(points) > 0 else [],
-                "interieur": _cibles(sc, points[1].id, True) if len(points) > 1 else [],
+                "exterieur": _cibles(sc, ext.id, True) if ext is not None else [],
+                "interieur": _cibles(sc, inte.id, True) if inte is not None else [],
+                "cotes_permutes": bool(f.proprietes.get("cotes_permutes")),
+                "categorie": categorie, "ouverte": est_ouverte(f), "verrou": bool(f.proprietes.get("verrou")),
+                "adresse_automate": adresse_automate(sc, f, index),
+                "accessoires": acc if f is principale_de(borne) else [],
                 "ponts": sorted(ponts_de.get(f.id, []), key=lambda x: x["vers"]),
             })
     d = definition_du_bornier(bornier)
@@ -503,13 +856,17 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
             "id": str(d.id), "definition": d.definition.code if d.definition else None,
             "articles": [{"article": af.article.cle, "quantite": af.quantite} for af in d.articles]},
         "bornes": lignes,
+        "accessoires": tous_accessoires,
         "ponts": [{"id": str(p.id), "type": p.type, "de": p.borne_a.repere, "vers": p.borne_b.repere,
-                   "article": p.article.cle if p.article else None} for p in bornier.ponts],
+                   "article": p.article.cle if p.article else None, "ouvert": bool((p.proprietes or {}).get("ouvert"))}
+                  for p in bornier.ponts],
     }
 
 
 __all__ = [
-    "CHAMPS_BORNES", "ajouter_pont", "borne_de", "borne_par_repere", "bornes_du_bornier", "changer_article_bornes", "controler_bornes",
+    "CATEGORIES_BORNE", "CHAMPS_BORNES", "accessoires_de", "adresse_automate", "ajouter_accessoire", "ajouter_pont", "categorie_de",
+    "commuter_pont", "deplacer_accessoire", "est_alignable", "est_ouverte", "index_automate", "lire_schema_numerotation",
+    "permuter_cotes", "rangee", "retirer_accessoire", "borne_de", "borne_par_repere", "bornes_du_bornier", "changer_article_bornes", "controler_bornes",
     "definir_borne_principale", "deplacer_borne", "est_borne", "est_reserve", "lire_bornier", "marquer_reserve", "modifier_bornes", "numeroter_bornes",
     "principale_de", "selection_de_bornes", "supprimer_pont",
 ]

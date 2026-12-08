@@ -178,8 +178,19 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
         if ap.cable_id is not None:
             continue  # fiche d'un câble confectionné : comptée avec le câble (EPLAN : « In Stückliste unterdrücken »)
         for f in sorted(ap.principales, key=lambda f: f.ordre):
-            if f.articles and not fonction_externe(f):  # fonction externe : hors de la nomenclature (EPLAN)
-                position(ap, f.repere, [(af.article, af.quantite) for af in f.articles])
+            # Accessoires alignables d'une borne (plaque d'extrémité, butée dans la rangée) : avec les articles de la borne.
+            alignables: dict[str, float] = {}
+            for x in f.proprietes.get("accessoires") or []:
+                alignables[x["article"]] = alignables.get(x["article"], 0) + 1
+            articles = [(af.article, af.quantite) for af in f.articles]
+            for cle, n in alignables.items():
+                a = article(cle)
+                if a is None:
+                    constats.append(avertissement("nomenclature.article", msg("nomenclature.article.accessoire", article=cle), f.repere))
+                else:
+                    articles.append((a, n))
+            if articles and not fonction_externe(f):  # fonction externe : hors de la nomenclature (EPLAN)
+                position(ap, f.repere, articles)
         # Ponts de bornes portant un article (peigne, pont enfichable) : une position par pont.
         for p in sorted(ap.ponts, key=lambda p: (p.borne_a.ordre, p.borne_b.ordre)):
             if p.article is not None:

@@ -30,6 +30,36 @@ ausserdem «Hauptklemme» (für eine Etagenklemme), «Reserveklemme», «Nach ob
 Klemmen mit mehreren Etagen stammen aus ihrem Artikel: Jede Etage ist eine Funktion, die Hauptetage trägt den
 Artikel.
 
+### Reihe, Kategorien und Nummerierung {#rangee-categories-et-numerotation}
+
+Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
+
+- **Aneinanderreihbares Zubehör** (Abschlussplatte, Endklammer, Trennplatte): «Zubehör…» oben oder Rechtsklick auf
+  eine Klemme › «Zubehör hinzufügen…» setzt das Zubehör vor oder nach jede markierte Klemme. Es erscheint als graue
+  Zeile in der Reihe, folgt seiner Klemme beim Verschieben und zählt in der Stückliste und im Klemmenplan. Rechtsklick
+  auf die Zeile › «An andere Klemme anhängen…» oder «Zubehör entfernen». Der Artikel muss ein Zubehör sein
+  (Kategorie `accessoire/…`). Eine steckbare oder geschraubte Brücke führt weder über ein Zubehör noch auf eine
+  Schutzleiterklemme: Setzen Sie eine Drahtbrücke.
+- **Innen / aussen vertauschen**: «Innen/aussen vertauschen» (oder Rechtsklick) tauscht die beiden Seiten der
+  markierten Klemmen (⇄ in der Spalte «Kategorie»).
+- **Klemmenkategorie** (Durchgang, Trennklemme, Schaltklemme, Diode, Sicherung, Schutzleiter, Neutralleiter…):
+  «Eigenschaften der markierten Klemmen». Ohne Wahl stammt sie aus dem Artikel. Eine **Trennklemme** kann
+  **geöffnet** werden (Rechtsklick › «Klemme geöffnet»): Das Potenzial geht nicht mehr von einer Seite zur anderen.
+  Die **Schaltsperre** verhindert das Öffnen oder Schliessen.
+- **Brücken**: steckbar, geschraubt (Sattelbrücke), Draht, allgemein oder **Schaltbrücke**; eine Schaltbrücke wird
+  mit ihrer Schaltfläche ⇌ / ⊘ geöffnet und geschlossen.
+- **SPS-Adresse**: Die Spalte «SPS-Adresse» zeigt die Adresse des SPS-Anschlusses hinter der Klemme (zuerst die
+  interne Seite). Eine in «Eigenschaften der markierten Klemmen» eingegebene Adresse hat Vorrang (`-`: wieder
+  ermittelt).
+- **Nummerierungsschemas**: «Nummerieren» nimmt ein Präfix und eine Schrittweite (`X10`, `X20`…), behält Reserve-
+  oder Schutzleiterklemmen bei oder folgt einem Schema: einer Tabelle von Bezeichnungen, die der Reihe nach vergeben
+  werden (`L1;L2;L3;N;PE`, Bereiche `1-12`, `A1-A8`). Mit markierten Klemmen werden nur diese neu nummeriert.
+  «+ Klemmen» nimmt dasselbe Muster, um pro Bezeichnung eine Klemme anzulegen.
+
+In der Befehlszeile: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter` sowie die Optionen
+`--schema`, `--prefixe`, `--pas`, `--garder-terre` von `tableau bornier numeroter` (siehe
+[Befehlszeile](17-ligne-de-commande.md)).
+
 ### Klemmentexte im Schaltplan {#textes-des-bornes-sur-le-schema}
 
 Wie in EPLAN bilden Klemmen derselben Klemmleiste, die nebeneinander platziert sind (gleiche Zeile, weniger als 15 mm

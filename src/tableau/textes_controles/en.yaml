@@ -2729,3 +2729,51 @@ cli.remplacer.fait: 'replaced: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'refused: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} value(s) replaced, {r} refused'
 cli.remplacer.simulation: 'simulation: nothing is written'
+refus.borniers.accessoire.position: 'unknown accessory position: {position} (avant, apres)'
+refus.borniers.accessoire.nombre: '1 to 50 accessories per terminal'
+refus.borniers.accessoire.alignable: 'part {article} ({categorie}) is not an alignable accessory (category accessoire/… or attribute alignable)'
+refus.borniers.accessoire.index: '{repere}: unknown accessory ({n} accessory(ies))'
+refus.borniers.accessoire.bornier: '{repere} is on another terminal strip'
+refus.borniers.ajouter_pont.terre: '{type_} jumper refused: {repere} is a ground terminal (PE)'
+refus.borniers.ajouter_pont.accessoire: '{type_} jumper refused: an accessory sits between {repere} and {repere2} (wire jumper possible)'
+refus.borniers.commuter_pont: 'only a switching jumper opens or closes ({type_} jumper)'
+refus.borniers.categorie: 'unknown terminal category: {categorie} ({liste})'
+refus.borniers.booleen: '{cle}: true or false expected'
+refus.borniers.adresse_automate: 'PLC address: text of at most 40 characters'
+refus.borniers.ouverte: 'terminal {borne} ({categorie}): only an isolating or switching terminal opens'
+refus.borniers.verrou: 'terminal {borne}: switching lock set, remove the lock first'
+refus.borniers.schema.plage: 'invalid numbering range: {plage}'
+refus.borniers.schema.taille: 'numbering scheme: at most {n} designations'
+refus.borniers.schema.vide: 'numbering scheme: designations expected (at most 20 characters)'
+refus.borniers.schema.double: 'numbering scheme: {designation} twice'
+refus.borniers.schema.court: 'numbering scheme: {n} designation(s) for {m} terminal(s)'
+refus.borniers.schema.gardee: 'numbering scheme: {designation} is already held by a kept terminal'
+refus.borniers.numeroter.pas: 'numbering step: positive integer expected'
+refus.borniers.numeroter.prefixe: 'invalid numbering prefix: {prefixe!r} (10 characters, no '':'')'
+cli.bornier.permuter.fait: '{repere}: internal and external swapped on {n} terminal(s) ({liste})'
+cli.bornier.accessoire.ajoute: '{repere}: accessory {article} added {position} {n} terminal(s) ({liste})'
+cli.bornier.accessoire.avant: 'before'
+cli.bornier.accessoire.apres: 'after'
+cli.bornier.accessoire.retire: '{repere}: accessory {article} removed'
+cli.bornier.pont.commute: 'jumper {a} – {b}: {etat}'
+cli.bornier.pont.ouvert: 'open'
+cli.bornier.pont.ferme: 'closed'
+cli.bornier.montrer.accessoire: '  {rang:>4} [{position}] accessory {article}{reference}'
+cli.bornier.montrer.etat: ' [{etat}]'
+aide.bornier.bornes.-motif: "numbering scheme (L1;L2;L3;N;PE, 1-12, A1-A8): one terminal per designation, NOMBRE ignored"
+aide.bornier.numeroter.-garder_terre: "ground terminals (PE) keep their designation"
+aide.bornier.numeroter.-prefixe: "number prefix (X: X1, X2…)"
+aide.bornier.numeroter.-pas: "step between two numbers"
+aide.bornier.numeroter.-schema: "table of designations handed out in order: L1;L2;L3;N;PE, 1-12, A1-A8"
+aide.bornier.numeroter.-bornes: "only these terminals: 1-4,7"
+aide.bornier.modifier.-categorie: "terminal category: passage, sectionnable, commutation, diode, fusible, terre… (empty: the part's)"
+aide.bornier.modifier.-ouverte: "isolating terminal opened (terminal opened)"
+aide.bornier.modifier.-verrou: "switching lock"
+aide.bornier.modifier.-adresse_automate: "PLC address entered (empty: determined)"
+aide.bornier.permuter: "swap internal and external of the chosen terminals (all by default)"
+aide.bornier.permuter.-bornes: "selection: 1-4,7; all by default"
+aide.bornier.accessoire: "alignable accessory (end plate, end clamp) before or after terminals"
+aide.bornier.accessoire.-bornes: "selection: 1-4,7; all by default"
+aide.bornier.retirer-accessoire: "remove an alignable accessory from a terminal (RANG: 1 = first)"
+aide.bornier.commuter: "open or close a switching jumper"
+aide.bornier.commuter.-niveau: "level of the terminals"

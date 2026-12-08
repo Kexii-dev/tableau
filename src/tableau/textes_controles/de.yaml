@@ -2729,3 +2729,51 @@ cli.remplacer.fait: 'ersetzt: {nom} {champ}: {avant} → {apres}'
 cli.remplacer.refuse: 'abgelehnt: {nom} {champ}: {raison}'
 cli.remplacer.bilan: '{n} Wert(e) ersetzt, {r} abgelehnt'
 cli.remplacer.simulation: 'Simulation: nichts wird geschrieben'
+refus.borniers.accessoire.position: 'unbekannte Zubehörposition: {position} (avant, apres)'
+refus.borniers.accessoire.nombre: '1 bis 50 Zubehörteile pro Klemme'
+refus.borniers.accessoire.alignable: 'Artikel {article} ({categorie}) ist kein aneinanderreihbares Zubehör (Kategorie accessoire/… oder Attribut alignable)'
+refus.borniers.accessoire.index: '{repere}: unbekanntes Zubehör ({n} Zubehörteil(e))'
+refus.borniers.accessoire.bornier: '{repere} liegt auf einer anderen Klemmleiste'
+refus.borniers.ajouter_pont.terre: 'Brücke {type_} abgelehnt: {repere} ist eine Schutzleiterklemme (PE)'
+refus.borniers.ajouter_pont.accessoire: 'Brücke {type_} abgelehnt: zwischen {repere} und {repere2} liegt Zubehör (Drahtbrücke möglich)'
+refus.borniers.commuter_pont: 'nur eine Schaltbrücke wird geöffnet oder geschlossen (Brücke {type_})'
+refus.borniers.categorie: 'unbekannte Klemmenkategorie: {categorie} ({liste})'
+refus.borniers.booleen: '{cle}: wahr oder falsch erwartet'
+refus.borniers.adresse_automate: 'SPS-Adresse: Text mit höchstens 40 Zeichen'
+refus.borniers.ouverte: 'Klemme {borne} ({categorie}): nur eine Trenn- oder Schaltklemme wird geöffnet'
+refus.borniers.verrou: 'Klemme {borne}: Schaltsperre gesetzt, zuerst die Sperre aufheben'
+refus.borniers.schema.plage: 'ungültiger Nummernbereich: {plage}'
+refus.borniers.schema.taille: 'Nummerierungsschema: höchstens {n} Bezeichnungen'
+refus.borniers.schema.vide: 'Nummerierungsschema: Bezeichnungen erwartet (höchstens 20 Zeichen)'
+refus.borniers.schema.double: 'Nummerierungsschema: {designation} doppelt'
+refus.borniers.schema.court: 'Nummerierungsschema: {n} Bezeichnung(en) für {m} Klemme(n)'
+refus.borniers.schema.gardee: 'Nummerierungsschema: {designation} trägt bereits eine beibehaltene Klemme'
+refus.borniers.numeroter.pas: 'Schrittweite: positive ganze Zahl erwartet'
+refus.borniers.numeroter.prefixe: 'ungültiges Präfix: {prefixe!r} (10 Zeichen, ohne «:»)'
+cli.bornier.permuter.fait: '{repere}: innen und aussen bei {n} Klemme(n) vertauscht ({liste})'
+cli.bornier.accessoire.ajoute: '{repere}: Zubehör {article} {position} {n} Klemme(n) hinzugefügt ({liste})'
+cli.bornier.accessoire.avant: 'vor'
+cli.bornier.accessoire.apres: 'nach'
+cli.bornier.accessoire.retire: '{repere}: Zubehör {article} entfernt'
+cli.bornier.pont.commute: 'Brücke {a} – {b}: {etat}'
+cli.bornier.pont.ouvert: 'offen'
+cli.bornier.pont.ferme: 'geschlossen'
+cli.bornier.montrer.accessoire: '  {rang:>4} [{position}] Zubehör {article}{reference}'
+cli.bornier.montrer.etat: ' [{etat}]'
+aide.bornier.bornes.-motif: "Nummerierungsschema (L1;L2;L3;N;PE, 1-12, A1-A8): eine Klemme pro Bezeichnung, NOMBRE wird ignoriert"
+aide.bornier.numeroter.-garder_terre: "Schutzleiterklemmen (PE) behalten ihre Bezeichnung"
+aide.bornier.numeroter.-prefixe: "Präfix der Nummern (X: X1, X2…)"
+aide.bornier.numeroter.-pas: "Schrittweite zwischen zwei Nummern"
+aide.bornier.numeroter.-schema: "Tabelle der Bezeichnungen, der Reihe nach vergeben: L1;L2;L3;N;PE, 1-12, A1-A8"
+aide.bornier.numeroter.-bornes: "nur diese Klemmen: 1-4,7"
+aide.bornier.modifier.-categorie: "Klemmenkategorie: passage, sectionnable, commutation, diode, fusible, terre… (leer: die des Artikels)"
+aide.bornier.modifier.-ouverte: "Trennklemme geöffnet (Klemme geöffnet)"
+aide.bornier.modifier.-verrou: "Schaltsperre"
+aide.bornier.modifier.-adresse_automate: "eingegebene SPS-Adresse (leer: ermittelt)"
+aide.bornier.permuter: "innen und aussen der gewählten Klemmen vertauschen (standardmässig alle)"
+aide.bornier.permuter.-bornes: "Auswahl: 1-4,7; standardmässig alle"
+aide.bornier.accessoire: "aneinanderreihbares Zubehör (Abschlussplatte, Endklammer) vor oder nach Klemmen"
+aide.bornier.accessoire.-bornes: "Auswahl: 1-4,7; standardmässig alle"
+aide.bornier.retirer-accessoire: "aneinanderreihbares Zubehör einer Klemme entfernen (RANG: 1 = erstes)"
+aide.bornier.commuter: "Schaltbrücke öffnen oder schliessen"
+aide.bornier.commuter.-niveau: "Etage der Klemmen"
