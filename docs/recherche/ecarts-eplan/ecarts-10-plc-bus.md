@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 54 | 50 | 61 | 11 | 3 | 0 | 11 | 100 | 179 |
+| 62 | 45 | 58 | 11 | 3 | 0 | 3 | 100 | 179 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -22,21 +22,16 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-10-013 | Point E/S multifonction (réglable) | absent | ❌ | C | aucune occurrence |
 | E-10-019 | Point E/S désactivé | absent | ❌ | C | aucune occurrence |
 | E-10-020 | Voies de sécurité à mnémonique partagé | partiel | ◐ | C | mnémonique en double signalé (`automate.mnemonique_doublon`), sans exception pour la sécurité |
-| E-10-027 | Données du point automate raccordé dans les rapports | absent | ❌ | B | aucune propriété « point automate raccordé » dans les collections (exports/contexte.py) |
 | E-10-028 | Échelle des textes de boîte d'automate | non vérifié | ? |  | pas d'échelle de page trouvée pour le schéma |
 | E-10-031 | Message de conflit adresse de départ / format | non vérifié | ? |  | non vérifié |
 | E-10-032 | Exclure un point de l'adressage | partiel | ◐ | C | mode `manquants` garde les adresses existantes ; pas de propriété par point |
 | E-10-033 | Deux adresses de départ (entrées, sorties) | partiel | ◐ | C | zones entrées et sorties séparées depuis une seule adresse de départ (`adresser`) |
 | E-10-034 à E-10-035 | Sous-appareils automate (jusqu'à 12) | absent | ❌ | C | aucune occurrence |
 | E-10-036 | Trois valeurs de mnémonique (manuelle, automatique, déterminée) | absent | ❌ | C | une seule valeur |
-| E-10-037 | Mnémonique automatique par suivi des cibles | absent | ❌ | B | aucune |
 | E-10-038 | Repli sur l'adresse, recherche à sauter | absent | ❌ | C | dépend de E-10-037 |
 | E-10-039 | Types de données utilisateur (UDT) | absent | ❌ | C | aucun |
 | E-10-040 | Mnémoniques libres (états, défauts) | absent | ❌ | C | aucun |
 | E-10-041 | Remplacer les caractères spéciaux | absent | ❌ | C | aucun |
-| E-10-042 | Dialogue « Adresses / listes d'affectation » | partiel | ◐ | B | fenêtre de carte et export `liste-affectation` ; pas de liste éditable de toutes les CPU |
-| E-10-043 | Formats SDF, SEQ, ASC, XLSX | partiel | ◐ | B | export par gabarit csv / xlsx (exports/moteur.py) ; import d'une table csv seulement (`importer_mnemoniques`) |
-| E-10-044 | Synchroniser avec une liste externe | partiel | ◐ | B | import csv avec rapport appliqué / ignoré / conflit |
 | E-10-045 | Textes de fonction en plusieurs parties | absent | ❌ | C | aucun |
 | E-10-046 | Textes de fonction multilingues à l'échange | partiel | ◐ | C | textes multilingues ; export dans une langue |
 | E-10-049 | Identification par désignation de type ou fichier de description | partiel | ◐ | C | article reconnu dans la bibliothèque à l'import |
@@ -51,7 +46,6 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-10-067 | Points réglables dans l'AML | absent | ❌ | C | dépend de E-10-013 |
 | E-10-069 | Versions AR APC | partiel | ◐ | C | CAEX 3.0 et 2.15 ; versions AR APC non distinguées |
 | E-10-071 | Valeurs de configuration par appareil | absent | ❌ | C | aucune |
-| E-10-072 | Navigateur automate (arbre par station, châssis, carte) | partiel | ◐ | B | fenêtre de carte, navigateur de bus ; pas de navigateur automate dédié (guide 02) |
 | E-10-073 | Configuration et filtre du navigateur | partiel | ◐ | C | vue liste du navigateur d'appareils |
 | E-10-074 | Travail orienté voie | partiel | ◐ | C | voie portée par le point |
 | E-10-075 | Types de représentation à l'affectation | partiel | ◐ | C | glisser-déposer d'une fonction non placée |
@@ -62,10 +56,9 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-10-085 | Ports enfichables sur l'appareil porteur | absent | ❌ | C | aucun |
 | E-10-088 | Réutiliser ou rendre des adresses libres | absent | ❌ | C | aucune liste d'adresses libres |
 | E-10-089 | Générer les adresses de départ | partiel | ◐ | C | une carte sans départ suit la précédente (`adresser`) |
-| E-10-090 | Importer une liste d'affectation | partiel | ◐ | B | csv (`importer_mnemoniques`) ; ni SDF, SEQ, ASC |
 | E-10-092 | Réglages généraux automate | partiel | ◐ | C | `standard/automates.yaml` |
 | E-10-093 | Dialogue « Données automate » | partiel | ◐ | C | fenêtre de carte |
-| E-10-094 | Liste d'adresses de toutes les CPU | partiel | ◐ | B | voir E-10-042 |
+| E-10-094 | Liste d'adresses de toutes les CPU | partiel | ◐ | B | lot B7 : navigateur automate (toutes les CPU, colonnes station, CPU, châssis, emplacement, voie, saisie) ; **reportée** pour le reste : lignes libres sans carte, « marqué pour suppression », table de comparaison à l'import (demande un modèle d'adresses libres, voir E-10-088) |
 | E-10-095 | Éditer le châssis (positions) | partiel | ◐ | C | emplacement par carte |
 | E-10-098 | Options de l'export AR APC | partiel | ◐ | C | options non comparées |
 | E-10-099 | Importer / synchroniser une liste | partiel | ◐ | C | import csv avec rapport |
@@ -73,16 +66,15 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-10-102 à E-10-103 | Réutiliser points et adresses par bloc | absent | ❌ | C | aucun |
 | E-10-105 | Réadresser la liste d'affectation | absent | ❌ | C | aucun |
 | E-10-106 | Aperçu de l'adressage | partiel | ◐ | C | changements retournés par `adresser` ; aperçu côte à côte non trouvé |
-| E-10-107 | Déplacer des E/S vers d'autres points physiques | absent | ❌ | B | aucune commande |
 | E-10-113 | Modèle d'éléments d'adresse | partiel | ◐ | C | gabarits `{octet}` `{bit}`, bits par octet, octets analogiques (standard/schema.py `FormatAdresse`) |
 | E-10-114 à E-10-115 | Compteurs et adressage consolidé | absent | ❌ | C | aucun compteur octal / hexadécimal |
 | E-10-117 | Élément compteur | absent | ❌ | C | aucun |
 | E-10-118 | Types d'adresse (bit, octet, mot, double mot, mot long) | partiel | ◐ | C | TOR et analogique (mot) seulement |
 | E-10-120 à E-10-121 | Format et éléments de la liste d'affectation | partiel | ◐ | C | gabarit d'export du profil |
 | E-10-122 | Format du mnémonique automatique | absent | ❌ | C | dépend de E-10-037 |
-| E-10-123 | Générer le schéma depuis une configuration automate | absent | ❌ | B | aucune occurrence |
+| E-10-123 | Générer le schéma depuis une configuration automate | absent | ❌ | B | **reportée** (lot B7) : affectation de macros aux boîtes et aux points, calcul des pages, régénération incrémentale ; plus d'une demi-journée, à faire avec des macros de fenêtre automate dans le profil |
 | E-10-124 à E-10-131 | Principe, macros, dialogues et erreurs de la génération | absent | ❌ | C | dépend de E-10-123 |
-| E-10-132 | Numérotation par données automate (repères, bornes d'après l'adresse) | absent | ❌ | B | aucune occurrence |
+| E-10-132 | Numérotation par données automate (repères, bornes d'après l'adresse) | absent | ❌ | B | **reportée** (lot B7) : numérotation de style NFPA, décision métier (usage chez BKW, formats voulus) et plus d'une demi-journée avec E-10-133 à E-10-139 |
 | E-10-133 à E-10-139 | Portée, propriétés, formats, extension de réseau, aperçu de cette numérotation | absent | ❌ | C | dépend de E-10-132 |
 | E-10-140 | Énumération des systèmes de bus (52) | partiel | ◐ | C | une dizaine de systèmes, complétés par le standard |
 | E-10-149 à E-10-152 | Schéma, dialogues et exemples de la numérotation par données automate | absent | ❌ | C | dépend de E-10-132 |
@@ -160,6 +152,14 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-10-153 : Bus et ports dessinés sur le schéma (liaisons de bus déduites du schéma (`liaisons_schema`))
 - E-10-167 : Emplacement du réglage d'adressage automatique (attribut de l'article, option de la macro)
 - E-10-175 : Détails des onglets automate (adresse de départ, structure, point, port)
+- E-10-027 : Données du point automate raccordé dans les rapports (lot B7 : collection `appareils`, `point_automate`, `adresse_automate`, `mnemonique_automate`, `texte_automate` ; suivi à travers bornes et fiches)
+- E-10-037 : Mnémonique automatique par suivi des cibles (lot B7 : `mnemoniques_automatiques`, format à jetons, doublons par station ou CPU ; décision : sans logique capteur / actionneur, la première cible dans l'ordre de lecture)
+- E-10-042 : Dialogue « Adresses / listes d'affectation » (lot B7 : navigateur automate de toutes les CPU, saisie par point, import et export de la liste ; lignes libres : voir E-10-094)
+- E-10-043 : Formats SDF, SEQ, ASC, XLSX (lot B7 : export SDF, SEQ, ASC en OEM 852, csv ; import des mêmes et XLSX ; XLSX en export par le gabarit `liste-affectation`)
+- E-10-044 : Synchroniser avec une liste externe (lot B7 : export, complément dans le logiciel d'automate, import rapproché par adresse ; sauts de ligne des textes retirés à l'export)
+- E-10-072 : Navigateur automate (lot B7 : Fenêtre › Navigateurs › Navigateur automate ; vues par tri : repère, adresse, voie, châssis ; pas de vue entraînements, voir E-10-008)
+- E-10-090 : Importer une liste d'affectation (lot B7 : SDF, SEQ, ASC, csv, XLSX, par station ; sans import « dans une nouvelle CPU »)
+- E-10-107 : Déplacer des E/S vers d'autres points physiques (lot B7 : `deplacer_points`, point à point ou par voie, mnémonique, texte et représentations échangés, adresse et voie gardées au point physique)
 
 ## Hors cible (—)
 

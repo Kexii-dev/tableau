@@ -42,7 +42,9 @@ automates (`POST|GET /projets/{id}/automates`, liste des entrées-sorties d'une 
 `POST /appareils/{id}/points_automate`, saisie d'un point `PATCH /points_automate/{id}`, `POST /projets/{id}/adresser`,
 vue d'ensemble automate `POST /pages/{id}/vue_ensemble`, configuration en AutomationML
 `GET /projets/{id}/automates.aml`, import AutomationML `POST /projets/{id}/automates.aml` (corps : le fichier,
-`?simuler=true`, `?station=`, `?changer_articles=true`), import d'une table de mnémoniques `POST /projets/{id}/mnemoniques`,
+`?simuler=true`, `?station=`, `?changer_articles=true`), import d'une table de mnémoniques ou d'une liste d'affectation SDF, SEQ, ASC
+`POST /projets/{id}/mnemoniques`, liste d'affectation `GET /projets/{id}/liste_affectation`, mnémoniques automatiques
+`POST /projets/{id}/mnemoniques_automatiques`, déplacer des entrées-sorties `POST /projets/{id}/deplacer_points_automate`,
 réglages par CPU `GET /projets/{id}/stations` et `PATCH /projets/{id}/stations/{station}` (`cpu`, `format`), changement
 d'article d'une carte `POST /appareils/{id}/changer_article` (`article`, `simuler`), topologie de bus
 `GET /projets/{id}/bus` (liaisons saisies et déduites du schéma, réseaux physiques), liaisons de bus `POST /projets/{id}/liaisons_bus` (`a`, `b`, `cable`),
@@ -2153,11 +2155,59 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.post("/projets/{ident}/mnemoniques")
     def mnemoniques(ident: str, s: E, corps: B) -> dict[str, Any]:
-        """Import d'une table de mnémoniques (csv). Corps : `contenu` (texte csv : adresse, mnémonique, texte
-        de fonction), `station`, `simuler`, `remplacer`, `forcer`."""
-        return da.importer_mnemoniques(s, projet_entier(s, ident), str(corps.get("contenu") or ""),
-                                       corps.get("station") or None, not corps.get("simuler"),
-                                       bool(corps.get("remplacer")), bool(corps.get("forcer")))
+        """Import d'une table de mnémoniques (csv) ou d'une liste d'affectation (SDF, SEQ, ASC de STEP 7). Corps :
+        `contenu` (texte) ou `contenu_base64` (octets du fichier, pour l'ASC en OEM 852), `format` (`csv`, `sdf`,
+        `seq`, `asc` ; défaut : l'extension de `nom`, sinon deviné), `nom`, `station`, `simuler`, `remplacer`, `forcer`."""
+        from tableau.db.depot_automates_liste import decoder_base64, format_de, importer_liste
+
+        contenu: str | bytes = (decoder_base64(str(corps["contenu_base64"])) if corps.get("contenu_base64")
+                                else str(corps.get("contenu") or ""))
+        fmt = corps.get("format") or format_de(corps.get("nom"), contenu)
+        if fmt == "csv":
+            return da.importer_mnemoniques(s, projet_entier(s, ident), contenu, corps.get("station") or None,
+                                           not corps.get("simuler"), bool(corps.get("remplacer")), bool(corps.get("forcer")))
+        return importer_liste(s, projet_entier(s, ident), contenu, fmt, corps.get("nom"), corps.get("station") or None,
+                              not corps.get("simuler"), bool(corps.get("remplacer")), bool(corps.get("forcer")))
+
+    @app.get("/projets/{ident}/liste_affectation")
+    def liste_affectation(ident: str, s: L, format: str = "sdf", station: str | None = None, cpu: str | None = None) -> Response:
+        """Liste d'affectation pour le logiciel d'automate : `format` `sdf`, `seq`, `asc` (STEP 7) ou `csv`, d'une
+        station (`station`) ou d'une CPU (`cpu`)."""
+        from tableau.db.depot_automates_liste import exporter_liste
+
+        p = objet(s, Projet, ident)
+        contenu = exporter_liste(p, format, station or None, cpu or None)
+        nom = f"Affectation_{p.code}{'_' + station if station else ''}.{format}"
+        return Response(contenu, media_type="text/csv" if format == "csv" else "text/plain",
+                        headers={"content-disposition": piece_jointe(nom)})
+
+    @app.post("/projets/{ident}/mnemoniques_automatiques")
+    def mnemoniques_automatiques(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Mnémoniques par suivi des cibles. Corps : `points` (ids des points ; défaut : tous, de la station
+        `station` si donnée), `format` (défaut `{nom}`), `remplacer`, `simuler`."""
+        from tableau.db.depot_automates_liste import FORMAT_MNEMONIQUE
+        from tableau.db.depot_automates_liste import mnemoniques_automatiques as auto
+
+        p = projet_entier(s, ident)
+        ids = corps.get("points") or []
+        points = [objet(s, Fonction, str(x)) for x in ids] or None
+        if points and any(f.appareil.projet_id != p.id for f in points):
+            raise refus_http(422, "api.points_projet")
+        return auto(s, p, points, corps.get("station") or None, str(corps.get("format") or FORMAT_MNEMONIQUE),
+                    bool(corps.get("remplacer")), not corps.get("simuler"))
+
+    @app.post("/projets/{ident}/deplacer_points_automate")
+    def deplacer_points_automate(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Déplace les entrées-sorties d'un point automate vers un autre (« SPS-Ein-/Ausgänge verschieben »).
+        Corps : `source`, `cible` (ids des points), `voie` (toute la voie)."""
+        from tableau.db.depot_automates_liste import deplacer_points
+
+        p = projet_entier(s, ident)
+        a, b = objet(s, Fonction, str(corps.get("source"))), objet(s, Fonction, str(corps.get("cible")))
+        if a.appareil.projet_id != p.id or b.appareil.projet_id != p.id:
+            raise refus_http(422, "api.points_projet")
+        paires = deplacer_points(s, a, b, bool(corps.get("voie")))
+        return {"paires": [{"source": x, "cible": y} for x, y in paires]}
 
     # --- implantation 2D (navigateur d'implantation) -----------------------------------------------
 

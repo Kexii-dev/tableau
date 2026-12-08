@@ -2917,3 +2917,42 @@ aide.bornier.accessoire.-bornes: "Auswahl: 1-4,7; standardmässig alle"
 aide.bornier.retirer-accessoire: "aneinanderreihbares Zubehör einer Klemme entfernen (RANG: 1 = erstes)"
 aide.bornier.commuter: "Schaltbrücke öffnen oder schliessen"
 aide.bornier.commuter.-niveau: "Etage der Klemmen"
+# --- Los B7: Zuordnungsliste, automatische symbolische Adressen, SPS-Ein-/Ausgänge verschieben ---
+refus.automates_liste.format: 'Format der Zuordnungsliste unbekannt: {format} ({liste})'
+refus.automates_liste.base64: Base64-Inhalt nicht lesbar
+refus.automates_liste.format_mnemonique: 'Format der symbolischen Adresse nicht lesbar: {fmt} (Platzhalter: {jetons})'
+refus.automates_liste.sans_voie: '{repere} hat keine Kanalbezeichnung: kanalorientiertes Verschieben braucht eine Kanalbezeichnung'
+refus.automates_liste.pas_un_point: '{repere} ist kein SPS-Ein-/Ausgang und keine SPS-Versorgung'
+refus.automates_liste.projet: die beiden Anschlüsse gehören nicht zum selben Projekt
+refus.automates_liste.type: '{a} ({sa}) und {b} ({sb}): nur ein Anschluss mit gleichem Signaltyp kann die Ein-/Ausgänge aufnehmen'
+refus.automates_liste.poles: '{a} und {b} haben nicht gleich viele Pole'
+refus.automates_liste.boite: '{repere} ist im SPS-Kasten von {carte} dargestellt: er kann nicht nach {cible} einer anderen Karte (einzeln über sein Symbol darstellen)'
+refus.automates_liste.meme_point: Quelle und Ziel sind derselbe Anschluss
+refus.automates_liste.meme_voie: Quelle und Ziel liegen im selben Kanal
+refus.automates_liste.voies: 'die beiden Kanäle haben nicht gleich viele Anschlüsse ({a} und {b})'
+cli.automate.liste.exportee: 'Zuordnungsliste exportiert: {fichier} ({octets} Bytes)'
+cli.automate.mnemoniques_auto.deja_saisi: symbolische Adresse schon eingegeben
+cli.automate.mnemoniques_auto.sans_cible: kein angeschlossenes Ziel
+cli.automate.mnemoniques_auto.vide: symbolische Adresse leer
+cli.automate.mnemoniques_auto.rien_a_changer: nichts zu ändern
+cli.automate.mnemoniques_auto.doublon: 'Konflikt: symbolische Adresse schon bei {autre}'
+cli.automate.mnemoniques_auto.bilan: '{appliques} zu schreiben, {ignores} ignoriert, {conflits} im Konflikt — '
+cli.automate.deplacer.paire: '{a} → {b}'
+aide.automate.mnemoniques.-format: "Dateiformat (Vorgabe: die Dateiendung, sonst erkannt)"
+aide.automate.liste-affectation: "Zuordnungsliste exportieren (SDF, SEQ, ASC von STEP 7, oder CSV)"
+aide.automate.liste-affectation.-format: "Dateiformat (Vorgabe: sdf)"
+aide.automate.liste-affectation.-station: "nur die Karten dieser Station"
+aide.automate.liste-affectation.-cpu: "nur die Karten dieser CPU (Station mit mehreren CPUs)"
+aide.automate.liste-affectation.-sortie: "Ausgabedatei oder -ordner (Vorgabe: der aktuelle Ordner)"
+aide.automate.mnemoniques-auto: "automatische symbolische Adressen per Zielverfolgung (BMK des angeschlossenen Sensors oder Aktors)"
+aide.automate.mnemoniques-auto.-station: "nur die Karten dieser Station"
+aide.automate.mnemoniques-auto.-format: "Format der symbolischen Adresse: {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (Vorgabe: {nom})"
+aide.automate.mnemoniques-auto.-remplacer: "eine schon eingegebene symbolische Adresse ersetzen"
+aide.automate.mnemoniques-auto.-simuler: "nur Bericht, nichts wird geschrieben"
+aide.automate.deplacer: "SPS-Ein-/Ausgänge auf einen anderen Anschluss verschieben (symbolische Adresse, Funktionstext, Darstellungen getauscht)"
+aide.automate.deplacer.-source: "Quell-SPS-Anschluss (-A1:I0)"
+aide.automate.deplacer.-cible: "Ziel-SPS-Anschluss (-A1:I5)"
+aide.automate.deplacer.-voie: "den ganzen Kanal des Quellanschlusses in den Kanal des Zielanschlusses verschieben"
+api.points_projet: die SPS-Anschlüsse müssen zum Projekt gehören
+refus.automates_liste.xlsx: 'XLSX-Import: das Extra «tableur» (openpyxl) installieren'
+refus.automates_liste.xlsx_illisible: XLSX-Datei nicht lesbar

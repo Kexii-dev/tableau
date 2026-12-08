@@ -155,6 +155,14 @@ const T = {
     delier_ports: "Délier", relier_deux_ports: "Choisir deux ports à relier", aucune_liaison_bus: "aucune liaison de bus",
     delier_confirmer: "Retirer {n} liaison(s) de bus ?", donnees_bus: "Données de bus", poles_point: "Pôles",
     poles_aide: "Pôles, séparés par des virgules ({d} : la désignation) :", format_station: "de la station", cpu: "CPU",
+    navigateur_automates: "Navigateur automate", aucun_point_automate: "aucun point automate", col_chassis: "Châssis",
+    col_emplacement: "Emplacement", col_voie: "Voie", mnemoniques_auto: "Mnémoniques automatiques",
+    format_mnemonique: "Format ({nom}, {identifiant}, {repere}, {point}, {adresse}, {carte}) :", remplacer_mnemoniques: "Remplacer les mnémoniques déjà saisis",
+    mnemoniques_auto_rapport: "{a} mnémonique(s) écrit(s), {i} ignoré(s), {c} en conflit", deplacer_es: "Déplacer les E/S",
+    point_cible: "Point cible :", toute_la_voie: "Toute la voie", es_deplacees: "{n} point(s) déplacé(s)", choisir_un_point: "Choisir un point automate",
+    aucun_point_compatible: "aucun autre point du même type de signal", format_fichier: "Format :", importer_affectation: "Importer une liste d'affectation",
+    affectation_importee: "{a} appliqué(s), {i} ignoré(s), {c} en conflit", affectation_conflits: "Conflits : rien n'est écrit. Écrire quand même ce qui s'applique ?",
+    modifier_point_automate: "Modifier le point", voie: "Voie",
     station: "Station", carte_cpu: "CPU de la station", format_station_libelle: "Format d'adresse de la station (porté par la CPU) :",
     carte_sans_station: "carte sans station", changer_article: "Changer l'article",
     echanger_conducteur: "Échanger sa connexion avec ce conducteur", conducteurs_echanges: "connexions des conducteurs {a} et {b} échangées", position_hors_article: "— gardé hors article —",
@@ -709,7 +717,7 @@ const T = {
     insertion_nouveaux: "Renuméroter si le repère est pris", pages_collees: "{n} page(s) copiée(s)", pages_deplacees: "{n} page(s) déplacée(s)",
     repere_renumerotes: "renumérotés : {l}",
     a_nouvelle_page_avant: "Nouvelle page avant…", a_nouvelle_page_apres: "Nouvelle page après…", a_exporter_pdf_structure: "PDF de la structure",
-    a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte",
+    a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte", a_automates: "Automates", a_mnemoniques_auto: "Mnémoniques automatiques…", a_deplacer_es: "Déplacer les E/S…", a_importer_affectation: "Importer une liste d'affectation…", a_exporter_affectation: "Exporter la liste d'affectation", a_modifier_point_automate: "Modifier le point…", r_un_point_automate: "choisir un point automate",
     a_placer_page: "Placer sur la page", a_placer_implantation: "Placer sur l'implantation", a_ajouter_bornes: "Ajouter des bornes…",
     a_ajouter_broches: "Ajouter des broches…", a_ajouter_points: "Ajouter des points…", a_numeroter_selection: "Numéroter les repères…",
     a_edition_masse_objets: "Modifier les appareils…", a_supprimer_appareil: "Supprimer…", a_placer_fonction: "Placer",
@@ -848,6 +856,14 @@ const T = {
     delier_ports: "Trennen", relier_deux_ports: "Zwei Ports zum Verbinden wählen", aucune_liaison_bus: "keine Busverbindung",
     delier_confirmer: "{n} Busverbindung(en) entfernen?", donnees_bus: "Busdaten", poles_point: "Pole",
     poles_aide: "Pole, durch Kommas getrennt ({d}: die Bezeichnung):", format_station: "der Station", cpu: "CPU",
+    navigateur_automates: "SPS-Navigator", aucun_point_automate: "kein SPS-Anschluss", col_chassis: "Baugruppenträger",
+    col_emplacement: "Steckplatz", col_voie: "Kanal", mnemoniques_auto: "Automatische symbolische Adressen",
+    format_mnemonique: "Format ({nom}, {identifiant}, {repere}, {point}, {adresse}, {carte}):", remplacer_mnemoniques: "Eingegebene symbolische Adressen ersetzen",
+    mnemoniques_auto_rapport: "{a} symbolische Adresse(n) geschrieben, {i} ignoriert, {c} im Konflikt", deplacer_es: "SPS-Ein-/Ausgänge verschieben",
+    point_cible: "Zielanschluss:", toute_la_voie: "Ganzer Kanal", es_deplacees: "{n} Anschluss/Anschlüsse verschoben", choisir_un_point: "Einen SPS-Anschluss wählen",
+    aucun_point_compatible: "kein anderer Anschluss mit gleichem Signaltyp", format_fichier: "Format:", importer_affectation: "Zuordnungsliste importieren",
+    affectation_importee: "{a} angewendet, {i} ignoriert, {c} im Konflikt", affectation_conflits: "Konflikte: nichts wird geschrieben. Trotzdem schreiben, was passt?",
+    modifier_point_automate: "Anschluss bearbeiten", voie: "Kanal",
     station: "Station", carte_cpu: "CPU der Station", format_station_libelle: "Adressformat der Station (von der CPU getragen):",
     carte_sans_station: "Karte ohne Station", changer_article: "Artikel tauschen",
     echanger_conducteur: "Verbindung mit dieser Ader tauschen", conducteurs_echanges: "Verbindungen der Adern {a} und {b} getauscht", position_hors_article: "— ohne Funktionsschablone behalten —",
@@ -1399,7 +1415,7 @@ const T = {
     insertion_nouveaux: "Neu nummerieren, wenn das Kennzeichen vergeben ist", pages_collees: "{n} Seite(n) kopiert", pages_deplacees: "{n} Seite(n) verschoben",
     repere_renumerotes: "neu nummeriert: {l}",
     a_nouvelle_page_avant: "Neue Seite davor…", a_nouvelle_page_apres: "Neue Seite danach…", a_exporter_pdf_structure: "PDF der Struktur",
-    a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen",
+    a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen", a_automates: "SPS", a_mnemoniques_auto: "Automatische symbolische Adressen…", a_deplacer_es: "SPS-Ein-/Ausgänge verschieben…", a_importer_affectation: "Zuordnungsliste importieren…", a_exporter_affectation: "Zuordnungsliste exportieren", a_modifier_point_automate: "Anschluss bearbeiten…", r_un_point_automate: "einen SPS-Anschluss wählen",
     a_placer_page: "Auf der Seite platzieren", a_placer_implantation: "Im Montageaufbau platzieren", a_ajouter_bornes: "Klemmen hinzufügen…",
     a_ajouter_broches: "Stifte hinzufügen…", a_ajouter_points: "Anschlüsse hinzufügen…", a_numeroter_selection: "Betriebsmittel nummerieren…",
     a_edition_masse_objets: "Betriebsmittel bearbeiten…", a_supprimer_appareil: "Löschen…", a_placer_fonction: "Platzieren",
@@ -1537,6 +1553,14 @@ const T = {
     delier_ports: "Disconnect", relier_deux_ports: "Choose two ports to connect", aucune_liaison_bus: "no bus connection",
     delier_confirmer: "Remove {n} bus connection(s)?", donnees_bus: "Bus data", poles_point: "Poles",
     poles_aide: "Poles, separated by commas ({d}: the designation):", format_station: "from the station", cpu: "CPU",
+    navigateur_automates: "PLC navigator", aucun_point_automate: "no PLC point", col_chassis: "Rack",
+    col_emplacement: "Slot", col_voie: "Channel", mnemoniques_auto: "Automatic symbolic addresses",
+    format_mnemonique: "Format ({nom}, {identifiant}, {repere}, {point}, {adresse}, {carte}):", remplacer_mnemoniques: "Replace symbolic addresses already entered",
+    mnemoniques_auto_rapport: "{a} symbolic address(es) written, {i} ignored, {c} in conflict", deplacer_es: "Move PLC inputs/outputs",
+    point_cible: "Target point:", toute_la_voie: "Whole channel", es_deplacees: "{n} point(s) moved", choisir_un_point: "Choose a PLC point",
+    aucun_point_compatible: "no other point of the same signal type", format_fichier: "Format:", importer_affectation: "Import an assignment list",
+    affectation_importee: "{a} applied, {i} ignored, {c} in conflict", affectation_conflits: "Conflicts: nothing is written. Write what applies anyway?",
+    modifier_point_automate: "Edit point", voie: "Channel",
     station: "Station", carte_cpu: "CPU of the station", format_station_libelle: "Address format of the station (carried by the CPU):",
     carte_sans_station: "card without a station", changer_article: "Change part",
     echanger_conducteur: "Exchange its connection with this conductor", conducteurs_echanges: "connections of conductors {a} and {b} exchanged", position_hors_article: "— kept without template —",
@@ -2086,7 +2110,7 @@ const T = {
     insertion_nouveaux: "Renumber if the tag is taken", pages_collees: "{n} page(s) copied", pages_deplacees: "{n} page(s) moved",
     repere_renumerotes: "renumbered: {l}",
     a_nouvelle_page_avant: "New page before…", a_nouvelle_page_apres: "New page after…", a_exporter_pdf_structure: "PDF of the structure",
-    a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card",
+    a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card", a_automates: "PLC", a_mnemoniques_auto: "Automatic symbolic addresses…", a_deplacer_es: "Move PLC inputs/outputs…", a_importer_affectation: "Import an assignment list…", a_exporter_affectation: "Export the assignment list", a_modifier_point_automate: "Edit point…", r_un_point_automate: "choose a PLC point",
     a_placer_page: "Place on the page", a_placer_implantation: "Place in the panel layout", a_ajouter_bornes: "Add terminals…",
     a_ajouter_broches: "Add pins…", a_ajouter_points: "Add points…", a_numeroter_selection: "Number device tags…",
     a_edition_masse_objets: "Edit devices…", a_supprimer_appareil: "Delete…", a_placer_fonction: "Place",
@@ -2399,6 +2423,10 @@ const ACTIONS = {
   nav_cables: { cle: "navigateur_cables", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-cables") },
   nav_fiches: { cle: "navigateur_fiches", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-fiches") },
   nav_bus: { cle: "navigateur_bus", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-bus") },
+  nav_automates: { cle: "navigateur_automates", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-automates") },
+  mnemoniques_auto: { cle: "a_mnemoniques_auto", ecriture: true, ...SANS_PROJET, faire: () => mnemoniquesAutomatiques() },
+  importer_affectation: { cle: "a_importer_affectation", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-affectation").click() },
+  exporter_affectation: { cle: "a_exporter_affectation", ...SANS_PROJET, faire: () => exporterAffectation() },
   nav_potentiels: { cle: "navigateur_potentiels", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-potentiels") },
   reinitialiser_disposition: { cle: "a_reinitialiser_disposition", faire: () => reinitialiserDisposition() },
   // Aide
@@ -2559,6 +2587,10 @@ const ACTIONS = {
                                                     faire: (o) => armerBoiteNoire(o.ap, o.f) }),
   choisir_implantation: ctx("a_choisir_implantation", { faire: (o) => choisirImplantation(o.x, o.fImpl) }),
   modifier_port_bus: ctx("a_modifier_port_bus", { ecriture: true, faire: (o) => modifierPortBus(o.ligne) }),
+  modifier_point_automate: ctx("a_modifier_point_automate", { ecriture: true, faire: (o) => modifierPointAutomate(o.ligne) }),
+  mnemoniques_auto_points: ctx("a_mnemoniques_auto", { ecriture: true, faire: (o) => mnemoniquesAutomatiques(o.ids) }),
+  deplacer_es: ctx("a_deplacer_es", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 1 && (o?.ids?.length ?? 0) <= 2,
+                                      raison: "r_un_point_automate", faire: (o) => deplacerEs(o.ids) }),
   relier_ports: ctx("a_relier_ports", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 2, raison: "r_deux_ports", faire: (o) => relierPorts(o.ids) }),
   delier_ports: ctx("a_delier_ports", { ecriture: true, faire: (o) => delierPorts(o.ids, o.lignes) }),
   borne_principale: ctx("a_borne_principale", { ecriture: true, actif: (o) => !o?.borne?.principale, raison: "r_deja_principale",
@@ -2649,11 +2681,12 @@ const MENUS = [
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
-    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|",
+    { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
-    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_potentiels"] }, "|",
+    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels"] }, "|",
     "onglet_suivant", "onglet_precedent", "fermer_onglet", "fermer_autres_onglets", "|",
     "reinitialiser_disposition"] },
   { cle: "menu_aide", entrees: ["raccourcis", "documentation", "|", "a_propos"] },
@@ -2724,6 +2757,7 @@ const MENUS_CONTEXTUELS = {
   cables: () => ["edition_masse_objets", "|", "supprimer_appareil"],
   fiche: () => ["ouvrir_fiche", "modifier_appareil", "|", ALLER_A, "|", "ajouter_broches", "|", "supprimer_appareil"],
   port_bus: () => ["modifier_port_bus", "ouvrir_automate", "|", "relier_ports", "delier_ports"],
+  point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
@@ -4579,6 +4613,7 @@ const NAVIGATEURS = [
   { details: "#nav-cables", charger: () => afficherCables() },
   { details: "#nav-fiches", charger: () => afficherFiches() },
   { details: "#nav-bus", charger: () => afficherBus() },
+  { details: "#nav-automates", charger: () => afficherAutomates() },
   { details: "#nav-potentiels", charger: () => afficherPotentiels() },
 ];
 
@@ -4962,6 +4997,141 @@ async function afficherBus() {
       { texte: t("delier_ports"), ecriture: true, faire: (ids) => delierPorts(ids, lignes) },
     ],
   });
+}
+
+// Navigateur automate (navigateur « SPS » d'EPLAN et dialogue « Adressen / Zuordnungslisten ») : un point automate
+// par ligne, toutes les cartes de toutes les CPU du projet ; trier par carte, adresse, voie ou châssis donne les vues
+// d'EPLAN (par repère, par adresse, par voie, par châssis). Double-clic : saisie du point (adresse, mnémonique, texte,
+// voie). Sur la sélection : mnémoniques automatiques (suivi des cibles), déplacer les E/S vers un autre point
+// (« SPS-Ein-/Ausgänge verschieben » : mnémonique, texte et représentations échangés, l'adresse reste au point),
+// liste d'affectation importée ou exportée (SDF, SEQ, ASC de STEP 7, csv).
+async function afficherAutomates() {
+  const r = await chargerListe(`/projets/${etat.projet}/automates`);
+  if (!r) { $("#automates-liste").replaceChildren(); return; }
+  const lignes = [];
+  for (const c of r) {
+    for (const pt of c.points) {
+      lignes.push({ ...pt, carte: c.repere, carte_id: c.id, station: c.station, chassis: c.chassis, emplacement: c.emplacement,
+                    cpu: c.nom_cpu ?? (c.traitee_par ?? []).join(", ") });
+    }
+  }
+  etat.pointsAutomate = lignes;
+  const lienCarte = (l, td) => {
+    const s = document.createElement("span");
+    s.className = "repere";
+    s.textContent = l.carte;
+    s.onclick = () => ouvrirAutomate(l.carte_id);
+    td.append(s);
+  };
+  vueListe({
+    nav: "automates", hote: $("#automates-liste"), lignes, id: (l) => l.id, vide: "aucun_point_automate",
+    ouvrir: (l) => etat.ecriture && modifierPointAutomate(l), classe: (l) => (l.representations ? "" : "libre"),
+    menu: (choisis, l) => ({ type: "point_automate", objet: { type: "point_automate", ligne: l, ids: choisis.map((x) => x.id), carte: l.carte_id,
+                             entete: { titre: choisis.length > 1 ? t("n_objets", { n: choisis.length }) : l.repere,
+                                       sous: [l.adresse, l.mnemonique].filter(Boolean).join(" · "), mono: choisis.length < 2 } } }),
+    colonnes: [
+      colonne("station", t("station"), (l) => l.station ?? ""),
+      colonne("cpu", t("cpu"), (l) => l.cpu ?? "", { defaut: false }),
+      colonne("chassis", t("col_chassis"), (l) => l.chassis ?? ""),
+      colonne("emplacement", t("col_emplacement"), (l) => l.emplacement ?? ""),
+      colonne("carte", t("col_carte"), (l) => l.carte, { rendu: lienCarte }),
+      colonne("point", t("point"), (l) => l.point ?? ""),
+      colonne("type", t("signal"), (l) => l.type ?? ""),
+      colonne("adresse", t("adresse"), (l) => l.adresse ?? ""),
+      colonne("mnemonique", t("mnemonique"), (l) => l.mnemonique ?? ""),
+      colonne("texte", t("texte_fonction"), (l) => l.texte ?? ""),
+      colonne("voie", t("col_voie"), (l) => l.voie ?? ""),
+      colonne("cibles", t("raccordement"), (l) => l.cibles.join(", ")),
+      colonne("pages", t("col_pages"), (l) => l.pages.join(" "), { defaut: false }),
+    ],
+    actions: [
+      { texte: t("mnemoniques_auto"), ecriture: true, faire: (ids) => mnemoniquesAutomatiques(ids) },
+      { texte: t("deplacer_es"), ecriture: true, faire: (ids) => deplacerEs(ids) },
+    ],
+  });
+}
+
+/** Saisie d'un point automate depuis le navigateur : adresse, mnémonique, texte de fonction, voie. */
+async function modifierPointAutomate(l) {
+  const v = await saisir({ titre: `${t("modifier_point_automate")} ${l.repere}`, champs: [
+    { nom: "adresse", libelle: t("adresse"), valeur: l.adresse ?? "" },
+    { nom: "mnemonique", libelle: t("mnemonique"), valeur: l.mnemonique ?? "" },
+    { nom: "texte", libelle: t("texte_fonction"), valeur: l.texte ?? "" },
+    { nom: "voie", libelle: t("voie"), valeur: l.voie ?? "" }] });
+  if (v === null) return;
+  if (await ecrire(`/points_automate/${l.id}`, "PATCH", v)) await afficherAutomates();
+}
+
+/** Mnémoniques par suivi des cibles (EPLAN : symbolische Adresse automatisch) : des points choisis, sinon de tous. */
+async function mnemoniquesAutomatiques(ids = []) {
+  const jetons = Object.fromEntries(["nom", "identifiant", "repere", "point", "adresse", "carte"].map((k) => [k, `{${k}}`]));
+  const v = await saisir({ titre: t("mnemoniques_auto"), champs: [
+    { nom: "format", libelle: t("format_mnemonique", jetons), valeur: lireMemo("tableau.format_mnemonique") || "{nom}", requis: true },
+    { nom: "remplacer", libelle: t("remplacer_mnemoniques"), type: "case", valeur: false }] });
+  if (v === null) return;
+  ecrireMemo("tableau.format_mnemonique", v.format);
+  const r = await ecrire(`/projets/${etat.projet}/mnemoniques_automatiques`, "POST",
+                         { points: ids, format: v.format, remplacer: !!v.remplacer });
+  if (!r) return;
+  message(() => t("mnemoniques_auto_rapport", { a: r.appliques.length, i: r.ignores.length, c: r.conflits.length })
+    + (r.conflits.length ? `\n${r.conflits.map((c) => `${c.point}${dp()}${c.mnemonique} (${c.autre})`).join("\n")}` : ""), r.conflits.length > 0);
+  await afficherAutomates();
+  if ($("#automate").open) await afficherAutomate();
+}
+
+/** Déplacer les E/S (« SPS-Ein-/Ausgänge verschieben ») : deux points choisis s'échangent ; un seul, la cible se choisit
+ *  parmi les points de même type de signal (toute la voie au choix). */
+async function deplacerEs(ids) {
+  const points = etat.pointsAutomate || [];
+  const source = points.find((p) => p.id === ids[0]);
+  if (!source) { message(() => t("choisir_un_point"), true); return; }
+  let cible = ids[1];
+  let voie = false;
+  if (!cible) {
+    const options = points.filter((p) => p.id !== source.id && p.type === source.type)
+      .map((p) => ({ valeur: p.id, libelle: `${p.repere}${p.adresse ? " " + p.adresse : ""}${p.mnemonique ? " · " + p.mnemonique : ""}` }));
+    if (!options.length) { message(() => t("aucun_point_compatible"), true); return; }
+    const v = await saisir({ titre: `${t("deplacer_es")} ${source.repere}`, champs: [
+      { nom: "cible", libelle: t("point_cible"), type: "liste", valeur: options[0].valeur, options },
+      { nom: "voie", libelle: t("toute_la_voie"), type: "case", valeur: false }] });
+    if (v === null) return;
+    cible = v.cible;
+    voie = !!v.voie;
+  }
+  const r = await ecrire(`/projets/${etat.projet}/deplacer_points_automate`, "POST", { source: source.id, cible, voie });
+  if (!r) return;
+  message(() => t("es_deplacees", { n: r.paires.length }));
+  await recharger();
+}
+
+/** Liste d'affectation pour le logiciel d'automate : SDF, SEQ, ASC (STEP 7) ou csv, du projet entier. */
+async function exporterAffectation() {
+  const v = await saisir({ titre: t("a_exporter_affectation"), champs: [
+    { nom: "format", libelle: t("format_fichier"), type: "liste", valeur: lireMemo("tableau.format_affectation") || "sdf",
+      options: ["sdf", "seq", "asc", "csv"].map((x) => ({ valeur: x, libelle: x.toUpperCase() })) }] });
+  if (v === null) return;
+  ecrireMemo("tableau.format_affectation", v.format);
+  window.location.href = `/projets/${etat.projet}/liste_affectation?format=${v.format}`;
+}
+
+/** Import (synchronisation) d'une liste d'affectation : rapprochement par adresse ; la simulation montre d'abord le
+ *  rapport, les conflits demandent confirmation (écrire ce qui s'applique). */
+async function importerAffectation(fichier) {
+  if (!etat.projet || !fichier) return;
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const octets = new Uint8Array(await fichier.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < octets.length; i += 0x8000) bin += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+  const corps = { contenu_base64: btoa(bin), nom: fichier.name };
+  let r;
+  try { r = await api(`/projets/${etat.projet}/mnemoniques`, { method: "POST", body: { ...corps, simuler: true } }); }
+  catch (e) { message(e.message, true); return; }
+  const bilan = t("affectation_importee", { a: r.appliques.length, i: r.ignores.length, c: r.conflits.length });
+  if (!r.appliques.length) { message(bilan, r.conflits.length > 0); return; }
+  const details = r.conflits.map((c) => `${c.adresse || "-"}${dp()}${c.motif}`).join("\n");
+  if (!(await confirmer(r.conflits.length ? `${bilan}\n${details}\n${t("affectation_conflits")}` : bilan))) return;
+  const fin = await ecrire(`/projets/${etat.projet}/mnemoniques`, "POST", { ...corps, forcer: true });
+  if (fin) { message(() => t("affectation_importee", { a: fin.appliques.length, i: fin.ignores.length, c: fin.conflits.length })); await recharger(); }
 }
 
 /** Libellé d'un système de bus (« PROFINET »), comme dans la saisie ; à défaut son code. */
@@ -14188,6 +14358,7 @@ $("#com-filtre").onchange = () => afficherListeCommentaires();
 // Adresse #projet=…&page=… changée à la main (barre d'adresse, lien collé, retour du navigateur) : suivie aussitôt.
 window.addEventListener("hashchange", suivreAdresse);
 $("#fichier-xml").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; fusionnerXml(f); };
+$("#fichier-affectation").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; importerAffectation(f); };
 $("#connexion-formulaire").onsubmit = seConnecter;
 $("#connexion").oncancel = (ev) => ev.preventDefault();
 $("#connexion-oidc").onclick = connexionOidc;

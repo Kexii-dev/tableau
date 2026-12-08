@@ -98,7 +98,8 @@ Optionen stehen in `--help`.
 | `automate ajouter`, `regler`, `changer-article` | die SPS-Karten |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, Stationen und Bustopologie |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | Anschlüsse, Adressen, E/A-Liste |
-| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV, oder Zuordnungsliste SDF, SEQ, ASC |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | Zuordnungsliste für das SPS-Programm; symbolische Adressen per Zielverfolgung; SPS-Ein-/Ausgänge verschieben |
 
 ### Aufbau und Fertigung {#implantation-et-fabrication}
 

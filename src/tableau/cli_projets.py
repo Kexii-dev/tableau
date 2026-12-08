@@ -370,7 +370,15 @@ rapports, API.
                                          cartes et points avec adresse, mnémonique, texte de fonction et bus)
     tableau automate mnemoniques PROFIL PROJET FICHIER.csv [--station A] [--simuler] [--remplacer] [--forcer]
                                         (table de mnémoniques du logiciel d'automate : adresse → mnémonique et
-                                         texte de fonction ; rapport appliqué / ignoré / conflit)
+                                         texte de fonction ; rapport appliqué / ignoré / conflit ; aussi SDF, SEQ,
+                                         ASC de STEP 7 : --format, défaut l'extension)
+    tableau automate liste-affectation PROFIL PROJET [--format sdf|seq|asc|csv] [--station A] [--cpu C] [--sortie F]
+                                        (liste d'affectation pour le logiciel d'automate)
+    tableau automate mnemoniques-auto PROFIL PROJET [--station A] [--format "{nom}"] [--remplacer] [--simuler]
+                                        (mnémoniques par suivi des cibles : repère du capteur ou de l'actionneur)
+    tableau automate deplacer PROFIL PROJET SOURCE CIBLE [--voie]
+                                        (déplacer des entrées-sorties : mnémonique, texte et représentations
+                                         échangés entre deux points, ou deux voies)
     tableau automate importer-aml PROFIL PROJET FICHIER.aml [--station A] [--simuler] [--changer-articles]
                                         (import AutomationML, comme EPLAN : mise à jour par repère, cartes et
                                          points absents créés, rien supprimé ; rien d'écrit en cas de conflit ;
@@ -3523,9 +3531,15 @@ def cmd_automate_mnemoniques(session, args) -> int:
 
     from tableau.db.depot_automates import importer_mnemoniques
 
+    from tableau.db.depot_automates_liste import format_de, importer_liste
+
     p = _projet(session, args)
-    rapport = importer_mnemoniques(session, p, Path(args.fichier).read_bytes(), args.station, not args.simuler,
-                                   args.remplacer, args.forcer)
+    contenu = Path(args.fichier).read_bytes()
+    if (args.format or format_de(args.fichier, contenu)) == "csv":
+        rapport = importer_mnemoniques(session, p, contenu, args.station, not args.simuler, args.remplacer, args.forcer)
+    else:  # liste d'affectation SDF, SEQ, ASC (STEP 7)
+        rapport = importer_liste(session, p, contenu, args.format, args.fichier, args.station, not args.simuler,
+                                 args.remplacer, args.forcer)
     for cle, titre in (("appliques", msg("cli.automate.mnemoniques.applique")), ("conflits", msg("cli.automate.changer_article.conflit")),
                        ("ignores", msg("cli.automate.mnemoniques.ignore"))):
         for x in rapport[cle]:
@@ -3535,6 +3549,53 @@ def cmd_automate_mnemoniques(session, args) -> int:
     print(tr("cli.automate.mnemoniques.bilan", lignes=rapport["lignes"], appliques=len(rapport["appliques"]), ignores=len(rapport["ignores"]),
              conflits=len(rapport["conflits"])) + _ecrit(rapport["ecrit"]))
     return 0 if rapport["ecrit"] or not rapport["conflits"] else 1
+
+
+@_ecrire
+def cmd_automate_liste_affectation(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_automates_liste import exporter_liste
+
+    p = _projet(session, args)
+    contenu = exporter_liste(p, args.format, args.station, args.cpu)
+    chemin = Path(args.sortie or ".")
+    if chemin.is_dir():
+        chemin = chemin / f"Affectation_{p.code}{'_' + args.station if args.station else ''}.{args.format}"
+    chemin.write_bytes(contenu)
+    print(tr("cli.automate.liste.exportee", fichier=chemin, octets=len(contenu)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_mnemoniques_auto(session, args) -> int:
+    from tableau.db.depot_automates_liste import FORMAT_MNEMONIQUE, mnemoniques_automatiques
+
+    p = _projet(session, args)
+    r = mnemoniques_automatiques(session, p, station=args.station, format=args.format or FORMAT_MNEMONIQUE,
+                                 remplacer=args.remplacer, appliquer=not args.simuler)
+    for x in r["appliques"]:
+        print(f"  {x['point']:<24} → {x['mnemonique']:<20} ({x['cible']})")
+    motifs = {"deja_saisi": msg("cli.automate.mnemoniques_auto.deja_saisi"), "sans_cible": msg("cli.automate.mnemoniques_auto.sans_cible"),
+              "vide": msg("cli.automate.mnemoniques_auto.vide"), "rien_a_changer": msg("cli.automate.mnemoniques_auto.rien_a_changer")}
+    for x in r["conflits"]:
+        print(f"  {x['point']:<24} {tr('cli.automate.mnemoniques_auto.doublon', autre=x['autre'])}")
+    for x in r["ignores"]:
+        print(f"  {x['point']:<24} {traduit(motifs[x['motif']])}")
+    print(tr("cli.automate.mnemoniques_auto.bilan", appliques=len(r["appliques"]), ignores=len(r["ignores"]),
+             conflits=len(r["conflits"])) + _ecrit(r["ecrit"]))
+    return 0
+
+
+@_ecrire
+def cmd_automate_deplacer(session, args) -> int:
+    from tableau.db.depot_automates import point_automate_par_repere
+    from tableau.db.depot_automates_liste import deplacer_points
+
+    p = _projet(session, args)
+    for a, b in deplacer_points(session, point_automate_par_repere(p, args.source), point_automate_par_repere(p, args.cible), args.voie):
+        print(tr("cli.automate.deplacer.paire", a=a, b=b))
+    return 0
 
 
 @_ecrire
@@ -5417,7 +5478,31 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
     x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
     x.add_argument("--forcer", action="store_true", help="écrire ce qui s'applique malgré les conflits")
+    x.add_argument("--format", choices=("csv", "sdf", "seq", "asc", "xlsx"), help="format du fichier (défaut : son extension, sinon deviné)")
     x.set_defaults(fn=cmd_automate_mnemoniques, ecrit=True)
+    x = au.add_parser("liste-affectation", help="exporter la liste d'affectation (SDF, SEQ, ASC de STEP 7, ou csv)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--format", choices=("sdf", "seq", "asc", "csv"), default="sdf", help="format du fichier (défaut : sdf)")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--cpu", help="seulement les cartes de cette CPU (station à plusieurs CPU)")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.set_defaults(fn=cmd_automate_liste_affectation)
+    x = au.add_parser("mnemoniques-auto", help="mnémoniques automatiques par suivi des cibles (repère du capteur ou de l'actionneur raccordé)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--format", help="format du mnémonique : {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (défaut : {nom})")
+    x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_automate_mnemoniques_auto, ecrit=True)
+    x = au.add_parser("deplacer", help="déplacer les entrées-sorties d'un point automate vers un autre (mnémonique, texte, représentations échangés)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("source", help="point automate source (-A1:I0)")
+    x.add_argument("cible", help="point automate cible (-A1:I5)")
+    x.add_argument("--voie", action="store_true", help="déplacer toute la voie du point source vers la voie du point cible")
+    x.set_defaults(fn=cmd_automate_deplacer, ecrit=True)
     x = au.add_parser("importer-aml", help="importer la configuration automate d'un fichier AutomationML (mise à jour "
                       "par repère, cartes et points absents créés, rien supprimé)")
     x.add_argument("profil")

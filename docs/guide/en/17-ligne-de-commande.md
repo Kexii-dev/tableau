@@ -98,7 +98,8 @@ option are in `--help`.
 | `automate ajouter`, `regler`, `changer-article` | PLC cards |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations and bus topology |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, addresses, list of inputs and outputs |
-| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML exchange; symbolic address table as CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML exchange; symbolic address table as CSV, or SDF, SEQ, ASC assignment list |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | assignment list for the PLC software; symbolic addresses by target tracking; move PLC inputs/outputs |
 
 ### Panel layout and manufacturing {#implantation-et-fabrication}
 

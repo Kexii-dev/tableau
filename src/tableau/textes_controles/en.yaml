@@ -2917,3 +2917,42 @@ aide.bornier.accessoire.-bornes: "selection: 1-4,7; all by default"
 aide.bornier.retirer-accessoire: "remove an alignable accessory from a terminal (RANG: 1 = first)"
 aide.bornier.commuter: "open or close a switching jumper"
 aide.bornier.commuter.-niveau: "level of the terminals"
+# --- batch B7: assignment list, automatic symbolic addresses, move PLC inputs and outputs ---
+refus.automates_liste.format: 'unknown assignment list format: {format} ({liste})'
+refus.automates_liste.base64: unreadable base64 content
+refus.automates_liste.format_mnemonique: 'unreadable symbolic address format: {fmt} (tokens: {jetons})'
+refus.automates_liste.sans_voie: '{repere} has no channel: moving by channel needs a channel designation'
+refus.automates_liste.pas_un_point: '{repere} is not a PLC input, output or supply point'
+refus.automates_liste.projet: the two points are not in the same project
+refus.automates_liste.type: '{a} ({sa}) and {b} ({sb}): only a point of the same signal type can take the inputs and outputs'
+refus.automates_liste.poles: '{a} and {b} do not have the same number of poles'
+refus.automates_liste.boite: '{repere} is drawn in the PLC box of {carte}: it cannot go to {cible} on another card (draw it alone, with its symbol)'
+refus.automates_liste.meme_point: source and target are the same point
+refus.automates_liste.meme_voie: source and target are in the same channel
+refus.automates_liste.voies: 'the two channels do not have as many points ({a} and {b})'
+cli.automate.liste.exportee: 'assignment list exported: {fichier} ({octets} bytes)'
+cli.automate.mnemoniques_auto.deja_saisi: symbolic address already entered
+cli.automate.mnemoniques_auto.sans_cible: no connected target
+cli.automate.mnemoniques_auto.vide: empty symbolic address
+cli.automate.mnemoniques_auto.rien_a_changer: nothing to change
+cli.automate.mnemoniques_auto.doublon: 'conflict: symbolic address already used by {autre}'
+cli.automate.mnemoniques_auto.bilan: '{appliques} to write, {ignores} ignored, {conflits} in conflict — '
+cli.automate.deplacer.paire: '{a} → {b}'
+aide.automate.mnemoniques.-format: "file format (default: its extension, otherwise guessed)"
+aide.automate.liste-affectation: "export the assignment list (STEP 7 SDF, SEQ, ASC, or CSV)"
+aide.automate.liste-affectation.-format: "file format (default: sdf)"
+aide.automate.liste-affectation.-station: "only the cards of this station"
+aide.automate.liste-affectation.-cpu: "only the cards of this CPU (station with several CPUs)"
+aide.automate.liste-affectation.-sortie: "output file or folder (default: the current folder)"
+aide.automate.mnemoniques-auto: "automatic symbolic addresses by target tracking (tag of the connected sensor or actuator)"
+aide.automate.mnemoniques-auto.-station: "only the cards of this station"
+aide.automate.mnemoniques-auto.-format: "symbolic address format: {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (default: {nom})"
+aide.automate.mnemoniques-auto.-remplacer: "replace a symbolic address already entered"
+aide.automate.mnemoniques-auto.-simuler: "report only, nothing is written"
+aide.automate.deplacer: "move the inputs and outputs of a PLC point to another one (symbolic address, text, representations swapped)"
+aide.automate.deplacer.-source: "source PLC point (-A1:I0)"
+aide.automate.deplacer.-cible: "target PLC point (-A1:I5)"
+aide.automate.deplacer.-voie: "move the whole channel of the source point to the channel of the target point"
+api.points_projet: the PLC points must belong to the project
+refus.automates_liste.xlsx: 'xlsx import: install the "tableur" extra (openpyxl)'
+refus.automates_liste.xlsx_illisible: unreadable xlsx file
