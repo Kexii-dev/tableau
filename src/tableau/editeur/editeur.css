@@ -651,6 +651,15 @@ svg .reperes-aimant text { fill: var(--aimant); stroke: var(--papier); paint-ord
 /* Dégagements de montage : couche masquable (Affichage › Dégagements de montage), tireté de l'appareil à poser,
    empiètement d'un dégagement pendant la pose ou le déplacement (comme la vérification de collision d'EPLAN) */
 svg g.impl g.degagements[hidden] { display: none; }
+/* Densité de puissance (Affichage › Densité de puissance) : cinq niveaux, du vert au rouge, sous le contour des appareils */
+svg g.impl g.densite-puissance[hidden] { display: none; }
+svg g.impl g.densite-puissance { pointer-events: none; }
+svg g.impl g.densite-puissance rect { fill-opacity: .55; stroke: none; }
+svg g.impl g.densite-puissance .niveau-1 { fill: #2e8b57; }
+svg g.impl g.densite-puissance .niveau-2 { fill: #9acd32; }
+svg g.impl g.densite-puissance .niveau-3 { fill: #f0c419; }
+svg g.impl g.densite-puissance .niveau-4 { fill: #f08a24; }
+svg g.impl g.densite-puissance .niveau-5 { fill: #d7261e; }
 svg .fantome .fantome-degagement { fill: none; }
 svg .reperes-aimant rect.empietement { fill: none; stroke: var(--erreur); }
 svg .fantome.fantome-implantation rect { fill: var(--selection); fill-opacity: .08; }

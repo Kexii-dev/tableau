@@ -3047,6 +3047,7 @@ refus.thermique.armoire: '{designation}: thermal settings belong to an enclosure
 refus.thermique.installation: 'unknown installation « {valeur} »: {liste}'
 refus.thermique.champ: 'thermal settings: name a mounting location (--lieu {lieu}) with an enclosure placed in the front view ({n} location(s) found)'
 implantation.thermique: 'enclosure {armoire}: {t_int} °C expected inside ({t_int_max} °C permitted) for {puissance} W dissipated; plan cooling of {refroidissement} W'
+implantation.thermique_repartition: 'enclosure {armoire}: unequal dissipation layout, {haut} W in the upper half against {bas} W in the lower half (dissipation centre {centre} mm above the bottom); rearrange devices or add air guidance'
 thermique.installation.libre: 'single, free-standing on all sides'
 thermique.installation.mural: 'single, wall-mounted'
 thermique.installation.extremite_libre: 'first or last of a row, free-standing'
@@ -3059,6 +3060,8 @@ cli.implantation.thermique.echauffement: '  A = {surface} m², temperature rise 
 cli.implantation.thermique.sans_dimensions: '  temperature rise not calculated: the enclosure has no part with width, height and depth'
 cli.implantation.thermique.sans_valeur: '  placed without power dissipation (P_dissipee): {liste}'
 cli.implantation.thermique.appareil: '  {repere} {article}: {p} W × {quantite} × {facteur} = {puissance} W'
+cli.implantation.thermique.densite: '  hot spot: {repere}, {densite} W/dm²'
+cli.implantation.thermique.repartition: '  upper half {haut} W, lower half {bas} W; dissipation centre {centre} mm above the bottom'
 aide.implantation.thermique: "thermal design: power dissipation and temperature rise of each enclosure"
 aide.implantation.thermique.-lieu: "mounting location (+S01): the only one shown, the one the settings apply to"
 aide.implantation.thermique.-installation: "installation of the enclosure (IEC/TR 60890); empty: free-standing"

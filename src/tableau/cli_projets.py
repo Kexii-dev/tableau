@@ -1808,6 +1808,11 @@ def cmd_implantation_thermique(session, args) -> int:
             print(tr("cli.implantation.thermique.sans_dimensions"))
         if b["sans_valeur"]:
             print(tr("cli.implantation.thermique.sans_valeur", liste=", ".join(b["sans_valeur"])))
+        if b["point_chaud"]:  # densité de puissance (« Verlustleistungsdichte ») : le point chaud
+            print(tr("cli.implantation.thermique.densite", repere=b["point_chaud"], densite=Nombre(b["densite_max"])))
+        if (rep := b["repartition"]) is not None:  # répartition haut / bas des pertes
+            print(tr("cli.implantation.thermique.repartition", haut=Nombre(rep["haut"]), bas=Nombre(rep["bas"]),
+                     centre=Nombre(rep["centre"])))
         if args.detail:
             for a in b["appareils"]:
                 print(tr("cli.implantation.thermique.appareil", repere=a["repere"], article=a["article"], p=Nombre(a["p_unitaire"]),

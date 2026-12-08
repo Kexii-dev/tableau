@@ -329,6 +329,9 @@ const T = {
     th_champ: "{l} · armoire {a} : {p} W dissipés par {n} appareil(s)", th_echauffement: "A = {s} m² · échauffement {dt} K : {ti} °C dedans pour {te} °C dehors ({tm} °C admis)",
     th_refroidir: "Refroidissement à prévoir : {q} W", th_sans_dims: "Échauffement non calculé : l'armoire n'a pas d'article avec largeur, hauteur et profondeur.",
     th_sans_valeur: "Placés sans puissance dissipée : {l}", th_appareil: "  {r} : {p} W × {q} × {f} = {w} W", th_aucun: "Aucune page d'implantation dans le projet.",
+    th_densite: "Point chaud : {r}, {d} W/dm²", th_repartition: "Moitié haute {h} W, moitié basse {b} W ; centre de dissipation à {c} mm du bas",
+    th_desequilibre: "Pertes mal réparties : déplacer des appareils ou guider l'air.",
+    densite_puissance: "Densité de puissance", densite_puissance_titre: "Colorer les appareils placés selon leur puissance dissipée par surface (cinq niveaux, du vert au rouge ; affichage de l'éditeur, pas imprimé)",
     simultaneite_titre: "Facteur de simultanéité {r}", simultaneite_libelle: "Facteur (0 à 1 ; vide : celui de l'armoire) :",
     a_importer_appareils: "Appareils d'un tableur…", ia_titre: "Importer des appareils ({f})",
     ia_aide: "{n} ligne(s). Affecter chaque champ du fichier à une propriété : le repère est obligatoire, l'article donne les fonctions. Les appareils créés sont non placés.",
@@ -1061,6 +1064,9 @@ const T = {
     th_champ: "{l} · Schaltschrank {a}: {p} W Verlustleistung von {n} Betriebsmittel(n)", th_echauffement: "A = {s} m² · Erwärmung {dt} K: {ti} °C innen bei {te} °C aussen ({tm} °C zulässig)",
     th_refroidir: "Kühlleistung vorsehen: {q} W", th_sans_dims: "Erwärmung nicht berechnet: der Schaltschrank hat keinen Artikel mit Breite, Höhe und Tiefe.",
     th_sans_valeur: "Platziert ohne Verlustleistung: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "Keine Aufbauseite im Projekt.",
+    th_densite: "Hotspot: {r}, {d} W/dm²", th_repartition: "Obere Hälfte {h} W, untere Hälfte {b} W; Verlustleistungsschwerpunkt {c} mm über dem Boden",
+    th_desequilibre: "Ungleiche Verlustleistungsverteilung: Betriebsmittel umplatzieren oder Luftführung vorsehen.",
+    densite_puissance: "Verlustleistungsdichte", densite_puissance_titre: "Die platzierten Betriebsmittel nach ihrer Verlustleistung je Fläche einfärben (fünf Stufen, von grün bis rot; nur im Editor, nicht gedruckt)",
     simultaneite_titre: "Gleichzeitigkeitsfaktor {r}", simultaneite_libelle: "Faktor (0 bis 1; leer: der des Schaltschranks):",
     a_importer_appareils: "Betriebsmittel aus einer Tabelle…", ia_titre: "Betriebsmittel importieren ({f})",
     ia_aide: "{n} Zeile(n). Jedes Feld der Datei einer Eigenschaft zuordnen: das BMK ist Pflicht, der Artikel gibt die Funktionen. Die erzeugten Betriebsmittel sind unplatziert.",
@@ -1794,6 +1800,9 @@ const T = {
     th_champ: "{l} · enclosure {a}: {p} W dissipated by {n} device(s)", th_echauffement: "A = {s} m² · temperature rise {dt} K: {ti} °C inside for {te} °C outside ({tm} °C permitted)",
     th_refroidir: "Plan cooling of {q} W", th_sans_dims: "Temperature rise not calculated: the enclosure has no part with width, height and depth.",
     th_sans_valeur: "Placed without power dissipation: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "No panel layout page in the project.",
+    th_densite: "Hot spot: {r}, {d} W/dm²", th_repartition: "Upper half {h} W, lower half {b} W; dissipation centre {c} mm above the bottom",
+    th_desequilibre: "Unequal dissipation layout: rearrange devices or add air guidance.",
+    densite_puissance: "Power dissipation density", densite_puissance_titre: "Colour the placed devices by their power dissipation per area (five levels, green to red; editor display, not printed)",
     simultaneite_titre: "Simultaneity factor {r}", simultaneite_libelle: "Factor (0 to 1; empty: that of the enclosure):",
     a_importer_appareils: "Devices from a spreadsheet…", ia_titre: "Import devices ({f})",
     ia_aide: "{n} row(s). Assign each field of the file to a property: the device tag is required, the part gives the functions. Created devices are unplaced.",
@@ -2433,6 +2442,8 @@ const ACTIONS = {
                  faire: () => basculerTracesPage() },
   degagements: { cle: "degagements_montage", titre: "degagements_montage_titre", ...IMPLANTATION, coche: () => etat.degagements,
                  faire: () => basculerDegagements() },
+  densite_puissance: { cle: "densite_puissance", titre: "densite_puissance_titre", ...IMPLANTATION, coche: () => etat.densite,
+                       faire: () => basculerDensite() },
   vue_3d: { cle: "a_vue_3d", court: "vue_3d", icone: "vue_3d", ...IMPLANTATION, faire: () => ouvrirVue3d() },
   page_precedente: { cle: "a_page_precedente", touche: "PageUp", actif: () => indicePage() > 0, raison: "r_premiere_page",
                      faire: () => changerPage(-1) },
@@ -2811,7 +2822,7 @@ const MENUS = [
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
     "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
-    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "vue_3d", "usinages", "|",
+    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "densite_puissance", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
@@ -3035,6 +3046,7 @@ const etat = {
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,
   cable: null, debutCable: null, fiche: null, automate: null, implantation: null, aPlacer: null, vue3d: null, dessin: null,
   selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1", degagements: lireMemo("tableau.degagements") !== "0",
+  densite: lireMemo("tableau.densite") === "1",
 };
 const $ = (s) => document.querySelector(s);
 const t = (cle, v = {}) => (T[etat.langue][cle] ?? T.fr[cle] ?? cle).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -11699,6 +11711,15 @@ function basculerDegagements() {
 
 function appliquerDegagements() {
   svg()?.querySelector("g.impl g.degagements")?.toggleAttribute("hidden", !etat.degagements);
+  svg()?.querySelector("g.impl g.densite-puissance")?.toggleAttribute("hidden", !etat.densite);
+}
+
+/** Affichage › Densité de puissance (page d'implantation ; vue thermique « Verlustleistungsdichte » d'EPLAN) : la couche
+ *  `g.densite-puissance` (appareils colorés en cinq niveaux) montrée ou cachée, retenu par navigateur web ; cachée par défaut. */
+function basculerDensite() {
+  etat.densite = !etat.densite;
+  ecrireMemo("tableau.densite", etat.densite ? "1" : "0");
+  appliquerDegagements();
 }
 
 /** Dégagements de montage d'un appareil placé : propres au placement (vus de face avant rotation), ou ceux de l'article
@@ -11749,6 +11770,11 @@ function texteBilanThermique(b, detail = true) {
     if (b.refroidissement > 0) l.push(t("th_refroidir", { q: n(b.refroidissement) }));
   } else l.push(t("th_sans_dims"));
   if (b.sans_valeur.length) l.push(t("th_sans_valeur", { l: b.sans_valeur.join(", ") }));
+  if (b.point_chaud) l.push(t("th_densite", { r: b.point_chaud, d: n(b.densite_max) }));
+  if (b.repartition) {
+    l.push(t("th_repartition", { h: n(b.repartition.haut), b: n(b.repartition.bas), c: n(b.repartition.centre) }));
+    if (b.repartition.desequilibre) l.push(t("th_desequilibre"));
+  }
   if (detail) for (const a of b.appareils) l.push(t("th_appareil", { r: a.repere, p: n(a.p_unitaire), q: n(a.quantite), f: n(a.facteur), w: n(a.puissance) }));
   return l.join("\n");
 }

@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 217 | 67 | 44 | 56 | 49 | 1 | 0 | 8 | 92 |
+| 217 | 70 | 43 | 54 | 49 | 1 | 0 | 8 | 92 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -81,7 +81,6 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-127 | Échelle, rotation, épaisseur, figé | échelle de page | ◐ | C | manque : échelle automatique, vue figée |
 | E-16-130 | Schémas d'étiquetage dans les vues | repère écrit au centre de l'appareil | ◐ | C | `rendu.py` `_appareil_place` ; manque : propriétés au choix par fonction |
 | E-16-131 | Schéma de sélection du contenu d'une vue | absent | ❌ | C |  |
-| E-16-133 | Cotation automatique | option « cotes » de la page : objets, et (lot B2, 08/12) cote chaînée des appareils de chaque rail, reprise après chaque vide ; plan de perçage coté | ◐ | B | `schemas/rendu.py` `_cotes`, `_cotes_rail`, `exports/usinage.py` ; manque : appareils hors rail, schémas de cotation réglables (points mesurés) |
 | E-16-134 | Schéma de cotation automatique | absent | ❌ | C |  |
 | E-16-135 | Pages de vues générées automatiquement | absent | ❌ | C |  |
 | E-16-136 | Propriétés des modèles de génération | absent | ❌ | C | lié à E-16-135 |
@@ -113,9 +112,7 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-184 | Importer un espace de conception | absent | ❌ | C |  |
 | E-16-185 | Définir les objets à l'import | absent | ❌ | C |  |
 | E-16-186 | Exporter un espace de conception | absent | ❌ | C |  |
-| E-16-187 | Conception thermique | puissance dissipée et échauffement IEC/TR 60890 par armoire, contrôle (lot B8) | ◐ | B | `db/depot_thermique.py` ; manque : densité de puissance, carte de chaleur, lien avec un logiciel de climatisation |
-| E-16-188 | Vues thermiques | absent | ❌ | C |  |
-| E-16-191 | Contrôle de répartition des pertes | absent | ❌ | C |  |
+| E-16-188 | Vues thermiques | densité de puissance (lot V5-2) | ◐ | C | flux d'air, zones climatisées, zones réservées : données étendues Rittal, non lues |
 | E-16-192 | Poids total d'une armoire | poids importé en attribut (`P_ARTICLE_WEIGHT`), pas de total | ◐ | C | `catalogues.py` l. 739 ; manque : somme articles + fils routés |
 
 ## Présent et conforme (✅)
@@ -187,6 +184,9 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-16-176 : Schéma d'affectation des champs (lot B8, 08/12 : proposé d'après les noms FR/DE/EN, donné, ou gardé dans le projet sous un nom ; propriétés repère, article, définition, borne, texte, propriété libre)
 - E-16-177 : Règles de l'import d'appareils (lot B8, 08/12 : repère obligatoire, fonctions de l'article sinon de la définition, bornes par désignation, conflits, appareils présents repris, créés non placés)
 - E-16-189 : Puissance dissipée totale (lot B8, 08/12 : somme par armoire des articles placés, `P_dissipee` × quantité × facteur de simultanéité de l'appareil ou de l'armoire ; collections `thermique` et `dissipation` ; pertes des barres hors calcul, faute de jeu de barres)
+- E-16-133 : Cotation automatique (option « cotes » de la page : objets, et (lot B2, 08/12) cote chaînée des appareils de chaque rail, reprise après chaque vide ; (lot V5-2, 08/12) cotes ordonnées des appareils hors rail depuis le coin bas gauche de leur surface de montage (plaque, porte, sinon armoire : le premier point de mesure sur la surface, comme EPLAN), bords gauche et droit le long du bas, bas et haut le long de la droite ; plan de perçage coté)
+- E-16-187 : Conception thermique (puissance dissipée et échauffement IEC/TR 60890 par armoire, contrôle (lot B8) ; (lot V5-2, 08/12) densité de puissance par appareil placé en cinq niveaux (Affichage › Densité de puissance) et point chaud, répartition haut / bas et centre de dissipation, réglages repris par macros et instantané)
+- E-16-191 : Contrôle de répartition des pertes (contrôle `implantation.thermique_repartition` : moitié haute contre moitié basse, 25 % (lot V5-2))
 
 ## Hors cible (—)
 

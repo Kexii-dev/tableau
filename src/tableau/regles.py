@@ -347,6 +347,8 @@ _REGLES: tuple[RegleControle, ...] = (
        "Betriebsmittel im gesperrten Bereich", "device within a locked area"),
     _r("implantation.thermique", "implantation", A, "armoire trop chaude (température intérieure au-dessus de l'admise)",
        "Schaltschrank zu warm (Innentemperatur über der zulässigen)", "enclosure too hot (internal temperature above the permitted one)"),
+    _r("implantation.thermique_repartition", "implantation", A, "pertes mal réparties entre le haut et le bas de l'armoire",
+       "Ungleiche Verlustleistungsverteilung im Schaltschrank", "unequal dissipation layout in the enclosure"),
     _r("implantation.depassement", "implantation", A, "dépasse de la porte ou de l'armoire", "Ragt über Tür oder Gehäuse hinaus", "protrudes beyond the door or the enclosure"),
     # Pro Panel (modèle 3D tiré de l'implantation)
     _r("implantation.collision", "implantation", A, "collision en 3D", "Kollision im 3D-Aufbau", "3D collision"),

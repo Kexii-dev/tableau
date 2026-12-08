@@ -1118,6 +1118,8 @@ class ObjetImplantationMacro(Modele):
     absente : perçage."""
     legende: Literal["fenetre", "page"] | None = Field(default=None, exclude_if=lambda v: v is None)
     """Plaque, porte : légende d'armoire (numéros de position ; `fenetre` : légende dessinée sur la page)."""
+    thermique: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Armoire : réglages de conception thermique propres (`installation`, `t_ext`, `t_int_max`, `simultaneite`)."""
 
 
 class AppareilImplantationMacro(Modele):

@@ -3048,6 +3048,7 @@ refus.thermique.armoire: '{designation} : les réglages thermiques se portent su
 refus.thermique.installation: 'installation « {valeur} » inconnue : {liste}'
 refus.thermique.champ: 'réglages thermiques : désigner un lieu de montage (--lieu {lieu}) qui a une armoire posée en vue de face ({n} lieu(x) trouvé(s))'
 implantation.thermique: 'armoire {armoire} : {t_int} °C attendus à l''intérieur ({t_int_max} °C admis) pour {puissance} W dissipés ; refroidissement à prévoir : {refroidissement} W'
+implantation.thermique_repartition: 'armoire {armoire} : pertes mal réparties, {haut} W dans la moitié haute contre {bas} W dans la moitié basse (centre de dissipation à {centre} mm du bas) ; déplacer des appareils ou guider l''air'
 thermique.installation.libre: 'seule, libre de tous côtés'
 thermique.installation.mural: 'seule, contre un mur'
 thermique.installation.extremite_libre: 'en bout de rangée, libre'
@@ -3060,6 +3061,8 @@ cli.implantation.thermique.echauffement: '  A = {surface} m², échauffement {ec
 cli.implantation.thermique.sans_dimensions: '  échauffement non calculé : l''armoire n''a pas d''article avec largeur, hauteur et profondeur'
 cli.implantation.thermique.sans_valeur: '  placés sans puissance dissipée (P_dissipee) : {liste}'
 cli.implantation.thermique.appareil: '  {repere} {article} : {p} W × {quantite} × {facteur} = {puissance} W'
+cli.implantation.thermique.densite: '  point chaud : {repere}, {densite} W/dm²'
+cli.implantation.thermique.repartition: '  moitié haute {haut} W, moitié basse {bas} W ; centre de dissipation à {centre} mm du bas'
 aide.implantation.thermique: "conception thermique : puissance dissipée et échauffement de chaque armoire"
 aide.implantation.thermique.-lieu: "lieu de montage (+S01) : le seul montré, celui que les réglages visent"
 aide.implantation.thermique.-installation: "installation de l'armoire (IEC/TR 60890) ; vide : libre"

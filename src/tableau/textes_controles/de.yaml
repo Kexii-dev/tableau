@@ -3047,6 +3047,7 @@ refus.thermique.armoire: '{designation}: die thermischen Einstellungen gehören 
 refus.thermique.installation: 'Aufstellungsart « {valeur} » unbekannt: {liste}'
 refus.thermique.champ: 'Thermische Einstellungen: einen Einbauort angeben (--lieu {lieu}), der einen in der Vorderansicht platzierten Schaltschrank hat ({n} Einbauort(e) gefunden)'
 implantation.thermique: 'Schaltschrank {armoire}: {t_int} °C Innentemperatur erwartet ({t_int_max} °C zulässig) bei {puissance} W Verlustleistung; Kühlleistung vorsehen: {refroidissement} W'
+implantation.thermique_repartition: 'Schaltschrank {armoire}: ungleiche Verlustleistungsverteilung, {haut} W in der oberen Hälfte gegenüber {bas} W in der unteren (Verlustleistungsschwerpunkt {centre} mm über dem Boden); Betriebsmittel umplatzieren oder Luftführung vorsehen'
 thermique.installation.libre: 'Einzelgehäuse, allseitig freistehend'
 thermique.installation.mural: 'Einzelgehäuse für Wandanbau'
 thermique.installation.extremite_libre: 'Anfangs- oder Endgehäuse, freistehend'
@@ -3059,6 +3060,8 @@ cli.implantation.thermique.echauffement: '  A = {surface} m², Erwärmung {echau
 cli.implantation.thermique.sans_dimensions: '  Erwärmung nicht berechnet: der Schaltschrank hat keinen Artikel mit Breite, Höhe und Tiefe'
 cli.implantation.thermique.sans_valeur: '  platziert ohne Verlustleistung (P_dissipee): {liste}'
 cli.implantation.thermique.appareil: '  {repere} {article}: {p} W × {quantite} × {facteur} = {puissance} W'
+cli.implantation.thermique.densite: '  Hotspot: {repere}, {densite} W/dm²'
+cli.implantation.thermique.repartition: '  obere Hälfte {haut} W, untere Hälfte {bas} W; Verlustleistungsschwerpunkt {centre} mm über dem Boden'
 aide.implantation.thermique: "Thermische Auslegung: Verlustleistung und Erwärmung jedes Schaltschranks"
 aide.implantation.thermique.-lieu: "Einbauort (+S01): nur dieser wird gezeigt, die Einstellungen gelten für ihn"
 aide.implantation.thermique.-installation: "Aufstellungsart des Schaltschranks (IEC/TR 60890); leer: freistehend"
