@@ -795,6 +795,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                           "designation": f.designation, "principale": f.est_principale,
                                           "definition": f.definition.code if f.definition else None, "type": f.type,
                                           "externe": bool((f.proprietes or {}).get("externe")),
+                                          "graphique": bool((f.proprietes or {}).get("graphique")),
                                           "symboles": [{"code": sy.code, "nom": sy.nom or {}, "representation": sy.representation,
                                                         "variantes": list(sy.admises)}
                                                        for sy in ds.symboles_proposes(s, f)],
@@ -2824,6 +2825,51 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         f = objet(s, Fonction, ident)
         dp.regler_externe(s, f, bool(corps["externe"]))
         return {"id": ident, "externe": bool(f.proprietes.get("externe"))}
+
+    @app.patch("/fonctions/{ident}/representation")
+    def representation_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Type de représentation d'une fonction (Darstellungsart d'EPLAN) : corps `representation` — `normale`,
+        `externe` ou `graphique` (dessin seul : évalué comme une externe, hors liste de liaisons, contrôles et
+        nomenclature). Comme `tableau appareil representation`."""
+        if not isinstance(corps.get("representation"), str):
+            raise refus_http(422, "api.representation")
+        f = objet(s, Fonction, ident)
+        dp.regler_representation(s, f, corps["representation"])
+        return {"id": ident, "representation": dp.representation_fonction(f)}
+
+    @app.post("/appareils/{ident}/fonctions")
+    def nouvelle_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Fonction non placée d'une définition quelconque (« Neu » du navigateur d'appareils d'EPLAN) : corps
+        `definition` (code de la définition de fonction du profil), `nom`, `designation` (facultatifs). Comme
+        `tableau appareil fonction`."""
+        if not corps.get("definition"):
+            raise refus_http(422, "api.definition")
+        _verbe(s, "nouvelle_fonction")
+        f = dp.nouvelle_fonction(s, objet(s, Appareil, ident), str(corps["definition"]), corps.get("nom") or None,
+                                 corps.get("designation") or None)
+        return {"id": str(f.id), "nom": f.nom, "designation": f.designation, "principale": f.est_principale,
+                "points": [pt.marquage for pt in f.points]}
+
+    @app.post("/appareils/{ident}/echanger")
+    def echanger_reperes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Échanger les repères de deux appareils (« BMK tauschen » d'EPLAN) : corps `avec` (id de l'autre appareil).
+        Chacun prend le repère complet de l'autre, en une opération (un seul Ctrl+Z). Comme `tableau appareil echanger`."""
+        from tableau.db.depot_reperes import echanger_reperes as echanger
+
+        if not corps.get("avec"):
+            raise refus_http(422, "api.avec")
+        a, b = objet(s, Appareil, ident), objet(s, Appareil, str(corps["avec"]))
+        _verbe(s, "echanger")
+        ra, rb = echanger(s, a, b)
+        return {"id": ident, "repere": ra, "avec": str(b.id), "repere_avec": rb}
+
+    @app.get("/appareils/{ident}/selection")
+    def selection_appareils(ident: str, s: L) -> dict[str, Any]:
+        """Sélection d'appareils (« Geräteauswahl » d'EPLAN) : les articles du profil dont le modèle de fonctions
+        convient aux fonctions de l'appareil, les plus proches d'abord (`depot_selection.selection_appareils`)."""
+        from tableau.db.depot_selection import selection_appareils as selection
+
+        return selection(s, objet(s, Appareil, ident), LANGUE.get())
 
     @app.post("/pages/{ident}/objets")
     def nouvel_objet(ident: str, s: E, corps: B) -> dict[str, str]:

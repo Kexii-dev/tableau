@@ -2761,3 +2761,32 @@ aide.implantation.legende.-y: "Fensterlegende: linke obere Ecke (mm real; leer: 
 aide.implantation.placer.-largeur: "Artikel ohne Abmessungen: eingegebene Breite (mm, vor der Drehung)"
 aide.implantation.placer.-hauteur: "Artikel ohne Abmessungen: eingegebene Höhe (mm, vor der Drehung)"
 aide.implantation.objet.-portee: "Sperrfläche: Bohrung (Standard), Platzierung (gesperrter Bereich) oder beides"
+refus.reperes.echanger.meme: 'zum Tauschen der Kennzeichen braucht es zwei verschiedene Betriebsmittel'
+refus.reperes.echanger.projets: 'die beiden Betriebsmittel sind nicht im selben Projekt'
+refus.reperes.echanger.imbrique: '{repere} ist in eine Black Box geschachtelt: sein Kennzeichen folgt dem der Box'
+refus.reperes.echanger.subordonne: 'ein Kennzeichen ist dem anderen untergeordnet ({a}, {b}): kein Tausch'
+refus.projets.nouvelle_fonction.type: 'Funktionsdefinition {code} ({type}): «tableau {commande}» verwenden'
+refus.projets.representation: 'Darstellungsart {valeur!r}: {liste}'
+refus.projets.representation.blindage: 'ein Schirm hat die Darstellungsart normal oder extern, nicht grafisch'
+api.representation: 'representation erwartet (normale, externe, graphique)'
+api.definition: 'definition erwartet'
+api.avec: 'avec erwartet (ID des anderen Betriebsmittels)'
+cli.representation.graphique: grafisch
+cli.appareil.fonction.ajoutee: '{repere}: Funktion {nom} ({role}, nicht platziert), Anschlüsse {points}'
+cli.appareil.fonction.principale: Hauptfunktion
+cli.appareil.fonction.auxiliaire: Hilfsfunktion
+cli.appareil.echanger.fait: 'Kennzeichen getauscht: {a} ↔ {b}'
+cli.appareil.selection.besoins: '{repere}: Funktionen {besoins}'
+cli.appareil.selection.aucun: '  kein passender Artikel'
+cli.appareil.selection.exacte: genau
+cli.appareil.selection.couvre: enthält
+cli.appareil.selection.groupe: Gruppe
+cli.appareil.selection.en_trop: '+{n} freie Funktion(en)'
+cli.appareil.selection.actuel: ' (aktuell)'
+aide.appareil.representation: "Darstellungsart der Funktionen eines Betriebsmittels: normal, extern oder grafisch"
+aide.appareil.representation.-fonction: "Name oder Bezeichnung der Funktion (Vorgabe: alle des Betriebsmittels)"
+aide.appareil.fonction: "nicht platzierte Funktion einer beliebigen Funktionsdefinition hinzufügen"
+aide.appareil.fonction.-nom: "Name der Funktion (Vorgabe: Code der Funktionsdefinition)"
+aide.appareil.fonction.-designation: "Bezeichnung, die sie von den anderen Funktionen des Betriebsmittels unterscheidet"
+aide.appareil.echanger: "Kennzeichen zweier Betriebsmittel tauschen"
+aide.appareil.selection: "Geräteauswahl: Artikel, die zu den Funktionen des Betriebsmittels passen"

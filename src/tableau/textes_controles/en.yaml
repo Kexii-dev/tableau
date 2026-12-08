@@ -2761,3 +2761,32 @@ aide.implantation.legende.-y: "window legend: top left corner (real mm; empty: t
 aide.implantation.placer.-largeur: "part without dimensions: entered width (mm, before rotation)"
 aide.implantation.placer.-hauteur: "part without dimensions: entered height (mm, before rotation)"
 aide.implantation.objet.-portee: "restricted area: drilling (default), placement (locked area) or both"
+refus.reperes.echanger.meme: 'exchanging tags needs two different devices'
+refus.reperes.echanger.projets: 'the two devices are not in the same project'
+refus.reperes.echanger.imbrique: '{repere} is nested in a black box: its tag follows the box'
+refus.reperes.echanger.subordonne: 'one tag is subordinate to the other ({a}, {b}): no exchange'
+refus.projets.nouvelle_fonction.type: 'function definition {code} ({type}): use “tableau {commande}”'
+refus.projets.representation: 'representation type {valeur!r}: {liste}'
+refus.projets.representation.blindage: 'a shield has a normal or external representation, not graphical'
+api.representation: 'representation expected (normale, externe, graphique)'
+api.definition: 'definition expected'
+api.avec: 'avec expected (id of the other device)'
+cli.representation.graphique: graphical
+cli.appareil.fonction.ajoutee: '{repere}: function {nom} ({role}, unplaced), connection points {points}'
+cli.appareil.fonction.principale: main
+cli.appareil.fonction.auxiliaire: auxiliary
+cli.appareil.echanger.fait: 'tags exchanged: {a} ↔ {b}'
+cli.appareil.selection.besoins: '{repere}: functions {besoins}'
+cli.appareil.selection.aucun: '  no matching part'
+cli.appareil.selection.exacte: exact
+cli.appareil.selection.couvre: contains
+cli.appareil.selection.groupe: group
+cli.appareil.selection.en_trop: '+{n} free function(s)'
+cli.appareil.selection.actuel: ' (current)'
+aide.appareil.representation: "representation type of the functions of a device: normal, external or graphical"
+aide.appareil.representation.-fonction: "name or designation of the function (default: all of the device)"
+aide.appareil.fonction: "add an unplaced function of any function definition"
+aide.appareil.fonction.-nom: "function name (default: the definition code)"
+aide.appareil.fonction.-designation: "designation that tells it apart from the other functions of the device"
+aide.appareil.echanger: "exchange the tags of two devices"
+aide.appareil.selection: "device selection: parts that match the functions of the device"
