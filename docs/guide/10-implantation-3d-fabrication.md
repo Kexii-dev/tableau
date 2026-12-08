@@ -127,6 +127,32 @@ l'accès : ce sont ses **dégagements de montage** (les « Einbauabstände » d'
 
 En ligne de commande : `tableau implantation degagements PROFIL PROJET PAGE --haut 20 --gauche 10 -- -K1`.
 
+### Importer des appareils d'un tableur
+
+Une liste d'appareils venue d'un client, d'un bureau d'études ou d'un autre logiciel s'importe comme avec « Gerätedaten
+importieren » d'EPLAN : **Fichier › Importer › Appareils d'un tableur…**, puis le fichier (CSV ou TXT, séparateur `;`,
+`,` ou tabulation reconnu ; classeur XLSX ou XLSM, première feuille). Le dialogue montre chaque **champ** du fichier
+(chaque colonne, nommée par la première ligne) et la **propriété** qu'il reçoit : c'est le **schéma d'affectation des
+champs**. Il est proposé d'après les noms (« Repère », « BMK », « Device tag », « Article », « Artikelnummer », « Texte »,
+« Borne »…) ; changez ce qui ne convient pas, ou laissez « (ignoré) ».
+
+- **repère** (obligatoire) : le repère complet, `=A1+S01-K5` ;
+- **article** : `fabricant:référence`, ou la référence seule si un seul article la porte ; l'article donne les fonctions
+  de l'appareil, comme quand on le crée à la main ;
+- **définition de fonction** : pour un appareil sans article ;
+- **désignation de borne** : plusieurs lignes au même repère avec un article de borne donnent un bornier et ses bornes ;
+- **texte de l'appareil** ; et en ligne de commande, `propriete:NOM` pour une propriété libre.
+
+Un appareil déjà présent est **repris** (case « reprendre leur texte » pour mettre son texte à jour) ; son article
+n'est jamais changé. Un article ou une définition inconnus, un repère refusé par le standard, une ligne en double sont
+des **conflits** : rien n'est écrit, la liste s'affiche, et **Écrire les lignes sans conflit** importe le reste. Les
+appareils créés sont **non placés** : ils attendent dans le navigateur d'implantation de leur lieu de montage.
+<kbd>Ctrl+Z</kbd> annule l'import. Un schéma peut être **gardé dans le projet** sous un nom et repris au prochain import.
+
+En ligne de commande : `tableau appareil importer PROFIL PROJET liste.xlsx --champ BMK=repere --champ Artikel=article
+--enregistrer Client` (`--entetes 2` si les noms de champs sont sur la deuxième ligne, `--simuler` pour voir sans
+écrire).
+
 ## Router les fils
 
 **Projet › Router les fils…** calcule le chemin de chaque fil et de chaque câble dans les goulottes, d'un raccordement
@@ -136,6 +162,32 @@ Après un déplacement, le routage est marqué périmé : routez à nouveau.
 - **Affichage › Tracés dessinés** montre sur la page les tracés imposés à la main.
 - **Insertion › Implantation › Dessiner le tracé** impose le chemin d'un fil, point par point. La barre d'état décrit
   les touches : clic pour un point, <kbd>Entrée</kbd> pour valider, <kbd>Échap</kbd> pour quitter.
+
+## Conception thermique
+
+Comme la conception thermique d'EPLAN Pro Panel, tableau additionne la **puissance dissipée** des appareils de chaque
+armoire et en tire l'**échauffement** de l'air intérieur (méthode de l'IEC/TR 60890, celle de Rittal Therm) :
+
+- la puissance d'un appareil est l'attribut **`P_dissipee`** de son article (en W, importé des données EDZ ou saisi
+  dans l'atelier des articles), multiplié par sa quantité et par le **facteur de simultanéité** (de 0 à 1 : la part du
+  temps où il chauffe vraiment). Seuls les appareils **placés** comptent ; ceux placés sans valeur sont listés ;
+- l'armoire est le lieu de montage de la page d'implantation (`+S01`) ; ses **dimensions** sont celles de l'article de
+  l'armoire posée en vue de face (largeur, hauteur, profondeur). Sans profondeur, seule la puissance est donnée.
+
+**Projet › Conception thermique…** montre le bilan de chaque armoire : puissance totale, surface effective `A`,
+échauffement, température intérieure, et la **puissance de refroidissement à prévoir** quand la température admise est
+dépassée. Clic droit sur l'armoire › **Conception thermique…** règle son **installation** (seule, contre un mur, en bout
+ou au milieu d'une rangée : la surface qui refroidit change), la température extérieure (35 °C par défaut), la
+température intérieure admise (40 °C) et le facteur de simultanéité de l'armoire (1). Clic droit sur un appareil placé
+› **Facteur de simultanéité…** lui en donne un propre.
+
+Le contrôle « armoire trop chaude » (`implantation.thermique`) signale une température intérieure au-dessus de
+l'admise. Les rapports ont les collections `thermique` (une ligne par armoire) et `dissipation` (une ligne par
+appareil). Ce sont des valeurs indicatives, comme chez EPLAN : le fabricant de l'armoire vérifie la climatisation. Pas
+encore de carte de chaleur, ni des pertes des barres et des fils.
+
+En ligne de commande : `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
+(`--appareil=-G1=0.5` pour le facteur d'un appareil).
 
 ## Vue 3D
 

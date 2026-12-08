@@ -73,6 +73,7 @@ chaque option est dans `--help`.
 | `page dxf`, `importer-dxf` | exporter des pages en DXF ; poser un DXF sur une page |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | les appareils ; `modifier` fait l'édition en masse (tout ou rien) |
 | `appareil numeroter` | numéroter les repères selon le standard |
+| `appareil importer` | importer des appareils d'un tableur (CSV, XLSX) avec un schéma d'affectation des champs |
 | `appareil externe`, `representations`, `vue-ensemble` | représentation externe, renvois de paire, vue d'ensemble |
 | `appareil representation`, `fonction`, `echanger`, `selection` | représentation normale, externe ou graphique, fonction non placée, échanger deux repères, sélection d'appareils |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
@@ -113,6 +114,7 @@ chaque option est dans `--help`.
 | `implantation degagements` | dégagements de montage propres à un appareil placé |
 | `implantation zone` | portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux |
 | `implantation legende` | légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page |
+| `implantation thermique` | conception thermique : puissance dissipée, échauffement et refroidissement de chaque armoire |
 | `implantation accessoires`, `accessoire` | accessoires de rail proposés ; butée, plaque d'extrémité, séparateur |
 | `implantation router` | router les fils dans les goulottes : longueurs, chemins |
 | `implantation usinages` | plan de perçage, DXF, CSV, fichiers machine |

@@ -2971,3 +2971,65 @@ aide.bornier.accessoire.-bornes: "Auswahl: 1-4,7; standardmässig alle"
 aide.bornier.retirer-accessoire: "aneinanderreihbares Zubehör einer Klemme entfernen (RANG: 1 = erstes)"
 aide.bornier.commuter: "Schaltbrücke öffnen oder schliessen"
 aide.bornier.commuter.-niveau: "Etage der Klemmen"
+refus.thermique.nombre: '{cle}: eine Zahl wird erwartet ({valeur})'
+refus.thermique.plage: '{cle}: {valeur} ausserhalb des Bereichs {min} bis {max}'
+refus.thermique.armoire: '{designation}: die thermischen Einstellungen gehören zu einem Schaltschrank'
+refus.thermique.installation: 'Aufstellungsart « {valeur} » unbekannt: {liste}'
+refus.thermique.champ: 'Thermische Einstellungen: einen Einbauort angeben (--lieu {lieu}), der einen in der Vorderansicht platzierten Schaltschrank hat ({n} Einbauort(e) gefunden)'
+implantation.thermique: 'Schaltschrank {armoire}: {t_int} °C Innentemperatur erwartet ({t_int_max} °C zulässig) bei {puissance} W Verlustleistung; Kühlleistung vorsehen: {refroidissement} W'
+thermique.installation.libre: 'Einzelgehäuse, allseitig freistehend'
+thermique.installation.mural: 'Einzelgehäuse für Wandanbau'
+thermique.installation.extremite_libre: 'Anfangs- oder Endgehäuse, freistehend'
+thermique.installation.extremite_murale: 'Anfangs- oder Endgehäuse für Wandanbau'
+thermique.installation.milieu_libre: 'Mittelgehäuse, freistehend'
+thermique.installation.milieu_mural: 'Mittelgehäuse für Wandanbau'
+thermique.installation.milieu_mural_couvert: 'Mittelgehäuse für Wandanbau, Dachfläche abgedeckt'
+cli.implantation.thermique.champ: '{lieu}: Schaltschrank {armoire} ({dimensions} mm, {installation}): {puissance} W Verlustleistung von {n} Betriebsmittel(n)'
+cli.implantation.thermique.echauffement: '  A = {surface} m², Erwärmung {echauffement} K: {t_int} °C innen bei {t_ext} °C aussen ({t_int_max} °C zulässig); Kühlleistung vorsehen: {refroidissement} W'
+cli.implantation.thermique.sans_dimensions: '  Erwärmung nicht berechnet: der Schaltschrank hat keinen Artikel mit Breite, Höhe und Tiefe'
+cli.implantation.thermique.sans_valeur: '  platziert ohne Verlustleistung (P_dissipee): {liste}'
+cli.implantation.thermique.appareil: '  {repere} {article}: {p} W × {quantite} × {facteur} = {puissance} W'
+aide.implantation.thermique: "Thermische Auslegung: Verlustleistung und Erwärmung jedes Schaltschranks"
+aide.implantation.thermique.-lieu: "Einbauort (+S01): nur dieser wird gezeigt, die Einstellungen gelten für ihn"
+aide.implantation.thermique.-installation: "Aufstellungsart des Schaltschranks (IEC/TR 60890); leer: freistehend"
+aide.implantation.thermique.-t_ext: "Aussentemperatur (°C; leer: 35)"
+aide.implantation.thermique.-t_int_max: "zulässige Innentemperatur (°C; leer: 40)"
+aide.implantation.thermique.-simultaneite: "Gleichzeitigkeitsfaktor des Feldes (0 bis 1; leer: 1)"
+aide.implantation.thermique.-appareil: "eigener Gleichzeitigkeitsfaktor eines Betriebsmittels (leer nach =: der des Feldes)"
+aide.implantation.thermique.-detail: "eine Zeile je gezähltes Betriebsmittel"
+refus.import_appareils.entetes: 'Zeile der Feldnamen fehlt in der Datei'
+refus.import_appareils.openpyxl: 'Import einer Arbeitsmappe: das Extra `tableur` (openpyxl) installieren'
+refus.import_appareils.illisible: '{format}-Datei nicht lesbar'
+refus.import_appareils.feuille: 'Tabellenblatt « {feuille} » fehlt in der Arbeitsmappe: {liste}'
+refus.import_appareils.separateur: 'Trennzeichen « {separateur} »: ein einziges Zeichen (oder tab)'
+refus.import_appareils.format: 'Format « {format} » nicht unterstützt: csv, txt, asc, xlsx, xlsm'
+refus.import_appareils.trop: '{n} Zeilen: höchstens {max} pro Import'
+refus.import_appareils.propriete: 'Eigenschaft « {propriete} » unbekannt: {liste}, propriete:NAME'
+refus.import_appareils.double: 'Eigenschaft {propriete} ist zwei Feldern zugeordnet'
+refus.import_appareils.nom_schema: 'Name des Zuordnungsschemas: 1 bis 60 Zeichen'
+refus.import_appareils.schema_inconnu: 'Zuordnungsschema « {nom} » im Projekt unbekannt'
+refus.import_appareils.champ_absent: 'Felder des Schemas fehlen in der Datei: {liste}'
+refus.import_appareils.sans_repere: 'das BMK (repere) muss einem Feld der Datei zugeordnet sein'
+import_appareils.motif.sans_repere: 'BMK leer'
+import_appareils.motif.borne_sans_article: 'Klemme {borne}: ein Klemmenartikel wird erwartet'
+import_appareils.motif.borne: 'Klemme {borne}: Bezeichnung ungültig oder doppelt'
+import_appareils.motif.present: 'bereits vorhanden'
+import_appareils.motif.double: 'BMK bereits in Zeile {ligne} importiert'
+import_appareils.motif.article: 'anderer Artikel in der Datei ({article}), nicht geändert'
+cli.import_appareils.cree: '  erzeugt  Zeile {ligne:<4} {repere}{borne} {article}'
+cli.import_appareils.repris: '  übernommen Zeile {ligne:<4} {repere}{borne} {detail}'
+cli.import_appareils.conflit: '  Konflikt Zeile {ligne:<4} {repere}: {motif}'
+cli.import_appareils.schema: 'Zuordnungsschema: {schema}'
+cli.import_appareils.bilan: '{lignes} Zeile(n): {crees} erzeugt, {repris} übernommen, {conflits} Konflikt(e) — '
+aide.appareil.importer: "Betriebsmittel aus einer Tabelle importieren (CSV, TXT, XLSX) mit einem Feldzuordnungsschema"
+aide.appareil.importer.-format: "Dateiformat (Standard: nach der Endung)"
+aide.appareil.importer.-feuille: "Arbeitsmappe: zu lesendes Tabellenblatt (Standard: das erste)"
+aide.appareil.importer.-separateur: "Text: Trennzeichen (Standard: ; , oder Tabulator, erkannt)"
+aide.appareil.importer.-entetes: "Zeile der Feldnamen (0: keine, Felder #1, #2…)"
+aide.appareil.importer.-champ: "Zuordnung FELD=EIGENSCHAFT (repere, article, definition, borne, libelle, propriete:NAME); Standard: nach den Namen vorgeschlagen"
+aide.appareil.importer.-schema: "im Projekt unter diesem Namen gespeichertes Zuordnungsschema"
+aide.appareil.importer.-enregistrer: "das verwendete Zuordnungsschema unter diesem Namen speichern"
+aide.appareil.importer.-mettre_a_jour: "vorhandene Betriebsmittel: Text und Eigenschaften aus der Datei übernehmen"
+aide.appareil.importer.-simuler: "zeigen, was gemacht würde, ohne etwas zu schreiben"
+aide.appareil.importer.-forcer: "konfliktfreie Zeilen schreiben, auch wenn Konflikte bleiben"
+api.import_appareils.affectation: 'Zuordnung: JSON-Objekt {{Feld: Eigenschaft}} erwartet'

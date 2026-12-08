@@ -306,6 +306,24 @@ const T = {
     zone_interdite: "Zone interdite", aide_zone_interdite: "Cliquer le coin haut gauche de la zone interdite au perçage",
     taille_zone: "Largeur × hauteur de la zone interdite (mm) :",
     portee_zone: "Interdit :", portee_percage: "le perçage (usinages)", portee_placement: "le placement d'appareils (zone verrouillée)",
+    a_bilan_thermique: "Conception thermique…", a_thermique_armoire: "Conception thermique…", a_simultaneite: "Facteur de simultanéité…",
+    thermique_titre: "Conception thermique", thermique_armoire_titre: "Conception thermique {a}",
+    thermique_aide: "Puissance dissipée des appareils placés (attribut P_dissipee de l'article × facteur de simultanéité) et échauffement de l'armoire (IEC/TR 60890, tôle d'acier). Valeurs indicatives.",
+    th_installation: "Installation :", th_t_ext: "Température extérieure (°C) :", th_t_int_max: "Température intérieure admise (°C) :",
+    th_simultaneite: "Facteur de simultanéité (0 à 1) :", th_inst_libre: "seule, libre de tous côtés", th_inst_mural: "seule, contre un mur",
+    th_inst_extremite_libre: "en bout de rangée, libre", th_inst_extremite_murale: "en bout de rangée, contre un mur",
+    th_inst_milieu_libre: "au milieu d'une rangée, libre", th_inst_milieu_mural: "au milieu d'une rangée, contre un mur",
+    th_inst_milieu_mural_couvert: "au milieu d'une rangée, contre un mur, toit couvert",
+    th_champ: "{l} · armoire {a} : {p} W dissipés par {n} appareil(s)", th_echauffement: "A = {s} m² · échauffement {dt} K : {ti} °C dedans pour {te} °C dehors ({tm} °C admis)",
+    th_refroidir: "Refroidissement à prévoir : {q} W", th_sans_dims: "Échauffement non calculé : l'armoire n'a pas d'article avec largeur, hauteur et profondeur.",
+    th_sans_valeur: "Placés sans puissance dissipée : {l}", th_appareil: "  {r} : {p} W × {q} × {f} = {w} W", th_aucun: "Aucune page d'implantation dans le projet.",
+    simultaneite_titre: "Facteur de simultanéité {r}", simultaneite_libelle: "Facteur (0 à 1 ; vide : celui de l'armoire) :",
+    a_importer_appareils: "Appareils d'un tableur…", ia_titre: "Importer des appareils ({f})",
+    ia_aide: "{n} ligne(s). Affecter chaque champ du fichier à une propriété : le repère est obligatoire, l'article donne les fonctions. Les appareils créés sont non placés.",
+    ia_ignorer: "(ignoré)", ia_prop_repere: "repère", ia_prop_article: "article", ia_prop_definition: "définition de fonction", ia_prop_borne: "désignation de borne",
+    ia_prop_libelle: "texte de l'appareil", ia_schema: "Schéma d'affectation gardé (remplace les champs ci-dessous) :", ia_mettre_a_jour: "Appareils déjà présents : reprendre leur texte",
+    ia_enregistrer: "Garder ce schéma dans le projet sous le nom :", ia_fait: "{c} appareil(s) ou borne(s) créé(s), {r} repris, {k} conflit(s)",
+    ia_conflits: "Rien n'est écrit : {k} conflit(s).", ia_forcer: "Écrire les lignes sans conflit",
     portee_tout: "le perçage et le placement", a_legende_armoire: "Légende d'armoire…", legende_titre: "Légende d'armoire {p}",
     legende_aide: "Avec une légende, chaque appareil de la plaque porte un numéro de position à la place de son repère.",
     legende_mode: "Légende :", legende_aucune: "aucune (repères écrits)", legende_fenetre: "légende de fenêtre (sur la page)",
@@ -1004,6 +1022,24 @@ const T = {
     zone_interdite: "Sperrfläche", aide_zone_interdite: "Linke obere Ecke der Sperrfläche (keine Bearbeitung) klicken",
     taille_zone: "Breite × Höhe der Sperrfläche (mm):",
     portee_zone: "Gesperrt:", portee_percage: "Bohrung (Bearbeitung)", portee_placement: "Platzierung von Betriebsmitteln (gesperrter Bereich)",
+    a_bilan_thermique: "Thermische Auslegung…", a_thermique_armoire: "Thermische Auslegung…", a_simultaneite: "Gleichzeitigkeitsfaktor…",
+    thermique_titre: "Thermische Auslegung", thermique_armoire_titre: "Thermische Auslegung {a}",
+    thermique_aide: "Verlustleistung der platzierten Betriebsmittel (Attribut P_dissipee des Artikels × Gleichzeitigkeitsfaktor) und Erwärmung des Schaltschranks (IEC/TR 60890, Stahlblech). Richtwerte.",
+    th_installation: "Aufstellungsart:", th_t_ext: "Aussentemperatur (°C):", th_t_int_max: "Zulässige Innentemperatur (°C):",
+    th_simultaneite: "Gleichzeitigkeitsfaktor (0 bis 1):", th_inst_libre: "Einzelgehäuse, allseitig freistehend", th_inst_mural: "Einzelgehäuse für Wandanbau",
+    th_inst_extremite_libre: "Anfangs- oder Endgehäuse, freistehend", th_inst_extremite_murale: "Anfangs- oder Endgehäuse für Wandanbau",
+    th_inst_milieu_libre: "Mittelgehäuse, freistehend", th_inst_milieu_mural: "Mittelgehäuse für Wandanbau",
+    th_inst_milieu_mural_couvert: "Mittelgehäuse für Wandanbau, Dachfläche abgedeckt",
+    th_champ: "{l} · Schaltschrank {a}: {p} W Verlustleistung von {n} Betriebsmittel(n)", th_echauffement: "A = {s} m² · Erwärmung {dt} K: {ti} °C innen bei {te} °C aussen ({tm} °C zulässig)",
+    th_refroidir: "Kühlleistung vorsehen: {q} W", th_sans_dims: "Erwärmung nicht berechnet: der Schaltschrank hat keinen Artikel mit Breite, Höhe und Tiefe.",
+    th_sans_valeur: "Platziert ohne Verlustleistung: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "Keine Aufbauseite im Projekt.",
+    simultaneite_titre: "Gleichzeitigkeitsfaktor {r}", simultaneite_libelle: "Faktor (0 bis 1; leer: der des Schaltschranks):",
+    a_importer_appareils: "Betriebsmittel aus einer Tabelle…", ia_titre: "Betriebsmittel importieren ({f})",
+    ia_aide: "{n} Zeile(n). Jedes Feld der Datei einer Eigenschaft zuordnen: das BMK ist Pflicht, der Artikel gibt die Funktionen. Die erzeugten Betriebsmittel sind unplatziert.",
+    ia_ignorer: "(ignoriert)", ia_prop_repere: "BMK", ia_prop_article: "Artikel", ia_prop_definition: "Funktionsdefinition", ia_prop_borne: "Klemmenbezeichnung",
+    ia_prop_libelle: "Text des Betriebsmittels", ia_schema: "Gespeichertes Zuordnungsschema (ersetzt die Felder unten):", ia_mettre_a_jour: "Vorhandene Betriebsmittel: Text übernehmen",
+    ia_enregistrer: "Dieses Schema im Projekt speichern unter:", ia_fait: "{c} Betriebsmittel oder Klemme(n) erzeugt, {r} übernommen, {k} Konflikt(e)",
+    ia_conflits: "Nichts geschrieben: {k} Konflikt(e).", ia_forcer: "Konfliktfreie Zeilen schreiben",
     portee_tout: "Bohrung und Platzierung", a_legende_armoire: "Schaltschranklegende…", legende_titre: "Schaltschranklegende {p}",
     legende_aide: "Mit einer Legende trägt jedes Betriebsmittel der Platte eine Positionsnummer statt seines BMK.",
     legende_mode: "Legende:", legende_aucune: "keine (BMK beschriftet)", legende_fenetre: "Fensterlegende (auf der Seite)",
@@ -1703,6 +1739,24 @@ const T = {
     zone_interdite: "Restricted area", aide_zone_interdite: "Click the top left corner of the area where drilling is forbidden",
     taille_zone: "Width × height of the restricted area (mm):",
     portee_zone: "Forbidden:", portee_percage: "drilling (machining)", portee_placement: "placing devices (locked area)",
+    a_bilan_thermique: "Thermal design…", a_thermique_armoire: "Thermal design…", a_simultaneite: "Simultaneity factor…",
+    thermique_titre: "Thermal design", thermique_armoire_titre: "Thermal design {a}",
+    thermique_aide: "Power dissipation of the placed devices (part attribute P_dissipee × simultaneity factor) and temperature rise of the enclosure (IEC/TR 60890, sheet steel). Reference values.",
+    th_installation: "Installation:", th_t_ext: "Outside temperature (°C):", th_t_int_max: "Permitted inside temperature (°C):",
+    th_simultaneite: "Simultaneity factor (0 to 1):", th_inst_libre: "single, free-standing on all sides", th_inst_mural: "single, wall-mounted",
+    th_inst_extremite_libre: "first or last of a row, free-standing", th_inst_extremite_murale: "first or last of a row, wall-mounted",
+    th_inst_milieu_libre: "middle of a row, free-standing", th_inst_milieu_mural: "middle of a row, wall-mounted",
+    th_inst_milieu_mural_couvert: "middle of a row, wall-mounted, roof covered",
+    th_champ: "{l} · enclosure {a}: {p} W dissipated by {n} device(s)", th_echauffement: "A = {s} m² · temperature rise {dt} K: {ti} °C inside for {te} °C outside ({tm} °C permitted)",
+    th_refroidir: "Plan cooling of {q} W", th_sans_dims: "Temperature rise not calculated: the enclosure has no part with width, height and depth.",
+    th_sans_valeur: "Placed without power dissipation: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "No panel layout page in the project.",
+    simultaneite_titre: "Simultaneity factor {r}", simultaneite_libelle: "Factor (0 to 1; empty: that of the enclosure):",
+    a_importer_appareils: "Devices from a spreadsheet…", ia_titre: "Import devices ({f})",
+    ia_aide: "{n} row(s). Assign each field of the file to a property: the device tag is required, the part gives the functions. Created devices are unplaced.",
+    ia_ignorer: "(ignored)", ia_prop_repere: "device tag", ia_prop_article: "part", ia_prop_definition: "function definition", ia_prop_borne: "terminal designation",
+    ia_prop_libelle: "device text", ia_schema: "Saved assignment scheme (replaces the fields below):", ia_mettre_a_jour: "Devices already present: take their text",
+    ia_enregistrer: "Keep this scheme in the project under the name:", ia_fait: "{c} device(s) or terminal(s) created, {r} kept, {k} conflict(s)",
+    ia_conflits: "Nothing written: {k} conflict(s).", ia_forcer: "Write the rows without conflict",
     portee_tout: "drilling and placing", a_legende_armoire: "Enclosure legend…", legende_titre: "Enclosure legend {p}",
     legende_aide: "With a legend, each device of the panel shows an item number instead of its device tag.",
     legende_mode: "Legend:", legende_aucune: "none (device tags written)", legende_fenetre: "window legend (on the page)",
@@ -2279,6 +2333,8 @@ const ACTIONS = {
   nouvelle_page: { cle: "a_nouvelle_page", ecriture: true, icone: "nouvelle_page", ...SANS_PROJET, faire: () => nouvellePage() },
   supprimer_page: { cle: "a_supprimer_page", ecriture: "page", ...SANS_PAGE, faire: () => supprimerPage() },
   importer_dxf: { cle: "a_importer_dxf", titre: "importer_dxf_titre", ecriture: "page", ...SANS_PAGE, faire: () => $("#fichier-dxf").click() },
+  // Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : schéma d'affectation des champs, appareils non placés.
+  importer_appareils: { cle: "a_importer_appareils", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-appareils").click() },
   fusionner_xml: { cle: "a_fusionner_xml", titre: "fusionner_xml_titre", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-xml").click() },
   exporter_pdf: { cle: "a_exporter_pdf", court: "exporter_pdf_court", icone: "exporter_pdf", ...SANS_PROJET, faire: () => ouvrirPdf() },
   exporter_dxf: { cle: "a_exporter_dxf", ...SANS_PAGE, faire: () => telechargerDxf() },
@@ -2388,6 +2444,7 @@ const ACTIONS = {
   generer_cables: { cle: "a_generer_cables", ecriture: true, ...SANS_PROJET, faire: () => genererCables() },
   supprimer_cables_auto: { cle: "a_supprimer_cables_auto", ecriture: true, ...SANS_PROJET, faire: () => supprimerCablesAuto() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
+  bilan_thermique: { cle: "a_bilan_thermique", ...SANS_PROJET, faire: () => conceptionThermique() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
   renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
   passer_standard: { cle: "a_passer_standard", ecriture: true, ...SANS_PROJET, faire: () => passerStandard() },
@@ -2514,6 +2571,11 @@ const ACTIONS = {
                                                         faire: (o) => accessoiresProposes(o) }),
   dimensions_objet: ctxTouche("a_dimensions_objet", "d", ["objet_implantation"]),
   // Légende d'armoire d'une plaque ou d'une porte (numéros de position, légende de fenêtre ou de page, comme EPLAN).
+  // Conception thermique (Pro Panel) : réglages du champ portés par l'armoire, facteur de simultanéité d'un appareil.
+  thermique_armoire: ctx("a_thermique_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && o.objet === "armoire",
+                                                  faire: (o) => conceptionThermique(o.id) }),
+  simultaneite_appareil: ctx("a_simultaneite", { ecriture: true, visible: (o) => !!appareilImplantation(o),
+                                                 faire: (o) => reglerSimultaneite(appareilImplantation(o)) }),
   legende_armoire: ctx("a_legende_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && ["plaque", "porte"].includes(o.objet),
                                               faire: (o) => reglerLegende(o) }),
   // Appareil sans dimensions dans l'article : les saisir pour le poser (dialogue « Abmessungen » d'EPLAN).
@@ -2664,7 +2726,7 @@ const MENUS = [
   { cle: "menu_fichier", entrees: [
     "nouveau_projet", "nouveau_depuis_modele", "ouvrir_projet", { cle: "a_projets_recents", sous: () => entreesProjetsRecents() }, "accueil", "|",
     "nouvelle_page", "supprimer_page", "|",
-    { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml", "importer_commentaires"] },
+    { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml", "importer_appareils", "importer_commentaires"] },
     { cle: "a_exporter", sous: ["exporter_pdf", "exporter_pdf_page", "exporter_dxf", { cle: "a_exporter_listes", sous: () => entreesListes() }, "|",
                                  "exporter_glb", "exporter_step", "usinages"] }, "|",
     "deconnexion"] },
@@ -2687,7 +2749,7 @@ const MENUS = [
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "|", "generer_cables", "supprimer_cables_auto", "|",
-    "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+    "router_fils", "bilan_thermique", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
@@ -2728,9 +2790,9 @@ const MENUS_CONTEXTUELS = {
   // Textes et dessin libre
   objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
-  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil",
+  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "simultaneite_appareil",
                        "vue_3d", "|", "pivoter", "|", "supprimer_selection"],
-  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
+  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
@@ -2757,7 +2819,7 @@ const MENUS_CONTEXTUELS = {
                    "numeroter_selection", "|", "supprimer_appareil"],
   appareils: () => ["edition_masse_objets", "numeroter_selection", "echanger_reperes", "|", "supprimer_appareil"],
   fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "representation_graphique", "|", "supprimer_borne"],
-  implantation_nav: () => ["choisir_implantation", "dimensions_pose", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
+  implantation_nav: () => ["choisir_implantation", "dimensions_pose", "simultaneite_appareil", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
   cable: () => ["ouvrir_cable", "modifier_appareil", "|", ALLER_A, "|", "affecter_cable", "changer_article_cable", "reglages_cable", "|",
                 "supprimer_appareil"],
   cables: () => ["edition_masse_objets", "|", "supprimer_appareil"],
@@ -11195,6 +11257,103 @@ async function reglerLegende(o) {
   await ecrire(`/objets_implantation/${o.id}`, "PATCH", { legende: v.legende || null, legende_x: n(v.x), legende_y: n(v.y) });
 }
 
+const INSTALLATIONS_ARMOIRE = ["libre", "mural", "extremite_libre", "extremite_murale", "milieu_libre", "milieu_mural", "milieu_mural_couvert"];
+
+/** Texte du bilan thermique d'un champ (lieu de montage) : puissance, échauffement, refroidissement, appareils comptés. */
+function texteBilanThermique(b, detail = true) {
+  const n = (v) => nombreSaisi(v);
+  const l = [t("th_champ", { l: b.lieu || "—", a: b.armoire || "—", p: n(b.puissance), n: b.appareils.length })];
+  if (b.t_int !== null) {
+    l.push(t("th_echauffement", { s: n(b.surface), dt: n(b.echauffement), ti: n(b.t_int), te: n(b.t_ext), tm: n(b.t_int_max) }));
+    if (b.refroidissement > 0) l.push(t("th_refroidir", { q: n(b.refroidissement) }));
+  } else l.push(t("th_sans_dims"));
+  if (b.sans_valeur.length) l.push(t("th_sans_valeur", { l: b.sans_valeur.join(", ") }));
+  if (detail) for (const a of b.appareils) l.push(t("th_appareil", { r: a.repere, p: n(a.p_unitaire), q: n(a.quantite), f: n(a.facteur), w: n(a.puissance) }));
+  return l.join("\n");
+}
+
+/** Conception thermique (« Thermische Auslegung » d'EPLAN Pro Panel) : sans armoire, le bilan de chaque lieu de montage ;
+ *  avec l'armoire d'un lieu, son bilan et ses réglages (installation, températures, facteur de simultanéité). */
+async function conceptionThermique(armoire = null) {
+  if (!etat.projet) return;
+  const r = await api(`/projets/${etat.projet}/thermique`);
+  if (!armoire) {
+    await saisir({ titre: t("thermique_titre"), annuler: null, ok: t("fermer"),
+                   texte: [t("thermique_aide"), ...(r.champs.length ? r.champs.map((b) => texteBilanThermique(b)) : [t("th_aucun")])].join("\n\n") });
+    return;
+  }
+  const b = r.champs.find((x) => x.armoire_id === armoire);
+  if (!b) return;
+  const v = await saisir({ titre: t("thermique_armoire_titre", { a: b.armoire }), texte: `${t("thermique_aide")}\n\n${texteBilanThermique(b, false)}`, champs: [
+    { nom: "installation", libelle: t("th_installation"), type: "liste", valeur: b.installation,
+      options: (r.installations || INSTALLATIONS_ARMOIRE).map((i) => ({ valeur: i, libelle: t(`th_inst_${i}`) })) },
+    { nom: "t_ext", libelle: t("th_t_ext"), type: "nombre", valeur: nombreSaisi(b.t_ext) },
+    { nom: "t_int_max", libelle: t("th_t_int_max"), type: "nombre", valeur: nombreSaisi(b.t_int_max) },
+    { nom: "simultaneite", libelle: t("th_simultaneite"), type: "nombre", valeur: nombreSaisi(b.simultaneite) }] });
+  if (v === null) return;
+  const z = (x) => (x === "" ? null : nombre(x));
+  await ecrire(`/objets_implantation/${armoire}`, "PATCH", { thermique: { installation: v.installation, t_ext: z(v.t_ext),
+                                                                          t_int_max: z(v.t_int_max), simultaneite: z(v.simultaneite) } });
+}
+
+/** Appareil visé par un menu contextuel d'implantation (appareil placé sur la page, ou ligne du navigateur). */
+function appareilImplantation(o) {
+  if (o?.type === "implantation_nav") return o.ap?.id ? { id: o.ap.id, repere: o.ap.repere } : null;
+  if (o?.type !== "implantation") return null;
+  const ap = etat.implantation?.appareils.find((a) => a.fonctions.some((f) => f.placements.some((q) => q.id === o.id)));
+  return ap ? { id: ap.id, repere: ap.repere } : null;
+}
+
+/** Facteur de simultanéité propre à un appareil (conception thermique) ; vide : celui de l'armoire. */
+async function reglerSimultaneite(ap) {
+  if (!ap) return;
+  const r = await api(`/projets/${etat.projet}/thermique`);
+  const compte = r.champs.flatMap((b) => b.appareils).find((a) => a.appareil === ap.repere && a.facteur_propre);
+  const v = await saisir({ titre: t("simultaneite_titre", { r: ap.repere }), champs: [
+    { nom: "f", libelle: t("simultaneite_libelle"), type: "nombre", valeur: compte ? nombreSaisi(compte.facteur) : "" }] });
+  if (v === null) return;
+  await ecrire(`/appareils/${ap.id}`, "PATCH", { simultaneite: v.f === "" ? null : nombre(v.f) });
+}
+
+/** Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : aperçu du fichier, schéma d'affectation des
+ *  champs (proposé d'après les noms, ou gardé dans le projet), puis import ; s'il reste des conflits, rien n'est écrit
+ *  sauf à écrire les lignes sans conflit. */
+async function importerAppareilsTableur(fichier) {
+  if (!etat.projet || !fichier) return;
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const format = (fichier.name.split(".").pop() || "csv").toLowerCase();
+  try {
+    const a = await api(`/projets/${etat.projet}/appareils_tableur/apercu?format=${encodeURIComponent(format)}&simuler=true`,
+                        { method: "POST", body: fichier, type: "application/octet-stream" });
+    const proprietes = ["", ...a.proprietes].map((p) => ({ valeur: p, libelle: p ? t(`ia_prop_${p}`) : t("ia_ignorer") }));
+    const champs = a.champs.map((c, i) => ({ nom: `c${i}`, libelle: c, type: "liste", valeur: a.schema[c] || "", options: proprietes }));
+    if (a.schemas.length) {
+      champs.unshift({ nom: "schema", libelle: t("ia_schema"), type: "liste", valeur: "",
+                       options: [{ valeur: "", libelle: "—" }, ...a.schemas.map((n) => ({ valeur: n }))] });
+    }
+    champs.push({ nom: "mettre_a_jour", libelle: t("ia_mettre_a_jour"), type: "case", valeur: false },
+                { nom: "enregistrer", libelle: t("ia_enregistrer"), valeur: "" });
+    const v = await saisir({ titre: t("ia_titre", { f: fichier.name }), texte: t("ia_aide", { n: a.total }), champs });
+    if (v === null) return;
+    const affectation = Object.fromEntries(a.champs.map((c, i) => [c, v[`c${i}`]]).filter(([, p]) => p));
+    const q = new URLSearchParams({ format, mettre_a_jour: String(!!v.mettre_a_jour) });
+    if (v.schema) q.set("schema", v.schema); else q.set("affectation", JSON.stringify(affectation));
+    if (v.enregistrer) q.set("enregistrer", v.enregistrer);
+    const envoyer = (forcer) => api(`/projets/${etat.projet}/appareils_tableur?${q}${forcer ? "&forcer=true" : ""}`,
+                                    { method: "POST", body: fichier, type: "application/octet-stream" });
+    let r = await envoyer(false);
+    if (!r.ecrit && r.conflits.length) {
+      const liste = r.conflits.slice(0, 20).map((x) => `${x.ligne} · ${x.repere || "—"}${dp()}${x.motif}`).join("\n");
+      const ok = await saisir({ titre: t("ia_titre", { f: fichier.name }), texte: `${t("ia_conflits", { k: r.conflits.length })}\n\n${liste}`,
+                                ok: t("ia_forcer"), champs: [] });
+      if (ok === null || !r.crees.length) return;
+      r = await envoyer(true);
+    }
+    await recharger();
+    message(() => t("ia_fait", { c: r.crees.length, r: r.repris.length, k: r.conflits.length }), r.conflits.length > 0);
+  } catch (e) { message(e.message, true); afficherEnLigne(); }
+}
+
 /** Article sans dimensions (dialogue « Abmessungen » d'EPLAN) : largeur × hauteur saisies, puis la pose comme un autre. */
 async function saisirDimensionsPose(f) {
   const v = await saisir({ titre: t("dimensions_pose_titre", { r: f.repere }), texte: t("dimensions_pose_aide", { a: f.article || "" }),
@@ -14342,6 +14501,7 @@ $("#com-filtre").onchange = () => afficherListeCommentaires();
 // Adresse #projet=…&page=… changée à la main (barre d'adresse, lien collé, retour du navigateur) : suivie aussitôt.
 window.addEventListener("hashchange", suivreAdresse);
 $("#fichier-xml").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; fusionnerXml(f); };
+$("#fichier-appareils").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; importerAppareilsTableur(f); };
 $("#connexion-formulaire").onsubmit = seConnecter;
 $("#connexion").oncancel = (ev) => ev.preventDefault();
 $("#connexion-oidc").onclick = connexionOidc;

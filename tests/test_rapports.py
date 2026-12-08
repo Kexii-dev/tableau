@@ -46,7 +46,7 @@ def test_formulaires_du_profil_demo(profil_demo):
     codes = [f.code for f in profil_demo.profil.standard.formulaires if f.usage == "rapport"]
     assert codes == ["sommaire", "nomenclature", "liste-liaisons", "plan-bornier", "vue-borniers", "plan-cable", "plan-fiche", "liste-es", "revisions",
                      "revisions-pages",
-                     "comparaison", "liste-implantation", "rails-goulottes", "accessoires-rail", "legende-armoire", "fils-routes",
+                     "comparaison", "liste-implantation", "rails-goulottes", "accessoires-rail", "legende-armoire", "bilan-thermique", "fils-routes",
                      "plan-percage"]
     assert [f.code for f in profil_demo.profil.standard.formulaires if f.usage == "garde"] == ["garde"]
 
