@@ -11343,7 +11343,7 @@ async function importerAppareilsTableur(fichier) {
                                     { method: "POST", body: fichier, type: "application/octet-stream" });
     let r = await envoyer(false);
     if (!r.ecrit && r.conflits.length) {
-      const liste = r.conflits.slice(0, 20).map((x) => `${x.ligne} · ${x.repere || "—"} : ${x.motif}`).join("\n");
+      const liste = r.conflits.slice(0, 20).map((x) => `${x.ligne} · ${x.repere || "—"}${dp()}${x.motif}`).join("\n");
       const ok = await saisir({ titre: t("ia_titre", { f: fichier.name }), texte: `${t("ia_conflits", { k: r.conflits.length })}\n\n${liste}`,
                                 ok: t("ia_forcer"), champs: [] });
       if (ok === null || !r.crees.length) return;
