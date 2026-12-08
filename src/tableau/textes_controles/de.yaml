@@ -357,6 +357,7 @@ liaisons.gabarit.numerotation_depart: "Nummerierung »depart_arrivee« ohne {{de
 liaisons.gabarit.numerotation_jeton: "Nummerierung »{type}« ohne Platzhalter {{n}} (ausserhalb des optionalen Teils): doppelte Nummern"
 liaisons.gabarit.numerotation_page: "Nummerierung »page_colonne« ohne {{page}} oder {{colonne}}"
 liaisons.gabarit.numerotation_potentiel: "Nummerierung »potentiel« ohne {{n}} und ohne {{potentiel}}: doppelte Nummern"
+liaisons.gabarit.remise_a_zero: 'Zählerrücksetzung nach {liste} ohne diesen Platzhalter im Format: der Zähler beginnt nicht neu (belegte Nummern übersprungen)'
 macro.bord_double: "Makrokasten {nom} Variante {variante} doppelt (auch auf {liste})"
 macro.bord_symbole: "Makrokasten des Symbolmakros {nom} ({variante}): {n} Darstellungen (ein Symbol oder eine Black Box erwartet)"
 macro.bord_vide: "Makrokasten {nom} ({variante}) leer"
@@ -908,6 +909,10 @@ refus.implantation.aligner.nombre: 'mindestens {n} Objekte zum Ausrichten oder V
 refus.instantane.etat: 'Revision {indice} des Projekts {code}: nicht eingefroren, ohne Snapshot'
 refus.liaisons.numeroter_liaisons: 'Nummerierungsmodus: {liste}'
 refus.liaisons.numeroter_liaisons.2: 'Verbindungsnummerierung: {exc}'
+refus.liaisons.connexion_inconnue: 'keine Verbindung zwischen {de} und {vers}'
+refus.liaisons.modifier_connexion: 'Eigenschaften einer Verbindung: {liste} (unbekannt: {liste2})'
+refus.liaisons.modifier_connexion.section: 'Querschnitt: eine positive Zahl (mm²)'
+refus.liaisons.modifier_connexion.sans_trace: 'Verbindung {de} → {vers} ohne Darstellung im Schaltplan: kein Ort für einen Verbindungsdefinitionspunkt'
 refus.macros.actualiser: die Seite der Einfügung von {code} existiert nicht mehr
 refus.macros.actualiser_insertion: 'Projektänderungen: {liste}'
 refus.macros.actualiser_insertion.2: 'Makro {code!r} im Profil {code2} nicht vorhanden: Einfügung nicht aktualisierbar'
@@ -1731,6 +1736,9 @@ cli.macro.bords.aucun: kein Makrokasten in diesem Projekt
 cli.macro.generer.ecrite: 'Makro {code} ({type}) geschrieben in {ou}: Varianten {variantes}, {appareils} Betriebsmittel'
 cli.liaisons.numeroter.groupe: ', Gruppe {portee}: {type} {gabarit}'
 cli.liaisons.numeroter.total: '{n} Verbindung(en) nummeriert (Schema {schema}, Format {gabarit}{groupes})'
+cli.liaisons.numeroter.simulation: 'Vorschau (nichts geschrieben): {n} Verbindung(en) nummeriert – Quelle → Ziel, Nummer vorher → nachher, Seite'
+cli.liaisons.modifier.total: '{n} Verbindungsdefinitionspunkt(e) geschrieben für {de} → {vers}'
+cli.liaisons.interruptions.seule: '(ohne Gegenstück)'
 cli.liaisons.numeroter.bornes: 'Klemmenbezeichnungen überschrieben: {liste}'
 cli.liaisons.numeroter.interruptions: 'Unterbrechungspunkt-Schlüssel überschrieben: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'Unterbrechungspunkt-Schlüssel beibehalten (Nummer bereits Schlüssel anderer Unterbrechungspunkte): {liste}'
@@ -2441,6 +2449,12 @@ aide.automate.importer-aml.-changer_articles: "den Artikel einer bestehenden Kar
 aide.liaisons: "Verbindungsnummerierung"
 aide.liaisons.numeroter: "die Nummern der Verbindungen ohne Nummer setzen (automatische Verbindungsdefinitionspunkte)"
 aide.liaisons.numeroter.-tout: "zuerst die automatischen Nummern entfernen und alles neu nummerieren"
+aide.liaisons.numeroter.-pages: "zu nummerierende Seiten (Namen durch Kommas getrennt; Standard: ganzes Projekt)"
+aide.liaisons.numeroter.-simuler: "Vorschau: Nummern vorher und nachher, nichts wird geschrieben"
+aide.liaisons.modifier: "Eigenschaften einer Verbindung (Verbindungs-Navigator): auf ihre Definitionspunkte geschrieben, bei Bedarf ein Punkt gesetzt"
+aide.liaisons.modifier.-numero: "Nummer (leer: gelöscht)"
+aide.liaisons.modifier.-type_conducteur: "Leitertyp"
+aide.liaisons.interruptions: "Unterbrechungspunkt-Navigator: Name, Seite, Potenzial, Querverweise"
 aide.liaisons.lister: "Verbindungen mit wirksamer Nummer, Farbe und Querschnitt"
 aide.liaisons.dessiner: "zwischen zwei Anschlusspunkten gezeichnete Verbindungslinie (ausgerichtet oder nicht)"
 aide.liaisons.dessiner.-coude: "Knick der Linie (wiederholbar, vom ersten Ende zum zweiten)"

@@ -193,6 +193,16 @@ JETONS_NUMEROTATION = {"n", "page", "colonne", "ligne", "potentiel", "structure"
                        "arrivee_appareil", "depart_point", "arrivee_point", "arrivee_page", "arrivee_colonne"}
 
 
+RemiseAZero = Literal["structure", "page", "colonne"]
+REMISES_A_ZERO = ("structure", "page", "colonne")
+"""Critères de remise à zéro du compteur de la numérotation des liaisons (`FormatLiaisons.remise_a_zero`)."""
+
+PointsParConnexion = Literal["connexion", "segment", "page", "extremites"]
+"""Nombre de points de définition posés par connexion (« Platzierung » d'EPLAN) : une fois par connexion (premier
+tronçon), sur chaque tronçon, une fois par page (premier tronçon de chaque page), aux deux bouts (premier et dernier
+tronçon)."""
+
+
 class FormatLiaisons(Modele):
     """Format de numérotation : schéma, gabarit et premier numéro."""
 
@@ -205,10 +215,22 @@ class FormatLiaisons(Modele):
     selon le schéma : `{n}`, `{page}{colonne}.{n}` pour `page_colonne`,
     `{depart}/{arrivee}` pour `depart_arrivee`."""
     debut: int = Field(default=1, ge=0)
+    remise_a_zero: list[RemiseAZero] = []
+    """Plage de remise à zéro du compteur (« Zählerrücksetzbereich » d'EPLAN) : le compteur `{n}` repart de `debut` à
+    chaque changement de structure (`structure`, repère de structure de la page de la source), de page (`page`) ou de
+    colonne (`colonne`, chemin du cadre) de la source. Vide : un compteur pour tout le projet ; le schéma
+    `page_colonne` remet toujours à zéro par page et colonne. Le gabarit doit porter le critère (`{page}`…), sinon
+    les numéros se répètent et le compteur saute les numéros pris."""
 
     @property
     def gabarit_effectif(self) -> str:
         return self.gabarit if self.gabarit is not None else GABARITS_NUMEROTATION[self.type]
+
+    @property
+    def remise_effective(self) -> tuple[str, ...]:
+        """Critères de remise à zéro du compteur, dans l'ordre structure, page, colonne."""
+        voulus = set(self.remise_a_zero) | ({"page", "colonne"} if self.type == "page_colonne" else set())
+        return tuple(k for k in REMISES_A_ZERO if k in voulus)
 
 
 PorteeGroupe = Literal["automate", "bornes", "fiches", "pe", "appareil", "generale"]
@@ -261,13 +283,19 @@ class RegleNumerotationLiaisons(FormatLiaisons):
     """Types de connexion non numérotés (un pont câblé n'a pas de représentation où poser le numéro)."""
     exclure_roles: list[str] = []
     """Rôles de potentiel non numérotés (par exemple `PE`)."""
+    points: PointsParConnexion = "connexion"
+    """Points de définition posés par connexion (« Platzierung » d'EPLAN) : `connexion` (un, sur le premier tronçon
+    propre à la connexion), `segment` (un sur chaque tronçon propre à la connexion), `page` (un par page où elle passe),
+    `extremites` (le premier et le dernier tronçon, près de la source et de la cible). Les tronçons partagés avec une
+    autre connexion (dérivation) ne reçoivent un point qu'à défaut d'autre."""
 
     def formats(self) -> list[GroupeFormat]:
         """Groupes de formats dans l'ordre de traitement, le format général en dernier (s'il n'est pas déjà donné par
         un groupe `generale`)."""
         groupes = list(self.groupes)
         if not any(g.portee == "generale" for g in groupes):
-            groupes.append(GroupeFormat(portee="generale", type=self.type, gabarit=self.gabarit, debut=self.debut))
+            groupes.append(GroupeFormat(portee="generale", type=self.type, gabarit=self.gabarit, debut=self.debut,
+                                        remise_a_zero=self.remise_a_zero))
         return groupes
 
     @property

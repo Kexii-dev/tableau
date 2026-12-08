@@ -67,7 +67,8 @@ d'EPLAN : **page**, **repère** (`=`, `+`, `-`), **appareil**, **fonction**, **n
   « + Nouvelle page », vues du projet : implantation de l'armoire — qui crée la page d'implantation si le projet
   n'en a pas, et le dit en bulle et aux lecteurs d'écran — et rapports ; les navigateurs n'y sont pas répétés, ils
   ont leur onglet), **Navigateurs** (appareils,
-  implantation, câbles, fiches, bus, potentiels, bornier : vues arbre/liste existantes), **Macros**, **Insertion**
+  implantation, câbles, fiches, bus, potentiels, connexions, interruptions, bornier : vues arbre/liste existantes),
+  **Macros**, **Insertion**
   (centre d'insertion d'EPLAN : symboles de la bibliothèque du type de la page, articles, macros, favoris ; un clic
   arme la pose « symbole d'abord », voir `inserer_symbole` et `centre_insertion` du menu Insertion).
 - **Zone centrale** : onglets des pages ouvertes au-dessus de la page.
@@ -154,6 +155,9 @@ Contenu par type (n'y mettre que des actions qui existent déjà dans l'éditeur
   avant / après · Exporter en PDF / DXF · Supprimer la page.
 - **Appareil dans un navigateur** : Aller au symbole › · Propriétés… · Édition en masse (sélection multiple) ·
   Placer sur la page / sur l'implantation (le glisser-déposer reste) · Supprimer.
+- **Connexion dans le navigateur des connexions** : Propriétés de la connexion… (plusieurs lignes : toutes) · Aller au
+  graphique · Aller à › (pages traversées) · Numéroter les liaisons. **Interruption dans son navigateur** : Aller au
+  graphique · Renommer (toutes celles de ce nom)….
 - **Objet d'implantation** : Propriétés… · Voir dans le schéma · Accessoires proposés… · Vue 3D · Supprimer.
 - **Boîte noire / bord de macro** : reprendre les touches existantes (Entrée, E, O, S) comme entrées de menu.
 

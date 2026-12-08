@@ -8,11 +8,11 @@ Remarque de fond : tableau numérote par des **règles du standard du profil**, 
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 21 | 26 | 21 | 8 | 0 | 76 |
+| 26 | 24 | 18 | 8 | 0 | 76 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 5 | 42 |
+| 0 | 0 | 42 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -21,7 +21,7 @@ Remarque de fond : tableau numérote par des **règles du standard du profil**, 
 | E-25-032 | Réglage « à l'insertion d'un symbole » (vide, numéro, numéro marqué ?) | à la création et à la pose d'un symbole | ✅ | A | numérotation en ligne : lettre de la définition (table des lettres `lettres[].definitions`, sinon articles du profil), numéro suivant dans la structure de la page, folio et colonne si la syntaxe en porte ; réglage `numerotation_reperes.a_la_pose` : `numero` ou `marque` (`-?K3`) ; « laisser vide » écarté (restes.md § d). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_einstellnummerierung.htm) |
 | E-25-001 | Deux traitements séparés : poser les points, numéroter | un seul | ◐ | C | `numeroter_liaisons` pose les points et les numérote en une fois (`db/depot_liaisons.py`) |
 | E-25-004 | Point automatique sans numéro affiché « ???? » | non | ❌ | C | |
-| E-25-006 | Nombre de points par connexion (chaque tronçon, une fois…) | un par connexion | ❌ | B | un seul point au milieu d'un segment ; pas de point à chaque tronçon ni aux deux bouts |
+| E-25-006 | Nombre de points par connexion (chaque tronçon, une fois…) | `points` de la règle | ✅ | B | lot B10 : `connexion` (premier tronçon propre), `segment` (chaque tronçon propre), `page` (premier tronçon propre de chaque page), `extremites` (premier et dernier) ; « premier » et « dernier » suivent le chemin de la source vers la cible, pas le sens de report du cadre ; un tronçon partagé (dérivation) seulement à défaut de tronçon propre |
 | E-25-007 | Symbole des points posés, alignement des points | non | ❌ | C | |
 | E-25-008 | Réglages de numérotation en schémas nommés | une règle du standard | ◐ | C | une seule règle par profil, versionnée ; pas de choix entre schémas |
 | E-25-009 | Filtre : métiers, types de potentiel, définitions | types et rôles exclus | ◐ | C | `exclure_types`, `exclure_roles` ; pas de filtre par définition de fonction |
@@ -33,12 +33,12 @@ Remarque de fond : tableau numérote par des **règles du standard du profil**, 
 | E-25-018 | Élément de données : mise en forme d'une propriété | non | ❌ | C | |
 | E-25-019 | Éléments page, colonne, ligne de la source ou de la cible | ✅ sauf remplissage | ◐ | C | `{page}`, `{colonne}`, `{ligne}`, `{arrivee_page}`, `{arrivee_colonne}` ; remplissage par zéros seulement (`gabarit.py`) |
 | E-25-021 | Compteur : numéros réservés par page, chiffres, remplissage | chiffres ✅ | ◐ | C | `{n:03}` ; pas de réserve par page, pas d'autre caractère de remplissage |
-| E-25-022 | Plage de remise à zéro du compteur (structure, page, chemin…) | par page et colonne, par potentiel | ◐ | B | remise à zéro seulement dans le schéma `page_colonne` ; pas de compteur par structure ni par page pour les autres schémas |
+| E-25-022 | Plage de remise à zéro du compteur (structure, page, chemin…) | `remise_a_zero` d'un format | ✅ | B | lot B10 : par structure, page, colonne (chemin du cadre) de la source, combinables, pour chaque format et groupe de formats ; avertissement si le gabarit ne porte pas le critère ; ni sous-page, ni bloc de structure isolé, ni côté cible |
 | E-25-024 | Affichage de la désignation au point (distance, alignement, angle) | non | ❌ | C | |
 | E-25-073 | Masquer le premier compteur ou sous-compteur | non | ❌ | C | |
-| E-25-025 | Poser les points : portée (sélection, pages, projet) | projet entier | ◐ | B | `numeroter_liaisons` travaille sur tout le projet ; pas de portée par pages ou par sélection |
+| E-25-025 | Poser les points : portée (sélection, pages, projet) | projet ou pages choisies | ✅ | B | lot B10 : `pages` (API), `--pages`, champ Pages de la fenêtre : connexions qui passent par ces pages, points posés sur ces pages, `tout` ne retire que les points automatiques de ces pages ; pas de portée « connexion sélectionnée » dans l'éditeur |
 | E-25-026 | Commande « saisir la désignation » | même commande | ◐ | C | cf. E-25-001 |
-| E-25-028 | Aperçu du résultat avant numérotation des connexions | non | ❌ | B | l'aperçu existe pour les repères d'appareil, pas pour les liaisons |
+| E-25-028 | Aperçu du résultat avant numérotation des connexions | aperçu | ✅ | B | lot B10 : `simuler` (API), `--simuler`, bouton Aperçu de la fenêtre : de → vers, numéro avant → après, page de la source ; tout est joué dans un point de sauvegarde puis annulé ; pas de saisie à la main dans l'aperçu |
 | E-25-029 | Aligner et remettre en forme les désignations | non | ❌ | C | |
 | E-25-030 | Effacer les désignations | indirect | ❌ | C | le mode `tout` retire les points automatiques puis renumérote ; pas de commande qui efface seulement |
 | E-25-035 | Fenêtre du mode d'insertion après duplication et macro | au collage | ◐ | C | la fenêtre s'ouvre au collage ; pas encore au duplicata ni à l'insertion d'une macro de symbole dans l'éditeur (inventaire § 4) |
@@ -65,7 +65,7 @@ Remarque de fond : tableau numérote par des **règles du standard du profil**, 
 | E-25-060 | Chiffres, remplissage, sous-compteur, alphanumérique | chiffres ✅ | ◐ | C | cf. E-25-041 |
 | E-25-063 | Objets touchés par la numérotation | appareils, borniers, fiches, câbles | ◐ | C | vues d'ensemble et unifilaire suivent l'appareil ; non vérifié objet par objet |
 | E-25-075 | Filtre de la numérotation hors ligne | sélection | ◐ | C | `--pages`, `--appareils`, lettres exclues ; pas de filtre enregistré |
-| E-25-066 | Renuméroter les pages | non | ❌ | B | aucune commande trouvée (CLI `page`, éditeur) |
+| E-25-066 | Renuméroter les pages | `tableau page numeroter`, Projet › Numéroter les pages… | ✅ | B | relevé au lot B10 : la commande existe depuis E-02-025 (`db/depot_pages.numeroter_pages`, aperçu, structure, pages choisies) ; suite confiée au lot B9 |
 
 ## Présents (✅)
 
@@ -89,6 +89,7 @@ Remarque de fond : tableau numérote par des **règles du standard du profil**, 
 - E-25-062 : fonctions principales non placées (bornier, fiche) numérotées après les autres, par repère
 - E-25-064 : appareils imbriqués : le chemin suit, les subordonnés gardent leur identifiant
 - E-25-065 : aperçu du résultat (simulation, guide 04)
+- E-25-006, E-25-022, E-25-025, E-25-028, E-25-066 : lot B10 (lignes gardées dans le tableau ci-dessus)
 
 ## Hors cible (—)
 

@@ -34,6 +34,11 @@ Ein Unterbrechungspunkt trägt einen **Schlüssel** (oft den Potenzialnamen, `L1
 wird. Zwei Unterbrechungspunkte mit demselben Schlüssel sind verbunden, auch über zwei Seiten hinweg: Jeder zeigt den
 Querverweis auf den anderen (`/12.3`). Um den Schlüssel zu ändern: Rechtsklick › «Unterbrechungspunkt umbenennen…».
 
+**Fenster › Navigatoren › Unterbrechungspunkt-Navigator** listet sie alle auf: Name, Seite, Potenzial, Querverweise (Kette oder Stern, wie gezeichnet).
+Ein Unterbrechungspunkt ohne Gegenstück ist unterstrichen. Ein Klick wählt den Unterbrechungspunkt auf seiner Seite
+aus; Rechtsklick › «Umbenennen (alle mit diesem Namen)…» ändert den Schlüssel aller gleichnamigen Unterbrechungspunkte
+in einem einzigen Vorgang.
+
 ## Potenziale {#potentiels}
 
 **Einfügen › Potenzialdefinitionspunkt** (<kbd>P</kbd>), dann ein Klick auf eine Verbindung. Das Fenster fragt nach
@@ -54,6 +59,14 @@ Querschnitt, Paarindex. Er gilt für die Verbindungen, die über dieses Segment 
 Potenzial. Rechtsklick › «Externe Verbindung» nimmt die Verbindung aus der Verbindungsliste und aus den Kabelprüfungen
 heraus (sie bleibt in der Klemmleiste).
 
+**Fenster › Navigatoren › Verbindungs-Navigator** listet die Verbindungen des Projekts auf: Nummer, Quelle, Ziel,
+Potenzial, Farbe, Querschnitt, Seiten (Spalten wählbar). Ein Klick führt zur Grafik: Der Definitionspunkt der
+Verbindung wird ausgewählt, oder, ohne Punkt, markiert eine kurze Markierung ihren ersten Abschnitt. Doppelklick oder
+Rechtsklick › «Verbindungseigenschaften…» (mehrere Zeilen gewählt: «Bearbeiten…»): Nummer, Farbe, Querschnitt
+und Leitertyp werden auf **alle** Definitionspunkte der Verbindung geschrieben; gibt es keinen, wird ein Punkt auf
+ihren ersten Abschnitt gesetzt. Eine hier eingegebene Nummer wird manuell: Die Neunummerierung behält sie. Ein Punkt
+auf einem Abschnitt, den mehrere Verbindungen teilen (Abzweig), gilt für alle, wie in der Zeichnung.
+
 ## Verbindungen nummerieren {#numeroter-les-liaisons}
 
 **Projekt › Verbindungen nummerieren…** vergibt die Nummern nach dem Format des Profils (pro Anschluss, pro Potenzial,
@@ -61,6 +74,19 @@ pro Seite und Spalte oder Quelle und Ziel). Zwei Modi:
 
 - «nur Verbindungen ohne Nummer»;
 - «alles neu nummerieren (automatische Nummern werden entfernt)»: Von Hand gesetzte Nummern bleiben.
+
+Das Feld **Seiten** beschränkt die Nummerierung auf die Verbindungen, die über diese Seiten laufen (`21, 22`; leer:
+das ganze Projekt); die Nummern werden nur auf diesen Seiten gesetzt, und «alles neu nummerieren» entfernt nur die
+automatischen Nummern dieser Seiten. Die Schaltfläche **Vorschau** zeigt zuerst das Ergebnis, Verbindung für
+Verbindung (Quelle → Ziel, Nummer vorher → nachher); «Anwenden» nummeriert.
+
+Das Profil regelt ausserdem, wie EPLAN:
+
+- die **Anzahl der Punkte** pro Verbindung (`points`): einer pro Verbindung (Standard), einer auf jedem Abschnitt,
+  einer pro Seite oder an beiden Enden;
+- den **Zählerrücksetzbereich** (`remise_a_zero` eines Formats): nach Struktur, Seite oder Spalte der Quelle. Das
+  Format muss das Kriterium enthalten (`{page}.{n}` für eine Rücksetzung pro Seite), sonst wiederholten sich die
+  Nummern: Die Profilprüfung meldet es.
 
 ## Einpoliger Schaltplan {#schema-unifilaire}
 

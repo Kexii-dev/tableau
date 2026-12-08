@@ -1235,3 +1235,8 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .liste-commentaires { max-height: 50vh; overflow: auto; }
 .liste-commentaires li { cursor: pointer; padding: 2px 4px; white-space: pre-wrap; }
 .liste-commentaires li:hover, .liste-commentaires li:focus { background: var(--survol); }
+
+/* Navigateurs des connexions et des interruptions (lot B10) : interruption sans vis-à-vis soulignée, repère passager
+   d'« aller au graphique » (retiré par le script après 1,6 s, sans animation) sur une connexion sans point de définition. */
+table.liste tbody tr.seule td:first-child { text-decoration: underline wavy var(--avert); }
+#page svg .repere-passe { fill: none; stroke: var(--selection); stroke-width: .8; pointer-events: none; }
