@@ -76,6 +76,18 @@ L'appareil, sa fonction et le symbole sont une seule opération : **Édition ›
 profil ne sait pas quelle lettre donner à la définition, le repère est à saisir. En ligne de commande :
 `tableau symbole placer demo P1 21 100 50 --symbole bobine --texte "Pompe 1"` (sans repère : proposé).
 
+On peut aussi **glisser** une ligne du centre d'insertion sur la page : le symbole (ou l'article) se pose sous le
+pointeur, la fenêtre Propriétés s'ouvre, puis l'outil reste armé comme après un clic. <kbd>Entrée</kbd> sur une ligne
+vaut un clic. L'entrée **Tout** du choix « Afficher » cherche dans les symboles, les articles et les macros à la fois.
+
+La recherche comprend les **opérateurs** du centre d'insertion d'EPLAN (casse et accents ignorés) :
+
+- `relais 24` : les lignes qui contiennent « relais » **et** « 24 » ;
+- `bobine | voyant` : « bobine » **ou** « voyant » ;
+- `relais -48` : « relais » **sans** « 48 » ;
+- `RL-*-1W`, `RL-2?-1W` : jokers, `*` une suite de caractères, `?` un seul caractère ;
+- `"contact"` : le mot exact (« contact NO », pas « contacteur »).
+
 ## Modifier un symbole posé
 
 Cliquez le symbole avec l'outil de sélection (<kbd>S</kbd>) :
@@ -99,6 +111,9 @@ Le clic droit sur le symbole donne le reste :
 - « Aller à » : les autres symboles du même appareil, son implantation, le navigateur ;
 - « Représentation externe » : la fonction sort de la liste de liaisons, des contrôles et de la nomenclature (un
   appareil dessiné pour information, comme dans EPLAN) ;
+- « Représentation graphique » : un simple dessin, évalué comme une représentation externe (hors liste de liaisons,
+  contrôles et nomenclature) ; le navigateur la marque « graph. ». En ligne de commande :
+  `tableau appareil representation demo P1 -- -K1 graphique` (ou `normale`, `externe`) ;
 - « Disposition des textes… » : référence d'article écrite ou non, texte vertical (lu de bas en haut), chacun
   « comme le standard », oui ou non ; « Remettre les textes à leur place par défaut » annule un décalage ;
 - « Décaler les textes » : voir ci-dessous.
@@ -136,6 +151,37 @@ plus rien. Sans sélection, toute la page est traitée ; avec une sélection, se
 trouve aussi au clic droit sur un symbole, une sélection, la page vide ou une page de l'arborescence. C'est une seule
 opération : <kbd>Ctrl+Z</kbd> remet tous les textes d'un coup. Un texte qu'aucune place ne libère reste où il est ;
 le compte des conflits restants s'affiche dans la barre d'état.
+
+## Échanger les repères de deux appareils
+
+Comme « BMK tauschen » d'EPLAN : choisissez **deux appareils** dans le navigateur (<kbd>Ctrl</kbd> + clic), ou deux
+symboles de deux appareils sur la page (<kbd>Maj</kbd> + clic), puis clic droit › « Échanger les repères ». Chacun
+prend le **repère complet** de l'autre (structure comprise) : pas besoin de passer par un repère provisoire. Les
+repères subordonnés suivent leur appareil (`-K1-X1` devient `-K2-X1`) ; les deux repères deviennent « posés à la
+main », la numérotation ne défait donc pas l'échange. Une seule opération : **Édition › Annuler** la défait. Un
+appareil imbriqué dans une boîte noire (son repère suit celui de la boîte) ne s'échange pas. En ligne de commande :
+`tableau appareil echanger demo P1 -- -K1 -K2`.
+
+## Ajouter une fonction non placée
+
+Clic droit sur un appareil du navigateur › « Nouvelle fonction… » (« Neu » du navigateur d'EPLAN) : choisissez la
+**définition de fonction** (contact NO, voyant, pôle…), un nom et une désignation facultatifs. La fonction s'ajoute à
+l'appareil **sans symbole** ; posez-la ensuite comme les autres (glisser, « Placer sur la page »). Elle est principale
+si sa définition l'est et que l'appareil n'en a pas encore, sinon auxiliaire. Les bornes, conducteurs et broches ont
+leur propre commande (« Ajouter des bornes… », éditeur de câble, de fiche). En ligne de commande :
+`tableau appareil fonction demo P1 --designation 2 -- -K1 contact_no`.
+
+## Sélection d'appareils
+
+Clic droit sur un appareil (navigateur ou symbole) › « Sélection d'appareils… » (« Geräteauswahl » d'EPLAN) : la liste
+des **articles qui conviennent aux fonctions déjà là**, les plus proches d'abord :
+
+- « mêmes fonctions » : le modèle de fonctions de l'article a exactement ces définitions (une bobine et un inverseur) ;
+- « +n fonction(s) libre(s) » : il les a toutes, et d'autres en plus, à poser plus tard ;
+- « même groupe » : à défaut, mêmes types de fonction (un autre contact NO).
+
+L'article choisi s'affecte comme par « Changer d'article… » : les fonctions de l'appareil reprennent celles du modèle.
+Les articles masqués de l'atelier ne sont pas proposés. En ligne de commande : `tableau appareil selection demo P1 -- -K1`.
 
 ## Numéroter les repères
 

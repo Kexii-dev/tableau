@@ -66,6 +66,7 @@ import { PAS_ANGLE, PAS_TENSION, borner as bornerCourbe, construire as construir
 import { PROFIL_DEFAUT, RAYON_AIMANT, aimanter, armoireSous, ecarts as ecartsAimant, empietements, longueurLibre, positionCentree,
   profilPrecedent, tournerDegagements, zoneDegagement } from "./aimant_implantation.js";
 import { RAYON_AIMANT_SCHEMA, aimanter as aimanterSchema, placer as placerPoints, reperes as reperesSchema } from "./aimant_schema.js";
+import { compilerRecherche } from "./recherche_insertion.js";
 
 const T = {
   fr: {
@@ -562,6 +563,13 @@ const T = {
     a_remplacer_symbole: "Remplacer le symbole…", nouveau_symbole: "Nouveau symbole", r_un_symbole: "Aucun autre symbole pour cette fonction",
     symbole_remplace: "{r} : symbole {a} remplacé par {b}", symbole_remplace_a: "{r} : symbole {a} remplacé par {b}, variante A (variante {v} non admise)",
     a_renommer_repere: "Renommer le repère…", repere_identifiant: "Repère (dans sa structure)", repere_renomme: "{a} renommé {n}",
+    a_echanger_reperes: "Échanger les repères", reperes_echanges: "Repères échangés : {a} ↔ {b}", r_deux_appareils: "Choisir deux appareils",
+    op_echanger: "Échanger les repères de", op_nouvelle_fonction: "Nouvelle fonction",
+    a_nouvelle_fonction: "Nouvelle fonction…", nf_definition: "Définition de fonction", nf_nom: "Nom (vide : celui de la définition)",
+    nf_designation: "Désignation (facultative)", fonction_ajoutee: "{r} : fonction {f} ajoutée, non placée", graphique_court: "graph.",
+    a_selection_appareils: "Sélection d'appareils…", sa_article: "Article", sa_exacte: "mêmes fonctions", sa_couvre: "+{n} fonction(s) libre(s)",
+    sa_groupe: "même groupe", sa_besoins: "Fonctions de l'appareil : {b}", sa_aucun: "Aucun article ne convient aux fonctions de {r}",
+    sa_actuel: "actuel", a_representation_graphique: "Représentation graphique", prop_graphique: "Représentation graphique",
     op_renommer: "Renommer", a_exporter_pdf_page: "PDF de la page",
     a_annuler_quoi: "Annuler : {o}", a_retablir_quoi: "Rétablir : {o}", r_rien_a_annuler: "Rien à annuler",
     r_rien_a_retablir: "Rien à rétablir", annule: "Annulé : {o}", retabli: "Rétabli : {o}",
@@ -686,7 +694,7 @@ const T = {
     a_symbole_boite: "Symbole dans la boîte…", a_representation_noeud: "Représentation du nœud…", a_ordre_noeud: "Ordre de câblage suivant",
     a_cle_interruption: "Renommer l'interruption…", a_modifier_texte: "Modifier le texte…", a_style_trait: "Trait…", a_ouvrir_lien: "Ouvrir le lien",
     a_modifier_point: "Renommer le point…", a_connexion_externe: "Connexion externe", a_ouvrir_cable: "Ouvrir le câble",
-    a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…",
+    a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…", a_generer_cables: "Générer les câbles…", a_supprimer_cables_auto: "Supprimer les câbles automatiques…", generer_cables_titre: "Générer les câbles", generer_pages: "Pages (vide : tout le projet) :", generer_pages_aide: "Noms séparés par des virgules ; seules les connexions qui changent de lieu de montage (+S01 → +FELD) sont câblées", generer_article: "Article (vide : choisi) :", generer_completer: "Seulement compléter les câbles existants", cables_generes: "{c} câble(s) créé(s), {k} complété(s), {l} connexion(s) laissée(s)", cables_laisses: "Laissées : {l}", supprimer_cables_auto_texte: "Supprimer les {n} câble(s) générés automatiquement ({l}) ? Les câbles manuels restent.", aucun_cable_auto: "Aucun câble généré automatiquement", cables_auto_supprimes: "{n} câble(s) automatique(s) supprimé(s)", section_alternative: "Section alternative (14 AWG) :", section_alternative_info: "alt. {s}", cable_automatique: "Généré automatiquement", cable_automatique_info: "automatique",
     a_voir_implantation: "Voir dans l'implantation", a_voir_schema: "Voir dans le schéma", a_accessoires_proposes: "Accessoires proposés…",
     a_dimensions_objet: "Dimensions…", a_article_objet: "Changer l'article…", a_accessoire_rail: "Accessoire de rail…", a_potentiel_proprietes: "Propriétés du potentiel…",
     a_surligner_potentiel: "Surligner le potentiel", a_potentiel_navigateur: "Ouvrir dans le navigateur des potentiels",
@@ -763,7 +771,8 @@ const T = {
     centre_insertion: "Centre d'insertion", ci_rechercher: "Chercher un symbole, un article ou une macro", ci_genre: "Afficher",
     ci_symboles: "Symboles", ci_articles: "Articles", ci_macros: "Macros", ci_favoris: "Favoris", ci_categorie: "Catégorie",
     ci_toutes: "Toutes", ci_favori: "Favori (ajouter ou retirer)", ci_vide: "Rien à afficher",
-    ci_aide: "Cliquer sur un symbole ou un article, puis sur la page : l'appareil est créé à la pose avec le repère suivant. Chaque clic pose le suivant ; Échap termine.",
+    ci_aide: "Cliquer sur un symbole ou un article (ou Entrée), puis sur la page, ou le glisser sur la page : l'appareil est créé à la pose avec le repère suivant. Chaque clic pose le suivant ; Échap termine.",
+    ci_tout: "Tout", ci_aide_recherche: "Espace : et · | : ou · -mot : sans · * ? : jokers · \"texte exact\"",
     ci_page_schema: "Ouvrir une page de schéma pour poser un symbole", ci_proprietes: "Propriétés : {s}", ci_repere: "Repère",
     ci_repere_aide: "Proposé par la numérotation ; un repère existant ajoute la fonction à cet appareil", ci_texte_fonction: "Texte de fonction",
     ci_pose: "{r} posé · cliquer pour le suivant, Échap termine",
@@ -1262,6 +1271,13 @@ const T = {
     a_remplacer_symbole: "Symbol tauschen…", nouveau_symbole: "Neues Symbol", r_un_symbole: "Kein anderes Symbol für diese Funktion",
     symbole_remplace: "{r}: Symbol {a} durch {b} ersetzt", symbole_remplace_a: "{r}: Symbol {a} durch {b} ersetzt, Variante A (Variante {v} nicht zulässig)",
     a_renommer_repere: "Kennzeichen umbenennen…", repere_identifiant: "Kennzeichen (in seiner Struktur)", repere_renomme: "{a} umbenannt in {n}",
+    a_echanger_reperes: "BMK tauschen", reperes_echanges: "Kennzeichen getauscht: {a} ↔ {b}", r_deux_appareils: "Zwei Betriebsmittel wählen",
+    op_echanger: "BMK tauschen von", op_nouvelle_fonction: "Neue Funktion",
+    a_nouvelle_fonction: "Neue Funktion…", nf_definition: "Funktionsdefinition", nf_nom: "Name (leer: der der Funktionsdefinition)",
+    nf_designation: "Bezeichnung (optional)", fonction_ajoutee: "{r}: Funktion {f} hinzugefügt, nicht platziert", graphique_court: "graf.",
+    a_selection_appareils: "Geräteauswahl…", sa_article: "Artikel", sa_exacte: "gleiche Funktionen", sa_couvre: "+{n} freie Funktion(en)",
+    sa_groupe: "gleiche Gruppe", sa_besoins: "Funktionen des Betriebsmittels: {b}", sa_aucun: "Kein Artikel passt zu den Funktionen von {r}",
+    sa_actuel: "aktuell", a_representation_graphique: "Darstellungsart grafisch", prop_graphique: "Grafische Darstellung",
     op_renommer: "Umbenennen", a_exporter_pdf_page: "PDF der Seite",
     a_annuler_quoi: "Rückgängig: {o}", a_retablir_quoi: "Wiederherstellen: {o}", r_rien_a_annuler: "Nichts rückgängig zu machen",
     r_rien_a_retablir: "Nichts wiederherzustellen", annule: "Rückgängig gemacht: {o}", retabli: "Wiederhergestellt: {o}",
@@ -1384,7 +1400,7 @@ const T = {
     a_symbole_boite: "Symbol in die Black Box…", a_representation_noeud: "Darstellung des Knotens…", a_ordre_noeud: "Nächste Verbindungsreihenfolge",
     a_cle_interruption: "Unterbrechungspunkt umbenennen…", a_modifier_texte: "Text bearbeiten…", a_style_trait: "Linie…", a_ouvrir_lien: "Link öffnen",
     a_modifier_point: "Anschlusspunkt umbenennen…", a_connexion_externe: "Externe Verbindung", a_ouvrir_cable: "Kabel öffnen",
-    a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…",
+    a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…", a_generer_cables: "Kabel automatisch erzeugen…", a_supprimer_cables_auto: "Automatisch erzeugte Kabel löschen…", generer_cables_titre: "Kabel automatisch erzeugen", generer_pages: "Seiten (leer: ganzes Projekt):", generer_pages_aide: "Namen durch Kommas getrennt; nur Verbindungen, die den Einbauort wechseln (+S01 → +FELD), werden verkabelt", generer_article: "Artikel (leer: ausgewählt):", generer_completer: "Nur vorhandene Kabel vervollständigen", cables_generes: "{c} Kabel erzeugt, {k} vervollständigt, {l} Verbindung(en) ausgelassen", cables_laisses: "Ausgelassen: {l}", supprimer_cables_auto_texte: "Die {n} automatisch erzeugten Kabel ({l}) löschen? Manuelle Kabel bleiben.", aucun_cable_auto: "Kein automatisch erzeugtes Kabel", cables_auto_supprimes: "{n} automatische(s) Kabel gelöscht", section_alternative: "Alternativer Querschnitt (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatisch erzeugt", cable_automatique_info: "automatisch",
     a_voir_implantation: "Im Montageaufbau zeigen", a_voir_schema: "Im Schaltplan zeigen", a_accessoires_proposes: "Vorgeschlagenes Zubehör…",
     a_dimensions_objet: "Abmessungen…", a_article_objet: "Artikel tauschen…", a_accessoire_rail: "Schienenzubehör…", a_potentiel_proprietes: "Potenzialeigenschaften…",
     a_surligner_potentiel: "Potenzial hervorheben", a_potentiel_navigateur: "Im Potenzial-Navigator öffnen",
@@ -1460,7 +1476,8 @@ const T = {
     centre_insertion: "Einfügezentrum", ci_rechercher: "Symbol, Artikel oder Makro suchen", ci_genre: "Anzeigen",
     ci_symboles: "Symbole", ci_articles: "Artikel", ci_macros: "Makros", ci_favoris: "Favoriten", ci_categorie: "Kategorie",
     ci_toutes: "Alle", ci_favori: "Favorit (hinzufügen oder entfernen)", ci_vide: "Nichts anzuzeigen",
-    ci_aide: "Auf ein Symbol oder einen Artikel klicken, dann auf die Seite: das Betriebsmittel wird beim Platzieren mit dem nächsten BMK erzeugt. Jeder Klick platziert das nächste; Esc beendet.",
+    ci_aide: "Auf ein Symbol oder einen Artikel klicken (oder Enter), dann auf die Seite, oder auf die Seite ziehen: das Betriebsmittel wird beim Platzieren mit dem nächsten BMK erzeugt. Jeder Klick platziert das nächste; Esc beendet.",
+    ci_tout: "Alle", ci_aide_recherche: "Leerzeichen: und · |: oder · -Wort: ohne · * ?: Platzhalter · \"genauer Begriff\"",
     ci_page_schema: "Eine Schaltplanseite öffnen, um ein Symbol zu platzieren", ci_proprietes: "Eigenschaften: {s}", ci_repere: "BMK",
     ci_repere_aide: "Von der Nummerierung vorgeschlagen; ein bestehendes BMK fügt die Funktion diesem Betriebsmittel hinzu", ci_texte_fonction: "Funktionstext",
     ci_pose: "{r} platziert · klicken für das nächste, Esc beendet",
@@ -1959,6 +1976,13 @@ const T = {
     a_remplacer_symbole: "Exchange symbol…", nouveau_symbole: "New symbol", r_un_symbole: "No other symbol for this function",
     symbole_remplace: "{r}: symbol {a} replaced by {b}", symbole_remplace_a: "{r}: symbol {a} replaced by {b}, variant A (variant {v} not allowed)",
     a_renommer_repere: "Rename device tag…", repere_identifiant: "Tag (within its structure)", repere_renomme: "{a} renamed {n}",
+    a_echanger_reperes: "Exchange device tags", reperes_echanges: "Tags exchanged: {a} ↔ {b}", r_deux_appareils: "Choose two devices",
+    op_echanger: "Exchange tags of", op_nouvelle_fonction: "New function",
+    a_nouvelle_fonction: "New function…", nf_definition: "Function definition", nf_nom: "Name (empty: the definition's)",
+    nf_designation: "Designation (optional)", fonction_ajoutee: "{r}: function {f} added, unplaced", graphique_court: "graph.",
+    a_selection_appareils: "Device selection…", sa_article: "Part", sa_exacte: "same functions", sa_couvre: "+{n} free function(s)",
+    sa_groupe: "same group", sa_besoins: "Functions of the device: {b}", sa_aucun: "No part matches the functions of {r}",
+    sa_actuel: "current", a_representation_graphique: "Graphical representation", prop_graphique: "Graphical representation",
     op_renommer: "Rename", a_exporter_pdf_page: "Page PDF",
     a_annuler_quoi: "Undo: {o}", a_retablir_quoi: "Redo: {o}", r_rien_a_annuler: "Nothing to undo",
     r_rien_a_retablir: "Nothing to redo", annule: "Undone: {o}", retabli: "Redone: {o}",
@@ -2079,7 +2103,7 @@ const T = {
     a_symbole_boite: "Symbol in the black box…", a_representation_noeud: "Node representation…", a_ordre_noeud: "Next wiring order",
     a_cle_interruption: "Rename interruption point…", a_modifier_texte: "Edit text…", a_style_trait: "Line…", a_ouvrir_lien: "Open link",
     a_modifier_point: "Rename connection point…", a_connexion_externe: "External connection", a_ouvrir_cable: "Open cable",
-    a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…",
+    a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…", a_generer_cables: "Generate cables…", a_supprimer_cables_auto: "Delete automatic cables…", generer_cables_titre: "Generate cables", generer_pages: "Pages (empty: whole project):", generer_pages_aide: "Names separated by commas; only connections that change mounting location (+S01 → +FELD) are cabled", generer_article: "Part (empty: selected):", generer_completer: "Only complete existing cables", cables_generes: "{c} cable(s) created, {k} completed, {l} connection(s) left out", cables_laisses: "Left out: {l}", supprimer_cables_auto_texte: "Delete the {n} automatically generated cable(s) ({l})? Manual cables stay.", aucun_cable_auto: "No automatically generated cable", cables_auto_supprimes: "{n} automatic cable(s) deleted", section_alternative: "Alternative cross-section (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatically generated", cable_automatique_info: "automatic",
     a_voir_implantation: "Show in the panel layout", a_voir_schema: "Show in the schematic", a_accessoires_proposes: "Suggested accessories…",
     a_dimensions_objet: "Size…", a_article_objet: "Change part…", a_accessoire_rail: "Rail accessory…", a_potentiel_proprietes: "Potential properties…",
     a_surligner_potentiel: "Highlight potential", a_potentiel_navigateur: "Open in the potential navigator",
@@ -2155,7 +2179,8 @@ const T = {
     centre_insertion: "Insert center", ci_rechercher: "Search a symbol, part or macro", ci_genre: "Show",
     ci_symboles: "Symbols", ci_articles: "Parts", ci_macros: "Macros", ci_favoris: "Favorites", ci_categorie: "Category",
     ci_toutes: "All", ci_favori: "Favorite (add or remove)", ci_vide: "Nothing to show",
-    ci_aide: "Click a symbol or a part, then the page: the device is created on placement with the next DT. Each click places the next one; Esc ends.",
+    ci_aide: "Click a symbol or a part (or press Enter), then the page, or drag it onto the page: the device is created on placement with the next DT. Each click places the next one; Esc ends.",
+    ci_tout: "All", ci_aide_recherche: "Space: and · |: or · -word: without · * ?: placeholders · \"exact term\"",
     ci_page_schema: "Open a schematic page to place a symbol", ci_proprietes: "Properties: {s}", ci_repere: "DT",
     ci_repere_aide: "Proposed by numbering; an existing DT adds the function to that device", ci_texte_fonction: "Function text",
     ci_pose: "{r} placed · click for the next one, Esc ends",
@@ -2383,6 +2408,9 @@ const ACTIONS = {
                          faire: () => (pageImplantation() ? choisirPage(pageImplantation().id) : nouvellePage({ type: "implantation" })) },
   numeroter_reperes: { cle: "a_numeroter_reperes", ecriture: true, ...SANS_PROJET, faire: () => numeroterReperes() },
   numeroter_liaisons: { cle: "a_numeroter_liaisons", ecriture: true, ...SANS_PROJET, faire: () => numeroterLiaisons() },
+  // Câbles automatiques (« Kabel automatisch erzeugen », « Automatisch erzeugte Kabel löschen » d'EPLAN).
+  generer_cables: { cle: "a_generer_cables", ecriture: true, ...SANS_PROJET, faire: () => genererCables() },
+  supprimer_cables_auto: { cle: "a_supprimer_cables_auto", ecriture: true, ...SANS_PROJET, faire: () => supprimerCablesAuto() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
   renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
@@ -2469,6 +2497,15 @@ const ACTIONS = {
   // L'ancien clic droit du panneau des appareils (représentation externe) : une case du menu contextuel de la fonction.
   representation_externe: { cle: "a_representation_externe", ecriture: true, coche: (o) => !!o?.f?.externe, actif: (o) => !!o?.f,
                             raison: "r_sans_fonction", faire: (o) => basculerExterne(o.f), contexte: true },
+  // Type de représentation « graphique » (dessin seul, évalué comme une externe), comme EPLAN.
+  representation_graphique: { cle: "a_representation_graphique", ecriture: true, coche: (o) => !!o?.f?.graphique, actif: (o) => !!o?.f && o.f.type !== "blindage",
+                              raison: "r_sans_fonction", faire: (o) => basculerGraphique(o.f), contexte: true },
+  // « BMK tauschen » d'EPLAN : deux appareils (navigateur, ou deux symboles de la page) échangent leurs repères complets.
+  echanger_reperes: ctx("a_echanger_reperes", { ecriture: true, actif: (o) => o?.ids?.length === 2, raison: "r_deux_appareils",
+                                                faire: (o) => echangerReperes(o.ids) }),
+  nouvelle_fonction: ctx("a_nouvelle_fonction", { ecriture: true, visible: (o) => o?.genre === "appareil", faire: (o) => nouvelleFonction(o.ap) }),
+  selection_appareils: ctx("a_selection_appareils", { ecriture: true, visible: (o) => !!o?.ap && !o.ap.cable && !o.ap.fiche && !o.ap.automate,
+                                                      faire: (o) => selectionAppareils(o.ap) }),
   proprietes: ctx("a_proprietes", { faire: (o) => montrerProprietes(o) }),
   modifier_appareil: ctx("a_modifier_appareil", { ecriture: true, actif: (o) => !!o?.ap, raison: "r_sans_appareil",
                                                    faire: (o) => ouvrirEditionMasse([o.ap.id], !!o.ap.cable) }),
@@ -2681,8 +2718,9 @@ const MENUS = [
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
-    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|",
-    { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "|", "generer_cables", "supprimer_cables_auto", "|",
+    "router_fils", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
+    "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
@@ -2699,11 +2737,11 @@ const ALLER_A = { cle: "a_aller_a", sous: (o) => entreesAllerA(o) };
 const VARIANTE = { cle: "a_variante", sous: (o) => entreesVariantes(o), actif: (o) => (o?.variantes?.length ?? 0) > 1, raison: "r_une_variante" };
 const INSERER = { cle: "a_inserer", sous: (o) => entreesInsertion(o), actif: (o) => !!o?.typePage && o.typePage !== "rapport", raison: "r_page_rapport" };
 const POTENTIEL = ["potentiel_proprietes", "surligner_potentiel", "potentiel_navigateur", "numeroter_liaisons"];
-const APPAREIL_PAGE = ["proprietes", "modifier_appareil", "renommer_repere", "changer_article"];
+const APPAREIL_PAGE = ["proprietes", "modifier_appareil", "renommer_repere", "changer_article", "selection_appareils"];
 const MENUS_CONTEXTUELS = {
   // Page : symboles, boîtes noires et bords de macro
   placement: () => [...APPAREIL_PAGE, "|", ALLER_A, "renvois_croises", "|", "couper", "copier", "dupliquer", "|", "remplacer_symbole", VARIANTE, "pivoter", "miroir",
-                    "variante_suivante", "renvoi_paire", "nb_conducteurs", "representation_externe", "|", "disposition_textes", "decaler_textes", "|",
+                    "variante_suivante", "renvoi_paire", "nb_conducteurs", "representation_externe", "representation_graphique", "|", "disposition_textes", "decaler_textes", "|",
                     "supprimer_selection"],
   boite_noire: () => [...APPAREIL_PAGE, "|", ALLER_A, "renvois_croises", "|", "couper", "copier", "dupliquer", "|", "taille_boite", "point_boite", "symbole_boite",
                       "creer_macro", "renvoi_paire", "representation_externe", "|", "supprimer_selection"],
@@ -2729,7 +2767,7 @@ const MENUS_CONTEXTUELS = {
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
-  selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
+  selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "echanger_reperes", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
                              "supprimer_selection"],
   // Commentaire de relecture (page ou fenêtre des commentaires)
   commentaire: () => ["commentaire_proprietes", "commentaire_repondre", "commentaire_aller", "|",
@@ -2748,9 +2786,10 @@ const MENUS_CONTEXTUELS = {
   // Navigateurs
   appareil: () => ["ouvrir_bornier", "ouvrir_cable_appareil", "ouvrir_fiche", "ouvrir_automate", "modifier_appareil", "renommer_repere", "|",
                    { cle: "a_aller_au_symbole", sous: (o) => entreesAllerA(o) }, "|", "placer_page", "placer_implantation",
-                   "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "numeroter_selection", "|", "supprimer_appareil"],
-  appareils: () => ["edition_masse_objets", "numeroter_selection", "|", "supprimer_appareil"],
-  fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "|", "supprimer_borne"],
+                   "nouvelle_fonction", "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "selection_appareils",
+                   "numeroter_selection", "|", "supprimer_appareil"],
+  appareils: () => ["edition_masse_objets", "numeroter_selection", "echanger_reperes", "|", "supprimer_appareil"],
+  fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "representation_graphique", "|", "supprimer_borne"],
   implantation_nav: () => ["choisir_implantation", "dimensions_pose", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
   cable: () => ["ouvrir_cable", "modifier_appareil", "|", ALLER_A, "|", "affecter_cable", "changer_article_cable", "reglages_cable", "|",
                 "supprimer_appareil"],
@@ -4362,11 +4401,11 @@ function afficherAppareils() {
       const choisie = etat.fonction?.id === f.id || (f.type === "definition_cable" && etat.outil === "cable" && etat.cable === ap.id);
       d.className = "fn" + (choisie ? " choisie" : "") + (symboles.length || f.type === "definition_cable" ? "" : " sans-symbole");
       d.innerHTML = `<span></span><span class="place"></span>`;
-      d.firstChild.textContent = nomFonction(f) + (f.externe ? ` (${t("externe_court")})` : "");
+      d.firstChild.textContent = nomFonction(f) + (f.externe ? ` (${t("externe_court")})` : f.graphique ? ` (${t("graphique_court")})` : "");
       if (!symboles.length) d.title = t(f.symboles.length ? "sans_symbole_page" : "sans_symbole_bn");
       // Type de représentation « externe », comme EPLAN : connexions hors de la liste de liaisons, du navigateur et
       // des contrôles, article hors de la nomenclature. Une case du menu contextuel de la fonction (clic droit).
-      if (f.externe) d.classList.add("externe");
+      if (f.externe || f.graphique) d.classList.add("externe");
       d._contexte = () => (f.type === "definition_cable" ? contexteAppareil(ap) : contexteFonction(ap, f));
       const place = d.lastChild;
       for (const pl of f.placements) {
@@ -4419,7 +4458,7 @@ function contexteAppareil(ap, choisis = [ap]) {
 function contexteFonction(ap, f) {
   const p = pageCourante();
   return { type: "fonction", objet: { type: "fonction", ap, f, typePage: p?.rapport ? "rapport" : p?.type, page: p,
-           entete: { titre: `${ap.repere}${f.designation ? ":" + f.designation : ""}`, sous: nomAffiche(f) + (f.externe ? ` (${t("externe_court")})` : "") } } };
+           entete: { titre: `${ap.repere}${f.designation ? ":" + f.designation : ""}`, sous: nomAffiche(f) + (f.externe ? ` (${t("externe_court")})` : f.graphique ? ` (${t("graphique_court")})` : "") } } };
 }
 
 // Vue liste du navigateur d'appareils : une ligne par appareil, colonnes au choix (propriétés libres comprises),
@@ -5574,7 +5613,7 @@ function afficherCentreInsertion() {
   const genre = $("#ci-genre").value || "symboles";
   const favoris = favorisInsertion();
   const tous = elementsCentre();
-  const duGenre = genre === "favoris" ? tous.filter((e) => favoris.has(e.cle)) : tous.filter((e) => e.genre === genre);
+  const duGenre = genre === "favoris" ? tous.filter((e) => favoris.has(e.cle)) : genre === "tout" ? tous : tous.filter((e) => e.genre === genre);
   // Catégories du genre choisi (liste refaite quand elles changent, le choix gardé).
   const choix = $("#ci-categorie"), garde = choix.value;
   const categories = [...new Set(duGenre.map((e) => e.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -5584,9 +5623,10 @@ function afficherCentreInsertion() {
     choix.value = categories.includes(garde) ? garde : "";
     choix.dataset.cle = cle;
   }
-  const cherche = $("#ci-filtre").value.trim().toLowerCase();
-  const liste = duGenre.filter((e) => (!choix.value || e.categorie === choix.value)
-    && (!cherche || `${e.libelle} ${e.code} ${e.categorie}`.toLowerCase().includes(cherche)));
+  // Recherche avec opérateurs, comme l'Einfügezentrum d'EPLAN (recherche_insertion.js) : espace ET, | OU, -mot NON,
+  // * et ? jokers, "terme exact" ; casse et accents ignorés.
+  const convient = compilerRecherche($("#ci-filtre").value);
+  const liste = duGenre.filter((e) => (!choix.value || e.categorie === choix.value) && convient(`${e.libelle} ${e.code} ${e.categorie}`));
   ul.replaceChildren();
   for (const e of liste) {
     const li = document.createElement("li");
@@ -5604,8 +5644,14 @@ function afficherCentreInsertion() {
     const nom = document.createElement("span");
     nom.textContent = e.libelle;
     const cat = document.createElement("small");
-    cat.textContent = genre === "favoris" ? `${t(`ci_${e.genre}`)} · ${e.categorie}` : e.categorie;
+    cat.textContent = genre === "favoris" || genre === "tout" ? `${t(`ci_${e.genre}`)} · ${e.categorie}` : e.categorie;
     li.append(etoile, nom, cat);
+    // Glisser sur la page (E-04-003) : le symbole ou l'article s'y pose sous le pointeur, puis l'outil reste armé.
+    li.draggable = true;
+    li.ondragstart = (ev) => {
+      ev.dataTransfer.setData(MIME_GLISSER, JSON.stringify({ genre: "insertion", cle: e.cle }));
+      ev.dataTransfer.effectAllowed = "copy";
+    };
     li.onclick = () => lancerInsertion(e);
     li.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); lancerInsertion(e); } };
     ul.append(li);
@@ -7304,6 +7350,55 @@ async function renommerRepere(ap) {
   if (!v || !v.identifiant.trim() || v.identifiant.trim() === ap.identifiant) return;
   const r = await enOperation("renommer", () => ecrire(`/appareils/${ap.id}`, "PATCH", { identifiant: v.identifiant.trim() }));
   if (r) message(() => t("repere_renomme", { a: ap.repere, n: r.repere }));
+}
+
+/** Échanger les repères de deux appareils (« BMK tauschen » d'EPLAN), en une opération. */
+async function echangerReperes(ids) {
+  if (ids?.length !== 2) { message(() => t("r_deux_appareils"), true); return; }
+  const r = await enOperation("echanger", () => ecrire(`/appareils/${ids[0]}/echanger`, "POST", { avec: ids[1] }));
+  if (r) message(() => t("reperes_echanges", { a: r.repere, b: r.repere_avec }));
+}
+
+/** Définitions de fonction du profil (chargées une fois par profil). */
+async function definitionsProfil() {
+  if (etat.definitionsProfil?.profil !== etat.profil) {
+    let liste = [];
+    try { liste = etat.profil ? await api(`/profils/${etat.profil}/definitions`) : []; } catch { liste = []; }
+    etat.definitionsProfil = { profil: etat.profil, liste };
+  }
+  return etat.definitionsProfil.liste;
+}
+
+/** Navigateur d'appareils › Nouvelle fonction… : fonction non placée d'une définition quelconque (« Neu » d'EPLAN),
+ *  posée ensuite comme les autres (glisser, Placer sur la page). */
+async function nouvelleFonction(ap) {
+  const defs = (await definitionsProfil()).filter((d) => d.creable);
+  if (!defs.length) return;
+  const v = await saisir({ titre: `${t("a_nouvelle_fonction")} ${ap.repere}`, champs: [
+    { nom: "definition", libelle: t("nf_definition"), type: "liste", valeur: defs[0].code,
+      options: defs.map((d) => ({ valeur: d.code, libelle: texteLangue(d.libelle) ? `${texteLangue(d.libelle)} (${d.code})` : d.code })) },
+    { nom: "nom", libelle: t("nf_nom"), valeur: "" },
+    { nom: "designation", libelle: t("nf_designation"), valeur: "" }] });
+  if (!v?.definition) return;
+  const r = await enOperation("nouvelle_fonction", () => ecrire(`/appareils/${ap.id}/fonctions`, "POST",
+    { definition: v.definition, ...(v.nom ? { nom: v.nom } : {}), ...(v.designation ? { designation: v.designation } : {}) }));
+  if (r) message(() => t("fonction_ajoutee", { r: ap.repere, f: r.nom + (r.designation ? `:${r.designation}` : "") }));
+}
+
+/** Sélection d'appareils (« Geräteauswahl » d'EPLAN) : les articles dont le modèle de fonctions convient aux fonctions
+ *  de l'appareil, les plus proches d'abord ; l'article choisi s'affecte comme « Changer d'article ». */
+async function selectionAppareils(ap) {
+  const r = await api(`/appareils/${ap.id}/selection`);
+  if (!r.articles.length) { message(() => t("sa_aucun", { r: ap.repere }), true); return; }
+  const genre = (x) => (x.correspondance === "exacte" ? t("sa_exacte") : x.correspondance === "couvre" ? t("sa_couvre", { n: x.en_trop }) : t("sa_groupe"));
+  const v = await saisir({ titre: `${t("a_selection_appareils")} ${ap.repere}`,
+    texte: t("sa_besoins", { b: Object.entries(r.besoins).map(([k, n]) => `${k} × ${n}`).join(", ") }), champs: [
+      { nom: "article", libelle: t("sa_article"), type: "liste", valeur: r.actuel || r.articles[0].article,
+        options: r.articles.map((x) => ({ valeur: x.article, libelle: [x.article, x.designation, genre(x), x.article === r.actuel ? t("sa_actuel") : ""]
+          .filter(Boolean).join(" · ") })) }] });
+  if (!v?.article || v.article === r.actuel) return;
+  const w = await ecrire(`/projets/${etat.projet}/appareils`, "PATCH", { appareils: [ap.id], valeurs: { article: v.article } });
+  if (w) message(() => [t("modifies_n", { n: w.modifies.length }), ...(w.articles || []).map(texteRapportArticle)].join(" — "));
 }
 
 /** PDF d'une seule page (Fichier › Exporter, menu de la page). */
@@ -9772,6 +9867,16 @@ async function deposerSurPage(ev) {
   let charge;
   try { charge = JSON.parse(ev.dataTransfer.getData(MIME_GLISSER)); } catch { return; }
   const p = `/pages/${etat.page}`;
+  if (charge.genre === "insertion") {  // centre d'insertion : symbole ou article posé là, macro armée
+    const e = elementsCentre().find((x) => x.cle === charge.cle);
+    if (!e) return;
+    await lancerInsertion(e);
+    if (e.genre !== "macros" && etat.fonction?.nouveau) {
+      const [x, y] = coordonnees(ev);
+      await poserNouveau(x, y);
+    }
+    return;
+  }
   if (pageCourante()?.type === "implantation") {
     const fonctions = etat.implantation?.appareils.flatMap((a) => a.fonctions) || [];
     const f = charge.genre === "implantation" ? charge
@@ -9851,7 +9956,9 @@ async function afficherCable() {
                                   c.pe_multiples ? t("pe_multiples") : null,
                                   c.appareils_raccordes ? t("raccordes_info") : null,
                                   c.entree ? t("entree_info", { e: c.entree }) : null,
-                                  c.longueur_exterieure ? t("exterieure_info", { l: c.longueur_exterieure }) : null]
+                                  c.longueur_exterieure ? t("exterieure_info", { l: c.longueur_exterieure }) : null,
+                                  c.section_alternative ? t("section_alternative_info", { s: c.section_alternative.texte }) : null,
+                                  c.automatique ? t("cable_automatique_info") : null]
     .filter(Boolean).join(" · ");
   etat.cableDonnees = c;
   etat.cableBlindages = c.conducteurs.filter((x) => x.type === "blindage").map((x) => x.designation);
@@ -9879,7 +9986,7 @@ async function afficherCable() {
     const li = document.createElement("li");
     li.innerHTML = `<span class="cond"></span><span class="role"></span><span class="lien"></span>`;
     li.firstChild.textContent = x.designation;
-    li.firstChild.title = [x.type, x.section ? `${x.section} mm²` : null, x.debut || x.fin ? `${t("brochage")} ${[x.debut, x.fin].filter(Boolean).join(" → ")}` : null,
+    li.firstChild.title = [x.type, x.section ? `${x.section} mm²` : null, x.section_alternative?.texte ?? null, x.debut || x.fin ? `${t("brochage")} ${[x.debut, x.fin].filter(Boolean).join(" → ")}` : null,
                            x.paire ? t("paire_conducteur", { p: x.paire }) : null, x.blinde_par ? t("sous_blindage", { b: x.blinde_par }) : null,
                            x.type === "blindage" ? t(x.exterieur ? "blindage_exterieur" : "blindage_de_paire") : null]
       .filter(Boolean).join(" · ");
@@ -9965,10 +10072,24 @@ async function reglerCable() {
     { nom: "pe", libelle: t("pe_multiples"), type: "case", valeur: !!c.pe_multiples },
     { nom: "raccordes", libelle: t("raccordes"), type: "case", valeur: !!c.appareils_raccordes },
     { nom: "entree", libelle: t("entree_armoire"), valeur: c.entree || "", aide: t("aide_entree") },
-    { nom: "exterieure", libelle: t("longueur_exterieure"), type: "nombre", valeur: c.longueur_exterieure ?? "" }] });
+    { nom: "exterieure", libelle: t("longueur_exterieure"), type: "nombre", valeur: c.longueur_exterieure ?? "" },
+    { nom: "section_alt", libelle: t("section_alternative"), valeur: c.section_alternative?.texte ?? "" },
+    ...(c.automatique ? [{ nom: "automatique", libelle: t("cable_automatique"), type: "case", valeur: true }] : []),
+    ...c.conducteurs.filter((x) => x.type === "conducteur").map((x) => ({ nom: `alt_${x.id}`, libelle: `${x.designation} — ${t("section_alternative")}`,
+                                                                       valeur: x.section_alternative?.texte ?? "" }))] });
   if (v === null) return;
-  await ecrire(`/appareils/${etat.cable}/cable`, "PATCH", { pe_multiples: v.pe, appareils_raccordes: v.raccordes, entree: v.entree || null,
-                                                            longueur_exterieure: v.exterieure ? v.exterieure.replace(",", ".") : null });
+  // Réglages du câble et sections alternatives des conducteurs : un seul geste, une seule opération à annuler.
+  await enOperation(null, async () => {
+    const ok = await ecrire(`/appareils/${etat.cable}/cable`, "PATCH", {
+      pe_multiples: v.pe, appareils_raccordes: v.raccordes, entree: v.entree || null,
+      longueur_exterieure: v.exterieure ? v.exterieure.replace(",", ".") : null, section_alternative: v.section_alt || null,
+      ...(c.automatique ? { automatique: !!v.automatique } : {}) });
+    if (!ok) return;
+    for (const x of c.conducteurs.filter((x) => x.type === "conducteur")) {
+      const avant = x.section_alternative?.texte ?? "", apres = v[`alt_${x.id}`] ?? "";
+      if (apres !== avant) await ecrire(`/conducteurs/${x.id}`, "PATCH", { section_alternative: apres || null });
+    }
+  }, true);
 }
 
 // « Artikel erzeugen » d'EPLAN : l'article de câble confectionné tiré du câble du schéma (fiches, brochage), en YAML,
@@ -10011,6 +10132,34 @@ async function changerArticleCable() {
     .map((x) => [x.designation, v[x.id]]));
   const r = await ecrire(`/appareils/${etat.cable}/changer_article`, "POST", { article: choix.article, correspondances });
   if (r) message(() => texteRapportArticle(r));
+}
+
+// « Kabel automatisch erzeugen » d'EPLAN : génère, numérote et choisit l'article des câbles des connexions qui changent
+// de lieu de montage (pages données, sinon tout le projet) ; trait posé et conducteurs affectés. Annulable d'un coup.
+async function genererCables() {
+  if (!etat.projet) return;
+  const v = await saisir({ titre: t("generer_cables_titre"), champs: [
+    { nom: "pages", libelle: t("generer_pages"), aide: t("generer_pages_aide") },
+    { nom: "article", libelle: t("generer_article"), articles: true },
+    { nom: "completer", libelle: t("generer_completer"), type: "case", valeur: false }] });
+  if (v === null) return;
+  const corps = { seulement_completer: !!v.completer };
+  if (v.pages) corps.pages = v.pages.split(",").map((x) => x.trim()).filter(Boolean);
+  if (v.article) corps.article = v.article;
+  const r = await ecrire(`/projets/${etat.projet}/generer-cables`, "POST", corps);
+  if (r) message(() => t("cables_generes", { c: r.crees.length, k: r.completes.length, l: r.laissees.length })
+    + (r.laissees.length ? " · " + t("cables_laisses", { l: r.laissees.map((x) => `${x.connexion} (${x.raison})`).join(" ; ") }) : ""));
+}
+
+// « Automatisch erzeugte Kabel löschen » d'EPLAN : les câbles générés (marqués automatiques) sont retirés, traits compris.
+async function supprimerCablesAuto() {
+  if (!etat.projet) return;
+  let cables;
+  try { cables = (await api(`/projets/${etat.projet}/cables`)).filter((c) => c.automatique); } catch (e) { message(e.message, true); return; }
+  if (!cables.length) { message(() => t("aucun_cable_auto")); return; }
+  if (!(await confirmer(t("supprimer_cables_auto_texte", { n: cables.length, l: cables.map((c) => c.repere).join(", ") }), t("supprimer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/supprimer-cables-automatiques`, "POST", {});
+  if (r) message(() => t("cables_auto_supprimes", { n: r.supprimes.length }));
 }
 
 async function affecterCable() {
@@ -11160,6 +11309,11 @@ function selectionNavigateurs() {
 /** Clic droit sur une fonction du panneau des appareils : représentation externe ou normale (comme EPLAN). */
 async function basculerExterne(f) {
   if (f) await ecrire(`/fonctions/${f.id}/externe`, "PATCH", { externe: !f.externe });
+}
+
+/** Représentation graphique d'une fonction (case du menu contextuel) : graphique ↔ normale. */
+async function basculerGraphique(f) {
+  if (f) await ecrire(`/fonctions/${f.id}/representation`, "PATCH", { representation: f.graphique ? "normale" : "graphique" });
 }
 
 /** Affichage › Dégagements de montage (page d'implantation ; « Einbauabstände » de la vue d'EPLAN) : la couche des
@@ -12755,7 +12909,7 @@ function afficherProprietes() {
       corps.append(lignesProprietes([["prop_repere", ap.repere, true], ["libelle", ap.libelle], ["structure", ap.structure, true],
         ["prop_fonction", nomFonction(f)], ["prop_representation", t(`sel_${pl.type || "placement"}`)],
         ["page", page ? `/${page.numero} · ${page.nom_complet}` : null, true], ["prop_points", (f.points || []).join(" "), true],
-        ["prop_externe", f.externe ? t("oui") : null]]));
+        ["prop_externe", f.externe ? t("oui") : null], ["prop_graphique", f.graphique ? t("oui") : null]]));
     } else if (proprietes.onglet === "renvois") {
       const ul = document.createElement("ul");
       ul.className = "prop-renvois";

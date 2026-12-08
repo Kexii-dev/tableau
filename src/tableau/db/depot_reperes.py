@@ -328,4 +328,43 @@ def _rafraichir_insertions(session: Session, projet: Projet) -> None:
             ins.appareils = lignes
 
 
-__all__ = ["MODES", "Changement", "RapportNumerotation", "numeroter_reperes", "ordre_de_lecture"]
+def echanger_reperes(session: Session, a: Appareil, b: Appareil) -> tuple[str, str]:
+    """Échange les repères complets de deux appareils (« BMK tauschen » d'EPLAN, Gerät › Extras) : chaque fonction de
+    l'un prend le repère de l'autre (structure et identifiant), sans passer par un repère provisoire. Les repères
+    subordonnés suivent leur appareil (`-K1-X1` devient `-K2-X1`, dans la nouvelle structure) ; les deux repères
+    deviennent posés à la main (la numérotation d'ensemble ne défait pas l'échange). Refusé pour un même appareil, deux
+    projets, ou un appareil imbriqué dans une boîte noire (son repère est celui de la boîte). Rend les deux nouveaux
+    repères (de `a`, de `b`)."""
+    from tableau.db.projets import COLONNES_ASPECT, ASPECTS_APPAREIL
+
+    if a is b or a.id == b.id:
+        raise ErreurDepot(msg("refus.reperes.echanger.meme"))
+    if a.projet_id != b.projet_id:
+        raise ErreurDepot(msg("refus.reperes.echanger.projets"))
+    for ap in (a, b):
+        if ap.imbrique_dans_id is not None:
+            raise ErreurDepot(msg("refus.reperes.echanger.imbrique", repere=ap.repere))
+    colonnes = [COLONNES_ASPECT[x] for x in ASPECTS_APPAREIL]
+    enfants = {id(ap): (sous_reperes_de(ap), ap.identifiant) for ap in (a, b)}
+    if b in enfants[id(a)][0] or a in enfants[id(b)][0]:  # l'un est un repère subordonné de l'autre
+        raise ErreurDepot(msg("refus.reperes.echanger.subordonne", a=a.repere, b=b.repere))
+    avant = {id(ap): ({c: getattr(ap, c) for c in colonnes}, ap.identifiant) for ap in (a, b)}
+    for ap, autre in ((a, b), (b, a)):
+        structure, identifiant = avant[id(autre)]
+        for c, r in structure.items():
+            setattr(ap, c, r)
+        ap.identifiant = identifiant
+        ap.repere_manuel = True
+    for ap in (a, b):
+        liste, ancien = enfants[id(ap)]
+        for e in liste:  # repères subordonnés : identifiant et structure de leur appareil
+            for c in colonnes:
+                setattr(e, c, getattr(ap, c))
+        suivre_sous_reperes(ap, ancien, liste)
+    session.flush()
+    _rafraichir_insertions(session, a.projet)
+    session.flush()
+    return a.repere, b.repere
+
+
+__all__ = ["MODES", "Changement", "RapportNumerotation", "echanger_reperes", "numeroter_reperes", "ordre_de_lecture"]

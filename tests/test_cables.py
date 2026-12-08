@@ -325,7 +325,7 @@ def test_rapports_plan_et_liste_de_cables(scene, session, tmp_path):
     assert ctx["cables"] == [{
         "cable": "=A1-W1", "identifiant": "-W1", "type": "CBL-5G1.5", "article": "acme:CBL-5G1.5", "structure": "=A1",
         "libelle": "Câble du capteur", "proprietes": {"longueur": 12.0}, "designation": "Câble 5G1,5 mm², conducteurs de couleur",
-        "longueur": 12.0, "section": 1.5, "nb_conducteurs": 5, "diametre": 9.8, "source": "=A1+S01-X1", "cible": "=A1+FELD-B1",
+        "longueur": 12.0, "section": 1.5, "nb_conducteurs": 5, "diametre": 9.8, "section_alternative": None, "automatique": False, "source": "=A1+S01-X1", "cible": "=A1+FELD-B1",
         "source_lieu": "=A1+S01", "cible_lieu": "=A1+FELD", "conducteurs_utilises": 5, "conducteurs_libres": 0}]
     assert [(c["conducteur"], c["couleur_libelle"], c["de"], c["vers"], c["potentiel"]) for c in ctx["conducteurs"]][-1] == (
         "GNYE", "vert-jaune", X[4], B[4], "PE")

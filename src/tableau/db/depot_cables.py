@@ -218,13 +218,16 @@ INCHANGE: Any = object()
 
 
 def modifier_cable(session: Session, cable: Appareil, ordre: str | None = None, pe_multiples: bool | None = None,
-                   entree: Any = INCHANGE, longueur_exterieure: Any = INCHANGE, raccordes: bool | None = None) -> None:
+                   entree: Any = INCHANGE, longueur_exterieure: Any = INCHANGE, raccordes: bool | None = None,
+                   section_alt: Any = INCHANGE, automatique: bool | None = None) -> None:
     """Règle l'ordre d'affectation automatique du câble (`source`, `trait` ou `broches`), plusieurs conducteurs PE admis
     (`pe_multiples`), et pour un câble vers le terrain son **entrée dans l'armoire** (`entree` : désignation d'un objet
     d'implantation `entree_cable` ou `decoupe`, d'une vue de face ou de côté ; plusieurs, séparées par `;`, pour un câble
     qui passe par plusieurs lieux de montage : une par bout dans un lieu, deux par lieu traversé ; vide : aucune) et sa
     **longueur extérieure** (m, hors des armoires, saisie ; vide : effacée). `raccordes` : « Angeschlossene Geräte als Quelle und Ziel verwenden » d'EPLAN, la source
-    et la cible sautent les broches (`appareils_raccordes`)."""
+    et la cible sautent les broches (`appareils_raccordes`). `section_alt` : section ou diamètre alternatif (`14 AWG`, voir
+    `lire_section_alternative` ; vide : effacée). `automatique=False` : câble généré rendu manuel (« In manuelle Kabel
+    umwandeln » d'EPLAN : la suppression des câbles automatiques le laisse) ; `True` le remarque automatique."""
     definition_de_cable(cable)
     _verifier_ordre(ordre)
     proprietes = dict(cable.proprietes)
@@ -255,6 +258,13 @@ def modifier_cable(session: Session, cable: Appareil, ordre: str | None = None, 
             proprietes["appareils_raccordes"] = True
         else:
             proprietes.pop("appareils_raccordes", None)
+    if section_alt is not INCHANGE:
+        _ecrire_section_alternative(proprietes, section_alt)
+    if automatique is not None:
+        if automatique:
+            proprietes["automatique"] = True
+        else:
+            proprietes.pop("automatique", None)
     cable.proprietes = proprietes
     session.flush()
 
@@ -303,6 +313,63 @@ def regler_longueur(session: Session, cable: Appareil, longueur: Any) -> None:
     else:
         proprietes["longueur"] = verifier_longueur(longueur)
     cable.proprietes = proprietes
+    session.flush()
+
+
+UNITE_SECTION_ALTERNATIVE = "AWG"
+"""Unité par défaut de la section alternative (un nombre saisi seul : `14` → `14 AWG`)."""
+
+
+def lire_section_alternative(valeur: Any) -> tuple[str, str] | None:
+    """Section ou diamètre alternatif saisi (« Alternativer Querschnitt / Durchmesser » d'EPLAN) : `14 AWG`, `AWG 14`,
+    `250 kcmil`, `1/0 AWG`, `0,8 mm` → (valeur, unité) ; un nombre seul prend l'unité AWG ; vide → None ; illisible :
+    refus. La valeur reste un texte (`1/0`, `4/0` en AWG), l'unité est libre (AWG, kcmil, mm…)."""
+    if valeur in (None, ""):
+        return None
+    morceaux = str(valeur).replace(" ", " ").split()
+    if not morceaux or len(morceaux) > 2:
+        raise ErreurDepot(msg("refus.cables.section_alternative", valeur=valeur))
+    if len(morceaux) == 1:  # `14AWG`, `14`
+        texte = morceaux[0]
+        i = len(texte)
+        while i and not (texte[i - 1].isdigit() or texte[i - 1] in "/.,"):
+            i -= 1
+        morceaux = [texte[:i], texte[i:]] if texte[i:] else [texte]
+    if len(morceaux) == 2 and not any(ch.isdigit() for ch in morceaux[0]):
+        morceaux.reverse()  # `AWG 14`
+    nombre, unite = morceaux[0].replace(",", "."), morceaux[1] if len(morceaux) == 2 else UNITE_SECTION_ALTERNATIVE
+    if not nombre or not any(ch.isdigit() for ch in nombre) or any(not (ch.isdigit() or ch in "/.") for ch in nombre) \
+            or any(ch.isdigit() for ch in unite) or len(unite) > 20:
+        raise ErreurDepot(msg("refus.cables.section_alternative", valeur=valeur))
+    return nombre, unite
+
+
+def section_alternative(objet: Appareil | Fonction) -> dict[str, str] | None:
+    """Section alternative d'un câble ou d'un conducteur : `valeur`, `unite` et `texte` (`14 AWG`), ou None."""
+    p = objet.proprietes or {}
+    if p.get("section_alternative") in (None, ""):
+        return None
+    valeur, unite = str(p["section_alternative"]), str(p.get("section_alternative_unite") or UNITE_SECTION_ALTERNATIVE)
+    return {"valeur": valeur, "unite": unite, "texte": f"{valeur} {unite}"}
+
+
+def _ecrire_section_alternative(proprietes: dict[str, Any], valeur: Any) -> None:
+    lu = lire_section_alternative(valeur)
+    proprietes.pop("section_alternative", None)
+    proprietes.pop("section_alternative_unite", None)
+    if lu is not None:
+        proprietes["section_alternative"], proprietes["section_alternative_unite"] = lu
+
+
+def regler_conducteur(session: Session, conducteur: Fonction, section_alt: Any = INCHANGE) -> None:
+    """Réglages d'un conducteur de câble saisis à la main : sa **section alternative** (`14 AWG` ; vide : effacée), comme
+    la section ou le diamètre alternatif d'EPLAN, hors gestion des articles (le changement d'article la garde)."""
+    if conducteur.type not in TYPES_CONDUCTEUR:
+        raise ErreurDepot(msg("refus.cables.conducteur_attendu", repere=conducteur.repere))
+    if section_alt is not INCHANGE:
+        proprietes = dict(conducteur.proprietes)
+        _ecrire_section_alternative(proprietes, section_alt)
+        conducteur.proprietes = proprietes
     session.flush()
 
 
@@ -1416,7 +1483,8 @@ def lire_cable(session: Session, cable: Appareil, sc=None) -> dict[str, Any]:
         dessine = f.id in cc.blindes
         sauter = f.id in blindages_raccordes if f.type == "blindage" else raccordes
         conducteurs.append({"id": str(f.id), "rang": rang, "designation": f.designation, "type": f.type, "nom": f.nom,
-                            "section": f.proprietes.get("section"), "role": role_conducteur(f, pe),
+                            "section": f.proprietes.get("section"), "section_alternative": section_alternative(f),
+                            "role": role_conducteur(f, pe),
                             "debut": f.proprietes.get("debut"), "fin": f.proprietes.get("fin"),
                             "paire": f.proprietes.get("paire"), "blinde_par": f.proprietes.get("blinde_par"),
                             "exterieur": blindage_exterieur(f, cc.conducteurs) if f.type == "blindage" else None,
@@ -1452,6 +1520,7 @@ def lire_cable(session: Session, cable: Appareil, sc=None) -> dict[str, Any]:
         "libelle": dans_la_langue(cable.libelle),
         "article": article.cle if article else None, "type": article.reference if article else None,
         "longueur": lire_longueur(cable.proprietes.get("longueur")), "section": grandeur("section"),
+        "section_alternative": section_alternative(cable), "automatique": bool(cable.proprietes.get("automatique")),
         "nb_conducteurs": len([f for f in cc.conducteurs if f.type == "conducteur"]),
         "diametre": grandeur("diametre_exterieur", "diametre"),
         "ordre_affectation": ordre_affectation(cable), "pe_multiples": pe_multiples(cable), "appareils_raccordes": raccordes,

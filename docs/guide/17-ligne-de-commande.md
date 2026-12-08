@@ -74,6 +74,7 @@ chaque option est dans `--help`.
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | les appareils ; `modifier` fait l'édition en masse (tout ou rien) |
 | `appareil numeroter` | numéroter les repères selon le standard |
 | `appareil externe`, `representations`, `vue-ensemble` | représentation externe, renvois de paire, vue d'ensemble |
+| `appareil representation`, `fonction`, `echanger`, `selection` | représentation normale, externe ou graphique, fonction non placée, échanger deux repères, sélection d'appareils |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
@@ -92,6 +93,7 @@ chaque option est dans `--help`.
 | `bornier article`, `modifier` | édition en masse des bornes |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | permuter intérieur / extérieur, accessoires alignables, pont commutable |
 | `cable ajouter`, `regler`, `montrer` | créer un câble, ses réglages, ses conducteurs |
+| `cable generer`, `supprimer-automatiques` | générer les câbles automatiquement (« Kabel automatisch erzeugen »), retirer les câbles générés |
 | `cable poser`, `blindage` | tracer la définition de câble et le blindage sur la page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | affecter les conducteurs, les échanger, changer l'article, article confectionné |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | les fiches et leurs broches |

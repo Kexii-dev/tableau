@@ -48,6 +48,8 @@ auf Englisch, dann das Wort von tableau und wo Sie es finden.
 | Verbindungsdefinitionspunkt | Connection definition point | Verbindungsdefinitionspunkt (<kbd>L</kbd>) |
 | Potenzialnavigator | Potential navigator | Potenzial-Navigator |
 | Verbindungen nummerieren | Number connections | **Projekt › Verbindungen nummerieren…** |
+| Kabel automatisch erzeugen | Generate cables automatically | **Projekt › Kabel automatisch erzeugen…** |
+| Alternativer Querschnitt / Durchmesser | Alternative cross-section / diameter | **Einstellungen…** des Kabels (`14 AWG`) |
 | Querverweis | Cross-reference | Querverweis |
 | Kontaktspiegel | Contact image | Kontaktspiegel |
 | Paarverweis | Pair cross-reference | Paarverweis (<kbd>V</kbd>) |

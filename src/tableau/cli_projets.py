@@ -58,6 +58,13 @@ rapports, API.
     tableau appareil externe PROFIL PROJET [--fonction F] -- REPERE oui|non
                              (type de représentation externe, comme EPLAN : connexions hors de la liste de liaisons,
                               du navigateur et des contrôles, article hors de la nomenclature, appareil non contrôlé)
+    tableau appareil representation PROFIL PROJET [--fonction F] -- REPERE normale|externe|graphique
+                             (type de représentation ; graphique : dessin seul, évalué comme une externe)
+    tableau appareil fonction PROFIL PROJET [--nom N] [--designation D] -- REPERE DEFINITION
+                             (fonction non placée d'une définition quelconque, posée ensuite depuis le navigateur)
+    tableau appareil echanger PROFIL PROJET -- REPERE AUTRE   (échanger les repères complets de deux appareils)
+    tableau appareil selection PROFIL PROJET -- REPERE        (sélection d'appareils : articles dont le modèle de
+                             fonctions convient aux fonctions de l'appareil — mêmes, plus, ou même groupe)
     tableau appareil modifier PROFIL PROJET [--libelle L] [--structure S] [--propriete cle=valeur]… [--longueur M]
                              [--article A] -- REPERE…
                              (édition en masse des propriétés, comme EPLAN : mêmes valeurs sur tous les appareils
@@ -292,6 +299,14 @@ rapports, API.
                                          « Angeschlossene Geräte als Quelle und Ziel verwenden » ; --blindage : réglages
                                          de ce blindage, --externe : représentation externe, sa connexion hors de la
                                          liste de liaisons quand il est relié aux deux bouts)
+    tableau cable regler PROFIL PROJET [--section-alternative "14 AWG"] [--automatique oui|non] [--conducteur C] -- REPERE
+                                        (section ou diamètre alternatif du câble, ou du conducteur C ; --automatique non :
+                                         câble généré converti en manuel)
+    tableau cable generer PROFIL PROJET [--pages P1,P2] [--connexion DE VERS]… [--article A] [--seulement-completer]
+                                        (« Kabel automatisch erzeugen » : un câble par paire d'appareils pour les
+                                         connexions qui changent de lieu de montage (+S01 → +FELD) ou les connexions
+                                         données ; trait posé, repère numéroté, article choisi, conducteurs affectés)
+    tableau cable supprimer-automatiques PROFIL PROJET [-- REPERE…]    (retirer les câbles générés ; les manuels restent)
     tableau cable article PROFIL PROJET (--dossier DOSSIER_PROFIL | --dans-profil) --reference REF [--fabricant F]
                           [--designation D] [--sortie NOM] [--remplacer] [--simuler] -- REPERE
                                         (« Artikel erzeugen » : article de câble confectionné tiré du câble du schéma,
@@ -945,6 +960,70 @@ def cmd_appareil_externe(session, args) -> int:
         f"{f.nom}{':' + f.designation if f.designation else ''} "
         f"{tr('cli.representation.externe') if fonction_externe(f) or f.proprietes.get('externe') else tr('cli.representation.normale')}"
         for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_representation(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, regler_representation, representation_fonction
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    fonctions = [f for f in ap.fonctions if args.fonction in (None, f.nom, f.designation)]
+    if not fonctions:
+        raise ValueError(msg("cli.appareil.externe.fonction_absente", fonction=args.fonction, repere=ap.repere))
+    for f in fonctions:
+        regler_representation(session, f, args.representation)
+    noms = {"normale": msg("cli.representation.normale"), "externe": msg("cli.representation.externe"),
+            "graphique": msg("cli.representation.graphique")}
+    print(f"{ap.repere}{deux_points()}" + ", ".join(
+        f"{f.nom}{':' + f.designation if f.designation else ''} {traduit(noms[representation_fonction(f)])}"
+        for f in fonctions))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_fonction(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere, nouvelle_fonction
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    f = nouvelle_fonction(session, ap, args.definition, args.nom, args.designation)
+    print(tr("cli.appareil.fonction.ajoutee", repere=ap.repere, nom=f.nom + (":" + f.designation if f.designation else ""),
+             points=" ".join(pt.marquage for pt in f.points) or "-",
+             role=msg("cli.appareil.fonction.principale") if f.est_principale else msg("cli.appareil.fonction.auxiliaire")))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_echanger(session, args) -> int:
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_reperes import echanger_reperes
+
+    p = _projet(session, args)
+    a, b = appareil_par_repere(p, args.repere), appareil_par_repere(p, args.autre)
+    avant_a, avant_b = a.repere, b.repere
+    echanger_reperes(session, a, b)
+    print(tr("cli.appareil.echanger.fait", a=avant_a, b=avant_b))
+    return 0
+
+
+@_ecrire
+def cmd_appareil_selection(session, args) -> int:
+    from tableau.constats import LANGUE
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_selection import selection_appareils
+
+    ap = appareil_par_repere(_projet(session, args), args.repere)
+    r = selection_appareils(session, ap, LANGUE.get())
+    print(tr("cli.appareil.selection.besoins", repere=ap.repere,
+             besoins=", ".join(f"{k}×{n}" for k, n in sorted(r["besoins"].items())) or "-"))
+    if not r["articles"]:
+        print(tr("cli.appareil.selection.aucun"))
+    genres = {"exacte": msg("cli.appareil.selection.exacte"), "couvre": msg("cli.appareil.selection.couvre"),
+              "groupe": msg("cli.appareil.selection.groupe")}
+    for x in r["articles"]:
+        print(f"  {x['article']:<28} {traduit(genres[x['correspondance']]):<12} "
+              + (tr("cli.appareil.selection.en_trop", n=x["en_trop"]) if x["en_trop"] else "") + f" {x['designation']}".rstrip()
+              + (tr("cli.appareil.selection.actuel") if x["article"] == r["actuel"] else ""))
     return 0
 
 
@@ -2959,15 +3038,60 @@ def cmd_cable_regler(session, args) -> int:
         from tableau.db.depot import ErreurDepot
 
         raise ErreurDepot(msg("refus.cli_projets.cmd_cable_regler"))
+    if args.conducteur is not None:  # section alternative d'un conducteur
+        from tableau.db.depot_cables import conducteur_par_designation, regler_conducteur, section_alternative
+
+        f = conducteur_par_designation(w, args.conducteur)
+        regler_conducteur(session, f, INCHANGE if args.section_alternative is None else args.section_alternative)
+        print(tr("cli.cable.regler.conducteur", repere=f.repere,
+                 section=(section_alternative(f) or {}).get("texte") or msg("cli.aucune")))
+        return 0
     modifier_cable(session, w, args.ordre, None if args.pe_multiples is None else args.pe_multiples == "oui",
                    INCHANGE if args.entree is None else args.entree,
-                   INCHANGE if args.longueur_exterieure is None else args.longueur_exterieure, oui[args.raccordes])
+                   INCHANGE if args.longueur_exterieure is None else args.longueur_exterieure, oui[args.raccordes],
+                   INCHANGE if args.section_alternative is None else args.section_alternative, oui[args.automatique])
+    from tableau.db.depot_cables import section_alternative
     exterieure = lire_longueur(w.proprietes.get("longueur_exterieure"))
     print(tr("cli.cable.regler.cable", repere=w.repere, ordre=ordre_affectation(w),
              pe=msg("cli.cable.regler.admis") if pe_multiples(w) else msg("cli.cable.regler.non_admis"))
           + (tr("cli.cable.regler.entree", entree=w.proprietes["entree_armoire"]) if w.proprietes.get("entree_armoire") else "")
           + (tr("cli.cable.regler.exterieure", m=Nombre(exterieure)) if exterieure else "")
-          + (tr("cli.cable.regler.raccordes") if w.proprietes.get("appareils_raccordes") else ""))
+          + (tr("cli.cable.regler.raccordes") if w.proprietes.get("appareils_raccordes") else "")
+          + (tr("cli.cable.regler.section_alternative", section=x["texte"]) if (x := section_alternative(w)) else "")
+          + (tr("cli.cable.regler.automatique") if w.proprietes.get("automatique") else ""))
+    return 0
+
+
+@_ecrire
+def cmd_cable_generer(session, args) -> int:
+    from tableau.db.depot_cables_auto import generer_cables
+    from tableau.db.depot_schemas import page_par_nom
+
+    p = _projet(session, args)
+    pages = [page_par_nom(session, p, x.strip()) for x in args.pages.split(",") if x.strip()] if args.pages else None
+    r = generer_cables(session, p, pages, [tuple(c) for c in args.connexion] if args.connexion else None, args.article,
+                       args.seulement_completer)
+    for c in r.crees:
+        print(tr("cli.cable.generer.cree", repere=c["repere"], article=c["article"], n=len(c["connexions"]),
+                 pages=", ".join(c.get("pages", []))))
+    for c in r.completes:
+        print(tr("cli.cable.generer.complete", repere=c["repere"], n=len(c["connexions"])))
+    for c in r.laissees:
+        print(tr("cli.cable.generer.laissee", connexion=c["connexion"], raison=c["raison"]))
+    if not (r.crees or r.completes or r.laissees):
+        print(tr("cli.cable.generer.rien"))
+    return 0
+
+
+@_ecrire
+def cmd_cable_supprimer_automatiques(session, args) -> int:
+    from tableau.db.depot_cables_auto import supprimer_cables_automatiques
+    from tableau.db.depot_projets import appareil_par_repere
+
+    p = _projet(session, args)
+    cables = [appareil_par_repere(p, r) for r in args.reperes] if args.reperes else None
+    supprimes = supprimer_cables_automatiques(session, p, cables)
+    print(tr("cli.cable.supprimer_automatiques", n=len(supprimes), liste=", ".join(supprimes) or msg("cli.aucun")))
     return 0
 
 
@@ -4599,6 +4723,26 @@ def ajouter_commandes(s) -> None:
     x.add_argument("externe", choices=("oui", "non"))
     x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
     x.set_defaults(fn=cmd_appareil_externe, ecrit=True)
+    x = app.add_parser("representation", help="type de représentation des fonctions d'un appareil : normale, externe ou graphique")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("representation", choices=("normale", "externe", "graphique"))
+    x.add_argument("--fonction", help="nom ou désignation de la fonction (défaut : toutes celles de l'appareil)")
+    x.set_defaults(fn=cmd_appareil_representation, ecrit=True)
+    x = app.add_parser("fonction", help="ajouter une fonction non placée d'une définition quelconque")
+    for a in ("profil", "projet", "repere", "definition"):
+        x.add_argument(a)
+    x.add_argument("--nom", help="nom de la fonction (défaut : le code de la définition)")
+    x.add_argument("--designation", help="désignation qui la distingue des autres fonctions de l'appareil")
+    x.set_defaults(fn=cmd_appareil_fonction, ecrit=True)
+    x = app.add_parser("echanger", help="échanger les repères de deux appareils")
+    for a in ("profil", "projet", "repere", "autre"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_echanger, ecrit=True)
+    x = app.add_parser("selection", help="sélection d'appareils : articles qui conviennent aux fonctions de l'appareil")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_appareil_selection)
     x = app.add_parser("modifier", help="édition en masse : mêmes valeurs sur plusieurs appareils ou câbles (tout ou rien)")
     x.add_argument("profil")
     x.add_argument("projet")
@@ -5267,7 +5411,24 @@ def ajouter_commandes(s) -> None:
                    help="« Angeschlossene Geräte als Quelle und Ziel verwenden » : source et cible sans les broches")
     x.add_argument("--blindage", metavar="NOM", help="régler ce blindage du câble (SH) : --externe, --raccordes")
     x.add_argument("--externe", choices=("oui", "non"), help="blindage : type de représentation externe (avec --blindage)")
+    x.add_argument("--section-alternative", help="section ou diamètre alternatif (14 AWG, 250 kcmil ; vide : effacée)")
+    x.add_argument("--automatique", choices=("oui", "non"), help="câble généré automatiquement (non : converti en manuel)")
+    x.add_argument("--conducteur", help="régler ce conducteur du câble (BK, 3) : --section-alternative")
     x.set_defaults(fn=cmd_cable_regler, ecrit=True)
+    x = ca.add_parser("generer", help="« Kabel automatisch erzeugen » : générer, numéroter les câbles et choisir leur article")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("--pages", help="pages (noms séparés par des virgules ; défaut : tout le projet)")
+    x.add_argument("--connexion", nargs=2, action="append", metavar=("DE", "VERS"),
+                   help="connexion choisie (désignations -X1:1 -B1:1), quel que soit son lieu de montage ; répétable")
+    x.add_argument("--article", help="article de câble imposé (défaut : le plus petit qui convient)")
+    x.add_argument("--seulement-completer", action="store_true", help="seulement compléter les câbles existants, n'en créer aucun")
+    x.set_defaults(fn=cmd_cable_generer, ecrit=True)
+    x = ca.add_parser("supprimer-automatiques", help="supprimer les câbles générés automatiquement (les manuels restent)")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("reperes", nargs="*")
+    x.set_defaults(fn=cmd_cable_supprimer_automatiques, ecrit=True)
     x = ca.add_parser("article", help="« Artikel erzeugen » : article de câble confectionné tiré du câble du schéma")
     for a in ("profil", "projet", "repere"):
         x.add_argument(a)

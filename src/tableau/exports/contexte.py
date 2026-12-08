@@ -257,6 +257,7 @@ def _cables(session: Session, projet: Projet, sc, garde, couleur, langue: str, d
             **base, "structure": texte_structure(ap), "libelle": texte_langue(ap.libelle, langue, defaut), "proprietes": ap.proprietes,
             "designation": texte_langue(article.designation, langue, defaut) if article else None,
             "longueur": x["longueur"], "section": x["section"], "nb_conducteurs": x["nb_conducteurs"], "diametre": x["diametre"],
+            "section_alternative": (x["section_alternative"] or {}).get("texte"), "automatique": x["automatique"],
             "source": ", ".join(x["source"]) or None, "cible": ", ".join(x["cible"]) or None,
             "source_lieu": ", ".join(x["source_lieu"]) or None, "cible_lieu": ", ".join(x["cible_lieu"]) or None,
             "conducteurs_utilises": len(utilises), "conducteurs_libres": len(x["conducteurs"]) - len(utilises),
@@ -265,7 +266,8 @@ def _cables(session: Session, projet: Projet, sc, garde, couleur, langue: str, d
             k = c["connexion"] or {}
             conducteurs.append({
                 **base, "rang": c["rang"], "conducteur": c["designation"], "nature": c["type"], "couleur": c["designation"],
-                "couleur_libelle": couleur(c["designation"]), "section": c["section"], "affecte": c["connexion"] is not None,
+                "couleur_libelle": couleur(c["designation"]), "section": c["section"],
+                "section_alternative": (c["section_alternative"] or {}).get("texte"), "affecte": c["connexion"] is not None,
                 "de": k.get("de"), "vers": k.get("vers"), "de_appareil": k.get("de_appareil"), "vers_appareil": k.get("vers_appareil"),
                 "de_fiche": k.get("de_fiche"), "de_broche": k.get("de_broche"), "vers_fiche": k.get("vers_fiche"),
                 "vers_broche": k.get("vers_broche"), "numero": k.get("numero"), "potentiel": k.get("potentiel"),

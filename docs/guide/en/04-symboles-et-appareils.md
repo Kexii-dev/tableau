@@ -75,6 +75,18 @@ The device, its function and the symbol are one operation: **Edit › Undo** rem
 does not know which letter to give the definition, the DT must be entered. On the command line:
 `tableau symbole placer demo P1 21 100 50 --symbole bobine --texte "Pump 1"` (without DT: proposed).
 
+You can also **drag** a line of the insert center onto the page: the symbol (or part) is placed under the pointer,
+the Properties window opens, then the tool stays armed as after a click. <kbd>Enter</kbd> on a line is the same as a
+click. The **All** entry of the "Show" choice searches symbols, parts and macros at once.
+
+The search understands the **operators** of EPLAN's insert center (case and accents ignored):
+
+- `relais 24`: lines that contain "relais" **and** "24";
+- `bobine | voyant`: "bobine" **or** "voyant";
+- `relais -48`: "relais" **without** "48";
+- `RL-*-1W`, `RL-2?-1W`: placeholders, `*` any characters, `?` a single character;
+- `"contact"`: the exact term ("contact NO", not "contacteur").
+
 ## Changing a placed symbol {#modifier-un-symbole-pose}
 
 Click the symbol with the selection tool (<kbd>S</kbd>):
@@ -96,6 +108,9 @@ Right-clicking the symbol gives the rest:
 - "Exchange symbol…": another symbol of the same function (EPLAN's "Exchange symbol");
 - "Variant": A to H, depending on what the symbol allows;
 - "Go to": the other symbols of the same device, its panel layout, the navigator;
+- "Graphical representation": a mere drawing, evaluated like an external representation (out of the connection
+  list, checks and parts list); the navigator marks it "graph.". Command line:
+  `tableau appareil representation demo P1 -- -K1 graphique` (or `normale`, `externe`);
 - "External representation": the function is left out of the connection list, the checks and the parts list (a
   device drawn for information, as in EPLAN);
 - "Text arrangement…": part number written or not, vertical text (read from bottom to top), each
@@ -135,6 +150,34 @@ anything. Without a selection, the whole page is processed; with a selection, on
 also available by right-clicking a symbol, a selection, the empty page or a page in the tree. It is a single
 operation: <kbd>Ctrl+Z</kbd> restores all the texts at once. A text for which no free place is found stays where it
 is; the number of remaining conflicts is shown in the status bar.
+
+## Exchanging the tags of two devices {#echanger-les-reperes-de-deux-appareils}
+
+As EPLAN's "Exchange DT": choose **two devices** in the navigator (<kbd>Ctrl</kbd> + click), or two symbols of two
+devices on the page (<kbd>Shift</kbd> + click), then right-click › "Exchange device tags". Each takes the **full DT**
+of the other (structure included), with no temporary tag. Subordinate tags follow their device (`-K1-X1` becomes
+`-K2-X1`); both tags then count as "set by hand", so numbering does not undo the exchange. One operation: **Edit ›
+Undo** reverses it. A device nested in a black box is not exchanged. Command line: `tableau appareil echanger demo P1 -- -K1 -K2`.
+
+## Adding an unplaced function {#ajouter-une-fonction-non-placee}
+
+Right-click a device in the navigator › "New function…" (EPLAN's navigator "New"): choose the **function definition**
+(NO contact, indicator light, pole…), an optional name and designation. The function is added to the device **without
+a symbol**; place it afterwards like the others (drag, "Place on the page"). It is the main function if its definition
+is and the device has none yet, otherwise auxiliary. Terminals, cores and pins have their own command. Command line:
+`tableau appareil fonction demo P1 --designation 2 -- -K1 contact_no`.
+
+## Device selection {#selection-d-appareils}
+
+Right-click a device (navigator or symbol) › "Device selection…": the **parts that match the functions already
+there**, closest first:
+
+- "same functions": the part's function template has exactly these definitions;
+- "+n free function(s)": it has them all, plus others to place later;
+- "same group": failing that, the same function types (another NO contact).
+
+The chosen part is assigned as with "Change part…". Parts hidden in the parts workshop are not offered. Command line:
+`tableau appareil selection demo P1 -- -K1`.
 
 ## Numbering device tags {#numeroter-les-reperes}
 

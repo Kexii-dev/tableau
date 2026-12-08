@@ -187,6 +187,9 @@ cable.confection: "Stecker {x} ({x2}) des konfektionierten Kabels fehlt"
 cable.double.connexion_coupee: "Verbindung geschnitten von {repere} und {repere2}"
 cable.double.connexion_portee: "Verbindung von zwei Adern belegt ({cable}:{conducteur}, {designation})"
 cable.entree: 'Kabeleinführung {entree} fehlt im Aufbau'
+cable.generation.aucun_article: 'kein Kabelartikel des Profils hat genug Adern: Artikel angeben'
+cable.generation.aucun_existant: kein vorhandenes Kabel zwischen diesen Betriebsmitteln hat genug freie Adern
+cable.generation.sans_trait: 'keine Kabeldefinitionslinie kann diese Verbindung allein schneiden (gemeinsames oder zu kurzes Segment): Kabel von Hand setzen'
 cable.hors_cable: "Ader {designation} einer Verbindung zugeordnet, die das Kabel nicht schneidet"
 cable.non_affecte: "Verbindung des Kabels {repere} ohne Ader: zuordnen ({nombre} freie Ader(n))"
 cable.orpheline: "Ader {designation} der Verbindung {texte} zugeordnet, die nicht mehr existiert (Enden geändert oder gelöscht): Zuordnung aufheben oder neu zuordnen"
@@ -762,6 +765,8 @@ refus.cables.poser_blindage.2: '{repere} ({nom}) ist nicht der Schirm eines Kabe
 refus.cables.poser_cable: '{repere} gehört nicht zum Projekt der Seite'
 refus.cables.regler_blindage_fonction: '{repere} ({nom}) ist nicht der Schirm eines Kabels'
 refus.cables.verifier_longueur: 'ungültige Kabellänge: {valeur!r} (in m)'
+refus.cables.conducteur_attendu: '{repere} ist keine Kabelader'
+refus.cables.section_alternative: 'alternativer Querschnitt unlesbar: {valeur!r} (Beispiele: 14 AWG, 250 kcmil, 1/0 AWG, 0,8 mm)'
 refus.cables.verifier_ordre: 'Zuordnungsreihenfolge: {liste}'
 refus.cables.verifier_raccord: 'Schirmanschluss: {liste} oder keiner'
 refus.cables.verifier_raccord.2: 'Richtung des Schirmanschlusses: {liste}'
@@ -1292,6 +1297,7 @@ api.repere_structure: 'repere: Strukturkennzeichen erwartet (Beispiel: =A1+S01)'
 api.un_repere_structure: 'nur ein Strukturkennzeichen erwartet: {repere!r}'
 api.reference: 'reference: erforderlich'
 api.points_ab: 'a, b: Kennungen von Anschlüssen erwartet'
+api.connexions_paires: 'connexions: Liste von Paaren [von, nach] erwartet'
 api.a_b_de_vers: 'a und b, oder de und vers, erwartet'
 api.avec: 'avec: ID der zweiten Ader erwartet'
 api.femelle: 'femelle erwartet (ID des Buchsensteckers)'
@@ -1750,6 +1756,14 @@ cli.cable.regler.non_admis: nicht zulässig
 cli.cable.regler.entree: ; Einführung {entree}
 cli.cable.regler.exterieure: ; {m} m ausserhalb des Schaltschranks
 cli.cable.regler.raccordes: ; Quelle und Ziel ohne die Stifte
+cli.cable.regler.conducteur: '{repere}: alternativer Querschnitt {section}'
+cli.cable.regler.section_alternative: '; alternativer Querschnitt {section}'
+cli.cable.regler.automatique: '; automatisch erzeugt'
+cli.cable.generer.cree: '{repere} erzeugt ({article}): {n} Verbindung(en), Linie auf {pages}'
+cli.cable.generer.complete: '{repere} vervollständigt: {n} Verbindung(en)'
+cli.cable.generer.laissee: '{connexion} ausgelassen: {raison}'
+cli.cable.generer.rien: keine Verbindung zu verkabeln
+cli.cable.supprimer_automatiques: '{n} automatische(s) Kabel gelöscht: {liste}'
 cli.cable.article.dans_profil: '--dans-profil: ohne --simuler und --sortie (die Datei ist articles-crees.yaml des Profils)'
 cli.cable.article.article: 'Artikel {cle}: {fiches} Stecker, {conducteurs} Ader(n)'
 cli.cable.article.recharge: 'geschrieben: {fichier}; Bibliothek des Profils neu geladen ({chargement})'
@@ -2317,6 +2331,15 @@ aide.cable.regler.-longueur_exterieure: "Kabel ins Feld: Länge ausserhalb des S
 aide.cable.regler.-raccordes: "Angeschlossene Geräte als Quelle und Ziel verwenden: Quelle und Ziel ohne die Pins"
 aide.cable.regler.-blindage: "diesen Schirm des Kabels (SH) einstellen: --externe, --raccordes"
 aide.cable.regler.-externe: "Schirm: externe Darstellungsart (mit --blindage)"
+aide.cable.regler.-section_alternative: "alternativer Querschnitt oder Durchmesser (14 AWG, 250 kcmil; leer: gelöscht)"
+aide.cable.regler.-automatique: "automatisch erzeugtes Kabel (nein: in manuelles Kabel umwandeln)"
+aide.cable.regler.-conducteur: "diese Ader des Kabels (BK, 3) einstellen: --section-alternative"
+aide.cable.generer: "Kabel automatisch erzeugen: Kabel erzeugen, nummerieren und ihren Artikel auswählen"
+aide.cable.generer.-pages: "Seiten (Namen durch Kommas getrennt; Standard: ganzes Projekt)"
+aide.cable.generer.-connexion: "gewählte Verbindung (Bezeichnungen -X1:1 -B1:1), unabhängig vom Einbauort; wiederholbar"
+aide.cable.generer.-article: "vorgegebener Kabelartikel (Standard: der kleinste passende)"
+aide.cable.generer.-seulement_completer: "nur vorhandene Kabel vervollständigen, keine erzeugen"
+aide.cable.supprimer-automatiques: "automatisch erzeugte Kabel löschen (manuelle bleiben)"
 aide.cable.article: "Artikel erzeugen: aus dem Kabel des Schaltplans abgeleiteter konfektionierter Kabelartikel"
 aide.cable.article.-dossier: "Profilordner auf dem Datenträger (der Artikel wird dort geschrieben, danach zu laden)"
 aide.cable.article.-dans_profil: "im beim Laden gemerkten Profilordner, danach Bibliothek neu geladen (Recht bibliotheque.ecrire)"
@@ -2869,6 +2892,37 @@ aide.implantation.legende.-y: "Fensterlegende: linke obere Ecke (mm real; leer: 
 aide.implantation.placer.-largeur: "Artikel ohne Abmessungen: eingegebene Breite (mm, vor der Drehung)"
 aide.implantation.placer.-hauteur: "Artikel ohne Abmessungen: eingegebene Höhe (mm, vor der Drehung)"
 aide.implantation.objet.-portee: "Sperrfläche: Bohrung (Standard), Platzierung (gesperrter Bereich) oder beides"
+refus.reperes.echanger.meme: 'zum Tauschen der Kennzeichen braucht es zwei verschiedene Betriebsmittel'
+refus.reperes.echanger.projets: 'die beiden Betriebsmittel sind nicht im selben Projekt'
+refus.reperes.echanger.imbrique: '{repere} ist in eine Black Box geschachtelt: sein Kennzeichen folgt dem der Box'
+refus.reperes.echanger.subordonne: 'ein Kennzeichen ist dem anderen untergeordnet ({a}, {b}): kein Tausch'
+refus.projets.nouvelle_fonction.type: 'Funktionsdefinition {code} ({type}): «tableau {commande}» verwenden'
+refus.projets.representation: 'Darstellungsart {valeur!r}: {liste}'
+refus.projets.representation.blindage: 'ein Schirm hat die Darstellungsart normal oder extern, nicht grafisch'
+api.representation: 'representation erwartet (normale, externe, graphique)'
+api.definition: 'definition erwartet'
+api.avec_appareil: 'avec erwartet (ID des anderen Betriebsmittels)'
+cli.representation.graphique: grafisch
+cli.appareil.fonction.ajoutee: '{repere}: Funktion {nom} ({role}, nicht platziert), Anschlüsse {points}'
+cli.appareil.fonction.principale: Hauptfunktion
+cli.appareil.fonction.auxiliaire: Hilfsfunktion
+cli.appareil.echanger.fait: 'Kennzeichen getauscht: {a} ↔ {b}'
+cli.appareil.selection.besoins: '{repere}: Funktionen {besoins}'
+cli.appareil.selection.aucun: '  kein passender Artikel'
+cli.appareil.selection.exacte: genau
+cli.appareil.selection.couvre: enthält
+cli.appareil.selection.groupe: Gruppe
+cli.appareil.selection.en_trop: '+{n} freie Funktion(en)'
+cli.appareil.selection.actuel: ' (aktuell)'
+aide.appareil.representation: "Darstellungsart der Funktionen eines Betriebsmittels: normal, extern oder grafisch"
+aide.appareil.representation.-fonction: "Name oder Bezeichnung der Funktion (Vorgabe: alle des Betriebsmittels)"
+aide.appareil.fonction: "nicht platzierte Funktion einer beliebigen Funktionsdefinition hinzufügen"
+aide.appareil.fonction.-nom: "Name der Funktion (Vorgabe: Code der Funktionsdefinition)"
+aide.appareil.fonction.-designation: "Bezeichnung, die sie von den anderen Funktionen des Betriebsmittels unterscheidet"
+aide.appareil.echanger: "Kennzeichen zweier Betriebsmittel tauschen"
+aide.appareil.selection: "Geräteauswahl: Artikel, die zu den Funktionen des Betriebsmittels passen"
+annulation.verbe.echanger: BMK tauschen von
+annulation.verbe.nouvelle_fonction: Neue Funktion
 refus.borniers.accessoire.position: 'unbekannte Zubehörposition: {position} (avant, apres)'
 refus.borniers.accessoire.nombre: '1 bis 50 Zubehörteile pro Klemme'
 refus.borniers.accessoire.alignable: 'Artikel {article} ({categorie}) ist kein aneinanderreihbares Zubehör (Kategorie accessoire/… oder Attribut alignable)'

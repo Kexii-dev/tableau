@@ -48,6 +48,8 @@ allemand et en anglais, puis le mot de tableau et où le trouver.
 | Verbindungsdefinitionspunkt | Connection definition point | définition de liaison (<kbd>L</kbd>) |
 | Potenzialnavigator | Potential navigator | navigateur des potentiels |
 | Verbindungen nummerieren | Number connections | **Projet › Numéroter les liaisons…** |
+| Kabel automatisch erzeugen | Generate cables automatically | **Projet › Générer les câbles…** |
+| Alternativer Querschnitt / Durchmesser | Alternative cross-section / diameter | **Réglages…** du câble (`14 AWG`) |
 | Querverweis | Cross-reference | renvoi croisé |
 | Kontaktspiegel | Contact image | image des contacts |
 | Paarverweis | Pair cross-reference | renvoi de paire (<kbd>V</kbd>) |

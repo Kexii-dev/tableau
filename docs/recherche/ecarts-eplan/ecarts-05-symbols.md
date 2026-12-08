@@ -22,7 +22,7 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-012 | Poser un même symbole plusieurs fois (un nouvel appareil à chaque clic) | pose en série | ✅ | A | l'outil reste armé après la pose : chaque clic pose le même symbole avec le repère suivant, Échap termine (`poserNouveau` de l'éditeur). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xsbgui_h_symboleplatzieren.htm) |
 | E-05-001 | Symbole : dessin, points de connexion, emplacements de propriétés | SVG + ports | ◐ | C | pas d'emplacements de propriétés dans le symbole : repère, article, renvois sont placés par le noyau à droite du symbole (guide 04) |
 | E-05-002 | Un symbole pour zéro, une ou plusieurs fonctions | zéro (angle, T) ou une | ◐ | C | `Symbole.definition` unique ; un disjoncteur-moteur = plusieurs fonctions se dessine par une macro de symbole |
-| E-05-004 | Bibliothèques livrées (IEC, unifilaire, fluide, NFPA, GOST…) | profil de démonstration | ◐ | B | quelques symboles de démonstration et renvois IEC 60617 (`iec60617`) ; pas de bibliothèque complète livrée |
+| E-05-004 | Bibliothèques livrées (IEC, unifilaire, fluide, NFPA, GOST…) | profil de démonstration | ◐ | B | quelques symboles de démonstration et renvois IEC 60617 (`iec60617`) ; pas de bibliothèque complète livrée ; **reportée (lot B5)** : contenu à produire et à licencier (symboles IEC, fluide, NFPA, GOST) : décision métier sur les bibliothèques à livrer |
 | E-05-014 | Règle de pose : points de même sens superposés refusés | ? | ? | C | aucun refus de ce cas trouvé par recherche dans `depot_schemas.py` ; à vérifier dans l'éditeur |
 | E-05-015 | Poser et relier une rangée d'un seul glisser | non | ❌ | C | |
 | E-05-016 | Ordre des points fixé en tapant les désignations | désignations de l'article | ◐ | C | marquages du modèle de fonctions de l'article, pas de saisie ligne par ligne au symbole |
@@ -37,7 +37,7 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-032 | Signe devant le nom de la bibliothèque | non | ❌ | C | |
 | E-05-033 | Aperçu avec variantes | non | ❌ | C | |
 | E-05-034 | Ligne d'information | non | ❌ | C | |
-| E-05-035 | Éditeur de symboles | non | ❌ | B | symboles écrits à la main en SVG + YAML dans le profil ; aucun outil graphique |
+| E-05-035 | Éditeur de symboles | non | ❌ | B | symboles écrits à la main en SVG + YAML dans le profil ; aucun outil graphique ; **reportée (lot B5)** : un éditeur graphique de symboles (dessin, ports, variantes) prend plusieurs jours |
 | E-05-036 | Différences éditeur de symboles / éditeur de pages | non | ❌ | C | suit E-05-035 |
 | E-05-039 | Ouvrir une bibliothèque pour la modifier | fichiers du profil | ◐ | C | on édite le YAML ; pas d'ouverture dans l'éditeur |
 | E-05-040 | Fermer une bibliothèque | non | ❌ | C | suit E-05-035 |
@@ -79,7 +79,7 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-083 | Étape numérotation | non | ❌ | C | suit E-05-070 |
 | E-05-084 | Choix des bibliothèques source et cible | non | ❌ | C | suit E-05-070 |
 | E-05-122 | Ordre des onglets de l'assistant | non | ❌ | C | suit E-05-070 |
-| E-05-089 | Vue d'ensemble d'installation avec boîtes de structure | non | ❌ | B | pas de boîte de structure ; les vues d'ensemble sont par appareil |
+| E-05-089 | Vue d'ensemble d'installation avec boîtes de structure | non | ❌ | B | pas de boîte de structure ; les vues d'ensemble sont par appareil ; **reportée (lot B5)** : nouvel objet (boîte de structure) et sa vue d'ensemble d'installation ; plus d'une demi-journée |
 | E-05-090 | Bornes en unifilaire | ? | ◐ | C | symboles unifilaires admis pour toute fonction ; désignation « bornier seul » non trouvée |
 | E-05-091 | Câbles en unifilaire, compte des connexions utilisées | partiel | ◐ | C | définition de câble sur toute page ; compte des connexions en unifilaire non trouvé |
 | E-05-094 | Représentation en faisceau | non | ❌ | C | |
