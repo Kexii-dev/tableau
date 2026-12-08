@@ -119,6 +119,15 @@ rapports, API.
                                          câblage : --largeur × --hauteur, --z et --z2 (côtés avant et arrière),
                                          --capacite, --longueur-supplementaire ; plage de routage : --largeur ×
                                          --hauteur, --z et --z2, sans article)
+    tableau implantation zone PROFIL PROJET PAGE DESIGNATION [--portee percage|placement|tout]
+                                        (portée de la zone interdite Z1 : perçage, placement d'appareils (zone
+                                         verrouillée d'EPLAN : pose et déplacement refusés) ou les deux ; aussi
+                                         --portee de `implantation objet … zone_interdite`)
+    tableau implantation legende PROFIL PROJET PAGE PLAQUE [--mode fenetre|page|aucune] [--x X] [--y Y]
+                                        (légende d'armoire de la plaque P1 (ou de la porte) : numéros de position à la
+                                         place des repères ; fenetre : légende dessinée sur la page en X Y (mm réels,
+                                         à droite de la plaque par défaut) ; page : légende en rapport (collection
+                                         `legende`) ; sans option : les positions)
     tableau implantation passage PROFIL PROJET PAGE DESIGNATION [--z Z] [--z2 Z] [--capacite C] [--longueur-supplementaire L]
                                         (Pro Panel, suite : règle un passage de câblage PC1, Verdrahtungsdurchbruch ;
                                          valeur vide : retirée)
@@ -138,11 +147,12 @@ rapports, API.
                                          contour libre de sommets --points depuis son coin haut gauche, y vers le bas ;
                                          aussi --forme et --points de `implantation objet … decoupe`)
     tableau implantation placer PROFIL PROJET PAGE [--x X] [--y Y] [--rail R1] [--rotation 90] [--article RANG]
-                                        [--accessoires] -- REPERE
+                                        [--accessoires] [--largeur L --hauteur H] -- REPERE
                                         (appareil -K1 aux dimensions de son article, accroché au rail ; bornier -X1 :
                                          ses bornes non placées à la suite ; borne -X1:3 ; un article par placement :
                                          --article 1 place le premier article supplémentaire ; rotation : dimensions
-                                         échangées ; --accessoires : accessoires de rail proposés posés)
+                                         échangées ; --accessoires : accessoires de rail proposés posés ; article
+                                         sans dimensions : --largeur × --hauteur saisies, avant rotation)
     tableau implantation accessoires PROFIL PROJET PAGE [--poser] [--article A]… -- CIBLE
                                         (accessoires de rail proposés par la liste d'accessoires de l'article du rail
                                          R1 ou de l'appareil placé -K1 ; --poser : les poser, ceux des --article seuls)
@@ -1376,6 +1386,52 @@ def cmd_implantation_objet(session, args) -> int:
         from tableau.db.depot_implantation import REGLAGES_PLAGE, regler_plage
 
         regler_plage(session, o, **{k: getattr(args, k) for k in REGLAGES_PLAGE if getattr(args, k, None) is not None})
+    if getattr(args, "portee", None) is not None:
+        from tableau.db.depot_implantation import regler_zone
+
+        regler_zone(session, o, args.portee)
+    return 0
+
+
+@_ecrire
+def cmd_implantation_zone(session, args) -> int:
+    """Portée d'une zone interdite : perçage, placement (zone verrouillée d'EPLAN) ou les deux."""
+    from tableau.db.depot_implantation import objet_par_designation, portee_zone, regler_zone
+
+    p, _pg = _page_implantation(session, args)
+    o = objet_par_designation(session, p, args.designation)
+    if args.portee is not None:
+        regler_zone(session, o, args.portee)
+    elif getattr(o, "type", None) != "zone_interdite":
+        regler_zone(session, o, "percage")  # refus : pas une zone interdite
+    print(tr("cli.implantation.zone.zone", designation=o.designation, largeur=Nombre(o.largeur), hauteur=Nombre(o.hauteur),
+             portee=msg({"percage": "implantation.portee.percage", "placement": "implantation.portee.placement",
+                         "tout": "implantation.portee.tout"}[portee_zone(o)])))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_legende(session, args) -> int:
+    """Légende d'armoire d'une plaque (ou d'une porte) : la régler, et lister ses positions."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import INCHANGE, article_de, mode_legende, objet_par_designation, positions_legende, regler_legende
+    from tableau.db.schemas import ObjetImplantation
+
+    p, _pg = _page_implantation(session, args)
+    o = objet_par_designation(session, p, args.designation)
+    if not isinstance(o, ObjetImplantation):
+        raise ErreurDepot(msg("refus.implantation.legende", designation=o.designation))
+    regler_legende(session, o, INCHANGE if args.mode is None else args.mode, INCHANGE if args.x is None else args.x,
+                   INCHANGE if args.y is None else args.y)
+    mode = mode_legende(o)
+    print(tr("cli.implantation.legende.etat", designation=o.designation,
+             mode=msg({"fenetre": "implantation.legende.mode.fenetre", "page": "implantation.legende.mode.page",
+                       None: "implantation.legende.mode.aucune"}[mode])))
+    if mode:
+        for n, q in positions_legende(o):
+            art = article_de(q.fonction, q.rang_article or 0)
+            print(tr("cli.implantation.legende.ligne", position=n, repere=q.fonction.repere,
+                     article=art.cle if art is not None else "—"))
     return 0
 
 
@@ -1682,7 +1738,8 @@ def cmd_implantation_placer(session, args) -> int:
 
     p, pg = _page_implantation(session, args)
     rail = objet_par_designation(session, p, args.rail) if args.rail else None
-    poses = placer_appareil(session, pg, fonction_par_repere(p, args.repere), args.x, args.y, rail, args.rotation or 0, args.article)
+    poses = placer_appareil(session, pg, fonction_par_repere(p, args.repere), args.x, args.y, rail, args.rotation or 0, args.article,
+                            args.largeur, args.hauteur)
     for q in poses:
         print(tr("cli.implantation.placer.place", nom=nom_unite(q.fonction, q.rang_article or 0), x=Nombre(q.x), y=Nombre(q.y),
                  largeur=Nombre(q.largeur), hauteur=Nombre(q.hauteur))
@@ -4337,6 +4394,8 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--forme", choices=("rectangulaire", "ronde", "contour"),
                    help="découpe : forme (ronde : diamètre --largeur ; contour : --points)")
     x.add_argument("--points", help="découpe en contour libre : sommets « x,y; x,y; … » (mm depuis X Y, y vers le bas)")
+    x.add_argument("--portee", choices=("percage", "placement", "tout"),
+                   help="zone interdite : perçage (défaut), placement (zone verrouillée) ou les deux")
     x.set_defaults(fn=cmd_implantation_objet, ecrit=True)
     x = im.add_parser("chemin", help="régler un chemin de routage : profondeur au début et à la fin, section utile")
     for a in ("profil", "projet", "page", "designation"):
@@ -4360,6 +4419,19 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--z", help="mm devant la surface de montage (négatif : derrière ; vide : défaut)")
     x.add_argument("--z2", help="autre face du pavé, mm devant la surface (vide : défaut)")
     x.set_defaults(fn=cmd_implantation_plage, ecrit=True)
+    x = im.add_parser("zone", help="portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--portee", choices=("percage", "placement", "tout"), help="sans option : la montrer")
+    x.set_defaults(fn=cmd_implantation_zone, ecrit=lambda a: a.portee is not None)
+    x = im.add_parser("legende", help="légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--mode", choices=("fenetre", "page", "aucune"),
+                   help="fenetre : numéros et légende sur la page ; page : numéros, légende en rapport ; aucune : repères")
+    x.add_argument("--x", help="légende de fenêtre : coin haut gauche (mm réels ; vide : à droite de la plaque)")
+    x.add_argument("--y", help="légende de fenêtre : coin haut gauche (mm réels ; vide : en haut de la plaque)")
+    x.set_defaults(fn=cmd_implantation_legende, ecrit=lambda a: any(v is not None for v in (a.mode, a.x, a.y)))
     x = im.add_parser("trace", help="tracé imposé d'une connexion ou d'un câble (Verlegestreckenvorgabe) ; sans clé : les "
                                     "tracés du lieu")
     for a in ("profil", "projet", "page"):
@@ -4386,6 +4458,8 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--rotation", type=int, default=0, help="0, 90, 180 ou 270 (dimensions échangées à 90 et 270)")
     x.add_argument("--article", type=int, help="rang de l'article à placer (0 : principal ; 1, 2… : supplémentaires)")
     x.add_argument("--accessoires", action="store_true", help="poser les accessoires de rail proposés par la liste des articles")
+    x.add_argument("--largeur", type=float, help="article sans dimensions : largeur saisie (mm, avant rotation)")
+    x.add_argument("--hauteur", type=float, help="article sans dimensions : hauteur saisie (mm, avant rotation)")
     x.set_defaults(fn=cmd_implantation_placer, ecrit=True)
     x = im.add_parser("accessoires", help="accessoires de rail proposés par la liste d'accessoires d'un article (rail, appareil placé)")
     for a in ("profil", "projet", "page", "cible"):

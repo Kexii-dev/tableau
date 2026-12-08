@@ -205,6 +205,24 @@ formulaires:
       - {entete: Épaisseur (mm), valeur: ligne.epaisseur, largeur: 2, alignement: droite}
       - {entete: Page, valeur: ligne.page, largeur: 3}
 
+  - code: legende-armoire
+    type: schema
+    source: legende
+    libelle: {fr: Légende d'armoire, de: Schaltschranklegende, en: Enclosure legend}
+    # Légende de page d'EPLAN : une page par plaque dont la légende est réglée (fenêtre ou page), numéros de position
+    # comme sur le plan d'implantation, avec le repère, l'article et la désignation de chaque appareil.
+    groupe: ligne.titre
+    tri: [ligne.page, ligne.plaque, ligne.position]
+    entete:
+      - {libelle: Plaque, valeur: groupe}
+    colonnes:
+      - {entete: Pos., valeur: ligne.position, largeur: 0.8, alignement: droite}
+      - {entete: Repère, valeur: ligne.repere_place, largeur: 2.5}
+      - {entete: Article, valeur: ligne.reference, largeur: 2.5}
+      - {entete: Désignation, valeur: ligne.texte, largeur: 4}
+      - {entete: Rail, valeur: ligne.rail, largeur: 1, alignement: centre}
+      - {entete: Page, valeur: ligne.page, largeur: 2.5}
+
   - code: fils-routes
     type: schema
     source: fils_routes

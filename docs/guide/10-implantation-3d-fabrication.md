@@ -75,6 +75,38 @@ symbole ; depuis le schéma, « Aller à » mène à son implantation.
 
 Le navigateur d'implantation règle aussi l'**échelle**, les **cotes** et la **vue** de la page.
 
+**Article sans dimensions.** Comme le dialogue des dimensions d'EPLAN : cliquez l'appareil « article sans dimensions »
+du navigateur (ou clic droit › **Saisir les dimensions et placer…**), saisissez largeur × hauteur (avant rotation), puis
+cliquez la page. Le placement garde ces dimensions ; l'article, lui, n'en reçoit pas (complétez-le dans l'atelier des
+articles pour les autres projets). En ligne de commande : `tableau implantation placer … --largeur 20 --hauteur 30 -- -X2`.
+
+### Zones verrouillées
+
+Une **zone interdite** (Insertion › Implantation › Zone interdite) a une portée : **le perçage** (aucun usinage n'y
+tombe, le défaut), **le placement d'appareils** (la zone verrouillée d'EPLAN : pour un climatiseur de toit, un
+appareil monté de l'autre côté, une réserve) ou **les deux**. La portée se choisit à la pose et se change avec
+<kbd>D</kbd> sur la zone sélectionnée. Une zone de placement est barrée d'une croix ; poser, glisser ou tourner un
+appareil qui l'entamerait est refusé avec un message. Ce qui y entre autrement (rail ou plaque déplacés, zone posée
+après) est signalé par le contrôle « appareil dans une zone verrouillée » (`implantation.zone_verrouillee`). En ligne
+de commande : `tableau implantation zone PROFIL PROJET PAGE Z1 --portee placement`.
+
+### Légende d'armoire
+
+À l'échelle d'un A3, le repère complet d'un petit appareil devient illisible. Comme la légende d'armoire d'EPLAN, clic
+droit sur une plaque (ou une porte) › **Légende d'armoire…** :
+
+- **légende de fenêtre** : chaque appareil de la plaque porte un **numéro de position** (1, 2… de haut en bas, puis de
+  gauche à droite) à la place de son repère, et un tableau position, repère, article, désignation est dessiné sur la
+  page, à droite de la plaque (ou à la position X, Y saisie, en mm réels). Il est imprimé avec la page, dans la langue
+  du projet ;
+- **légende de page** : les numéros seulement ; la légende sort en rapport (**Projet › Rapports**, formulaire
+  « Légende d'armoire » du profil de démonstration : une page par plaque, collection `legende`) ;
+- **aucune** : les repères sont écrits, comme avant.
+
+Les numéros suivent l'implantation : déplacer un appareil peut les changer (EPLAN les fige jusqu'à une
+renumérotation). En ligne de commande : `tableau implantation legende PROFIL PROJET PAGE P1 --mode fenetre` (sans
+option : la liste des positions).
+
 ### Dégagements de montage
 
 Un article peut demander de l'espace libre autour de lui (haut, bas, gauche, droite, en mm), pour la chaleur ou

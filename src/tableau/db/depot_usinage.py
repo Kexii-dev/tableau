@@ -71,7 +71,7 @@ from sqlalchemy.orm import Session
 
 from tableau.bibliotheque.schema import diametre_filetage
 from tableau.constats import Constat, Nombre, Texte, avertissement, msg
-from tableau.db.depot_implantation import VUES_COTE, article_de, contour_decoupe, forme_decoupe, repere_place, vue
+from tableau.db.depot_implantation import VUES_COTE, article_de, contour_decoupe, forme_decoupe, interdit_percage, repere_place, vue
 from tableau.db.schemas import ObjetImplantation, Page
 
 TYPES = ("trou", "taraudage", "decoupe_ronde", "decoupe_rectangulaire", "decoupe_contour")
@@ -609,7 +609,7 @@ def calculer(session: Session, page: Page) -> Usinages:
         r.pieces += pieces
         v = vue(p)
         demandes: list[Usinage] = []
-        zones = [zone_objet(o) for o in sorted(p.objets_implantation, key=lambda o: o.designation) if o.type == "zone_interdite"]
+        zones = [zone_objet(o) for o in sorted(p.objets_implantation, key=lambda o: o.designation) if interdit_percage(o)]
         if v in ("face", "porte"):  # un appareil sur rail pose aussi sa zone (la plaque derrière lui)
             for q in sorted(p.placements_implantation, key=lambda q: (q.y, q.x)):
                 zones += zones_placement(q)

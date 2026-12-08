@@ -104,6 +104,8 @@ chaque option est dans `--help`.
 | `implantation chemin`, `passage`, `plage`, `trace` | réglages du routage : chemins, passages, plages, tracés imposés |
 | `implantation placer`, `tourner`, `deplacer`, `retirer` | placer un appareil (ou un bornier) et le manipuler |
 | `implantation degagements` | dégagements de montage propres à un appareil placé |
+| `implantation zone` | portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux |
+| `implantation legende` | légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page |
 | `implantation accessoires`, `accessoire` | accessoires de rail proposés ; butée, plaque d'extrémité, séparateur |
 | `implantation router` | router les fils dans les goulottes : longueurs, chemins |
 | `implantation usinages` | plan de perçage, DXF, CSV, fichiers machine |

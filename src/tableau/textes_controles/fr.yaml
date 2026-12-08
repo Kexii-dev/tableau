@@ -2730,3 +2730,35 @@ cli.remplacer.fait: 'remplacé : {nom} {champ} : {avant} → {apres}'
 cli.remplacer.refuse: 'refusé : {nom} {champ} : {raison}'
 cli.remplacer.bilan: '{n} valeur(s) remplacée(s), {r} refusée(s)'
 cli.remplacer.simulation: 'simulation : rien n''est écrit'
+refus.implantation.portee: 'portée de zone « {valeur} » inconnue : {liste}'
+refus.implantation.regler_zone: '{designation} n''est pas une zone interdite'
+refus.implantation.zone_verrouillee: '{nom} : placement refusé dans la zone verrouillée {designation} (zone interdite au placement)'
+refus.implantation.legende: '{designation} : la légende d''armoire se règle sur une plaque de montage ou une porte'
+refus.implantation.legende.mode: 'mode de légende « {valeur} » inconnu : {liste} (vide : aucune)'
+refus.implantation.legende.position: 'position de la légende : un nombre (mm) est attendu'
+refus.implantation.dimensions_saisies: 'dimensions saisies : largeur et hauteur, deux nombres positifs (mm), sont attendues'
+refus.implantation.placer_fonction.6: '{repere} : l''article {cle} a ses dimensions, elles ne se saisissent pas à la pose'
+implantation.zone_verrouillee: '{nom_occupant} dans la zone verrouillée {designation} (placement interdit)'
+implantation.legende.titre: 'Légende {designation}'
+implantation.legende.position: 'Pos.'
+implantation.legende.repere: 'Repère'
+implantation.legende.article: 'Article'
+implantation.legende.designation: 'Désignation'
+implantation.legende.mode.fenetre: 'légende de fenêtre'
+implantation.legende.mode.page: 'légende de page (rapport)'
+implantation.legende.mode.aucune: 'aucune légende'
+implantation.portee.percage: 'perçage'
+implantation.portee.placement: 'placement'
+implantation.portee.tout: 'perçage et placement'
+cli.implantation.zone.zone: 'zone interdite {designation} : {largeur} × {hauteur} mm, interdit : {portee}'
+cli.implantation.legende.etat: 'légende d''armoire de {designation} : {mode}'
+cli.implantation.legende.ligne: '  {position} : {repere} ({article})'
+aide.implantation.zone: "portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux"
+aide.implantation.zone.-portee: "sans option : la montrer"
+aide.implantation.legende: "légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page"
+aide.implantation.legende.-mode: "fenetre : numéros et légende sur la page ; page : numéros, légende en rapport ; aucune : repères"
+aide.implantation.legende.-x: "légende de fenêtre : coin haut gauche (mm réels ; vide : à droite de la plaque)"
+aide.implantation.legende.-y: "légende de fenêtre : coin haut gauche (mm réels ; vide : en haut de la plaque)"
+aide.implantation.placer.-largeur: "article sans dimensions : largeur saisie (mm, avant rotation)"
+aide.implantation.placer.-hauteur: "article sans dimensions : hauteur saisie (mm, avant rotation)"
+aide.implantation.objet.-portee: "zone interdite : perçage (défaut), placement (zone verrouillée) ou les deux"
