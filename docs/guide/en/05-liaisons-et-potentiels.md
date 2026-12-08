@@ -32,6 +32,11 @@ An interruption point carries a **key** (often the name of the potential, `L1`, 
 Two interruption points with the same key are connected, even on two pages: each one shows the cross-reference to the
 other (`/12.3`). To change the key: right-click › "Rename interruption point…".
 
+**Window › Navigators › Interruption point navigator** lists them all: name, page, potential, cross-references (chain or star, as drawn). An
+interruption point without a counterpart is underlined. A click selects the interruption point on its page;
+right-click › "Rename (all with this name)…" changes the key of all interruption points of the same name in a single
+operation.
+
 ## Potentials {#potentiels}
 
 **Insert › Potential definition point** (<kbd>P</kbd>), then a click on a connection. The window asks for the name
@@ -52,6 +57,14 @@ pair index. It applies to the connections that pass through this segment and tak
 Right-click › "External connection" leaves the connection out of the connection list and of the cable checks (it
 stays in the terminal strip).
 
+**Window › Navigators › Connection navigator** lists the project's connections: number, source, target, potential,
+colour, cross-section, pages (columns to choose). A click goes to the graphic: the connection's definition point is
+selected or, without a point, a short-lived marker shows its first section. Double-click, or right-click ›
+"Connection properties…" (several rows chosen: "Edit…"): number, colour, cross-section and wire type are
+written to **all** the connection's definition points; if there is none, a point is placed on its first section. A
+number entered here becomes manual: renumbering keeps it. A point on a section shared by several connections (branch)
+applies to all of them, as in the drawing.
+
 ## Numbering connections {#numeroter-les-liaisons}
 
 **Project › Number connections…** sets the numbers according to the profile's format (per connection, per potential,
@@ -59,6 +72,19 @@ per page and column, or source and target). Two modes:
 
 - "only connections without a number";
 - "renumber everything (automatic numbers are removed)": the numbers set manually stay.
+
+The **Pages** field limits numbering to the connections that pass through these pages (`21, 22`; empty: the whole
+project); numbers are only placed on these pages, and "renumber everything" only removes the automatic numbers of
+these pages. The **Preview** button first shows the result, connection by connection (source → target, number before
+→ after); "Apply" numbers.
+
+The profile also sets, as in EPLAN:
+
+- the **number of points** placed per connection (`points`): one per connection (default), one on every section, one
+  per page, or at both ends;
+- the **counter reset range** (`remise_a_zero` of a format): per structure, page or column of the source. The format
+  must carry the criterion (`{page}.{n}` for a reset per page), otherwise numbers would repeat: the profile check
+  reports it.
 
 ## Single-line diagram {#schema-unifilaire}
 

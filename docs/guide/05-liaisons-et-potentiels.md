@@ -32,6 +32,10 @@ Une interruption porte une **clé** (souvent le nom du potentiel, `L1`, `24V`), 
 interruptions de même clé sont reliées, même sur deux pages : chacune affiche le renvoi vers l'autre (`/12.3`). Pour
 changer la clé : clic droit › « Renommer l'interruption… ».
 
+**Fenêtre › Navigateurs › Navigateur des interruptions** les liste toutes : nom, page, potentiel, renvois (en chaîne ou en étoile, tels que dessinés). Une
+interruption sans vis-à-vis est soulignée. Un clic sélectionne l'interruption sur sa page ; clic droit › « Renommer
+(toutes celles de ce nom)… » change la clé de toutes les interruptions du même nom en une seule opération.
+
 ## Potentiels
 
 **Insertion › Définition de potentiel** (<kbd>P</kbd>), puis un clic sur une liaison. La fenêtre demande le nom
@@ -51,6 +55,14 @@ de paire. Elle s'applique aux liaisons qui passent par ce segment et prime sur l
 « Connexion externe » sort la connexion de la liste de liaisons et des contrôles de câble (elle reste dans le
 bornier).
 
+**Fenêtre › Navigateurs › Navigateur des connexions** liste les connexions du projet : numéro, de, vers, potentiel,
+couleur, section, pages (colonnes au choix). Un clic va au graphique : le point de définition de la connexion est
+sélectionné, ou, sans point, un repère passager marque son premier tronçon. Double-clic, ou clic droit › « Propriétés
+de la connexion… » (plusieurs lignes choisies : « Modifier… ») : numéro, couleur, section et type de
+conducteur s'écrivent sur **tous** les points de définition de la connexion ; s'il n'y en a pas, un point est posé
+sur son premier tronçon. Un numéro saisi ici devient manuel : la renumérotation le garde. Un point posé sur un
+tronçon commun à plusieurs connexions (dérivation) vaut pour toutes, comme sur le dessin.
+
 ## Numéroter les liaisons
 
 **Projet › Numéroter les liaisons…** pose les numéros selon le format du profil (par connexion, par potentiel, par
@@ -58,6 +70,19 @@ page et colonne, ou départ et arrivée). Deux modes :
 
 - « seulement les liaisons sans numéro » ;
 - « tout renuméroter (les numéros automatiques sont retirés) » : les numéros posés à la main restent.
+
+Le champ **Pages** limite la numérotation aux connexions qui passent par ces pages (`21, 22` ; vide : tout le
+projet) ; les numéros ne sont posés que sur ces pages, et « tout renuméroter » ne retire que les numéros automatiques
+de ces pages. Le bouton **Aperçu** montre d'abord le résultat, connexion par connexion (de → vers, numéro avant →
+après) ; « Appliquer » numérote.
+
+Le profil règle aussi, comme EPLAN :
+
+- le **nombre de points** posés par connexion (`points`) : un par connexion (défaut), un sur chaque tronçon, un par
+  page, ou aux deux bouts ;
+- la **remise à zéro du compteur** (`remise_a_zero` d'un format) : par structure, par page ou par colonne de la
+  source. Le format doit porter le critère (`{page}.{n}` pour une remise par page), sinon les numéros se répéteraient :
+  le contrôle du profil le signale.
 
 ## Schéma unifilaire
 

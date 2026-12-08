@@ -357,6 +357,7 @@ liaisons.gabarit.numerotation_depart: "numbering \"depart_arrivee\" without {{de
 liaisons.gabarit.numerotation_jeton: "numbering \"{type}\" without token {{n}} (outside the optional part): duplicate numbers"
 liaisons.gabarit.numerotation_page: "numbering \"page_colonne\" without {{page}} or {{colonne}}"
 liaisons.gabarit.numerotation_potentiel: "numbering \"potentiel\" without {{n}} or {{potentiel}}: duplicate numbers"
+liaisons.gabarit.remise_a_zero: 'counter reset by {liste} without this token in the format: the counter does not restart (used numbers skipped)'
 macro.bord_double: "macro box {nom} variant {variante} duplicated (also on {liste})"
 macro.bord_symbole: "symbol macro box {nom} ({variante}): {n} representations (one symbol or one black box expected)"
 macro.bord_vide: "macro box {nom} ({variante}) empty"
@@ -908,6 +909,10 @@ refus.implantation.aligner.nombre: 'at least {n} objects to align or distribute'
 refus.instantane.etat: 'revision {indice} of project {code}: not frozen, no snapshot'
 refus.liaisons.numeroter_liaisons: 'numbering mode: {liste}'
 refus.liaisons.numeroter_liaisons.2: 'connection numbering: {exc}'
+refus.liaisons.connexion_inconnue: 'no connection between {de} and {vers}'
+refus.liaisons.modifier_connexion: 'connection properties: {liste} (unknown: {liste2})'
+refus.liaisons.modifier_connexion.section: 'cross-section: a positive number (mm²)'
+refus.liaisons.modifier_connexion.sans_trace: 'connection {de} → {vers} not drawn on a schematic: nowhere to place a connection definition point'
 refus.macros.actualiser: the page of the insertion of {code} no longer exists
 refus.macros.actualiser_insertion: 'project changes: {liste}'
 refus.macros.actualiser_insertion.2: 'macro {code!r} missing from profile {code2}: insertion cannot be updated'
@@ -1729,6 +1734,9 @@ cli.macro.bords.aucun: no macro box in this project
 cli.macro.generer.ecrite: 'macro {code} ({type}) written to {ou}: variants {variantes}, {appareils} device(s)'
 cli.liaisons.numeroter.groupe: ', group {portee}: {type} {gabarit}'
 cli.liaisons.numeroter.total: '{n} connection(s) numbered (scheme {schema}, format {gabarit}{groupes})'
+cli.liaisons.numeroter.simulation: 'Preview (nothing written): {n} connection(s) numbered — source → target, number before → after, page'
+cli.liaisons.modifier.total: '{n} definition point(s) written for {de} → {vers}'
+cli.liaisons.interruptions.seule: '(no counterpart)'
 cli.liaisons.numeroter.bornes: 'terminal designations overwritten: {liste}'
 cli.liaisons.numeroter.interruptions: 'interruption point keys overwritten: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'interruption point keys kept (number already the key of other interruption points): {liste}'
@@ -2439,6 +2447,12 @@ aide.automate.importer-aml.-changer_articles: "change the part of an existing ca
 aide.liaisons: "connection numbering"
 aide.liaisons.numeroter: "place the numbers of the connections that have none (automatic connection definition points)"
 aide.liaisons.numeroter.-tout: "first remove the automatic numbers and renumber everything"
+aide.liaisons.numeroter.-pages: "pages to number (names separated by commas; default: the whole project)"
+aide.liaisons.numeroter.-simuler: "preview: numbers before and after, nothing is written"
+aide.liaisons.modifier: "properties of a connection (connection navigator): written to its definition points, a point placed if needed"
+aide.liaisons.modifier.-numero: "number (empty: cleared)"
+aide.liaisons.modifier.-type_conducteur: "wire type"
+aide.liaisons.interruptions: "interruption point navigator: name, page, potential, cross-references"
 aide.liaisons.lister: "connections with effective number, colour and cross-section"
 aide.liaisons.dessiner: "connection line drawn between two connection points (aligned or not)"
 aide.liaisons.dessiner.-coude: "bend of the line (repeatable, from the first end to the second)"

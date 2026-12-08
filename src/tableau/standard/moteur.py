@@ -379,6 +379,9 @@ def _verifier_format(r, gabarit: Gabarit) -> list[Constat]:
         c.append(avertissement("liaisons.gabarit", msg("liaisons.gabarit.numerotation_potentiel")))
     if r.type == "page_colonne" and not {"page", "colonne"} <= jetons:
         c.append(avertissement("liaisons.gabarit", msg("liaisons.gabarit.numerotation_page")))
+    manquants = [k for k in r.remise_a_zero if k not in jetons]
+    if manquants and r.type != "page_colonne":
+        c.append(avertissement("liaisons.gabarit", msg("liaisons.gabarit.remise_a_zero", liste=", ".join(manquants))))
     return c
 
 
