@@ -23,7 +23,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from tableau.constats import Constat, avertissement, info, msg
-from tableau.db.modeles import Projet
+from tableau.db.projets import Projet
 
 
 @dataclass

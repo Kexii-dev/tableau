@@ -1989,6 +1989,7 @@ def cmd_implantation_usinages(session, args) -> int:
     return 0
 
 
+@_ecrire
 def cmd_implantation_fils_machine(session, args) -> int:
     """Confection des fils : fichier des fils routés pour une machine de fils du standard (lecture)."""
     from pathlib import Path

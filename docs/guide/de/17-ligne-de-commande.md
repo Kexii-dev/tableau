@@ -118,7 +118,8 @@ Optionen stehen in `--help`.
 | `implantation thermique` | Thermische Auslegung: Verlustleistung, Erwärmung und Kühlbedarf jedes Schaltschranks |
 | `implantation accessoires`, `accessoire` | vorgeschlagenes Tragschienenzubehör; Endhalter, Abschlussplatte, Trennplatte |
 | `implantation router` | die Drähte in den Kabelkanälen routen: Längen, Wege |
-| `implantation usinages` | Bohrplan, DXF, CSV, Maschinendateien |
+| `implantation usinages` | Bohrplan, DXF, CSV, Maschinendateien, Bohrschablone PDF 1:1 |
+| `implantation fils-machine` | Datei der gerouteten Drähte für eine Drahtkonfektionierung |
 | `implantation exporter-3d` | 3D-Modell: glTF, STEP oder JSON-Szene |
 
 ### Ausgaben {#sorties}
