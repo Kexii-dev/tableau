@@ -1310,7 +1310,6 @@ api.externe: 'externe erwartet'
 api.objets_ids: 'objets: Kennungen erwartet'
 api.objets_un: 'objets: mindestens ein Objekt'
 api.types: 'types: Liste von Kategorien erwartet'
-api.nom: 'nom erwartet'
 api.identifiant: 'identifiant erwartet'
 api.type_non_modifiable: 'Typ nicht änderbar'
 api.type_inconnu: 'unbekannter Typ'
@@ -2560,6 +2559,8 @@ annulation.verbe.dupliquer: Duplizieren
 annulation.verbe.renommer: Umbenennen
 annulation.verbe.fusionner: Zusammenführen
 annulation.verbe.importer: Importieren
+annulation.verbe.numeroter: Nummerieren
+annulation.verbe.copier: Kopieren
 annulation.type.placement: Symbol
 annulation.type.liaison: Verbindungspunkt
 annulation.type.ligne_liaison: Verbindungslinie
@@ -2644,6 +2645,63 @@ refus.atelier.deja_masque: 'Artikel {cle} bereits ausgeblendet'
 refus.atelier.pas_masque: 'Artikel {cle} ist nicht ausgeblendet'
 refus.atelier.sans_surcharge: 'Artikel {cle} ohne Überschreibung: er ist bereits das Original'
 refus.atelier.action: 'Unbekannte Aktion der Artikelverwaltung {action!r} (supprimer, masquer, afficher, original)'
+refus.pages.numero: 'Seitennummer abgelehnt: {numero!r} (höchstens {n} Zeichen, ohne «/»)'
+refus.pages.autre_projet: 'die Seite {page} gehört zu einem anderen Projekt'
+refus.pages.appareil_pris: 'Betriebsmittelkennzeichen in der Zielstruktur schon vergeben: {liste} (zuerst umbenennen oder die Betriebsmittel nicht mitnehmen)'
+refus.pages.type_contenu: 'die Seite {page} enthält Schaltplaninhalt: ihr Seitentyp wechselt nicht von {avant} zu {apres} (nur eine leere Seite oder eine Seite mit freier Grafik wechselt den Typ)'
+refus.pages.proprietes: 'Seiteneigenschaften: ein Objekt Name → Wert erwartet'
+refus.pages.debut_pas: 'ganzzahliger Startwert (0 oder mehr) und ganzzahlige Schrittweite (1 oder mehr) erwartet'
+refus.pages.sous_pages: 'Unterseiten: {liste}, nicht {valeur}'
+refus.pages.conflit: 'Seitenname schon vergeben: {liste} (Startwert, Schrittweite, Nummern oder Struktur ändern)'
+refus.pages.aucune: keine Seite gewählt
+refus.pages.numeros: '{n} Nummer(n) für {pages} Seite(n)'
+refus.pages.copier_rapport: 'die Auswertungsseite {page} wird nicht kopiert: sie entsteht aus ihrer Auswertung'
+refus.macros.inserer_macro.numeros: '{n} Seitennummer(n) für {pages} Seite(n) des Makros'
+api.page_proprietes: 'eine Seiteneigenschaft erwartet: {liste}'
+api.texte: '{cle}: Text erwartet'
+cli.page.modifier.modifiee: 'Seite {avant} → {apres}'
+cli.page.appareils_suivent: '  mitgenommene Betriebsmittel: {liste}'
+cli.page.lot.entete: '{titre}: {n} Seite(n), {changees} geändert, {conflits} Konflikt(e)'
+cli.page.lot.conflit: ' (Name schon vergeben)'
+cli.page.numeroter.simulation: Vorschau der Seitennummerierung (nichts wird geschrieben)
+cli.page.numeroter.applique: Seiten nummeriert
+cli.page.copier.simulation: Vorschau des Kopierens der Seiten (nichts wird geschrieben)
+cli.page.copier.applique: Seiten kopiert
+cli.page.copier.total: '{pages} Seite(n) kopiert, {appareils} Betriebsmittel erzeugt, {objets} Objekt(e)'
+cli.page.deplacer.simulation: Vorschau des Verschiebens der Seiten (nichts wird geschrieben)
+cli.page.deplacer.applique: Seiten verschoben
+aide.page.modifier: "Eigenschaften einer Seite: Nummer, Struktur, Typ, Plotrahmen, Beschreibung… (Seiteneigenschaften)"
+aide.page.modifier.-structure: "vollständige Struktur der Seite (=A1+S01&EFS; leer: keine)"
+aide.page.modifier.-nom: "Beschreibung (leer: gelöscht)"
+aide.page.modifier.-type: "Seitentyp (nur auf einer Seite ohne Schaltplaninhalt)"
+aide.page.modifier.-cartouche: "Plotrahmen (Schriftfeldvorlage des Standards)"
+aide.page.modifier.-formulaire: "Titelseite: Formular des Standards"
+aide.page.modifier.-echelle: "Montageaufbauseite: 1:5"
+aide.page.modifier.-propriete: "freie Eigenschaft (Name= entfernt sie)"
+aide.page.modifier.-sans_appareils: "die Betriebsmittel der Seite folgen ihrer Struktur nicht"
+aide.page.numeroter: "Seiten nummerieren: Startwert, Schrittweite, Intervall, Unterseiten"
+aide.page.numeroter.-pages: "zu nummerierende Seiten (=A1+S01/2 oder 2); keine: das ganze Projekt"
+aide.page.numeroter.-debut: "Startwert (Standard 1)"
+aide.page.numeroter.-pas: "Schrittweite (Standard 1)"
+aide.page.numeroter.-garder_intervalle: "Abstände zwischen den Nummern beibehalten (die Schrittweite wird ignoriert)"
+aide.page.numeroter.-sans_texte: "Text vor der Nummer entfernen (A1 → 1)"
+aide.page.numeroter.-sous_pages: "Unterseiten (10a, 10.1): beibehalten, fortlaufend nummeriert oder in Hauptseiten umgewandelt"
+aide.page.numeroter.-continu: "fortlaufend über das ganze Projekt nummerieren (nicht strukturorientiert)"
+aide.page.numeroter.-simuler: "Vorschau alt → neu, nichts wird geschrieben"
+aide.page.copier: "Seiten mit ihrem Inhalt kopieren (Seiten kopieren, Struktur anpassen)"
+aide.page.deplacer: "Seiten verschieben: Struktur und Nummern (ausschneiden, einfügen)"
+aide.page.copier.-pages: "Seiten (=A1+S01/2 oder 2)"
+aide.page.copier.-structure: "Ziel-Strukturkennzeichen, die die jeder Seite ersetzen (=A2, +S02)"
+aide.page.copier.-numero: "erste Nummer (Standard: Kopie angehängt in der Struktur, Verschieben: Nummer beibehalten)"
+aide.page.copier.-numeros: "Nummer jeder Seite, in der angegebenen Reihenfolge"
+aide.page.copier.-simuler: "Vorschau der Zielnamen, nichts wird geschrieben"
+aide.page.deplacer.-pages: "Seiten (=A1+S01/2 oder 2)"
+aide.page.deplacer.-structure: "Ziel-Strukturkennzeichen, die die jeder Seite ersetzen (=A2, +S02)"
+aide.page.deplacer.-numero: "erste Nummer (Standard: Kopie angehängt in der Struktur, Verschieben: Nummer beibehalten)"
+aide.page.deplacer.-numeros: "Nummer jeder Seite, in der angegebenen Reihenfolge"
+aide.page.deplacer.-simuler: "Vorschau der Zielnamen, nichts wird geschrieben"
+aide.page.copier.-appareils: "Einfügemodus der Kennzeichen (Standard: neu nummeriert, wenn vergeben)"
+aide.page.deplacer.-sans_appareils: "die Betriebsmittel der Seiten folgen nicht"
 
 # Suchen und Ersetzen, angezeigte Eigenschaften beim Symbol (Anzeige)
 refus.textes.proprietes: 'Symboltexte: angezeigte Eigenschaften erwartet aus {liste} oder prop.<Name>, jede einmal'

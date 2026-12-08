@@ -1311,7 +1311,6 @@ api.externe: 'externe attendu'
 api.objets_ids: 'objets : identifiants attendus'
 api.objets_un: 'objets : au moins un objet'
 api.types: 'types : liste de catégories attendue'
-api.nom: 'nom attendu'
 api.identifiant: 'identifiant attendu'
 api.type_non_modifiable: 'type non modifiable'
 api.type_inconnu: 'type inconnu'
@@ -2561,6 +2560,8 @@ annulation.verbe.dupliquer: Dupliquer
 annulation.verbe.renommer: Renommer
 annulation.verbe.fusionner: Fusionner
 annulation.verbe.importer: Importer
+annulation.verbe.numeroter: Numéroter
+annulation.verbe.copier: Copier
 annulation.type.placement: Symbole
 annulation.type.liaison: Point de liaison
 annulation.type.ligne_liaison: Ligne de liaison
@@ -2645,6 +2646,63 @@ refus.atelier.deja_masque: 'article {cle} déjà masqué'
 refus.atelier.pas_masque: 'article {cle} n''est pas masqué'
 refus.atelier.sans_surcharge: 'article {cle} sans surcharge : il est déjà l''original'
 refus.atelier.action: 'action de gestion des articles inconnue {action!r} (supprimer, masquer, afficher, original)'
+refus.pages.numero: 'numéro de page refusé : {numero!r} ({n} caractères au plus, sans « / »)'
+refus.pages.autre_projet: 'la page {page} est d''un autre projet'
+refus.pages.appareil_pris: 'repère déjà pris dans la structure d''arrivée : {liste} (le renommer d''abord, ou laisser les appareils où ils sont)'
+refus.pages.type_contenu: 'la page {page} porte du contenu de schéma : son type ne passe pas de {avant} à {apres} (seule une page vide ou de dessin libre change de type)'
+refus.pages.proprietes: 'propriétés de page : un objet nom → valeur attendu'
+refus.pages.debut_pas: 'valeur de départ (0 ou plus) et pas (1 ou plus) entiers attendus'
+refus.pages.sous_pages: 'sous-pages : {liste}, pas {valeur}'
+refus.pages.conflit: 'nom de page déjà pris : {liste} (changer la valeur de départ, le pas, les numéros ou la structure)'
+refus.pages.aucune: aucune page choisie
+refus.pages.numeros: '{n} numéro(s) pour {pages} page(s)'
+refus.pages.copier_rapport: 'la page de rapport {page} ne se copie pas : elle naît de son rapport'
+refus.macros.inserer_macro.numeros: '{n} numéro(s) de page pour {pages} page(s) de la macro'
+api.page_proprietes: 'une propriété de page attendue : {liste}'
+api.texte: '{cle} : texte attendu'
+cli.page.modifier.modifiee: 'page {avant} → {apres}'
+cli.page.appareils_suivent: '  appareils qui suivent : {liste}'
+cli.page.lot.entete: '{titre} : {n} page(s), {changees} changée(s), {conflits} conflit(s)'
+cli.page.lot.conflit: ' (nom déjà pris)'
+cli.page.numeroter.simulation: Aperçu de la numérotation des pages (rien n'est écrit)
+cli.page.numeroter.applique: Pages numérotées
+cli.page.copier.simulation: Aperçu de la copie des pages (rien n'est écrit)
+cli.page.copier.applique: Pages copiées
+cli.page.copier.total: '{pages} page(s) copiée(s), {appareils} appareil(s) créé(s), {objets} objet(s)'
+cli.page.deplacer.simulation: Aperçu du déplacement des pages (rien n'est écrit)
+cli.page.deplacer.applique: Pages déplacées
+aide.page.modifier: "propriétés d'une page : numéro, structure, type, cadre, description… (Seiteneigenschaften)"
+aide.page.modifier.-structure: "structure complète de la page (=A1+S01&EFS ; vide : aucune)"
+aide.page.modifier.-nom: "description (vide : effacée)"
+aide.page.modifier.-type: "type de page (seulement sur une page sans contenu de schéma)"
+aide.page.modifier.-cartouche: "cadre (gabarit de cartouche du standard)"
+aide.page.modifier.-formulaire: "page de garde : formulaire du standard"
+aide.page.modifier.-echelle: "page d'implantation : 1:5"
+aide.page.modifier.-propriete: "propriété libre (cle= : retirée)"
+aide.page.modifier.-sans_appareils: "les appareils de la page ne suivent pas sa structure"
+aide.page.numeroter: "numéroter les pages : début, pas, intervalle, sous-pages (Seiten nummerieren)"
+aide.page.numeroter.-pages: "pages à numéroter (=A1+S01/2 ou 2) ; aucune : tout le projet"
+aide.page.numeroter.-debut: "valeur de départ (défaut 1)"
+aide.page.numeroter.-pas: "pas (défaut 1)"
+aide.page.numeroter.-garder_intervalle: "garder les écarts entre les numéros (le pas est ignoré)"
+aide.page.numeroter.-sans_texte: "retirer le texte devant le numéro (A1 → 1)"
+aide.page.numeroter.-sous_pages: "sous-pages (10a, 10.1) : gardées, numérotées à la suite, ou changées en pages principales"
+aide.page.numeroter.-continu: "numéroter à la suite sur tout le projet (et non par structure)"
+aide.page.numeroter.-simuler: "aperçu avant → après, rien n'est écrit"
+aide.page.copier: "copier des pages avec leur contenu (Seiten kopieren, Struktur anpassen)"
+aide.page.deplacer: "déplacer des pages : structure et numéros (couper, coller)"
+aide.page.copier.-pages: "pages (=A1+S01/2 ou 2)"
+aide.page.copier.-structure: "aspects d'arrivée qui remplacent ceux de chaque page (=A2, +S02)"
+aide.page.copier.-numero: "premier numéro (défaut : copie à la suite de la structure, déplacement : numéro gardé)"
+aide.page.copier.-numeros: "numéro de chaque page, dans l'ordre donné"
+aide.page.copier.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
+aide.page.deplacer.-pages: "pages (=A1+S01/2 ou 2)"
+aide.page.deplacer.-structure: "aspects d'arrivée qui remplacent ceux de chaque page (=A2, +S02)"
+aide.page.deplacer.-numero: "premier numéro (défaut : copie à la suite de la structure, déplacement : numéro gardé)"
+aide.page.deplacer.-numeros: "numéro de chaque page, dans l'ordre donné"
+aide.page.deplacer.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
+aide.page.copier.-appareils: "mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)"
+aide.page.deplacer.-sans_appareils: "les appareils des pages ne suivent pas"
 
 # Rechercher et remplacer (« Suchen », « Ersetzen » d'EPLAN), propriétés affichées près du symbole (« Anzeige »)
 refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste} ou prop.<nom>, chacune une fois'

@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 19 | 44 | 65 | 25 | 1 | 154 | 4 | 7 | 98 |
+| 23 | 41 | 64 | 25 | 1 | 154 | 0 | 7 | 98 |
 
 ## Écarts et points non vérifiés
 
@@ -17,7 +17,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-001 | Navigateur de pages en arbre et en liste | Arbre des pages par structure | ◐ | C | panneau Projet (`#arbre-pages`) ; pas de vue liste des pages (la vue liste existe pour les autres navigateurs) |
 | E-02-002 | Niveaux d'arbre et type de page comme niveau | Arbre par structure, sans réglage | ❌ | C | suit E-03-013 |
 | E-02-003 | Ordre des pages en sortie (liste ou arbre) | Un seul ordre (`Page.ordre`) | ◐ | C | pas d'option d'ordre de sortie distinct |
-| E-02-005 | Menu des pages (couper, copier, coller, renuméroter, tableau…) | Nouvelle avant/après, ouvrir, onglet, renommer, propriétés, supprimer, PDF de la structure | ◐ | A | manquent couper, copier, coller des pages, renuméroter, déplacer, édition en tableau (`a_*_page` de `editeur.js`) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitenuebersicht.htm)) |
+| E-02-005 | Menu des pages (couper, copier, coller, renuméroter, tableau…) | Nouvelle avant/après, ouvrir, onglet, renommer, propriétés, couper, copier, coller (Ctrl+X/C/V), numéroter, PDF de la structure, supprimer ; menu d'un niveau de structure (coller, numéroter) ; Maj+clic pour plusieurs pages | ✅ | - | lot « pages » (`couper_pages`, `copier_pages`, `coller_pages`, `numeroter_pages` de `editeur.js`) ; reste l'édition en tableau des pages (C) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitenuebersicht.htm)) |
 | E-02-008 | Aperçu graphique de pages | Absent | ❌ | C | — |
 | E-02-009 | Filtre de pages (schémas de filtre) | Absent | ❌ | C | pas de filtre dans l'arbre des pages |
 | E-02-010 | Pages de documents externes (PDF, Word…) | Hyperliens et documents liés copiés à l'export | ◐ | B | pas de type de page « document externe » ; une fiche technique ne peut être rangée comme page du projet |
@@ -30,9 +30,9 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-020 | Date et auteur de dernière modification de la page | Colonnes `modifie_le`, `modifie_par` de la ligne de page | ◐ | C | pas tenues à jour par les changements du contenu ni exposées au cartouche (`valeurs_cartouche`) |
 | E-02-021 | Compter les pages par valeur de propriété | Absent | ❌ | C | — |
 | E-02-022 | Numérotation des chemins (par page, projet, structure) | Colonnes du cadre, par page | ◐ | C | pas de numérotation continue sur le projet ni par structure |
-| E-02-023 | Fenêtre des propriétés de page (une ou plusieurs) | Seule la description se modifie | ◐ | A | `renommer_page` (`db/depot_schemas.py`) : numéro, structure, type et cadre figés après création ; pas d'édition de plusieurs pages ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenanlegen.htm)) |
-| E-02-025 | Numéroter les pages (début, pas, garder les trous) | Absent | ❌ | A | aucune renumérotation de pages ; un numéro de page ne peut pas même être changé à la main ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitennummerierung.htm)) |
-| E-02-026 | Copier des pages dans le projet (adapter la structure) | Contournement : tout sélectionner, copier, coller sur une page neuve, ou macro de page | ◐ | A | pas de copie de pages depuis l'arborescence ni de fenêtre « adapter la structure » ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenkopieren.htm)) |
+| E-02-023 | Fenêtre des propriétés de page (une ou plusieurs) | Numéro, structure, description, type (page sans contenu de schéma), cadre, formulaire, échelle, vue, propriétés libres ; appareils de la page qui suivent sa structure | ✅ | - | `depot_pages.modifier_page`, `PATCH /pages/{id}`, `tableau page modifier` ; une page à la fois (plusieurs : numéroter, déplacer) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenanlegen.htm)) |
+| E-02-025 | Numéroter les pages (début, pas, garder les trous) | Sélection, structure ou projet ; départ, pas, garder l'intervalle, garder le texte, sous-pages (garder, à la suite, principales), par structure ; aperçu avant → après, noms pris marqués | ✅ | - | `depot_pages.numeroter_pages`, `POST /projets/{id}/numeroter-pages`, `tableau page numeroter` ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitennummerierung.htm)) |
+| E-02-026 | Copier des pages dans le projet (adapter la structure) | Copier, couper, coller dans l'arborescence ; fenêtre « adapter la structure » (structure d'arrivée, premier numéro ou numéros, mode d'insertion des repères), aperçu | ✅ | - | `depot_pages.copier_pages`, `deplacer_pages` (macro de page sans lien) ; pas d'écrasement d'une page de même nom ni d'onglet des DT ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenkopieren.htm)) |
 | E-02-027 | Copier des pages entre projets | Fusion d'un projet XML ; macro de page | ◐ | B | `tableau projet fusionner-xml` : tout le fichier, pas un choix de pages d'un autre projet |
 | E-02-028 | Règles de structure à la copie | Repères du fichier repris tels quels | ◐ | C | pas de règle descriptif / absent (voir E-03-011) |
 | E-02-029 | Revenir à la structure d'origine | Absent | ❌ | C | — |
