@@ -33,6 +33,14 @@ jour ou périmée (la macro du profil a changé depuis). Clic droit sur une inse
 
 « Mettre à jour les macros » met à jour toutes les insertions périmées.
 
+**Objets de remplacement sur la page.** Une macro de fenêtre ou de symbole dont la macro a des jeux de valeurs ou des
+variables montre sur sa page une **ancre** verte, en haut à gauche de son point d'insertion, comme l'objet de
+remplacement d'EPLAN. Un clic sur l'ancre **sélectionne les objets associés** (ceux que la macro a posés et qui sont
+encore là) ; un double-clic ouvre « Variante et jeu de valeurs… » pour lui **affecter un autre jeu de valeurs** ; le
+clic droit propose aussi « Mettre à jour » et « Détacher… » (l'ancre disparaît, le contenu reste). L'ancre est un objet
+d'édition : elle n'est ni imprimée ni exportée, et **Affichage › Objets de remplacement** la masque ou la montre (comme
+le calque des objets de remplacement d'EPLAN). En ligne de commande : `tableau macro inserees … --remplacements`.
+
 ## Créer une macro
 
 1. **Insertion › Bord de macro** (<kbd>K</kbd>) : cliquez deux coins autour du schéma à reprendre, puis le point

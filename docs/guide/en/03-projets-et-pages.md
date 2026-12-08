@@ -129,6 +129,17 @@ removes the property).
   its own. If its tag is already taken in the new structure, nothing is written: the message names the tag.
 - Cross-references, "page x/N" and the order of the pages are recalculated; <kbd>Ctrl+Z</kbd> undoes.
 
+## Special text {#texte-special}
+
+**Insert › Special text**, then a click on the page: a text that writes **the up-to-date value of a property** of the
+project or the page, anywhere on the page and not only in the title block, like EPLAN's special text: page number,
+"page x/N", number of pages, project title or code, structure, revision index and date, approvals, free properties of
+the project and the page… The window lists the properties with their value on this page, then the height, angle and
+alignment of the text. The text follows by itself (an added page changes "page x/N"); it is neither translated nor
+typed: <kbd>E</kbd> or a double-click changes the property shown. Without a value nothing is printed; the editor then
+shows the property in angle brackets (`‹projet.client›`). On the command line:
+`tableau page dessin PROFILE PROJECT PAGE special X Y --texte page.page_x_sur_n`.
+
 ## Numbering pages {#numeroter-les-pages}
 
 **Project › Number pages…**, or right-click a page or a structure level of the tree:

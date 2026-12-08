@@ -3,7 +3,7 @@
 article de plusieurs bornes, propriétés de plusieurs bornes `PATCH /appareils/{id}/bornes`, suppression d'une borne ou
 d'une broche `DELETE /fonctions/{id}`) ;
 numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": "manquants"|"tout", "pages", "simuler"}`) ;
-navigateur des connexions (`GET /projets/{id}/connexions`, propriétés `PATCH /projets/{id}/connexions`, corps
+navigateur des connexions (`GET /projets/{id}/connexions`, vue arbre `GET /projets/{id}/connexions/arbre`, propriétés `PATCH /projets/{id}/connexions`, corps
 `{"connexions": [[de, vers]…], "numero", "couleur", "section", "type_conducteur"}`) et des interruptions
 (`GET /projets/{id}/interruptions`) ;
 numérotation des repères d'appareil (`/projets/{id}/numeroter-reperes`, corps `{"mode", "structure", "simuler"}`, et pour
@@ -22,7 +22,8 @@ macro depuis les bords d'un nom (`GET /bords_macro/{id}/macro`) ou d'une macro d
 (`GET /boites_noires/{id}/macro`), écrite dans le profil puis rechargée (`POST` sur les mêmes chemins, comme EPLAN
 écrit dans la bibliothèque de macros), et mise à jour des
 macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actualiser` (échange de variante, autre jeu de valeurs), `GET /insertions/{id}/choix`,
-`POST /projets/{id}/insertions/actualiser`, `DELETE /insertions/{id}`) ;
+`POST /projets/{id}/insertions/actualiser`, `DELETE /insertions/{id}`), objets de remplacement posés sur une page
+(`GET /pages/{id}/remplacements`) et objets d'une insertion (`GET /insertions/{id}/objets`) ;
 boîtes noires (`POST /pages/{id}/boites_noires`, `PATCH|DELETE /boites_noires/{id}` : position et taille)
 et leurs points de connexion d'appareil (`POST /boites_noires/{id}/points`, `PATCH|DELETE /points_appareil/{id}`) et
 symboles posés dedans (`POST /boites_noires/{id}/symboles`) ;
@@ -820,7 +821,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             "verrou_projet": tenu("projet", p.id),
             "historique": _historique(s, p.id, qui(s)),
             "rapports": [_rapport(r) for r in dr.rapports(s, p)],
-            "insertions": [_insertion(s, i) for i in dm.insertions(s, p)],
+            "insertions": (lambda cache: [_insertion(s, i, cache) for i in dm.insertions(s, p)])({}),
             "appareils": [{"id": str(ap.id), "repere": ap.repere, "libelle": _texte(ap.libelle, langue) if ap.libelle else "",
                            "identifiant": ap.identifiant, "structure": texte_structure(ap), "manuel": ap.repere_manuel,
                            "proprietes": ap.proprietes or {},
@@ -1218,7 +1219,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.get("/projets/{ident}/connexions")
     def connexions(ident: str, s: L) -> list[dict[str, Any]]:
-        """Liste de liaisons et navigateur des connexions ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel),
+        """Liste de liaisons et navigateur des connexions ; `de_appareil`, `vers_appareil` : repères des appareils des deux
+        bouts (vue arbre : chaque connexion sous sa source et sous sa cible) ; `longueur` et `chemin` : le fil routé mémorisé (Pro Panel),
         `routage` son état ; `pages`, `cible` (« aller au graphique »), `definitions` : où la connexion est dessinée
         (`depot_liaisons.place_connexion`)."""
         from tableau.db.depot_liaisons import _definitions_par_segment, place_connexion
@@ -1233,12 +1235,23 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             if c in sc.connexions_externes:  # connexion externe (blindage, fonction ou connexion externe) : hors du navigateur, comme EPLAN
                 continue
             sortie.append({"numero": c.numero, "potentiel": c.potentiel.libelle, "numero_potentiel": c.potentiel.numero,
-                           "type": c.type, "de": c.a.designation,
-                           "vers": c.b.designation, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
+                           "type": c.type, "de": c.a.designation, "de_appareil": c.a.appareil,
+                           "vers": c.b.designation, "vers_appareil": c.b.appareil, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
                            "section_alternative": c.section_alternative, "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
                            "routage": None if not f else "perime" if f["perime"] else f["statut"],
                            **place_connexion(sc, c, definitions)})
         return sortie
+
+    @app.get("/projets/{ident}/connexions/arbre")
+    def arbre_connexions(ident: str, s: L) -> list[dict[str, Any]]:
+        """Vue arbre du navigateur des connexions : par structure puis par appareil, chaque connexion sous sa source et
+        sous sa cible (`depot_liaisons.arbre_connexions`) ; une connexion : `de`, `vers`, `numero`, `potentiel`."""
+        from tableau.db.depot_liaisons import arbre_connexions as arbre
+
+        return [{"structure": n["structure"], "appareils": [
+                    {"repere": a["repere"], "connexions": [{"de": c.a.designation, "vers": c.b.designation, "numero": c.numero,
+                                                            "potentiel": c.potentiel.libelle} for c in a["connexions"]]}
+                    for a in n["appareils"]]} for n in arbre(s, objet(s, Projet, ident))]
 
     @app.patch("/projets/{ident}/connexions")
     def modifier_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -3169,8 +3182,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     # --- mise à jour des macros insérées -------------------------------------------------
 
-    def _insertion(s: Session, ins: InsertionMacro) -> dict[str, Any]:
-        from tableau.db.depot_macros import etat_insertion
+    def _insertion(s: Session, ins: InsertionMacro, cache: dict[str, bool] | None = None) -> dict[str, Any]:
+        from tableau.db.depot_macros import etat_insertion, remplacement
 
         return {"id": str(ins.id), "macro": ins.code, "type": ins.type, "variante": ins.variante, "jeu": ins.jeu,
                 "valeurs": dict(ins.valeurs), "structure": ins.structure, "version": ins.version,
@@ -3179,7 +3192,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 "page_id": str(ins.page_id) if ins.page_id else None,
                 "appareils": [e.get("repere") for e in ins.appareils],
                 "pages": [e.get("numero") for e in ins.pages], "rotation": ins.rotation or 0, "miroir": bool(ins.miroir),
-                "liee": str(ins.liee_a_id) if ins.liee_a_id else None}
+                "liee": str(ins.liee_a_id) if ins.liee_a_id else None,
+                # objet de remplacement posé (ancre sur la page d'insertion, au point d'insertion) et ses objets
+                "x": ins.x, "y": ins.y, "remplacement": remplacement(s, ins, cache),
+                "objets": [ident for _, ident in ins.objets]}
 
     @app.get("/projets/{ident}/insertions")
     def liste_insertions(ident: str, s: L) -> list[dict[str, Any]]:
@@ -3187,7 +3203,25 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         faites avant le lien vers la macro n'y figurent pas."""
         from tableau.db.depot_macros import insertions
 
-        return [_insertion(s, i) for i in insertions(s, objet(s, Projet, ident))]
+        cache: dict[str, bool] = {}
+        return [_insertion(s, i, cache) for i in insertions(s, objet(s, Projet, ident))]
+
+    @app.get("/pages/{ident}/remplacements")
+    def remplacements_page(ident: str, s: L) -> list[dict[str, Any]]:
+        """Objets de remplacement posés sur la page (Platzhalterobjekte d'EPLAN) : les macros de fenêtre ou de symbole
+        insérées là dont la macro a des jeux de valeurs ou des variables, avec leur ancre (`x`, `y` : point d'insertion),
+        leur jeu et leurs valeurs ; `POST /insertions/{id}/actualiser` (`jeu`, `valeurs`) leur affecte un autre jeu."""
+        from tableau.db.depot_macros import remplacements_page as remplacements
+
+        cache: dict[str, bool] = {}
+        return [_insertion(s, i, cache) for i in remplacements(s, objet(s, Page, ident))]
+
+    @app.get("/insertions/{ident}/objets")
+    def objets_insertion(ident: str, s: L) -> list[dict[str, str]]:
+        """Objets posés par la macro insérée encore présents (« Zugehörige Objekte auswählen » d'EPLAN) : `table`, `id`."""
+        from tableau.db.depot_macros import objets_associes
+
+        return [{"table": t, "id": i} for t, i in objets_associes(s, objet(s, InsertionMacro, ident))]
 
     @app.post("/insertions/{ident}/actualiser")
     def actualiser_insertion(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -3417,6 +3451,16 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
         return selection(s, objet(s, Appareil, ident), LANGUE.get())
 
+    @app.get("/pages/{ident}/sources_texte")
+    def sources_texte(ident: str, s: L) -> list[dict[str, str]]:
+        """Sources d'un texte spécial sur la page (« Sondertext » d'EPLAN) et leur valeur ici : celles des champs du
+        cartouche (projet, page, structure, révision, visas, propriétés du projet et de la page)."""
+        from tableau.schemas.rendu import valeurs_cartouche
+
+        page = objet(s, Page, ident)
+        valeurs = valeurs_cartouche(page, ds.calculer_schema(s, page.projet))
+        return [{"source": k, "valeur": v} for k, v in valeurs.items()]
+
     @app.post("/pages/{ident}/objets")
     def nouvel_objet(ident: str, s: E, corps: B) -> dict[str, str]:
         """Dessin libre, sur toute page. Corps : `type` (texte, note, cadre, ligne, rectangle, cercle, ellipse,
@@ -3427,7 +3471,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         note ou d'un cadre (site, courriel ou document, comme EPLAN) ; `taille_texte` (mm) et `angle` (degrés, sens
         trigonométrique) d'un texte ou d'une note ; `alignement` (gauche, centre, droite) d'un texte ou d'une note sur son
         point ; `rempli` : surface remplie d'une forme fermée (« Fläche füllen ») ; `ilots` (`[[[x, y], …], …]`) :
-        contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair."""
+        contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair. Texte spécial
+        (« Sondertext » d'EPLAN) : `type` `special`, `contenu` sa source (`GET /pages/{id}/sources_texte`)."""
         boite = objet(s, BoiteNoire, str(corps["boite"])) if corps.get("boite") else None
         return ok(ds.ajouter_objet(s, objet(s, Page, ident), corps.get("type", "texte"), nombre(corps, "x"), nombre(corps, "y"),
                                    corps.get("contenu"), nombre_facultatif(corps, "largeur"),

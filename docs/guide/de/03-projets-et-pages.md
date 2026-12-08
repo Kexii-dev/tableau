@@ -134,6 +134,17 @@ Strukturkennzeichen, `=A1+S01&EFS`; leer: keine), **Name**, **Seitentyp**, **Plo
   Kennzeichen in der neuen Struktur schon vergeben, wird nichts geschrieben: die Meldung nennt das Kennzeichen.
 - Querverweise, «Seite x/N» und die Reihenfolge der Seiten werden neu berechnet; <kbd>Strg+Z</kbd> macht rückgängig.
 
+## Sondertext {#texte-special}
+
+**Einfügen › Sondertext**, dann ein Klick auf die Seite: ein Text, der **den aktuellen Wert einer Eigenschaft** des
+Projekts oder der Seite schreibt, irgendwo auf der Seite und nicht nur im Schriftfeld, wie der Sondertext von EPLAN:
+Seitennummer, «Seite x/N», Seitenanzahl, Titel oder Code des Projekts, Struktur, Revisionsindex und -datum, Visa,
+freie Eigenschaften des Projekts und der Seite… Das Fenster listet die Eigenschaften mit ihrem Wert auf dieser Seite,
+dann Höhe, Winkel und Ausrichtung des Textes. Der Text folgt von selbst (eine hinzugefügte Seite ändert «Seite x/N»);
+er wird weder übersetzt noch eingegeben: <kbd>E</kbd> oder ein Doppelklick ändert die angezeigte Eigenschaft. Ohne
+Wert wird nichts gedruckt; der Editor zeigt dann die Eigenschaft in Winkeln (`‹projet.client›`). In der Befehlszeile:
+`tableau page dessin PROFIL PROJET SEITE special X Y --texte page.page_x_sur_n`.
+
 ## Seiten nummerieren {#numeroter-les-pages}
 
 **Projekt › Seiten nummerieren…** oder Rechtsklick auf eine Seite oder eine Strukturebene im Baum:

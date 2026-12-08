@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 24 | 40 | 64 | 25 | 1 | 154 | 0 | 6 | 98 |
+| 25 | 39 | 64 | 25 | 1 | 154 | 0 | 5 | 98 |
 
 ## Écarts et points non vérifiés
 
@@ -63,7 +63,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-062 | Formes de base (ligne, polyligne, polygone, rectangle, cercle, arc…) | Ligne, polyligne, polygone, rectangle, cercle, ellipse | ◐ | C | `TYPES_OBJET_GRAPHIQUE` : pas d'arc ni de secteur |
 | E-02-063 | Lignes perpendiculaires et tangentes | Absent | ❌ | C | — |
 | E-02-064 | Splines | Converties en polylignes à l'import DXF | ◐ | C | `db/depot_dxf.py` ; pas de spline dessinée |
-| E-02-065 | Sortes de textes (libre, propriété, spécial, de chemin) | Textes libres et textes de propriétés | ◐ | B | pas de texte spécial lié à une propriété de page ou de projet hors cartouche, ni de texte de fonction de chemin ; reportée (lot B9) : nouveau type d'objet graphique touchant rendu, éditeur, format, traduction, macros ; à faire avec E-02-072 |
+| E-02-065 | Sortes de textes (libre, propriété, spécial, de chemin) | Textes libres, textes de propriétés, textes spéciaux | ✅ | B | lot V5-3 : **texte spécial** (« Sondertext ») = objet graphique `special` dont `contenu` est la source d'une propriété (celles des champs du cartouche : `page.page_x_sur_n`, `projet.titre`, `projet.<propriété>`, `structure.+`, `revision.indice`…), valeur à jour au rendu hors cartouche (SVG, PDF, DXF), hauteur, angle, alignement, ni traduit ni saisi ; Insertion › Texte spécial, <kbd>E</kbd> change la source ; `GET /pages/{id}/sources_texte`, `type: special` de `POST /pages/{id}/objets`, `tableau page dessin … special X Y --texte SOURCE` ; macros, XML, instantané ; le texte de fonction de chemin reste E-02-072 (reportée) |
 | E-02-066 | Boîtes d'alignement des textes | Absent | ❌ | C | — |
 | E-02-067 | Accrochage des textes, déplacement des textes de propriétés | Disposition et décalage des textes de propriétés | ◐ | C | « Disposition des textes… », « Décaler les textes » ; pas d'accrochage d'un texte à un autre |
 | E-02-068 | Fichiers image (JPG, PNG…) | Logo SVG de la page de garde seulement | ◐ | B | `logo` du formulaire (`standard/schema.py`) ; pas d'image posée sur une page ; reportée (lot B9) : stockage des images (base, XML, PDF/A, DXF) à décider, plus d'une demi-journée |

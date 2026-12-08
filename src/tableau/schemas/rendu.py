@@ -421,7 +421,7 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
 
     # Dessin libre (graphique), sur toute page.
     for o in page.objets:
-        out.append(_objet_graphique(o))
+        out.append(_objet_graphique(o, valeurs, editeur))
 
     # Implantation : vue de face à l'échelle.
     if page.type == "implantation" or page.objets_implantation or page.placements_implantation:
@@ -592,8 +592,11 @@ def _nuages(nuage: dict, c) -> str:
     return "".join(morceaux)
 
 
-def _objet_graphique(o) -> str:
-    """Dessin libre : texte, note, cadre (trait mixte), ligne, rectangle, cercle, ellipse, polyligne.
+def _objet_graphique(o, valeurs: dict[str, str] | None = None, editeur: bool = False) -> str:
+    """Dessin libre : texte, note, cadre (trait mixte), ligne, rectangle, cercle, ellipse, polyligne, texte spécial.
+
+    Un texte spécial (« Sondertext » d'EPLAN, `data-objet="special"`, `data-special` : sa source) écrit la valeur à
+    jour de sa source (`valeurs` : celles du cartouche) ; vide, l'éditeur montre la source entre chevrons.
 
     Chaque objet porte sa position (`data-x`, `data-y`) et, selon le cas, `data-x2` / `data-y2`,
     `data-points`, `data-largeur` / `data-hauteur` : l'éditeur les reprend tels quels."""
@@ -616,8 +619,12 @@ def _objet_graphique(o) -> str:
     if o.rempli:  # surface remplie (« Fläche füllen » d'EPLAN) : de la couleur du trait ; trouée par ses îlots
         style += ' style="fill:#000;fill-rule:evenodd"' if o.ilots else ' style="fill:#000"'
     w, h = o.largeur or 0, o.hauteur or 0
-    saisi = o.texte(o.page.projet.langue_sortie)  # texte multilingue : la langue du projet, à défaut le texte saisi
-    texte = affichable(saisi)  # parties exclues de la traduction sans accolades ; l'éditeur reprend le texte saisi
+    if o.type == "special":  # texte spécial : la valeur de sa source, à jour
+        saisi = texte = (valeurs or {}).get(o.contenu or "", "") or (f"‹{o.contenu}›" if editeur else "")
+        extra += f' data-special="{escape(o.contenu or "")}"'
+    else:
+        saisi = o.texte(o.page.projet.langue_sortie)  # texte multilingue : la langue du projet, à défaut le texte saisi
+        texte = affichable(saisi)  # parties exclues de la traduction sans accolades ; l'éditeur reprend le texte saisi
     if saisi != texte:
         extra += f' data-source="{escape(saisi)}"'
     # Hyperlien (EPLAN) : celui saisi sur le texte (`data-lien`, repris par l'éditeur), sinon le texte lui-même
@@ -632,10 +639,10 @@ def _objet_graphique(o) -> str:
     elif o.type == "structure":  # cadre de structure (Strukturkasten) : trait mixte, sa structure en haut à gauche
         corps = (f'<rect class="cadre-structure" x="{o.x:g}" y="{o.y:g}" width="{w or 50:g}" height="{h or 30:g}"/>'
                  + _texte_renvoi(o.x + 1, o.y + 3.5, o.contenu or "", "rep", taille=3.5))
-    elif o.type in ("texte", "note"):
+    elif o.type in ("texte", "note", "special"):
         # Hauteur et angle du texte (EPLAN : « Schrifthöhe », « Winkel », sens trigonométrique) : la taille en style
         # (elle l'emporte sur la classe), la rotation autour du point d'ancrage (y du SVG vers le bas : angle opposé).
-        taille = o.taille_texte or (3.5 if o.type == "texte" else 2.2)
+        taille = o.taille_texte or (2.2 if o.type == "note" else 3.5)
         attrs: dict[str, Any] = {}
         if o.taille_texte:
             attrs["style"] = f"font-size:{o.taille_texte:g}px"
@@ -644,7 +651,7 @@ def _objet_graphique(o) -> str:
         # Alignement sur le point d'ancrage (EPLAN : gauche, centre, droite) : l'ancre du texte SVG, que l'export DXF
         # reprend en alignement du TEXT.
         ancre = {"centre": "middle", "droite": "end"}.get(o.alignement or "", "start")
-        corps = _texte_renvoi(o.x, o.y, texte or "", "rep" if o.type == "texte" else "mar", ancre, url=url,
+        corps = _texte_renvoi(o.x, o.y, texte or "", "mar" if o.type == "note" else "rep", ancre, url=url,
                               taille=taille, rotation=-(o.angle or 0), **attrs)
     elif o.type == "ligne":
         corps = f'<line class="dessin" x1="{o.x:g}" y1="{o.y:g}" x2="{o.x2:g}" y2="{o.y2:g}"{style}/>'

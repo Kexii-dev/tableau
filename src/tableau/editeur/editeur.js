@@ -71,7 +71,7 @@ import { compilerRecherche } from "./recherche_insertion.js";
 const T = {
   fr: {
     nouvelle_page: "+ Page", supprimer_page: "Supprimer la page", selection: "Sélection", angle: "Angle", t: "T",
-    interruption: "Interruption", potentiel: "Déf. potentiel", definition_liaison: "Déf. liaison", texte: "Texte",
+    interruption: "Interruption", potentiel: "Déf. potentiel", definition_liaison: "Déf. liaison", texte: "Texte", texte_special: "Texte spécial", aide_texte_special: "Cliquer pour poser un texte spécial (valeur d'une propriété du projet ou de la page)", source_texte_special: "Propriété affichée", texte_special_aide: "Comme le texte spécial d'EPLAN : la valeur est écrite à jour (numéro de page, nombre de pages, titre du projet, révision…), hors du cartouche.", special: "Texte spécial",
     supprimer: "Supprimer", ajuster: "Ajuster", appareils: "Appareils", controles: "Contrôles", potentiels: "Potentiels",
     lecture_seule: "lecture seule", ecriture: "écriture", aucun_projet: "Aucun projet dans la base.",
     numero_page: "Numéro de la page :", nom_page: "Nom de la page :", structure_page: "Structure de la page (=A1+S01) :",
@@ -159,7 +159,7 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
-    navigateur_connexions: "Navigateur des connexions", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_section_alternative: "Section alternative", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
+    navigateur_connexions: "Navigateur des connexions", sans_structure: "(sans structure)", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_section_alternative: "Section alternative", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
     sens_aucun: "les deux", maitre_bus: "Maître", col_relie_a: "Relié à", col_cable_bus: "Câble de bus", relier_ports: "Relier",
@@ -772,7 +772,7 @@ const T = {
     a_relier_ports: "Relier les ports…", a_delier_ports: "Délier les ports…", a_borne_principale: "Borne principale", a_borne_reserve: "Borne de réserve",
     a_borne_pont: "Pont vers la borne suivante…", a_borne_monter: "Monter", a_borne_descendre: "Descendre", a_renumeroter_bornier: "Renuméroter le bornier",
     a_proprietes_bornes: "Propriétés des bornes…", a_supprimer_borne: "Supprimer la borne…", a_supprimer_broche: "Supprimer la broche…", a_aller_insertion: "Aller à la page", a_actualiser_insertion: "Mettre à jour",
-    a_detacher_insertion: "Détacher…", a_changer_insertion: "Variante et jeu de valeurs…", changer_insertion_titre: "Macro posée {m}", changer_insertion_texte: "Échanger la variante (même représentation), choisir un autre jeu de valeurs ou changer les valeurs des variables : le contenu est reposé, repères et changements du projet gardés.", ins_variante: "Variante", ins_jeu: "Jeu de valeurs", ins_aucun_jeu: "— (valeurs par défaut)", ins_variable: "Variable {v}", ins_rien: "Rien n'a changé", macro_echange: "variante {a} → {b}", macro_jeu_change: "jeu {a} → {b}", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
+    a_detacher_insertion: "Détacher…", a_changer_insertion: "Variante et jeu de valeurs…", a_objets_insertion: "Sélectionner les objets associés", a_ancres_macro: "Objets de remplacement", sel_ancre_macro: "Objet de remplacement", objets_insertion_choisis: "Macro {m} : {n} objet(s) associé(s) sélectionné(s)", changer_insertion_titre: "Macro posée {m}", changer_insertion_texte: "Échanger la variante (même représentation), choisir un autre jeu de valeurs ou changer les valeurs des variables : le contenu est reposé, repères et changements du projet gardés.", ins_variante: "Variante", ins_jeu: "Jeu de valeurs", ins_aucun_jeu: "— (valeurs par défaut)", ins_variable: "Variable {v}", ins_rien: "Rien n'a changé", macro_echange: "variante {a} → {b}", macro_jeu_change: "jeu {a} → {b}", a_onglet_suivant: "Onglet suivant", a_onglet_precedent: "Onglet précédent", a_fermer_onglet: "Fermer l'onglet",
     a_fermer_autres_onglets: "Fermer les autres onglets", a_deplacer_onglet_gauche: "Déplacer à gauche", a_deplacer_onglet_droite: "Déplacer à droite",
     a_menu_projet: "Projet ouvert", a_nouveau_depuis_modele: "Nouveau projet depuis un modèle…", a_importer_projet_xml: "Projet XML…",
     a_copier_projet: "Nouveau projet depuis celui-ci…", a_exporter_projet_xml: "Exporter le projet XML",
@@ -819,7 +819,7 @@ const T = {
   },
   de: {
     nouvelle_page: "+ Seite", supprimer_page: "Seite löschen", selection: "Auswahl", angle: "Winkel", t: "T",
-    interruption: "Unterbrechung", potentiel: "Potenzialdef.", definition_liaison: "Verbindungsdef.", texte: "Text",
+    interruption: "Unterbrechung", potentiel: "Potenzialdef.", definition_liaison: "Verbindungsdef.", texte: "Text", texte_special: "Sondertext", aide_texte_special: "Klicken, um einen Sondertext zu setzen (Wert einer Projekt- oder Seiteneigenschaft)", source_texte_special: "Angezeigte Eigenschaft", texte_special_aide: "Wie der Sondertext von EPLAN: Der Wert wird aktuell geschrieben (Seitennummer, Seitenanzahl, Projekttitel, Revision…), ausserhalb des Schriftfelds.", special: "Sondertext",
     supprimer: "Löschen", ajuster: "Einpassen", appareils: "Betriebsmittel", controles: "Prüfungen", potentiels: "Potenziale",
     lecture_seule: "nur lesen", ecriture: "schreiben", aucun_projet: "Kein Projekt in der Datenbank.",
     numero_page: "Seitennummer:", nom_page: "Seitenname:", structure_page: "Struktur der Seite (=A1+S01):",
@@ -907,7 +907,7 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
-    navigateur_connexions: "Verbindungs-Navigator", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_section_alternative: "Alternativer Querschnitt", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
+    navigateur_connexions: "Verbindungs-Navigator", sans_structure: "(ohne Struktur)", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_section_alternative: "Alternativer Querschnitt", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
     sens_aucun: "beide", maitre_bus: "Master", col_relie_a: "Verbunden mit", col_cable_bus: "Buskabel", relier_ports: "Verbinden",
@@ -1517,7 +1517,7 @@ const T = {
     a_relier_ports: "Ports verbinden…", a_delier_ports: "Ports trennen…", a_borne_principale: "Hauptklemme", a_borne_reserve: "Reserveklemme",
     a_borne_pont: "Brücke zur nächsten Klemme…", a_borne_monter: "Nach oben", a_borne_descendre: "Nach unten", a_renumeroter_bornier: "Klemmleiste neu nummerieren",
     a_proprietes_bornes: "Klemmeneigenschaften…", a_supprimer_borne: "Klemme löschen…", a_supprimer_broche: "Stift löschen…", a_aller_insertion: "Gehe zur Seite", a_actualiser_insertion: "Aktualisieren",
-    a_detacher_insertion: "Lösen…", a_changer_insertion: "Variante und Wertesatz…", changer_insertion_titre: "Platziertes Makro {m}", changer_insertion_texte: "Variante tauschen (gleiche Darstellungsart), einen anderen Wertesatz wählen oder die Werte der Variablen ändern: Der Inhalt wird neu platziert, BMK und Änderungen im Projekt bleiben.", ins_variante: "Variante", ins_jeu: "Wertesatz", ins_aucun_jeu: "— (Standardwerte)", ins_variable: "Variable {v}", ins_rien: "Nichts geändert", macro_echange: "Variante {a} → {b}", macro_jeu_change: "Wertesatz {a} → {b}", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
+    a_detacher_insertion: "Lösen…", a_changer_insertion: "Variante und Wertesatz…", a_objets_insertion: "Zugehörige Objekte auswählen", a_ancres_macro: "Platzhalterobjekte", sel_ancre_macro: "Platzhalterobjekt", objets_insertion_choisis: "Makro {m}: {n} zugehörige(s) Objekt(e) ausgewählt", changer_insertion_titre: "Platziertes Makro {m}", changer_insertion_texte: "Variante tauschen (gleiche Darstellungsart), einen anderen Wertesatz wählen oder die Werte der Variablen ändern: Der Inhalt wird neu platziert, BMK und Änderungen im Projekt bleiben.", ins_variante: "Variante", ins_jeu: "Wertesatz", ins_aucun_jeu: "— (Standardwerte)", ins_variable: "Variable {v}", ins_rien: "Nichts geändert", macro_echange: "Variante {a} → {b}", macro_jeu_change: "Wertesatz {a} → {b}", a_onglet_suivant: "Nächster Tab", a_onglet_precedent: "Vorheriger Tab", a_fermer_onglet: "Tab schliessen",
     a_fermer_autres_onglets: "Andere Tabs schliessen", a_deplacer_onglet_gauche: "Nach links verschieben", a_deplacer_onglet_droite: "Nach rechts verschieben",
     a_menu_projet: "Geöffnetes Projekt", a_nouveau_depuis_modele: "Neues Projekt aus Vorlage…", a_importer_projet_xml: "Projekt-XML…",
     a_copier_projet: "Neues Projekt daraus…", a_exporter_projet_xml: "Projekt-XML exportieren",
@@ -1563,7 +1563,7 @@ const T = {
   },
   en: {
     nouvelle_page: "+ Page", supprimer_page: "Delete page", selection: "Selection", angle: "Angle", t: "T",
-    interruption: "Interruption point", potentiel: "Potential def.", definition_liaison: "Connection def.", texte: "Text",
+    interruption: "Interruption point", potentiel: "Potential def.", definition_liaison: "Connection def.", texte: "Text", texte_special: "Special text", aide_texte_special: "Click to place a special text (value of a project or page property)", source_texte_special: "Property shown", texte_special_aide: "Like EPLAN's special text: the value is written up to date (page number, number of pages, project title, revision…), outside the title block.", special: "Special text",
     supprimer: "Delete", ajuster: "Fit", appareils: "Devices", controles: "Checks", potentiels: "Potentials",
     lecture_seule: "read-only", ecriture: "write", aucun_projet: "No project in the database.",
     numero_page: "Page number:", nom_page: "Page name:", structure_page: "Page structure (=A1+S01):",
@@ -1651,7 +1651,7 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
-    navigateur_connexions: "Connection navigator", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_section_alternative: "Alternative cross-section", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
+    navigateur_connexions: "Connection navigator", sans_structure: "(no structure)", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_section_alternative: "Alternative cross-section", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
     sens_aucun: "both", maitre_bus: "Master", col_relie_a: "Connected to", col_cable_bus: "Bus cable", relier_ports: "Connect",
@@ -2259,7 +2259,7 @@ const T = {
     a_relier_ports: "Connect ports…", a_delier_ports: "Disconnect ports…", a_borne_principale: "Main terminal", a_borne_reserve: "Spare terminal",
     a_borne_pont: "Jumper to the next terminal…", a_borne_monter: "Move up", a_borne_descendre: "Move down", a_renumeroter_bornier: "Renumber terminal strip",
     a_proprietes_bornes: "Terminal properties…", a_supprimer_borne: "Delete terminal…", a_supprimer_broche: "Delete pin…", a_aller_insertion: "Go to the page", a_actualiser_insertion: "Update",
-    a_detacher_insertion: "Detach…", a_changer_insertion: "Variant and value set…", changer_insertion_titre: "Placed macro {m}", changer_insertion_texte: "Swap the variant (same representation type), choose another value set or change the values of the variables: the content is placed again, device tags and project changes are kept.", ins_variante: "Variant", ins_jeu: "Value set", ins_aucun_jeu: "— (default values)", ins_variable: "Variable {v}", ins_rien: "Nothing changed", macro_echange: "variant {a} → {b}", macro_jeu_change: "value set {a} → {b}", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
+    a_detacher_insertion: "Detach…", a_changer_insertion: "Variant and value set…", a_objets_insertion: "Select associated objects", a_ancres_macro: "Placeholder objects", sel_ancre_macro: "Placeholder object", objets_insertion_choisis: "Macro {m}: {n} associated object(s) selected", changer_insertion_titre: "Placed macro {m}", changer_insertion_texte: "Swap the variant (same representation type), choose another value set or change the values of the variables: the content is placed again, device tags and project changes are kept.", ins_variante: "Variant", ins_jeu: "Value set", ins_aucun_jeu: "— (default values)", ins_variable: "Variable {v}", ins_rien: "Nothing changed", macro_echange: "variant {a} → {b}", macro_jeu_change: "value set {a} → {b}", a_onglet_suivant: "Next tab", a_onglet_precedent: "Previous tab", a_fermer_onglet: "Close tab",
     a_fermer_autres_onglets: "Close other tabs", a_deplacer_onglet_gauche: "Move left", a_deplacer_onglet_droite: "Move right",
     a_menu_projet: "Open project", a_nouveau_depuis_modele: "New project from a template…", a_importer_projet_xml: "Project XML…",
     a_copier_projet: "New project from this one…", a_exporter_projet_xml: "Export project XML",
@@ -2314,7 +2314,7 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
                   implantation: "placements_implantation", objet_implantation: "objets_implantation",
                   accessoire_implantation: "accessoires_implantation", bord_macro: "bords_macro" };
 const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
-const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte",
+const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte", "texte_special",
                      "cable", "blindage", "reprise", "coller",
                      "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN,
                      "commentaire", "commentaire_rectangle", "commentaire_polygone"];
@@ -2471,6 +2471,7 @@ const ACTIONS = {
     visible: () => pasPossibles().includes(d), coche: () => pasGrille() === d, faire: () => reglerGrille({ pas: d }) }])),
   nuages: { cle: "nuages_revision", ecriture: true, ...SANS_PROJET, coche: () => !!etat.schema?.nuages?.afficher,
             faire: () => basculerNuages(!etat.schema?.nuages?.afficher) },
+  ancres_macro: { cle: "a_ancres_macro", ...SANS_PAGE, coche: () => etat.ancresMacro, faire: () => basculerAncresMacro() },
   traces_page: { cle: "traces_page", titre: "traces_page_titre", icone: "traces_page", ...IMPLANTATION, coche: () => !!etat.tracesPage,
                  faire: () => basculerTracesPage() },
   degagements: { cle: "degagements_montage", titre: "degagements_montage_titre", ...IMPLANTATION, coche: () => etat.degagements,
@@ -2500,6 +2501,7 @@ const ACTIONS = {
   outil_potentiel: outil("potentiel", "p", { cle: "a_potentiel" }),
   outil_definition_liaison: outil("definition_liaison", "l", { cle: "a_definition_liaison" }),
   outil_texte: outil("texte", "t"),
+  outil_texte_special: outil("texte_special", null, { icone: "texte" }),
   outil_ligne: outil("ligne", "g"),
   outil_rectangle: outil("rectangle", "u"),
   outil_cercle: outil("cercle", "c"),
@@ -2659,7 +2661,7 @@ const ACTIONS = {
                                            faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { source_etoile: !o.sourceEtoile }) }),
   tous_renvois: ctx("a_tous_renvois", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.tousRenvois,
                                          faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { tous_renvois: !o.tousRenvois }) }),
-  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure"].includes(o.objet) }),
+  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure", "special"].includes(o.objet) }),
   style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
   modifier_point: ctxTouche("a_modifier_point", "e", ["point_appareil"]),
@@ -2823,6 +2825,7 @@ const ACTIONS = {
   actualiser_insertion: ctx("a_actualiser_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat === "perimee", faire: (o) => actualiserInsertion(o.insertion) }),
   changer_insertion: ctx("a_changer_insertion", { ecriture: true, visible: (o) => o?.insertion?.etat !== "introuvable",
                                                    faire: (o) => changerInsertion(o.insertion) }),
+  objets_insertion: ctx("a_objets_insertion", { visible: (o) => o?.type === "ancre_macro", faire: (o) => choisirObjetsInsertion(o.insertion) }),
   detacher_insertion: ctx("a_detacher_insertion", { ecriture: true, danger: true, faire: (o) => detacherInsertion(o.insertion) }),
   // Panneaux du navigateur gauche (étape 4 : dialogues ouverts par le menu Projet)
   creer_appareil: boutonPanneau("#na-creer", "creer", () => nouvelAppareil(), { ecriture: true }),
@@ -2863,13 +2866,13 @@ const MENUS = [
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
     "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
   { cle: "menu_affichage", entrees: [
-    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "densite_puissance", "vue_3d", "usinages", "|",
+    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "ancres_macro", "traces_page", "degagements", "densite_puissance", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
     "outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_boite_noire", "outil_reprise", "outil_cable",
     "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
-    "outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
+    "outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
     { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
@@ -2967,6 +2970,8 @@ const MENUS_CONTEXTUELS = {
   // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "changer_insertion", "|", "detacher_insertion"],
+  // Ancre d'un objet de remplacement sur la page (Platzhalterobjekt d'EPLAN) : double-clic = affecter un jeu de valeurs
+  ancre_macro: () => ["changer_insertion", "objets_insertion", "|", "actualiser_insertion", "|", "detacher_insertion"],
   // Écran d'accueil : un projet (vignette, liste)
   projet: () => ["ouvrir_projet_objet", "|", "renommer_projet_objet", "copier_projet", "exporter_projet_xml", "|", "supprimer_projet_objet"],
 };
@@ -2981,7 +2986,7 @@ const MENUS_CONTEXTUELS = {
 const GROUPES_COMMUNS = [{ groupe: "g_fichiers", ids: ["nouvelle_page", "ouvrir_projet"] },
                          { groupe: "g_historique", ids: ["annuler", "retablir"] }];
 const GROUPE_VUE = { groupe: "g_vue", ids: ["zoom_arriere", "zoom_avant", "zoom_ajuster"] };
-const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne"] };
+const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne"] };
 const BARRES_OUTILS = {
   schema: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_liaisons", ids: ["outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_interruption",
@@ -3088,6 +3093,7 @@ const etat = {
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,
   cable: null, debutCable: null, fiche: null, automate: null, implantation: null, aPlacer: null, vue3d: null, dessin: null,
   selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1", degagements: lireMemo("tableau.degagements") !== "0",
+  ancresMacro: lireMemo("tableau.ancres_macro") !== "0", ancreChoisie: null,
   densite: lireMemo("tableau.densite") === "1",
 };
 const $ = (s) => document.querySelector(s);
@@ -3752,6 +3758,19 @@ function champsFormatTexte(type, taille = "", angle = "", alignement = "") {
           { nom: "alignement", libelle: t("alignement_texte"), type: "liste", valeur: alignement || "gauche",
             options: ["gauche", "centre", "droite"].map((a) => ({ valeur: a, libelle: t(`alignement_${a}`) })) }];
 }
+/** Dialogue d'un texte spécial (« Sondertext » d'EPLAN) : la propriété affichée (sources des champs du cartouche, avec
+ *  leur valeur sur la page), puis hauteur, angle et alignement. Rend `{ source, taille, angle, alignement }` ou `null`. */
+async function saisirTexteSpecial(source = "", taille = "", angle = "", alignement = "") {
+  let sources;
+  try { sources = await api(`/pages/${etat.page}/sources_texte`); } catch (e) { message(e.message, true); return null; }
+  const options = sources.map((x) => ({ valeur: x.source, libelle: x.valeur ? `${x.source} — ${x.valeur}` : x.source }));
+  if (source && !sources.some((x) => x.source === source)) options.unshift({ valeur: source, libelle: source });
+  const v = await saisir({ titre: t("texte_special"), texte: t("texte_special_aide"), champs: [
+    { nom: "source", libelle: t("source_texte_special"), type: "liste", valeur: source || "page.page_x_sur_n", options },
+    ...champsFormatTexte("special", taille, angle, alignement)] });
+  return v?.source ? v : null;
+}
+
 /** Corps de la requête du format saisi : la hauteur par défaut et l'angle nul restent vides (rendu par défaut). */
 function corpsFormatTexte(type, v) {
   const taille = v.taille ? nombre(v.taille) : null, angle = v.angle ? nombre(v.angle) : null;
@@ -5132,7 +5151,11 @@ function vueListe(cfg) {
 }
 
 /** Vue arbre ou liste d'un navigateur qui a les deux (appareils, implantation), retenue par utilisateur. */
-function vueDe(nav) { return lireReglages(nav).vue === "liste" ? "liste" : "arbre"; }
+const VUE_PAR_DEFAUT = { connexions: "liste" };
+function vueDe(nav) {
+  const v = lireReglages(nav).vue;
+  return v === "liste" || v === "arbre" ? v : VUE_PAR_DEFAUT[nav] || "arbre";
+}
 function marquerVues() {
   for (const v of document.querySelectorAll(".vues")) {
     const vue = vueDe(v.dataset.nav);
@@ -5528,8 +5551,14 @@ async function modifierPotentiel(p) {
 
 async function afficherConnexions() {
   const liste = await chargerListe(`/projets/${etat.projet}/connexions`);
-  if (!liste) { $("#connexions-liste").replaceChildren(); return; }
+  const arbre = vueDe("connexions") === "arbre";
+  $("#connexions-liste").hidden = arbre;
+  $("#connexions-arbre").hidden = !arbre;
+  if (!liste) { $("#connexions-liste").replaceChildren(); $("#connexions-arbre").replaceChildren(); return; }
   const id = (c) => `${c.de}\u2192${c.vers}`;
+  const menu = (lignes, c) => ({ type: "connexion", objet: { type: "connexion", ligne: c, connexions: lignes.length ? lignes : [c],
+                                 entete: { titre: c.numero || `${c.de} → ${c.vers}`, mono: true, sous: [c.potentiel, c.couleur].filter(Boolean).join(" · ") } } });
+  if (arbre) { arbreConnexions(liste, menu); return; }
   const colonnes = [
     colonne("numero", t("col_numero"), (c) => c.numero),
     colonne("de", t("col_de"), (c) => c.de),
@@ -5545,13 +5574,79 @@ async function afficherConnexions() {
   ];
   vueListe({ nav: "connexions", hote: $("#connexions-liste"), lignes: liste, id, vide: "aucune_connexion", colonnes,
              surClic: (c) => allerConnexion(c), ouvrir: (c) => etat.ecriture && modifierConnexions([c]),
-             menu: (choisis, c) => {
-               const lignes = liste.filter((x) => choisis.some((y) => id(y) === id(x)));
-               return { type: "connexion", objet: { type: "connexion", ligne: c, connexions: lignes.length ? lignes : [c],
-                        entete: { titre: c.numero || `${c.de} → ${c.vers}`, mono: true, sous: [c.potentiel, c.couleur].filter(Boolean).join(" · ") } } };
-             },
+             menu: (choisis, c) => menu(liste.filter((x) => choisis.some((y) => id(y) === id(x))), c),
              actions: [{ texte: t("modifier_selection"), ecriture: true,
                          faire: (ids) => modifierConnexions(liste.filter((c) => ids.includes(id(c)))) }] });
+}
+
+/** Vue arbre du navigateur des connexions, comme EPLAN : par structure, puis par appareil, chaque connexion sous sa
+ *  source et sous sa cible (une fois si les deux bouts sont sur le même appareil). Même filtre que la vue liste ; clic :
+ *  aller au graphique ; double-clic : propriétés ; clic droit : le menu de la connexion. */
+function arbreConnexions(liste, menu) {
+  const hote = $("#connexions-arbre");
+  const filtre = document.createElement("input");
+  filtre.type = "search";
+  filtre.className = "filtre-liste";
+  filtre.placeholder = t("filtrer");
+  filtre.value = lireReglages("connexions").filtre || "";
+  const ul = document.createElement("ul");
+  ul.className = "arbre-connexions";
+  hote.replaceChildren(filtre, ul);
+  const structures = Object.fromEntries((etat.schema?.appareils || []).map((a) => [a.repere, a.structure || ""]));
+  const trier = (cles) => [...cles].sort((a, b) => comparerValeurs(a, b, 1));
+  function rendre() {
+    const f = filtre.value.trim().toLowerCase();
+    const garde = (c) => !f || [c.numero, c.de, c.vers, c.potentiel, c.couleur].some((v) => String(v ?? "").toLowerCase().includes(f));
+    const groupes = new Map();
+    for (const c of liste.filter(garde)) {
+      for (const rep of new Set([c.de_appareil, c.vers_appareil])) {
+        const st = structures[rep] ?? "";
+        if (!groupes.has(st)) groupes.set(st, new Map());
+        const aps = groupes.get(st);
+        if (!aps.has(rep)) aps.set(rep, []);
+        aps.get(rep).push(c);
+      }
+    }
+    ul.replaceChildren();
+    if (!groupes.size) {
+      const li = document.createElement("li");
+      li.className = "vide";
+      li.textContent = t(liste.length ? "aucun_resultat" : "aucune_connexion");
+      ul.append(li);
+    }
+    const noeud = (texte, ouvert, enfants) => {
+      const li = document.createElement("li");
+      const d = document.createElement("details");
+      d.open = ouvert;
+      const sm = document.createElement("summary");
+      sm.textContent = texte;
+      const sous = document.createElement("ul");
+      sous.append(...enfants);
+      d.append(sm, sous);
+      li.append(d);
+      return li;
+    };
+    for (const st of trier(groupes.keys())) {
+      const aps = groupes.get(st);
+      ul.append(noeud(st || t("sans_structure"), true, trier(aps.keys()).map((rep) => {
+        const cx = aps.get(rep).map((c) => {
+          const li = document.createElement("li");
+          li.className = "cx";
+          li.textContent = `${c.numero || "—"}  ${c.de} → ${c.vers}`;
+          li.title = [c.potentiel, c.couleur, c.section ? `${nombreSaisi(c.section)} mm²` : ""].filter(Boolean).join(" · ");
+          li.onclick = () => allerConnexion(c);
+          if (etat.ecriture) li.ondblclick = () => modifierConnexions([c]);
+          li._contexte = () => menu([c], c);
+          return li;
+        });
+        const r = rep.startsWith(st) ? rep.slice(st.length) : rep;
+        return noeud(`${r} (${cx.length})`, !!f, cx);
+      })));
+    }
+    listeAuClavier(ul, "summary, li.cx");
+  }
+  filtre.oninput = () => { ecrireReglages("connexions", { filtre: filtre.value }); rendre(); };
+  rendre();
 }
 
 /** Connexion du navigateur : son point de définition sélectionné, sinon sa page avec un repère sur son premier tronçon. */
@@ -5722,6 +5817,7 @@ async function afficherPage(ajuster) {
   }
   afficherTracesPage();
   afficherCommentaires();
+  afficherAncresMacro();
 }
 
 function svg() { return $("#page svg"); }
@@ -6468,6 +6564,11 @@ async function appui(ev) {
                                                            ...corpsFormatTexte("texte", v) });
       return;
     }
+    case "texte_special": {  // texte spécial (Sondertext d'EPLAN) : la source, puis le format du texte
+      const v = await saisirTexteSpecial();
+      if (v) await ecrire(`${p}/objets`, "POST", { type: "special", contenu: v.source, x, y, ...corpsFormatTexte("special", v) });
+      return;
+    }
     case "bord_macro":
       return await poserBordMacro(x, y);
     case "commentaire":  // commentaire de relecture (Kommentar d'EPLAN) : texte, rectangle, polygone
@@ -6756,6 +6857,10 @@ function marquerSelection() {
   s.querySelectorAll(".selection").forEach((e) => e.classList.remove("selection"));
   if (!etat.selection) etat.selectionPlus = [];
   for (const x of selectionCourante()) s.querySelector(`[data-id="${x.id}"]`)?.classList.add("selection");
+  if (etat.ancreChoisie) {  // l'ancre d'un objet de remplacement reste marquée tant que ses objets sont choisis
+    etat.ancreChoisie = null;
+    s.querySelectorAll("g.ancre-macro.choisie").forEach((a) => a.classList.remove("choisie"));
+  }
   if (etat.vue3d && etat.selection && etat.selection.id !== etat.vue3d.choisi) {
     if (etat.vue3d.scene?.elements.some((x) => x.id === etat.selection.id)) choisir3d(etat.selection.id);
   }
@@ -6871,6 +6976,12 @@ async function toucheBoiteNoire(k, sel, el) {
       { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
         valeur: el.querySelector("text")?.textContent || "", aide: t("repere_structure_aide") }] });
     if (v !== null) await ecrire(`/objets/${sel.id}`, "PATCH", { contenu: v.structure });
+    return true;
+  }
+  // Texte spécial : sa source et son format.
+  if (sel.type === "objet" && k === "e" && el?.dataset.objet === "special") {
+    const v = await saisirTexteSpecial(el.dataset.special, el.dataset.taille, el.dataset.angle, el.dataset.alignement);
+    if (v) await ecrire(`/objets/${sel.id}`, "PATCH", { contenu: v.source, ...corpsFormatTexte("special", v) });
     return true;
   }
   // Texte, note ou cadre : texte et hyperlien (site, courriel ou document, comme l'hyperlien d'EPLAN).
@@ -10830,6 +10941,74 @@ async function changerInsertion(i) {
   await actualiserInsertion(i, options);
 }
 
+// --- objets de remplacement posés (Platzhalterobjekt d'EPLAN) -------------------------------------------------------
+// Une macro de fenêtre ou de symbole insérée dont la macro a des jeux de valeurs ou des variables montre sur sa page une
+// ancre (en haut à gauche du point d'insertion), comme l'ancre d'EPLAN : objet d'édition, ni imprimé ni exporté, masquable
+// (Affichage › Objets de remplacement, comme le calque EPLAN322). Clic : les objets associés sont sélectionnés ;
+// double-clic : « Variante et jeu de valeurs… » (Wertesatz zuweisen) ; clic droit : son menu.
+
+const remplacementsPage = (id = etat.page) => (etat.schema?.insertions || []).filter((i) => i.remplacement && i.page_id === id);
+const insertionParId = (id) => (etat.schema?.insertions || []).find((i) => i.id === id);
+
+function afficherAncresMacro() {
+  const s = svg();
+  if (!s) return;
+  s.querySelector("g.ancres-macro")?.remove();
+  const liste = etat.ancresMacro ? remplacementsPage() : [];
+  if (!liste.length) return;
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "ancres-macro");
+  for (const i of liste) {
+    const a = document.createElementNS(NS, "g");
+    a.setAttribute("class", `ancre-macro${etat.ancreChoisie === i.id ? " choisie" : ""}`);
+    a.dataset.ancre = i.id;
+    // ancre de 4 mm, en haut à gauche du point d'insertion (EPLAN : au-dessus et à gauche de la zone)
+    a.setAttribute("transform", `translate(${i.x - 4.5} ${i.y - 4.5})`);
+    const titre = document.createElementNS(NS, "title");
+    titre.textContent = `${t("sel_ancre_macro")} · ${nomMacro(i.macro)} ${i.variante}${i.jeu ? " · " + t("ins_jeu") + " " + i.jeu : ""}`;
+    const fond = document.createElementNS(NS, "rect");
+    for (const [k, v] of [["x", -0.4], ["y", -0.4], ["width", 4.8], ["height", 4.8], ["rx", 0.6]]) fond.setAttribute(k, v);
+    fond.setAttribute("class", "ancre-fond");
+    const trait = document.createElementNS(NS, "path");
+    trait.setAttribute("class", "ancre-trait");
+    trait.setAttribute("d", "M2 1.3v2.7M1.2 2h1.6M.6 2.8a1.4 1.4 0 0 0 2.8 0M2 .5a.4.4 0 1 0 0 .8a.4.4 0 1 0 0-.8");
+    a.append(titre, fond, trait);
+    a.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || etat.outil !== "selection") return;
+      ev.stopPropagation();
+      choisirObjetsInsertion(i);
+    });
+    a.addEventListener("dblclick", (ev) => { ev.stopPropagation(); if (etat.ecriture) changerInsertion(i); });
+    g.append(a);
+  }
+  s.append(g);
+}
+
+/** « Zugehörige Objekte auswählen » d'EPLAN : les objets posés par la macro, encore présents sur la page, sélectionnés. */
+function choisirObjetsInsertion(i) {
+  const s = svg();
+  if (!s) return;
+  const choisis = (i.objets || []).map((id) => s.querySelector(`[data-id="${id}"]`)).filter((el) => el && CHEMINS[el.dataset.type])
+    .map((el) => ({ type: el.dataset.type, id: el.dataset.id }));
+  etat.selection = choisis[0] || null;
+  etat.selectionPlus = choisis.slice(1);
+  marquerSelection();
+  etat.ancreChoisie = i.id;
+  s.querySelectorAll("g.ancre-macro").forEach((a) => a.classList.toggle("choisie", a.dataset.ancre === i.id));
+  message(() => t("objets_insertion_choisis", { m: nomMacro(i.macro), n: choisis.length }));
+}
+
+function basculerAncresMacro() {
+  etat.ancresMacro = !etat.ancresMacro;
+  ecrireMemo("tableau.ancres_macro", etat.ancresMacro ? "1" : "0");
+  afficherAncresMacro();
+}
+
+function contexteAncre(i) {
+  return { type: "ancre_macro", insertion: i, page: pageCourante(), typePage: pageCourante()?.type,
+           entete: { titre: nomMacro(i.macro), sous: [t("sel_ancre_macro"), i.variante, i.jeu].filter(Boolean).join(" · "), mono: false } };
+}
+
 // --- affectation manuelle d'objets à un bord de macro (« Objekte dem Makrokasten zuordnen » d'EPLAN) ------------
 // O sur un bord sélectionné : on part de ce que le bord met dans sa macro ; un clic ajoute ou retire un objet de la
 // page, dedans ou hors du bord ; Entrée enregistre (le bord ne contient plus que les objets affectés), Échap annule.
@@ -13817,6 +13996,9 @@ function contexteDe(cible, ev = null) {
   if (cible.closest?.("#page")) {
     if (!etat.page) return null;
     if (etat.outil !== "selection") return contexteZone();  // outil armé : terminer l'outil, insérer, zoom
+    const ancre = cible.closest?.("[data-ancre]");
+    const ins = ancre && insertionParId(ancre.dataset.ancre);
+    if (ins) return { type: "ancre_macro", objet: contexteAncre(ins) };
     const com = cible.closest?.("[data-commentaire]");
     if (com && commentaireParId(com.dataset.commentaire)) {
       return { type: "commentaire", objet: contexteCommentaire(commentaireParId(com.dataset.commentaire)) };
@@ -15183,7 +15365,9 @@ for (const v of document.querySelectorAll(".vues")) {
     b.onclick = () => {
       ecrireReglages(v.dataset.nav, { vue: b.dataset.vue });
       marquerVues();
-      if (v.dataset.nav === "appareils") afficherAppareils(); else afficherImplantation();
+      if (v.dataset.nav === "appareils") afficherAppareils();
+      else if (v.dataset.nav === "connexions") afficherConnexions();
+      else afficherImplantation();
     };
   }
 }

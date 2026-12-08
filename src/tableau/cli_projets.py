@@ -300,7 +300,7 @@ rapports, API.
     tableau macro generer PROFIL PROJET NOM (--fichier F | --dans-profil [--remplacer])
                                         (macro NOM depuis ses bords de macro : une variante par bord, écrite dans F ou
                                          dans le profil, comme macro creer)
-    tableau macro inserees PROFIL PROJET [--perimees]   (macros insérées et leur état : à jour, périmée, macro absente)
+    tableau macro inserees PROFIL PROJET [--perimees] [--remplacements] [--page P]   (macros insérées et leur état : à jour, périmée, macro absente ; objets de remplacement posés)
     tableau macro actualiser PROFIL PROJET [INSERTION] [--modifications conserver|ecraser] [--simulation]
                              [--choix CLE=projet|macro]…
                                         (met les insertions périmées à jour sur la macro du profil ; sans INSERTION :
@@ -423,7 +423,7 @@ rapports, API.
     tableau liaisons numeroter PROFIL PROJET [--tout] [--pages 2,3] [--simuler]
                                                                         (numérotation des liaisons, selon le standard ;
                                                                          --simuler : aperçu avant / après)
-    tableau liaisons lister PROFIL PROJET                               (connexions : numéro, de, vers, couleur, section)
+    tableau liaisons lister PROFIL PROJET [--arbre]                     (connexions : numéro, de, vers, couleur, section ; arbre par structure et appareil)
     tableau liaisons modifier PROFIL PROJET DE VERS [--numero N] [--couleur C] [--section S] [--type T]
                                                                         (propriétés d'une connexion, écrites sur ses points
                                                                          de définition, comme le navigateur des connexions)
@@ -2742,16 +2742,23 @@ def cmd_macro_inserer(session, args) -> int:
 
 @_ecrire
 def cmd_macro_inserees(session, args) -> int:
-    from tableau.db.depot_macros import etat_insertion, insertions
+    from tableau.db.depot_macros import etat_insertion, insertions, remplacement
     from tableau.db.depot_schemas import nom_page
 
     etats = {"a_jour": tr("cli.macro.inserees.a_jour"), "perimee": tr("cli.macro.inserees.perimee"),
              "introuvable": tr("cli.macro.inserees.introuvable")}
     p = _projet(session, args)
     trouvees = insertions(session, p)
+    if getattr(args, "page", None):
+        page = _pages_cli(session, p, [args.page])[0]
+        trouvees = [i for i in trouvees if i.page_id == page.id]
+    cache: dict[str, bool] = {}
     for ins in trouvees:
         etat = etat_insertion(session, ins)
         if args.perimees and etat != "perimee":
+            continue
+        ancre = remplacement(session, ins, cache)
+        if getattr(args, "remplacements", False) and not ancre:
             continue
         ou = nom_page(ins.page) if ins.page is not None else (ins.structure or "")
         valeurs = ", ".join(f"{k}={v}" for k, v in sorted(ins.valeurs.items()))
@@ -2759,6 +2766,7 @@ def cmd_macro_inserees(session, args) -> int:
               + (tr("cli.macro.inserees.jeu", jeu=ins.jeu) if ins.jeu else "") + (tr("cli.symbole.miroir") if ins.miroir else "")
               + (f", {ins.rotation}°" if ins.rotation else "")
               + (tr("cli.macro.inserees.liee", insertion=str(ins.liee_a_id)[:8]) if ins.liee_a_id else "")
+              + (tr("cli.macro.inserees.remplacement", x=Nombre(ins.x), y=Nombre(ins.y)) if ancre else "")
               + f"  {ou:<14} v{ins.version}  {etats[etat]}" + (f"  [{valeurs}]" if valeurs else ""))
     if not trouvees:
         print(tr("cli.macro.inserees.aucune"))
@@ -3062,7 +3070,18 @@ def cmd_liaisons_lister(session, args) -> int:
     from tableau.cli import _afficher
     from tableau.db.depot_schemas import calculer_schema
 
-    sc = calculer_schema(session, _projet(session, args))
+    p = _projet(session, args)
+    sc = calculer_schema(session, p)
+    if getattr(args, "arbre", False):
+        from tableau.db.depot_liaisons import arbre_connexions
+
+        for n in arbre_connexions(session, p, sc):
+            print(n["structure"] or tr("cli.liaisons.lister.sans_structure"))
+            for a in n["appareils"]:
+                print(f"  {a['repere']}")
+                for c in a["connexions"]:
+                    print(f"    {c.numero or '—':<10} {c.a.designation} → {c.b.designation}  {c.potentiel.libelle}".rstrip())
+        return 0
     for c in sorted(sc.connexions_listees(), key=lambda c: (c.a.ordre, c.b.ordre)):
         section = f"{nombre_texte(c.section)} mm²" if c.section else ""
         print(f"{c.numero or '—':<10} {c.a.designation:<20} {c.b.designation:<20} {c.potentiel.libelle:<20} "
@@ -5259,12 +5278,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.add_argument("projet")
     x.set_defaults(fn=cmd_page_lister)
-    x = pg.add_parser("dessin", help="poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne)")
+    x = pg.add_parser("dessin", help="poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne ; special : texte spécial)")
     for a in ("profil", "projet", "page", "type"):
         x.add_argument(a)
     x.add_argument("x", type=float)
     x.add_argument("y", type=float)
-    x.add_argument("--texte", help="contenu d'un texte, d'une note ou d'un cadre")
+    x.add_argument("--texte", help="contenu d'un texte, d'une note ou d'un cadre ; source d'un texte spécial (page.numero, page.page_x_sur_n, projet.titre…)")
     x.add_argument("--traduction", action="append", metavar="LANGUE=TEXTE",
                    help="texte dans une autre langue (répétable) : texte multilingue")
     x.add_argument("--largeur", type=float, help="cadre, rectangle, ellipse ; cercle : diamètre")
@@ -5676,6 +5695,9 @@ def ajouter_commandes(s) -> None:
     for a in ("profil", "projet"):
         x.add_argument(a)
     x.add_argument("--perimees", action="store_true", help="n'afficher que les insertions périmées")
+    x.add_argument("--remplacements", action="store_true",
+                   help="n'afficher que les objets de remplacement posés (macros à jeux de valeurs ou variables)")
+    x.add_argument("--page", help="n'afficher que les insertions de cette page (nom complet ou numéro)")
     x.set_defaults(fn=cmd_macro_inserees)
     x = ma.add_parser("actualiser", help="mettre à jour les insertions périmées sur la macro du profil")
     for a in ("profil", "projet"):
@@ -6061,6 +6083,8 @@ def ajouter_commandes(s) -> None:
     x = li.add_parser("lister", help="connexions avec numéro, couleur et section effectifs")
     x.add_argument("profil")
     x.add_argument("projet")
+    x.add_argument("--arbre", action="store_true",
+                   help="vue arbre : par structure puis par appareil, chaque connexion sous sa source et sous sa cible")
     x.set_defaults(fn=cmd_liaisons_lister)
     x = li.add_parser("dessiner", help="ligne de liaison dessinée entre deux points de connexion (alignés ou non)")
     for a in ("profil", "projet", "page"):

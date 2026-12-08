@@ -130,6 +130,17 @@ valeur vide retire la propriété).
   n'est écrit : le message nomme le repère.
 - Les renvois croisés, « page x/N » et l'ordre des pages se recalculent tout seuls ; <kbd>Ctrl+Z</kbd> annule.
 
+## Texte spécial
+
+**Insertion › Texte spécial**, puis un clic sur la page : un texte qui écrit **la valeur à jour d'une propriété** du
+projet ou de la page, n'importe où sur la page et pas seulement dans le cartouche, comme le texte spécial d'EPLAN :
+numéro de page, « page x/N », nombre de pages, titre ou code du projet, structure, indice et date de révision, visas,
+propriétés libres du projet et de la page… La fenêtre liste les propriétés avec leur valeur sur cette page, puis la
+hauteur, l'angle et l'alignement du texte. Le texte suit tout seul (une page ajoutée change « page x/N ») ; il ne se
+traduit pas et ne se saisit pas : <kbd>E</kbd> ou un double-clic change la propriété affichée. Sans valeur, rien
+n'est imprimé ; l'éditeur montre alors la propriété entre chevrons (`‹projet.client›`). En ligne de commande :
+`tableau page dessin PROFIL PROJET PAGE special X Y --texte page.page_x_sur_n`.
+
 ## Numéroter les pages
 
 **Projet › Numéroter les pages…**, ou clic droit sur une page ou un niveau de structure de l'arborescence

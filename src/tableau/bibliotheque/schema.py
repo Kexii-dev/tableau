@@ -996,9 +996,9 @@ class DefinitionLiaisonMacro(Modele):
 
 
 class ObjetMacro(Modele):
-    """Dessin libre de la macro (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne)."""
+    """Dessin libre de la macro (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne, texte spécial)."""
 
-    type: Literal["texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure"] = "texte"
+    type: Literal["texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special"] = "texte"
     x: Coordonnee
     y: Coordonnee
     largeur: float | None = None

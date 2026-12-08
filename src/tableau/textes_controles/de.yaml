@@ -1105,6 +1105,7 @@ refus.schemas.modifier_potentiel: 'Potenzialeigenschaften: {liste} (unbekannt: {
 refus.schemas.modifier_potentiel.2: 'Potenzial {libelle}: keine Verbindung, auf der sein Definitionspunkt platziert werden kann'
 refus.schemas.modifier_potentiel.3: 'Querschnitt: Zahl (mm²)'
 refus.schemas.modifier_texte: ein Objekt {type} trägt keinen Text
+refus.schemas.texte_special: "unbekannte Quelle des Sondertexts: '{valeur}' (page.numero, page.page_x_sur_n, projet.titre, projet.<Eigenschaft>, structure.+, revision.indice…)"
 refus.schemas.modifier_texte.2: 'mehrsprachige Texte: {{langue: texte}}'
 refus.schemas.modifier_texte.3: ein Objekt {type} trägt einen Text
 refus.schemas.orientation: Variante {lettre} widerspricht der angegebenen Drehung oder Spiegelung
@@ -1697,6 +1698,7 @@ cli.macro.inserees.introuvable: Makro nicht im Profil
 cli.macro.inserees.variante: Variante {variante}
 cli.macro.inserees.jeu: ', Wertesatz {jeu}'
 cli.macro.inserees.liee: ', verknüpft mit {insertion}'
+cli.macro.inserees.remplacement: ', Platzhalterobjekt bei ({x}; {y})'
 cli.macro.inserees.aucune: kein mit Verknüpfung eingefügtes Makro in diesem Projekt
 cli.macro.actualiser.aucune: keine veraltete Einfügung
 cli.macro.actualiser.conflit: '  Konflikt {cle} ({appareil}): Projekt {projet!r}, Makro {macro!r} → {choix}'
@@ -1751,6 +1753,7 @@ cli.liaisons.numeroter.bornes: 'Klemmenbezeichnungen überschrieben: {liste}'
 cli.liaisons.numeroter.interruptions: 'Unterbrechungspunkt-Schlüssel überschrieben: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'Unterbrechungspunkt-Schlüssel beibehalten (Nummer bereits Schlüssel anderer Unterbrechungspunkte): {liste}'
 cli.liaisons.lister.pont: (Brücke)
+cli.liaisons.lister.sans_structure: (ohne Struktur)
 cli.liaisons.definir.paire: Paar {paire}
 cli.liaisons.definir.definition: 'Verbindungsdefinitionspunkt auf {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: Verbindungslinie auf {page} {trace}
@@ -2126,8 +2129,8 @@ aide.page.ajouter.-echelle: "Massstab einer Montageaufbauseite: 1:5"
 aide.page.ajouter.-vue: "Ansicht einer Montageaufbauseite (Standard: Vorderansicht)"
 aide.page.ajouter.-formulaire: "Deckblatt: Formular des Standards (sonst das erste mit `usage: garde`)"
 aide.page.lister: "Seiten des Projekts"
-aide.page.dessin: "freie Grafik setzen (Text, Notiz, Rahmen, Linie, Rechteck, Kreis, Ellipse, Polylinie)"
-aide.page.dessin.-texte: "Inhalt eines Textes, einer Notiz oder eines Rahmens"
+aide.page.dessin: "freie Grafik setzen (Text, Notiz, Rahmen, Linie, Rechteck, Kreis, Ellipse, Polylinie; special: Sondertext)"
+aide.page.dessin.-texte: "Inhalt eines Textes, einer Notiz oder eines Rahmens; Quelle eines Sondertexts (page.numero, page.page_x_sur_n, projet.titre…)"
 aide.page.dessin.-traduction: "Text in einer anderen Sprache (wiederholbar): mehrsprachiger Text"
 aide.page.dessin.-largeur: "Rahmen, Rechteck, Ellipse; Kreis: Durchmesser"
 aide.page.dessin.-x2: "Linie: zweiter Punkt"
@@ -2309,6 +2312,8 @@ aide.macro.inserer.-numero: "Seitenmakro: Nummer der ersten Seite (Standard: ans
 aide.macro.inserer.-adresses: "SPS-Adressen des Makros: übernommen (Standard) oder leer gelassen"
 aide.macro.inserees: "eingefügte Makros des Projekts: Variante, Wertesatz, Werte, Seite, Zustand (aktuell, veraltet)"
 aide.macro.inserees.-perimees: "nur die veralteten Einfügungen anzeigen"
+aide.macro.inserees.-remplacements: "nur die platzierten Platzhalterobjekte anzeigen (Makros mit Wertesätzen oder Variablen)"
+aide.macro.inserees.-page: "nur die Einfügungen dieser Seite anzeigen (vollständiger Name oder Nummer)"
 aide.macro.actualiser: "die veralteten Einfügungen auf das Makro des Profils aktualisieren"
 aide.macro.actualiser.-insertion: "Anfang der Kennung einer Einfügung (Standard: alle veralteten)"
 aide.macro.actualiser.-modifications: "seit der Einfügung im Projekt geänderter Wert: behalten (Standard) oder durch das Makro überschrieben"
@@ -2478,6 +2483,7 @@ aide.liaisons.modifier.-numero: "Nummer (leer: gelöscht)"
 aide.liaisons.modifier.-type_conducteur: "Leitertyp"
 aide.liaisons.interruptions: "Unterbrechungspunkt-Navigator: Name, Seite, Potenzial, Querverweise"
 aide.liaisons.lister: "Verbindungen mit wirksamer Nummer, Farbe und Querschnitt"
+aide.liaisons.lister.-arbre: "Baumansicht: nach Struktur, dann nach Betriebsmittel, jede Verbindung unter ihrer Quelle und unter ihrem Ziel"
 aide.liaisons.dessiner: "zwischen zwei Anschlusspunkten gezeichnete Verbindungslinie (ausgerichtet oder nicht)"
 aide.liaisons.dessiner.-coude: "Knick der Linie (wiederholbar, vom ersten Ende zum zweiten)"
 aide.liaisons.definir: "Verbindungsdefinitionspunkt: Nummer, Farbe, Querschnitt, Typ, Paar, extern"

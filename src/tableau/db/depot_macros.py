@@ -1705,6 +1705,36 @@ def oublier_insertion(session: Session, ins: InsertionMacro) -> None:
     session.flush()
 
 
+# --- objets de remplacement posés (Platzhalterobjekt d'EPLAN) ----------------------------------------------------------
+
+def remplacement(session: Session, ins: InsertionMacro, cache: dict[str, bool] | None = None) -> bool:
+    """L'insertion est-elle un **objet de remplacement** posé (Platzhalterobjekt d'EPLAN) ? Oui pour une macro de fenêtre
+    ou de symbole dont la macro du profil a des jeux de valeurs ou des variables : son ancre se montre sur la page
+    d'insertion, au point d'insertion, et porte le choix du jeu (« Wertesatz zuweisen »). `cache` : code → réponse,
+    pour lire chaque macro une seule fois."""
+    if ins.type not in FENETRES or ins.page_id is None:
+        return False
+    if cache is not None and ins.code in cache:
+        return cache[ins.code]
+    mdb = macro_de(session, ins)
+    oui = mdb is not None and bool((mdb.contenu or {}).get("jeux") or (mdb.contenu or {}).get("variables"))
+    if cache is not None:
+        cache[ins.code] = oui
+    return oui
+
+
+def remplacements_page(session: Session, page: Page) -> list[InsertionMacro]:
+    """Objets de remplacement posés sur la page (ancres), dans l'ordre de lecture (haut en bas, gauche à droite)."""
+    cache: dict[str, bool] = {}
+    return sorted((i for i in page.insertions if remplacement(session, i, cache)), key=lambda i: (i.y, i.x))
+
+
+def objets_associes(session: Session, ins: InsertionMacro) -> list[tuple[str, str]]:
+    """Objets posés par l'insertion encore présents (« Zugehörige Objekte auswählen » d'EPLAN) : (table, identifiant),
+    dans l'ordre de la pose ; un objet supprimé depuis n'y est plus."""
+    return [(table, ident) for table, ident in ins.objets if table in _OBJETS and _existe(session, _OBJETS[table], ident)]
+
+
 # --- rattacher à sa macro un contenu posé avant le lien ---------------------------------------------------------------
 
 _ORDRE_OBJETS = [c.__tablename__ for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption,

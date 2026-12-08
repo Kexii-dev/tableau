@@ -1105,6 +1105,7 @@ refus.schemas.modifier_potentiel: 'potential properties: {liste} (unknown: {list
 refus.schemas.modifier_potentiel.2: 'potential {libelle}: no connection on which to place its definition point'
 refus.schemas.modifier_potentiel.3: 'cross-section: number (mm²)'
 refus.schemas.modifier_texte: a {type} object carries no text
+refus.schemas.texte_special: "unknown special text source: '{valeur}' (page.numero, page.page_x_sur_n, projet.titre, projet.<property>, structure.+, revision.indice…)"
 refus.schemas.modifier_texte.2: 'multilingual texts: {{langue: texte}}'
 refus.schemas.modifier_texte.3: a {type} object carries a text
 refus.schemas.orientation: variant {lettre} contradicts the given rotation or mirroring
@@ -1697,6 +1698,7 @@ cli.macro.inserees.introuvable: macro missing from the profile
 cli.macro.inserees.variante: variant {variante}
 cli.macro.inserees.jeu: ', value set {jeu}'
 cli.macro.inserees.liee: ', linked to {insertion}'
+cli.macro.inserees.remplacement: ', placeholder object at ({x}; {y})'
 cli.macro.inserees.aucune: no macro inserted with a link in this project
 cli.macro.actualiser.aucune: no out-of-date insertion
 cli.macro.actualiser.conflit: '  conflict {cle} ({appareil}): project {projet!r}, macro {macro!r} → {choix}'
@@ -1751,6 +1753,7 @@ cli.liaisons.numeroter.bornes: 'terminal designations overwritten: {liste}'
 cli.liaisons.numeroter.interruptions: 'interruption point keys overwritten: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'interruption point keys kept (number already the key of other interruption points): {liste}'
 cli.liaisons.lister.pont: (jumper)
+cli.liaisons.lister.sans_structure: (no structure)
 cli.liaisons.definir.paire: pair {paire}
 cli.liaisons.definir.definition: 'connection definition point on {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: connection line on {page} {trace}
@@ -2126,8 +2129,8 @@ aide.page.ajouter.-echelle: "scale of a panel layout page: 1:5"
 aide.page.ajouter.-vue: "view of a panel layout page (default: front)"
 aide.page.ajouter.-formulaire: "title page: form of the standard (otherwise the first with `usage: garde`)"
 aide.page.lister: "project pages"
-aide.page.dessin: "place free graphics (text, note, frame, line, rectangle, circle, ellipse, polyline)"
-aide.page.dessin.-texte: "content of a text, a note or a frame"
+aide.page.dessin: "place free graphics (text, note, frame, line, rectangle, circle, ellipse, polyline; special: special text)"
+aide.page.dessin.-texte: "content of a text, a note or a frame; source of a special text (page.numero, page.page_x_sur_n, projet.titre…)"
 aide.page.dessin.-traduction: "text in another language (repeatable): multi-language text"
 aide.page.dessin.-largeur: "frame, rectangle, ellipse; circle: diameter"
 aide.page.dessin.-x2: "line: second point"
@@ -2309,6 +2312,8 @@ aide.macro.inserer.-numero: "page macro: number of the first page (default: foll
 aide.macro.inserer.-adresses: "PLC addresses of the macro: kept (default) or left empty"
 aide.macro.inserees: "inserted macros of the project: variant, value set, values, page, state (up to date, outdated)"
 aide.macro.inserees.-perimees: "only show the outdated insertions"
+aide.macro.inserees.-remplacements: "only show the placed placeholder objects (macros with value sets or variables)"
+aide.macro.inserees.-page: "only show the insertions of this page (full name or number)"
 aide.macro.actualiser: "update the outdated insertions to the macro of the profile"
 aide.macro.actualiser.-insertion: "start of the identifier of an insertion (default: all outdated ones)"
 aide.macro.actualiser.-modifications: "value changed in the project since the insertion: kept (default) or overwritten by the macro"
@@ -2478,6 +2483,7 @@ aide.liaisons.modifier.-numero: "number (empty: cleared)"
 aide.liaisons.modifier.-type_conducteur: "wire type"
 aide.liaisons.interruptions: "interruption point navigator: name, page, potential, cross-references"
 aide.liaisons.lister: "connections with effective number, colour and cross-section"
+aide.liaisons.lister.-arbre: "tree view: by structure, then by device, each connection under its source and under its target"
 aide.liaisons.dessiner: "connection line drawn between two connection points (aligned or not)"
 aide.liaisons.dessiner.-coude: "bend of the line (repeatable, from the first end to the second)"
 aide.liaisons.definir: "connection definition point: number, colour, cross-section, type, pair, external"

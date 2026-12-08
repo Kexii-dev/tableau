@@ -32,6 +32,14 @@ date or outdated (the macro in the profile has changed since). Right-click an in
 
 "Update macros" updates all the outdated insertions.
 
+**Placeholder objects on the page.** A window or symbol macro whose macro has value sets or variables shows a green
+**anchor** on its page, above and to the left of its insertion point, like EPLAN's placeholder object. A click on the
+anchor **selects the associated objects** (those the macro placed that are still there); a double-click opens
+"Variant and value set…" to **assign another value set**; the right-click also offers "Update" and "Detach…" (the
+anchor goes, the content stays). The anchor is an editing object: it is neither printed nor exported, and
+**View › Placeholder objects** hides or shows it (like EPLAN's placeholder object layer). On the command line:
+`tableau macro inserees … --remplacements`.
+
 ## Creating a macro {#creer-une-macro}
 
 1. **Insert › Macro box** (<kbd>K</kbd>): click two corners around the schematic to be reused, then the insertion

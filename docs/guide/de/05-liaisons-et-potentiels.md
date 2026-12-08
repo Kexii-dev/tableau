@@ -68,6 +68,11 @@ alternativer Querschnitt und Leitertyp werden auf **alle** Definitionspunkte der
 ihren ersten Abschnitt gesetzt. Eine hier eingegebene Nummer wird manuell: Die Neunummerierung behält sie. Ein Punkt
 auf einem Abschnitt, den mehrere Verbindungen teilen (Abzweig), gilt für alle, wie in der Zeichnung.
 
+Die Schaltfläche **Baum** des Navigators ordnet die Verbindungen wie EPLAN: nach Struktur (`=A1+S01`), dann nach
+Betriebsmittel, jede Verbindung unter **ihrer Quelle und unter ihrem Ziel** (nur einmal, wenn beide Enden am selben
+Betriebsmittel liegen). Filter, Klick (zur Grafik), Doppelklick und Rechtsklick wirken wie in der Liste; **Liste**
+kehrt zur Spaltenansicht zurück. In der Befehlszeile: `tableau liaisons lister … --arbre`.
+
 ## Verbindungen nummerieren {#numeroter-les-liaisons}
 
 **Projekt › Verbindungen nummerieren…** vergibt die Nummern nach dem Format des Profils (pro Anschluss, pro Potenzial,
