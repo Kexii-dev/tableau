@@ -686,7 +686,7 @@ const T = {
     a_symbole_boite: "Symbole dans la boîte…", a_representation_noeud: "Représentation du nœud…", a_ordre_noeud: "Ordre de câblage suivant",
     a_cle_interruption: "Renommer l'interruption…", a_modifier_texte: "Modifier le texte…", a_style_trait: "Trait…", a_ouvrir_lien: "Ouvrir le lien",
     a_modifier_point: "Renommer le point…", a_connexion_externe: "Connexion externe", a_source_etoile: "Source d'étoile", a_tous_renvois: "Afficher tous les renvois", a_ouvrir_cable: "Ouvrir le câble",
-    a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…",
+    a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…", a_generer_cables: "Générer les câbles…", a_supprimer_cables_auto: "Supprimer les câbles automatiques…", generer_cables_titre: "Générer les câbles", generer_pages: "Pages (vide : tout le projet) :", generer_pages_aide: "Noms séparés par des virgules ; seules les connexions qui changent de lieu de montage (+S01 → +FELD) sont câblées", generer_article: "Article (vide : choisi) :", generer_completer: "Seulement compléter les câbles existants", cables_generes: "{c} câble(s) créé(s), {k} complété(s), {l} connexion(s) laissée(s)", cables_laisses: "Laissées : {l}", supprimer_cables_auto_texte: "Supprimer les {n} câble(s) générés automatiquement ({l}) ? Les câbles manuels restent.", aucun_cable_auto: "Aucun câble généré automatiquement", cables_auto_supprimes: "{n} câble(s) automatique(s) supprimé(s)", section_alternative: "Section alternative (14 AWG) :", section_alternative_info: "alt. {s}", cable_automatique: "Généré automatiquement", cable_automatique_info: "automatique",
     a_voir_implantation: "Voir dans l'implantation", a_voir_schema: "Voir dans le schéma", a_accessoires_proposes: "Accessoires proposés…",
     a_dimensions_objet: "Dimensions…", a_article_objet: "Changer l'article…", a_accessoire_rail: "Accessoire de rail…", a_potentiel_proprietes: "Propriétés du potentiel…",
     a_surligner_potentiel: "Surligner le potentiel", a_potentiel_navigateur: "Ouvrir dans le navigateur des potentiels",
@@ -1384,7 +1384,7 @@ const T = {
     a_symbole_boite: "Symbol in die Black Box…", a_representation_noeud: "Darstellung des Knotens…", a_ordre_noeud: "Nächste Verbindungsreihenfolge",
     a_cle_interruption: "Unterbrechungspunkt umbenennen…", a_modifier_texte: "Text bearbeiten…", a_style_trait: "Linie…", a_ouvrir_lien: "Link öffnen",
     a_modifier_point: "Anschlusspunkt umbenennen…", a_connexion_externe: "Externe Verbindung", a_source_etoile: "Sternquelle", a_tous_renvois: "Alle Querverweise anzeigen", a_ouvrir_cable: "Kabel öffnen",
-    a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…",
+    a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…", a_generer_cables: "Kabel automatisch erzeugen…", a_supprimer_cables_auto: "Automatisch erzeugte Kabel löschen…", generer_cables_titre: "Kabel automatisch erzeugen", generer_pages: "Seiten (leer: ganzes Projekt):", generer_pages_aide: "Namen durch Kommas getrennt; nur Verbindungen, die den Einbauort wechseln (+S01 → +FELD), werden verkabelt", generer_article: "Artikel (leer: ausgewählt):", generer_completer: "Nur vorhandene Kabel vervollständigen", cables_generes: "{c} Kabel erzeugt, {k} vervollständigt, {l} Verbindung(en) ausgelassen", cables_laisses: "Ausgelassen: {l}", supprimer_cables_auto_texte: "Die {n} automatisch erzeugten Kabel ({l}) löschen? Manuelle Kabel bleiben.", aucun_cable_auto: "Kein automatisch erzeugtes Kabel", cables_auto_supprimes: "{n} automatische(s) Kabel gelöscht", section_alternative: "Alternativer Querschnitt (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatisch erzeugt", cable_automatique_info: "automatisch",
     a_voir_implantation: "Im Montageaufbau zeigen", a_voir_schema: "Im Schaltplan zeigen", a_accessoires_proposes: "Vorgeschlagenes Zubehör…",
     a_dimensions_objet: "Abmessungen…", a_article_objet: "Artikel tauschen…", a_accessoire_rail: "Schienenzubehör…", a_potentiel_proprietes: "Potenzialeigenschaften…",
     a_surligner_potentiel: "Potenzial hervorheben", a_potentiel_navigateur: "Im Potenzial-Navigator öffnen",
@@ -2079,7 +2079,7 @@ const T = {
     a_symbole_boite: "Symbol in the black box…", a_representation_noeud: "Node representation…", a_ordre_noeud: "Next wiring order",
     a_cle_interruption: "Rename interruption point…", a_modifier_texte: "Edit text…", a_style_trait: "Line…", a_ouvrir_lien: "Open link",
     a_modifier_point: "Rename connection point…", a_connexion_externe: "External connection", a_source_etoile: "Star source", a_tous_renvois: "Display all cross-references", a_ouvrir_cable: "Open cable",
-    a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…",
+    a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…", a_generer_cables: "Generate cables…", a_supprimer_cables_auto: "Delete automatic cables…", generer_cables_titre: "Generate cables", generer_pages: "Pages (empty: whole project):", generer_pages_aide: "Names separated by commas; only connections that change mounting location (+S01 → +FELD) are cabled", generer_article: "Part (empty: selected):", generer_completer: "Only complete existing cables", cables_generes: "{c} cable(s) created, {k} completed, {l} connection(s) left out", cables_laisses: "Left out: {l}", supprimer_cables_auto_texte: "Delete the {n} automatically generated cable(s) ({l})? Manual cables stay.", aucun_cable_auto: "No automatically generated cable", cables_auto_supprimes: "{n} automatic cable(s) deleted", section_alternative: "Alternative cross-section (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatically generated", cable_automatique_info: "automatic",
     a_voir_implantation: "Show in the panel layout", a_voir_schema: "Show in the schematic", a_accessoires_proposes: "Suggested accessories…",
     a_dimensions_objet: "Size…", a_article_objet: "Change part…", a_accessoire_rail: "Rail accessory…", a_potentiel_proprietes: "Potential properties…",
     a_surligner_potentiel: "Highlight potential", a_potentiel_navigateur: "Open in the potential navigator",
@@ -2384,6 +2384,9 @@ const ACTIONS = {
                          faire: () => (pageImplantation() ? choisirPage(pageImplantation().id) : nouvellePage({ type: "implantation" })) },
   numeroter_reperes: { cle: "a_numeroter_reperes", ecriture: true, ...SANS_PROJET, faire: () => numeroterReperes() },
   numeroter_liaisons: { cle: "a_numeroter_liaisons", ecriture: true, ...SANS_PROJET, faire: () => numeroterLiaisons() },
+  // Câbles automatiques (« Kabel automatisch erzeugen », « Automatisch erzeugte Kabel löschen » d'EPLAN).
+  generer_cables: { cle: "a_generer_cables", ecriture: true, ...SANS_PROJET, faire: () => genererCables() },
+  supprimer_cables_auto: { cle: "a_supprimer_cables_auto", ecriture: true, ...SANS_PROJET, faire: () => supprimerCablesAuto() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
   renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
@@ -2688,7 +2691,8 @@ const MENUS = [
                                      "outil_trace"], ...IMPLANTATION }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
-    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+    "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "|", "generer_cables", "supprimer_cables_auto", "|",
+    "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
@@ -9787,7 +9791,9 @@ async function afficherCable() {
                                   c.pe_multiples ? t("pe_multiples") : null,
                                   c.appareils_raccordes ? t("raccordes_info") : null,
                                   c.entree ? t("entree_info", { e: c.entree }) : null,
-                                  c.longueur_exterieure ? t("exterieure_info", { l: c.longueur_exterieure }) : null]
+                                  c.longueur_exterieure ? t("exterieure_info", { l: c.longueur_exterieure }) : null,
+                                  c.section_alternative ? t("section_alternative_info", { s: c.section_alternative.texte }) : null,
+                                  c.automatique ? t("cable_automatique_info") : null]
     .filter(Boolean).join(" · ");
   etat.cableDonnees = c;
   etat.cableBlindages = c.conducteurs.filter((x) => x.type === "blindage").map((x) => x.designation);
@@ -9815,7 +9821,7 @@ async function afficherCable() {
     const li = document.createElement("li");
     li.innerHTML = `<span class="cond"></span><span class="role"></span><span class="lien"></span>`;
     li.firstChild.textContent = x.designation;
-    li.firstChild.title = [x.type, x.section ? `${x.section} mm²` : null, x.debut || x.fin ? `${t("brochage")} ${[x.debut, x.fin].filter(Boolean).join(" → ")}` : null,
+    li.firstChild.title = [x.type, x.section ? `${x.section} mm²` : null, x.section_alternative?.texte ?? null, x.debut || x.fin ? `${t("brochage")} ${[x.debut, x.fin].filter(Boolean).join(" → ")}` : null,
                            x.paire ? t("paire_conducteur", { p: x.paire }) : null, x.blinde_par ? t("sous_blindage", { b: x.blinde_par }) : null,
                            x.type === "blindage" ? t(x.exterieur ? "blindage_exterieur" : "blindage_de_paire") : null]
       .filter(Boolean).join(" · ");
@@ -9901,10 +9907,24 @@ async function reglerCable() {
     { nom: "pe", libelle: t("pe_multiples"), type: "case", valeur: !!c.pe_multiples },
     { nom: "raccordes", libelle: t("raccordes"), type: "case", valeur: !!c.appareils_raccordes },
     { nom: "entree", libelle: t("entree_armoire"), valeur: c.entree || "", aide: t("aide_entree") },
-    { nom: "exterieure", libelle: t("longueur_exterieure"), type: "nombre", valeur: c.longueur_exterieure ?? "" }] });
+    { nom: "exterieure", libelle: t("longueur_exterieure"), type: "nombre", valeur: c.longueur_exterieure ?? "" },
+    { nom: "section_alt", libelle: t("section_alternative"), valeur: c.section_alternative?.texte ?? "" },
+    ...(c.automatique ? [{ nom: "automatique", libelle: t("cable_automatique"), type: "case", valeur: true }] : []),
+    ...c.conducteurs.filter((x) => x.type === "conducteur").map((x) => ({ nom: `alt_${x.id}`, libelle: `${x.designation} — ${t("section_alternative")}`,
+                                                                       valeur: x.section_alternative?.texte ?? "" }))] });
   if (v === null) return;
-  await ecrire(`/appareils/${etat.cable}/cable`, "PATCH", { pe_multiples: v.pe, appareils_raccordes: v.raccordes, entree: v.entree || null,
-                                                            longueur_exterieure: v.exterieure ? v.exterieure.replace(",", ".") : null });
+  // Réglages du câble et sections alternatives des conducteurs : un seul geste, une seule opération à annuler.
+  await enOperation(null, async () => {
+    const ok = await ecrire(`/appareils/${etat.cable}/cable`, "PATCH", {
+      pe_multiples: v.pe, appareils_raccordes: v.raccordes, entree: v.entree || null,
+      longueur_exterieure: v.exterieure ? v.exterieure.replace(",", ".") : null, section_alternative: v.section_alt || null,
+      ...(c.automatique ? { automatique: !!v.automatique } : {}) });
+    if (!ok) return;
+    for (const x of c.conducteurs.filter((x) => x.type === "conducteur")) {
+      const avant = x.section_alternative?.texte ?? "", apres = v[`alt_${x.id}`] ?? "";
+      if (apres !== avant) await ecrire(`/conducteurs/${x.id}`, "PATCH", { section_alternative: apres || null });
+    }
+  }, true);
 }
 
 // « Artikel erzeugen » d'EPLAN : l'article de câble confectionné tiré du câble du schéma (fiches, brochage), en YAML,
@@ -9947,6 +9967,34 @@ async function changerArticleCable() {
     .map((x) => [x.designation, v[x.id]]));
   const r = await ecrire(`/appareils/${etat.cable}/changer_article`, "POST", { article: choix.article, correspondances });
   if (r) message(() => texteRapportArticle(r));
+}
+
+// « Kabel automatisch erzeugen » d'EPLAN : génère, numérote et choisit l'article des câbles des connexions qui changent
+// de lieu de montage (pages données, sinon tout le projet) ; trait posé et conducteurs affectés. Annulable d'un coup.
+async function genererCables() {
+  if (!etat.projet) return;
+  const v = await saisir({ titre: t("generer_cables_titre"), champs: [
+    { nom: "pages", libelle: t("generer_pages"), aide: t("generer_pages_aide") },
+    { nom: "article", libelle: t("generer_article"), articles: true },
+    { nom: "completer", libelle: t("generer_completer"), type: "case", valeur: false }] });
+  if (v === null) return;
+  const corps = { seulement_completer: !!v.completer };
+  if (v.pages) corps.pages = v.pages.split(",").map((x) => x.trim()).filter(Boolean);
+  if (v.article) corps.article = v.article;
+  const r = await ecrire(`/projets/${etat.projet}/generer-cables`, "POST", corps);
+  if (r) message(() => t("cables_generes", { c: r.crees.length, k: r.completes.length, l: r.laissees.length })
+    + (r.laissees.length ? " · " + t("cables_laisses", { l: r.laissees.map((x) => `${x.connexion} (${x.raison})`).join(" ; ") }) : ""));
+}
+
+// « Automatisch erzeugte Kabel löschen » d'EPLAN : les câbles générés (marqués automatiques) sont retirés, traits compris.
+async function supprimerCablesAuto() {
+  if (!etat.projet) return;
+  let cables;
+  try { cables = (await api(`/projets/${etat.projet}/cables`)).filter((c) => c.automatique); } catch (e) { message(e.message, true); return; }
+  if (!cables.length) { message(() => t("aucun_cable_auto")); return; }
+  if (!(await confirmer(t("supprimer_cables_auto_texte", { n: cables.length, l: cables.map((c) => c.repere).join(", ") }), t("supprimer")))) return;
+  const r = await ecrire(`/projets/${etat.projet}/supprimer-cables-automatiques`, "POST", {});
+  if (r) message(() => t("cables_auto_supprimes", { n: r.supprimes.length }));
 }
 
 async function affecterCable() {

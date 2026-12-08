@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : câbles, blindages, faisceaux et topologie
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B6 (câbles automatiques, section alternative) le 2026-12-09.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 32 | 19 | 39 | 22 | 1 | 0 | 8 | 50 | 113 |
+| 33 | 26 | 31 | 22 | 1 | 0 | 7 | 50 | 113 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -17,16 +17,15 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-09-005 | Câble sur une liaison unifilaire | non vérifié | ? |  | pages unifilaires faites ; trait de câble sur une liaison unifilaire non vérifié dans le code |
 | E-09-007 | Câbles hybrides (fibre, tube) | absent | ❌ | C | conducteurs électriques seulement |
 | E-09-009 | Calque, visibilité et renvois des traits de câble | partiel | ◐ | C | calque `CABLES` en DXF ; pas de masquage ni de renvoi entre traits |
-| E-09-011 | Section ou diamètre alternatif (AWG à côté des mm²) | absent | ❌ | B | aucun ; AWG non repris de l'import EDZ (bibliotheque/catalogues.py) |
+| E-09-011 | Section ou diamètre alternatif (AWG à côté des mm²) | partiel | ◐ | B | lot B6 : câble et conducteur (`section_alternative` + unité, `14 AWG`, saisis à la main, rapports `cables` et `conducteurs`) ; manque : le point de définition de liaison (colonne à ajouter, migration) et la reprise AWG de l'import EDZ |
 | E-09-013 | Schéma d'affectation de câbles standards | absent | ❌ | C | aucun |
 | E-09-104 | Articles de câble gardés dans le projet | partiel | ◐ | C | articles lus dans le profil ; le projet les cite par clé |
 | E-09-018 | Blindage lors de la génération automatique | absent | ❌ | C | dépend de E-09-025 |
 | E-09-024 | Raccorder un câble entre deux borniers partiellement câblé | absent | ❌ | C | aucun |
-| E-09-025 | Génération automatique des câbles (générer, numéroter, choisir l'article) | absent | ❌ | B | aucune occurrence ; les câbles se créent un par un |
-| E-09-026 à E-09-030 | Règles, réglages, suppression et conversion des câbles automatiques | absent | ❌ | C | dépend de E-09-025 |
-| E-09-033 | Format du repère de câble par source et cible | absent | ❌ | B | repère selon la syntaxe du standard seulement |
+| E-09-026 à E-09-030 | Règles, réglages, suppression et conversion des câbles automatiques | partiel | ◐ | C | lot B6 : connexions retenues par changement de lieu de montage (pas de propriété « point de connexion de câble »), regroupement entre mêmes appareils, compléter les existants, suppression des câbles automatiques, conversion en manuel ; manque : schéma de réglages, propriétés sur le trait, points de définition de câble, marque sur un trait ajouté à un câble manuel |
+| E-09-033 | Format du repère de câble par source et cible | absent | ❌ | B | repère selon la syntaxe du standard seulement ; **reportée (lot B6)** : un repère `-W=A1+O1-X1/=A1+O1-M1` sort de la syntaxe de repère du standard (structure + identifiant lu par `reperage.lire`, unicité, numérotation) ; décision à prendre sur le modèle du repère (sous-câbles, crochets) et métier (BKW numérote les câbles W1, W2…) |
 | E-09-034 | Ordre de numérotation des câbles | partiel | ◐ | C | ordre page / structure / lecture du standard |
-| E-09-036 | Choix automatique de l'article de câble | absent | ❌ | C | aucun |
+| E-09-036 | Choix automatique de l'article de câble | partiel | ◐ | C | lot B6, dans la génération : le plus petit article de câble du profil qui a assez de conducteurs (PE, section) ; manque : tension, conducteurs de réserve, commande séparée sur des câbles existants |
 | E-09-037 | Liste de présélection et conducteurs de réserve | absent | ❌ | C | aucune |
 | E-09-039 | Règles de source et cible par identifiant | partiel | ◐ | C | non comparées une à une avec la règle d'EPLAN |
 | E-09-042 | Câble qui reprend les bouts d'une connexion | partiel | ◐ | C | réglage absent |
@@ -38,7 +37,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-09-052 | Symboles des points de définition, couleur de ligne | partiel | ◐ | C | symboles du profil ; pas de choix par onglet |
 | E-09-056 | Générer les schémas d'affectation de câbles | absent | ❌ | C | dépend de E-09-013 |
 | E-09-057 | Texte de gravure tiré des bouts du câble | partiel | ◐ | C | étiquettes par gabarit (collection `extremites` des liaisons) ; rien de propre aux câbles |
-| E-09-058 | Réseau de chemins sur une page de topologie | absent | ❌ | B | absent ; restes.md « Réseau de topologie entre les armoires », 5 j et plus |
+| E-09-058 | Réseau de chemins sur une page de topologie | absent | ❌ | B | absent ; restes.md « Réseau de topologie entre les armoires », 5 j et plus ; **reportée (lot B6)** : plus d'une demi-journée (5 j et plus), à faire comme lot à part |
 | E-09-059 | Image de fond sous le réseau | partiel | ◐ | C | import DXF sur toute page (inventaire-eplan.md § 9) |
 | E-09-060 à E-09-063 | Chemins, points de routage, chemin vers le point le plus proche, points de structure | absent | ❌ | C | dépend de E-09-058 |
 | E-09-064 | Fonctions de topologie (bouts de route) | absent | ❌ | C | dépend de E-09-058 |
@@ -49,15 +48,15 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-09-068 | Dénivelé entre réseaux | absent | ❌ | C | aucun |
 | E-09-069 | Type de chemin (tube, goulotte, chemin de câbles) | partiel | ◐ | C | goulottes et porteurs dans l'armoire (db/depot_routage.py) |
 | E-09-070 | Épissures dans la topologie | absent | ❌ | C | aucune |
-| E-09-071 | Connexions routées | partiel | ◐ | B | routage 3D des fils et câbles dans l'armoire (db/depot_routage.py `router`) ; pas de réseau entre armoires |
-| E-09-072 | Commande « Router » | partiel | ◐ | B | `router`, `router_de_nouveau` dans l'armoire |
+| E-09-071 | Connexions routées | partiel | ◐ | B | routage 3D des fils et câbles dans l'armoire (db/depot_routage.py `router`) ; pas de réseau entre armoires ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
+| E-09-072 | Commande « Router » | partiel | ◐ | B | `router`, `router_de_nouveau` dans l'armoire ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
 | E-09-073 | Démarches schéma d'abord / topologie d'abord | absent | ❌ | C | dépend de E-09-058 |
 | E-09-074 | Routage protégé | partiel | ◐ | C | tracé imposé ou figé (`imposer_trace`, db/depot_routage.py) |
 | E-09-075 | Réglages de routage du projet | partiel | ◐ | C | `standard/routage.yaml` |
 | E-09-076 | Filtre de connexions sur un chemin | absent | ❌ | C | aucun |
 | E-09-077 | Changer une route à la main | partiel | ◐ | C | `imposer_trace` |
-| E-09-078 | Longueur de connexion tirée du réseau | partiel | ◐ | B | longueurs dans l'armoire (`longueur_m`, `longueur_proposee`) ; longueur extérieure saisie (restes.md) |
-| E-09-079 | Longueur de câble et chemin commun | partiel | ◐ | B | `proposer_longueur` dans l'armoire |
+| E-09-078 | Longueur de connexion tirée du réseau | partiel | ◐ | B | longueurs dans l'armoire (`longueur_m`, `longueur_proposee`) ; longueur extérieure saisie (restes.md) ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
+| E-09-079 | Longueur de câble et chemin commun | partiel | ◐ | B | `proposer_longueur` dans l'armoire ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
 | E-09-080 | Longueur de commande du matériel de chemin | absent | ❌ | C | aucune |
 | E-09-081 | Taux de remplissage | partiel | ◐ | C | goulottes de l'armoire (`implantation.remplissage`, regles.py) ; pas de chemins de topologie |
 | E-09-082 | Rapports de topologie | partiel | ◐ | C | collection `fils_routes` (exports/contexte.py) |
@@ -84,6 +83,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-09-021 : Réaffecter tout (« Affecter » (tout) (guide 06))
 - E-09-022 : Affecter en gardant l'existant (« Affecter » (conducteurs libres seulement), rôle et couleur respectés)
 - E-09-023 : Choisir un câble, conducteur ou blindage existant (outil Câble depuis le navigateur, `echanger_conducteurs`)
+- E-09-025 : Génération automatique des câbles : générer, numéroter, choisir l'article (lot B6, `depot_cables_auto.generer_cables` ; **Projet › Générer les câbles…**, `tableau cable generer`, `POST /projets/{id}/generer-cables` ; connexions qui changent de lieu de montage ou choisies, un câble par paire d'appareils, trait posé et conducteurs affectés)
 - E-09-031 : Numéroter les câbles (numérotation des repères, type « câbles » (inventaire-eplan.md § 4))
 - E-09-032 : Aperçu du résultat (simulation de la numérotation (aperçu avant application))
 - E-09-035 : Choix manuel de l'article de câble (changement d'article (navigateur de câbles))

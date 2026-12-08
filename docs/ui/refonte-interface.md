@@ -107,7 +107,8 @@ Symbole… (`inserer_symbole`) · Centre d'insertion… (`centre_insertion`) · 
 (`#macros`).
 
 **Projet** — Structures… (`#structures`) · Révisions… (`#revisions`) · Rapports… (`#rapports`) · — · Numéroter les
-repères (`#numeroter-reperes`) · Numéroter les liaisons (`#numeroter-liaisons`) · Router les fils (`#im-router`) ·
+repères (`#numeroter-reperes`) · Numéroter les liaisons (`#numeroter-liaisons`) · — · Générer les câbles… ·
+Supprimer les câbles automatiques… (`generer_cables`, `supprimer_cables_auto`, lot B6) · — · Router les fils (`#im-router`) ·
 — · Propriétés du projet…
 
 **Outils** — Contrôles et schéma de vérification (`#choix-controle`) · Traduire (`#traduire`) · Comparer des
