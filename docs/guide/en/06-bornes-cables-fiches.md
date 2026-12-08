@@ -87,11 +87,31 @@ conductors and their connections, assignment order, and the buttons:
 - "Assign": redo the assignment (only the free conductors, or everything);
 - "Change part": another cable, keeping the assignments that are still possible;
 - "Shield": click two points to draw the shield and its connection point;
-- "Settings…": multiple PE, entry into the enclosure, length outside the enclosure;
+- "Settings…": multiple PE, entry into the enclosure, length outside the enclosure, **alternative cross-section**
+  (`14 AWG`, `250 kcmil`, beside the mm²; also for each conductor), "Automatically generated" box;
 - "Create part…": a part for a prefabricated cable, written to the profile.
 
 **Window › Navigators › Cable navigator** lists the cables of the project, with their conductors and the pages
 they pass through.
+
+### Automatic cables {#cables-automatiques}
+
+**Project › Generate cables…** cables in one go the connections that **change mounting location** (from an enclosure
+`+S01` to the field `+FELD`), on the given pages or in the whole project:
+
+- the connections between the same two devices go into **one cable**; an existing cable between them with enough free
+  conductors is completed (box "Only complete existing cables": nothing is created);
+- the **part** is the one given, otherwise the smallest cable of the profile with enough conductors (green-yellow for
+  PE, sufficient cross-section; a cable without PE when no connection is PE);
+- the cable takes the next free tag (`-W3`) in the structure of the page, an oblique **definition line** is drawn
+  across its connections and the conductors are assigned;
+- a connection that no line can cut alone (segment shared with other connections, too short) is left out: the message
+  names it, place that cable by hand.
+
+Generated cables are marked **automatic**. **Project › Delete automatic cables…** removes them (lines and conductors
+included) to run the generation again differently; a cable whose "Automatically generated" box is cleared in its
+settings becomes manual and stays. Everything is undone in one step (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). Command line:
+`tableau cable generer` and `tableau cable supprimer-automatiques`.
 
 ## Plugs (connectors) {#fiches-connecteurs}
 

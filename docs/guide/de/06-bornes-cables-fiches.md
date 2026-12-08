@@ -91,11 +91,32 @@ Anschlüsse, Zuordnungsreihenfolge und die Schaltflächen:
 - «Zuordnen»: die Zuordnung neu ausführen (nur freie Adern oder alle);
 - «Artikel tauschen»: ein anderes Kabel, wobei mögliche Zuordnungen erhalten bleiben;
 - «Schirm»: zwei Punkte klicken, um den Schirm und seinen Schirmanschluss zu zeichnen;
-- «Einstellungen…»: mehrere PE, Eintritt in den Schaltschrank, Länge ausserhalb des Schaltschranks;
+- «Einstellungen…»: mehrere PE, Eintritt in den Schaltschrank, Länge ausserhalb des Schaltschranks, **alternativer
+  Querschnitt** (`14 AWG`, `250 kcmil`, neben den mm²; auch für jede Ader), Kästchen «Automatisch erzeugt»;
 - «Artikel erzeugen…»: ein konfektionierter Kabelartikel, der ins Profil geschrieben wird.
 
 **Fenster › Navigatoren › Kabel-Navigator** listet die Kabel des Projekts mit ihren Adern und den Seiten auf, über
 die sie laufen.
+
+### Automatisch erzeugte Kabel {#cables-automatiques}
+
+**Projekt › Kabel automatisch erzeugen…** verkabelt in einem Durchgang die Verbindungen, die **den Einbauort
+wechseln** (von einem Schaltschrank `+S01` ins Feld `+FELD`), auf den angegebenen Seiten oder im ganzen Projekt:
+
+- die Verbindungen zwischen denselben zwei Betriebsmitteln kommen in **ein Kabel**; ein vorhandenes Kabel zwischen
+  ihnen mit genug freien Adern wird vervollständigt (Kästchen «Nur vorhandene Kabel vervollständigen»: es wird nichts
+  erzeugt);
+- der **Artikel** ist der angegebene, sonst das kleinste Kabel des Profils mit genug Adern (grün-gelb für PE,
+  ausreichender Querschnitt; ein Kabel ohne PE, wenn keine Verbindung PE ist);
+- das Kabel erhält das nächste freie Kennzeichen (`-W3`) in der Struktur der Seite, eine schräge **Kabeldefinitionslinie**
+  wird quer über seine Verbindungen gezeichnet und die Adern werden zugeordnet;
+- eine Verbindung, die keine Linie allein schneiden kann (mit anderen Verbindungen geteiltes oder zu kurzes Segment),
+  wird ausgelassen: die Meldung nennt sie, setzen Sie dieses Kabel von Hand.
+
+Erzeugte Kabel sind als **automatisch** markiert. **Projekt › Automatisch erzeugte Kabel löschen…** entfernt sie (mit
+Linien und Adern), um die Erzeugung anders neu zu starten; ein Kabel, bei dem man in den Einstellungen «Automatisch
+erzeugt» abwählt, wird manuell und bleibt. Alles wird in einem Schritt rückgängig gemacht (<kbd>Ctrl</kbd>+<kbd>Z</kbd>).
+Befehlszeile: `tableau cable generer` und `tableau cable supprimer-automatiques`.
 
 ## Stecker (Steckverbinder) {#fiches-connecteurs}
 

@@ -88,11 +88,32 @@ conducteurs et leurs connexions, ordre d'affectation, et les boutons :
 - « Affecter » : refaire l'affectation (seulement les conducteurs libres, ou tout) ;
 - « Changer l'article » : un autre câble, en gardant les affectations possibles ;
 - « Blindage » : cliquer deux points pour dessiner le blindage et son point de raccordement ;
-- « Réglages… » : PE multiples, entrée dans l'armoire, longueur hors de l'armoire ;
+- « Réglages… » : PE multiples, entrée dans l'armoire, longueur hors de l'armoire, **section alternative** (`14 AWG`,
+  `250 kcmil`, à côté des mm² ; aussi pour chaque conducteur), case « Généré automatiquement » ;
 - « Créer l'article… » : un article de câble confectionné, écrit dans le profil.
 
 **Fenêtre › Navigateurs › Navigateur de câbles** liste les câbles du projet, avec leurs conducteurs et les pages
 où ils passent.
+
+### Câbles automatiques
+
+**Projet › Générer les câbles…** (« Kabel automatisch erzeugen » d'EPLAN) câble en une fois les connexions qui
+**changent de lieu de montage** (d'une armoire `+S01` vers le terrain `+FELD`), sur les pages données ou dans tout le
+projet :
+
+- les connexions entre les deux mêmes appareils vont dans **un seul câble** ; un câble existant entre eux qui a assez de
+  conducteurs libres est complété (case « Seulement compléter les câbles existants » : rien n'est créé) ;
+- l'**article** est celui donné, sinon le plus petit câble du profil qui a assez de conducteurs (vert-jaune pour le PE,
+  section suffisante ; un câble sans PE quand aucune connexion n'est PE) ;
+- le câble prend le prochain repère libre (`-W3`) dans la structure de la page, un **trait** oblique est tracé en
+  travers de ses connexions et les conducteurs sont affectés ;
+- une connexion qu'aucun trait ne peut couper seule (segment partagé avec d'autres connexions, trop court) est laissée :
+  le message la nomme, posez ce câble à la main.
+
+Les câbles générés sont marqués **automatiques**. **Projet › Supprimer les câbles automatiques…** les retire (traits et
+conducteurs compris) pour relancer la génération autrement ; un câble dont on décoche « Généré automatiquement » dans
+ses réglages devient manuel et reste. Tout s'annule d'un coup (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). En ligne de commande :
+`tableau cable generer` et `tableau cable supprimer-automatiques`.
 
 ## Fiches (connecteurs)
 

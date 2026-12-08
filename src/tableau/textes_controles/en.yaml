@@ -187,6 +187,9 @@ cable.confection: "plug {x} ({x2}) of the assembled cable missing"
 cable.double.connexion_coupee: "connection cut by {repere} and {repere2}"
 cable.double.connexion_portee: "connection carried by two conductors ({cable}:{conducteur}, {designation})"
 cable.entree: 'cable entry {entree} missing from the layout'
+cable.generation.aucun_article: 'no cable part of the profile has enough conductors: give the part'
+cable.generation.aucun_existant: no existing cable between these devices has enough free conductors
+cable.generation.sans_trait: 'no cable definition line can cut this connection alone (shared or too short segment): place the cable by hand'
 cable.hors_cable: "conductor {designation} assigned to a connection the cable does not cut"
 cable.non_affecte: "connection of cable {repere} without conductor: assign ({nombre} free conductor(s))"
 cable.orpheline: "conductor {designation} assigned to connection {texte}, which no longer exists (ends changed or deleted): unassign or reassign it"
@@ -762,6 +765,8 @@ refus.cables.poser_blindage.2: '{repere} ({nom}) is not the shield of a cable'
 refus.cables.poser_cable: '{repere} does not belong to the page''s project'
 refus.cables.regler_blindage_fonction: '{repere} ({nom}) is not the shield of a cable'
 refus.cables.verifier_longueur: 'invalid cable length: {valeur!r} (in m)'
+refus.cables.conducteur_attendu: '{repere} is not a cable conductor'
+refus.cables.section_alternative: 'unreadable alternative cross-section: {valeur!r} (examples: 14 AWG, 250 kcmil, 1/0 AWG, 0.8 mm)'
 refus.cables.verifier_ordre: 'assignment order: {liste}'
 refus.cables.verifier_raccord: 'shield connection: {liste} or none'
 refus.cables.verifier_raccord.2: 'shield point direction: {liste}'
@@ -1291,6 +1296,7 @@ api.repere_structure: 'repere: structure identifier expected (example: =A1+S01)'
 api.un_repere_structure: 'a single structure identifier expected: {repere!r}'
 api.reference: 'reference: required'
 api.points_ab: 'a, b: connection point identifiers expected'
+api.connexions_paires: 'connexions: list of [from, to] pairs expected'
 api.a_b_de_vers: 'a and b, or de and vers, expected'
 api.avec: 'avec: id of the second conductor expected'
 api.femelle: 'femelle expected (id of the female plug)'
@@ -1749,6 +1755,14 @@ cli.cable.regler.non_admis: not allowed
 cli.cable.regler.entree: ; entry {entree}
 cli.cable.regler.exterieure: ; {m} m outside the enclosure
 cli.cable.regler.raccordes: ; source and target without the pins
+cli.cable.regler.conducteur: '{repere}: alternative cross-section {section}'
+cli.cable.regler.section_alternative: '; alternative cross-section {section}'
+cli.cable.regler.automatique: '; automatically generated'
+cli.cable.generer.cree: '{repere} created ({article}): {n} connection(s), line on {pages}'
+cli.cable.generer.complete: '{repere} completed: {n} connection(s)'
+cli.cable.generer.laissee: '{connexion} left out: {raison}'
+cli.cable.generer.rien: no connection to cable
+cli.cable.supprimer_automatiques: '{n} automatic cable(s) deleted: {liste}'
 cli.cable.article.dans_profil: '--dans-profil: without --simuler or --sortie (the file is articles-crees.yaml of the profile)'
 cli.cable.article.article: 'part {cle}: {fiches} plug(s), {conducteurs} conductor(s)'
 cli.cable.article.recharge: 'written: {fichier}; profile library reloaded ({chargement})'
@@ -2314,6 +2328,15 @@ aide.cable.regler.-longueur_exterieure: "field cable: length outside the enclosu
 aide.cable.regler.-raccordes: "Use connected devices as source and target: source and target without the pins"
 aide.cable.regler.-blindage: "set this shield of the cable (SH): --externe, --raccordes"
 aide.cable.regler.-externe: "shield: external representation type (with --blindage)"
+aide.cable.regler.-section_alternative: "alternative cross-section or diameter (14 AWG, 250 kcmil; empty: cleared)"
+aide.cable.regler.-automatique: "automatically generated cable (no: converted to a manual cable)"
+aide.cable.regler.-conducteur: "set this conductor of the cable (BK, 3): --section-alternative"
+aide.cable.generer: "generate cables automatically: generate, number the cables and select their part"
+aide.cable.generer.-pages: "pages (names separated by commas; default: whole project)"
+aide.cable.generer.-connexion: "chosen connection (designations -X1:1 -B1:1), whatever its mounting location; repeatable"
+aide.cable.generer.-article: "imposed cable part (default: the smallest that fits)"
+aide.cable.generer.-seulement_completer: "only complete existing cables, create none"
+aide.cable.supprimer-automatiques: "delete automatically generated cables (manual ones stay)"
 aide.cable.article: "Create part: assembled cable part derived from the cable of the schematic"
 aide.cable.article.-dossier: "profile folder on disk (the part is written there, to be loaded afterwards)"
 aide.cable.article.-dans_profil: "in the profile folder kept at loading, then library reloaded (right bibliotheque.ecrire)"
