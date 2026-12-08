@@ -33,6 +33,14 @@ ob sie aktuell oder veraltet ist (das Makro im Profil hat sich seither geändert
 
 «Makros aktualisieren» aktualisiert alle veralteten Einfügungen.
 
+**Platzhalterobjekte auf der Seite.** Ein Fenster- oder Symbolmakro, dessen Makro Wertesätze oder Variablen hat, zeigt
+auf seiner Seite einen grünen **Anker** links oberhalb seines Einfügepunkts, wie das Platzhalterobjekt von EPLAN. Ein
+Klick auf den Anker **wählt die zugehörigen Objekte aus** (die vom Makro platzierten, die noch vorhanden sind); ein
+Doppelklick öffnet «Variante und Wertesatz…», um ihm **einen anderen Wertesatz zuzuweisen**; der Rechtsklick bietet
+auch «Aktualisieren» und «Lösen…» (der Anker verschwindet, der Inhalt bleibt). Der Anker ist ein Bearbeitungsobjekt:
+Er wird weder gedruckt noch exportiert, und **Ansicht › Platzhalterobjekte** blendet ihn aus oder ein (wie die Ebene
+der Platzhalterobjekte von EPLAN). In der Befehlszeile: `tableau macro inserees … --remplacements`.
+
 ## Ein Makro erstellen {#creer-une-macro}
 
 1. **Einfügen › Makrokasten** (<kbd>K</kbd>): Klicken Sie zwei Ecken um den zu übernehmenden Schaltplan, dann den

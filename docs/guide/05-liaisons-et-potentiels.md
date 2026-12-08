@@ -63,6 +63,11 @@ conducteur s'écrivent sur **tous** les points de définition de la connexion ; 
 sur son premier tronçon. Un numéro saisi ici devient manuel : la renumérotation le garde. Un point posé sur un
 tronçon commun à plusieurs connexions (dérivation) vaut pour toutes, comme sur le dessin.
 
+Le bouton **Arbre** du navigateur range les connexions comme EPLAN : par structure (`=A1+S01`), puis par appareil, chaque
+connexion sous **sa source et sous sa cible** (une seule fois si ses deux bouts sont sur le même appareil). Le filtre,
+le clic (aller au graphique), le double-clic et le clic droit y font la même chose que dans la liste ; **Liste** revient
+à la vue en colonnes. En ligne de commande : `tableau liaisons lister … --arbre`.
+
 ## Numéroter les liaisons
 
 **Projet › Numéroter les liaisons…** pose les numéros selon le format du profil (par connexion, par potentiel, par

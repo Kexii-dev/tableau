@@ -5201,12 +5201,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.add_argument("projet")
     x.set_defaults(fn=cmd_page_lister)
-    x = pg.add_parser("dessin", help="poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne)")
+    x = pg.add_parser("dessin", help="poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne ; special : texte spécial)")
     for a in ("profil", "projet", "page", "type"):
         x.add_argument(a)
     x.add_argument("x", type=float)
     x.add_argument("y", type=float)
-    x.add_argument("--texte", help="contenu d'un texte, d'une note ou d'un cadre")
+    x.add_argument("--texte", help="contenu d'un texte, d'une note ou d'un cadre ; source d'un texte spécial (page.numero, page.page_x_sur_n, projet.titre…)")
     x.add_argument("--traduction", action="append", metavar="LANGUE=TEXTE",
                    help="texte dans une autre langue (répétable) : texte multilingue")
     x.add_argument("--largeur", type=float, help="cadre, rectangle, ellipse ; cercle : diamètre")

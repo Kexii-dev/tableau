@@ -1102,6 +1102,7 @@ refus.schemas.modifier_potentiel: 'potential properties: {liste} (unknown: {list
 refus.schemas.modifier_potentiel.2: 'potential {libelle}: no connection on which to place its definition point'
 refus.schemas.modifier_potentiel.3: 'cross-section: number (mm²)'
 refus.schemas.modifier_texte: a {type} object carries no text
+refus.schemas.texte_special: "unknown special text source: '{valeur}' (page.numero, page.page_x_sur_n, projet.titre, projet.<property>, structure.+, revision.indice…)"
 refus.schemas.modifier_texte.2: 'multilingual texts: {{langue: texte}}'
 refus.schemas.modifier_texte.3: a {type} object carries a text
 refus.schemas.orientation: variant {lettre} contradicts the given rotation or mirroring
@@ -2124,8 +2125,8 @@ aide.page.ajouter.-echelle: "scale of a panel layout page: 1:5"
 aide.page.ajouter.-vue: "view of a panel layout page (default: front)"
 aide.page.ajouter.-formulaire: "title page: form of the standard (otherwise the first with `usage: garde`)"
 aide.page.lister: "project pages"
-aide.page.dessin: "place free graphics (text, note, frame, line, rectangle, circle, ellipse, polyline)"
-aide.page.dessin.-texte: "content of a text, a note or a frame"
+aide.page.dessin: "place free graphics (text, note, frame, line, rectangle, circle, ellipse, polyline; special: special text)"
+aide.page.dessin.-texte: "content of a text, a note or a frame; source of a special text (page.numero, page.page_x_sur_n, projet.titre…)"
 aide.page.dessin.-traduction: "text in another language (repeatable): multi-language text"
 aide.page.dessin.-largeur: "frame, rectangle, ellipse; circle: diameter"
 aide.page.dessin.-x2: "line: second point"

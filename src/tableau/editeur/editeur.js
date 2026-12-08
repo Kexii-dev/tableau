@@ -71,7 +71,7 @@ import { compilerRecherche } from "./recherche_insertion.js";
 const T = {
   fr: {
     nouvelle_page: "+ Page", supprimer_page: "Supprimer la page", selection: "Sélection", angle: "Angle", t: "T",
-    interruption: "Interruption", potentiel: "Déf. potentiel", definition_liaison: "Déf. liaison", texte: "Texte",
+    interruption: "Interruption", potentiel: "Déf. potentiel", definition_liaison: "Déf. liaison", texte: "Texte", texte_special: "Texte spécial", aide_texte_special: "Cliquer pour poser un texte spécial (valeur d'une propriété du projet ou de la page)", source_texte_special: "Propriété affichée", texte_special_aide: "Comme le texte spécial d'EPLAN : la valeur est écrite à jour (numéro de page, nombre de pages, titre du projet, révision…), hors du cartouche.", special: "Texte spécial",
     supprimer: "Supprimer", ajuster: "Ajuster", appareils: "Appareils", controles: "Contrôles", potentiels: "Potentiels",
     lecture_seule: "lecture seule", ecriture: "écriture", aucun_projet: "Aucun projet dans la base.",
     numero_page: "Numéro de la page :", nom_page: "Nom de la page :", structure_page: "Structure de la page (=A1+S01) :",
@@ -806,7 +806,7 @@ const T = {
   },
   de: {
     nouvelle_page: "+ Seite", supprimer_page: "Seite löschen", selection: "Auswahl", angle: "Winkel", t: "T",
-    interruption: "Unterbrechung", potentiel: "Potenzialdef.", definition_liaison: "Verbindungsdef.", texte: "Text",
+    interruption: "Unterbrechung", potentiel: "Potenzialdef.", definition_liaison: "Verbindungsdef.", texte: "Text", texte_special: "Sondertext", aide_texte_special: "Klicken, um einen Sondertext zu setzen (Wert einer Projekt- oder Seiteneigenschaft)", source_texte_special: "Angezeigte Eigenschaft", texte_special_aide: "Wie der Sondertext von EPLAN: Der Wert wird aktuell geschrieben (Seitennummer, Seitenanzahl, Projekttitel, Revision…), ausserhalb des Schriftfelds.", special: "Sondertext",
     supprimer: "Löschen", ajuster: "Einpassen", appareils: "Betriebsmittel", controles: "Prüfungen", potentiels: "Potenziale",
     lecture_seule: "nur lesen", ecriture: "schreiben", aucun_projet: "Kein Projekt in der Datenbank.",
     numero_page: "Seitennummer:", nom_page: "Seitenname:", structure_page: "Struktur der Seite (=A1+S01):",
@@ -1537,7 +1537,7 @@ const T = {
   },
   en: {
     nouvelle_page: "+ Page", supprimer_page: "Delete page", selection: "Selection", angle: "Angle", t: "T",
-    interruption: "Interruption point", potentiel: "Potential def.", definition_liaison: "Connection def.", texte: "Text",
+    interruption: "Interruption point", potentiel: "Potential def.", definition_liaison: "Connection def.", texte: "Text", texte_special: "Special text", aide_texte_special: "Click to place a special text (value of a project or page property)", source_texte_special: "Property shown", texte_special_aide: "Like EPLAN's special text: the value is written up to date (page number, number of pages, project title, revision…), outside the title block.", special: "Special text",
     supprimer: "Delete", ajuster: "Fit", appareils: "Devices", controles: "Checks", potentiels: "Potentials",
     lecture_seule: "read-only", ecriture: "write", aucun_projet: "No project in the database.",
     numero_page: "Page number:", nom_page: "Page name:", structure_page: "Page structure (=A1+S01):",
@@ -2275,7 +2275,7 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
                   implantation: "placements_implantation", objet_implantation: "objets_implantation",
                   accessoire_implantation: "accessoires_implantation", bord_macro: "bords_macro" };
 const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
-const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte",
+const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte", "texte_special",
                      "cable", "blindage", "reprise", "coller",
                      "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN,
                      "commentaire", "commentaire_rectangle", "commentaire_polygone"];
@@ -2457,6 +2457,7 @@ const ACTIONS = {
   outil_potentiel: outil("potentiel", "p", { cle: "a_potentiel" }),
   outil_definition_liaison: outil("definition_liaison", "l", { cle: "a_definition_liaison" }),
   outil_texte: outil("texte", "t"),
+  outil_texte_special: outil("texte_special", null, { icone: "texte" }),
   outil_ligne: outil("ligne", "g"),
   outil_rectangle: outil("rectangle", "u"),
   outil_cercle: outil("cercle", "c"),
@@ -2614,7 +2615,7 @@ const ACTIONS = {
                                            faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { source_etoile: !o.sourceEtoile }) }),
   tous_renvois: ctx("a_tous_renvois", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.tousRenvois,
                                          faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { tous_renvois: !o.tousRenvois }) }),
-  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure"].includes(o.objet) }),
+  modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure", "special"].includes(o.objet) }),
   style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
   modifier_point: ctxTouche("a_modifier_point", "e", ["point_appareil"]),
@@ -2819,7 +2820,7 @@ const MENUS = [
   { cle: "menu_insertion", entrees: [
     "outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_boite_noire", "outil_reprise", "outil_cable",
     "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
-    "outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
+    "outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
     { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
@@ -2932,7 +2933,7 @@ const MENUS_CONTEXTUELS = {
 const GROUPES_COMMUNS = [{ groupe: "g_fichiers", ids: ["nouvelle_page", "ouvrir_projet"] },
                          { groupe: "g_historique", ids: ["annuler", "retablir"] }];
 const GROUPE_VUE = { groupe: "g_vue", ids: ["zoom_arriere", "zoom_avant", "zoom_ajuster"] };
-const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne"] };
+const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne"] };
 const BARRES_OUTILS = {
   schema: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_liaisons", ids: ["outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_interruption",
@@ -3703,6 +3704,19 @@ function champsFormatTexte(type, taille = "", angle = "", alignement = "") {
           { nom: "alignement", libelle: t("alignement_texte"), type: "liste", valeur: alignement || "gauche",
             options: ["gauche", "centre", "droite"].map((a) => ({ valeur: a, libelle: t(`alignement_${a}`) })) }];
 }
+/** Dialogue d'un texte spécial (« Sondertext » d'EPLAN) : la propriété affichée (sources des champs du cartouche, avec
+ *  leur valeur sur la page), puis hauteur, angle et alignement. Rend `{ source, taille, angle, alignement }` ou `null`. */
+async function saisirTexteSpecial(source = "", taille = "", angle = "", alignement = "") {
+  let sources;
+  try { sources = await api(`/pages/${etat.page}/sources_texte`); } catch (e) { message(e.message, true); return null; }
+  const options = sources.map((x) => ({ valeur: x.source, libelle: x.valeur ? `${x.source} — ${x.valeur}` : x.source }));
+  if (source && !sources.some((x) => x.source === source)) options.unshift({ valeur: source, libelle: source });
+  const v = await saisir({ titre: t("texte_special"), texte: t("texte_special_aide"), champs: [
+    { nom: "source", libelle: t("source_texte_special"), type: "liste", valeur: source || "page.page_x_sur_n", options },
+    ...champsFormatTexte("special", taille, angle, alignement)] });
+  return v?.source ? v : null;
+}
+
 /** Corps de la requête du format saisi : la hauteur par défaut et l'angle nul restent vides (rendu par défaut). */
 function corpsFormatTexte(type, v) {
   const taille = v.taille ? nombre(v.taille) : null, angle = v.angle ? nombre(v.angle) : null;
@@ -6468,6 +6482,11 @@ async function appui(ev) {
                                                            ...corpsFormatTexte("texte", v) });
       return;
     }
+    case "texte_special": {  // texte spécial (Sondertext d'EPLAN) : la source, puis le format du texte
+      const v = await saisirTexteSpecial();
+      if (v) await ecrire(`${p}/objets`, "POST", { type: "special", contenu: v.source, x, y, ...corpsFormatTexte("special", v) });
+      return;
+    }
     case "bord_macro":
       return await poserBordMacro(x, y);
     case "commentaire":  // commentaire de relecture (Kommentar d'EPLAN) : texte, rectangle, polygone
@@ -6875,6 +6894,12 @@ async function toucheBoiteNoire(k, sel, el) {
       { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
         valeur: el.querySelector("text")?.textContent || "", aide: t("repere_structure_aide") }] });
     if (v !== null) await ecrire(`/objets/${sel.id}`, "PATCH", { contenu: v.structure });
+    return true;
+  }
+  // Texte spécial : sa source et son format.
+  if (sel.type === "objet" && k === "e" && el?.dataset.objet === "special") {
+    const v = await saisirTexteSpecial(el.dataset.special, el.dataset.taille, el.dataset.angle, el.dataset.alignement);
+    if (v) await ecrire(`/objets/${sel.id}`, "PATCH", { contenu: v.source, ...corpsFormatTexte("special", v) });
     return true;
   }
   // Texte, note ou cadre : texte et hyperlien (site, courriel ou document, comme l'hyperlien d'EPLAN).

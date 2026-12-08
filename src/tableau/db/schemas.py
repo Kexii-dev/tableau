@@ -489,12 +489,15 @@ class Blindage(Trace, Base):
         return None
 
 
-TYPES_OBJET_GRAPHIQUE = ("texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure")
+TYPES_OBJET_GRAPHIQUE = ("texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special")
 """Dessin libre, comme le graphique d'EPLAN : il se pose sur **toute** page (une page de type `graphique`
 n'est qu'une page qui n'a que du dessin). `texte` et `note` portent un texte ; `cadre` est le rectangle en
 trait mixte d'un emplacement ; `structure` est le **cadre de structure** (« Strukturkasten » d'EPLAN) : un
 rectangle en trait mixte qui porte une structure (`contenu` : `=A2+S02`), donnée aux appareils créés dedans à la
-place de celle de la page, aspect par aspect (`depot_pose.structure_page`) ; les autres sont des formes."""
+place de celle de la page, aspect par aspect (`depot_pose.structure_page`) ; `special` est le **texte spécial**
+(« Sondertext » d'EPLAN) : `contenu` est la source d'une propriété du projet, de la page, de la structure ou de la
+révision (`page.page_x_sur_n`, `projet.titre`… : les sources des champs du cartouche), écrite à jour au rendu, hors
+cartouche ; les autres sont des formes."""
 
 STYLES_TRAIT = ("continu", "tirets", "mixte", "pointille")
 """Styles de trait d'un objet graphique (EPLAN : type de ligne)."""

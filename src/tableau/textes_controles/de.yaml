@@ -1102,6 +1102,7 @@ refus.schemas.modifier_potentiel: 'Potenzialeigenschaften: {liste} (unbekannt: {
 refus.schemas.modifier_potentiel.2: 'Potenzial {libelle}: keine Verbindung, auf der sein Definitionspunkt platziert werden kann'
 refus.schemas.modifier_potentiel.3: 'Querschnitt: Zahl (mm²)'
 refus.schemas.modifier_texte: ein Objekt {type} trägt keinen Text
+refus.schemas.texte_special: "unbekannte Quelle des Sondertexts: '{valeur}' (page.numero, page.page_x_sur_n, projet.titre, projet.<Eigenschaft>, structure.+, revision.indice…)"
 refus.schemas.modifier_texte.2: 'mehrsprachige Texte: {{langue: texte}}'
 refus.schemas.modifier_texte.3: ein Objekt {type} trägt einen Text
 refus.schemas.orientation: Variante {lettre} widerspricht der angegebenen Drehung oder Spiegelung
@@ -2124,8 +2125,8 @@ aide.page.ajouter.-echelle: "Massstab einer Montageaufbauseite: 1:5"
 aide.page.ajouter.-vue: "Ansicht einer Montageaufbauseite (Standard: Vorderansicht)"
 aide.page.ajouter.-formulaire: "Deckblatt: Formular des Standards (sonst das erste mit `usage: garde`)"
 aide.page.lister: "Seiten des Projekts"
-aide.page.dessin: "freie Grafik setzen (Text, Notiz, Rahmen, Linie, Rechteck, Kreis, Ellipse, Polylinie)"
-aide.page.dessin.-texte: "Inhalt eines Textes, einer Notiz oder eines Rahmens"
+aide.page.dessin: "freie Grafik setzen (Text, Notiz, Rahmen, Linie, Rechteck, Kreis, Ellipse, Polylinie; special: Sondertext)"
+aide.page.dessin.-texte: "Inhalt eines Textes, einer Notiz oder eines Rahmens; Quelle eines Sondertexts (page.numero, page.page_x_sur_n, projet.titre…)"
 aide.page.dessin.-traduction: "Text in einer anderen Sprache (wiederholbar): mehrsprachiger Text"
 aide.page.dessin.-largeur: "Rahmen, Rechteck, Ellipse; Kreis: Durchmesser"
 aide.page.dessin.-x2: "Linie: zweiter Punkt"

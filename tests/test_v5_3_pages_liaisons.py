@@ -142,3 +142,57 @@ def test_api_cli_arbre_connexions(fabrique, url_base, capsys):
     lignes = capsys.readouterr().out.splitlines()
     assert lignes[0] == "=A1+S01" and "  =A1+S01-G1" in lignes
     assert sum(f"{G1P} → {A1}" in x for x in lignes) == 2  # sous -G1 et sous -K1
+
+
+# --- textes spéciaux (E-02-065) ------------------------------------------------------------------------------------
+
+
+def test_texte_special(session):
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import ajouter_objet, calculer_schema, modifier_texte, regler_format
+    from tableau.schemas.rendu import rendre_page
+
+    charger_demo(session)
+    projet = creer_projet(session, "demo", "P1", "Station de pompage", proprietes={"client": "Commune"})
+    page = creer_page(session, projet, "3", "Départs", S01)
+    creer_page(session, projet, "4", "Suite", S01)
+    o = ajouter_objet(session, page, "special", 20, 20, "page.page_x_sur_n", taille_texte=5, alignement="droite")
+    t = ajouter_objet(session, page, "special", 20, 40, "projet.titre")
+    v = ajouter_objet(session, page, "special", 20, 60, "projet.inconnue")
+    session.flush()
+    svg = rendre_page(page, calculer_schema(session, projet))
+    assert ">1/2<" in svg and ">Station de pompage<" in svg and 'data-special="page.page_x_sur_n"' in svg
+    assert "‹projet.inconnue›" not in svg  # valeur vide : rien à l'impression
+    assert "‹projet.inconnue›" in rendre_page(page, calculer_schema(session, projet), editeur=True)
+    # Source changée : la valeur suit ; une propriété du projet aussi.
+    modifier_texte(session, v, "projet.client")
+    assert v.contenu == "projet.client"
+    assert ">Commune<" in rendre_page(page, calculer_schema(session, projet))
+    regler_format(session, t, taille_texte=7, alignement="centre")
+    assert (t.taille_texte, t.alignement, o.alignement) == (7, "centre", "droite")
+    for faux in ("", "titre", "page.", "page.numero {x}", "javascript:alert(1)"):
+        with pytest.raises(ErreurDepot, match="source de texte spécial"):
+            ajouter_objet(session, page, "special", 0, 0, faux)
+    with pytest.raises(ErreurDepot):
+        modifier_texte(session, o, textes={"de": "Seite"})
+    with pytest.raises(ErreurDepot):
+        ajouter_objet(session, page, "special", 0, 0, "page.numero", lien="https://exemple.ch")
+
+
+def test_api_cli_texte_special(base, capsys):
+    from tableau.api import creer_app
+    from tableau.cli import main
+
+    url, _, page, _ = base
+    c = TestClient(creer_app(url, acteur="DR", ecriture=True))
+    sources = {x["source"]: x["valeur"] for x in c.get(f"/pages/{page}/sources_texte").json()}
+    assert sources["page.numero"] == "1" and sources["projet.titre"] == "Projet un" and "page.page_x_sur_n" in sources
+    r = c.post(f"/pages/{page}/objets", json={"type": "special", "contenu": "projet.code", "x": 30, "y": 30, "taille_texte": 5})
+    assert r.status_code == 200, r.text
+    ident = r.json()["id"]
+    assert 'data-special="projet.code"' in c.get(f"/pages/{page}.svg").text
+    assert c.patch(f"/objets/{ident}", json={"contenu": "page.nom"}).status_code == 200
+    assert c.post(f"/pages/{page}/objets", json={"type": "special", "contenu": "rien", "x": 0, "y": 0}).status_code == 422
+    db = ["--db", url, "--acteur", "DR"]
+    assert main([*db, "page", "dessin", "demo", "P1", "=A1+S01/1", "special", "50", "50", "--texte", "page.numero"]) == 0
+    assert "special" in capsys.readouterr().out

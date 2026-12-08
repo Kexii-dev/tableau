@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 30 | 17 | 26 | 21 | 0 | 0 | 2 | 41 | 94 |
+| 31 | 17 | 25 | 21 | 0 | 0 | 1 | 41 | 94 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -38,8 +38,8 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-12-055 | Macros d'assemblages 3D | partiel | ◐ | C | macros d'implantation ; pas d'import STEP / JT combiné |
 | E-12-056 | Retirer un type de représentation des fichiers de macro | absent | ❌ | C | aucun |
 | E-12-093 | Nouvelles macros préparées depuis le navigateur | partiel | ◐ | C | bord de macro posé à la main |
-| E-12-059 | Objet de remplacement sur la page | partiel | ◐ | B | jeu et valeurs changés après coup sur la macro posée (lot B11 : liste « Macros insérées », `tableau macro changer`) ; pas d'objet graphique sur la page à sélectionner (l'insertion en tient lieu) |
-| E-12-064 à E-12-065 | Étendre un objet de remplacement, en éditer plusieurs | absent | ❌ | C | dépend de E-12-059 |
+| E-12-059 | Objet de remplacement sur la page | ancre sur la page | ✅ | B | lot B11 : jeu et valeurs changés après coup (« Macros insérées », `tableau macro changer`) ; lot V5-3 : **ancre** de l'objet de remplacement sur la page d'insertion (macro de fenêtre ou de symbole dont la macro a des jeux de valeurs ou des variables), en haut à gauche du point d'insertion ; objet d'édition ni imprimé ni exporté, masquable (Affichage › Objets de remplacement, comme le calque EPLAN322) ; clic : objets associés sélectionnés ; double-clic : « Variante et jeu de valeurs… » (affecter un jeu) ; clic droit : mettre à jour, détacher ; `remplacement`, `x`, `y`, `objets` des insertions, `GET /pages/{id}/remplacements`, `GET /insertions/{id}/objets`, `tableau macro inserees --remplacements --page` ; l'objet de remplacement reste attaché à une insertion (pas d'objet posé seul dans un projet de macros : la macro garde ses variables et ses jeux) |
+| E-12-064 à E-12-065 | Étendre un objet de remplacement, en éditer plusieurs | sélection des objets associés | ◐ | C | lot V5-3 : « Sélectionner les objets associés » (clic sur l'ancre) ; pas d'affectation d'autres objets à l'objet de remplacement ni d'édition de plusieurs à la fois |
 | E-12-067 | Calques des objets de remplacement | absent | ❌ | C | dépend de E-12-059 |
 | E-12-068 | Réglages des dialogues de jeux de valeurs | partiel | ◐ | C | choix du jeu dans le panneau |
 | E-12-092 | Dialogue de l'objet de remplacement | partiel | ◐ | C | variables déclarées dans le fichier de macro |

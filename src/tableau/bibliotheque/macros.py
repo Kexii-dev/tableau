@@ -144,7 +144,7 @@ def _objet(o: dict[str, Any], r: int, m: bool, ox: float = 0.0, oy: float = 0.0)
     if o.get("ilots"):
         o["ilots"] = [[list(_r(px + ox, py + oy, r, m)) for px, py in c] for c in o["ilots"]]
     o["x"], o["y"] = nx, ny
-    if m and o.get("type") in ("texte", "note"):  # texte retourné : son alignement s'inverse (EPLAN), il reste lisible
+    if m and o.get("type") in ("texte", "note", "special"):  # texte retourné : son alignement s'inverse (EPLAN), il reste lisible
         o["alignement"] = {None: "droite", "gauche": "droite", "droite": None}.get(o.get("alignement"), o.get("alignement"))
 
 

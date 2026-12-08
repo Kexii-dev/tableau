@@ -1103,6 +1103,7 @@ refus.schemas.modifier_potentiel: 'propriétés de potentiel : {liste} (inconnue
 refus.schemas.modifier_potentiel.2: 'potentiel {libelle} : aucune liaison où poser son point de définition'
 refus.schemas.modifier_potentiel.3: 'section : nombre (mm²)'
 refus.schemas.modifier_texte: un objet {type} ne porte pas de texte
+refus.schemas.texte_special: "source de texte spécial inconnue : '{valeur}' (page.numero, page.page_x_sur_n, projet.titre, projet.<propriété>, structure.+, revision.indice…)"
 refus.schemas.modifier_texte.2: 'textes multilingues : {{langue: texte}}'
 refus.schemas.modifier_texte.3: un objet {type} porte un texte
 refus.schemas.orientation: variante {lettre} contraire à la rotation ou au miroir donnés
@@ -2125,8 +2126,8 @@ aide.page.ajouter.-echelle: "échelle d'une page d'implantation : 1:5"
 aide.page.ajouter.-vue: "vue d'une page d'implantation (défaut : face)"
 aide.page.ajouter.-formulaire: "page de garde : formulaire du standard (à défaut le premier `usage: garde`)"
 aide.page.lister: "pages du projet"
-aide.page.dessin: "poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne)"
-aide.page.dessin.-texte: "contenu d'un texte, d'une note ou d'un cadre"
+aide.page.dessin: "poser un dessin libre (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne ; special : texte spécial)"
+aide.page.dessin.-texte: "contenu d'un texte, d'une note ou d'un cadre ; source d'un texte spécial (page.numero, page.page_x_sur_n, projet.titre…)"
 aide.page.dessin.-traduction: "texte dans une autre langue (répétable) : texte multilingue"
 aide.page.dessin.-largeur: "cadre, rectangle, ellipse ; cercle : diamètre"
 aide.page.dessin.-x2: "ligne : second point"

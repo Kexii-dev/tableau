@@ -65,6 +65,11 @@ written to **all** the connection's definition points; if there is none, a point
 number entered here becomes manual: renumbering keeps it. A point on a section shared by several connections (branch)
 applies to all of them, as in the drawing.
 
+The navigator's **Tree** button arranges the connections as EPLAN does: by structure (`=A1+S01`), then by device, each
+connection under **its source and under its target** (only once when both ends are on the same device). The filter,
+the click (go to the graphic), the double-click and the right-click do the same as in the list; **List** goes back to
+the column view. On the command line: `tableau liaisons lister … --arbre`.
+
 ## Numbering connections {#numeroter-les-liaisons}
 
 **Project › Number connections…** sets the numbers according to the profile's format (per connection, per potential,

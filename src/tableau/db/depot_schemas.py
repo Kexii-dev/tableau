@@ -839,6 +839,21 @@ def lire_ilots(type_: str, ferme: bool, ilots) -> list[list[list[float]]] | None
 TYPES_TEXTE = ("texte", "note", "cadre")
 """Objets graphiques qui portent un texte libre (multilingue)."""
 
+TYPES_FORMAT_TEXTE = ("texte", "note", "special")
+"""Objets graphiques écrits comme un texte : hauteur, angle et alignement."""
+
+RE_SOURCE_SPECIALE = re.compile(r"(organisation|projet|page|structure|revision|visa)(\.[^\s{}]+)+")
+"""Source d'un texte spécial : celles des champs du cartouche (`rendu.valeurs_cartouche`)."""
+
+
+def lire_source_speciale(valeur) -> str:
+    """Source d'un texte spécial (« Sondertext » d'EPLAN) : `page.numero`, `page.page_x_sur_n`, `projet.titre`,
+    `projet.<propriété>`, `structure.+`, `revision.indice`… ; refus d'une source mal formée."""
+    v = str(valeur or "").strip()
+    if len(v) > 80 or not RE_SOURCE_SPECIALE.fullmatch(v):
+        raise ErreurDepot(msg("refus.schemas.texte_special", valeur=v))
+    return v
+
 
 def lire_structure_cadre(session: Session, projet: Projet, texte: str | None) -> str:
     """Structure d'un cadre de structure (« Strukturkasten » d'EPLAN) : un ou plusieurs aspects d'appareil
@@ -874,6 +889,13 @@ def modifier_texte(session: Session, objet: ObjetGraphique, contenu: str | None 
             raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
         if contenu is not None:
             objet.contenu = lire_structure_cadre(session, objet.page.projet, contenu)
+        session.flush()
+        return objet
+    if objet.type == "special":  # texte spécial : sa source, pas un texte
+        if textes:
+            raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
+        if contenu is not None:
+            objet.contenu = lire_source_speciale(contenu)
         session.flush()
         return objet
     if objet.type not in TYPES_TEXTE and (contenu or textes):
@@ -969,7 +991,7 @@ def verifier_format(type_: str, ferme: bool, taille_texte, angle, rempli) -> tup
         except ValueError:
             raise ErreurDepot(msg("refus.schemas.verifier_format.2", valeur=angle)) from None
         angle = angle or None
-    if (taille_texte is not None or angle is not None) and type_ not in ("texte", "note"):
+    if (taille_texte is not None or angle is not None) and type_ not in TYPES_FORMAT_TEXTE:
         raise ErreurDepot(msg("refus.schemas.verifier_format.3", type_=type_))
     rempli = bool(rempli)
     if rempli and not (type_ in TYPES_REMPLIS and (type_ != "polyligne" or ferme)):
@@ -989,7 +1011,7 @@ def verifier_alignement(type_: str, alignement) -> str | None:
         return None
     if alignement not in ALIGNEMENTS:
         raise ErreurDepot(msg("refus.schemas.verifier_format.5", valeur=alignement))
-    if type_ not in ("texte", "note"):
+    if type_ not in TYPES_FORMAT_TEXTE:
         raise ErreurDepot(msg("refus.schemas.verifier_format.6", type_=type_))
     return alignement
 
@@ -1060,6 +1082,8 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
         raise ErreurDepot(msg("refus.schemas.ajouter_objet.7", type_=type_))
     if type_ == "structure":
         contenu = lire_structure_cadre(session, page.projet, contenu)
+    if type_ == "special":  # texte spécial : la source d'une propriété, écrite à jour au rendu
+        contenu = lire_source_speciale(contenu)
     if type_ == "ligne":
         if x2 is None or y2 is None:
             raise ErreurDepot(msg("refus.schemas.ajouter_objet.9"))

@@ -3397,6 +3397,16 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
         return selection(s, objet(s, Appareil, ident), LANGUE.get())
 
+    @app.get("/pages/{ident}/sources_texte")
+    def sources_texte(ident: str, s: L) -> list[dict[str, str]]:
+        """Sources d'un texte spécial sur la page (« Sondertext » d'EPLAN) et leur valeur ici : celles des champs du
+        cartouche (projet, page, structure, révision, visas, propriétés du projet et de la page)."""
+        from tableau.schemas.rendu import valeurs_cartouche
+
+        page = objet(s, Page, ident)
+        valeurs = valeurs_cartouche(page, ds.calculer_schema(s, page.projet))
+        return [{"source": k, "valeur": v} for k, v in valeurs.items()]
+
     @app.post("/pages/{ident}/objets")
     def nouvel_objet(ident: str, s: E, corps: B) -> dict[str, str]:
         """Dessin libre, sur toute page. Corps : `type` (texte, note, cadre, ligne, rectangle, cercle, ellipse,
@@ -3407,7 +3417,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         note ou d'un cadre (site, courriel ou document, comme EPLAN) ; `taille_texte` (mm) et `angle` (degrés, sens
         trigonométrique) d'un texte ou d'une note ; `alignement` (gauche, centre, droite) d'un texte ou d'une note sur son
         point ; `rempli` : surface remplie d'une forme fermée (« Fläche füllen ») ; `ilots` (`[[[x, y], …], …]`) :
-        contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair."""
+        contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair. Texte spécial
+        (« Sondertext » d'EPLAN) : `type` `special`, `contenu` sa source (`GET /pages/{id}/sources_texte`)."""
         boite = objet(s, BoiteNoire, str(corps["boite"])) if corps.get("boite") else None
         return ok(ds.ajouter_objet(s, objet(s, Page, ident), corps.get("type", "texte"), nombre(corps, "x"), nombre(corps, "y"),
                                    corps.get("contenu"), nombre_facultatif(corps, "largeur"),

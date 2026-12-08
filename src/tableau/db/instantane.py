@@ -125,7 +125,7 @@ def _zones(page) -> list[str]:
         y2 = o.y + (o.hauteur or o.largeur or 0) if o.largeur is not None else (o.y2 if o.y2 is not None else o.y + 4)
         for px, py in (o.points or []):
             x1, y1, x2, y2 = min(x1, px), min(y1, py), max(x2, px), max(y2, py)
-        if o.type in ("texte", "note"):  # la position est la ligne de base du texte
+        if o.type in ("texte", "note", "special"):  # la position est la ligne de base du texte
             y1 -= 4
         poser(f"objet|{o.type}|{o.x:g},{o.y:g}", x1, y1, x2, y2)
     for o in page.objets_implantation:
