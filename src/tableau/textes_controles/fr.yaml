@@ -188,6 +188,9 @@ cable.confection: fiche {x} ({x2}) du câble confectionné absente
 cable.double.connexion_coupee: connexion coupée par {repere} et {repere2}
 cable.double.connexion_portee: connexion portée par deux conducteurs ({cable}:{conducteur}, {designation})
 cable.entree: 'entrée de câble {entree} absente de l''implantation'
+cable.generation.aucun_article: 'aucun article de câble du profil n''a assez de conducteurs : donner l''article'
+cable.generation.aucun_existant: aucun câble existant entre ces appareils n'a assez de conducteurs libres
+cable.generation.sans_trait: 'aucun trait de câble ne peut couper cette connexion seule (segment partagé ou trop court) : poser le câble à la main'
 cable.hors_cable: conducteur {designation} affecté à une connexion que le câble ne coupe pas
 cable.non_affecte: 'connexion du câble {repere} sans conducteur : affecter ({nombre} conducteur(s) libre(s))'
 cable.orpheline: 'conducteur {designation} affecté à la connexion {texte} qui n''existe plus (bouts changés ou supprimés) : le désaffecter ou l''affecter à nouveau'
@@ -763,6 +766,8 @@ refus.cables.poser_blindage.2: '{repere} ({nom}) n''est pas le blindage d''un c�
 refus.cables.poser_cable: '{repere} n''appartient pas au projet de la page'
 refus.cables.regler_blindage_fonction: '{repere} ({nom}) n''est pas le blindage d''un câble'
 refus.cables.verifier_longueur: 'longueur de câble invalide : {valeur!r} (en m)'
+refus.cables.conducteur_attendu: '{repere} n''est pas un conducteur de câble'
+refus.cables.section_alternative: 'section alternative illisible : {valeur!r} (exemples : 14 AWG, 250 kcmil, 1/0 AWG, 0,8 mm)'
 refus.cables.verifier_ordre: 'ordre d''affectation : {liste}'
 refus.cables.verifier_raccord: 'raccord du blindage : {liste} ou aucun'
 refus.cables.verifier_raccord.2: 'direction du point de blindage : {liste}'
@@ -1293,6 +1298,7 @@ api.repere_structure: 'repere : repère de structure attendu (exemple : =A1+S01)
 api.un_repere_structure: 'un seul repère de structure attendu : {repere!r}'
 api.reference: 'reference : requise'
 api.points_ab: 'a, b : identifiants de points de connexion attendus'
+api.connexions_paires: 'connexions : liste de paires [de, vers] attendue'
 api.a_b_de_vers: 'a et b, ou de et vers, attendus'
 api.avec: 'avec : id du second conducteur attendu'
 api.femelle: 'femelle attendue (id de la fiche femelle)'
@@ -1751,6 +1757,14 @@ cli.cable.regler.non_admis: non admis
 cli.cable.regler.entree: ' ; entrée {entree}'
 cli.cable.regler.exterieure: ' ; {m} m hors de l''armoire'
 cli.cable.regler.raccordes: ' ; source et cible sans les broches'
+cli.cable.regler.conducteur: '{repere} : section alternative {section}'
+cli.cable.regler.section_alternative: ' ; section alternative {section}'
+cli.cable.regler.automatique: ' ; généré automatiquement'
+cli.cable.generer.cree: '{repere} créé ({article}) : {n} connexion(s), trait sur {pages}'
+cli.cable.generer.complete: '{repere} complété : {n} connexion(s)'
+cli.cable.generer.laissee: '{connexion} laissée : {raison}'
+cli.cable.generer.rien: aucune connexion à câbler
+cli.cable.supprimer_automatiques: '{n} câble(s) automatique(s) supprimé(s) : {liste}'
 cli.cable.article.dans_profil: '--dans-profil : sans --simuler ni --sortie (le fichier est articles-crees.yaml du profil)'
 cli.cable.article.article: 'article {cle} : {fiches} fiche(s), {conducteurs} conducteur(s)'
 cli.cable.article.recharge: 'écrit : {fichier} ; bibliothèque du profil rechargée ({chargement})'
@@ -2318,6 +2332,15 @@ aide.cable.regler.-longueur_exterieure: "câble vers le terrain : longueur hors 
 aide.cable.regler.-raccordes: "« Angeschlossene Geräte als Quelle und Ziel verwenden » : source et cible sans les broches"
 aide.cable.regler.-blindage: "régler ce blindage du câble (SH) : --externe, --raccordes"
 aide.cable.regler.-externe: "blindage : type de représentation externe (avec --blindage)"
+aide.cable.regler.-section_alternative: "section ou diamètre alternatif (14 AWG, 250 kcmil ; vide : effacée)"
+aide.cable.regler.-automatique: "câble généré automatiquement (non : converti en manuel)"
+aide.cable.regler.-conducteur: "régler ce conducteur du câble (BK, 3) : --section-alternative"
+aide.cable.generer: "« Kabel automatisch erzeugen » : générer, numéroter les câbles et choisir leur article"
+aide.cable.generer.-pages: "pages (noms séparés par des virgules ; défaut : tout le projet)"
+aide.cable.generer.-connexion: "connexion choisie (désignations -X1:1 -B1:1), quel que soit son lieu de montage ; répétable"
+aide.cable.generer.-article: "article de câble imposé (défaut : le plus petit qui convient)"
+aide.cable.generer.-seulement_completer: "seulement compléter les câbles existants, n'en créer aucun"
+aide.cable.supprimer-automatiques: "supprimer les câbles générés automatiquement (les manuels restent)"
 aide.cable.article: "« Artikel erzeugen » : article de câble confectionné tiré du câble du schéma"
 aide.cable.article.-dossier: "dossier du profil sur disque (l'article y est écrit, à charger ensuite)"
 aide.cable.article.-dans_profil: "dans le dossier du profil retenu au chargement, puis bibliothèque rechargée (droit bibliotheque.ecrire)"

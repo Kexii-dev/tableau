@@ -48,6 +48,8 @@ in English, then the tableau term and where to find it.
 | Verbindungsdefinitionspunkt | Connection definition point | connection definition point (<kbd>L</kbd>) |
 | Potenzialnavigator | Potential navigator | potential navigator |
 | Verbindungen nummerieren | Number connections | **Project › Number connections…** |
+| Kabel automatisch erzeugen | Generate cables automatically | **Project › Generate cables…** |
+| Alternativer Querschnitt / Durchmesser | Alternative cross-section / diameter | Cable **Settings…** (`14 AWG`) |
 | Querverweis | Cross-reference | cross-reference |
 | Kontaktspiegel | Contact image | contact image |
 | Paarverweis | Pair cross-reference | pair cross-reference (<kbd>V</kbd>) |

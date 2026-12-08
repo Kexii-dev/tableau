@@ -93,6 +93,7 @@ Optionen stehen in `--help`.
 | `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke |
 | `cable ajouter`, `regler`, `montrer` | ein Kabel anlegen, seine Einstellungen, seine Adern |
+| `cable generer`, `supprimer-automatiques` | Kabel automatisch erzeugen, automatisch erzeugte Kabel löschen |
 | `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |
 | `cable affecter`, `echanger`, `changer-article`, `article` | die Adern zuordnen, tauschen, den Artikel tauschen, konfektionierter Artikel |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | die Stecker und ihre Stifte |

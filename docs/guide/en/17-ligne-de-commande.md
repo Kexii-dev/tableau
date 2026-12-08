@@ -93,6 +93,7 @@ option are in `--help`.
 | `bornier article`, `modifier` | bulk editing of terminals |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | swap internal / external, alignable accessories, switching jumper |
 | `cable ajouter`, `regler`, `montrer` | create a cable, its settings, its conductors |
+| `cable generer`, `supprimer-automatiques` | generate cables automatically, delete the generated cables |
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | assign the conductors, exchange them, change the part, assembled cable part |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | plugs and their pins |
