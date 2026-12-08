@@ -39,6 +39,29 @@ on ne sait plus dans quel menu se trouve une commande.
 Un appareil trouvé mène à sa fonction principale (la bobine d'un relais, par exemple) : la page s'ouvre et l'appareil
 est sélectionné. La dernière ligne, « Filtrer les appareils », filtre plutôt le navigateur d'appareils.
 
+## Rechercher et remplacer dans le projet
+
+**Édition › Rechercher dans le projet…** (<kbd>Ctrl+F</kbd>) ouvre l'onglet **Résultats** du panneau gauche, comme la
+recherche d'EPLAN. Tapez le terme et **Chercher** : tableau parcourt les repères d'appareil (et les clés
+d'interruption), les textes de fonction et d'appareil dans chaque langue, les propriétés libres (appareils,
+fonctions, pages, projet), les adresses et mnémoniques automate, les textes libres, les numéros de liaison, les noms
+de potentiel, les descriptions des pages et des révisions. « Chercher dans » limite la recherche à certaines de ces
+catégories ; « Page ouverte seulement » à la page affichée.
+
+Le terme est trouvé n'importe où dans le texte, sans tenir compte des majuscules ; cochez « Respecter la casse » ou
+« Mot entier » au besoin. Les jokers d'EPLAN marchent : `*` pour plusieurs caractères (`pomp*`), `?` pour un seul
+(`-K?`) ; un `*` ou un `?` à chercher tel quel s'écrit entre crochets (`[*]`).
+
+Chaque ligne de la liste donne l'objet (repère ou page), la propriété, la valeur trouvée et la page. Un clic ouvre la
+page et sélectionne l'objet. Une valeur grisée ne peut pas être remplacée : une révision figée, ou la description
+d'une page de rapport.
+
+**Édition › Remplacer…** (<kbd>Ctrl+H</kbd>, ou le bouton de l'onglet) demande le terme et le texte de remplacement,
+puis remplace dans les résultats cochés ou dans tous. Seul le terme trouvé change, dans la langue où il a été trouvé :
+les traductions ne bougent pas. C'est une seule opération : <kbd>Ctrl+Z</kbd> défait tout le remplacement. Un objet
+que vous ne pouvez pas modifier (page ou appareil verrouillé par un collègue, droit manquant, repère refusé par le
+standard ou déjà pris) reste tel quel et s'affiche en tête de la liste avec la raison.
+
 ## La barre d'outils
 
 De gauche à droite : nouvelle page et ouvrir un projet, annuler et rétablir, la sélection, les outils de la page, le zoom, puis
@@ -48,7 +71,7 @@ son nom et sa touche.
 
 ## Le panneau gauche
 
-Quatre onglets :
+Cinq onglets :
 
 - **Projet** : l'arborescence des pages, rangées par repère de structure, le bouton « + Nouvelle page » et les vues du
   projet (implantation de l'armoire, rapports).
@@ -56,6 +79,7 @@ Quatre onglets :
   navigateurs de câbles, de fiches, de bus et des potentiels.
 - **Macros** : insérer une macro du profil et suivre les macros déjà insérées.
 - **Insertion** : le centre d'insertion (symboles, articles, macros, favoris) ; voir [Poser un symbole d'abord](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
+- **Résultats** : rechercher et remplacer dans le projet (voir ci-dessus).
 
 **Fenêtre › Navigateurs** ouvre directement un navigateur. **Fenêtre › Panneau gauche** et
 **Fenêtre › Panneau droit** les replient ou les rouvrent ; leur largeur se règle en tirant leur bord.
@@ -118,6 +142,7 @@ projet ne change pas (voir [Traduction](12-traduction.md)).
 | <kbd>Suppr</kbd> | supprimer la sélection |
 | <kbd>Ctrl+A</kbd> | tout sélectionner sur la page |
 | <kbd>Ctrl+K</kbd> | rechercher |
+| <kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd> | rechercher / remplacer dans le projet |
 | <kbd>S</kbd> | outil de sélection |
 | <kbd>Échap</kbd> | quitter l'outil en cours |
 | <kbd>R</kbd> / <kbd>M</kbd> | pivoter / miroir de l'objet choisi |

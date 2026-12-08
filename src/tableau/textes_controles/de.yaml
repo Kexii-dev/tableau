@@ -2590,6 +2590,22 @@ aide.annuler.-nombre: "Anzahl Aktionen, die neueste zuerst"
 aide.retablir: "die letzte rückgängig gemachte Aktion des Akteurs wiederherstellen (wie Strg+Y)"
 aide.retablir.-nombre: "Anzahl Aktionen, die neueste zuerst"
 aide.historique: "Rückgängig-Liste des Akteurs im Projekt (rückgängig zu machen, wiederherzustellen)"
+aide.rechercher: "Text im Projekt suchen (BMK, Texte, Eigenschaften, Verbindungen, Seiten), wie «Suchen» in EPLAN"
+aide.rechercher.-terme: "gesuchter Text; Platzhalter * (mehrere Zeichen) und ? (ein Zeichen), [*] wörtlich"
+aide.rechercher.-casse: "Gross-/Kleinschreibung beachten"
+aide.rechercher.-mot_entier: "nur ganze Wörter"
+aide.rechercher.-categorie: "wo gesucht wird (wiederholbar; standardmässig alle): Betriebsmittelkennzeichen, Funktionstexte, Eigenschaften, SPS, freie Grafik, Verbindungsnummern, Potenziale, Seiten, Revisionen"
+aide.rechercher.-page: "Seite, in der gesucht wird (=A1+S01/2 oder 2), wiederholbar"
+aide.rechercher.-ids: "ID jedes Ergebnisses ausgeben (für remplacer --resultat)"
+aide.remplacer: "Text im Projekt ersetzen, wie «Ersetzen» in EPLAN (ein rückgängig machbarer Vorgang; abgelehnte Objekte aufgelistet)"
+aide.remplacer.-terme: "gesuchter Text; Platzhalter * (mehrere Zeichen) und ? (ein Zeichen), [*] wörtlich"
+aide.remplacer.-casse: "Gross-/Kleinschreibung beachten"
+aide.remplacer.-mot_entier: "nur ganze Wörter"
+aide.remplacer.-categorie: "wo gesucht wird (wiederholbar; standardmässig alle): Betriebsmittelkennzeichen, Funktionstexte, Eigenschaften, SPS, freie Grafik, Verbindungsnummern, Potenziale, Seiten, Revisionen"
+aide.remplacer.-page: "Seite, in der gesucht wird (=A1+S01/2 oder 2), wiederholbar"
+aide.remplacer.-remplacement: "Text anstelle des gefundenen Begriffs (leer: entfernt)"
+aide.remplacer.-resultat: "ID eines zu ersetzenden Ergebnisses (rechercher --ids), wiederholbar; standardmässig alle"
+aide.remplacer.-simuler: "anzeigen, was ersetzt würde, ohne etwas zu schreiben"
 guide.titre: "Benutzerhandbuch"
 guide.sommaire: "Inhalt"
 guide.sur_cette_page: "Auf dieser Seite"
@@ -2686,3 +2702,29 @@ aide.page.deplacer.-numeros: "Nummer jeder Seite, in der angegebenen Reihenfolge
 aide.page.deplacer.-simuler: "Vorschau der Zielnamen, nichts wird geschrieben"
 aide.page.copier.-appareils: "Einfügemodus der Kennzeichen (Standard: neu nummeriert, wenn vergeben)"
 aide.page.deplacer.-sans_appareils: "die Betriebsmittel der Seiten folgen nicht"
+
+# Suchen und Ersetzen, angezeigte Eigenschaften beim Symbol (Anzeige)
+refus.textes.proprietes: 'Symboltexte: angezeigte Eigenschaften erwartet aus {liste} oder prop.<Name>, jede einmal'
+refus.textes.valeur: 'Symboltexte: {nom} erwartet {liste}'
+refus.recherche.terme: 'Suchen: der Suchbegriff ist leer'
+refus.recherche.categories: 'Suchen: unbekannte Kategorien {inconnues} (erwartet: {liste})'
+refus.recherche.resultat: 'Ersetzen: unbekanntes Ergebnis {id}'
+recherche.refus.revision_figee: 'abgeschlossene Revision: sie ändert sich nicht mehr'
+recherche.refus.revision_ouverte: 'Revision: ihre Beschreibung wird unter Projekt › Revisionen eingestellt'
+recherche.refus.page_rapport: 'Auswertungsseite: von ihrer Auswertung benannt'
+recherche.refus.vide: 'leerer Wert abgelehnt'
+recherche.refus.repere_pris: 'BMK {repere} bereits vergeben'
+recherche.refus.repere: 'BMK abgelehnt'
+recherche.refus.longueur: 'höchstens {n} Zeichen'
+recherche.refus.droit: 'Schreibrecht fehlt'
+recherche.refus.verrou: 'von einem anderen Benutzer gesperrt'
+recherche.nom.revision: 'Revision {indice}'
+cli.recherche.aucun: 'kein Ergebnis'
+cli.recherche.bilan: '{n} Ergebnis(se)'
+cli.recherche.tronquee: 'Liste auf {n} Ergebnisse gekürzt: Suchbegriff oder Kategorien eingrenzen'
+cli.recherche.ligne: '{nom}  {champ}  {valeur}{page}'
+cli.recherche.non_modifiable: '  (nicht änderbar: {raison})'
+cli.remplacer.fait: 'ersetzt: {nom} {champ}: {avant} → {apres}'
+cli.remplacer.refuse: 'abgelehnt: {nom} {champ}: {raison}'
+cli.remplacer.bilan: '{n} Wert(e) ersetzt, {r} abgelehnt'
+cli.remplacer.simulation: 'Simulation: nichts wird geschrieben'

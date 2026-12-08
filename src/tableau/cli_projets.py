@@ -30,6 +30,12 @@ rapports, API.
                                         l'éditeur : la même pile ; objet changé depuis par un autre : refus, pile vidée)
     tableau retablir PROFIL PROJET [--nombre N]
     tableau historique PROFIL PROJET              (pile de l'acteur : à annuler, à rétablir)
+    tableau rechercher PROFIL PROJET TERME [--casse] [--mot-entier] [--categorie C]… [--page P]… [--ids]
+                                        (« Suchen » d'EPLAN : repères, textes de fonction, propriétés, automate,
+                                         dessin libre, numéros de liaison, potentiels, pages, révisions ; jokers * ?)
+    tableau remplacer PROFIL PROJET TERME REMPLACEMENT [mêmes options] [--resultat ID]… [--simuler]
+                                        (« Ersetzen » d'EPLAN : une opération annulable ; objets refusés listés —
+                                         droit, verrou, révision, page de rapport)
     tableau projet base lister PROFIL                                   (projets de base du profil : projets_base/*.xml)
     tableau projet base nouveau PROFIL BASE CODE [--titre T] [--simuler]
                                         (nouveau projet depuis le projet de base BASE, comme le « Basisprojekt » d'EPLAN)
@@ -3647,6 +3653,60 @@ def cmd_historique(session, args) -> int:
     return 0
 
 
+# --- rechercher / remplacer (« Suchen », « Ersetzen » d'EPLAN) ------------------------------------------------------
+
+
+def _options_recherche(session, args, p) -> dict:
+    from tableau.db.depot_schemas import page_par_nom
+
+    return {"casse": args.casse, "mot_entier": args.mot_entier, "categories": args.categorie or None,
+            "pages": None if not args.page else [page_par_nom(session, p, x) for x in args.page]}
+
+
+def _ligne_resultat(r) -> str:
+    from tableau.db.depot_schemas import nom_page
+
+    page = f"  {nom_page(r.page)}" if r.page is not None and r.page.id != getattr(r.objet, "id", None) else ""
+    return tr("cli.recherche.ligne", nom=r.nom, champ=r.champ, valeur=r.valeur, page=page)
+
+
+@_ecrire
+def cmd_rechercher(session, args) -> int:
+    """Valeurs du projet où se trouve le terme : repères, textes de fonction, propriétés, textes libres, numéros de
+    liaison, potentiels, pages, révisions (lecture)."""
+    from tableau.db.recherche import MAX_RESULTATS, rechercher
+
+    p = _projet(session, args)
+    r = rechercher(session, p, args.terme, **_options_recherche(session, args, p))
+    for x in r.resultats:
+        print((f"{x.id}  " if args.ids else "") + _ligne_resultat(x)
+              + (tr("cli.recherche.non_modifiable", raison=traduit(x.raison)) if x.raison else ""))
+    print(tr("cli.recherche.bilan", n=len(r.resultats)) if r.resultats else tr("cli.recherche.aucun"))
+    if r.tronquee:
+        print(tr("cli.recherche.tronquee", n=MAX_RESULTATS), file=sys.stderr)
+    return 0
+
+
+@_ecrire
+def cmd_remplacer(session, args) -> int:
+    """Remplace le terme dans les résultats (`--resultat` : ceux choisis, ids de `rechercher --ids`) : une opération
+    annulable (`tableau annuler`) ; les objets refusés (droit, verrou, révision…) sont listés."""
+    from tableau.db.recherche import remplacer, resultats_par_id
+
+    p = _projet(session, args)
+    ids = resultats_par_id(args.resultat) if args.resultat else None
+    r = remplacer(session, p, args.terme, args.remplacement, ids=ids, **_options_recherche(session, args, p))
+    for x, apres in r.remplaces:
+        print(tr("cli.remplacer.fait", nom=x.nom, champ=x.champ, avant=x.valeur, apres=apres))
+    for x, raison in r.refuses:
+        print(tr("cli.remplacer.refuse", nom=x.nom, champ=x.champ, raison=traduit(raison)), file=sys.stderr)
+    print(tr("cli.remplacer.bilan", n=len(r.remplaces), r=len(r.refuses)))
+    if args.simuler:
+        session.rollback()
+        print(tr("cli.remplacer.simulation"))
+    return 0
+
+
 def uuid_de(texte: str):
     import uuid
 
@@ -5056,6 +5116,33 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.add_argument("projet")
     x.set_defaults(fn=cmd_historique)
+
+    def options_recherche(x) -> None:
+        from tableau.db.recherche import CATEGORIES
+
+        x.add_argument("profil")
+        x.add_argument("projet")
+        x.add_argument("terme", help="texte cherché ; jokers * (plusieurs caractères) et ? (un caractère), [*] littéral")
+        x.add_argument("--casse", action="store_true", help="respecter la casse")
+        x.add_argument("--mot-entier", action="store_true", help="mot entier seulement")
+        x.add_argument("--categorie", action="append", choices=CATEGORIES,
+                       help="où chercher (répétable ; toutes par défaut) : repères, textes de fonction, propriétés, "
+                            "automate, dessin libre, numéros de liaison, potentiels, pages, révisions")
+        x.add_argument("--page", action="append", help="page où chercher (=A1+S01/2 ou 2), répétable")
+
+    x = s.add_parser("rechercher", help="rechercher un texte dans le projet (repères, textes, propriétés, liaisons, "
+                                        "pages), comme « Suchen » d'EPLAN")
+    options_recherche(x)
+    x.add_argument("--ids", action="store_true", help="écrire l'id de chaque résultat (pour remplacer --resultat)")
+    x.set_defaults(fn=cmd_rechercher)
+    x = s.add_parser("remplacer", help="remplacer un texte dans le projet, comme « Ersetzen » d'EPLAN (une opération "
+                                       "annulable ; objets refusés listés)")
+    options_recherche(x)
+    x.add_argument("remplacement", help="texte mis à la place du terme trouvé (vide : retiré)")
+    x.add_argument("--resultat", action="append", help="id d'un résultat à remplacer (rechercher --ids), répétable ; "
+                                                       "tous par défaut")
+    x.add_argument("--simuler", action="store_true", help="dire ce qui serait remplacé, sans rien écrire")
+    x.set_defaults(fn=cmd_remplacer, ecrit=True, annulable="remplacer")
 
     x = s.add_parser("pdf", help="PDF des pages du projet")
     x.add_argument("profil")

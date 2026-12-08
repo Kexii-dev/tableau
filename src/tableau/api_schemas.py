@@ -6,6 +6,9 @@ numérotation des liaisons (`/projets/{id}/numeroter-liaisons`, corps `{"mode": 
 numérotation des repères d'appareil (`/projets/{id}/numeroter-reperes`, corps `{"mode", "structure", "simuler"}`, et pour
 une sélection `pages`, `appareils`) ; édition en masse des propriétés d'appareils et de câbles (`PATCH /projets/{id}/appareils`,
 corps `{"appareils": [...], "valeurs": {...}}`, tout ou rien) ;
+rechercher et remplacer dans le projet, comme EPLAN (`GET /projets/{id}/rechercher?terme=…`, `POST /projets/{id}/remplacer`,
+`tableau.db.recherche`) ; propriétés écrites près d'un symbole (`GET /placements/{id}/proprietes_affichees`, réglées par
+`textes` de `PATCH /placements/{id}` : `proprietes`, `position`, `alignement`) ;
 navigateur des potentiels (`GET /projets/{id}/potentiels`, modification d'un potentiel `PATCH /projets/{id}/potentiels/{numero}` :
 `nom`, `nature`, `role` ou `type`, `tension`, `couleur`, `section`, écrits sur ses points de définition), de câbles (`GET /projets/{id}/cables`) et de
 fiches (`GET /projets/{id}/fiches`) ;
@@ -1145,6 +1148,65 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         rapports: list[dict[str, Any]] = []
         faits = modifier(s, objet(s, Projet, ident), _liste(corps, "appareils"), valeurs, rapports)
         return {"modifies": [{"id": str(ap.id), "repere": ap.repere} for ap in faits], "articles": rapports}
+
+    def _options_recherche(s: Session, p: Projet, categories: Any, pages: Any) -> dict[str, Any]:
+        cats = None if categories in (None, "", []) else (
+            [x.strip() for x in categories.split(",") if x.strip()] if isinstance(categories, str) else list(categories))
+        choisies = None if pages in (None, "", []) else [_page_du_projet(s, p, x) for x in
+                                                          (pages.split(",") if isinstance(pages, str) else pages)]
+        return {"categories": cats, "pages": choisies}
+
+    @app.get("/projets/{ident}/rechercher")
+    def rechercher(ident: str, s: L, terme: str = "", casse: bool = False, mot_entier: bool = False,
+                   categories: str | None = None, page: Annotated[list[str] | None, Query()] = None) -> dict[str, Any]:
+        """Rechercher dans le projet (« Suchen » d'EPLAN) : `terme` (jokers `*`, `?`), `casse`, `mot_entier`,
+        `categories` (`repere,libelle,…`, `tableau.db.recherche.CATEGORIES` ; toutes par défaut), `page` (répétable :
+        pages où chercher). Rend la liste des résultats (objet, propriété, valeur, page et objet où sauter)."""
+        from tableau.db.recherche import CATEGORIES, rechercher as chercher
+
+        p = objet(s, Projet, ident)
+        r = chercher(s, p, terme, casse=casse, mot_entier=mot_entier, **_options_recherche(s, p, categories, page))
+        return {"resultats": [x.en_dict() for x in r.resultats], "tronquee": r.tronquee, "categories": list(CATEGORIES)}
+
+    @app.post("/projets/{ident}/remplacer")
+    def remplacer(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Remplacer (« Ersetzen » d'EPLAN) : corps `terme`, `remplacement`, `casse`, `mot_entier`, `categories`,
+        `pages`, et `resultats` (ids des résultats choisis ; absent : tous). Une seule écriture (une opération
+        annulable) ; les objets refusés (droit, verrou, révision, page de rapport…) sont listés dans `refuses`."""
+        from tableau.db.recherche import remplacer as remplacer_texte, resultats_par_id
+
+        p = objet(s, Projet, ident)
+        if not isinstance(corps.get("remplacement", ""), str):
+            raise refus_http(422, "api.valeurs_champs")
+        ids = None if corps.get("resultats") is None else resultats_par_id(_liste(corps, "resultats"))
+        r = remplacer_texte(s, p, str(corps.get("terme") or ""), corps.get("remplacement") or "",
+                            casse=bool(corps.get("casse", False)), mot_entier=bool(corps.get("mot_entier", False)),
+                            ids=ids, **_options_recherche(s, p, corps.get("categories"), corps.get("pages")))
+        return r.en_dict()
+
+    @app.get("/placements/{ident}/proprietes_affichees")
+    def proprietes_affichees(ident: str, s: L) -> dict[str, Any]:
+        """Propriétés écrites près du symbole (onglet « Anzeige » d'EPLAN) : celles affichées dans l'ordre
+        (`proprietes`), le réglage propre au symbole (`reglees`, `null` : le standard), la place et l'alignement du
+        bloc, le réglage du standard, et les propriétés qu'on peut afficher avec leur valeur (`disponibles`)."""
+        from tableau.schemas.rendu import disposition_textes, liste_proprietes, reglage_affichage, valeur_propriete
+        from tableau.standard.schema import PROPRIETES_AFFICHABLES
+
+        pl = objet(s, PlacementSymbole, ident)
+        d = disposition_textes(pl)
+        f = pl.fonction
+        standard = reglage_affichage(pl.page.projet)
+        langue = pl.page.projet.langue
+        libres = sorted({*(f.proprietes or {}), *(f.appareil.proprietes or {})} - {"technique"})
+        disponibles = [{"cle": c, "valeur": None} for c in PROPRIETES_AFFICHABLES]
+        disponibles += [{"cle": f"prop.{n}", "valeur": valeur_propriete(f, n, langue)} for n in libres]
+        reglages = pl.textes or {}
+        return {"proprietes": d["proprietes"], "reglees": liste_proprietes(reglages.get("proprietes")),
+                "position": d["position"], "alignement": d["alignement"],
+                "position_reglee": reglages.get("position"), "alignement_reglee": reglages.get("alignement"),
+                "standard": {"proprietes": list(standard.proprietes), "position": standard.position,
+                             "alignement": standard.alignement},
+                "disponibles": disponibles}
 
     @app.get("/projets/{ident}/potentiels")
     def potentiels(ident: str, s: L) -> list[dict[str, Any]]:

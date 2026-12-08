@@ -211,7 +211,7 @@ def test_editeur_centre_d_insertion_et_pose_en_serie():
     assert 'id="volet-insertion" class="volet" role="tabpanel" aria-labelledby="onglet-insertion"' in html
     for i in ("ci-filtre", "ci-genre", "ci-categorie", "ci-liste"):
         assert f'id="{i}"' in html, i
-    assert 'const ONGLETS = ["projet", "navigateurs", "macros", "insertion"];' in js
+    assert 'const ONGLETS = ["projet", "navigateurs", "macros", "insertion", "resultats"];' in js
     # Registre d'actions et menu Insertion.
     assert "inserer_symbole: { cle: \"a_inserer_symbole\"" in js and "centre_insertion: { cle: \"a_centre_insertion\"" in js
     assert '"inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] }' in js

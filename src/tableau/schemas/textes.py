@@ -528,21 +528,36 @@ def decaler_textes(session, page, sc, ids: set | None = None) -> list:
     return bouges
 
 
-REGLAGES = ("article", "vertical", "dx", "dy")
+REGLAGES = ("article", "vertical", "dx", "dy", "proprietes", "position", "alignement")
 """Réglages des textes d'un symbole placé (`PlacementSymbole.textes`)."""
 
 
 def regler_textes(session, placement, reglages: dict[str, Any]) -> None:
     """Change la disposition des textes de la fonction d'un symbole placé : `article`, `vertical` (oui, non ou
-    `None` : le réglage du standard), `dx`, `dy` (mm ; `None` ou 0 : place par défaut). Les valeurs sont gardées en
-    texte (export XML)."""
+    `None` : le réglage du standard), `dx`, `dy` (mm ; `None` ou 0 : place par défaut), et le bloc de propriétés
+    (onglet « Anzeige » d'EPLAN) : `proprietes` (liste ordonnée ou texte `repere;libelle;prop.U` ; liste vide : aucune ;
+    `None` : celles du standard), `position` (`droite`, `gauche`, `haut`, `bas`) et `alignement` (`gauche`, `centre`,
+    `droite`), `None` : le standard. Les valeurs sont gardées en texte (export XML)."""
     from tableau.db.depot import ErreurDepot
+    from tableau.schemas.rendu import SEPARATEUR_PROPRIETES
+    from tableau.standard.schema import ALIGNEMENTS_BLOC, POSITIONS_BLOC, PROPRIETES_AFFICHABLES, propriete_affichable
 
     if not isinstance(reglages, dict) or any(k not in REGLAGES for k in reglages):
         raise ErreurDepot(msg("refus.textes.reglages", liste=", ".join(REGLAGES)))
     textes = dict(placement.textes or {})
     for k, v in reglages.items():
-        if v is None or v == "" or (k in ("dx", "dy") and v == 0):
+        if k == "proprietes" and v is not None:
+            brute = v.split(SEPARATEUR_PROPRIETES) if isinstance(v, str) else v if isinstance(v, list) else [None]
+            liste = [x.strip() if isinstance(x, str) else x for x in brute if not isinstance(x, str) or x.strip()]
+            if any(not isinstance(x, str) or not propriete_affichable(x) for x in liste) or len(set(liste)) != len(liste):
+                raise ErreurDepot(msg("refus.textes.proprietes", liste=", ".join(PROPRIETES_AFFICHABLES)))
+            textes[k] = SEPARATEUR_PROPRIETES.join(liste) or "-"
+        elif k in ("position", "alignement") and v not in (None, ""):
+            admis = POSITIONS_BLOC if k == "position" else ALIGNEMENTS_BLOC
+            if v not in admis:
+                raise ErreurDepot(msg("refus.textes.valeur", nom=k, liste=", ".join(admis)))
+            textes[k] = v
+        elif v is None or v == "" or (k in ("dx", "dy") and v == 0):
             textes.pop(k, None)
         elif k in ("dx", "dy"):
             try:

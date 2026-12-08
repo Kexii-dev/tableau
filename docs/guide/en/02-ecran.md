@@ -39,6 +39,28 @@ a command is in.
 A device found leads to its main function (the coil of a relay, for example): the page opens and the device is
 selected. The last line, "Filter devices", filters the device navigator instead.
 
+## Finding and replacing in the project {#rechercher-et-remplacer-dans-le-projet}
+
+**Edit › Find in project…** (<kbd>Ctrl+F</kbd>) opens the **Results** tab of the left panel, like the EPLAN Find
+command. Type the term and click **Find**: tableau searches device tags (and interruption point keys), function and
+device texts in every language, free properties (devices, functions, pages, project), PLC addresses and symbolic
+addresses, free texts, connection numbers, potential names, and page and revision descriptions. "Search in" limits the
+search to some of these categories; "Open page only" to the page on screen.
+
+The term is found anywhere in the text, ignoring case; tick "Match case" or "Whole word" if needed. EPLAN placeholders
+work: `*` for several characters (`pomp*`), `?` for one (`-K?`); a `*` or `?` to be found as such goes in square
+brackets (`[*]`).
+
+Each line of the list gives the object (device tag or page), the property, the value found and the page. A click opens
+the page and selects the object. A greyed value cannot be replaced: a frozen revision, or the description of a report
+page.
+
+**Edit › Replace…** (<kbd>Ctrl+H</kbd>, or the button of the tab) asks for the term and the replacement text, then
+replaces in the ticked results or in all of them. Only the term found changes, in the language where it was found:
+translations do not move. It is a single operation: <kbd>Ctrl+Z</kbd> undoes the whole replacement. An object you
+cannot change (page or device locked by a colleague, missing right, device tag refused by the standard or already
+used) stays as it is and is listed at the top of the list with the reason.
+
 ## The toolbar {#la-barre-d-outils}
 
 From left to right: new page and open a project, undo and redo, selection, the page tools, zoom, then
@@ -48,7 +70,7 @@ its name and its key.
 
 ## The left panel {#le-panneau-gauche}
 
-Four tabs:
+Five tabs:
 
 - **Project**: the page tree, sorted by structure identifier, the "+ New page" button and the project views
   (panel layout, reports).
@@ -56,6 +78,7 @@ Four tabs:
   cable, plug, bus and potential navigators.
 - **Macros**: insert a macro from the profile and keep track of the macros already inserted.
 - **Insert**: the insert center (symbols, parts, macros, favorites); see [Placing the symbol first](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
+- **Results**: find and replace in the project (see above).
 
 **Window › Navigators** opens a navigator directly. **Window › Left panel** and
 **Window › Right panel** collapse or reopen them; drag their edge to set their width.
@@ -118,6 +141,7 @@ does not change (see [Translation](12-traduction.md)).
 | <kbd>Del</kbd> | delete the selection |
 | <kbd>Ctrl+A</kbd> | select everything on the page |
 | <kbd>Ctrl+K</kbd> | search |
+| <kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd> | find / replace in the project |
 | <kbd>S</kbd> | selection tool |
 | <kbd>Esc</kbd> | leave the current tool |
 | <kbd>R</kbd> / <kbd>M</kbd> | rotate / mirror the chosen object |

@@ -126,6 +126,7 @@ Optionen stehen in `--help`.
 | `revision verifier`, `valider` | geprüft von und freigegeben von, auf einer abgeschlossenen Revision oder einer Seite |
 | `revision pages`, `nuages`, `comparer` | Seitenrevisionen, Revisionswolken, Vergleich zweier Revisionen oder zweier Projekte |
 | `annuler`, `retablir`, `historique` | der Rückgängig-Stapel (siehe [Rückgängig und Wiederherstellen](16-annuler.md)) |
+| `rechercher`, `remplacer` | Text im Projekt suchen und in einem einzigen rückgängig machbaren Vorgang ersetzen (siehe [Im Projekt suchen und ersetzen](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | die Sperren; `prendre --forcer` übernimmt die eines anderen, `nettoyer` löscht die abgelaufenen |
 
 ### Benutzer und Server {#utilisateurs-et-serveur}

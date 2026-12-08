@@ -126,6 +126,7 @@ option are in `--help`.
 | `revision verifier`, `valider` | checked by and approved by, on a frozen revision or a page |
 | `revision pages`, `nuages`, `comparer` | page revisions, clouds, comparison of two revisions or two projects |
 | `annuler`, `retablir`, `historique` | the undo stack (see [Undo and redo](16-annuler.md)) |
+| `rechercher`, `remplacer` | find a text in the project, replace it in a single undoable operation (see [Finding and replacing in the project](02-ecran.md#rechercher-et-remplacer-dans-le-projet)) |
 | `verrou lister`, `prendre`, `liberer`, `nettoyer` | locks; `prendre --forcer` takes over someone else's, `nettoyer` clears the expired ones |
 
 ### Users and server {#utilisateurs-et-serveur}

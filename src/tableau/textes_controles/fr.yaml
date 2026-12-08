@@ -2591,6 +2591,22 @@ aide.annuler.-nombre: "nombre d'opérations, la plus récente d'abord"
 aide.retablir: "rétablir la dernière opération annulée de l'acteur (comme Ctrl+Y)"
 aide.retablir.-nombre: "nombre d'opérations, la plus récente d'abord"
 aide.historique: "pile d'annulation de l'acteur dans le projet (à annuler, à rétablir)"
+aide.rechercher: "rechercher un texte dans le projet (repères, textes, propriétés, liaisons, pages), comme « Suchen » d'EPLAN"
+aide.rechercher.-terme: "texte cherché ; jokers * (plusieurs caractères) et ? (un caractère), [*] littéral"
+aide.rechercher.-casse: "respecter la casse"
+aide.rechercher.-mot_entier: "mot entier seulement"
+aide.rechercher.-categorie: "où chercher (répétable ; toutes par défaut) : repères, textes de fonction, propriétés, automate, dessin libre, numéros de liaison, potentiels, pages, révisions"
+aide.rechercher.-page: "page où chercher (=A1+S01/2 ou 2), répétable"
+aide.rechercher.-ids: "écrire l'id de chaque résultat (pour remplacer --resultat)"
+aide.remplacer: "remplacer un texte dans le projet, comme « Ersetzen » d'EPLAN (une opération annulable ; objets refusés listés)"
+aide.remplacer.-terme: "texte cherché ; jokers * (plusieurs caractères) et ? (un caractère), [*] littéral"
+aide.remplacer.-casse: "respecter la casse"
+aide.remplacer.-mot_entier: "mot entier seulement"
+aide.remplacer.-categorie: "où chercher (répétable ; toutes par défaut) : repères, textes de fonction, propriétés, automate, dessin libre, numéros de liaison, potentiels, pages, révisions"
+aide.remplacer.-page: "page où chercher (=A1+S01/2 ou 2), répétable"
+aide.remplacer.-remplacement: "texte mis à la place du terme trouvé (vide : retiré)"
+aide.remplacer.-resultat: "id d'un résultat à remplacer (rechercher --ids), répétable ; tous par défaut"
+aide.remplacer.-simuler: "dire ce qui serait remplacé, sans rien écrire"
 guide.titre: "Guide d'utilisation"
 guide.sommaire: "Sommaire"
 guide.sur_cette_page: "Sur cette page"
@@ -2687,3 +2703,29 @@ aide.page.deplacer.-numeros: "numéro de chaque page, dans l'ordre donné"
 aide.page.deplacer.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
 aide.page.copier.-appareils: "mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)"
 aide.page.deplacer.-sans_appareils: "les appareils des pages ne suivent pas"
+
+# Rechercher et remplacer (« Suchen », « Ersetzen » d'EPLAN), propriétés affichées près du symbole (« Anzeige »)
+refus.textes.proprietes: 'textes du symbole : propriétés affichées attendues parmi {liste} ou prop.<nom>, chacune une fois'
+refus.textes.valeur: 'textes du symbole : {nom} attend {liste}'
+refus.recherche.terme: 'rechercher : le terme cherché est vide'
+refus.recherche.categories: 'rechercher : catégories inconnues {inconnues} (attendu : {liste})'
+refus.recherche.resultat: 'remplacer : résultat inconnu {id}'
+recherche.refus.revision_figee: 'révision figée : elle ne change plus'
+recherche.refus.revision_ouverte: 'révision : sa description se règle dans Projet › Révisions'
+recherche.refus.page_rapport: 'page de rapport : nommée par son rapport'
+recherche.refus.vide: 'valeur vide refusée'
+recherche.refus.repere_pris: 'repère {repere} déjà pris'
+recherche.refus.repere: 'repère refusé'
+recherche.refus.longueur: '{n} caractères au plus'
+recherche.refus.droit: 'droit d''écriture manquant'
+recherche.refus.verrou: 'verrouillé par un autre utilisateur'
+recherche.nom.revision: 'révision {indice}'
+cli.recherche.aucun: 'aucun résultat'
+cli.recherche.bilan: '{n} résultat(s)'
+cli.recherche.tronquee: 'liste tronquée à {n} résultats : préciser le terme ou les catégories'
+cli.recherche.ligne: '{nom}  {champ}  {valeur}{page}'
+cli.recherche.non_modifiable: '  (non modifiable : {raison})'
+cli.remplacer.fait: 'remplacé : {nom} {champ} : {avant} → {apres}'
+cli.remplacer.refuse: 'refusé : {nom} {champ} : {raison}'
+cli.remplacer.bilan: '{n} valeur(s) remplacée(s), {r} refusée(s)'
+cli.remplacer.simulation: 'simulation : rien n''est écrit'
