@@ -8,11 +8,11 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 40 | 44 | 56 | 27 | 1 | 168 |
+| 47 | 40 | 53 | 27 | 1 | 168 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 13 | 88 |
+| 0 | 6 | 88 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -21,13 +21,13 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-001 | Centre d'insertion : une entrée pour symboles, appareils, macros | centre d'insertion (onglet Insertion de l'éditeur) | ✅ | A | onglet **Insertion** du panneau gauche : symboles de la bibliothèque du type de la page (par définition de fonction), articles (par catégorie), macros (par type), recherche et favoris ; un clic arme la pose (symbole d'abord, article → appareil avec l'article, macro → insertion) ; Insertion › Symbole…, Insertion › Centre d'insertion… (`src/tableau/editeur/editeur.js`, `armerSymbole`). Pas de fil d'Ariane (E-04-002). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_d_einfuegezentrum.htm) |
 | E-04-076 | Ajouter des fonctions de quatre façons (symbole, macro, appareil, navigateur) | par symbole ✅, macro ✅, appareil depuis article ✅, navigateur ◐ | ✅ | A | poser un symbole sans appareil crée la fonction et l'appareil (`tableau.db.depot_pose.poser_symbole`, `POST /pages/{id}/placements` sans `fonction`, `tableau symbole placer` sans repère) ; repère existant : fonction libre de l'article reprise, sinon fonction auxiliaire ajoutée. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xfctdefbrowsergui_h_funktioneneinfuegen.htm) |
 | E-04-002 | Fil d'Ariane et navigation clavier du centre d'insertion | non | ❌ | C | dépend de E-04-001 |
-| E-04-003 | Poser par glisser, double-clic, Entrée ; pose répétée jusqu'à Échap | glisser du navigateur, clic | ◐ | B | glisser-déposer d'une fonction ou d'un appareil (guide 04) ; pas de pose répétée du même objet |
+| E-04-003 | Poser par glisser, double-clic, Entrée ; pose répétée jusqu'à Échap | glisser, clic, Entrée, pose en série | ✅ | B | lot B5 : une ligne du centre d'insertion se **glisse** sur la page (symbole ou article posé sous le pointeur, puis l'outil reste armé), Entrée vaut un clic ; pose en série jusqu'à Échap (E-05-012) ; glisser-déposer des fonctions du navigateur (guide 04). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_h_objekteeinfuegen.htm) |
 | E-04-005 | Liste des derniers objets insérés | non | ❌ | C | aucun « récent » hors projets récents |
-| E-04-006 | Favoris | non | ❌ | B | rien dans `editeur.js` |
+| E-04-006 | Favoris | étoile du centre d'insertion | ✅ | B | étoile ☆ devant chaque ligne du centre d'insertion, entrée « Favoris » du choix Afficher ; gardés par utilisateur (mémo du navigateur web, pas par projet, comme EPLAN) ; pas de plafond de 5000 (`favorisInsertion`, `editeur.js`). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_h_favoritendefinieren.htm) |
 | E-04-007 | Étiquettes (tags) sur symboles, appareils, macros | non | ❌ | C | |
 | E-04-008 | Gestion des étiquettes | non | ❌ | C | |
 | E-04-009 | Export / import des favoris et étiquettes | non | ❌ | C | |
-| E-04-010 | Recherche avec opérateurs dans tous les types d'objets | « Rechercher… » (appareils, commandes) | ◐ | B | recherche des appareils et du registre d'actions ; recherche d'articles dans l'atelier ; pas de recherche de symboles ni de macros, pas d'opérateurs |
+| E-04-010 | Recherche avec opérateurs dans tous les types d'objets | centre d'insertion, genre « Tout » | ✅ | B | lot B5 : espace ET, `\|` OU, `-mot` NON, `*` `?` jokers, `"terme exact"`, casse et accents ignorés (`recherche_insertion.js`) ; genre **Tout** : symboles, articles et macros ensemble. Pas d'étiquettes `t:` (E-04-007) ni de Data Portal (—). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_k_suchen.htm) |
 | E-04-011 | Propriétés cherchées par type d'objet | partiel | ◐ | C | articles cherchés par référence, désignation, fabricant (`tableau biblio chercher`) |
 | E-04-012 | Schémas de personnalisation du centre d'insertion | non | ❌ | C | |
 | E-04-013 | Tuiles d'aperçu et table d'informations | non | ❌ | C | la sélection de symboles est une liste sans aperçu |
@@ -39,11 +39,11 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-023 | Sous-classes d'identifiants | lettres de classe seulement | ❌ | C | `LettreClasse` du standard, sans sous-classe |
 | E-04-027 | Quels objets reprennent le repère de quels autres | symboles, boîtes | ◐ | C | reprise faite pour les symboles et boîtes noires ; non vérifié pour bornes, broches, points d'automate |
 | E-04-029 | Déplacer en gardant le repère complet d'origine (Maj) | non | ❌ | C | l'imbrication est recalculée après chaque déplacement |
-| E-04-030 | Désignations des points : jeu par défaut et liste de jeux | désignations du modèle de fonctions | ◐ | B | marquages tirés de l'article (`GabaritPoint`) ; pas de liste de jeux de désignations par définition de fonction |
+| E-04-030 | Désignations des points : jeu par défaut et liste de jeux | désignations du modèle de fonctions | ◐ | B | marquages tirés de l'article (`GabaritPoint`) ; pas de liste de jeux de désignations par définition de fonction ; **reportée (lot B5)** : demande d'étendre le schéma de la bibliothèque (jeux de désignations par définition, choix à la pose et à l'affectation d'article) et une décision sur la priorité article ↔ schéma ; plus d'une demi-journée |
 | E-04-031 | Reprise des désignations de points (compatibilité) | non | ❌ | C | |
-| E-04-032 | Fonctions graphiques et externes | externe ✅ | ◐ | B | « Représentation externe » (`PATCH /fonctions/{id}/externe`) ; pas de type « graphique » (dessin sans aucune évaluation) |
+| E-04-032 | Fonctions graphiques et externes | normale, externe, graphique | ✅ | B | lot B5 : type de représentation `graphique` (`depot_projets.regler_representation`, `PATCH /fonctions/{id}/representation`, `tableau appareil representation`, case « Représentation graphique » du menu de la fonction) ; évaluée comme une externe (hors liste de liaisons, contrôles, nomenclature), marquée « graph. ». Pas de couleur propre réglable. [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_k_grafischeschaltzeichen.htm) |
 | E-04-033 | Type de représentation d'une connexion | externe ✅ | ◐ | C | `DefinitionLiaison.externe` ; pas les autres valeurs (multipolaire, unifilaire, vue d'ensemble…) |
-| E-04-035 | Onglet fonction : textes (texte de fonction, caractéristiques, gravure…) | libellé + propriétés libres | ◐ | B | texte de fonction et libellé ✅ ; pas de texte de gravure, pas de texte de fonction automatique, caractéristiques techniques seulement en propriété libre |
+| E-04-035 | Onglet fonction : textes (texte de fonction, caractéristiques, gravure…) | libellé + propriétés libres | ◐ | B | texte de fonction et libellé ✅ ; pas de texte de gravure, pas de texte de fonction automatique, caractéristiques techniques seulement en propriété libre ; **reportée (lot B5)** : décision métier attendue (quels textes — gravure, lieu de montage descriptif, caractéristiques — et dans quels rapports ou étiquettes) ; aujourd'hui en propriété libre |
 | E-04-038 | Onglet symbole / définition de fonction | remplacer le symbole ✅ | ◐ | C | changer la définition d'une fonction posée : non trouvé |
 | E-04-039 | Fonction de sécurité, drapeaux de signal | non | ❌ | C | |
 | E-04-040 | Agencements des propriétés (Eigenschaftenanordnungen) | « Disposition des textes », « Décaler les textes » | ◐ | C | quelques réglages (référence écrite, vertical, remise en place) ; pas d'agencement nommé et réutilisable |
@@ -51,7 +51,7 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-042 | Onglet Affichage : propriétés posées | partiel | ◐ | C | choix limité des textes affichés (cf. E-04-040) |
 | E-04-043 | Image des contacts réglée par appareil | image fixe sous la bobine | ◐ | C | aucun réglage de position ni par appareil (guide 08) |
 | E-04-044 | Image ou code QR d'une donnée d'article au symbole | non | ❌ | C | |
-| E-04-046 | Échanger les repères de deux appareils | non | ❌ | B | renommer refuse un repère déjà pris ; il faut passer par un repère provisoire |
+| E-04-046 | Échanger les repères de deux appareils | « Échanger les repères » | ✅ | B | lot B5 : `depot_reperes.echanger_reperes` (repère complet, structure comprise, subordonnés suivent, une opération annulable), `POST /appareils/{id}/echanger`, `tableau appareil echanger`, menu contextuel de deux appareils (navigateur ou page). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_h_bmtauschen.htm) |
 | E-04-048 | Réunir des composants sous un même repère complet | non | ❌ | C | |
 | E-04-049 | Synchroniser les textes de fonction | non | ❌ | C | |
 | E-04-050 | Réglages : synchronisation, macros et accessoires à l'insertion | accessoires ✅ | ◐ | C | accessoires ajoutés à la nomenclature ; pas d'options de synchronisation |
@@ -63,7 +63,7 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-158 | Fenêtre d'enregistrement d'agencement | non | ❌ | C | |
 | E-04-159 | Export des agencements | non | ❌ | C | |
 | E-04-160 | Réglages d'affichage d'une propriété posée | non | ❌ | C | |
-| E-04-054 | Protection contre les modifications | non | ❌ | B | verrous d'écriture temporaires (`db/verrous.py`) et révision figée seulement ; rien qui protège durablement une page ou une fonction |
+| E-04-054 | Protection contre les modifications | non | ❌ | B | verrous d'écriture temporaires (`db/verrous.py`) et révision figée seulement ; rien qui protège durablement une page ou une fonction ; **reportée (lot B5)** : une protection durable doit être vérifiée dans chaque écriture (pages, fonctions, macros, imports, annulation) ; plus d'une demi-journée |
 | E-04-056 | Fenêtre « Configurer la protection » | non | ❌ | C | |
 | E-04-057 | Protection manuelle | non | ❌ | C | |
 | E-04-058 | Protection d'appareil | non | ❌ | C | |
@@ -79,28 +79,28 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-079 | Logique des points par fonction | points logiques | ◐ | C | points d'un même point logique reliés (`depot_schemas.py` l. 1759) ; pas de table de logique par point (type, transfert, source/cible) |
 | E-04-080 | Syntaxe de transfert de la logique | partiel | ◐ | C | bornes et paires de broches traversantes (`TYPES_TRAVERSANTS`) |
 | E-04-082 | Fenêtre des définitions de fonction | YAML du profil | ◐ | C | définitions écrites dans la bibliothèque du profil, pas de fenêtre |
-| E-04-084 | Créer une fonction non placée depuis le navigateur | partiel | ◐ | B | bornes, broches, points d'automate ✅ ; fonction quelconque seulement via une boîte noire (`ajouter_fonction`, `depot_projets.py` l. 373) |
+| E-04-084 | Créer une fonction non placée depuis le navigateur | « Nouvelle fonction… » | ✅ | B | lot B5 : définition quelconque du profil (`depot_projets.nouvelle_fonction`, `POST /appareils/{id}/fonctions`, `GET /profils/{code}/definitions`, `tableau appareil fonction`) ; bornes, conducteurs, broches gardent leur commande. Pas de nouvel appareil créé par un repère saisi ici (« Nouvel appareil… » le fait). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/navigatorgui_h_funktionenanlegen.htm) |
 | E-04-085 | Plusieurs fonctions d'après un motif de numérotation | bornes, broches, points en série | ◐ | C | `bornier bornes`, `fiche broches`, `automate points` ; pas pour une définition quelconque |
 | E-04-088 | Affecter les données d'une fonction du navigateur à un composant | non | ❌ | C | |
 | E-04-090 | Autres entrées du menu du navigateur | numéroter, supprimer, aller à | ◐ | C | pas de marque de révision ni de liste de résultats |
 | E-04-091 | Appareils mécaniques en implantation | articles placés en implantation | ◐ | C | `implantation placer` place l'article d'un appareil ; pas de définition « mécanique » |
-| E-04-092 | Deux approches de travail (appareil d'abord / schéma d'abord) | appareil d'abord et symbole d'abord (E-04-076) | ◐ | B | pas d'import d'une liste d'appareils prévue |
+| E-04-092 | Deux approches de travail (appareil d'abord / schéma d'abord) | appareil d'abord et symbole d'abord (E-04-076) | ◐ | B | pas d'import d'une liste d'appareils prévue ; **reportée (lot B5)** : dépend de la liste d'appareils de pré-planification (E-04-094) ; plus d'une demi-journée |
 | E-04-094 | Liste d'appareils surveillée (pré-planification) | non | ❌ | C | |
 | E-04-095 | Édition de la liste d'appareils | non | ❌ | C | |
 | E-04-096 | Modules et groupes d'appareils | ensembles d'articles | ◐ | C | `Article.est_ensemble`, `composition` ; pas de groupe d'appareils |
-| E-04-097 | Insérer un appareil : première représentation, article, fonctions en une action | deux étapes | ◐ | B | « Nouvel appareil… » puis pose ; pas de choix d'une macro de l'article à l'insertion |
+| E-04-097 | Insérer un appareil : première représentation, article, fonctions en une action | deux étapes | ◐ | B | « Nouvel appareil… » puis pose ; pas de choix d'une macro de l'article à l'insertion ; **reportée (lot B5)** : pose enchaînée des fonctions d'un appareil avec choix de macro (Retour arrière, N, Espace) : gros changement de l'outil de pose ; plus d'une demi-journée |
 | E-04-099 | Choix d'une macro d'après les fonctions de l'appareil | non | ❌ | C | |
 | E-04-101 | Transfert du repère de fiche et de la voie | non vérifié | ❌ | C | aucune règle trouvée |
 | E-04-102 | Sélection d'articles vs sélection d'appareils | sélection d'articles seulement | ◐ | C | cf. E-04-113 |
 | E-04-103 | Articles stockés dans le projet, limites | bibliothèque du profil | ◐ | C | les articles restent dans le profil versionné ; pas de copie projet |
 | E-04-104 | Mettre à jour / synchroniser les articles du projet | rechargement du profil | ◐ | C | le projet lit la bibliothèque chargée (`tableau biblio charger`) ; pas de comparaison projet ↔ base |
 | E-04-105 | Reporter les nouvelles données d'appareil après mise à jour | changer d'article | ◐ | C | `automate changer-article`, `cable changer-article` reprennent les points ; pas de report général |
-| E-04-106 | Fenêtre de sélection d'articles | liste à saisie | ◐ | B | « Nouvel appareil… » et « Changer d'article… » proposent les articles par texte ; pas d'arbre, de colonnes ni de filtres |
+| E-04-106 | Fenêtre de sélection d'articles | liste à saisie | ◐ | B | « Nouvel appareil… » et « Changer d'article… » proposent les articles par texte ; pas d'arbre, de colonnes ni de filtres ; **reportée (lot B5)** : fenêtre à arbre, colonnes, filtres et comparaison : gros morceau d'interface ; l'atelier d'articles couvre en partie la consultation |
 | E-04-107 | Filtres et recherche de la sélection d'articles | texte | ◐ | C | |
 | E-04-108 | Présélection d'articles | non | ❌ | C | |
 | E-04-109 | Ajouter / échanger un article depuis la nomenclature | depuis l'appareil | ◐ | C | `appareil article`, « Changer d'article… » ; pas depuis un navigateur de nomenclature |
 | E-04-112 | Fenêtre de conflit article / données techniques | non | ❌ | C | |
-| E-04-113 | Sélection d'appareils (par les caractéristiques techniques) | non | ❌ | B | aucun choix d'article d'après les fonctions déjà posées |
+| E-04-113 | Sélection d'appareils (par les caractéristiques techniques) | « Sélection d'appareils… » | ✅ | B | lot B5 : `depot_selection.selection_appareils` — mêmes définitions, puis articles qui les couvrent, puis même groupe (type de fonction) ; `GET /appareils/{id}/selection`, `tableau appareil selection`, menu contextuel de l'appareil. Pas de tableau d'aperçu des gabarits ni d'alerte de désignations changées (E-04-114 à E-04-116). [eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partselectiongui_k_vorgehensweise.htm) |
 | E-04-114 | Fenêtre de sélection d'appareils | non | ❌ | C | |
 | E-04-115 | Filtre automatique de la sélection d'appareils | non | ❌ | C | |
 | E-04-116 | Réglages de la sélection d'appareils | non | ❌ | C | |

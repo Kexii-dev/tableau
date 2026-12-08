@@ -75,6 +75,7 @@ option are in `--help`.
 | `appareil numeroter` | number device tags according to the standard |
 | `appareil importer` | import devices from a spreadsheet (CSV, XLSX) with a field assignment scheme |
 | `appareil externe`, `representations`, `vue-ensemble` | external representation, pair cross-references, overview |
+| `appareil representation`, `fonction`, `echanger`, `selection` | normal, external or graphical representation, unplaced function, exchange two tags, device selection |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
@@ -93,6 +94,7 @@ option are in `--help`.
 | `bornier article`, `modifier` | bulk editing of terminals |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter` | swap internal / external, alignable accessories, switching jumper |
 | `cable ajouter`, `regler`, `montrer` | create a cable, its settings, its conductors |
+| `cable generer`, `supprimer-automatiques` | generate cables automatically, delete the generated cables |
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | assign the conductors, exchange them, change the part, assembled cable part |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | plugs and their pins |

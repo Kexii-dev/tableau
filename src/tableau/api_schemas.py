@@ -23,7 +23,9 @@ macros insérées (`GET /projets/{id}/insertions`, `POST /insertions/{id}/actual
 boîtes noires (`POST /pages/{id}/boites_noires`, `PATCH|DELETE /boites_noires/{id}` : position et taille)
 et leurs points de connexion d'appareil (`POST /boites_noires/{id}/points`, `PATCH|DELETE /points_appareil/{id}`) et
 symboles posés dedans (`POST /boites_noires/{id}/symboles`) ;
-câbles (`POST|GET /projets/{id}/cables`, `GET|PATCH /appareils/{id}/cable`, article de câble confectionné tiré du
+câbles (`POST|GET /projets/{id}/cables`, `GET|PATCH /appareils/{id}/cable`, câbles automatiques
+`POST /projets/{id}/generer-cables` et `POST /projets/{id}/supprimer-cables-automatiques`, section alternative d'un
+conducteur `PATCH /conducteurs/{id}`, article de câble confectionné tiré du
 schéma `GET /appareils/{id}/article_cable`, écrit dans le profil `POST /appareils/{id}/article_cable`), traits de définition de câble
 (`POST /pages/{id}/definitions_cable`, `PATCH|DELETE /definitions_cable/{id}`), symboles de blindage
 (`POST /pages/{id}/blindages`, `PATCH|DELETE /blindages/{id}`), affectation des conducteurs
@@ -811,6 +813,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                           "designation": f.designation, "principale": f.est_principale,
                                           "definition": f.definition.code if f.definition else None, "type": f.type,
                                           "externe": bool((f.proprietes or {}).get("externe")),
+                                          "graphique": bool((f.proprietes or {}).get("graphique")),
                                           "symboles": [{"code": sy.code, "nom": sy.nom or {}, "representation": sy.representation,
                                                         "variantes": list(sy.admises)}
                                                        for sy in ds.symboles_proposes(s, f)],
@@ -1619,6 +1622,42 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                  corps.get("structure") or None, corps.get("longueur"), corps.get("libelle") or None,
                                  corps.get("ordre") or None))
 
+    @app.post("/projets/{ident}/generer-cables")
+    def generer_cables(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Kabel automatisch erzeugen » d'EPLAN (`tableau.db.depot_cables_auto`) : génère les câbles des connexions qui
+        changent de lieu de montage, les numérote et leur choisit un article. Corps facultatif : `pages` (ids ou noms,
+        sinon tout le projet), `connexions` (paires `[de, vers]` de désignations : ces connexions-là, quel que soit leur
+        lieu), `article` (imposé), `seulement_completer` (n'ajouter qu'à des câbles existants). Réponse : `crees`,
+        `completes`, `laissees` (connexion, raison)."""
+        from tableau.db.depot_cables_auto import generer_cables as generer
+
+        p = projet_entier(s, ident)
+        pages_choisies = None if corps.get("pages") is None else [_page_du_projet(s, p, x) for x in _liste(corps, "pages")]
+        connexions = None
+        if corps.get("connexions") is not None:
+            try:
+                connexions = [(str(de), str(vers)) for de, vers in corps["connexions"]]
+            except (TypeError, ValueError):
+                raise refus_http(422, "api.connexions_paires") from None
+        return generer(s, p, pages_choisies, connexions, corps.get("article") or None, bool(corps.get("seulement_completer"))).en_dict()
+
+    @app.post("/projets/{ident}/supprimer-cables-automatiques")
+    def supprimer_cables_automatiques(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """« Automatisch erzeugte Kabel löschen » d'EPLAN : retire les câbles générés (corps facultatif `cables` : ids ;
+        sinon tous ceux du projet), traits et conducteurs compris ; les câbles manuels restent. Réponse : `supprimes`."""
+        from tableau.db.depot_cables_auto import supprimer_cables_automatiques as supprimer
+
+        p = projet_entier(s, ident)
+        cables = None if corps.get("cables") is None else [objet(s, Appareil, str(x)) for x in _liste(corps, "cables")]
+        return {"supprimes": supprimer(s, p, cables)}
+
+    @app.patch("/conducteurs/{ident}")
+    def regler_conducteur(ident: str, s: E, corps: B) -> dict[str, str]:
+        """Corps : `section_alternative` (section ou diamètre alternatif saisi, `14 AWG` ; vide : effacée)."""
+        f = objet(s, Fonction, ident)
+        dc.regler_conducteur(s, f, corps["section_alternative"] if "section_alternative" in corps else dc.INCHANGE)
+        return {"id": ident}
+
     @app.get("/appareils/{ident}/cable")
     def cable(ident: str, s: L) -> dict[str, Any]:
         ap = objet(s, Appareil, ident)
@@ -1631,13 +1670,16 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         du tracé, ou `broches`, ordre des broches de la fiche cible), `pe_multiples` (plusieurs conducteurs PE admis),
         `entree` (câble vers le terrain : désignation de son entrée dans l'armoire ; vide : aucune), `longueur_exterieure`
         (m, hors de l'armoire ; vide : effacée), `appareils_raccordes` (« Angeschlossene Geräte als Quelle und Ziel
-        verwenden » d'EPLAN : source et cible sans les broches)."""
+        verwenden » d'EPLAN : source et cible sans les broches), `section_alternative` (section ou diamètre alternatif,
+        `14 AWG` ; vide : effacée), `automatique` (faux : câble généré converti en manuel)."""
         ap = objet(s, Appareil, ident)
-        pe, raccordes = corps.get("pe_multiples"), corps.get("appareils_raccordes")
+        pe, raccordes, auto = corps.get("pe_multiples"), corps.get("appareils_raccordes"), corps.get("automatique")
         dc.modifier_cable(s, ap, corps.get("ordre") or None, None if pe is None else bool(pe),
                           corps["entree"] if "entree" in corps else dc.INCHANGE,
                           corps["longueur_exterieure"] if "longueur_exterieure" in corps else dc.INCHANGE,
-                          None if raccordes is None else bool(raccordes))
+                          None if raccordes is None else bool(raccordes),
+                          corps["section_alternative"] if "section_alternative" in corps else dc.INCHANGE,
+                          None if auto is None else bool(auto))
         return ok(ap)
 
     @app.get("/appareils/{ident}/article_cable")
@@ -3108,6 +3150,51 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         f = objet(s, Fonction, ident)
         dp.regler_externe(s, f, bool(corps["externe"]))
         return {"id": ident, "externe": bool(f.proprietes.get("externe"))}
+
+    @app.patch("/fonctions/{ident}/representation")
+    def representation_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Type de représentation d'une fonction (Darstellungsart d'EPLAN) : corps `representation` — `normale`,
+        `externe` ou `graphique` (dessin seul : évalué comme une externe, hors liste de liaisons, contrôles et
+        nomenclature). Comme `tableau appareil representation`."""
+        if not isinstance(corps.get("representation"), str):
+            raise refus_http(422, "api.representation")
+        f = objet(s, Fonction, ident)
+        dp.regler_representation(s, f, corps["representation"])
+        return {"id": ident, "representation": dp.representation_fonction(f)}
+
+    @app.post("/appareils/{ident}/fonctions")
+    def nouvelle_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Fonction non placée d'une définition quelconque (« Neu » du navigateur d'appareils d'EPLAN) : corps
+        `definition` (code de la définition de fonction du profil), `nom`, `designation` (facultatifs). Comme
+        `tableau appareil fonction`."""
+        if not corps.get("definition"):
+            raise refus_http(422, "api.definition")
+        _verbe(s, "nouvelle_fonction")
+        f = dp.nouvelle_fonction(s, objet(s, Appareil, ident), str(corps["definition"]), corps.get("nom") or None,
+                                 corps.get("designation") or None)
+        return {"id": str(f.id), "nom": f.nom, "designation": f.designation, "principale": f.est_principale,
+                "points": [pt.marquage for pt in f.points]}
+
+    @app.post("/appareils/{ident}/echanger")
+    def echanger_reperes(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Échanger les repères de deux appareils (« BMK tauschen » d'EPLAN) : corps `avec` (id de l'autre appareil).
+        Chacun prend le repère complet de l'autre, en une opération (un seul Ctrl+Z). Comme `tableau appareil echanger`."""
+        from tableau.db.depot_reperes import echanger_reperes as echanger
+
+        if not corps.get("avec"):
+            raise refus_http(422, "api.avec_appareil")
+        a, b = objet(s, Appareil, ident), objet(s, Appareil, str(corps["avec"]))
+        _verbe(s, "echanger")
+        ra, rb = echanger(s, a, b)
+        return {"id": ident, "repere": ra, "avec": str(b.id), "repere_avec": rb}
+
+    @app.get("/appareils/{ident}/selection")
+    def selection_appareils(ident: str, s: L) -> dict[str, Any]:
+        """Sélection d'appareils (« Geräteauswahl » d'EPLAN) : les articles du profil dont le modèle de fonctions
+        convient aux fonctions de l'appareil, les plus proches d'abord (`depot_selection.selection_appareils`)."""
+        from tableau.db.depot_selection import selection_appareils as selection
+
+        return selection(s, objet(s, Appareil, ident), LANGUE.get())
 
     @app.post("/pages/{ident}/objets")
     def nouvel_objet(ident: str, s: E, corps: B) -> dict[str, str]:

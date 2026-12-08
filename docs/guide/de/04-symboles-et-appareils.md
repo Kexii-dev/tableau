@@ -76,6 +76,19 @@ Betriebsmittel, Funktion und Symbol sind ein einziger Vorgang: **Bearbeiten › 
 Weiss das Profil nicht, welchen Kennbuchstaben die Definition erhält, ist das BMK einzugeben. In der Befehlszeile:
 `tableau symbole placer demo P1 21 100 50 --symbole bobine --texte "Pumpe 1"` (ohne BMK: vorgeschlagen).
 
+Eine Zeile des Einfügezentrums lässt sich auch auf die Seite **ziehen**: das Symbol (oder der Artikel) wird unter
+dem Mauszeiger platziert, das Fenster Eigenschaften öffnet sich, danach bleibt das Werkzeug aktiv wie nach einem Klick.
+<kbd>Eingabe</kbd> auf einer Zeile wirkt wie ein Klick. Der Eintrag **Alle** der Auswahl «Anzeigen» sucht gleichzeitig in
+Symbolen, Artikeln und Makros.
+
+Die Suche kennt die **Operatoren** des Einfügezentrums von EPLAN (Gross-/Kleinschreibung und Akzente egal):
+
+- `relais 24`: Zeilen mit «relais» **und** «24»;
+- `bobine | voyant`: «bobine» **oder** «voyant»;
+- `relais -48`: «relais» **ohne** «48»;
+- `RL-*-1W`, `RL-2?-1W`: Platzhalter, `*` beliebig viele Zeichen, `?` ein Zeichen;
+- `"contact"`: genauer Begriff («contact NO», nicht «contacteur»).
+
 ## Ein platziertes Symbol ändern {#modifier-un-symbole-pose}
 
 Klicken Sie das Symbol mit dem Auswahlwerkzeug (<kbd>S</kbd>) an:
@@ -97,6 +110,9 @@ Der Rechtsklick auf das Symbol bietet den Rest:
 - «Symbol tauschen…»: ein anderes Symbol derselben Funktion (wie «Symbol austauschen» in EPLAN);
 - «Variante»: A bis H, je nachdem, was das Symbol zulässt;
 - «Gehe zu»: die anderen Symbole desselben Betriebsmittels, sein Aufbau, der Navigator;
+- «Darstellungsart grafisch»: eine reine Zeichnung, ausgewertet wie eine externe Darstellung (ausserhalb von
+  Verbindungsliste, Prüfungen und Stückliste); der Navigator markiert sie mit «graf.». Befehlszeile:
+  `tableau appareil representation demo P1 -- -K1 graphique` (oder `normale`, `externe`);
 - «Darstellungsart extern»: Die Funktion fällt aus der Verbindungsliste, den Prüfungen und der Stückliste heraus (ein
   nur zur Information gezeichnetes Betriebsmittel, wie in EPLAN);
 - «Eigenschaftsanordnung…»: Artikelnummer geschrieben oder nicht, vertikaler Text (von unten nach oben gelesen), jeweils
@@ -137,6 +153,36 @@ mehr berührt. Ohne Auswahl wird die ganze Seite bearbeitet; mit einer Auswahl n
 den Befehl auch im Rechtsklick auf ein Symbol, eine Auswahl, die leere Seite oder eine Seite im Baum. Es ist ein
 einziger Vorgang: <kbd>Strg+Z</kbd> setzt alle Texte auf einmal zurück. Ein Text, für den kein Platz frei wird, bleibt
 wo er ist; die Zahl der verbleibenden Konflikte erscheint in der Statusleiste.
+
+## Kennzeichen zweier Betriebsmittel tauschen {#echanger-les-reperes-de-deux-appareils}
+
+Wie «BMK tauschen» in EPLAN: **zwei Betriebsmittel** im Navigator wählen (<kbd>Strg</kbd> + Klick) oder zwei Symbole
+zweier Betriebsmittel auf der Seite (<kbd>Umschalt</kbd> + Klick), dann Rechtsklick › «BMK tauschen». Jedes erhält das
+**vollständige Kennzeichen** des anderen (Struktur inbegriffen), ohne Umweg über ein provisorisches Kennzeichen.
+Untergeordnete Kennzeichen folgen ihrem Betriebsmittel (`-K1-X1` wird `-K2-X1`); beide Kennzeichen gelten danach als
+«manuell vergeben», die Nummerierung macht den Tausch also nicht rückgängig. Ein einziger Schritt: **Bearbeiten ›
+Rückgängig** macht ihn rückgängig. Ein in eine Black Box geschachteltes Betriebsmittel wird nicht getauscht.
+Befehlszeile: `tableau appareil echanger demo P1 -- -K1 -K2`.
+
+## Eine nicht platzierte Funktion hinzufügen {#ajouter-une-fonction-non-placee}
+
+Rechtsklick auf ein Betriebsmittel im Navigator › «Neue Funktion…» («Neu» des Navigators in EPLAN): die
+**Funktionsdefinition** wählen (Schliesser, Meldeleuchte, Pol…), dazu optional Name und Bezeichnung. Die Funktion
+kommt **ohne Symbol** zum Betriebsmittel; danach wie die anderen platzieren (ziehen, «Auf der Seite platzieren»). Sie
+ist Hauptfunktion, wenn ihre Definition es ist und das Betriebsmittel noch keine hat, sonst Hilfsfunktion. Klemmen,
+Adern und Stifte haben ihren eigenen Befehl. Befehlszeile: `tableau appareil fonction demo P1 --designation 2 -- -K1 contact_no`.
+
+## Geräteauswahl {#selection-d-appareils}
+
+Rechtsklick auf ein Betriebsmittel (Navigator oder Symbol) › «Geräteauswahl…»: die **Artikel, die zu den vorhandenen
+Funktionen passen**, die nächsten zuerst:
+
+- «gleiche Funktionen»: die Funktionsschablone des Artikels hat genau diese Definitionen;
+- «+n freie Funktion(en)»: sie hat alle und weitere, später zu platzieren;
+- «gleiche Gruppe»: sonst gleiche Funktionsarten (ein anderer Schliesser).
+
+Der gewählte Artikel wird wie mit «Artikel ändern…» zugewiesen. In der Artikelverwaltung ausgeblendete Artikel werden
+nicht angeboten. Befehlszeile: `tableau appareil selection demo P1 -- -K1`.
 
 ## Betriebsmittel nummerieren {#numeroter-les-reperes}
 
