@@ -138,6 +138,34 @@ Montageaufbau:
 
 In der Befehlszeile: `tableau implantation degagements PROFIL PROJEKT SEITE --haut 20 --gauche 10 -- -K1`.
 
+### Betriebsmittel aus einer Tabelle importieren {#importer-des-appareils-d-un-tableur}
+
+Eine Betriebsmittelliste eines Kunden, eines Planungsbüros oder einer anderen Software wird wie mit « Gerätedaten
+importieren » von EPLAN importiert: **Datei › Importieren › Betriebsmittel aus einer Tabelle…**, dann die Datei (CSV
+oder TXT, Trennzeichen `;`, `,` oder Tabulator erkannt; Arbeitsmappe XLSX oder XLSM, erstes Tabellenblatt). Der Dialog
+zeigt jedes **Feld** der Datei (jede Spalte, benannt durch die erste Zeile) und die **Eigenschaft**, die es erhält: das
+**Feldzuordnungsschema**. Es wird nach den Namen vorgeschlagen (« BMK », « Repère », « Device tag », « Artikelnummer »,
+« Text », « Klemme »…); Unpassendes ändern oder « (ignoriert) » lassen.
+
+- **BMK** (Pflicht): das vollständige BMK, `=A1+S01-K5`;
+- **Artikel**: `Hersteller:Bestellnummer`, oder nur die Nummer, wenn ein einziger Artikel sie trägt; der Artikel gibt
+  die Funktionen des Betriebsmittels, wie beim Anlegen von Hand;
+- **Funktionsdefinition**: für ein Betriebsmittel ohne Artikel;
+- **Klemmenbezeichnung**: mehrere Zeilen mit demselben BMK und einem Klemmenartikel ergeben eine Klemmleiste mit ihren
+  Klemmen;
+- **Text des Betriebsmittels**; und in der Kommandozeile `propriete:NAME` für eine freie Eigenschaft.
+
+Ein vorhandenes Betriebsmittel wird **übernommen** (Kästchen « Text übernehmen », um seinen Text zu aktualisieren);
+sein Artikel wird nie geändert. Ein unbekannter Artikel oder eine unbekannte Funktionsdefinition, ein vom Standard
+abgelehntes BMK, eine doppelte Zeile sind **Konflikte**: nichts wird geschrieben, die Liste erscheint, und
+**Konfliktfreie Zeilen schreiben** importiert den Rest. Die erzeugten Betriebsmittel sind **unplatziert**: sie warten im
+Aufbau-Navigator ihres Einbauorts. <kbd>Strg+Z</kbd> macht den Import rückgängig. Ein Schema kann **im Projekt
+gespeichert** und beim nächsten Import wieder gewählt werden.
+
+In der Kommandozeile: `tableau appareil importer PROFIL PROJET liste.xlsx --champ BMK=repere --champ Artikel=article
+--enregistrer Kunde` (`--entetes 2`, wenn die Feldnamen in der zweiten Zeile stehen, `--simuler`, um ohne Schreiben zu
+sehen).
+
 ## Drähte routen {#router-les-fils}
 
 **Projekt › Drähte routen…** berechnet den Weg jedes Drahts und jedes Kabels durch die Kabelkanäle, von Anschluss
@@ -147,6 +175,33 @@ Konfektionierung. Nach einer Verschiebung wird das Routing als veraltet markiert
 - **Ansicht › Gezeichnete Strecken** zeigt auf der Seite die von Hand vorgegebenen Strecken.
 - **Einfügen › Montageaufbau › Verlegestrecke zeichnen** gibt den Weg eines Drahts Punkt für Punkt vor. Die Statusleiste
   beschreibt die Tasten: Klick für einen Punkt, <kbd>Eingabe</kbd> zum Bestätigen, <kbd>Esc</kbd> zum Beenden.
+
+## Thermische Auslegung {#conception-thermique}
+
+Wie die thermische Auslegung von EPLAN Pro Panel addiert tableau die **Verlustleistung** der Betriebsmittel jedes
+Schaltschranks und leitet daraus die **Erwärmung** der Innenluft ab (Verfahren der IEC/TR 60890, das von Rittal Therm):
+
+- die Leistung eines Betriebsmittels ist das Attribut **`P_dissipee`** seines Artikels (in W, aus den EDZ-Daten
+  importiert oder in der Artikelwerkstatt erfasst), mal seine Menge und mal den **Gleichzeitigkeitsfaktor** (0 bis 1:
+  der Zeitanteil, in dem es wirklich wärmt). Nur **platzierte** Betriebsmittel zählen; ohne Wert platzierte werden
+  aufgelistet;
+- der Schaltschrank ist der Einbauort der Aufbauseite (`+S01`); seine **Abmessungen** sind die des Artikels des in der
+  Vorderansicht platzierten Gehäuses (Breite, Höhe, Tiefe). Ohne Tiefe wird nur die Leistung angegeben.
+
+**Projekt › Thermische Auslegung…** zeigt die Bilanz jedes Schaltschranks: Gesamtleistung, wirksame Oberfläche `A`,
+Erwärmung, Innentemperatur und die **vorzusehende Kühlleistung**, wenn die zulässige Temperatur überschritten wird.
+Rechtsklick auf das Gehäuse › **Thermische Auslegung…** stellt seine **Aufstellungsart** ein (Einzelgehäuse, Wandanbau,
+Anfangs- oder Mittelgehäuse: die kühlende Oberfläche ändert sich), die Aussentemperatur (35 °C Standard), die zulässige
+Innentemperatur (40 °C) und den Gleichzeitigkeitsfaktor des Schaltschranks (1). Rechtsklick auf ein platziertes
+Betriebsmittel › **Gleichzeitigkeitsfaktor…** gibt ihm einen eigenen.
+
+Die Prüfung « Schaltschrank zu warm » (`implantation.thermique`) meldet eine Innentemperatur über der zulässigen. Die
+Auswertungen haben die Sammlungen `thermique` (eine Zeile je Schaltschrank) und `dissipation` (eine Zeile je
+Betriebsmittel). Es sind Richtwerte, wie bei EPLAN: der Schaltschrankhersteller prüft die Klimatisierung. Noch keine
+Wärmekarte, keine Verluste von Schienen und Drähten.
+
+In der Kommandozeile: `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
+(`--appareil=-G1=0.5` für den Faktor eines Betriebsmittels).
 
 ## 3D-Ansicht {#vue-3d}
 

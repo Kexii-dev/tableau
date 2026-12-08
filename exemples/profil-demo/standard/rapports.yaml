@@ -243,6 +243,26 @@ formulaires:
       - {entete: Rail, valeur: ligne.rail, largeur: 1, alignement: centre}
       - {entete: Page, valeur: ligne.page, largeur: 2.5}
 
+  - code: bilan-thermique
+    type: schema
+    source: thermique
+    libelle: {fr: Bilan thermique, de: Thermische Auslegung, en: Thermal design}
+    # Conception thermique d'EPLAN Pro Panel (IEC/TR 60890) : une ligne par armoire (lieu de montage), puissance dissipée
+    # des appareils placés, échauffement, température intérieure et refroidissement à prévoir. Valeurs indicatives.
+    tri: [ligne.lieu]
+    colonnes:
+      - {entete: Lieu, valeur: ligne.lieu, largeur: 1.5}
+      - {entete: Armoire, valeur: ligne.armoire, largeur: 1, alignement: centre}
+      - {entete: Article, valeur: ligne.article, largeur: 2.5}
+      - {entete: Installation, valeur: ligne.installation, largeur: 2.2}
+      - {entete: P (W), valeur: ligne.puissance, largeur: 1, alignement: droite}
+      - {entete: A (m²), valeur: ligne.surface, largeur: 1, alignement: droite}
+      - {entete: ΔT (K), valeur: ligne.echauffement, largeur: 1, alignement: droite}
+      - {entete: Te (°C), valeur: ligne.t_ext, largeur: 1, alignement: droite}
+      - {entete: Ti (°C), valeur: ligne.t_int, largeur: 1, alignement: droite}
+      - {entete: Ti max (°C), valeur: ligne.t_int_max, largeur: 1.2, alignement: droite}
+      - {entete: Froid (W), valeur: ligne.refroidissement, largeur: 1.2, alignement: droite}
+
   - code: fils-routes
     type: schema
     source: fils_routes

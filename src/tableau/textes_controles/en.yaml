@@ -2979,3 +2979,65 @@ aide.bornier.accessoire.-bornes: "selection: 1-4,7; all by default"
 aide.bornier.retirer-accessoire: "remove an alignable accessory from a terminal (RANG: 1 = first)"
 aide.bornier.commuter: "open or close a switching jumper"
 aide.bornier.commuter.-niveau: "level of the terminals"
+refus.thermique.nombre: '{cle}: a number is expected ({valeur})'
+refus.thermique.plage: '{cle}: {valeur} outside the range {min} to {max}'
+refus.thermique.armoire: '{designation}: thermal settings belong to an enclosure'
+refus.thermique.installation: 'unknown installation « {valeur} »: {liste}'
+refus.thermique.champ: 'thermal settings: name a mounting location (--lieu {lieu}) with an enclosure placed in the front view ({n} location(s) found)'
+implantation.thermique: 'enclosure {armoire}: {t_int} °C expected inside ({t_int_max} °C permitted) for {puissance} W dissipated; plan cooling of {refroidissement} W'
+thermique.installation.libre: 'single, free-standing on all sides'
+thermique.installation.mural: 'single, wall-mounted'
+thermique.installation.extremite_libre: 'first or last of a row, free-standing'
+thermique.installation.extremite_murale: 'first or last of a row, wall-mounted'
+thermique.installation.milieu_libre: 'middle of a row, free-standing'
+thermique.installation.milieu_mural: 'middle of a row, wall-mounted'
+thermique.installation.milieu_mural_couvert: 'middle of a row, wall-mounted, roof covered'
+cli.implantation.thermique.champ: '{lieu}: enclosure {armoire} ({dimensions} mm, {installation}): {puissance} W dissipated by {n} device(s)'
+cli.implantation.thermique.echauffement: '  A = {surface} m², temperature rise {echauffement} K: {t_int} °C inside for {t_ext} °C outside ({t_int_max} °C permitted); plan cooling of {refroidissement} W'
+cli.implantation.thermique.sans_dimensions: '  temperature rise not calculated: the enclosure has no part with width, height and depth'
+cli.implantation.thermique.sans_valeur: '  placed without power dissipation (P_dissipee): {liste}'
+cli.implantation.thermique.appareil: '  {repere} {article}: {p} W × {quantite} × {facteur} = {puissance} W'
+aide.implantation.thermique: "thermal design: power dissipation and temperature rise of each enclosure"
+aide.implantation.thermique.-lieu: "mounting location (+S01): the only one shown, the one the settings apply to"
+aide.implantation.thermique.-installation: "installation of the enclosure (IEC/TR 60890); empty: free-standing"
+aide.implantation.thermique.-t_ext: "outside temperature (°C; empty: 35)"
+aide.implantation.thermique.-t_int_max: "permitted inside temperature (°C; empty: 40)"
+aide.implantation.thermique.-simultaneite: "simultaneity factor of the field (0 to 1; empty: 1)"
+aide.implantation.thermique.-appareil: "simultaneity factor of one device (empty after =: that of the field)"
+aide.implantation.thermique.-detail: "one line per counted device"
+refus.import_appareils.entetes: 'row of field names missing from the file'
+refus.import_appareils.openpyxl: 'workbook import: install the `tableur` extra (openpyxl)'
+refus.import_appareils.illisible: 'unreadable {format} file'
+refus.import_appareils.feuille: 'sheet « {feuille} » missing from the workbook: {liste}'
+refus.import_appareils.separateur: 'separator « {separateur} »: a single character (or tab)'
+refus.import_appareils.format: 'format « {format} » not supported: csv, txt, asc, xlsx, xlsm'
+refus.import_appareils.trop: '{n} rows: at most {max} per import'
+refus.import_appareils.propriete: 'unknown property « {propriete} »: {liste}, propriete:NAME'
+refus.import_appareils.double: 'property {propriete} assigned to two fields'
+refus.import_appareils.nom_schema: 'name of the field assignment scheme: 1 to 60 characters'
+refus.import_appareils.schema_inconnu: 'field assignment scheme « {nom} » unknown in the project'
+refus.import_appareils.champ_absent: 'fields of the scheme missing from the file: {liste}'
+refus.import_appareils.sans_repere: 'the device tag (repere) must be assigned to a field of the file'
+import_appareils.motif.sans_repere: 'empty device tag'
+import_appareils.motif.borne_sans_article: 'terminal {borne}: a terminal part is expected'
+import_appareils.motif.borne: 'terminal {borne}: invalid or duplicate designation'
+import_appareils.motif.present: 'already present'
+import_appareils.motif.double: 'device tag already imported on row {ligne}'
+import_appareils.motif.article: 'different part in the file ({article}), not changed'
+cli.import_appareils.cree: '  created  row {ligne:<4} {repere}{borne} {article}'
+cli.import_appareils.repris: '  kept     row {ligne:<4} {repere}{borne} {detail}'
+cli.import_appareils.conflit: '  conflict row {ligne:<4} {repere}: {motif}'
+cli.import_appareils.schema: 'field assignment: {schema}'
+cli.import_appareils.bilan: '{lignes} row(s): {crees} created, {repris} kept, {conflits} conflict(s) — '
+aide.appareil.importer: "import devices from a spreadsheet (CSV, TXT, XLSX) with a field assignment scheme"
+aide.appareil.importer.-format: "file format (default: from its extension)"
+aide.appareil.importer.-feuille: "workbook: sheet to read (default: the first)"
+aide.appareil.importer.-separateur: "text: separator (default: ; , or tab, detected)"
+aide.appareil.importer.-entetes: "row of the field names (0: none, fields #1, #2…)"
+aide.appareil.importer.-champ: "assignment FIELD=PROPERTY (repere, article, definition, borne, libelle, propriete:NAME); default: proposed from the names"
+aide.appareil.importer.-schema: "field assignment scheme kept in the project under this name"
+aide.appareil.importer.-enregistrer: "keep the field assignment scheme used under this name"
+aide.appareil.importer.-mettre_a_jour: "devices already present: take the text and properties from the file"
+aide.appareil.importer.-simuler: "show what would be done, without writing anything"
+aide.appareil.importer.-forcer: "write the rows without conflict even if some remain"
+api.import_appareils.affectation: 'assignment: JSON object {{field: property}} expected'
