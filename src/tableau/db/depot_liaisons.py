@@ -458,12 +458,12 @@ def connexion_par_bouts(sc: SchemaCalcule, de: str, vers: str) -> graphe.Connexi
     raise ErreurDepot(msg("refus.liaisons.connexion_inconnue", de=de, vers=vers))
 
 
-CHAMPS_CONNEXION = ("numero", "couleur", "section", "type_conducteur")
+CHAMPS_CONNEXION = ("numero", "couleur", "section", "type_conducteur", "section_alternative")
 
 
 def modifier_connexion(session: Session, projet: Projet, de: str, vers: str, **valeurs) -> list[DefinitionLiaison]:
     """Propriétés d'une connexion modifiées depuis le navigateur des connexions, comme EPLAN : les valeurs données
-    (`numero`, `couleur`, `section`, `type_conducteur` ; vide : effacée) sont écrites sur **tous ses points de
+    (`numero`, `couleur`, `section`, `type_conducteur`, `section_alternative` (`14 AWG`) ; vide : effacée) sont écrites sur **tous ses points de
     définition de liaison** ; sans point, un point est posé au milieu de son premier tronçon propre (« an eindeutigen
     Stellen »). Un point qui reçoit un numéro devient manuel (la renumérotation `tout` le garde) ; un point qui ne
     porte plus rien est retiré. Un point posé sur un tronçon partagé (dérivation) vaut aussi pour les autres connexions
@@ -486,6 +486,10 @@ def modifier_connexion(session: Session, projet: Projet, de: str, vers: str, **v
                     raise ErreurDepot(msg("refus.liaisons.modifier_connexion.section")) from None
                 if lues[champ] <= 0:
                     raise ErreurDepot(msg("refus.liaisons.modifier_connexion.section"))
+        elif champ == "section_alternative":
+            from tableau.db.depot_cables import texte_section_alternative
+
+            lues[champ] = texte_section_alternative(None if v is None else str(v).strip() or None)
         else:
             v = None if v is None else str(v).strip() or None
             lues[champ] = v.upper() if v and champ == "couleur" else v
@@ -517,7 +521,7 @@ def modifier_connexion(session: Session, projet: Projet, de: str, vers: str, **v
             setattr(d, champ, v)
         if "numero" in lues:
             d.automatique = False
-        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe)):
+        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative)):
             d.page.definitions_liaison.remove(d)
             session.delete(d)
             continue

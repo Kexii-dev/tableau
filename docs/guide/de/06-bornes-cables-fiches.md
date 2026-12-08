@@ -51,12 +51,19 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
 - **SPS-Adresse**: Die Spalte «SPS-Adresse» zeigt die Adresse des SPS-Anschlusses hinter der Klemme (zuerst die
   interne Seite). Eine in «Eigenschaften der markierten Klemmen» eingegebene Adresse hat Vorrang (`-`: wieder
   ermittelt).
+- **Potenzialtyp** (L, N, PE, PEN, M, +, −, SH), wie in EPLAN einer pro Etage: Spalte «Potenzialtyp» (kursiv, wenn er
+  aus der Kategorie stammt: Eine Schutzleiterklemme ist PE, eine Neutralleiterklemme N). Rechtsklick auf die Zeile
+  einer Etage › «Potenzialtyp der Etage…» ändert nur diese Etage; «Eigenschaften der markierten Klemmen» schreibt ihn
+  auf alle Etagen. Ein eingegebener Typ N, PE, PEN, + oder − gibt seine Rolle dem Potenzial, das keine hat (die Farbe
+  folgt); die Prüfung `borne.type_potentiel` meldet eine Etage, deren Typ nicht zum Potenzial passt (PE-Etage auf
+  L1), oder zwei unverträgliche Typen auf demselben Potenzial.
 - **Nummerierungsschemas**: «Nummerieren» nimmt ein Präfix und eine Schrittweite (`X10`, `X20`…), behält Reserve-
   oder Schutzleiterklemmen bei oder folgt einem Schema: einer Tabelle von Bezeichnungen, die der Reihe nach vergeben
   werden (`L1;L2;L3;N;PE`, Bereiche `1-12`, `A1-A8`). Mit markierten Klemmen werden nur diese neu nummeriert.
   «+ Klemmen» nimmt dasselbe Muster, um pro Bezeichnung eine Klemme anzulegen.
 
-In der Befehlszeile: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter` sowie die Optionen
+In der Befehlszeile: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, `type-potentiel`
+(eine Etage mit `--niveau`), `tableau bornier modifier --type-potentiel` sowie die Optionen
 `--schema`, `--prefixe`, `--pas`, `--garder-terre` von `tableau bornier numeroter` (siehe
 [Befehlszeile](17-ligne-de-commande.md)).
 

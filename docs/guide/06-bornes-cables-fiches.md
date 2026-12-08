@@ -50,12 +50,19 @@ Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
 - **Adresse automate** : la colonne « Adresse API » montre l'adresse du point d'automate raccordé derrière la borne
   (côté intérieur d'abord). Une adresse saisie dans « Propriétés des bornes cochées » l'emporte (`-` : la recherche
   revient).
+- **Type de potentiel** (L, N, PE, PEN, M, +, −, SH), un par étage comme dans EPLAN : colonne « Type de potentiel »
+  (en italique quand il vient de la catégorie : une borne de terre est PE, une borne de neutre N). Clic droit sur la
+  ligne d'un étage › « Type de potentiel de l'étage… » ne change que cet étage ; « Propriétés des bornes cochées »
+  l'écrit sur tous les étages. Un type saisi N, PE, PEN, + ou − donne son rôle au potentiel qui n'en a pas (sa couleur
+  suit) ; le contrôle `borne.type_potentiel` signale un étage dont le type ne convient pas au potentiel (étage PE sur
+  L1) ou deux types incompatibles sur un même potentiel.
 - **Schémas de numérotation** : « Renuméroter » accepte un préfixe et un pas (`X10`, `X20`…), garde les bornes de
   réserve ou de terre, ou suit un schéma : une table de désignations remises dans l'ordre (`L1;L2;L3;N;PE`, plages
   `1-12`, `A1-A8`). Avec des bornes cochées, seules elles sont renumérotées. « + bornes » accepte le même motif pour
   créer une borne par désignation.
 
-En ligne de commande : `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, et les options
+En ligne de commande : `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, `type-potentiel`
+(un étage avec `--niveau`), `tableau bornier modifier --type-potentiel`, et les options
 `--schema`, `--prefixe`, `--pas`, `--garder-terre` de `tableau bornier numeroter` (voir
 [Ligne de commande](17-ligne-de-commande.md)).
 

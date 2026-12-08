@@ -457,10 +457,11 @@ def changer_article_bornes(session: Session, bornes: Iterable[Fonction | list[Fo
     return changes
 
 
-CHAMPS_BORNES = ("texte", "reserve", "proprietes", "article", "points", "categorie", "ouverte", "verrou", "adresse_automate")
+CHAMPS_BORNES = ("texte", "reserve", "proprietes", "article", "points", "categorie", "ouverte", "verrou", "adresse_automate",
+                 "type_potentiel")
 """Propriétés des bornes modifiables en masse (`modifier_bornes`)."""
 PROPRIETES_BORNE_RESERVEES = ("niveau", "reserve", "section", "voie", "categorie", "ouverte", "verrou", "cotes_permutes",
-                              "accessoires", "adresse_automate")
+                              "accessoires", "adresse_automate", "type_potentiel")
 """Propriétés tenues par le programme (étage, réserve) : pas en propriété libre."""
 
 
@@ -480,7 +481,9 @@ def modifier_bornes(session: Session, bornes: Iterable[Fonction | list[Fonction]
     - `ouverte` : borne sectionnable ou de commutation ouverte (« Klemme geöffnet ») : refusé pour une autre catégorie,
       ou si le verrou de commutation est posé (et n'est pas retiré dans la même saisie) ;
     - `verrou` : verrou de commutation (« Schaltsperre ») ;
-    - `adresse_automate` : adresse automate saisie (« angeschlossene SPS-Adresse ») ; vide : recherchée.
+    - `adresse_automate` : adresse automate saisie (« angeschlossene SPS-Adresse ») ; vide : recherchée ;
+    - `type_potentiel` : type de potentiel de tous les étages (`TYPES_POTENTIEL` ; vide : celui de la catégorie) ; pour
+      un seul étage, `regler_type_potentiel`.
 
     **Tout ou rien** : tout est vérifié avant la première écriture ; un refus pendant l'écriture (droit, verrou d'un
     autre, vérification en ligne au commit) annule le tout, dans la transaction de l'appelant. Rend les bornes."""
@@ -523,6 +526,7 @@ def modifier_bornes(session: Session, bornes: Iterable[Fonction | list[Fonction]
     adresse = valeurs.get("adresse_automate")
     if adresse is not None and (not isinstance(adresse, str) or len(adresse) > 40):
         raise ErreurDepot(msg("refus.borniers.adresse_automate"))
+    type_potentiel = lire_type_potentiel(valeurs["type_potentiel"]) if "type_potentiel" in valeurs else None
     if valeurs.get("article"):  # vérifie (et refuse) avant toute autre écriture
         groupes = changer_article_bornes(session, groupes, str(valeurs["article"]))
     if designations is not None:  # chaque borne doit avoir autant de points que de désignations saisies
@@ -553,6 +557,8 @@ def modifier_bornes(session: Session, bornes: Iterable[Fonction | list[Fonction]
                 if cle in valeurs:
                     autres = {k: v for k, v in f.proprietes.items() if k != cle}
                     f.proprietes = {**autres, cle: True} if valeurs[cle] else autres
+            if "type_potentiel" in valeurs:
+                _ecrire_type_potentiel(f, type_potentiel)
             if "texte" in valeurs:
                 textes = {k: v for k, v in (f.libelle or {}).items() if k != langue}
                 if texte:
@@ -583,6 +589,146 @@ def lire_designations_points(valeur) -> list[str]:
     if not liste or any(not x for x in liste) or any(len(x) > 60 for x in liste):
         raise ErreurDepot(msg("refus.borniers.modifier_bornes.points_format"))
     return liste
+
+
+# --- type de potentiel des étages ----------------------------------------------------------------------
+
+TYPES_POTENTIEL = ("L", "N", "PE", "PEN", "M", "plus", "moins", "SH")
+"""Types de potentiel d'un étage de borne (« Potenzialtyp » d'EPLAN : L, N, PE, PEN, M, +, -, SH) ; absent : indéfini."""
+ALIAS_TYPES_POTENTIEL = {"+": "plus", "-": "moins", "l+": "plus", "l-": "moins"}
+TYPE_POTENTIEL_INDEFINI = "indefini"
+"""Type commun d'une borne dont les étages diffèrent (ou n'en ont pas), comme l'éditeur de bornier d'EPLAN."""
+TYPE_PAR_CATEGORIE = {"terre": "PE", "neutre": "N"}
+"""Type par défaut d'un étage sans saisie, tiré de la catégorie de sa borne (EPLAN le tire de la logique des points de
+connexion de la définition de fonction, que tableau ne modélise pas : E-08-008)."""
+ROLE_PAR_TYPE = {"N": "N", "PE": "PE", "PEN": "PEN", "plus": "plus", "moins": "moins"}
+"""Type saisi → rôle donné au potentiel calculé qui n'en a pas (rôles du standard : `conducteurs.yaml`)."""
+ROLES_ADMIS = {"N": {"N", "PEN"}, "PE": {"PE", "PEN"}, "PEN": {"PEN", "PE", "N"}, "plus": {"plus"}, "moins": {"moins", "M"},
+               "M": {"M", "moins"}}
+"""Rôles de potentiel compatibles avec un type d'étage ; `L` : rôle `L…` (L1, L2, L3) ; `SH` : pas de contrôle."""
+
+
+def lire_type_potentiel(valeur: Any) -> str | None:
+    """`PE`, `pe`, `+`, `plus`… → type de `TYPES_POTENTIEL` ; vide ou `indefini` → None ; sinon refus."""
+    if valeur in (None, "") or str(valeur).strip().lower() in ("", TYPE_POTENTIEL_INDEFINI, "indéfini"):
+        return None
+    texte = str(valeur).strip()
+    if texte.lower() in ALIAS_TYPES_POTENTIEL:
+        return ALIAS_TYPES_POTENTIEL[texte.lower()]
+    for t in TYPES_POTENTIEL:
+        if t.lower() == texte.lower():
+            return t
+    raise ErreurDepot(msg("refus.borniers.type_potentiel", valeur=valeur, liste=", ".join(TYPES_POTENTIEL)))
+
+
+def _ecrire_type_potentiel(f: Fonction, type_: str | None) -> None:
+    autres = {k: v for k, v in f.proprietes.items() if k != "type_potentiel"}
+    f.proprietes = {**autres, "type_potentiel": type_} if type_ else autres
+
+
+def type_potentiel_saisi(f: Fonction) -> str | None:
+    """Type de potentiel saisi sur l'étage (propriété `type_potentiel`), ou None."""
+    t = (f.proprietes or {}).get("type_potentiel")
+    return t if t in TYPES_POTENTIEL else None
+
+
+def type_potentiel_de(f: Fonction, categorie: str | None = None) -> str | None:
+    """Type de potentiel d'un étage : saisi, sinon tiré de la catégorie de sa borne (`terre` → PE, `neutre` → N), sinon
+    None (indéfini)."""
+    saisi = type_potentiel_saisi(f)
+    if saisi is not None:
+        return saisi
+    if categorie is None:
+        categorie = categorie_de(borne_de(f)) if est_borne(f) else None
+    return TYPE_PAR_CATEGORIE.get(categorie or "")
+
+
+def type_potentiel_borne(borne: Iterable[Fonction]) -> str:
+    """Type commun des étages d'une borne, ou `indefini` s'ils diffèrent (éditeur de bornier d'EPLAN)."""
+    borne = list(borne)
+    categorie = categorie_de(borne)
+    types = {type_potentiel_de(f, categorie) for f in borne}
+    return types.pop() if len(types) == 1 and None not in types else TYPE_POTENTIEL_INDEFINI
+
+
+def regler_type_potentiel(session: Session, etages: Iterable[Fonction], valeur: Any) -> list[Fonction]:
+    """Type de potentiel des étages donnés (pas de toute la borne : chaque étage d'une borne à plusieurs niveaux a le
+    sien, comme dans EPLAN) ; vide : celui de la catégorie. Rend les étages."""
+    etages = list(dict.fromkeys(etages))
+    if not etages:
+        raise ErreurDepot(msg("refus.borniers.modifier_bornes"))
+    for f in etages:
+        if not est_borne(f):
+            raise ErreurDepot(msg("refus.borniers.borne_de", repere=f.repere, nom=f.nom))
+    type_ = lire_type_potentiel(valeur)
+    for f in etages:
+        _ecrire_type_potentiel(f, type_)
+    session.flush()
+    return etages
+
+
+def role_admis(type_: str, role: str | None) -> bool:
+    """Le rôle du potentiel calculé convient-il au type de l'étage ? Rôle inconnu ou absent : oui."""
+    if not role or type_ == "SH":
+        return True
+    if type_ == "L":
+        return role.upper().startswith("L") and role not in ("L+", "L-")
+    connus = {"N", "PE", "PEN", "plus", "moins", "M"}
+    if role not in connus and not role.upper().startswith("L"):
+        return True  # rôle propre au standard (signal…) : pas de contrôle
+    return role in ROLES_ADMIS.get(type_, {role})
+
+
+def appliquer_types_potentiel(sc, places: Mapping[Any, Any]) -> None:
+    """Types de potentiel des étages représentés, branchés sur le calcul des potentiels (`calculer_schema`) :
+
+    - un potentiel **sans rôle** prend celui du type **saisi** de ses étages de borne (N, PE, PEN, plus, moins), s'ils
+      s'accordent (la couleur suit le rôle, par la règle du standard) ; le type tiré de la catégorie ne donne pas de rôle ;
+    - avertissement `borne.type_potentiel` quand le type d'un étage (saisi ou de sa catégorie) ne convient pas au rôle de
+      son potentiel (étage PE sur un potentiel L1), ou quand deux étages d'un même potentiel ont des types incompatibles."""
+    from sqlalchemy.orm import object_session
+
+    session = object_session(sc.projet)
+    par_potentiel: dict[int, list[tuple[Fonction, str, bool]]] = {}
+    potentiels: dict[int, Any] = {}
+    categories: dict[Any, str] = {}
+    """Étage → catégorie de sa borne, calculée une fois par bornier (pas une fois par étage)."""
+    for fid in places:
+        f = session.get(Fonction, fid)
+        if f is None or not est_borne(f):
+            continue
+        type_ = type_potentiel_saisi(f)
+        if type_ is None:
+            if f.id not in categories:
+                for g in bornes_du_bornier(f.appareil):
+                    cat = categorie_de(g)
+                    categories.update((x.id, cat) for x in g)
+            type_ = TYPE_PAR_CATEGORIE.get(categories.get(f.id, ""))
+        if type_ is None:
+            continue
+        vus = set()
+        for pt in f.points:
+            p = sc.potentiel_point(pt.id)
+            if p is None or id(p) in vus:
+                continue
+            vus.add(id(p))
+            potentiels[id(p)] = p
+            par_potentiel.setdefault(id(p), []).append((f, type_, type_potentiel_saisi(f) is not None))
+    for k, etages in par_potentiel.items():
+        p = potentiels[k]
+        if not p.role:
+            roles = {ROLE_PAR_TYPE[t] for _, t, saisi in etages if saisi and t in ROLE_PAR_TYPE}
+            if len(roles) == 1:
+                p.role = roles.pop()
+        types = sorted({t for _, t, _ in etages if t != "SH"})
+        for f, t, _ in etages:
+            if not role_admis(t, p.role):
+                sc.constats.append(avertissement("borne.type_potentiel", msg("borne.type_potentiel", repere=f.repere, type=t,
+                                                                              potentiel=p.libelle, role=p.role), f.repere))
+        if len(types) > 1 and not all(role_admis(a, ROLE_PAR_TYPE.get(b, b if b != "L" else "L1"))
+                                      for a in types for b in types):
+            sc.constats.append(avertissement("borne.type_potentiel", msg("borne.type_potentiel.melange", potentiel=p.libelle,
+                                                                          liste=", ".join(types)), p.libelle))
 
 
 # --- catégorie, borne sectionnable, côtés -------------------------------------------------------------
@@ -846,6 +992,8 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
                 "cotes_permutes": bool(f.proprietes.get("cotes_permutes")),
                 "categorie": categorie, "ouverte": est_ouverte(f), "verrou": bool(f.proprietes.get("verrou")),
                 "adresse_automate": adresse_automate(sc, f, index),
+                "type_potentiel": type_potentiel_de(f, categorie), "type_potentiel_saisi": type_potentiel_saisi(f) is not None,
+                "type_potentiel_borne": type_potentiel_borne(borne),
                 "accessoires": acc if f is principale_de(borne) else [],
                 "ponts": sorted(ponts_de.get(f.id, []), key=lambda x: x["vers"]),
             })
@@ -864,7 +1012,8 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
 
 
 __all__ = [
-    "CATEGORIES_BORNE", "CHAMPS_BORNES", "accessoires_de", "adresse_automate", "ajouter_accessoire", "ajouter_pont", "categorie_de",
+    "CATEGORIES_BORNE", "CHAMPS_BORNES", "TYPES_POTENTIEL", "appliquer_types_potentiel", "lire_type_potentiel",
+    "regler_type_potentiel", "type_potentiel_borne", "type_potentiel_de", "type_potentiel_saisi", "accessoires_de", "adresse_automate", "ajouter_accessoire", "ajouter_pont", "categorie_de",
     "commuter_pont", "deplacer_accessoire", "est_alignable", "est_ouverte", "index_automate", "lire_schema_numerotation",
     "permuter_cotes", "rangee", "retirer_accessoire", "borne_de", "borne_par_repere", "bornes_du_bornier", "changer_article_bornes", "controler_bornes",
     "definir_borne_principale", "deplacer_borne", "est_borne", "est_reserve", "lire_bornier", "marquer_reserve", "modifier_bornes", "numeroter_bornes",

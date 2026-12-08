@@ -647,22 +647,26 @@ PAIRE = re.compile(r"[A-Za-z0-9]+(\.[A-Za-z0-9]+)?")
 
 def definir_liaison(session: Session, page: Page, x: float, y: float, numero: str | None = None, couleur: str | None = None,
                     section: float | None = None, type_conducteur: str | None = None, paire: str | None = None,
-                    externe: bool = False) -> DefinitionLiaison:
+                    externe: bool = False, section_alternative: str | None = None) -> DefinitionLiaison:
     """Point de définition de liaison : numéro, couleur, section, type de conducteur, indice de paire (Paarindex
     d'EPLAN : les connexions de même indice d'un câble prennent les conducteurs d'une même paire) et type de
     représentation « externe » de la connexion (`externe`, comme EPLAN : hors de la liste de liaisons, du navigateur
-    des connexions et des contrôles de câble, toujours dans le bornier)."""
+    des connexions et des contrôles de câble, toujours dans le bornier). `section_alternative` : section ou diamètre
+    alternatif de la connexion (`14 AWG`, « Alternativer Querschnitt / Durchmesser » d'EPLAN), normalisé."""
+    from tableau.db.depot_cables import texte_section_alternative
+
     moteur = moteur_projet(page.projet)
+    section_alternative = texte_section_alternative(section_alternative)
     if couleur is not None and couleur not in moteur.conducteurs.couleurs:
         raise ErreurDepot(msg("refus.schemas.definir_liaison", couleur=couleur))
     if paire is not None and not PAIRE.fullmatch(paire):
         raise ErreurDepot(msg("refus.schemas.definir_liaison.2", paire=paire))
-    if not any((numero, couleur, section, type_conducteur, paire, externe)):
+    if not any((numero, couleur, section, type_conducteur, paire, externe, section_alternative)):
         raise ErreurDepot(msg("refus.schemas.definir_liaison.3"))
     x, y = aligner(x), aligner(y)
     _sur_une_liaison(session, page, x, y)
     d = DefinitionLiaison(page=page, x=x, y=y, numero=numero, couleur=couleur, section=section, type_conducteur=type_conducteur,
-                          paire=paire, externe=bool(externe))
+                          paire=paire, externe=bool(externe), section_alternative=section_alternative)
     session.add(d)
     session.flush()
     return d
@@ -1838,6 +1842,9 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
         if p is not None:
             sc.potentiel_segment[(pid, k)] = p
 
+    from tableau.db.depot_borniers import appliquer_types_potentiel
+
+    appliquer_types_potentiel(sc, places)  # types de potentiel des étages de borne : rôle du potentiel, contrôle
     for p in resultat.potentiels:
         if p.couleur is None and p.nature and p.role:
             r = moteur.conducteurs.regle(p.nature, p.role)
@@ -2065,7 +2072,8 @@ def _liaisons(sc: SchemaCalcule, moteur, ports_du_point: Mapping[uuid.UUID, list
     for c, defs in definitions.items():
         defs.sort(key=lambda d: d.automatique)  # la valeur d'un point manuel l'emporte
         for champ, attribut in (("numero", "numero"), ("couleur", "couleur_definie"), ("section", "section_definie"),
-                                ("type_conducteur", "type_conducteur"), ("paire", "paire")):
+                                ("type_conducteur", "type_conducteur"), ("paire", "paire"),
+                                ("section_alternative", "section_alternative")):
             valeurs = list(dict.fromkeys(getattr(d, champ) for d in defs if getattr(d, champ) not in (None, "")))
             if len(valeurs) > 1:
                 sc.constats.append(erreur("liaison.contradiction", msg("liaison.contradiction",

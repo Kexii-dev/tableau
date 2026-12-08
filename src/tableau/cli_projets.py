@@ -94,7 +94,10 @@ rapports, API.
     tableau bornier modifier PROFIL PROJET [--bornes 1-4,7] [--texte T] [--reserve oui|non] [--propriete cle=valeur]…
                                         [--article A] -- REPERE
                                         (édition en masse des propriétés des bornes ; les étages suivent l'article ;
-                                         aussi --categorie, --ouverte oui|non, --verrou oui|non, --adresse-automate)
+                                         aussi --categorie, --ouverte oui|non, --verrou oui|non, --adresse-automate,
+                                         --type-potentiel)
+    tableau bornier type-potentiel PROFIL PROJET [--niveau N] -- BORNE TYPE
+                                        (type de potentiel d'un étage : L, N, PE, PEN, M, plus, moins, SH, indefini)
     tableau bornier permuter PROFIL PROJET [--bornes 1-4,7] -- REPERE   (intérieur et extérieur permutés)
     tableau bornier accessoire PROFIL PROJET [--bornes 1-4] [--position avant|apres] [--nombre N] -- REPERE ARTICLE
                                         (accessoire alignable dans la rangée : plaque d'extrémité, butée)
@@ -1296,10 +1299,24 @@ def cmd_bornier_modifier(session, args) -> int:
             valeurs[cle] = getattr(args, cle) == "oui"
     if args.adresse_automate is not None:
         valeurs["adresse_automate"] = args.adresse_automate
+    if args.type_potentiel is not None:
+        valeurs["type_potentiel"] = args.type_potentiel
     ap = appareil_par_repere(_projet(session, args), args.repere)
     bornes = modifier_bornes(session, selection_de_bornes(ap, args.bornes), valeurs)
     print(tr("cli.bornier.modifier.modifiees", repere=ap.repere, n=len(bornes), liste=", ".join(
         f"{g[0].designation or '?'}" + (tr("cli.bornier.modifier.etages", n=len(g)) if len(g) > 1 else "") for g in bornes)))
+    return 0
+
+
+@_ecrire
+def cmd_bornier_type_potentiel(session, args) -> int:
+    from tableau.db.depot_borniers import borne_de, borne_par_repere, regler_type_potentiel, type_potentiel_de
+
+    f = borne_par_repere(_projet(session, args), args.borne, args.niveau)
+    etages = regler_type_potentiel(session, [f] if args.niveau is not None else borne_de(f), args.type)
+    for e in etages:
+        print(tr("cli.bornier.type_potentiel.fait", repere=e.repere, niveau=e.proprietes.get("niveau") or 1,
+                 type=type_potentiel_de(e) or msg("cli.bornier.type_potentiel.indefini")))
     return 0
 
 
@@ -3051,7 +3068,8 @@ def cmd_liaisons_modifier(session, args) -> int:
     from tableau.db.depot_liaisons import modifier_connexion
     from tableau.db.depot_schemas import nom_page
 
-    valeurs = {k: getattr(args, k) for k in ("numero", "couleur", "section", "type_conducteur") if getattr(args, k) is not None}
+    valeurs = {k: getattr(args, k) for k in ("numero", "couleur", "section", "type_conducteur", "section_alternative")
+               if getattr(args, k) is not None}
     ecrits = modifier_connexion(session, _projet(session, args), args.de, args.vers, **valeurs)
     print(tr("cli.liaisons.modifier.total", n=len(ecrits), de=args.de, vers=args.vers)
           + "".join(f"\n  {nom_page(d.page)} ({Nombre(d.x)}, {Nombre(d.y)})" for d in ecrits))
@@ -3073,8 +3091,9 @@ def cmd_liaisons_definir(session, args) -> int:
     from tableau.db.depot_schemas import definir_liaison, nom_page, page_par_nom
 
     d = definir_liaison(session, page_par_nom(session, _projet(session, args), args.page), args.x, args.y, args.numero,
-                        args.couleur, args.section, args.type_conducteur, args.paire, args.externe)
-    valeurs = " ".join(str(v) for v in (d.numero, d.couleur, f"{nombre_texte(d.section)} mm²" if d.section else None, d.type_conducteur,
+                        args.couleur, args.section, args.type_conducteur, args.paire, args.externe, args.section_alternative)
+    valeurs = " ".join(str(v) for v in (d.numero, d.couleur, f"{nombre_texte(d.section)} mm²" if d.section else None,
+                                        d.section_alternative, d.type_conducteur,
                                         tr("cli.liaisons.definir.paire", paire=d.paire) if d.paire else None,
                                         tr("cli.representation.externe") if d.externe else None) if v)
     print(tr("cli.liaisons.definir.definition", page=nom_page(d.page), x=Nombre(d.x), y=Nombre(d.y), valeurs=valeurs))
@@ -5096,7 +5115,14 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--ouverte", choices=["oui", "non"], help="borne sectionnable ouverte (« Klemme geöffnet »)")
     x.add_argument("--verrou", choices=["oui", "non"], help="verrou de commutation (« Schaltsperre »)")
     x.add_argument("--adresse-automate", help="adresse automate saisie (vide : recherchée)")
+    x.add_argument("--type-potentiel", help="type de potentiel de tous les étages : L, N, PE, PEN, M, plus, moins, SH (vide : celui de la catégorie)")
     x.set_defaults(fn=cmd_bornier_modifier, ecrit=True)
+    x = bo.add_parser("type-potentiel", help="type de potentiel d'un étage de borne (Potenzialtyp) : L, N, PE, PEN, M, plus, moins, SH")
+    for a in ("profil", "projet", "borne"):
+        x.add_argument(a)
+    x.add_argument("type", help="type de potentiel ; indefini : celui de la catégorie")
+    x.add_argument("--niveau", type=int, help="étage de la borne (tous les étages par défaut)")
+    x.set_defaults(fn=cmd_bornier_type_potentiel, ecrit=True)
     x = bo.add_parser("permuter", help="permuter intérieur et extérieur des bornes choisies (toutes par défaut)")
     for a in ("profil", "projet", "repere"):
         x.add_argument(a)
@@ -5998,6 +6024,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--couleur")
     x.add_argument("--section")
     x.add_argument("--type", dest="type_conducteur", help="type de conducteur")
+    x.add_argument("--section-alternative", help="section ou diamètre alternatif : 14 AWG, 250 kcmil (vide : effacée)")
     x.set_defaults(fn=cmd_liaisons_modifier, ecrit=True)
     x = li.add_parser("interruptions", help="navigateur des interruptions : nom, page, potentiel, renvois")
     x.add_argument("profil")
@@ -6014,6 +6041,7 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--type", dest="type_conducteur", help="type de conducteur")
     x.add_argument("--paire", help="indice de paire (Paarindex : 1, 1.1)")
     x.add_argument("--externe", action="store_true", help="type de représentation externe de la connexion")
+    x.add_argument("--section-alternative", help="section ou diamètre alternatif : 14 AWG, 250 kcmil")
     x.set_defaults(fn=cmd_liaisons_definir, ecrit=True)
     x = li.add_parser("noeud", help="symbole de liaison et ordre de câblage choisi au nœud (cibles)")
     for a in ("profil", "projet", "page"):

@@ -88,6 +88,8 @@ class Connexion:
     """`liaison` (née du schéma) ou `pont` (pont câblé entre deux bornes d'un bornier)."""
     numero: str | None = None
     type_conducteur: str | None = None
+    section_alternative: str | None = None
+    """Section ou diamètre alternatif (`14 AWG`), du point de définition de liaison."""
     paire: str | None = None
     """Indice de paire (Paarindex d'EPLAN), du point de définition de liaison : les connexions de même indice d'un câble
     prennent les conducteurs d'une même paire."""

@@ -150,7 +150,7 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
-    navigateur_connexions: "Navigateur des connexions", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
+    navigateur_connexions: "Navigateur des connexions", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_section_alternative: "Section alternative", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
     sens_aucun: "les deux", maitre_bus: "Maître", col_relie_a: "Relié à", col_cable_bus: "Câble de bus", relier_ports: "Relier",
@@ -302,7 +302,7 @@ const T = {
     aide_porte: "Cliquer le coin haut gauche de la porte (dimensions de l'armoire du lieu, ou de l'article)",
     aide_decoupe: "Cliquer le coin haut gauche de la découpe", taille_decoupe: "Largeur × hauteur de la découpe (mm) :",
     entree_cable: "Entrée de câble", aide_entree_cable: "Cliquer le centre de l'entrée de câble (presse-étoupe)",
-    article_entree: "Article (presse-étoupe) :", diametre_entree: "Diamètre sans article (mm) :", dl_paire: "Indice de paire :", dl_externe: "Représentation externe",
+    article_entree: "Article (presse-étoupe) :", diametre_entree: "Diamètre sans article (mm) :", dl_paire: "Indice de paire :", dl_section_alternative: "Section alternative (14 AWG) :", dl_externe: "Représentation externe",
     aide_connexion_externe: "Comme EPLAN : la connexion sort de la liste de liaisons, du navigateur des connexions et des contrôles de câble ; elle reste dans le bornier.",
     externe_court: "ext.", aide_fonction_externe: "Clic droit : représentation externe ou normale (comme EPLAN : connexions hors de la liste de liaisons et des contrôles, article hors de la nomenclature)",
     nom_blindage: "Blindage :", ordre_broches: "ordre : broches de la fiche", pe_multiples: "plusieurs PE admis",
@@ -538,7 +538,7 @@ const T = {
     trait: "Trait", trait_continu: "continu", trait_tirets: "tirets", trait_mixte: "mixte", trait_pointille: "pointillé",
     pont_enfichable: "enfichable", pont_a_vis: "à vis (à étrier)", pont_fil: "fil", pont_general: "général", pont_commutable: "commutable",
     pont_ouvrir: "Ouvrir le pont commutable vers {b}", pont_fermer: "Fermer le pont commutable vers {b}",
-    categorie_col: "Catégorie", adresse_automate_col: "Adresse API", cotes_permutes: "intérieur et extérieur permutés",
+    categorie_col: "Catégorie", type_potentiel_col: "Type de potentiel", type_potentiel_bornes: "Type de potentiel (tous les étages)", type_potentiel_etage: "Type de potentiel de l'étage {e}", type_potentiel_indefini: "indéfini", type_potentiel_categorie: "celui de la catégorie", type_potentiel_saisi: "saisi sur l'étage", type_potentiel_defaut: "tiré de la catégorie", adresse_automate_col: "Adresse API", cotes_permutes: "intérieur et extérieur permutés",
     borne_ouverte: "ouverte", borne_verrou: "verrou de commutation", accessoire_ligne: "accessoire",
     categorie_borne_passage: "passage", categorie_borne_sectionnable: "sectionnable", categorie_borne_commutation: "commutation",
     categorie_borne_diode: "diode", categorie_borne_fusible: "fusible", categorie_borne_terre: "terre (PE)",
@@ -552,7 +552,7 @@ const T = {
     motif_bornes: "Motif de numérotation (L1;L2;N;PE, 1-12 — vide : nombre)", prefixe_numerotation: "Préfixe",
     pas_numerotation: "Pas", garder_terre: "Les bornes de terre (PE) gardent leur désignation",
     schema_numerotation: "Schéma de numérotation (L1;L2;L3;N;PE, 1-12 — vide : numéros)",
-    a_borne_permuter: "Permuter intérieur / extérieur", a_borne_accessoire: "Ajouter un accessoire…", a_borne_ouverte: "Borne ouverte",
+    a_borne_permuter: "Permuter intérieur / extérieur", a_borne_type_potentiel: "Type de potentiel de l'étage…", a_borne_accessoire: "Ajouter un accessoire…", a_borne_ouverte: "Borne ouverte",
     a_accessoire_deplacer: "Attacher à une autre borne…", a_accessoire_retirer: "Retirer l'accessoire",
     broche_male: "mâle", broche_femelle: "femelle", broche_paire: "paire mâle-femelle", aucun_appariement: "(aucune : retirer l'appariement)",
     point_automate: "Point {p}", traiter_message: "Message traité",
@@ -885,7 +885,7 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
-    navigateur_connexions: "Verbindungs-Navigator", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
+    navigateur_connexions: "Verbindungs-Navigator", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_section_alternative: "Alternativer Querschnitt", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
     sens_aucun: "beide", maitre_bus: "Master", col_relie_a: "Verbunden mit", col_cable_bus: "Buskabel", relier_ports: "Verbinden",
@@ -1034,7 +1034,7 @@ const T = {
     aide_porte: "Linke obere Ecke der Tür klicken (Abmessungen des Gehäuses am Ort oder des Artikels)",
     aide_decoupe: "Linke obere Ecke des Ausbruchs klicken", taille_decoupe: "Breite × Höhe des Ausbruchs (mm):",
     entree_cable: "Kabeleinführung", aide_entree_cable: "Mitte der Kabeleinführung (Kabelverschraubung) klicken",
-    article_entree: "Artikel (Kabelverschraubung):", diametre_entree: "Durchmesser ohne Artikel (mm):", dl_paire: "Paarindex:", dl_externe: "Darstellungsart extern",
+    article_entree: "Artikel (Kabelverschraubung):", diametre_entree: "Durchmesser ohne Artikel (mm):", dl_paire: "Paarindex:", dl_section_alternative: "Alternativer Querschnitt (14 AWG):", dl_externe: "Darstellungsart extern",
     aide_connexion_externe: "Wie EPLAN: die Verbindung erscheint nicht in der Verbindungsliste, im Verbindungsnavigator und in den Kabelprüfungen; sie bleibt in der Klemmleiste.",
     externe_court: "ext.", aide_fonction_externe: "Rechtsklick: Darstellungsart extern oder normal (wie EPLAN: Verbindungen ausserhalb der Verbindungsliste und der Prüfungen, Artikel ausserhalb der Stückliste)",
     nom_blindage: "Schirm:", ordre_broches: "Reihenfolge: Steckerreihenfolge", pe_multiples: "mehrere PE-Adern zulässig",
@@ -1272,7 +1272,7 @@ const T = {
     trait: "Linie", trait_continu: "durchgezogen", trait_tirets: "gestrichelt", trait_mixte: "strichpunktiert", trait_pointille: "gepunktet",
     pont_enfichable: "steckbar", pont_a_vis: "geschraubt (Sattelbrücke)", pont_fil: "Draht", pont_general: "allgemein", pont_commutable: "Schaltbrücke",
     pont_ouvrir: "Schaltbrücke zu {b} öffnen", pont_fermer: "Schaltbrücke zu {b} schliessen",
-    categorie_col: "Kategorie", adresse_automate_col: "SPS-Adresse", cotes_permutes: "innen und aussen vertauscht",
+    categorie_col: "Kategorie", type_potentiel_col: "Potenzialtyp", type_potentiel_bornes: "Potenzialtyp (alle Etagen)", type_potentiel_etage: "Potenzialtyp der Etage {e}", type_potentiel_indefini: "undefiniert", type_potentiel_categorie: "der der Kategorie", type_potentiel_saisi: "an der Etage eingegeben", type_potentiel_defaut: "aus der Kategorie", adresse_automate_col: "SPS-Adresse", cotes_permutes: "innen und aussen vertauscht",
     borne_ouverte: "geöffnet", borne_verrou: "Schaltsperre", accessoire_ligne: "Zubehör",
     categorie_borne_passage: "Durchgang", categorie_borne_sectionnable: "Trennklemme", categorie_borne_commutation: "Schaltklemme",
     categorie_borne_diode: "Diode", categorie_borne_fusible: "Sicherung", categorie_borne_terre: "Schutzleiter (PE)",
@@ -1286,7 +1286,7 @@ const T = {
     motif_bornes: "Nummerierungsmuster (L1;L2;N;PE, 1-12 — leer: Anzahl)", prefixe_numerotation: "Präfix",
     pas_numerotation: "Schrittweite", garder_terre: "Schutzleiterklemmen (PE) behalten ihre Bezeichnung",
     schema_numerotation: "Nummerierungsschema (L1;L2;L3;N;PE, 1-12 — leer: Nummern)",
-    a_borne_permuter: "Innen / aussen vertauschen", a_borne_accessoire: "Zubehör hinzufügen…", a_borne_ouverte: "Klemme geöffnet",
+    a_borne_permuter: "Innen / aussen vertauschen", a_borne_type_potentiel: "Potenzialtyp der Etage…", a_borne_accessoire: "Zubehör hinzufügen…", a_borne_ouverte: "Klemme geöffnet",
     a_accessoire_deplacer: "An andere Klemme anhängen…", a_accessoire_retirer: "Zubehör entfernen",
     broche_male: "Stift", broche_femelle: "Buchse", broche_paire: "Stift-Buchse-Paar", aucun_appariement: "(keiner: Paarung aufheben)",
     point_automate: "Anschluss {p}", traiter_message: "Meldung erledigt",
@@ -1616,7 +1616,7 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
-    navigateur_connexions: "Connection navigator", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
+    navigateur_connexions: "Connection navigator", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_section_alternative: "Alternative cross-section", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
     sens_aucun: "both", maitre_bus: "Master", col_relie_a: "Connected to", col_cable_bus: "Bus cable", relier_ports: "Connect",
@@ -1767,7 +1767,7 @@ const T = {
     aide_porte: "Click the top left corner of the door (dimensions of the enclosure of the location, or of the part)",
     aide_decoupe: "Click the top left corner of the cut-out", taille_decoupe: "Width × height of the cut-out (mm):",
     entree_cable: "Cable entry", aide_entree_cable: "Click the centre of the cable entry (cable gland)",
-    article_entree: "Part (cable gland):", diametre_entree: "Diameter without part (mm):", dl_paire: "Pair index:", dl_externe: "External representation",
+    article_entree: "Part (cable gland):", diametre_entree: "Diameter without part (mm):", dl_paire: "Pair index:", dl_section_alternative: "Alternative cross-section (14 AWG):", dl_externe: "External representation",
     aide_connexion_externe: "As in EPLAN: the connection is left out of the connection list, the connections navigator and the cable checks; it stays in the terminal strip.",
     externe_court: "ext.", aide_fonction_externe: "Right-click: external or normal representation (as in EPLAN: connections left out of the connection list and checks, part left out of the bill of materials)",
     nom_blindage: "Shield:", ordre_broches: "order: plug pin order", pe_multiples: "multiple PE allowed",
@@ -2003,7 +2003,7 @@ const T = {
     trait: "Line", trait_continu: "solid", trait_tirets: "dashed", trait_mixte: "dash-dot", trait_pointille: "dotted",
     pont_enfichable: "plug-in", pont_a_vis: "screw (saddle)", pont_fil: "wire", pont_general: "general", pont_commutable: "switching",
     pont_ouvrir: "Open the switching jumper to {b}", pont_fermer: "Close the switching jumper to {b}",
-    categorie_col: "Category", adresse_automate_col: "PLC address", cotes_permutes: "internal and external swapped",
+    categorie_col: "Category", type_potentiel_col: "Potential type", type_potentiel_bornes: "Potential type (all levels)", type_potentiel_etage: "Potential type of level {e}", type_potentiel_indefini: "undefined", type_potentiel_categorie: "the category's", type_potentiel_saisi: "entered on the level", type_potentiel_defaut: "from the category", adresse_automate_col: "PLC address", cotes_permutes: "internal and external swapped",
     borne_ouverte: "open", borne_verrou: "switching lock", accessoire_ligne: "accessory",
     categorie_borne_passage: "feed-through", categorie_borne_sectionnable: "isolating", categorie_borne_commutation: "switching",
     categorie_borne_diode: "diode", categorie_borne_fusible: "fuse", categorie_borne_terre: "ground (PE)",
@@ -2017,7 +2017,7 @@ const T = {
     motif_bornes: "Numbering pattern (L1;L2;N;PE, 1-12 — empty: quantity)", prefixe_numerotation: "Prefix",
     pas_numerotation: "Step", garder_terre: "Ground terminals (PE) keep their designation",
     schema_numerotation: "Numbering scheme (L1;L2;L3;N;PE, 1-12 — empty: numbers)",
-    a_borne_permuter: "Swap internal / external", a_borne_accessoire: "Add an accessory…", a_borne_ouverte: "Terminal opened",
+    a_borne_permuter: "Swap internal / external", a_borne_type_potentiel: "Potential type of the level…", a_borne_accessoire: "Add an accessory…", a_borne_ouverte: "Terminal opened",
     a_accessoire_deplacer: "Attach to another terminal…", a_accessoire_retirer: "Remove the accessory",
     broche_male: "male", broche_femelle: "female", broche_paire: "male-female pair", aucun_appariement: "(none: remove the pairing)",
     point_automate: "Point {p}", traiter_message: "Message processed",
@@ -2345,6 +2345,9 @@ const ctx = (cle, plus = {}) => ({ cle, contexte: true, ...plus });
 /** Les cinq types de ponts d'EPLAN (enfichable, à vis ou à étrier, câblé, général, commutable). */
 const TYPES_PONT = ["enfichable", "a_vis", "fil", "general", "commutable"];
 /** Catégories de borne (« Klemmenkategorie » d'EPLAN) ; sectionnable et commutation s'ouvrent. */
+// Types de potentiel d'un étage de borne (« Potenzialtyp » d'EPLAN) ; affichés comme EPLAN (+ et − pour plus et moins).
+const TYPES_POTENTIEL = ["L", "N", "PE", "PEN", "M", "plus", "moins", "SH"];
+const libelleTypePotentiel = (x) => ({ plus: "+", moins: "−", indefini: t("type_potentiel_indefini") }[x] ?? x ?? t("type_potentiel_indefini"));
 const CATEGORIES_BORNE = ["passage", "sectionnable", "commutation", "diode", "fusible", "terre", "neutre", "potentiel", "capteur"];
 const BORNES_OUVRABLES = ["sectionnable", "commutation"];
 const ctxTouche = (cle, touche, types, plus = {}) => ctx(cle, { touche, ecriture: "page", visible: deType(...types), faire: toucher(touche), ...plus });
@@ -2747,6 +2750,7 @@ const ACTIONS = {
   proprietes_bornes: ctx("a_proprietes_bornes", { ecriture: true, faire: () => proprietesDesBornes() }),
   borne_permuter: ctx("a_borne_permuter", { ecriture: true, coche: (o) => !!o?.borne?.cotes_permutes, faire: (o) => permuterBornes(o?.borne) }),
   borne_accessoire: ctx("a_borne_accessoire", { ecriture: true, faire: (o) => accessoireBornes(o?.borne) }),
+  borne_type_potentiel: ctx("a_borne_type_potentiel", { ecriture: true, faire: (o) => typePotentielEtage(o?.borne, o?.bornier) }),
   borne_ouverte: ctx("a_borne_ouverte", { ecriture: true, visible: (o) => BORNES_OUVRABLES.includes(o?.borne?.categorie),
                                           coche: (o) => !!o?.borne?.ouverte,
                                           faire: (o) => actionBornier(`/appareils/${o.bornier.id}/bornes`, "PATCH",
@@ -2910,7 +2914,7 @@ const MENUS_CONTEXTUELS = {
                     "numeroter_liaisons"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
-                "borne_permuter", "borne_accessoire", "|", "renumeroter_bornier", "proprietes_bornes", "|", "supprimer_borne"],
+                "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "proprietes_bornes", "|", "supprimer_borne"],
   // Accessoire alignable dans la rangée d'un bornier (éditeur de bornier)
   accessoire_bornier: () => ["accessoire_deplacer", "|", "accessoire_retirer"],
   insertion: () => ["aller_insertion", "actualiser_insertion", "changer_insertion", "|", "detacher_insertion"],
@@ -5459,6 +5463,7 @@ async function afficherConnexions() {
     colonne("potentiel", t("col_potentiel"), (c) => c.potentiel),
     colonne("couleur", t("col_couleur"), (c) => c.couleur),
     colonne("section", t("col_section"), (c) => c.section),
+    colonne("section_alternative", t("col_section_alternative"), (c) => c.section_alternative, { defaut: false }),
     colonne("type_conducteur", t("col_type_conducteur"), (c) => c.type_conducteur, { defaut: false }),
     colonne("cable", t("col_cable"), (c) => [c.cable, c.conducteur].filter(Boolean).join(" "), { defaut: false }),
     colonne("definitions", t("col_definitions"), (c) => c.definitions.length, { defaut: false }),
@@ -5499,11 +5504,12 @@ async function modifierConnexions(lignes) {
   if (!lignes?.length) return;
   const commun = (champ) => { const v = [...new Set(lignes.map((c) => c[champ] ?? ""))]; return v.length === 1 ? v[0] : ""; };
   const actuels = { numero: lignes.length === 1 ? commun("numero") : "", couleur: commun("couleur"), section: commun("section"),
-                    type_conducteur: commun("type_conducteur") };
+                    type_conducteur: commun("type_conducteur"), section_alternative: commun("section_alternative") };
   const v = await saisir({ titre: t("modifier_connexions", { n: lignes.length }), champs: [
     ...(lignes.length === 1 ? [{ nom: "numero", libelle: t("col_numero"), valeur: actuels.numero }] : []),
     { nom: "couleur", libelle: t("col_couleur"), valeur: actuels.couleur, codes: couleursNommees() },
     { nom: "section", libelle: t("col_section"), type: "nombre", valeur: actuels.section },
+    { nom: "section_alternative", libelle: t("col_section_alternative"), valeur: actuels.section_alternative, indication: "14 AWG" },
     { nom: "type_conducteur", libelle: t("col_type_conducteur"), valeur: actuels.type_conducteur }] });
   if (v === null) return;
   const valeurs = {};
@@ -6359,12 +6365,14 @@ async function appui(ev) {
         { nom: "numero", libelle: t("dl_numero") },
         { nom: "couleur", libelle: t("dl_couleur"), codes: couleursNommees() },
         { nom: "section", libelle: t("dl_section"), type: "nombre", suggestions: ["0.5", "0.75", "1", "1.5", "2.5", "4", "6"] },
+        { nom: "section_alternative", libelle: t("dl_section_alternative"), suggestions: ["24 AWG", "18 AWG", "14 AWG", "10 AWG"] },
         { nom: "paire", libelle: t("dl_paire") },
         { nom: "externe", libelle: t("dl_externe"), type: "case", aide: t("aide_connexion_externe") }],
         valider: (x) => (Object.values(x).some(Boolean) ? null : t("un_champ_au_moins")) });
       if (v === null) return;
       await ecrire(`${p}/definitions_liaison`, "POST", { x, y, numero: v.numero || null, couleur: v.couleur.toUpperCase() || null,
                                                          section: v.section ? v.section.replace(",", ".") : null,
+                                                         section_alternative: v.section_alternative || null,
                                                          paire: v.paire || null, externe: v.externe });
       return;
     }
@@ -7885,7 +7893,7 @@ async function afficherBornier() {
   // avant la première ligne ou après la dernière ligne de leur borne.
   const ligneAccessoire = (a, rang) => ({ id: `acc:${a.borne_id}:${a.index}`, accessoire: a, rang, borne: "", niveau: null, principale: true,
                                           article: a.article, texte: a.designation, exterieur: [], interieur: [], potentiel: null,
-                                          ponts: [], categorie: "", adresse_automate: null });
+                                          ponts: [], categorie: "", adresse_automate: null, type_potentiel: null });
   const lignes = [];
   b.bornes.forEach((x, i) => {
     const premiere = i === 0 || b.bornes[i - 1].rang !== x.rang, derniere = i === b.bornes.length - 1 || b.bornes[i + 1].rang !== x.rang;
@@ -7969,9 +7977,26 @@ async function afficherBornier() {
                 if (x.cotes_permutes) td.title = t("cotes_permutes");
               } }),
       colonne("adresse_automate", t("adresse_automate_col"), (x) => x.adresse_automate),
+      // Type de potentiel de l'étage (« Potenzialtyp ») ; en italique quand il vient de la catégorie de la borne.
+      colonne("type_potentiel", t("type_potentiel_col"), (x) => (x.accessoire ? "" : libelleTypePotentiel(x.type_potentiel)), { rendu: (x, td) => {
+        if (x.accessoire) return;
+        td.textContent = libelleTypePotentiel(x.type_potentiel);
+        if (!x.type_potentiel_saisi) td.style.fontStyle = "italic";
+        td.title = t(x.type_potentiel_saisi ? "type_potentiel_saisi" : "type_potentiel_defaut");
+      } }),
       colonne("actions", "", null, { fixe: true, classe: "ecriture", rendu: actions }),
     ],
   });
+}
+
+// Type de potentiel d'un seul étage (« Potenzialtyp » d'EPLAN : chaque étage d'une borne à plusieurs niveaux a le sien).
+async function typePotentielEtage(borne, bornier) {
+  if (!borne || !bornier) return;
+  const v = await saisir({ titre: t("type_potentiel_etage", { e: `${bornier.repere}:${borne.borne}${borne.niveau ? ` (${borne.niveau})` : ""}` }), champs: [
+    { nom: "type_potentiel", libelle: t("type_potentiel_col"), type: "liste", valeur: borne.type_potentiel_saisi ? borne.type_potentiel : "",
+      options: [{ valeur: "", libelle: t("type_potentiel_categorie") }, ...TYPES_POTENTIEL.map((x) => ({ valeur: x, libelle: libelleTypePotentiel(x) }))] }] });
+  if (v === null) return;
+  await actionBornier(`/appareils/${bornier.id}/bornes/type-potentiel`, "POST", { etages: [borne.id], type_potentiel: v.type_potentiel || "" });
 }
 
 async function articleDesBornes() {
@@ -8007,9 +8032,13 @@ async function proprietesDesBornes() {
       options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "oui", libelle: t("ouverte_oui") }, { valeur: "non", libelle: t("ouverte_non") }] },
     { nom: "verrou", libelle: t("verrou_bornes"), type: "liste", valeur: "",
       options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "oui", libelle: t("verrou_oui") }, { valeur: "non", libelle: t("verrou_non") }] },
-    { nom: "adresse_automate", libelle: t("adresse_automate_bornes"), valeur: "", indication: "%I0.0" }] });
+    { nom: "adresse_automate", libelle: t("adresse_automate_bornes"), valeur: "", indication: "%I0.0" },
+    { nom: "type_potentiel", libelle: t("type_potentiel_bornes"), type: "liste", valeur: "",
+      options: [{ valeur: "", libelle: t("inchangee") }, { valeur: "-", libelle: t("type_potentiel_categorie") },
+                ...TYPES_POTENTIEL.map((x) => ({ valeur: x, libelle: libelleTypePotentiel(x) }))] }] });
   if (v === null) return;
   const valeurs = {};
+  if (v.type_potentiel) valeurs.type_potentiel = v.type_potentiel === "-" ? "" : v.type_potentiel;
   if (v.categorie) valeurs.categorie = v.categorie === "-" ? "" : v.categorie;
   if (v.ouverte) valeurs.ouverte = v.ouverte === "oui";
   if (v.verrou) valeurs.verrou = v.verrou === "oui";

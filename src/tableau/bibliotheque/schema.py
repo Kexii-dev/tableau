@@ -991,6 +991,8 @@ class DefinitionLiaisonMacro(Modele):
     """Indice de paire de la connexion (Paarindex d'EPLAN)."""
     externe: bool = Field(default=False, exclude_if=lambda v: not v)
     """Type de représentation « externe » de la connexion."""
+    section_alternative: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Section ou diamètre alternatif de la connexion (`14 AWG`)."""
 
 
 class ObjetMacro(Modele):

@@ -90,7 +90,7 @@ def test_edition_d_une_page(base):
         assert x.pop("pages") and x.pop("cible") and x.pop("numero_potentiel") == 1 and x.pop("definitions") == []
     assert connexions == [
         {"numero": None, "potentiel": "P1", "type": "liaison", "de": "=A1+S01-G1:+", "vers": "=A1+S01-K1:A1", "couleur": None,
-         "section": None, "type_conducteur": None, "cable": None, "conducteur": None, "longueur": None, "chemin": None,
+         "section": None, "type_conducteur": None, "section_alternative": None, "cable": None, "conducteur": None, "longueur": None, "chemin": None,
          "routage": None}]
     assert c.post(f"/pages/{page}/placements", json={"fonction": fn[("=A1+S01-G1", "sortie", None)]["id"], "x": "?", "y": 0}).status_code == 422
 
