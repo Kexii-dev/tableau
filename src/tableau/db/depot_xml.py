@@ -285,6 +285,19 @@ def _json(e: ET.Element, tag: str, defaut: Any = None) -> Any:
         raise _Refus(msg("refus.xml.json.2", balise=tag)) from None
 
 
+def _degagements_xml(e: ET.Element) -> dict[str, float] | None:
+    """Dégagements de montage propres à un appareil placé (`<degagements>` JSON : haut, bas, gauche, droite)."""
+    from tableau.db.depot_implantation import lire_degagements
+
+    v = _json(e, "degagements")
+    if v is None:
+        return None
+    try:
+        return lire_degagements(v)
+    except ErreurDepot as err:
+        raise _Refus(err.args[0]) from None
+
+
 def _texte(e: ET.Element, tag: str) -> str | None:
     x = e.find(tag)
     return None if x is None else (x.text or "")
@@ -738,7 +751,8 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                 imp.poser(x, PlacementImplantation(page=p, fonction=f(x, "appareil placé"), x=n(x, "x"), y=n(x, "y"),
                                                    largeur=d(x, "largeur"), hauteur=d(x, "hauteur"),
                                                    rotation=_rotation(x.get("rotation"), f"<{x.tag}> rotation"), rail=rail,
-                                                   rang_article=_int(x.get("rang-article"), "rang-article")))
+                                                   rang_article=_int(x.get("rang-article"), "rang-article"),
+                                                   degagements=_degagements_xml(x)))
             elif t == "accessoire-implantation":
                 rail = imp.ref(x.get("rail"), ObjetImplantation, f"<{x.tag}> rail")
                 if rail.page is not p:

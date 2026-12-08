@@ -79,7 +79,9 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
         <description><texte langue="fr">Départ moteur</texte></description>
       </bord-macro>
       <objet-implantation id="P7.3" type="rail" designation="R1" x="…" y="…" largeur="…" hauteur="…" article="acme:TS35-7.5"/>
-      <placement-implantation fonction="A1.F1" x="…" y="…" largeur="…" hauteur="…" rotation="90" rail="P7.3" rang-article="1"/>
+      <placement-implantation fonction="A1.F1" x="…" y="…" largeur="…" hauteur="…" rotation="90" rail="P7.3" rang-article="1">
+        <degagements>{"bas":30.0,"droite":0.0,"gauche":10.0,"haut":30.0}</degagements>  <!-- propres au placement -->
+      </placement-implantation>
       <accessoire-implantation type="butee" designation="B1" x="…" y="…" largeur="…" hauteur="…" rail="P7.3" article="…"
                                source-objet="P7.3" source-fonction="A9.F1"/>
     </page>

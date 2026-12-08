@@ -63,8 +63,8 @@
 
 import { PAS_ANGLE, PAS_TENSION, borner as bornerCourbe, construire as construireCourbe, collisions as collisionsCourbe, echantillonner,
   points as pointsCourbe, sensEffectif } from "./courbe_trace.js";
-import { PROFIL_DEFAUT, RAYON_AIMANT, aimanter, armoireSous, ecarts as ecartsAimant, longueurLibre, positionCentree,
-  profilPrecedent } from "./aimant_implantation.js";
+import { PROFIL_DEFAUT, RAYON_AIMANT, aimanter, armoireSous, ecarts as ecartsAimant, empietements, longueurLibre, positionCentree,
+  profilPrecedent, tournerDegagements, zoneDegagement } from "./aimant_implantation.js";
 import { RAYON_AIMANT_SCHEMA, aimanter as aimanterSchema, placer as placerPoints, reperes as reperesSchema } from "./aimant_schema.js";
 
 const T = {
@@ -350,6 +350,11 @@ const T = {
     dessin_depart: "Bout de départ", dessin_arrivee: "Bout d'arrivée",
     dessin_aligne: "P{p} : aligné tangentiellement, courbure {k}", dessin_aligne_fait: "P{p} aligné tangentiellement sur {o}",
     dessin_sans_arete: "aucune arête d'objet sous le curseur", dessin_aligner_point: "Ajouter d'abord un point de passage",
+    degagements_montage: "Dégagements de montage", degagements_montage_titre: "Montrer autour des appareils placés leurs dégagements de montage (hachure bleue ; affichage de l'éditeur, pas imprimé)",
+    a_degagements_appareil: "Dégagements de montage…", degagements_titre: "Dégagements de montage {r}", degagement_haut: "Haut (mm)",
+    degagement_bas: "Bas (mm)", degagement_gauche: "Gauche (mm)", degagement_droite: "Droite (mm)", degagements_article: "Ceux de l'article",
+    degagements_aide: "Espace à laisser libre autour de l'appareil, vu de face avant rotation (il tourne avec l'appareil). Propres à ce placement, ou ceux de l'article.",
+    empietement_degagement: "Dégagement de montage : {n} trop près", degagements_3d: "Dégagements", degagements_3d_titre: "Montrer les dégagements de montage des appareils en volumes transparents",
     traces_page: "Tracés dessinés", traces_page_titre: "Afficher sur la page les tracés dessinés du lieu de montage (affichage de l'éditeur, pas imprimé) ; clic sur un tracé : l'ouvrir dans l'outil « Dessiner le tracé »",
     traces_page_survol: "{f} · {mm} mm · clic : modifier le tracé", traces_page_aucun: "aucun tracé dessiné dans ce lieu de montage",
     aide_trace: "Tracé dessiné vu de face : clic : ajouter un point (accroché aux raccordements, aux goulottes, chemins, passages et plages ; sinon libre, à la profondeur réglée) · Ctrl + clic : insérer · glisser un point : le déplacer · Suppr : supprimer le point choisi · Retour arrière : annuler le dernier point · Échap : quitter · Origine, Fin : courbure · Tab, Maj + Tab : tangente · A : alignement tangentiel sur l'arête d'un objet (Maj + clic : sens inverse) · clic sur le raccordement d'arrivée ou Entrée : valider · Alt + glisser : déplacer la vue",
@@ -936,6 +941,11 @@ const T = {
     dessin_depart: "Anfang", dessin_arrivee: "Ende",
     dessin_aligne: "P{p}: tangential ausgerichtet, Krümmung {k}", dessin_aligne_fait: "P{p} tangential an {o} ausgerichtet",
     dessin_sans_arete: "keine Objektkante unter dem Cursor", dessin_aligner_point: "Zuerst einen Stützpunkt setzen",
+    degagements_montage: "Einbauabstände", degagements_montage_titre: "Die Einbauabstände um die platzierten Betriebsmittel anzeigen (blaue Schraffur; nur im Editor, nicht gedruckt)",
+    a_degagements_appareil: "Einbauabstände…", degagements_titre: "Einbauabstände {r}", degagement_haut: "Oben (mm)",
+    degagement_bas: "Unten (mm)", degagement_gauche: "Links (mm)", degagement_droite: "Rechts (mm)", degagements_article: "Die des Artikels",
+    degagements_aide: "Freizuhaltender Raum um das Betriebsmittel, Vorderansicht vor der Drehung (er dreht sich mit). Eigene der Platzierung oder die des Artikels.",
+    empietement_degagement: "Einbauabstand: {n} zu nah", degagements_3d: "Einbauabstände", degagements_3d_titre: "Die Einbauabstände der Betriebsmittel als transparente Körper anzeigen",
     traces_page: "Gezeichnete Strecken", traces_page_titre: "Gezeichnete Verlegestrecken des Montageorts auf der Seite anzeigen (nur im Editor, nicht gedruckt); Klick auf eine Strecke: im Werkzeug «Verlegestrecke zeichnen» öffnen",
     traces_page_survol: "{f} · {mm} mm · Klick: Strecke bearbeiten", traces_page_aucun: "keine gezeichnete Verlegestrecke in diesem Montageort",
     aide_trace: "Gezeichnete Verlegestrecke in der Vorderansicht: Klick: Punkt hinzufügen (gefangen an Anschlusspunkten, Kabelkanälen, Routingpfaden, Durchbrüchen und Verlegebereichen; sonst frei, in der eingestellten Tiefe) · Strg + Klick: einfügen · Punkt ziehen: verschieben · Entf: gewählten Punkt löschen · Rücktaste: letzten Punkt zurücknehmen · Esc: beenden · Pos1, Ende: Krümmung · Tab, Umschalt + Tab: Tangente · A: tangential an einer Objektkante ausrichten (Umschalt + Klick: Gegenrichtung) · Klick auf den Zielanschluss oder Enter: übernehmen · Alt + ziehen: Ansicht verschieben",
@@ -1523,6 +1533,11 @@ const T = {
     dessin_depart: "Start", dessin_arrivee: "End",
     dessin_aligne: "P{p}: aligned tangentially, curvature {k}", dessin_aligne_fait: "P{p} aligned tangentially to {o}",
     dessin_sans_arete: "no object edge under the cursor", dessin_aligner_point: "Add a control point first",
+    degagements_montage: "Mounting clearances", degagements_montage_titre: "Show the mounting clearances around the placed devices (blue hatching; editor display, not printed)",
+    a_degagements_appareil: "Mounting clearances…", degagements_titre: "Mounting clearances {r}", degagement_haut: "Top (mm)",
+    degagement_bas: "Bottom (mm)", degagement_gauche: "Left (mm)", degagement_droite: "Right (mm)", degagements_article: "Those of the part",
+    degagements_aide: "Space to keep free around the device, front view before rotation (it turns with the device). Specific to this placement, or those of the part.",
+    empietement_degagement: "Mounting clearance: {n} too close", degagements_3d: "Clearances", degagements_3d_titre: "Show the mounting clearances of the devices as transparent volumes",
     traces_page: "Drawn tracks", traces_page_titre: "Show the drawn routing tracks of the mounting location on the page (editor display, not printed); click a track: open it in the “Draw routing track” tool",
     traces_page_survol: "{f} · {mm} mm · click: edit the track", traces_page_aucun: "no drawn routing track in this mounting location",
     aide_trace: "Drawn routing track in front view: click: add a point (snapped to connection points, wire ducts, routing paths, wiring openings and routing ranges; otherwise free, at the set depth) · Ctrl + click: insert · drag a point: move it · Delete: remove the chosen point · Backspace: undo the last point · Esc: quit · Home, End: curvature · Tab, Shift + Tab: tangent · A: align tangentially to an object edge (Shift + click: reverse direction) · click the target connection point or Enter: confirm · Alt + drag: pan",
@@ -1969,6 +1984,8 @@ const ACTIONS = {
             faire: () => basculerNuages(!etat.schema?.nuages?.afficher) },
   traces_page: { cle: "traces_page", titre: "traces_page_titre", icone: "traces_page", ...IMPLANTATION, coche: () => !!etat.tracesPage,
                  faire: () => basculerTracesPage() },
+  degagements: { cle: "degagements_montage", titre: "degagements_montage_titre", ...IMPLANTATION, coche: () => etat.degagements,
+                 faire: () => basculerDegagements() },
   vue_3d: { cle: "a_vue_3d", court: "vue_3d", icone: "vue_3d", ...IMPLANTATION, faire: () => ouvrirVue3d() },
   page_precedente: { cle: "a_page_precedente", touche: "PageUp", actif: () => indicePage() > 0, raison: "r_premiere_page",
                      faire: () => changerPage(-1) },
@@ -2122,6 +2139,8 @@ const ACTIONS = {
   accessoires_proposes: ctx("a_accessoires_proposes", { ecriture: "page", visible: (o) => o?.type === "implantation" || (o?.type === "objet_implantation" && o.objet === "rail"),
                                                         faire: (o) => accessoiresProposes(o) }),
   dimensions_objet: ctxTouche("a_dimensions_objet", "d", ["objet_implantation"]),
+  // Dégagements de montage d'un appareil placé (Einbauabstand du placement d'EPLAN) : propres au placement, ou ceux de l'article.
+  degagements_appareil: ctx("a_degagements_appareil", { ecriture: "page", visible: deType("implantation"), faire: (o) => reglerDegagements(o) }),
   // Propriétés de l'objet › article (Pro Panel) : l'article d'un rail, d'une goulotte, d'une plaque… après la pose.
   article_objet: ctx("a_article_objet", { ecriture: "page",
                                           visible: (o) => o?.type === "objet_implantation" && !SANS_ARTICLE_IMPLANTATION.includes(o.objet),
@@ -2249,7 +2268,7 @@ const MENUS = [
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "decaler_textes", "|",
     "edition_masse", "rechercher"] },
   { cle: "menu_affichage", entrees: [
-    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "vue_3d", "usinages", "|",
+    "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "traces_page", "degagements", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
@@ -2302,8 +2321,8 @@ const MENUS_CONTEXTUELS = {
   // Textes et dessin libre
   objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
-  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "vue_3d", "|", "pivoter", "|",
-                       "supprimer_selection"],
+  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil",
+                       "vue_3d", "|", "pivoter", "|", "supprimer_selection"],
   objet_implantation: () => ["dimensions_objet", "article_objet", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
@@ -2451,7 +2470,7 @@ const etat = {
   outil: "selection", fonction: null, rotation: 0, variante: "A", selection: null, glisse: null, zoom: 1, decalage: [20, 20],
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,
   cable: null, debutCable: null, fiche: null, automate: null, implantation: null, aPlacer: null, vue3d: null, dessin: null,
-  selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1",
+  selNav: {}, ancreNav: {}, tracesPage: lireMemo("tableau.traces_page") === "1", degagements: lireMemo("tableau.degagements") !== "0",
 };
 const $ = (s) => document.querySelector(s);
 const t = (cle, v = {}) => (T[etat.langue][cle] ?? T.fr[cle] ?? cle).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -4514,6 +4533,7 @@ async function afficherPage(ajuster) {
   if (etat.selection) marquerSelection();
   if (etat.affectation) marquerAffectation();
   marquerFautifs();
+  appliquerDegagements();
   if (etat.trace2d) {  // tracé dessiné en cours : redessiné sur la page rechargée, quitté sur une autre page
     if (String(etat.trace2d.page) === String(etat.page)) dessinerTrace2d(); else choisirOutil("selection");
   }
@@ -7004,7 +7024,8 @@ const TAILLES_POSE = { armoire: "600 × 800", plaque: "500 × 700", porte: "600 
 const MEMO_TAILLE_POSE = { decoupe: "tableau.taille_decoupe", zone_interdite: "tableau.taille_zone", passage: "tableau.taille_passage",
                            plage: "tableau.taille_plage" };
 
-/** Rectangles de la page d'implantation (mm réels) : objets et appareils placés, sauf les ids de `exclus`. */
+/** Rectangles de la page d'implantation (mm réels) : objets et appareils placés, sauf les ids de `exclus` ; un appareil
+ *  porte ses dégagements de montage vus sur la page (`dg`). */
 function rectsImplantation(exclus = new Set()) {
   const g = svg()?.querySelector("g.impl");
   if (!g) return [];
@@ -7012,7 +7033,14 @@ function rectsImplantation(exclus = new Set()) {
     .filter((el) => !exclus.has(el.dataset.id))
     .map((el) => ({ id: el.dataset.id, type: el.dataset.type === "implantation" ? "appareil" : el.dataset.objet,
                     x: +el.dataset.x, y: +el.dataset.y, l: +el.dataset.largeur, h: +el.dataset.hauteur, rail: el.dataset.rail || null,
-                    designation: el.dataset.designation || el.dataset.appareil || "" }));
+                    designation: el.dataset.designation || el.dataset.appareil || "", dg: lireDegagements(el.dataset.degagements) }));
+}
+
+/** `data-degagements` (« haut bas gauche droite ») → { haut, bas, gauche, droite } ; null sans dégagement. */
+function lireDegagements(texte) {
+  if (!texte) return null;
+  const [haut, bas, gauche, droite] = texte.split(" ").map(Number);
+  return { haut, bas, gauche, droite };
 }
 
 /** Rayon de l'aimant en mm réels : RAYON_AIMANT px à l'écran, au zoom et à l'échelle de la page ; 25 mm au plus (vue
@@ -7073,13 +7101,15 @@ function aimantDeplacement(els) {
   for (const r of bouge) for (const o of tous) if (suitDans(o, r)) ids.add(o.id);
   const voisins = tous.filter((r) => !ids.has(r.id));
   const x0 = Math.min(...bouge.map((r) => r.x)), y0 = Math.min(...bouge.map((r) => r.y));
-  const b0 = { x: x0, y: y0, l: Math.max(...bouge.map((r) => r.x + r.l)) - x0, h: Math.max(...bouge.map((r) => r.y + r.h)) - y0 };
+  const b0 = { x: x0, y: y0, l: Math.max(...bouge.map((r) => r.x + r.l)) - x0, h: Math.max(...bouge.map((r) => r.y + r.h)) - y0,
+               dg: bouge.length === 1 ? bouge[0].dg : null };  // un appareil seul : l'aimant tient compte de ses dégagements
   return {
     decaler(ev, [dx, dy]) {
       if (ev.altKey) raccourciClavier.alt = false;  // Alt tenu pour l'aimant : pas la barre de menus au relâché
       const a = accrocher({ ...b0, x: b0.x + dx, y: b0.y + dy }, voisins, ev.altKey);
       const boite = { ...b0, x: a.x, y: a.y };
       dessinerReperes(a.guides, ev.altKey ? [] : ecartsAimant(boite, voisins));
+      if (bouge.length === 1 && bouge[0].type === "appareil") dessinerEmpietements(boite, voisins);
       return [Math.round((a.x - b0.x) * 10) / 10, Math.round((a.y - b0.y) * 10) / 10];
     },
   };
@@ -7124,9 +7154,12 @@ function calculerPose(ev) {
   }
   // appareil, entrée de câble : centrés sur le pointeur ; les autres : leur coin haut gauche
   const centre = outil === "implanter" || outil === "entree_cable";
-  const a = accrocher({ x: centre ? rx - l / 2 : rx, y: centre ? ry - h / 2 : ry, l, h }, rects, libre);
-  const boite = { x: a.x, y: a.y, l, h };
-  return { x: a.x, y: a.y, boite, guides: a.guides, cotes: libre ? [] : ecartsAimant(boite, rects) };
+  // appareil : ses dégagements de montage (rotation comprise) comptent pour l'aimant et l'aperçu des empiètements
+  const dg = outil === "implanter" && etat.aPlacer?.degagements ? tournerDegagements(etat.aPlacer.degagements, etat.rotation) : null;
+  const a = accrocher({ x: centre ? rx - l / 2 : rx, y: centre ? ry - h / 2 : ry, l, h, dg }, rects, libre);
+  const boite = { x: a.x, y: a.y, l, h, dg };
+  return { x: a.x, y: a.y, boite, guides: a.guides, cotes: libre ? [] : ecartsAimant(boite, rects),
+           empietements: outil === "implanter" ? empietements(boite, rects) : [] };
 }
 
 /** Aperçu de la pose (fantôme accroché, repères, cotes ; longueur proposée d'un profilé et ce qui l'arrête). */
@@ -7138,8 +7171,13 @@ function dessinerPose(pose) {
   f.setAttribute("class", "fantome fantome-implantation");
   f.setAttribute("stroke", "var(--selection)");
   f.setAttribute("stroke-width", 0.35 * e);
-  const { x, y, l, h } = pose.boite;
+  const { x, y, l, h, dg } = pose.boite;
   f.innerHTML = `<rect x="${x}" y="${y}" width="${l}" height="${h}"/>`;
+  if (dg && Object.values(dg).some((v) => v > 0)) {  // dégagements de l'appareil à poser : tireté autour
+    const z = zoneDegagement(pose.boite);
+    f.insertAdjacentHTML("beforeend", `<rect class="fantome-degagement" x="${z.x}" y="${z.y}" width="${z.l}" height="${z.h}" `
+      + `stroke-dasharray="${2 * e} ${1.5 * e}" stroke-width="${0.25 * e}"/>`);
+  }
   if (pose.longueur) {  // longueur proposée, et ce qui l'arrête
     const tx = document.createElementNS(NS, "text");
     for (const [k, v] of Object.entries({ x: x + l / 2, y: y + h / 2, "font-size": 2.5 * e, "text-anchor": "middle", "dominant-baseline": "middle",
@@ -7150,6 +7188,28 @@ function dessinerPose(pose) {
   }
   g.append(f);
   dessinerReperes(pose.guides || [], pose.cotes || []);
+  if (pose.empietements) dessinerEmpietements(pose.boite, null, pose.empietements);
+}
+
+/** Empiètements de dégagement pendant la pose ou le déplacement d'un appareil (comme la vérification de collision à la
+ *  pose d'EPLAN, qui compte les dégagements) : l'appareil et le voisin en cause cerclés de la couleur d'alerte, le
+ *  voisin nommé dans la barre d'état. Le contrôle `implantation.degagement` le dit ensuite dans les constats. */
+function dessinerEmpietements(boite, voisins, liste = empietements(boite, voisins)) {
+  const g = svg()?.querySelector("g.reperes-aimant") || (() => {
+    const r = document.createElementNS(NS, "g");
+    r.setAttribute("class", "reperes-aimant");
+    svg()?.querySelector("g.impl")?.append(r);
+    return r;
+  })();
+  if (!g) return;
+  const e = echellePage() || 1;
+  for (const { r } of liste) {
+    g.insertAdjacentHTML("beforeend", `<rect class="empietement" x="${r.x}" y="${r.y}" width="${r.l}" height="${r.h}" stroke-width="${0.5 * e}"/>`);
+  }
+  if (liste.length) {
+    g.insertAdjacentHTML("beforeend", `<rect class="empietement" x="${boite.x}" y="${boite.y}" width="${boite.l}" height="${boite.h}" stroke-width="${0.5 * e}"/>`);
+    message(() => t("empietement_degagement", { n: liste.map(({ r }) => r.designation || r.type).join(", ") }));
+  }
 }
 
 // --- repères d'alignement et aimant du schéma (lignes d'aide de l'accrochage d'EPLAN) ---------------------------
@@ -7517,9 +7577,9 @@ function cleAideImplanter(fixation) {
   return !fixation || fixation.startsWith("rail") ? "aide_implanter" : "aide_implanter_libre";
 }
 
-function armerImplantation(cle, id, libelle, largeur, hauteur, rang = null, fixation = null) {
+function armerImplantation(cle, id, libelle, largeur, hauteur, rang = null, fixation = null, degagements = null) {
   choisirOutil("implanter");
-  etat.aPlacer = { cle, id, libelle, largeur, hauteur, rang, fixation, cle_unite: rang === null ? null : `${id}:${rang}` };
+  etat.aPlacer = { cle, id, libelle, largeur, hauteur, rang, fixation, degagements, cle_unite: rang === null ? null : `${id}:${rang}` };
   aide();
   afficherImplantation();
 }
@@ -7569,7 +7629,8 @@ function afficherImplantation() {
     li.firstChild.textContent = ap.repere + (ap.libelle ? ` — ${ap.libelle}` : "");
     const libres = ap.fonctions.filter((f) => !f.placements.length && f.largeur);
     if ((ap.bornier || ap.fonctions.some((f) => f.plusieurs)) && libres.length > 1 && ecriturePage()) {
-      const b = bouton(t("placer_tout"), () => armerImplantation("appareil", ap.id, ap.repere, libres[0].largeur, libres[0].hauteur));
+      const b = bouton(t("placer_tout"), () => armerImplantation("appareil", ap.id, ap.repere, libres[0].largeur, libres[0].hauteur, null, null,
+                                                                   libres[0].degagements));
       b.className = "placer-tout";
       li.append(b);
     }
@@ -7630,7 +7691,7 @@ async function choisirImplantation(x, f) {
   const ici = f.placements.filter((q) => q.page === x.id);
   if (ici.length) { etat.selection = { type: "implantation", id: ici[0].id }; marquerSelection(); return; }
   if (f.placements.length) { etat.selection = { type: "implantation", id: f.placements[0].id }; await choisirPage(f.placements[0].page); return; }
-  if (f.largeur && pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation);
+  if (f.largeur && pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation, f.degagements);
 }
 
 // Vue liste du navigateur d'implantation : une ligne par fonction à placer (appareil, borne), colonnes et tri au choix ;
@@ -7719,6 +7780,7 @@ async function ouvrirVue3d() {
     const { creerVisionneuse } = await import("./visionneuse3d.js");
     $("#vue-3d").hidden = false;
     etat.vue3d = { visionneuse: await creerVisionneuse($("#v3d-toile"), { surSelection: (e) => selection3d(e) }), choisi: null, scene: null };
+    etat.vue3d.visionneuse.montrerDegagements($("#v3d-degagements").getAttribute("aria-pressed") === "true");
   }
   try {
     await chargerVue3d(false);
@@ -9864,6 +9926,35 @@ function selectionNavigateurs() {
 /** Clic droit sur une fonction du panneau des appareils : représentation externe ou normale (comme EPLAN). */
 async function basculerExterne(f) {
   if (f) await ecrire(`/fonctions/${f.id}/externe`, "PATCH", { externe: !f.externe });
+}
+
+/** Affichage › Dégagements de montage (page d'implantation ; « Einbauabstände » de la vue d'EPLAN) : la couche des
+ *  dégagements (`g.degagements` de la page) montrée ou cachée, retenu par navigateur web ; montrée par défaut. */
+function basculerDegagements() {
+  etat.degagements = !etat.degagements;
+  ecrireMemo("tableau.degagements", etat.degagements ? "1" : "0");
+  appliquerDegagements();
+}
+
+function appliquerDegagements() {
+  svg()?.querySelector("g.impl g.degagements")?.toggleAttribute("hidden", !etat.degagements);
+}
+
+/** Dégagements de montage d'un appareil placé : propres au placement (vus de face avant rotation), ou ceux de l'article
+ *  (case cochée). Comme EPLAN, où le dégagement est une propriété du placement reprise de l'article. */
+async function reglerDegagements(o) {
+  const el = svg()?.querySelector(`g.impl [data-type="implantation"][data-id="${o.id}"]`);
+  if (!el) return;
+  const [haut, bas, gauche, droite] = (el.dataset.degagementsSource || "0 0 0 0").split(" ");
+  const propres = !!el.dataset.degagementsPropres;
+  const champ = (nom, valeur) => ({ nom, libelle: t(`degagement_${nom}`), valeur: nombreSaisi(+valeur), type: "nombre" });
+  const v = await saisir({ titre: t("degagements_titre", { r: el.dataset.appareil || "" }), texte: t("degagements_aide"),
+                           champs: [champ("haut", haut), champ("bas", bas), champ("gauche", gauche), champ("droite", droite),
+                                    { nom: "article", libelle: t("degagements_article"), type: "case", valeur: !propres }] });
+  if (v === null) return;
+  const corps = v.article ? { degagements: null }
+    : { degagements: Object.fromEntries(["haut", "bas", "gauche", "droite"].map((k) => [k, nombre(v[k]) ?? 0])) };
+  await ecrire(`/placements_implantation/${o.id}`, "PATCH", corps);
 }
 
 /** Affichage › Tracés dessinés (page d'implantation) : affichage de l'éditeur, retenu par navigateur web. */
@@ -12039,7 +12130,7 @@ async function placerSurImplantation(ap) {
   const x = etat.implantation;
   const f = x?.appareils.find((a) => a.id === ap.id || a.repere === ap.repere)?.fonctions.find((g) => !g.placements.length && g.largeur);
   if (!f) { message(() => t("rien_a_implanter", { r: ap.repere }), true); return; }
-  if (pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation);
+  if (pageLibre()) armerImplantation("fonction", f.id, f.repere, f.largeur, f.hauteur, f.rang || 0, f.fixation, f.degagements);
 }
 
 async function supprimerAppareils(ids) {
@@ -12801,6 +12892,11 @@ $("#v3d-fils-bouton").onclick = () => {
   if (etat.vue3d?.scene) listeFils(etat.vue3d.scene);
 };
 $("#v3d-recentrer").onclick = () => etat.vue3d?.visionneuse.recentrer();
+$("#v3d-degagements").onclick = () => {
+  const b = $("#v3d-degagements"), oui = b.getAttribute("aria-pressed") === "false";
+  b.setAttribute("aria-pressed", String(oui));
+  etat.vue3d?.visionneuse.montrerDegagements(oui);
+};
 $("#v3d-dessiner").onclick = () => commencerDessin();
 $("#v3d-dessin-valider").onclick = () => validerDessin().catch((e) => message(e.message, true));
 $("#v3d-dessin-annuler").onclick = () => etat.vue3d?.visionneuse.retirerPoint();

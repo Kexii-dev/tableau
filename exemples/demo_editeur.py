@@ -90,7 +90,7 @@ from tableau.db.depot_bibliotheque import charger_bibliotheque
 from tableau.db.depot_cables import affecter_conducteurs, creer_cable, poser_cable
 from tableau.db.depot_fiches import apparier_fiches, creer_fiche
 from tableau.db.depot_implantation import ajouter_objet as ajouter_objet_implantation
-from tableau.db.depot_implantation import ajouter_accessoire, controler_implantation, placer_appareil
+from tableau.db.depot_implantation import ajouter_accessoire, controler_implantation, placer_appareil, regler_degagements
 from tableau.db.depot_macros import etat_insertion, inserer_macro, insertions
 from tableau.db.depot_rapports import actualiser, ajouter_rapport
 from tableau.db.depot_reperes import numeroter_reperes
@@ -260,7 +260,9 @@ def main(chemin: str) -> None:
         # Pro Panel, étape 3 : alimentation -G2 vissée sur la plaque (hors rail) : son gabarit de perçage demande quatre
         # taraudages M4 à la plaque, comme les rails (M5 tous les 250 mm) et les goulottes (Ø 5,5 tous les 300 mm).
         g2 = ajouter_appareil(s, projet, "-G2", STRUCTURE, "volta:PS-24-20", libelle="Alimentation 24 V des capteurs")
-        placer_appareil(s, p7, g2, ox + 380, oy + 600)
+        # Dégagements propres au placement (EPLAN : Einbauabstand surchargé) : 10 mm suffisent sous la goulotte du bas.
+        for q in placer_appareil(s, p7, g2, ox + 380, oy + 600):
+            regler_degagements(s, q, {"haut": 10})
         # Accessoires du rail des bornes, comme EPLAN : butée, puis plaque d'extrémité et butée après la dernière borne.
         ajouter_accessoire(s, r2, "butee", ox + 100, article="acme:STOP-35")
         ajouter_accessoire(s, r2, "plaque_extremite", article="acme:EP-2.5")

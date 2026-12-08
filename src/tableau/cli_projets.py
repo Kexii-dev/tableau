@@ -141,6 +141,10 @@ rapports, API.
                                         (accessoires de rail proposés par la liste d'accessoires de l'article du rail
                                          R1 ou de l'appareil placé -K1 ; --poser : les poser, ceux des --article seuls)
     tableau implantation tourner PROFIL PROJET PAGE ROTATION -- REPERE   (0, 90, 180, 270)
+    tableau implantation degagements PROFIL PROJET PAGE [--haut H] [--bas B] [--gauche G] [--droite D] [--article] -- REPERE
+                                        (dégagements de montage de l'appareil placé : sans option, les montrer ;
+                                         --haut… : propres au placement, vus de face avant rotation ; --article :
+                                         reprendre ceux de l'article)
     tableau implantation accessoire PROFIL PROJET RAIL TYPE [--position P] [--article A] [--largeur L]
                                         (accessoire posé sur le rail : butee, plaque_extremite, separateur)
     tableau implantation deplacer PROFIL PROJET PAGE X Y -- CIBLE       (CIBLE : -K1, -X1:3 ou objet R1, G1…)
@@ -1609,6 +1613,32 @@ def cmd_implantation_tourner(session, args) -> int:
         tourner(session, q, args.rotation)
         print(tr("cli.implantation.tourner.tourne", repere=q.fonction.repere, rotation=q.rotation, largeur=Nombre(q.largeur),
                  hauteur=Nombre(q.hauteur), x=Nombre(q.x), y=Nombre(q.y)))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_degagements(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import COTES, degagements_effectifs, degagements_source, regler_degagements
+    from tableau.db.schemas import PlacementImplantation
+
+    p, pg = _page_implantation(session, args)
+    valeurs = {k: getattr(args, k) for k in COTES if getattr(args, k) is not None}
+    if args.article and valeurs:
+        raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_degagements.2"))
+    for q in _cible_implantation(session, p, pg, args.cible):
+        if not isinstance(q, PlacementImplantation):
+            raise ErreurDepot(msg("refus.cli_projets.cmd_implantation_degagements", cible=args.cible))
+        if args.article:
+            regler_degagements(session, q, None)
+        elif valeurs:
+            regler_degagements(session, q, valeurs)
+        d, e = degagements_source(q), degagements_effectifs(q)
+        print(tr("cli.implantation.degagements.ligne", repere=q.fonction.repere,
+                 source=tr("cli.implantation.degagements.propres" if q.degagements is not None else "cli.implantation.degagements.article"),
+                 **{k: Nombre(d[k]) for k in COTES})
+              + (tr("cli.implantation.degagements.tourne", rotation=q.rotation, **{f"{k}2": Nombre(e[k]) for k in COTES})
+                 if q.rotation else ""))
     return 0
 
 
@@ -4166,6 +4196,15 @@ def ajouter_commandes(s) -> None:
     x.add_argument("rotation", type=int)
     x.add_argument("cible")
     x.set_defaults(fn=cmd_implantation_tourner, ecrit=True)
+    x = im.add_parser("degagements", help="dégagements de montage d'un appareil placé : les montrer, ou les régler")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("haut", "bas", "gauche", "droite"):
+        x.add_argument(f"--{a}", type=float, help=f"dégagement {a} propre au placement (mm, vu de face avant rotation)")
+    x.add_argument("--article", action="store_true", help="reprendre les dégagements de l'article")
+    x.add_argument("cible")
+    x.set_defaults(fn=cmd_implantation_degagements,
+                   ecrit=lambda a: a.article or any(getattr(a, k) is not None for k in ("haut", "bas", "gauche", "droite")))
     x = im.add_parser("accessoire", help="poser une butée d'extrémité, une plaque d'extrémité ou un séparateur sur un rail")
     for a in ("profil", "projet", "rail", "type"):
         x.add_argument(a)

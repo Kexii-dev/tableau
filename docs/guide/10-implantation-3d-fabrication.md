@@ -75,6 +75,26 @@ symbole ; depuis le schéma, « Aller à » mène à son implantation.
 
 Le navigateur d'implantation règle aussi l'**échelle**, les **cotes** et la **vue** de la page.
 
+### Dégagements de montage
+
+Un article peut demander de l'espace libre autour de lui (haut, bas, gauche, droite, en mm), pour la chaleur ou
+l'accès : ce sont ses **dégagements de montage** (les « Einbauabstände » d'EPLAN), repris des données du fabricant
+(EDZ) ou saisis dans l'atelier des articles. En implantation :
+
+- **Affichage › Dégagements de montage** montre ou cache la bande hachurée en bleu autour des appareils qui en ont
+  (affichage de l'éditeur, pas imprimé). Pendant la pose, le tireté de l'appareil à poser montre les siens.
+- **À la pose** sur un rail, un appareil se met après le dernier à l'écart du plus grand des deux dégagements en
+  regard ; l'aimant accroche aussi un appareil au bord du dégagement de son voisin. Si un voisin ou une goulotte entre
+  dans un dégagement, les deux sont cerclés en rouge et la barre d'état le dit.
+- **Le contrôle** « appareil dans un dégagement de montage » (`implantation.degagement`, réglable dans **Outils ›
+  Contrôles et schéma de vérification…**) signale un appareil, un accessoire de rail ou une goulotte dans le dégagement d'un appareil. Deux
+  dégagements peuvent se recouvrir : l'espace libre se partage.
+- Clic droit sur un appareil placé › **Dégagements de montage…** : des dégagements propres à ce placement, vus de face
+  avant rotation (ils tournent avec l'appareil), ou ceux de l'article (case cochée). <kbd>Ctrl+Z</kbd> annule.
+- **Vue 3D** : le bouton **Dégagements** les montre en volumes bleus transparents.
+
+En ligne de commande : `tableau implantation degagements PROFIL PROJET PAGE --haut 20 --gauche 10 -- -K1`.
+
 ## Router les fils
 
 **Projet › Router les fils…** calcule le chemin de chaque fil et de chaque câble dans les goulottes, d'un raccordement

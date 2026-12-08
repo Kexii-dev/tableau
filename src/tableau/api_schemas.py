@@ -52,7 +52,8 @@ import `POST /profils/{code}/projets.xml?code_projet=NOUVEAU` (corps : le fichie
 un projet existant `POST /projets/{id}/projet.xml` (`?pages_existantes=refuser|ajouter|ecraser`, `?simuler=true`) ;
 implantation 2D (navigateur d'implantation `GET|PATCH /pages/{id}/implantation` : échelle, cotes, appareils du lieu de
 montage placés ou non ; `POST /pages/{id}/implantation` place un appareil ou une fonction, `POST /pages/{id}/objets_implantation`
-pose une armoire, une plaque, un rail ou une goulotte, `PATCH|DELETE /placements_implantation/{id}` (dont `rotation` : 0, 90, 180, 270),
+pose une armoire, une plaque, un rail ou une goulotte, `PATCH|DELETE /placements_implantation/{id}` (dont `rotation` : 0, 90, 180, 270, et `degagements` : dégagements de
+montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'article),
 `POST /objets_implantation/{id}/accessoires` pose un accessoire de rail (butée, plaque d'extrémité, séparateur),
 `PATCH|DELETE /accessoires_implantation/{id}`, pose assistée (`centrer`, `longueur: "auto"` à la pose ;
 `POST /objets_implantation/{id}/centrer`, `GET /pages/{id}/implantation/longueur_libre`, `POST /pages/{id}/implantation/aligner`),
@@ -3012,6 +3013,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if isinstance(o, (PlacementSymbole, SymboleLiaison, PlacementImplantation)) and any(
                 k in corps for k in ("rotation", "miroir", "variante")):
             ds.tourner(s, o, corps.get("rotation"), corps.get("miroir"), corps.get("variante"))
+        if isinstance(o, PlacementImplantation) and "degagements" in corps:
+            # dégagements de montage propres au placement ({haut, bas, gauche, droite}, vus de face avant rotation ;
+            # un côté absent garde sa valeur) ; null : ceux de l'article (Einbauabstand du placement d'EPLAN)
+            di.regler_degagements(s, o, corps["degagements"])
         if isinstance(o, SymboleLiaison) and "cibles" in corps:
             ds.regler_cibles(s, o, corps["cibles"] or None)
         if isinstance(o, SymboleLiaison) and "representation" in corps:

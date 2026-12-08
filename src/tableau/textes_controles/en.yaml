@@ -268,6 +268,11 @@ implantation.chemin.plage: 'routing range {designation} connected to no wire duc
 implantation.chevauchement.chevauche_goulotte: "{nom_occupant} overlaps wire duct {designation}"
 implantation.chevauchement.se_chevauchent: "{nom_occupant} and {nom_occupant2} overlap"
 implantation.collision: "{nom} and {nom2} interpenetrate in 3D ({mm} mm in depth)"
+implantation.cote.bas: "below"
+implantation.cote.droite: "to the right"
+implantation.cote.gauche: "to the left"
+implantation.cote.haut: "above"
+implantation.degagement: "{nom} within the mounting clearance of {repere_place}: {ecart} mm {cote}, {requis} mm required"
 implantation.depassement.armoire: "{nom} protrudes from the enclosure {liste}"
 implantation.depassement.porte: "{nom} protrudes from the door {liste}"
 implantation.dimensions: "{repere_place}: placed at {largeur:g} × {hauteur:g} mm, part is {l:g} × {h:g} mm (place the device again)"
@@ -368,6 +373,8 @@ potentiel.contradiction: "{champ} contradictory: {liste}"
 potentiel.gabarit: "unknown tokens {liste} (allowed: tension, source)"
 projet.standard: "the project follows version {numero} of the standard (active: {numero2})"
 projet.vide: "project without devices"
+refus.implantation.degagements: "mounting clearances: only the sides {liste}"
+refus.implantation.degagements.nombre: "clearance {cote}: a number from 0 to 9999 mm is expected"
 refus.implantation.passage.vue: 'wiring opening: on a front view (mounting plate) only'
 refus.implantation.plage.article: 'routing range: without a part'
 refus.implantation.plage.vue: 'routing range: on a front view (mounting plate) only'
@@ -770,6 +777,8 @@ refus.cli_projets.cmd_exporter: export template {gabarit!r} not found in standar
 refus.cli_projets.cmd_fiche_apparier: female plug expected (or --retirer)
 refus.cli_projets.cmd_implantation_accessoires: '{cible}: a rail or a placed device offers accessories'
 refus.cli_projets.cmd_implantation_decoupe: 'cutout: --forme or --points expected'
+refus.cli_projets.cmd_implantation_degagements: '{cible}: only a placed device has mounting clearances'
+refus.cli_projets.cmd_implantation_degagements.2: '--article or --haut, --bas, --gauche, --droite: not both'
 refus.cli_projets.cmd_implantation_tourner: '{cible}: only a placed device can be rotated'
 refus.cli_projets.cmd_implantation_usinages: '--svg: give the part (--piece P1)'
 refus.cli_projets.cmd_macro_bord_objets: 'macro box {nom}{valeur}: {valeur2}'
@@ -1526,6 +1535,10 @@ cli.projet.fusionner_xml.bilan: 'project {projet}: {appareils} device(s) added, 
 cli.projet.fusionner_xml.fusionne: merged
 cli.oui: 'yes'
 cli.non: 'no'
+cli.implantation.degagements.article: 'of the part'
+cli.implantation.degagements.ligne: '{repere}: mounting clearances {source}: top {haut} mm, bottom {bas} mm, left {gauche} mm, right {droite} mm'
+cli.implantation.degagements.propres: 'of the placement'
+cli.implantation.degagements.tourne: '; rotated by {rotation}°, on the page: top {haut2}, bottom {bas2}, left {gauche2}, right {droite2} mm'
 cli.implantation.regler.page: 'page {page}: scale {echelle}, dimensions {cotes}, view {vue}'
 cli.implantation.objet.pose: '{nom} {designation} placed at ({x}, {y}): {largeur} × {hauteur} mm'
 cli.implantation.passage.passage: 'wiring opening {designation}: {largeur} × {hauteur} mm, z {z} → {z2} mm, capacity {capacite} mm²'
@@ -2105,6 +2118,12 @@ aide.page.importer-dxf.-echelle: "factor applied after converting the units into
 aide.page.importer-dxf.-calque: "DXF layer to import (repeatable); default: all"
 aide.page.importer-dxf.-simuler: "report only, nothing is written"
 aide.implantation: "2D panel layout: scale, enclosure, mounting panel, rails, wire ducts, placed devices"
+aide.implantation.degagements: "mounting clearances of a placed device: show or set them"
+aide.implantation.degagements.-article: "take the clearances of the part again"
+aide.implantation.degagements.-bas: "bottom clearance of the placement (mm, front view before rotation)"
+aide.implantation.degagements.-droite: "right clearance of the placement (mm, front view before rotation)"
+aide.implantation.degagements.-gauche: "left clearance of the placement (mm, front view before rotation)"
+aide.implantation.degagements.-haut: "top clearance of the placement (mm, front view before rotation)"
 aide.implantation.regler: "scale and dimensions of a panel layout page"
 aide.implantation.regler.-echelle: "1:5, 1:10…; empty: 1:1"
 aide.implantation.regler.-vue: "drawn view (door: devices mounted in the door)"

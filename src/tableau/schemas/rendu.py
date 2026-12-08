@@ -48,6 +48,8 @@ Une page d'implantation dessine sa vue de face à l'échelle dans un groupe `g.i
 montage, rails et goulottes (`data-type="objet_implantation"`, `data-objet` : type), accessoires de rail
 (`data-type="accessoire_implantation"`), appareils placés (`data-type="implantation"`, `data-rotation`) avec
 leur repère ; positions `data-x` / `data-y` en mm réels. Traits et textes gardent leur taille sur le papier ; cotes facultatives (`Page.cotes`).
+Dans l'éditeur, les dégagements de montage des appareils (`g.degagements`, hachure bleue autour de l'appareil) et, sur
+chaque appareil, `data-degagements` (vus sur la page : haut bas gauche droite) et `data-degagements-source`.
 """
 
 from __future__ import annotations
@@ -132,6 +134,8 @@ STYLE = """
 .impl .usinage.trou{stroke:#c0392b}
 .impl .usinage.taraudage{stroke:#1e8449}
 .impl .zone-gabarit{fill:url(#hachure-zone-interdite);stroke:#b03a2e;fill-opacity:.6}
+.impl .degagements{pointer-events:none}
+.impl .degagement{fill:url(#hachure-degagement);fill-rule:evenodd;stroke:#4f7fb3;stroke-dasharray:2 1.5}
 .impl .chemin{fill:rgba(125,60,200,.06);stroke:none}
 .impl .chemin-axe{stroke:#7d3cc8;fill:none}
 .impl text.chemin-txt{fill:#7d3cc8}
@@ -1220,11 +1224,47 @@ def _implantation(page: Page, c, editeur: bool) -> str:
         out.append(_objet_implantation(o, e, trait, page.cotes, NOMS))
     for a in sorted(page.accessoires_implantation, key=lambda a: (a.y, a.x)):
         out.append(_accessoire_implantation(a, e, trait, NOMS))
+    if editeur:
+        out.append(_degagements_implantation(page, e, trait))
     for q in sorted(page.placements_implantation, key=lambda q: (q.y, q.x)):
         out.append(_appareil_place(q, e, trait, repere_place(q, page), editeur))
     out.append(_usinages_implantation(page, e, trait))
     out.append("</g>")
     return "".join(out)
+
+
+def _degagements_implantation(page: Page, e: float, trait: float) -> str:
+    """Dégagements de montage des appareils placés (« Einbauabstände » d'EPLAN, bouton de la vue) : la bande autour de
+    chaque appareil, hachurée en bleu et bordée d'un tireté, sous les appareils (un voisin posé dedans la recouvre). Un
+    groupe à part (`g.degagements`) que l'éditeur montre ou cache (Affichage › Dégagements de montage) ; affichage de
+    l'éditeur seulement, pas imprimé."""
+    from tableau.db.depot_implantation import zone_degagement
+
+    zones = [(q, z) for q in sorted(page.placements_implantation, key=lambda q: (q.y, q.x)) if (z := zone_degagement(q))]
+    if not zones:
+        return ""
+    out = [f'<g class="degagements"><defs><pattern id="hachure-degagement" width="{2.5 * e:g}" height="{2.5 * e:g}" '
+           f'patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="{2.5 * e:g}" '
+           f'stroke="#4f7fb3" stroke-width="{trait / 2:g}"/></pattern></defs>']
+    for q, (x0, y0, x1, y1) in zones:
+        x, y, w, h = q.x, q.y, q.largeur, q.hauteur
+        d = f"M{x0:g} {y0:g}H{x1:g}V{y1:g}H{x0:g}Z M{x:g} {y:g}V{y + h:g}H{x + w:g}V{y:g}Z"
+        out.append(f'<path class="degagement" data-id="{q.id}" d="{d}" stroke-width="{trait / 2:g}" '
+                   f'stroke-dasharray="{2 * e:g} {1.5 * e:g}"/>')
+    out.append("</g>")
+    return "".join(out)
+
+
+def _attributs_degagements(q: PlacementImplantation) -> str:
+    """Dégagements de montage d'un appareil placé, pour l'éditeur (aimant, dialogue) : `data-degagements`, vus sur la
+    page (haut bas gauche droite, rotation comprise ; absent sans dégagement), `data-degagements-source`, ceux du
+    placement ou de l'article avant rotation, et `data-degagements-propres` si ce sont ceux du placement."""
+    from tableau.db.depot_implantation import COTES, degagements_effectifs, degagements_source
+
+    dg, source = degagements_effectifs(q), degagements_source(q)
+    attrs = f' data-degagements="{" ".join(f"{dg[k]:g}" for k in COTES)}"' if any(dg.values()) else ""
+    attrs += f' data-degagements-source="{" ".join(f"{source[k]:g}" for k in COTES)}"'
+    return attrs + (' data-degagements-propres="1"' if q.degagements is not None else "")
 
 
 def _a_zones(q: PlacementImplantation) -> bool:
@@ -1424,7 +1464,7 @@ def _appareil_place(q: PlacementImplantation, e: float, trait: float, repere: st
     rotation = q.rotation or 0
     morceaux = [f'<g data-type="implantation" data-id="{q.id}"{_pos(q)} data-echelle="{e:g}" data-largeur="{w:g}" '
                 f'data-hauteur="{h:g}" data-rotation="{rotation:d}" data-fonction="{f.id}" data-appareil="{escape(f.appareil.repere)}"'
-                + (f' data-rail="{q.rail_id}"' if q.rail_id else "") + ">",
+                + (f' data-rail="{q.rail_id}"' if q.rail_id else "") + (_attributs_degagements(q) if editeur else "") + ">",
                 f'<rect class="appareil" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{trait:g}"/>']
     if rotation:  # trait sur le côté qui était le haut de l'article : l'appareil se lit tourné
         d = min(w, h) * 0.18

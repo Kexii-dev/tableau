@@ -50,6 +50,10 @@ pavé solide non plus (ni collision ni nomenclature).
 **Usinages** (Pro Panel, étape 3, `tableau.db.depot_usinage`) : la scène porte les usinages des pièces (trous, découpes)
 posés sur la face extérieure de la plaque, de la porte et des parois, pour la visionneuse.
 
+**Dégagements de montage** : un appareil porte dans la scène ses dégagements (`degagements` : haut, bas, gauche,
+droite, mm, rotation comprise), que la visionneuse montre à la demande en volume transparent autour de son pavé, comme
+le bouton « Einbauabstände » de la vue 3D d'EPLAN Pro Panel.
+
 **Modèles 3D d'article** (Pro Panel, étape 4, comme les macros 3D d'article d'EPLAN) : un appareil, une borne, un
 appareil de porte ou un accessoire dont l'article a un `modele_3d` (`tableau.bibliotheque.modeles_3d`) porte dans la
 scène la matrice qui pose le fichier sur son pavé (`modele`) ; la visionneuse et l'export glTF montrent le modèle, mais
@@ -78,6 +82,7 @@ from tableau.db.depot_implantation import (
     _dedans,
     profondeurs_plage,
     article_de,
+    degagements_effectifs,
     nom_objet,
     nom_vue,
     pages_implantation,
@@ -138,6 +143,10 @@ class Element:
     """Modèle 3D de l'article (`Article.modele_3d`), affiché à la place du pavé (Pro Panel, étape 4)."""
     rotation: int = 0
     """Rotation de l'implantation (0, 90, 180, 270, sens trigonométrique vu de face), pour poser le modèle 3D."""
+    degagements: dict[str, float] | None = None
+    """Dégagements de montage d'un appareil (`haut` : vers y croissant, `bas`, `gauche`, `droite`, mm), rotation
+    comprise : la visionneuse les montre en volume transparent autour du pavé (sur sa profondeur). Affichage seulement :
+    le contrôle `implantation.degagement` se fait sur la page."""
 
     @property
     def x1(self) -> float:
@@ -233,6 +242,12 @@ class Modele3D:
 
 def _r(v: float) -> float:
     return round(float(v), 2)
+
+
+def _degagements(q: PlacementImplantation) -> dict[str, float] | None:
+    """Dégagements de montage d'un appareil placé vus de face (rotation comprise) ; None sans dégagement."""
+    d = degagements_effectifs(q)
+    return d if any(d.values()) else None
 
 
 def _passages_gabarits(page: Page) -> list:
@@ -399,7 +414,7 @@ def construire(session: Session, page: Page) -> Modele3D:
             m.elements.append(pave(q, "borne" if q.fonction.type == "borne" else "appareil", base - enfonce, prof,
                                    nom=repere_place(q), fonction=str(q.fonction_id), rang=q.rang_article or 0,
                                    article=art.cle if art else None, rail=r.nom if r else None, supposee=sup,
-                                   modele=_modele(art), rotation=int(q.rotation or 0)))
+                                   modele=_modele(art), rotation=int(q.rotation or 0), degagements=_degagements(q)))
     # Entrées de câble d'une vue de côté : sur la paroi gauche ou droite (face intérieure), à la profondeur et à la hauteur
     # lues depuis l'armoire de la vue de côté, comme une entrée de câble posée sur une paroi dans EPLAN Pro Panel.
     if armoire is not None:
@@ -436,7 +451,7 @@ def construire(session: Session, page: Page) -> Modele3D:
                                       _r(profondeur - dedans), q.largeur, q.hauteur, _r(prof), porte=True, objet=q,
                                       fonction=str(q.fonction_id), rang=q.rang_article or 0,
                                       article=art.cle if art else None, supposee=sup, modele=_modele(art),
-                                      rotation=int(q.rotation or 0)))
+                                      rotation=int(q.rotation or 0), degagements=_degagements(q)))
     if m.porte is None and armoire is not None:
         m.porte = Element(f"porte:{armoire.id}", "porte", f"{armoire.designation}", armoire.page, 0, 0,
                           _r(profondeur - EPAISSEUR_PORTE), armoire.largeur, armoire.hauteur, EPAISSEUR_PORTE, porte=True)
@@ -596,7 +611,7 @@ def _element(e: Element, profil: str | None = None) -> dict[str, Any]:
             "nom_page": _nom_page(e.page), "x": e.x, "y": e.y, "z": e.z, "largeur": e.largeur, "hauteur": e.hauteur,
             "profondeur": e.profondeur, "porte": e.porte, "couleur": COULEURS[e.type], "fonction": e.fonction,
             "rang": e.rang, "cle": e.cle, "article": e.article, "rail": e.rail, "profondeur_supposee": e.supposee,
-            "modele": _modele_scene(e, profil)}
+            "modele": _modele_scene(e, profil), "degagements": e.degagements}
 
 
 def scene(session: Session, page: Page) -> dict[str, Any]:

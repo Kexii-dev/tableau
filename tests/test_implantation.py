@@ -253,6 +253,8 @@ def test_controles(scene, session):
         ("implantation.chevauchement", nom, "-X1:1 chevauche la goulotte G1"),
         ("implantation.chevauchement", nom, "-X1:2 chevauche la goulotte G1"),
         ("implantation.chevauchement", nom, "-X1:3 chevauche la goulotte G1"),
+        # -G1 (125 mm de haut sur le rail en y 100) : 25 mm de dégagement en haut, la goulotte est à 15 mm
+        ("implantation.degagement", nom, "goulotte G1 dans le dégagement de montage de -G1 : 15 mm au-dessus, 25 mm requis"),
         ("implantation.dimensions", nom, "-K1 : placé en 7 × 90 mm, article en 6.2 × 90 mm (replacer l'appareil)"),
         ("implantation.doublon", "=A1+S01-G1", "placé 2 fois en implantation (=A1+S01/31, =A1+S01/32)"),
         ("implantation.doublon", "=A1+S01-K1", "placé 2 fois en implantation (=A1+S01/31, =A1+S01/31)"),

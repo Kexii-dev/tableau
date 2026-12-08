@@ -1118,6 +1118,8 @@ class AppareilImplantationMacro(Modele):
     rail: str | None = None
     article: int = Field(default=0, ge=0)
     """Rang de l'article placé (0 : l'article principal ; 1, 2… : articles supplémentaires de la fonction)."""
+    degagements: Degagements | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Dégagements de montage propres au placement (vus de face avant rotation) ; absent : ceux de l'article."""
 
 
 class ContenuMacro(Modele):

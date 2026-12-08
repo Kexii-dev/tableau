@@ -30,6 +30,9 @@
 // que le serveur), sa longueur et son plus petit rayon. Le fil sort de ses raccordements dans leur direction (`sens` du
 // fil : départ tangent, comme EPLAN). A (« Kurvenverlauf tangential ausrichten » d'EPLAN) : le point réglé s'aligne
 // tangentiellement sur l'arête ou l'axe de l'objet cliqué ensuite (Maj : sens inverse, Échap : abandon).
+// Dégagements de montage (bouton « Einbauabstände » de la vue 3D d'EPLAN Pro Panel) : à la demande
+// (`montrerDegagements`), un volume bleu transparent autour de chaque appareil qui en a (`degagements` de l'élément :
+// haut, bas, gauche, droite vus de face, sur la profondeur du pavé). Affichage seulement, hors sélection.
 
 import * as THREE from "./vendor/three.module.min.js";
 import { PAS_ANGLE, PAS_TENSION, borner, construire, echantillonner, points as pointsCourbe, sensEffectif } from "./courbe_trace.js";
@@ -84,7 +87,8 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
   const objets = new Map();  // id d'élément → maillage
   const parCle = new Map();  // `fonction:rang` → [maillages]
   const fils = new Map();  // clé du fil → ligne
-  let filChoisi = null, filsVisibles = true, nUsinages = 0;
+  let filChoisi = null, filsVisibles = true, nUsinages = 0, degagementsVisibles = false;
+  const volumesDegagement = [];
   const fichiers = new Map();  // empreinte → promesse du modèle 3D lu (Object3D modèle, ou null)
   let generation = 0;  // scène affichée : un modèle arrivé après une nouvelle scène est ignoré
   let dessin = null;  // mode « Dessiner le tracé » : { de, vers, pts: [{ p, porteur, courbe }], survol, prise, actif, groupe, rappels }
@@ -121,6 +125,7 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
     objets.clear();
     parCle.clear();
     fils.clear();
+    volumesDegagement.length = 0;
     porteGroupe = null;
     if (dessin) dessin.groupe = null;
   }
@@ -137,6 +142,7 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
     mesh.userData.element = e;
     parent.add(mesh);
     objets.set(e.id, mesh);
+    if (e.degagements) volumeDegagement(e, parent, decalage);
     if (e.cle) parCle.set(e.cle, [...(parCle.get(e.cle) || []), mesh]);
     if (e.modele?.url) poserModele(e, mesh, parent, decalage);
     return mesh;
@@ -226,6 +232,25 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
     arretes.renderOrder = 9;
     arretes.userData.passage = x;
     contenu.add(arretes);
+  }
+
+  /** Dégagements de montage d'un appareil : pavé bleu transparent (arêtes tiretées) qui entoure le sien de ses
+   *  dégagements de face, sur sa profondeur ; montré par `montrerDegagements`. */
+  function volumeDegagement(e, parent, decalage) {
+    const d = e.degagements;
+    const l = e.largeur + d.gauche + d.droite, h = e.hauteur + d.haut + d.bas, p = Math.max(e.profondeur, 0.2);
+    const boite = new THREE.BoxGeometry(Math.max(l, 0.2), Math.max(h, 0.2), p);
+    const corps = new THREE.Mesh(boite, new THREE.MeshBasicMaterial({ color: "#4f7fb3", transparent: true, opacity: 0.15, depthWrite: false }));
+    const aretes = new THREE.LineSegments(new THREE.EdgesGeometry(boite), new THREE.LineDashedMaterial({ color: "#4f7fb3", dashSize: 6, gapSize: 4 }));
+    aretes.computeLineDistances();
+    for (const o of [corps, aretes]) {
+      o.position.set(e.x - d.gauche + l / 2 - decalage[0], e.y - d.bas + h / 2, e.z + p / 2 - decalage[1]);
+      o.renderOrder = 7;
+      o.userData.degagement = e.id;
+      o.visible = degagementsVisibles;
+      parent.add(o);
+      volumesDegagement.push(o);
+    }
   }
 
   /** Plage de routage : pavé translucide et ses arêtes, du coin `de` au coin `a`. */
@@ -829,6 +854,13 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
     return filChoisi !== null;
   }
 
+  /** Montre ou cache les dégagements de montage des appareils. */
+  function montrerDegagements(oui) {
+    degagementsVisibles = !!oui;
+    for (const o of volumesDegagement) o.visible = degagementsVisibles;
+    dessiner();
+  }
+
   /** Montre ou cache les fils routés. */
   function montrerFils(oui) {
     filsVisibles = !!oui;
@@ -836,7 +868,7 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
   }
 
   return {
-    afficher, porte, selectionner, selectionnerFil, montrerFils, recentrer, mode, dessinerTrace, finirDessin, retirerPoint,
+    afficher, porte, selectionner, selectionnerFil, montrerFils, montrerDegagements, recentrer, mode, dessinerTrace, finirDessin, retirerPoint,
     etatDessin, courber, tournerTangente, aligner, alignerBout, retirerAlignementBout, annulerAlignement,
     /** Reprend le fond du thème de l'éditeur (Affichage › Thème, ou thème du système changé). */
     teinter() { scene3.background = new THREE.Color(fondTheme()); couleursFils(); dessiner(); },
@@ -845,6 +877,7 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
     etat: () => ({ elements: objets.size, modeles: [...objets.values()].filter((m) => m.userData.modele).length, porte: porteAngle, choisi, fautifs: [...fautifs], distance: vue.distance,
                    fils: fils.size, filsVisibles, filChoisi, chemins: (donnees?.chemins || []).length,
                    passages: (donnees?.passages || []).length, plages: (donnees?.plages || []).length, usinages: nUsinages,
+                   degagements: volumesDegagement.length / 2, degagementsVisibles,
                    dessin: etatDessin() }),
     detruire() {
       cancelAnimationFrame(animation);
