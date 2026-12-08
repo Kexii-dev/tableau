@@ -1263,6 +1263,7 @@ refus.projets.modifier_projet.titre: "project title expected"
 refus.projets.modifier_projet.cle: "empty property name"
 refus.projets.modifier_projet.corps: "code, titre, proprietes or traduction_saisie expected"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false or null (standard setting) expected"
+refus.pdf.langue: "PDF export: output language {langue} unknown in the project (languages: {liste})"
 refus.pdf.pdfa_documents: "PDF/A: linked documents are not copied in this format (as in EPLAN); export without PDF/A for the zip"
 refus.pdf.pdfa_police: "PDF/A: font(s) not embedded: {liste}"
 refus.schemas.ilots_polyligne: "islands (inner boundaries): on a closed polyline only, not on {type_}"
@@ -1452,6 +1453,7 @@ cli.projet.montrer.page: '  page {page}  {type}  {nom}'
 cli.message.dont_traites: ', of which {n} done'
 cli.message.masques: ' (hidden)'
 cli.projet.controler.entete: 'project {code} — check scheme: {schema}'
+cli.projet.controler.portee: 'scope: {n} page(s) ({liste})'
 cli.projet.controler.aucun: none (all rules)
 cli.message.lister.entete: project {code} — messages
 cli.message.lister.sans_objet: '{n} obsolete mark(s) (message gone; `tableau message nettoyer` deletes them):'
@@ -2535,6 +2537,9 @@ aide.pdf.-signets: "bookmarks sorted by structure (default, as in EPLAN), by pag
 aide.pdf.-zoom: "jump of a cross-reference zoomed on the target object, view MM mm high (without value: 120, as in EPLAN)"
 aide.pdf.-signets_appareils: "additional bookmarks per device, to each of its representations"
 aide.pdf.-documents: "zip of the PDF and the linked documents (copied under documents/, relative links); DOSSIER: where the relative paths are read (default: documents/ of the profile folder, otherwise the current folder)"
+aide.pdf.-langue: "output language (EPLAN PDF output language): one of the project languages; default: the project language; file P1-de.pdf in a folder"
+aide.projet.controler.-structure: "scope: the pages under this structure (+S01)"
+aide.projet.controler.-page: "scope: this page (=A1+S01/3 or unique number; repeatable)"
 aide.pdf.-pdfa: "PDF/A-2b for archiving (embedded fonts, sRGB ICC profile, XMP metadata), as Archiving format PDF/A in EPLAN; without linked documents"
 aide.api: "serve the HTTP read API (FastAPI)"
 aide.api.-ecriture: "allow writing (editor), on behalf of --acteur or of the logged-in user"

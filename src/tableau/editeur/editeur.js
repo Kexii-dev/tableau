@@ -580,7 +580,7 @@ const T = {
     a_nouveau_projet: "Nouveau projet…", a_ouvrir_projet: "Ouvrir un projet…", a_ouvrir: "Ouvrir", a_projets_recents: "Projets récents",
     a_aucun_recent: "Aucun projet récent", a_accueil: "Accueil", a_nouvelle_page: "Nouvelle page…", a_supprimer_page: "Supprimer la page…",
     a_importer: "Importer", a_importer_dxf: "DXF dans la page…", a_fusionner_xml: "Fusionner un projet XML…", a_exporter: "Exporter",
-    a_exporter_pdf: "PDF du projet", pdf_signets: "Signets des pages", pdf_signets_structure: "par structure", pdf_signets_type: "par type de page", pdf_signets_plat: "à plat", pdf_zoom: "Zoom au saut vers un objet", pdf_zoom_hauteur: "Hauteur de la vue (mm)", pdf_signets_appareils: "Signets par appareil (vers chaque représentation)", pdf_documents: "Copier les documents liés à côté du PDF (zip)", pdf_pdfa: "Format d'archivage PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format", pdf_documents_faits: "zip téléchargé : {n} document(s) lié(s) copié(s)", pdf_documents_manquants: "non copié(s), lien gardé : {l}", exporter_pdf_court: "Exporter PDF", a_exporter_dxf: "DXF de la page", a_exporter_listes: "Listes du profil",
+    a_exporter_pdf: "PDF du projet", pdf_langue: "Langue de sortie", pdf_langue_projet: "Langue du projet ({l})", pdf_signets: "Signets des pages", pdf_signets_structure: "par structure", pdf_signets_type: "par type de page", pdf_signets_plat: "à plat", pdf_zoom: "Zoom au saut vers un objet", pdf_zoom_hauteur: "Hauteur de la vue (mm)", pdf_signets_appareils: "Signets par appareil (vers chaque représentation)", pdf_documents: "Copier les documents liés à côté du PDF (zip)", pdf_pdfa: "Format d'archivage PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format", pdf_documents_faits: "zip téléchargé : {n} document(s) lié(s) copié(s)", pdf_documents_manquants: "non copié(s), lien gardé : {l}", exporter_pdf_court: "Exporter PDF", a_exporter_dxf: "DXF de la page", a_exporter_listes: "Listes du profil",
     a_exporter_glb: "Modèle 3D glTF (.glb)", a_exporter_step: "Modèle 3D STEP (.step)", a_usinages: "Usinages…",
     a_remplacer_symbole: "Remplacer le symbole…", nouveau_symbole: "Nouveau symbole", r_un_symbole: "Aucun autre symbole pour cette fonction",
     symbole_remplace: "{r} : symbole {a} remplacé par {b}", symbole_remplace_a: "{r} : symbole {a} remplacé par {b}, variante A (variante {v} non admise)",
@@ -643,6 +643,10 @@ const T = {
     vide_projet_titre: "Ce projet n'a pas encore de page", vide_projet_aide: "Créez la première page : Fichier › Nouvelle page…",
     vide_constats_titre: "Aucun constat", vide_constats_aide: "Le projet passe toutes les règles du schéma de vérification choisi.",
     vide_constats_masques: "Tous les constats sont traités et masqués.",
+    vide_constats_filtres: "Aucun message dans la portée ou la sélection choisie.",
+    a_controler_pages: "Contrôler ces pages", limiter_selection: "Limiter à la sélection",
+    limiter_selection_titre: "Seulement les messages des appareils sélectionnés sur la page ou dans le navigateur d'appareils ; sans sélection, des pages choisies dans l'arborescence (Maj+clic) ou de la page ouverte",
+    portee_controles: "Portée : {p}", portee_tout_projet: "Tout le projet", portee_controles_faite: "Contrôles limités à {p}",
     a_t: "Dérivation en T", a_potentiel: "Définition de potentiel", a_definition_liaison: "Définition de liaison", a_implantation: "Implantation",
     a_nouvel_appareil: "Nouvel appareil…", a_macro: "Insérer une macro…", a_structures: "Repères de structure…", a_revisions: "Révisions…",
     a_rapports: "Rapports…", a_numeroter_reperes: "Numéroter les repères…", a_numeroter_liaisons: "Numéroter les liaisons…",
@@ -1310,7 +1314,7 @@ const T = {
     a_nouveau_projet: "Neues Projekt…", a_ouvrir_projet: "Projekt öffnen…", a_ouvrir: "Öffnen", a_projets_recents: "Zuletzt geöffnete Projekte",
     a_aucun_recent: "Kein zuletzt geöffnetes Projekt", a_accueil: "Startseite", a_nouvelle_page: "Neue Seite…", a_supprimer_page: "Seite löschen…",
     a_importer: "Importieren", a_importer_dxf: "DXF in die Seite…", a_fusionner_xml: "XML-Projekt zusammenführen…", a_exporter: "Exportieren",
-    a_exporter_pdf: "PDF des Projekts", pdf_signets: "Lesezeichen der Seiten", pdf_signets_structure: "nach Struktur", pdf_signets_type: "nach Seitentyp", pdf_signets_plat: "flach", pdf_zoom: "Zoom beim Springen verwenden", pdf_zoom_hauteur: "Zoomstufe (mm)", pdf_signets_appareils: "Lesezeichen pro Betriebsmittel (zu jeder Darstellung)", pdf_documents: "Extern verknüpfte Dokumente neben das PDF kopieren (ZIP)", pdf_pdfa: "Archivierungsformat PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert", pdf_documents_faits: "ZIP heruntergeladen: {n} verknüpfte(s) Dokument(e) kopiert", pdf_documents_manquants: "nicht kopiert, Link beibehalten: {l}", exporter_pdf_court: "PDF exportieren", a_exporter_dxf: "DXF der Seite", a_exporter_listes: "Listen des Profils",
+    a_exporter_pdf: "PDF des Projekts", pdf_langue: "Ausgabesprache", pdf_langue_projet: "Projektsprache ({l})", pdf_signets: "Lesezeichen der Seiten", pdf_signets_structure: "nach Struktur", pdf_signets_type: "nach Seitentyp", pdf_signets_plat: "flach", pdf_zoom: "Zoom beim Springen verwenden", pdf_zoom_hauteur: "Zoomstufe (mm)", pdf_signets_appareils: "Lesezeichen pro Betriebsmittel (zu jeder Darstellung)", pdf_documents: "Extern verknüpfte Dokumente neben das PDF kopieren (ZIP)", pdf_pdfa: "Archivierungsformat PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert", pdf_documents_faits: "ZIP heruntergeladen: {n} verknüpfte(s) Dokument(e) kopiert", pdf_documents_manquants: "nicht kopiert, Link beibehalten: {l}", exporter_pdf_court: "PDF exportieren", a_exporter_dxf: "DXF der Seite", a_exporter_listes: "Listen des Profils",
     a_exporter_glb: "3D-Modell glTF (.glb)", a_exporter_step: "3D-Modell STEP (.step)", a_usinages: "Bearbeitungen…",
     a_remplacer_symbole: "Symbol tauschen…", nouveau_symbole: "Neues Symbol", r_un_symbole: "Kein anderes Symbol für diese Funktion",
     symbole_remplace: "{r}: Symbol {a} durch {b} ersetzt", symbole_remplace_a: "{r}: Symbol {a} durch {b} ersetzt, Variante A (Variante {v} nicht zulässig)",
@@ -1373,6 +1377,10 @@ const T = {
     vide_projet_titre: "Dieses Projekt hat noch keine Seite", vide_projet_aide: "Erste Seite anlegen: Datei › Neue Seite…",
     vide_constats_titre: "Keine Befunde", vide_constats_aide: "Das Projekt erfüllt alle Regeln des gewählten Prüfschemas.",
     vide_constats_masques: "Alle Befunde sind erledigt und ausgeblendet.",
+    vide_constats_filtres: "Keine Meldung im gewählten Bereich oder in der Auswahl.",
+    a_controler_pages: "Diese Seiten prüfen", limiter_selection: "Auf Auswahl beschränken",
+    limiter_selection_titre: "Nur die Meldungen der auf der Seite oder im Betriebsmittel-Navigator ausgewählten Betriebsmittel; ohne Auswahl die der im Seitenbaum gewählten Seiten (Umschalt+Klick) oder der geöffneten Seite",
+    portee_controles: "Bereich: {p}", portee_tout_projet: "Gesamtes Projekt", portee_controles_faite: "Prüfungen beschränkt auf {p}",
     a_t: "T-Verbindung", a_potentiel: "Potenzialdefinitionspunkt", a_definition_liaison: "Verbindungsdefinitionspunkt", a_implantation: "Montageaufbau",
     a_nouvel_appareil: "Neues Betriebsmittel…", a_macro: "Makro einfügen…", a_structures: "Strukturkennzeichen…", a_revisions: "Revisionen…",
     a_rapports: "Auswertungen…", a_numeroter_reperes: "Betriebsmittel nummerieren…", a_numeroter_liaisons: "Verbindungen nummerieren…",
@@ -2037,7 +2045,7 @@ const T = {
     a_nouveau_projet: "New project…", a_ouvrir_projet: "Open project…", a_ouvrir: "Open", a_projets_recents: "Recent projects",
     a_aucun_recent: "No recent project", a_accueil: "Home", a_nouvelle_page: "New page…", a_supprimer_page: "Delete page…",
     a_importer: "Import", a_importer_dxf: "DXF into the page…", a_fusionner_xml: "Merge an XML project…", a_exporter: "Export",
-    a_exporter_pdf: "Project PDF", pdf_signets: "Page bookmarks", pdf_signets_structure: "by structure", pdf_signets_type: "by page type", pdf_signets_plat: "flat", pdf_zoom: "Use zoom when jumping to an object", pdf_zoom_hauteur: "Zoom level (mm)", pdf_signets_appareils: "Bookmarks per device (to each representation)", pdf_documents: "Copy linked documents next to the PDF (zip)", pdf_pdfa: "Archiving format PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: linked documents are not copied in this format", pdf_documents_faits: "zip downloaded: {n} linked document(s) copied", pdf_documents_manquants: "not copied, link kept: {l}", exporter_pdf_court: "Export PDF", a_exporter_dxf: "Page DXF", a_exporter_listes: "Profile lists",
+    a_exporter_pdf: "Project PDF", pdf_langue: "Output language", pdf_langue_projet: "Project language ({l})", pdf_signets: "Page bookmarks", pdf_signets_structure: "by structure", pdf_signets_type: "by page type", pdf_signets_plat: "flat", pdf_zoom: "Use zoom when jumping to an object", pdf_zoom_hauteur: "Zoom level (mm)", pdf_signets_appareils: "Bookmarks per device (to each representation)", pdf_documents: "Copy linked documents next to the PDF (zip)", pdf_pdfa: "Archiving format PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: linked documents are not copied in this format", pdf_documents_faits: "zip downloaded: {n} linked document(s) copied", pdf_documents_manquants: "not copied, link kept: {l}", exporter_pdf_court: "Export PDF", a_exporter_dxf: "Page DXF", a_exporter_listes: "Profile lists",
     a_exporter_glb: "glTF 3D model (.glb)", a_exporter_step: "STEP 3D model (.step)", a_usinages: "Machining…",
     a_remplacer_symbole: "Exchange symbol…", nouveau_symbole: "New symbol", r_un_symbole: "No other symbol for this function",
     symbole_remplace: "{r}: symbol {a} replaced by {b}", symbole_remplace_a: "{r}: symbol {a} replaced by {b}, variant A (variant {v} not allowed)",
@@ -2100,6 +2108,10 @@ const T = {
     vide_projet_titre: "This project has no page yet", vide_projet_aide: "Create the first page: File › New page…",
     vide_constats_titre: "No findings", vide_constats_aide: "The project passes every rule of the selected check scheme.",
     vide_constats_masques: "All findings are handled and hidden.",
+    vide_constats_filtres: "No message in the chosen scope or selection.",
+    a_controler_pages: "Check these pages", limiter_selection: "Limit to selection",
+    limiter_selection_titre: "Only the messages of the devices selected on the page or in the device navigator; without a selection, those of the pages chosen in the page tree (Shift+click) or of the open page",
+    portee_controles: "Scope: {p}", portee_tout_projet: "Entire project", portee_controles_faite: "Checks limited to {p}",
     a_t: "T junction", a_potentiel: "Potential definition point", a_definition_liaison: "Connection definition point", a_implantation: "Panel layout",
     a_nouvel_appareil: "New device…", a_macro: "Insert macro…", a_structures: "Structure identifiers…", a_revisions: "Revisions…",
     a_rapports: "Reports…", a_numeroter_reperes: "Number device tags…", a_numeroter_liaisons: "Number connections…",
@@ -2676,6 +2688,10 @@ const ACTIONS = {
   nouvelle_page_apres: ctx("a_nouvelle_page_apres", { ecriture: true, faire: (o) => nouvellePage({ reference: o.page, sens: 1 }) }),
   exporter_pdf_structure: ctx("a_exporter_pdf_structure", { actif: (o) => !!o?.page?.structure, raison: "r_sans_structure",
                                                             faire: (o) => window.open(`/projets/${etat.projet}/pdf?structure=${encodeURIComponent(o.page.structure)}`, "_blank") }),
+  // Contrôle des pages visées (« Prüfen » d'EPLAN sur une sélection du navigateur de pages) : la liste des messages
+  // se limite aux constats qui touchent ces pages (`pages` de chaque constat) ; « Tout le projet » la rend entière.
+  controler_pages: ctx("a_controler_pages", { actif: (o) => pagesVisees(o).length > 0, raison: "r_sans_page",
+                                              faire: (o) => controlerPages(pagesVisees(o), o?.type === "structure_pages" ? o.structure : null) }),
   exporter_dxf_page: ctx("a_exporter_dxf_page", { faire: (o) => { window.location.href = `/pages/${o.page.id}.dxf`; } }),
   supprimer_page_objet: ctx("a_supprimer_page", { ecriture: true, danger: true, faire: (o) => supprimerPage(o.page) }),
   // Presse-papiers des pages (navigateur de pages d'EPLAN) : couper ou copier les pages visées (Maj+clic : plusieurs),
@@ -2866,10 +2882,10 @@ const MENUS_CONTEXTUELS = {
                     "zoom_ajuster", "zoom_avant", "zoom_arriere", "|", "page_precedente", "page_suivante"],
   // Arborescence des pages et onglets des pages ouvertes
   page: () => ["ouvrir_page", "ouvrir_page_onglet", "|", "renommer_page", "proprietes_page", "|", "nouvelle_page_avant",
-               "nouvelle_page_apres", "|", "couper_pages", "copier_pages", "coller_pages", "|", "numeroter_pages", "decaler_textes", "|",
+               "nouvelle_page_apres", "|", "couper_pages", "copier_pages", "coller_pages", "|", "numeroter_pages", "decaler_textes", "controler_pages", "|",
                { cle: "a_exporter", sous: ["exporter_pdf_page", "exporter_pdf_structure", "exporter_dxf_page"] }, "|", "supprimer_page_objet"],
   // Niveau de structure de l'arborescence des pages
-  structure_pages: () => ["coller_pages", "numeroter_pages", "|", "exporter_pdf_structure"],
+  structure_pages: () => ["coller_pages", "numeroter_pages", "controler_pages", "|", "exporter_pdf_structure"],
   onglet: () => ["ouvrir_page", "|", "fermer_onglet", "fermer_autres_onglets", "|", "deplacer_onglet_gauche", "deplacer_onglet_droite", "|",
                  "renommer_page", "proprietes_page"],
   // Navigateurs
@@ -4621,10 +4637,13 @@ function afficherControles() {
   if (!etat.schema.controles?.actif) portee.value = "tous";
   const ul = $("#constats");
   ul.innerHTML = "";
-  const constats = etat.schema.constats;
+  afficherPorteeControles();
+  const constats = constatsDansLaPortee(etat.schema.constats);
   const masquer = $("#masquer-traites").checked;
   const visibles = masquer ? constats.filter((c) => !c.traite) : constats;
-  if (!visibles.length) ul.append(etatVide("ok", t("vide_constats_titre"), t(constats.length ? "vide_constats_masques" : "vide_constats_aide"), "li", "ok"));
+  const filtres = constats.length < etat.schema.constats.length;
+  if (!visibles.length) ul.append(etatVide("ok", t("vide_constats_titre"),
+                                           t(constats.length ? "vide_constats_masques" : filtres ? "vide_constats_filtres" : "vide_constats_aide"), "li", "ok"));
   for (const c of visibles) {
     const li = document.createElement("li");
     li.className = c.gravite + (c.traite ? " traite" : "");
@@ -4672,6 +4691,69 @@ function afficherControles() {
     ul.append(li);
   }
   afficherCompteControles();
+}
+
+/** Portée du contrôle (`controler_pages`) : `{ projet, pages: [ids], libelle }`, ou `null` pour le projet entier. */
+function porteeControles() {
+  const p = etat.porteeControles;
+  return p && p.projet === etat.projet ? p : null;
+}
+
+/** Limite la liste des messages aux pages visées, comme le contrôle d'EPLAN lancé sur des pages ou un niveau de
+ *  structure du navigateur de pages ; le compte de la barre d'état reste celui du projet entier. */
+function controlerPages(pages, structure = null) {
+  if (!pages.length) return;
+  const libelle = structure ? `${structure} (${t("pages_n", { n: pages.length })})`
+    : pages.length === 1 ? pages[0].nom_complet : t("pages_n", { n: pages.length });
+  etat.porteeControles = { projet: etat.projet, pages: pages.map((p) => p.id), libelle };
+  afficherControles();
+  montrerControles();
+  message(() => t("portee_controles_faite", { p: libelle }));
+}
+
+function afficherPorteeControles() {
+  const ligne = $("#portee-controles"), p = porteeControles();
+  ligne.hidden = !p;
+  if (p) $("#portee-controles-texte").textContent = t("portee_controles", { p: p.libelle });
+}
+
+/** Ce que vise « Limiter à la sélection » (« Auswahl » de la gestion des messages d'EPLAN) : les appareils des objets
+ *  sélectionnés sur la page ; sans eux, ceux choisis dans le navigateur d'appareils (liste) ; puis les pages choisies
+ *  dans l'arborescence (Maj+clic) ; sinon la page ouverte. */
+function selectionControles() {
+  const reperes = new Set(selectionCourante().map((x) => trouverRepresentation(x.id)?.ap?.repere).filter(Boolean));
+  if (reperes.size) return { reperes };
+  const nav = etat.selNav?.appareils;
+  if (nav?.size) {
+    for (const ap of etat.schema?.appareils || []) if (nav.has(ap.id)) reperes.add(ap.repere);
+    if (reperes.size) return { reperes };
+  }
+  const choisies = pagesChoisies();
+  return { pages: new Set(choisies.size ? [...choisies] : etat.page ? [etat.page] : []) };
+}
+
+function cleSelectionControles() {
+  if (!$("#limiter-selection").checked) return "";
+  const s = selectionControles();
+  return s.reperes ? `r:${[...s.reperes].sort().join("|")}` : `p:${[...s.pages].sort().join("|")}`;
+}
+
+/** Constats de la portée (pages du contrôle), puis de la sélection si la case est cochée ; chaque constat porte ses
+ *  `pages` et son `appareil` (`GET /projets/{id}/schema`). */
+function constatsDansLaPortee(constats) {
+  let r = constats;
+  const portee = porteeControles();
+  const touche = (c, pages) => (c.pages || []).some((id) => pages.has(id));
+  if (portee) {
+    const pages = new Set(portee.pages);
+    r = r.filter((c) => touche(c, pages));
+  }
+  etat.cleSelectionControles = cleSelectionControles();
+  if (etat.cleSelectionControles) {
+    const s = selectionControles();
+    r = r.filter((c) => (s.reperes ? s.reperes.has(c.appareil) : touche(c, s.pages)));
+  }
+  return r;
 }
 
 async function basculerTraite(c, caseTraite) {
@@ -4864,6 +4946,7 @@ function vueListe(cfg) {
       b.disabled = !sel.size;
       b.textContent = b.dataset.texte + (sel.size ? ` (${sel.size})` : "");
     }
+    if (cfg.nav === "appareils") suivreSelectionControles();  // « Limiter à la sélection » suit le navigateur
   }
   function rendreTable() {
     const cols = colonnesVues();
@@ -10734,15 +10817,21 @@ async function ouvrirPdf() {
     { nom: "zoom", libelle: t("pdf_zoom"), type: "case", valeur: !!memo.zoom },
     { nom: "hauteur", libelle: t("pdf_zoom_hauteur"), type: "nombre", valeur: nombreSaisi(memo.hauteur ?? 120) },
     { nom: "documents", libelle: t("pdf_documents"), type: "case", valeur: !!memo.documents },
-    { nom: "pdfa", libelle: t("pdf_pdfa"), type: "case", valeur: !!memo.pdfa }],
+    { nom: "pdfa", libelle: t("pdf_pdfa"), type: "case", valeur: !!memo.pdfa },
+    // Langue de sortie (« PDF-Ausgabesprache » d'EPLAN) : celle du projet par défaut, ou une autre de ses langues.
+    { nom: "langue", libelle: t("pdf_langue"), type: "liste", valeur: (etat.schema?.projet?.langues || []).includes(memo.langue) ? memo.langue : "",
+      options: [{ valeur: "", libelle: t("pdf_langue_projet", { l: (etat.schema?.projet?.langue || "").toUpperCase() }) },
+                ...(etat.schema?.projet?.langues || []).filter((l) => l !== etat.schema.projet.langue)
+                  .map((l) => ({ valeur: l, libelle: t(`langue_${l}`) === `langue_${l}` ? l.toUpperCase() : t(`langue_${l}`) }))] }],
     valider: (x) => (x.zoom && !(nombre(x.hauteur) > 0) ? t("nombre_attendu", { c: t("pdf_zoom_hauteur") })
                      : x.pdfa && x.documents ? t("pdf_pdfa_documents") : null) });
   if (v === null) return;
   const hauteur = nombre(v.hauteur) > 0 ? nombre(v.hauteur) : 120;
-  ecrireMemo("tableau.pdf", JSON.stringify({ signets: v.signets, zoom: v.zoom, hauteur, appareils: v.appareils, documents: v.documents, pdfa: v.pdfa }));
+  ecrireMemo("tableau.pdf", JSON.stringify({ signets: v.signets, zoom: v.zoom, hauteur, appareils: v.appareils, documents: v.documents, pdfa: v.pdfa,
+                                             langue: v.langue }));
   const q = new URLSearchParams({ signets: v.signets, ...(v.zoom ? { zoom: String(hauteur) } : {}),
                                   ...(v.appareils ? { appareils: "true" } : {}), ...(v.documents ? { documents: "true" } : {}),
-                                  ...(v.pdfa ? { pdfa: "true" } : {}) });
+                                  ...(v.pdfa ? { pdfa: "true" } : {}), ...(v.langue ? { langue: v.langue } : {}) });
   if (!v.documents) { window.open(`/projets/${etat.projet}/pdf?${q}`, "_blank"); return; }
   // Zip du PDF et des documents liés : téléchargé ; les documents introuvables ou refusés sont dits.
   const r = await fetch(`/projets/${etat.projet}/pdf?${q}`, { credentials: "same-origin",
@@ -12782,7 +12871,13 @@ function afficherOutilEtat() {
   zone.tabIndex = 0;
 }
 
+/** Liste des messages refaite si ce que vise « Limiter à la sélection » a changé. */
+function suivreSelectionControles() {
+  if (etat.schema && cleSelectionControles() !== (etat.cleSelectionControles ?? "")) afficherControles();
+}
+
 function afficherSelectionEtat() {
+  suivreSelectionControles();
   const el = $("#etat-selection"), s = etat.selection;
   el.hidden = !s;
   if (!s) return;
@@ -14880,6 +14975,15 @@ $("#automate-article").onclick = changerArticleAutomate;
 $("#automate-vue-ensemble").onclick = vueEnsembleAutomate;
 $("#choix-controle").onchange = choisirSchemaControle;
 $("#masquer-traites").checked = lireMemo("tableau.masquer_traites") === "1";
+$("#limiter-selection").checked = lireMemo("tableau.limiter_selection") === "1";
+$("#limiter-selection").onchange = () => {
+  ecrireMemo("tableau.limiter_selection", $("#limiter-selection").checked ? "1" : "0");
+  if (etat.schema) afficherControles();
+};
+$("#portee-controles-tout").onclick = () => {
+  etat.porteeControles = null;
+  if (etat.schema) afficherControles();
+};
 $("#masquer-traites").onchange = () => {
   ecrireMemo("tableau.masquer_traites", $("#masquer-traites").checked ? "1" : "0");
   if (etat.schema) afficherControles();

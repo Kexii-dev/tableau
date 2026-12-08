@@ -33,6 +33,7 @@ Les repères sont des attributs contrôlés, jamais des clés : un doublon est u
 from __future__ import annotations
 
 import uuid
+from contextvars import ContextVar
 from datetime import date, datetime
 from enum import StrEnum
 
@@ -70,6 +71,11 @@ ASPECTS_APPAREIL = ("==", "=", "++", "+", "#")
 """Le type de document (`&`) ne qualifie que les pages."""
 
 
+LANGUE_SORTIE: ContextVar[str | None] = ContextVar("langue_sortie", default=None)
+"""Langue de sortie d'un export (« PDF-Ausgabesprache » d'EPLAN) : les textes multilingues du projet se dessinent dans
+cette langue au lieu de `Projet.langue` (`Projet.langue_sortie`, `tableau.exports.pdf.exporter_pdf`)."""
+
+
 class Projet(Trace, Base):
     __tablename__ = "projet"
     __table_args__ = (UniqueConstraint("profil_id", "code"),)
@@ -82,6 +88,12 @@ class Projet(Trace, Base):
     version_standard_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("version_standard.id"))
     proprietes: Mapped[dict] = mapped_column(default=dict)
     """Propriétés libres du projet (client, numéro de commande…), lues par le cartouche et les rapports."""
+
+    @property
+    def langue_sortie(self) -> str:
+        """Langue des textes dessinés : `LANGUE_SORTIE` pendant une sortie dans une autre langue (PDF), sinon
+        `langue`."""
+        return LANGUE_SORTIE.get() or self.langue
     schema_controle: Mapped[str | None] = mapped_column(String(60))
     """Schéma de vérification suivi par le projet (code d'un schéma du standard) ; vide : celui du
     standard (`controle_defaut`), comme le schéma de contrôle choisi dans les réglages d'un projet EPLAN."""

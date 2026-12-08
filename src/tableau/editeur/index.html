@@ -285,7 +285,11 @@
           <label class="ecriture"><span data-t="portee_traite"></span>
             <select id="portee-traite"><option value="tous" data-t="portee_tous"></option><option value="schema" data-t="portee_schema"></option></select></label>
           <label class="masquer-traites"><input type="checkbox" id="masquer-traites"> <span data-t="masquer_traites"></span></label>
+          <label class="masquer-traites" data-t-title="limiter_selection_titre"><input type="checkbox" id="limiter-selection"> <span data-t="limiter_selection"></span></label>
         </p>
+        <!-- Portée du contrôle (« Contrôler ces pages » de l'arborescence) : la liste se limite à ces pages. -->
+        <p id="portee-controles" hidden><span id="portee-controles-texte"></span>
+          <button type="button" id="portee-controles-tout" data-t="portee_tout_projet"></button></p>
         <ul id="constats"></ul>
       </div>
     </section>

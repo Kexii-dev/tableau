@@ -18,7 +18,7 @@ Remarque de fond : le dictionnaire de tableau est un fichier YAML du profil (`En
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-22-014 | Langues de traduction, langue source, langues d'affichage | une langue d'affichage | ◐ | B | langues cibles = langues du profil ; le projet n'affiche qu'une langue (`Projet.langue`), pas deux superposées (schéma bilingue) ni changeable après création |
+| E-22-014 | Langues de traduction, langue source, langues d'affichage | une langue d'affichage | ◐ | B | langues cibles = langues du profil ; le projet n'affiche qu'une langue (`Projet.langue`), pas deux superposées (schéma bilingue) ni changeable après création ; lot B13 : le PDF peut sortir dans une autre langue du projet (E-21-050) ; **reportée (lot B13)** : plusieurs langues d'affichage = chaque texte dessiné sur plusieurs lignes (rendu, encombrement des textes, chevauchements, cartouche, rapports), plus d'une demi-journée ; changer la langue du projet après création demande une décision (régénérer les rapports, langue de saisie des textes déjà saisis) |
 | E-22-004 | Caractères réservés (pour-cent, barre verticale) | paramètres `%n` | ◐ | C | pas de suggestion de coupure par barre verticale |
 | E-22-006 | Suggestion de coupure dans un mot-clé | non | ❌ | C | — |
 | E-22-007 | Créer et éditer des mots-clés (commentaire, casse) | YAML ou csv | ◐ | C | pas d'éditeur de dictionnaire dans l'interface ; pas de commentaire pour distinguer deux sens |

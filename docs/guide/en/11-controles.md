@@ -17,6 +17,21 @@ leads there.
   location, `+S01`) opens the device navigator filtered on its tag.
 - The tooltip of a message gives the rule that produced it and its severity.
 
+## Limiting the list {#limiter-la-liste}
+
+Like the EPLAN check run on part of the project:
+
+- right-click a page in the page tree › "Check these pages" (the pages chosen with <kbd>Shift</kbd>+click if it is
+  one of them), or a structure level (all its pages): the list keeps only the messages that concern these pages,
+  those of the page and those of the devices shown on it. A "Scope" line at the top of the list says so; its
+  "Entire project" button brings the whole list back. Messages of the entire project (standard, revision) and those
+  of a device shown nowhere belong to no page;
+- the "Limit to selection" box keeps only the messages of the devices selected on the page or in the list of the
+  device navigator; without a selection,
+  those of the pages chosen in the page tree, otherwise those of the open page. The list follows the selection.
+
+The count in the status bar stays the one of the entire project.
+
 ## Overlapping texts {#textes-qui-se-chevauchent}
 
 On each schematic page, the rule `schema.textes` (warning) reports property texts (device tag, part,
@@ -50,5 +65,6 @@ correct it, then try again.
 ```
 uv run tableau projet controler demo DEMO
 uv run tableau projet controler demo DEMO --masquer-traites
+uv run tableau projet controler demo DEMO --structure +S01 --page =A1+S02/3
 uv run tableau regles lister
 ```

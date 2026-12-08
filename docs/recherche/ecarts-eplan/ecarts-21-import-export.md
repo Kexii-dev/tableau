@@ -8,7 +8,7 @@ Remarque de fond : l'impression passe par le PDF (ouvert dans le navigateur ou u
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 17 | 28 | 41 | 26 | 0 | 112 |
+| 17 | 29 | 40 | 26 | 0 | 112 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
@@ -18,10 +18,10 @@ Remarque de fond : l'impression passe par le PDF (ouvert dans le navigateur ou u
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-21-001 | Édition externe (aller-retour Excel des données du projet) | non | ❌ | B | l'édition en masse se fait dans l'outil (`tableau appareil modifier`, `bornier modifier`) ; aucun import de tableur des fonctions, liaisons ou pages |
-| E-21-068 | Projet en XML (EPJ, PXF) | XML propre | ◐ | B | `tableau projet exporter-xml / importer-xml / fusionner-xml` (`docs/architecture/format-xml-projet.md`) ; pas de lecture ni d'écriture des formats EPLAN EPJ/PXF |
-| E-21-050 | Langues de sortie du PDF | langue du projet | ❌ | B | `exports/pdf.py` écrit dans `projet.langue`, fixée à la création ; pas de PDF dans une autre langue ni en plusieurs langues |
-| E-21-101 | Excel et texte pour les tableaux | sortie ✅ | ◐ | B | gabarits d'export xlsx/csv ; en entrée seulement mnémoniques automate et dictionnaire (csv) |
+| E-21-001 | Édition externe (aller-retour Excel des données du projet) | non | ❌ | B | l'édition en masse se fait dans l'outil (`tableau appareil modifier`, `bornier modifier`) ; aucun import de tableur des fonctions, liaisons ou pages ; **reportée (lot B13)** : un aller-retour sûr demande un format par type d'objet (colonnes, identifiant stable de chaque ligne), la détection des conflits et une écriture annulable ; plus d'une demi-journée, et le choix des objets et colonnes à ouvrir est une décision métier |
+| E-21-068 | Projet en XML (EPJ, PXF) | XML propre | ◐ | B | `tableau projet exporter-xml / importer-xml / fusionner-xml` (`docs/architecture/format-xml-projet.md`) ; pas de lecture ni d'écriture des formats EPLAN EPJ/PXF ; **reportée (lot B13)** : EPJ est une base propriétaire, PXF un format sans description publique ; il faut des fichiers réels d'EPLAN pour l'établir (piste : OpenECraft, `tableau-openecraft`) ; plusieurs jours |
+| E-21-050 | Langues de sortie du PDF | une langue de sortie | ◐ | B | lot B13 : « Langue de sortie » de la fenêtre d'export PDF, `tableau pdf --langue de`, `GET /projets/{id}/pdf?langue=de` (l'une des langues du projet ; fichier `P1-de.pdf`) : textes multilingues, cartouche et signets dans cette langue (`LANGUE_SORTIE`, `Projet.langue_sortie`) ; reste : plusieurs langues superposées dans un même PDF (**reportée** avec E-22-014, langues d'affichage multiples) ; les pages de rapport gardent le contenu généré dans la langue du projet |
+| E-21-101 | Excel et texte pour les tableaux | sortie ✅ | ◐ | B | gabarits d'export xlsx/csv ; en entrée seulement mnémoniques automate et dictionnaire (csv) ; **reportée (lot B13)** : même chantier que E-21-001 (import de tableur générique, colonnes et identifiants à définir) |
 | E-21-002 | Schéma par type d'objet | non | ❌ | C | suit E-21-001 |
 | E-21-003 | Réglages du schéma : type de fichier, cible, modèle | non | ❌ | C | suit E-21-001 |
 | E-21-004 | Éléments de format du schéma | non | ❌ | C | suit E-21-001 |

@@ -12,7 +12,12 @@ the PDF of the project.
 - **Use zoom when jumping to an object** and the height of the view in mm: clicking a cross-reference zooms onto the
   target object;
 - **Copy linked documents next to the PDF**: a `.zip` with the PDF and the linked data sheets;
-- **Archiving format PDF/A** (PDF/A-2b), for long-term archiving (without copied linked documents).
+- **Archiving format PDF/A** (PDF/A-2b), for long-term archiving (without copied linked documents);
+- **Output language**: the project language, or another of its languages (EPLAN's PDF output language). The
+  multilingual texts (page names, device labels, function texts, free texts, title block, bookmarks) are written in
+  it; a text without a translation keeps the project language (**Tools › Translate the project** first, see
+  [Translation](12-traduction.md)). The file gets the language suffix (`P1-de.pdf`). Report pages keep the content
+  generated in the project language.
 
 The PDF keeps the cross-references and the table of contents **clickable**, and shows the revision clouds if they are
 displayed.

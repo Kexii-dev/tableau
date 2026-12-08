@@ -11,7 +11,12 @@ projet.
 - **Signets par appareil** : un signet vers chaque représentation de chaque appareil ;
 - **Zoom au saut vers un objet** et la hauteur de la vue en mm : un clic sur un renvoi zoome sur l'objet visé ;
 - **Copier les documents liés à côté du PDF** : un `.zip` avec le PDF et les fiches techniques liées ;
-- **Format d'archivage PDF/A** (PDF/A-2b), pour l'archivage à long terme (sans documents liés copiés).
+- **Format d'archivage PDF/A** (PDF/A-2b), pour l'archivage à long terme (sans documents liés copiés) ;
+- **Langue de sortie** : la langue du projet, ou une autre de ses langues (« PDF-Ausgabesprache » d'EPLAN). Les
+  textes multilingues (noms de pages, libellés des appareils, textes des fonctions, textes libres, cartouche,
+  signets) s'y écrivent ; un texte sans traduction garde la langue du projet (**Outils › Traduire le projet** d'abord,
+  voir [Traduction](12-traduction.md)). Le fichier prend le suffixe de la langue (`P1-de.pdf`). Les pages de rapport
+  gardent le contenu généré dans la langue du projet.
 
 Le PDF garde les renvois croisés et le sommaire **cliquables**, et montre les nuages de révision s'ils sont affichés.
 

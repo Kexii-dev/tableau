@@ -416,13 +416,18 @@ def creer_app(url: str | None = None, acteur: str | None = None, ecriture: bool 
 
     @app.get("/profils/{code}/projets/{code_projet}/controles")
     def controles(code: str, code_projet: str, s: S, schema: str | None = None,
-                  masquer_traites: bool = False) -> list[dict[str, Any]]:
-        """Constats du projet, chacun avec son état traité (gestion des messages)."""
+                  masquer_traites: bool = False, structure: str | None = None,
+                  page: Annotated[list[str] | None, Query()] = None) -> list[dict[str, Any]]:
+        """Constats du projet, chacun avec son état traité (gestion des messages), ses `pages` (ids) et son
+        `appareil`. Portée du contrôle (« Prüfen » d'EPLAN sur une sélection du navigateur de pages) : `structure`
+        (`+S01`, niveaux inférieurs compris) et/ou `page` (répétable, nom complet `=A1+S01/3` ou numéro unique) :
+        seuls les constats qui touchent ces pages."""
         from tableau.api_schemas import constats_et_messages
-        from tableau.db.controles import controler_projet
+        from tableau.db.controles import controler_projet, pages_de_portee
 
         p = projet(s, code, code_projet)
-        return constats_et_messages(s, p, controler_projet(s, p, schema), masquer_traites)
+        pages = pages_de_portee(s, p, structure, page) if structure or page else None
+        return constats_et_messages(s, p, controler_projet(s, p, schema, pages), masquer_traites, portee=True)
 
     @app.get("/profils/{code}/projets/{code_projet}/messages/sans-objet")
     def messages_sans_objet(code: str, code_projet: str, s: S) -> list[dict[str, Any]]:

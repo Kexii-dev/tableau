@@ -298,7 +298,7 @@ def valeurs_cartouche(page: Page, sc: SchemaCalcule) -> dict[str, str]:
     revisions = [r for r in projet.revisions if r.statut is StatutRevision.FIGEE]
     derniere = revisions[-1] if revisions else (projet.revisions[-1] if projet.revisions else None)
     rang, total = sc.rang_page.get(page.id, (1, 1))
-    langue = projet.langue
+    langue = projet.langue_sortie
     v: dict[str, Any] = {
         "organisation.nom": projet.profil.organisation.nom,
         "projet.titre": projet.titre, "projet.code": projet.code,
@@ -397,7 +397,7 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
 
     # Cartouche : champs liés aux données.
     valeurs = valeurs_cartouche(page, sc)
-    langue = page.projet.langue
+    langue = page.projet.langue_sortie
     champs = list(gabarit.champs)
     if champs:
         n_col = min(6, len(champs))
@@ -539,7 +539,7 @@ def _bord_macro(b) -> str:
     px, py = b.insertion_x, b.insertion_y
     manuel = ' data-attribution="1"' if b.attribution_manuelle else ""  # affectation manuelle des objets
     d = b.description or {}
-    description = dans_les_langues(d, b.page.projet.langue)  # « Beschreibung » : nom de la macro créée
+    description = dans_les_langues(d, b.page.projet.langue_sortie)  # « Beschreibung » : nom de la macro créée
     if description:
         manuel += f' data-description="{escape(description)}"'
     return (f'<g data-type="bord_macro" data-id="{b.id}"{_pos(b)} data-largeur="{b.largeur:g}" data-hauteur="{b.hauteur:g}" '
@@ -616,7 +616,7 @@ def _objet_graphique(o) -> str:
     if o.rempli:  # surface remplie (« Fläche füllen » d'EPLAN) : de la couleur du trait ; trouée par ses îlots
         style += ' style="fill:#000;fill-rule:evenodd"' if o.ilots else ' style="fill:#000"'
     w, h = o.largeur or 0, o.hauteur or 0
-    saisi = o.texte(o.page.projet.langue)  # texte multilingue : la langue du projet, à défaut le texte saisi
+    saisi = o.texte(o.page.projet.langue_sortie)  # texte multilingue : la langue du projet, à défaut le texte saisi
     texte = affichable(saisi)  # parties exclues de la traduction sans accolades ; l'éditeur reprend le texte saisi
     if saisi != texte:
         extra += f' data-source="{escape(saisi)}"'
@@ -894,7 +894,7 @@ def lignes_fonction(f, page: Page, representation, sc: SchemaCalcule, *, court: 
     `court` : la désignation seule (`:2`) pour le repère d'une borne qui suit la première de sa suite ;
     `article` : la référence d'article peut s'écrire (réglage `article` du symbole ou des bornes)."""
     ap = f.appareil
-    langue = page.projet.langue
+    langue = page.projet.langue_sortie
     if proprietes is None:
         proprietes = reglage_affichage(page.projet).proprietes
     lignes: list[tuple[str, str, Any]] = []
@@ -1253,7 +1253,7 @@ def _boite_noire(b: BoiteNoire, sc: SchemaCalcule, editeur: bool) -> str:
     f = b.fonction
     vue = b.page.type == "vue_ensemble"  # vue d'ensemble : le texte de fonction d'un point automate s'écrit aussi
     automate_boite = f.type == "boite_automate"
-    langue = b.page.projet.langue
+    langue = b.page.projet.langue_sortie
     remplissage = ' style="fill:transparent"' if editeur else ""  # cliquable à l'intérieur dans l'éditeur
     morceaux = [f'<g data-type="boite_noire" data-id="{b.id}"{_pos(b)} data-largeur="{b.largeur:g}" data-hauteur="{b.hauteur:g}" '
                 f'data-fonction="{f.id}" data-appareil="{escape(f.appareil.repere)}"' + (' data-vue-ensemble="true"' if vue else "")
@@ -1702,7 +1702,7 @@ def _legende_fenetre(o: ObjetImplantation, e: float, trait: float) -> str:
     from tableau.db.depot_implantation import article_de, position_legende, positions_legende
     from tableau.db.nomenclature import texte_langue
 
-    langue = o.page.projet.langue
+    langue = o.page.projet.langue_sortie
     x0, y0 = position_legende(o)
     t, ligne = 2.5 * e, 5.0 * e
     colonnes = [("implantation.legende.position", 12.0), ("implantation.legende.repere", 32.0),
