@@ -610,7 +610,7 @@ const T = {
     pages_mode_copiees: "copiée(s)", pages_mode_coupees: "coupée(s)", pages_choisies_n: "{n} page(s) choisie(s) (Maj+clic)",
     proprietes_page_titre: "Propriétés de la page {p}", cartouche_page: "Cadre (cartouche)",
     proprietes_libres: "Propriétés libres", proprietes_libres_aide: "nom=valeur, séparées par « ; » (nom= : retirée)",
-    appareils_suivent: "Les appareils de la page suivent sa structure", page_modifiee: "Page {p} modifiée",
+    appareils_suivent: "Les appareils de la page suivent sa structure", page_proprietes_ecrites: "Page {p} modifiée",
     appareils_suivis: "Appareils qui ont suivi : {l}", type_page_aide: "Le type ne change que sur une page sans contenu de schéma",
     numeroter_pages_titre: "Numéroter les pages", portee_pages: "Pages", portee_selection: "Pages choisies ({n})",
     portee_structure: "Structure {s}", portee_projet: "Tout le projet", debut_numero: "Valeur de départ", pas_numero: "Pas",
@@ -1208,7 +1208,7 @@ const T = {
     pages_mode_copiees: "kopiert", pages_mode_coupees: "ausgeschnitten", pages_choisies_n: "{n} Seite(n) gewählt (Umschalt+Klick)",
     proprietes_page_titre: "Seiteneigenschaften {p}", cartouche_page: "Plotrahmen",
     proprietes_libres: "Freie Eigenschaften", proprietes_libres_aide: "Name=Wert, getrennt durch «;» (leerer Wert: entfernt)",
-    appareils_suivent: "Die Betriebsmittel der Seite folgen ihrer Struktur", page_modifiee: "Seite {p} geändert",
+    appareils_suivent: "Die Betriebsmittel der Seite folgen ihrer Struktur", page_proprietes_ecrites: "Seite {p} geändert",
     appareils_suivis: "Mitgenommene Betriebsmittel: {l}", type_page_aide: "Der Seitentyp wechselt nur auf einer Seite ohne Schaltplaninhalt",
     numeroter_pages_titre: "Seiten nummerieren", portee_pages: "Seiten", portee_selection: "Gewählte Seiten ({n})",
     portee_structure: "Struktur {s}", portee_projet: "Ganzes Projekt", debut_numero: "Startwert", pas_numero: "Schrittweite",
@@ -1804,7 +1804,7 @@ const T = {
     pages_mode_copiees: "copied", pages_mode_coupees: "cut", pages_choisies_n: "{n} page(s) chosen (Shift+click)",
     proprietes_page_titre: "Page properties {p}", cartouche_page: "Plot frame",
     proprietes_libres: "Free properties", proprietes_libres_aide: "name=value, separated by semicolons (empty value: removed)",
-    appareils_suivent: "The page's devices follow its structure", page_modifiee: "Page {p} changed",
+    appareils_suivent: "The page's devices follow its structure", page_proprietes_ecrites: "Page {p} changed",
     appareils_suivis: "Devices that followed: {l}", type_page_aide: "The type only changes on a page without schematic content",
     numeroter_pages_titre: "Number pages", portee_pages: "Pages", portee_selection: "Chosen pages ({n})",
     portee_structure: "Structure {s}", portee_projet: "Whole project", debut_numero: "Start value", pas_numero: "Increment",
@@ -12034,7 +12034,7 @@ async function modifierProprietesPage(p) {
       r = await api(`/pages/${p.id}`, { method: "PATCH", body: corps });
     } catch (e) { return typeof texteRefus(e) === "function" ? texteRefus(e)() : e.message; }
     await recharger();
-    message(() => [t("page_modifiee", { p: (r.pages || [])[0]?.nom_complet || p.nom_complet }),
+    message(() => [t("page_proprietes_ecrites", { p: (r.pages || [])[0]?.nom_complet || p.nom_complet }),
                    ...(r.appareils?.length ? [t("appareils_suivis", { l: r.appareils.map((a) => `${a.avant} → ${a.apres}`).join(", ") })] : [])].join(" — "));
     return null;
   } });
