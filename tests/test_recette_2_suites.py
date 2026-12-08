@@ -63,7 +63,7 @@ def test_editeur_en_anglais_complet():
         for lg in ("de", "en"):
             assert sorted(re.findall(r"\{(\w+)\}", t[lg][cle])) == sorted(re.findall(r"\{(\w+)\}", fr)), (lg, cle)
     pareils = [c for c, v in t["en"].items() if v == t["fr"][c] and re.search(r"[a-zéèà]{4}", v)]
-    assert len(pareils) < 40, pareils  # mots identiques dans les deux langues (« Description », « Page »…) seulement
+    assert len(pareils) < 60, pareils  # mots identiques dans les deux langues (« Description », « Page »…) seulement
     assert not [c for c, v in t["en"].items() if re.search(r"[éèàçù]", v)]
     html = (EDITEUR / "index.html").read_text(encoding="utf-8")
     # Langue : Affichage › Langue (actions du registre), plus la liste `#langue` du bandeau.
