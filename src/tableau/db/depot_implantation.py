@@ -1688,6 +1688,9 @@ def controler_implantation(session: Session, projet: Projet) -> list[Constat]:
     from tableau.db.depot_3d import controler_lieux
 
     c += controler_lieux(session, liste)  # Pro Panel : collisions et vues de côté, par lieu de montage
+    from tableau.db.depot_thermique import controler_thermique
+
+    c += controler_thermique(session, projet)  # conception thermique : température intérieure au-dessus de l'admise
     vus: set = set()
     # Appareil d'armoire (article d'armoire) : placé dès que son armoire est posée en vue de face du lieu.
     for page in liste:

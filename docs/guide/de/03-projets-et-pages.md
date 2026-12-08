@@ -169,6 +169,11 @@ Seiten dargestellt ist, wird nur einmal erzeugt. **Verschieben** (ausschneiden, 
 der Seiten; ihre Betriebsmittel folgen wie in den Seiteneigenschaften. Eine Kopie oder ein Verschieben macht ein
 einziges <kbd>Strg+Z</kbd> rückgängig.
 
+**Von einem Projekt in ein anderes**: Seiten kopieren, ein anderes Projekt desselben Profils öffnen (gleiche
+Artikel- und Symbolbibliothek), dann **Seiten einfügen…**: dasselbe Fenster kopiert sie mit ihren Betriebsmitteln in
+dieses Projekt; das Ursprungsprojekt bleibt unverändert. Ausgeschnittene Seiten werden nur in ihr Projekt eingefügt.
+In der Befehlszeile: `tableau page copier PROFIL ZIELPROJEKT SEITE… --depuis QUELLPROJEKT`.
+
 In der Befehlszeile: `tableau page modifier`, `page numeroter`, `page copier`, `page deplacer` (siehe
 [Befehlszeile](17-ligne-de-commande.md)).
 

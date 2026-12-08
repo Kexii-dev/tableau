@@ -125,6 +125,31 @@ workshop. In the panel layout:
 
 On the command line: `tableau implantation degagements PROFILE PROJECT PAGE --haut 20 --gauche 10 -- -K1`.
 
+### Importing devices from a spreadsheet {#importer-des-appareils-d-un-tableur}
+
+A device list from a customer, an engineering office or another program is imported as with EPLAN's « Import device
+data »: **File › Import › Devices from a spreadsheet…**, then the file (CSV or TXT, separator `;`, `,` or tab detected;
+XLSX or XLSM workbook, first sheet). The dialog shows each **field** of the file (each column, named by the first row)
+and the **property** it receives: the **field assignment scheme**. It is proposed from the names (« Device tag »,
+« BMK », « Repère », « Part number », « Artikelnummer », « Text », « Terminal »…); change what does not fit, or leave
+« (ignored) ».
+
+- **device tag** (required): the full tag, `=A1+S01-K5`;
+- **part**: `manufacturer:reference`, or the reference alone when a single part carries it; the part gives the
+  functions of the device, as when it is created by hand;
+- **function definition**: for a device without a part;
+- **terminal designation**: several rows with the same tag and a terminal part give a terminal strip and its terminals;
+- **device text**; and on the command line, `propriete:NAME` for a free property.
+
+A device already present is **kept** (tick « take their text » to update its text); its part is never changed. An
+unknown part or function definition, a tag refused by the standard, a duplicate row are **conflicts**: nothing is
+written, the list is shown, and **Write the rows without conflict** imports the rest. Created devices are **unplaced**:
+they wait in the panel layout navigator of their mounting location. <kbd>Ctrl+Z</kbd> undoes the import. A scheme can
+be **kept in the project** under a name and chosen again at the next import.
+
+On the command line: `tableau appareil importer PROFIL PROJET list.xlsx --champ BMK=repere --champ Artikel=article
+--enregistrer Customer` (`--entetes 2` when the field names are on the second row, `--simuler` to see without writing).
+
 ## Routing the wires {#router-les-fils}
 
 **Project › Route wires…** computes the path of each wire and each cable through the wire ducts, from one connection
@@ -134,6 +159,31 @@ harness manufacturing. After a move, the routing is marked as outdated: route ag
 - **View › Drawn tracks** shows on the page the tracks imposed by hand.
 - **Insert › Panel layout › Draw routing track** imposes the path of a wire, point by point. The status bar describes
   the keys: click for a point, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to quit.
+
+## Thermal design {#conception-thermique}
+
+Like the thermal design of EPLAN Pro Panel, tableau adds up the **power dissipation** of the devices of each enclosure
+and derives the **temperature rise** of the inside air (method of IEC/TR 60890, that of Rittal Therm):
+
+- the power of a device is the **`P_dissipee`** attribute of its part (in W, imported from EDZ data or entered in the
+  parts workshop), times its quantity and the **simultaneity factor** (0 to 1: the share of time it really heats).
+  Only **placed** devices count; those placed without a value are listed;
+- the enclosure is the mounting location of the panel layout page (`+S01`); its **dimensions** are those of the part
+  of the enclosure placed in the front view (width, height, depth). Without depth, only the power is given.
+
+**Project › Thermal design…** shows the balance of each enclosure: total power, effective surface `A`, temperature
+rise, inside temperature, and the **cooling power to plan** when the permitted temperature is exceeded. Right-click the
+enclosure › **Thermal design…** sets its **installation** (single, wall-mounted, first, last or middle of a row: the
+cooling surface changes), the outside temperature (35 °C by default), the permitted inside temperature (40 °C) and the
+simultaneity factor of the enclosure (1). Right-click a placed device › **Simultaneity factor…** gives it its own.
+
+The check « enclosure too hot » (`implantation.thermique`) reports an inside temperature above the permitted one.
+Reports have the collections `thermique` (one row per enclosure) and `dissipation` (one row per device). These are
+reference values, as with EPLAN: the enclosure maker checks the climate control. No heat map yet, nor losses of bars
+and wires.
+
+On the command line: `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
+(`--appareil=-G1=0.5` for the factor of one device).
 
 ## 3D view {#vue-3d}
 

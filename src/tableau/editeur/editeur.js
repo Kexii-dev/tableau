@@ -156,6 +156,14 @@ const T = {
     delier_ports: "Délier", relier_deux_ports: "Choisir deux ports à relier", aucune_liaison_bus: "aucune liaison de bus",
     delier_confirmer: "Retirer {n} liaison(s) de bus ?", donnees_bus: "Données de bus", poles_point: "Pôles",
     poles_aide: "Pôles, séparés par des virgules ({d} : la désignation) :", format_station: "de la station", cpu: "CPU",
+    navigateur_automates: "Navigateur automate", aucun_point_automate: "aucun point automate", col_chassis: "Châssis",
+    col_emplacement: "Emplacement", col_voie: "Voie", mnemoniques_auto: "Mnémoniques automatiques",
+    format_mnemonique: "Format ({nom}, {identifiant}, {repere}, {point}, {adresse}, {carte}) :", remplacer_mnemoniques: "Remplacer les mnémoniques déjà saisis",
+    mnemoniques_auto_rapport: "{a} mnémonique(s) écrit(s), {i} ignoré(s), {c} en conflit", deplacer_es: "Déplacer les E/S",
+    point_cible: "Point cible :", toute_la_voie: "Toute la voie", es_deplacees: "{n} point(s) déplacé(s)", choisir_un_point: "Choisir un point automate",
+    aucun_point_compatible: "aucun autre point du même type de signal", format_fichier: "Format :", importer_affectation: "Importer une liste d'affectation",
+    affectation_importee: "{a} appliqué(s), {i} ignoré(s), {c} en conflit", affectation_conflits: "Conflits : rien n'est écrit. Écrire quand même ce qui s'applique ?",
+    modifier_point_automate: "Modifier le point", voie: "Voie",
     station: "Station", carte_cpu: "CPU de la station", format_station_libelle: "Format d'adresse de la station (porté par la CPU) :",
     carte_sans_station: "carte sans station", changer_article: "Changer l'article",
     echanger_conducteur: "Échanger sa connexion avec ce conducteur", conducteurs_echanges: "connexions des conducteurs {a} et {b} échangées", position_hors_article: "— gardé hors article —",
@@ -309,6 +317,24 @@ const T = {
     zone_interdite: "Zone interdite", aide_zone_interdite: "Cliquer le coin haut gauche de la zone interdite au perçage",
     taille_zone: "Largeur × hauteur de la zone interdite (mm) :",
     portee_zone: "Interdit :", portee_percage: "le perçage (usinages)", portee_placement: "le placement d'appareils (zone verrouillée)",
+    a_bilan_thermique: "Conception thermique…", a_thermique_armoire: "Conception thermique…", a_simultaneite: "Facteur de simultanéité…",
+    thermique_titre: "Conception thermique", thermique_armoire_titre: "Conception thermique {a}",
+    thermique_aide: "Puissance dissipée des appareils placés (attribut P_dissipee de l'article × facteur de simultanéité) et échauffement de l'armoire (IEC/TR 60890, tôle d'acier). Valeurs indicatives.",
+    th_installation: "Installation :", th_t_ext: "Température extérieure (°C) :", th_t_int_max: "Température intérieure admise (°C) :",
+    th_simultaneite: "Facteur de simultanéité (0 à 1) :", th_inst_libre: "seule, libre de tous côtés", th_inst_mural: "seule, contre un mur",
+    th_inst_extremite_libre: "en bout de rangée, libre", th_inst_extremite_murale: "en bout de rangée, contre un mur",
+    th_inst_milieu_libre: "au milieu d'une rangée, libre", th_inst_milieu_mural: "au milieu d'une rangée, contre un mur",
+    th_inst_milieu_mural_couvert: "au milieu d'une rangée, contre un mur, toit couvert",
+    th_champ: "{l} · armoire {a} : {p} W dissipés par {n} appareil(s)", th_echauffement: "A = {s} m² · échauffement {dt} K : {ti} °C dedans pour {te} °C dehors ({tm} °C admis)",
+    th_refroidir: "Refroidissement à prévoir : {q} W", th_sans_dims: "Échauffement non calculé : l'armoire n'a pas d'article avec largeur, hauteur et profondeur.",
+    th_sans_valeur: "Placés sans puissance dissipée : {l}", th_appareil: "  {r} : {p} W × {q} × {f} = {w} W", th_aucun: "Aucune page d'implantation dans le projet.",
+    simultaneite_titre: "Facteur de simultanéité {r}", simultaneite_libelle: "Facteur (0 à 1 ; vide : celui de l'armoire) :",
+    a_importer_appareils: "Appareils d'un tableur…", ia_titre: "Importer des appareils ({f})",
+    ia_aide: "{n} ligne(s). Affecter chaque champ du fichier à une propriété : le repère est obligatoire, l'article donne les fonctions. Les appareils créés sont non placés.",
+    ia_ignorer: "(ignoré)", ia_prop_repere: "repère", ia_prop_article: "article", ia_prop_definition: "définition de fonction", ia_prop_borne: "désignation de borne",
+    ia_prop_libelle: "texte de l'appareil", ia_schema: "Schéma d'affectation gardé (remplace les champs ci-dessous) :", ia_mettre_a_jour: "Appareils déjà présents : reprendre leur texte",
+    ia_enregistrer: "Garder ce schéma dans le projet sous le nom :", ia_fait: "{c} appareil(s) ou borne(s) créé(s), {r} repris, {k} conflit(s)",
+    ia_conflits: "Rien n'est écrit : {k} conflit(s).", ia_forcer: "Écrire les lignes sans conflit",
     portee_tout: "le perçage et le placement", a_legende_armoire: "Légende d'armoire…", legende_titre: "Légende d'armoire {p}",
     legende_aide: "Avec une légende, chaque appareil de la plaque porte un numéro de position à la place de son repère.",
     legende_mode: "Légende :", legende_aucune: "aucune (repères écrits)", legende_fenetre: "légende de fenêtre (sur la page)",
@@ -688,7 +714,7 @@ const T = {
     a_nb_conducteurs: "Nombre de conducteurs…", a_taille_boite: "Taille de la boîte…", a_point_boite: "Nouveau point de connexion…",
     a_symbole_boite: "Symbole dans la boîte…", a_representation_noeud: "Représentation du nœud…", a_ordre_noeud: "Ordre de câblage suivant",
     a_cle_interruption: "Renommer l'interruption…", a_modifier_texte: "Modifier le texte…", a_style_trait: "Trait…", a_ouvrir_lien: "Ouvrir le lien",
-    a_modifier_point: "Renommer le point…", a_connexion_externe: "Connexion externe", a_ouvrir_cable: "Ouvrir le câble",
+    a_modifier_point: "Renommer le point…", a_connexion_externe: "Connexion externe", a_source_etoile: "Source d'étoile", a_tous_renvois: "Afficher tous les renvois", a_ouvrir_cable: "Ouvrir le câble",
     a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…", a_generer_cables: "Générer les câbles…", a_supprimer_cables_auto: "Supprimer les câbles automatiques…", generer_cables_titre: "Générer les câbles", generer_pages: "Pages (vide : tout le projet) :", generer_pages_aide: "Noms séparés par des virgules ; seules les connexions qui changent de lieu de montage (+S01 → +FELD) sont câblées", generer_article: "Article (vide : choisi) :", generer_completer: "Seulement compléter les câbles existants", cables_generes: "{c} câble(s) créé(s), {k} complété(s), {l} connexion(s) laissée(s)", cables_laisses: "Laissées : {l}", supprimer_cables_auto_texte: "Supprimer les {n} câble(s) générés automatiquement ({l}) ? Les câbles manuels restent.", aucun_cable_auto: "Aucun câble généré automatiquement", cables_auto_supprimes: "{n} câble(s) automatique(s) supprimé(s)", section_alternative: "Section alternative (14 AWG) :", section_alternative_info: "alt. {s}", cable_automatique: "Généré automatiquement", cable_automatique_info: "automatique",
     a_voir_implantation: "Voir dans l'implantation", a_voir_schema: "Voir dans le schéma", a_accessoires_proposes: "Accessoires proposés…",
     a_dimensions_objet: "Dimensions…", a_article_objet: "Changer l'article…", a_accessoire_rail: "Accessoire de rail…", a_potentiel_proprietes: "Propriétés du potentiel…",
@@ -696,7 +722,7 @@ const T = {
     a_supprimer_segment: "Supprimer le segment", a_quitter_outil: "Terminer l'outil", a_proprietes_page: "Propriétés de la page…",
     a_inserer: "Insérer", a_ouvrir_page: "Ouvrir", a_ouvrir_page_onglet: "Ouvrir dans un nouvel onglet", a_renommer_page: "Renommer…",
     a_couper_pages: "Couper les pages", a_copier_pages: "Copier les pages", a_coller_pages: "Coller les pages…",
-    a_numeroter_pages: "Numéroter les pages…", r_presse_pages_vide: "Aucune page copiée ou coupée",
+    a_numeroter_pages: "Numéroter les pages…", r_presse_pages_vide: "Aucune page copiée ou coupée", r_couper_autre_projet: "Des pages coupées ne se collent que dans leur projet : copiez-les pour les reprendre dans un autre projet", pages_autre_projet: "pages du projet {p}",
     r_page_rapport_seule: "Une page de rapport naît de son rapport",
     pages_en_presse: "{n} page(s) {m} : Coller les pages sur une structure ou une page de l'arborescence",
     pages_mode_copiees: "copiée(s)", pages_mode_coupees: "coupée(s)", pages_choisies_n: "{n} page(s) choisie(s) (Maj+clic)",
@@ -720,7 +746,7 @@ const T = {
     insertion_nouveaux: "Renuméroter si le repère est pris", pages_collees: "{n} page(s) copiée(s)", pages_deplacees: "{n} page(s) déplacée(s)",
     repere_renumerotes: "renumérotés : {l}",
     a_nouvelle_page_avant: "Nouvelle page avant…", a_nouvelle_page_apres: "Nouvelle page après…", a_exporter_pdf_structure: "PDF de la structure",
-    a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte",
+    a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte", a_automates: "Automates", a_mnemoniques_auto: "Mnémoniques automatiques…", a_deplacer_es: "Déplacer les E/S…", a_importer_affectation: "Importer une liste d'affectation…", a_exporter_affectation: "Exporter la liste d'affectation", a_modifier_point_automate: "Modifier le point…", r_un_point_automate: "choisir un point automate",
     a_placer_page: "Placer sur la page", a_placer_implantation: "Placer sur l'implantation", a_ajouter_bornes: "Ajouter des bornes…",
     a_ajouter_broches: "Ajouter des broches…", a_ajouter_points: "Ajouter des points…", a_numeroter_selection: "Numéroter les repères…",
     a_edition_masse_objets: "Modifier les appareils…", a_supprimer_appareil: "Supprimer…", a_placer_fonction: "Placer",
@@ -860,6 +886,14 @@ const T = {
     delier_ports: "Trennen", relier_deux_ports: "Zwei Ports zum Verbinden wählen", aucune_liaison_bus: "keine Busverbindung",
     delier_confirmer: "{n} Busverbindung(en) entfernen?", donnees_bus: "Busdaten", poles_point: "Pole",
     poles_aide: "Pole, durch Kommas getrennt ({d}: die Bezeichnung):", format_station: "der Station", cpu: "CPU",
+    navigateur_automates: "SPS-Navigator", aucun_point_automate: "kein SPS-Anschluss", col_chassis: "Baugruppenträger",
+    col_emplacement: "Steckplatz", col_voie: "Kanal", mnemoniques_auto: "Automatische symbolische Adressen",
+    format_mnemonique: "Format ({nom}, {identifiant}, {repere}, {point}, {adresse}, {carte}):", remplacer_mnemoniques: "Eingegebene symbolische Adressen ersetzen",
+    mnemoniques_auto_rapport: "{a} symbolische Adresse(n) geschrieben, {i} ignoriert, {c} im Konflikt", deplacer_es: "SPS-Ein-/Ausgänge verschieben",
+    point_cible: "Zielanschluss:", toute_la_voie: "Ganzer Kanal", es_deplacees: "{n} Anschluss/Anschlüsse verschoben", choisir_un_point: "Einen SPS-Anschluss wählen",
+    aucun_point_compatible: "kein anderer Anschluss mit gleichem Signaltyp", format_fichier: "Format:", importer_affectation: "Zuordnungsliste importieren",
+    affectation_importee: "{a} angewendet, {i} ignoriert, {c} im Konflikt", affectation_conflits: "Konflikte: nichts wird geschrieben. Trotzdem schreiben, was passt?",
+    modifier_point_automate: "Anschluss bearbeiten", voie: "Kanal",
     station: "Station", carte_cpu: "CPU der Station", format_station_libelle: "Adressformat der Station (von der CPU getragen):",
     carte_sans_station: "Karte ohne Station", changer_article: "Artikel tauschen",
     echanger_conducteur: "Verbindung mit dieser Ader tauschen", conducteurs_echanges: "Verbindungen der Adern {a} und {b} getauscht", position_hors_article: "— ohne Funktionsschablone behalten —",
@@ -1010,6 +1044,24 @@ const T = {
     zone_interdite: "Sperrfläche", aide_zone_interdite: "Linke obere Ecke der Sperrfläche (keine Bearbeitung) klicken",
     taille_zone: "Breite × Höhe der Sperrfläche (mm):",
     portee_zone: "Gesperrt:", portee_percage: "Bohrung (Bearbeitung)", portee_placement: "Platzierung von Betriebsmitteln (gesperrter Bereich)",
+    a_bilan_thermique: "Thermische Auslegung…", a_thermique_armoire: "Thermische Auslegung…", a_simultaneite: "Gleichzeitigkeitsfaktor…",
+    thermique_titre: "Thermische Auslegung", thermique_armoire_titre: "Thermische Auslegung {a}",
+    thermique_aide: "Verlustleistung der platzierten Betriebsmittel (Attribut P_dissipee des Artikels × Gleichzeitigkeitsfaktor) und Erwärmung des Schaltschranks (IEC/TR 60890, Stahlblech). Richtwerte.",
+    th_installation: "Aufstellungsart:", th_t_ext: "Aussentemperatur (°C):", th_t_int_max: "Zulässige Innentemperatur (°C):",
+    th_simultaneite: "Gleichzeitigkeitsfaktor (0 bis 1):", th_inst_libre: "Einzelgehäuse, allseitig freistehend", th_inst_mural: "Einzelgehäuse für Wandanbau",
+    th_inst_extremite_libre: "Anfangs- oder Endgehäuse, freistehend", th_inst_extremite_murale: "Anfangs- oder Endgehäuse für Wandanbau",
+    th_inst_milieu_libre: "Mittelgehäuse, freistehend", th_inst_milieu_mural: "Mittelgehäuse für Wandanbau",
+    th_inst_milieu_mural_couvert: "Mittelgehäuse für Wandanbau, Dachfläche abgedeckt",
+    th_champ: "{l} · Schaltschrank {a}: {p} W Verlustleistung von {n} Betriebsmittel(n)", th_echauffement: "A = {s} m² · Erwärmung {dt} K: {ti} °C innen bei {te} °C aussen ({tm} °C zulässig)",
+    th_refroidir: "Kühlleistung vorsehen: {q} W", th_sans_dims: "Erwärmung nicht berechnet: der Schaltschrank hat keinen Artikel mit Breite, Höhe und Tiefe.",
+    th_sans_valeur: "Platziert ohne Verlustleistung: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "Keine Aufbauseite im Projekt.",
+    simultaneite_titre: "Gleichzeitigkeitsfaktor {r}", simultaneite_libelle: "Faktor (0 bis 1; leer: der des Schaltschranks):",
+    a_importer_appareils: "Betriebsmittel aus einer Tabelle…", ia_titre: "Betriebsmittel importieren ({f})",
+    ia_aide: "{n} Zeile(n). Jedes Feld der Datei einer Eigenschaft zuordnen: das BMK ist Pflicht, der Artikel gibt die Funktionen. Die erzeugten Betriebsmittel sind unplatziert.",
+    ia_ignorer: "(ignoriert)", ia_prop_repere: "BMK", ia_prop_article: "Artikel", ia_prop_definition: "Funktionsdefinition", ia_prop_borne: "Klemmenbezeichnung",
+    ia_prop_libelle: "Text des Betriebsmittels", ia_schema: "Gespeichertes Zuordnungsschema (ersetzt die Felder unten):", ia_mettre_a_jour: "Vorhandene Betriebsmittel: Text übernehmen",
+    ia_enregistrer: "Dieses Schema im Projekt speichern unter:", ia_fait: "{c} Betriebsmittel oder Klemme(n) erzeugt, {r} übernommen, {k} Konflikt(e)",
+    ia_conflits: "Nichts geschrieben: {k} Konflikt(e).", ia_forcer: "Konfliktfreie Zeilen schreiben",
     portee_tout: "Bohrung und Platzierung", a_legende_armoire: "Schaltschranklegende…", legende_titre: "Schaltschranklegende {p}",
     legende_aide: "Mit einer Legende trägt jedes Betriebsmittel der Platte eine Positionsnummer statt seines BMK.",
     legende_mode: "Legende:", legende_aucune: "keine (BMK beschriftet)", legende_fenetre: "Fensterlegende (auf der Seite)",
@@ -1389,7 +1441,7 @@ const T = {
     a_nb_conducteurs: "Anzahl Leiter…", a_taille_boite: "Grösse der Black Box…", a_point_boite: "Neuer Geräteanschlusspunkt…",
     a_symbole_boite: "Symbol in die Black Box…", a_representation_noeud: "Darstellung des Knotens…", a_ordre_noeud: "Nächste Verbindungsreihenfolge",
     a_cle_interruption: "Unterbrechungspunkt umbenennen…", a_modifier_texte: "Text bearbeiten…", a_style_trait: "Linie…", a_ouvrir_lien: "Link öffnen",
-    a_modifier_point: "Anschlusspunkt umbenennen…", a_connexion_externe: "Externe Verbindung", a_ouvrir_cable: "Kabel öffnen",
+    a_modifier_point: "Anschlusspunkt umbenennen…", a_connexion_externe: "Externe Verbindung", a_source_etoile: "Sternquelle", a_tous_renvois: "Alle Querverweise anzeigen", a_ouvrir_cable: "Kabel öffnen",
     a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…", a_generer_cables: "Kabel automatisch erzeugen…", a_supprimer_cables_auto: "Automatisch erzeugte Kabel löschen…", generer_cables_titre: "Kabel automatisch erzeugen", generer_pages: "Seiten (leer: ganzes Projekt):", generer_pages_aide: "Namen durch Kommas getrennt; nur Verbindungen, die den Einbauort wechseln (+S01 → +FELD), werden verkabelt", generer_article: "Artikel (leer: ausgewählt):", generer_completer: "Nur vorhandene Kabel vervollständigen", cables_generes: "{c} Kabel erzeugt, {k} vervollständigt, {l} Verbindung(en) ausgelassen", cables_laisses: "Ausgelassen: {l}", supprimer_cables_auto_texte: "Die {n} automatisch erzeugten Kabel ({l}) löschen? Manuelle Kabel bleiben.", aucun_cable_auto: "Kein automatisch erzeugtes Kabel", cables_auto_supprimes: "{n} automatische(s) Kabel gelöscht", section_alternative: "Alternativer Querschnitt (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatisch erzeugt", cable_automatique_info: "automatisch",
     a_voir_implantation: "Im Montageaufbau zeigen", a_voir_schema: "Im Schaltplan zeigen", a_accessoires_proposes: "Vorgeschlagenes Zubehör…",
     a_dimensions_objet: "Abmessungen…", a_article_objet: "Artikel tauschen…", a_accessoire_rail: "Schienenzubehör…", a_potentiel_proprietes: "Potenzialeigenschaften…",
@@ -1397,7 +1449,7 @@ const T = {
     a_supprimer_segment: "Segment löschen", a_quitter_outil: "Werkzeug beenden", a_proprietes_page: "Seiteneigenschaften…",
     a_inserer: "Einfügen", a_ouvrir_page: "Öffnen", a_ouvrir_page_onglet: "In neuem Tab öffnen", a_renommer_page: "Umbenennen…",
     a_couper_pages: "Seiten ausschneiden", a_copier_pages: "Seiten kopieren", a_coller_pages: "Seiten einfügen…",
-    a_numeroter_pages: "Seiten nummerieren…", r_presse_pages_vide: "Keine Seite kopiert oder ausgeschnitten",
+    a_numeroter_pages: "Seiten nummerieren…", r_presse_pages_vide: "Keine Seite kopiert oder ausgeschnitten", r_couper_autre_projet: "Ausgeschnittene Seiten werden nur in ihr Projekt eingefügt: kopieren Sie sie, um sie in ein anderes Projekt zu übernehmen", pages_autre_projet: "Seiten des Projekts {p}",
     r_page_rapport_seule: "Eine Auswertungsseite entsteht aus ihrer Auswertung",
     pages_en_presse: "{n} Seite(n) {m}: Seiten einfügen auf einer Struktur oder Seite des Baums",
     pages_mode_copiees: "kopiert", pages_mode_coupees: "ausgeschnitten", pages_choisies_n: "{n} Seite(n) gewählt (Umschalt+Klick)",
@@ -1421,7 +1473,7 @@ const T = {
     insertion_nouveaux: "Neu nummerieren, wenn das Kennzeichen vergeben ist", pages_collees: "{n} Seite(n) kopiert", pages_deplacees: "{n} Seite(n) verschoben",
     repere_renumerotes: "neu nummeriert: {l}",
     a_nouvelle_page_avant: "Neue Seite davor…", a_nouvelle_page_apres: "Neue Seite danach…", a_exporter_pdf_structure: "PDF der Struktur",
-    a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen",
+    a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen", a_automates: "SPS", a_mnemoniques_auto: "Automatische symbolische Adressen…", a_deplacer_es: "SPS-Ein-/Ausgänge verschieben…", a_importer_affectation: "Zuordnungsliste importieren…", a_exporter_affectation: "Zuordnungsliste exportieren", a_modifier_point_automate: "Anschluss bearbeiten…", r_un_point_automate: "einen SPS-Anschluss wählen",
     a_placer_page: "Auf der Seite platzieren", a_placer_implantation: "Im Montageaufbau platzieren", a_ajouter_bornes: "Klemmen hinzufügen…",
     a_ajouter_broches: "Stifte hinzufügen…", a_ajouter_points: "Anschlüsse hinzufügen…", a_numeroter_selection: "Betriebsmittel nummerieren…",
     a_edition_masse_objets: "Betriebsmittel bearbeiten…", a_supprimer_appareil: "Löschen…", a_placer_fonction: "Platzieren",
@@ -1560,6 +1612,14 @@ const T = {
     delier_ports: "Disconnect", relier_deux_ports: "Choose two ports to connect", aucune_liaison_bus: "no bus connection",
     delier_confirmer: "Remove {n} bus connection(s)?", donnees_bus: "Bus data", poles_point: "Poles",
     poles_aide: "Poles, separated by commas ({d}: the designation):", format_station: "from the station", cpu: "CPU",
+    navigateur_automates: "PLC navigator", aucun_point_automate: "no PLC point", col_chassis: "Rack",
+    col_emplacement: "Slot", col_voie: "Channel", mnemoniques_auto: "Automatic symbolic addresses",
+    format_mnemonique: "Format ({nom}, {identifiant}, {repere}, {point}, {adresse}, {carte}):", remplacer_mnemoniques: "Replace symbolic addresses already entered",
+    mnemoniques_auto_rapport: "{a} symbolic address(es) written, {i} ignored, {c} in conflict", deplacer_es: "Move PLC inputs/outputs",
+    point_cible: "Target point:", toute_la_voie: "Whole channel", es_deplacees: "{n} point(s) moved", choisir_un_point: "Choose a PLC point",
+    aucun_point_compatible: "no other point of the same signal type", format_fichier: "Format:", importer_affectation: "Import an assignment list",
+    affectation_importee: "{a} applied, {i} ignored, {c} in conflict", affectation_conflits: "Conflicts: nothing is written. Write what applies anyway?",
+    modifier_point_automate: "Edit point", voie: "Channel",
     station: "Station", carte_cpu: "CPU of the station", format_station_libelle: "Address format of the station (carried by the CPU):",
     carte_sans_station: "card without a station", changer_article: "Change part",
     echanger_conducteur: "Exchange its connection with this conductor", conducteurs_echanges: "connections of conductors {a} and {b} exchanged", position_hors_article: "— kept without template —",
@@ -1712,6 +1772,24 @@ const T = {
     zone_interdite: "Restricted area", aide_zone_interdite: "Click the top left corner of the area where drilling is forbidden",
     taille_zone: "Width × height of the restricted area (mm):",
     portee_zone: "Forbidden:", portee_percage: "drilling (machining)", portee_placement: "placing devices (locked area)",
+    a_bilan_thermique: "Thermal design…", a_thermique_armoire: "Thermal design…", a_simultaneite: "Simultaneity factor…",
+    thermique_titre: "Thermal design", thermique_armoire_titre: "Thermal design {a}",
+    thermique_aide: "Power dissipation of the placed devices (part attribute P_dissipee × simultaneity factor) and temperature rise of the enclosure (IEC/TR 60890, sheet steel). Reference values.",
+    th_installation: "Installation:", th_t_ext: "Outside temperature (°C):", th_t_int_max: "Permitted inside temperature (°C):",
+    th_simultaneite: "Simultaneity factor (0 to 1):", th_inst_libre: "single, free-standing on all sides", th_inst_mural: "single, wall-mounted",
+    th_inst_extremite_libre: "first or last of a row, free-standing", th_inst_extremite_murale: "first or last of a row, wall-mounted",
+    th_inst_milieu_libre: "middle of a row, free-standing", th_inst_milieu_mural: "middle of a row, wall-mounted",
+    th_inst_milieu_mural_couvert: "middle of a row, wall-mounted, roof covered",
+    th_champ: "{l} · enclosure {a}: {p} W dissipated by {n} device(s)", th_echauffement: "A = {s} m² · temperature rise {dt} K: {ti} °C inside for {te} °C outside ({tm} °C permitted)",
+    th_refroidir: "Plan cooling of {q} W", th_sans_dims: "Temperature rise not calculated: the enclosure has no part with width, height and depth.",
+    th_sans_valeur: "Placed without power dissipation: {l}", th_appareil: "  {r}: {p} W × {q} × {f} = {w} W", th_aucun: "No panel layout page in the project.",
+    simultaneite_titre: "Simultaneity factor {r}", simultaneite_libelle: "Factor (0 to 1; empty: that of the enclosure):",
+    a_importer_appareils: "Devices from a spreadsheet…", ia_titre: "Import devices ({f})",
+    ia_aide: "{n} row(s). Assign each field of the file to a property: the device tag is required, the part gives the functions. Created devices are unplaced.",
+    ia_ignorer: "(ignored)", ia_prop_repere: "device tag", ia_prop_article: "part", ia_prop_definition: "function definition", ia_prop_borne: "terminal designation",
+    ia_prop_libelle: "device text", ia_schema: "Saved assignment scheme (replaces the fields below):", ia_mettre_a_jour: "Devices already present: take their text",
+    ia_enregistrer: "Keep this scheme in the project under the name:", ia_fait: "{c} device(s) or terminal(s) created, {r} kept, {k} conflict(s)",
+    ia_conflits: "Nothing written: {k} conflict(s).", ia_forcer: "Write the rows without conflict",
     portee_tout: "drilling and placing", a_legende_armoire: "Enclosure legend…", legende_titre: "Enclosure legend {p}",
     legende_aide: "With a legend, each device of the panel shows an item number instead of its device tag.",
     legende_mode: "Legend:", legende_aucune: "none (device tags written)", legende_fenetre: "window legend (on the page)",
@@ -2087,7 +2165,7 @@ const T = {
     a_nb_conducteurs: "Number of conductors…", a_taille_boite: "Black box size…", a_point_boite: "New connection point…",
     a_symbole_boite: "Symbol in the black box…", a_representation_noeud: "Node representation…", a_ordre_noeud: "Next wiring order",
     a_cle_interruption: "Rename interruption point…", a_modifier_texte: "Edit text…", a_style_trait: "Line…", a_ouvrir_lien: "Open link",
-    a_modifier_point: "Rename connection point…", a_connexion_externe: "External connection", a_ouvrir_cable: "Open cable",
+    a_modifier_point: "Rename connection point…", a_connexion_externe: "External connection", a_source_etoile: "Star source", a_tous_renvois: "Display all cross-references", a_ouvrir_cable: "Open cable",
     a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…", a_generer_cables: "Generate cables…", a_supprimer_cables_auto: "Delete automatic cables…", generer_cables_titre: "Generate cables", generer_pages: "Pages (empty: whole project):", generer_pages_aide: "Names separated by commas; only connections that change mounting location (+S01 → +FELD) are cabled", generer_article: "Part (empty: selected):", generer_completer: "Only complete existing cables", cables_generes: "{c} cable(s) created, {k} completed, {l} connection(s) left out", cables_laisses: "Left out: {l}", supprimer_cables_auto_texte: "Delete the {n} automatically generated cable(s) ({l})? Manual cables stay.", aucun_cable_auto: "No automatically generated cable", cables_auto_supprimes: "{n} automatic cable(s) deleted", section_alternative: "Alternative cross-section (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatically generated", cable_automatique_info: "automatic",
     a_voir_implantation: "Show in the panel layout", a_voir_schema: "Show in the schematic", a_accessoires_proposes: "Suggested accessories…",
     a_dimensions_objet: "Size…", a_article_objet: "Change part…", a_accessoire_rail: "Rail accessory…", a_potentiel_proprietes: "Potential properties…",
@@ -2095,7 +2173,7 @@ const T = {
     a_supprimer_segment: "Delete segment", a_quitter_outil: "End tool", a_proprietes_page: "Page properties…",
     a_inserer: "Insert", a_ouvrir_page: "Open", a_ouvrir_page_onglet: "Open in a new tab", a_renommer_page: "Rename…",
     a_couper_pages: "Cut pages", a_copier_pages: "Copy pages", a_coller_pages: "Paste pages…",
-    a_numeroter_pages: "Number pages…", r_presse_pages_vide: "No page copied or cut",
+    a_numeroter_pages: "Number pages…", r_presse_pages_vide: "No page copied or cut", r_couper_autre_projet: "Cut pages are pasted only into their project: copy them to take them into another project", pages_autre_projet: "pages of project {p}",
     r_page_rapport_seule: "A report page comes from its report",
     pages_en_presse: "{n} page(s) {m}: Paste pages on a structure or a page of the tree",
     pages_mode_copiees: "copied", pages_mode_coupees: "cut", pages_choisies_n: "{n} page(s) chosen (Shift+click)",
@@ -2119,7 +2197,7 @@ const T = {
     insertion_nouveaux: "Renumber if the tag is taken", pages_collees: "{n} page(s) copied", pages_deplacees: "{n} page(s) moved",
     repere_renumerotes: "renumbered: {l}",
     a_nouvelle_page_avant: "New page before…", a_nouvelle_page_apres: "New page after…", a_exporter_pdf_structure: "PDF of the structure",
-    a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card",
+    a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card", a_automates: "PLC", a_mnemoniques_auto: "Automatic symbolic addresses…", a_deplacer_es: "Move PLC inputs/outputs…", a_importer_affectation: "Import an assignment list…", a_exporter_affectation: "Export the assignment list", a_modifier_point_automate: "Edit point…", r_un_point_automate: "choose a PLC point",
     a_placer_page: "Place on the page", a_placer_implantation: "Place in the panel layout", a_ajouter_bornes: "Add terminals…",
     a_ajouter_broches: "Add pins…", a_ajouter_points: "Add points…", a_numeroter_selection: "Number device tags…",
     a_edition_masse_objets: "Edit devices…", a_supprimer_appareil: "Delete…", a_placer_fonction: "Place",
@@ -2288,6 +2366,8 @@ const ACTIONS = {
   nouvelle_page: { cle: "a_nouvelle_page", ecriture: true, icone: "nouvelle_page", ...SANS_PROJET, faire: () => nouvellePage() },
   supprimer_page: { cle: "a_supprimer_page", ecriture: "page", ...SANS_PAGE, faire: () => supprimerPage() },
   importer_dxf: { cle: "a_importer_dxf", titre: "importer_dxf_titre", ecriture: "page", ...SANS_PAGE, faire: () => $("#fichier-dxf").click() },
+  // Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : schéma d'affectation des champs, appareils non placés.
+  importer_appareils: { cle: "a_importer_appareils", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-appareils").click() },
   fusionner_xml: { cle: "a_fusionner_xml", titre: "fusionner_xml_titre", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-xml").click() },
   exporter_pdf: { cle: "a_exporter_pdf", court: "exporter_pdf_court", icone: "exporter_pdf", ...SANS_PROJET, faire: () => ouvrirPdf() },
   exporter_dxf: { cle: "a_exporter_dxf", ...SANS_PAGE, faire: () => telechargerDxf() },
@@ -2397,6 +2477,7 @@ const ACTIONS = {
   generer_cables: { cle: "a_generer_cables", ecriture: true, ...SANS_PROJET, faire: () => genererCables() },
   supprimer_cables_auto: { cle: "a_supprimer_cables_auto", ecriture: true, ...SANS_PROJET, faire: () => supprimerCablesAuto() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
+  bilan_thermique: { cle: "a_bilan_thermique", ...SANS_PROJET, faire: () => conceptionThermique() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
   renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
   passer_standard: { cle: "a_passer_standard", ecriture: true, ...SANS_PROJET, faire: () => passerStandard() },
@@ -2436,6 +2517,10 @@ const ACTIONS = {
   nav_cables: { cle: "navigateur_cables", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-cables") },
   nav_fiches: { cle: "navigateur_fiches", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-fiches") },
   nav_bus: { cle: "navigateur_bus", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-bus") },
+  nav_automates: { cle: "navigateur_automates", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-automates") },
+  mnemoniques_auto: { cle: "a_mnemoniques_auto", ecriture: true, ...SANS_PROJET, faire: () => mnemoniquesAutomatiques() },
+  importer_affectation: { cle: "a_importer_affectation", ecriture: true, ...SANS_PROJET, faire: () => $("#fichier-affectation").click() },
+  exporter_affectation: { cle: "a_exporter_affectation", ...SANS_PROJET, faire: () => exporterAffectation() },
   nav_potentiels: { cle: "navigateur_potentiels", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-potentiels") },
   reinitialiser_disposition: { cle: "a_reinitialiser_disposition", faire: () => reinitialiserDisposition() },
   // Aide
@@ -2504,6 +2589,11 @@ const ACTIONS = {
   representation_noeud: ctxTouche("a_representation_noeud", "d", ["liaison"], { visible: (o) => o?.type === "liaison" && o.noeud === "t" }),
   ordre_noeud: ctxTouche("a_ordre_noeud", "o", ["liaison"]),
   cle_interruption: ctx("a_cle_interruption", { ecriture: "page", visible: deType("interruption"), faire: (o) => modifierInterruption(o) }),
+  // Renvois des interruptions comme EPLAN : chaîne par défaut (1↔2, 3↔4…), étoile autour d'une source cochée.
+  source_etoile: ctx("a_source_etoile", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.sourceEtoile,
+                                           faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { source_etoile: !o.sourceEtoile }) }),
+  tous_renvois: ctx("a_tous_renvois", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.tousRenvois,
+                                         faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { tous_renvois: !o.tousRenvois }) }),
   modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure"].includes(o.objet) }),
   style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
@@ -2523,6 +2613,11 @@ const ACTIONS = {
                                                         faire: (o) => accessoiresProposes(o) }),
   dimensions_objet: ctxTouche("a_dimensions_objet", "d", ["objet_implantation"]),
   // Légende d'armoire d'une plaque ou d'une porte (numéros de position, légende de fenêtre ou de page, comme EPLAN).
+  // Conception thermique (Pro Panel) : réglages du champ portés par l'armoire, facteur de simultanéité d'un appareil.
+  thermique_armoire: ctx("a_thermique_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && o.objet === "armoire",
+                                                  faire: (o) => conceptionThermique(o.id) }),
+  simultaneite_appareil: ctx("a_simultaneite", { ecriture: true, visible: (o) => !!appareilImplantation(o),
+                                                 faire: (o) => reglerSimultaneite(appareilImplantation(o)) }),
   legende_armoire: ctx("a_legende_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && ["plaque", "porte"].includes(o.objet),
                                               faire: (o) => reglerLegende(o) }),
   // Appareil sans dimensions dans l'article : les saisir pour le poser (dialogue « Abmessungen » d'EPLAN).
@@ -2605,6 +2700,10 @@ const ACTIONS = {
                                                     faire: (o) => armerBoiteNoire(o.ap, o.f) }),
   choisir_implantation: ctx("a_choisir_implantation", { faire: (o) => choisirImplantation(o.x, o.fImpl) }),
   modifier_port_bus: ctx("a_modifier_port_bus", { ecriture: true, faire: (o) => modifierPortBus(o.ligne) }),
+  modifier_point_automate: ctx("a_modifier_point_automate", { ecriture: true, faire: (o) => modifierPointAutomate(o.ligne) }),
+  mnemoniques_auto_points: ctx("a_mnemoniques_auto", { ecriture: true, faire: (o) => mnemoniquesAutomatiques(o.ids) }),
+  deplacer_es: ctx("a_deplacer_es", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 1 && (o?.ids?.length ?? 0) <= 2,
+                                      raison: "r_un_point_automate", faire: (o) => deplacerEs(o.ids) }),
   relier_ports: ctx("a_relier_ports", { ecriture: true, actif: (o) => (o?.ids?.length ?? 0) >= 2, raison: "r_deux_ports", faire: (o) => relierPorts(o.ids) }),
   delier_ports: ctx("a_delier_ports", { ecriture: true, faire: (o) => delierPorts(o.ids, o.lignes) }),
   borne_principale: ctx("a_borne_principale", { ecriture: true, actif: (o) => !o?.borne?.principale, raison: "r_deja_principale",
@@ -2673,7 +2772,7 @@ const MENUS = [
   { cle: "menu_fichier", entrees: [
     "nouveau_projet", "nouveau_depuis_modele", "ouvrir_projet", { cle: "a_projets_recents", sous: () => entreesProjetsRecents() }, "accueil", "|",
     "nouvelle_page", "supprimer_page", "|",
-    { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml", "importer_commentaires"] },
+    { cle: "a_importer", sous: ["importer_projet_xml", "|", "importer_dxf", "fusionner_xml", "importer_appareils", "importer_commentaires"] },
     { cle: "a_exporter", sous: ["exporter_pdf", "exporter_pdf_page", "exporter_dxf", { cle: "a_exporter_listes", sous: () => entreesListes() }, "|",
                                  "exporter_glb", "exporter_step", "usinages"] }, "|",
     "deconnexion"] },
@@ -2696,11 +2795,12 @@ const MENUS = [
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "|", "generer_cables", "supprimer_cables_auto", "|",
-    "router_fils", "|", "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+    "router_fils", "bilan_thermique", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
+    "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
-    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_potentiels"] }, "|",
+    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels"] }, "|",
     "onglet_suivant", "onglet_precedent", "fermer_onglet", "fermer_autres_onglets", "|",
     "reinitialiser_disposition"] },
   { cle: "menu_aide", entrees: ["raccourcis", "documentation", "|", "a_propos"] },
@@ -2729,7 +2829,7 @@ const MENUS_CONTEXTUELS = {
   fil: () => [...POTENTIEL],
   definition: () => [...POTENTIEL, "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   definition_liaison: () => ["numeroter_liaisons", "connexion_externe", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
-  interruption: () => ["cle_interruption", "|", "couper", "copier", "dupliquer", "|", "pivoter", "|", "supprimer_selection"],
+  interruption: () => ["cle_interruption", "source_etoile", "tous_renvois", "|", "couper", "copier", "dupliquer", "|", "pivoter", "|", "supprimer_selection"],
   // Câbles
   definition_cable: () => ["ouvrir_cable", "proprietes", "|", ALLER_A, "|", "couper", "copier", "dupliquer", "|", "affecter_cable", "changer_article_cable", "reglages_cable",
                            "|", "supprimer_selection"],
@@ -2737,9 +2837,9 @@ const MENUS_CONTEXTUELS = {
   // Textes et dessin libre
   objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
-  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil",
+  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "simultaneite_appareil",
                        "vue_3d", "|", "pivoter", "|", "supprimer_selection"],
-  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
+  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
@@ -2766,12 +2866,13 @@ const MENUS_CONTEXTUELS = {
                    "numeroter_selection", "|", "supprimer_appareil"],
   appareils: () => ["edition_masse_objets", "numeroter_selection", "echanger_reperes", "|", "supprimer_appareil"],
   fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "representation_graphique", "|", "supprimer_borne"],
-  implantation_nav: () => ["choisir_implantation", "dimensions_pose", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
+  implantation_nav: () => ["choisir_implantation", "dimensions_pose", "simultaneite_appareil", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
   cable: () => ["ouvrir_cable", "modifier_appareil", "|", ALLER_A, "|", "affecter_cable", "changer_article_cable", "reglages_cable", "|",
                 "supprimer_appareil"],
   cables: () => ["edition_masse_objets", "|", "supprimer_appareil"],
   fiche: () => ["ouvrir_fiche", "modifier_appareil", "|", ALLER_A, "|", "ajouter_broches", "|", "supprimer_appareil"],
   port_bus: () => ["modifier_port_bus", "ouvrir_automate", "|", "relier_ports", "delier_ports"],
+  point_automate: () => ["modifier_point_automate", "ouvrir_automate", "|", "mnemoniques_auto_points", "deplacer_es"],
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
@@ -4627,6 +4728,7 @@ const NAVIGATEURS = [
   { details: "#nav-cables", charger: () => afficherCables() },
   { details: "#nav-fiches", charger: () => afficherFiches() },
   { details: "#nav-bus", charger: () => afficherBus() },
+  { details: "#nav-automates", charger: () => afficherAutomates() },
   { details: "#nav-potentiels", charger: () => afficherPotentiels() },
 ];
 
@@ -5010,6 +5112,141 @@ async function afficherBus() {
       { texte: t("delier_ports"), ecriture: true, faire: (ids) => delierPorts(ids, lignes) },
     ],
   });
+}
+
+// Navigateur automate (navigateur « SPS » d'EPLAN et dialogue « Adressen / Zuordnungslisten ») : un point automate
+// par ligne, toutes les cartes de toutes les CPU du projet ; trier par carte, adresse, voie ou châssis donne les vues
+// d'EPLAN (par repère, par adresse, par voie, par châssis). Double-clic : saisie du point (adresse, mnémonique, texte,
+// voie). Sur la sélection : mnémoniques automatiques (suivi des cibles), déplacer les E/S vers un autre point
+// (« SPS-Ein-/Ausgänge verschieben » : mnémonique, texte et représentations échangés, l'adresse reste au point),
+// liste d'affectation importée ou exportée (SDF, SEQ, ASC de STEP 7, csv).
+async function afficherAutomates() {
+  const r = await chargerListe(`/projets/${etat.projet}/automates`);
+  if (!r) { $("#automates-liste").replaceChildren(); return; }
+  const lignes = [];
+  for (const c of r) {
+    for (const pt of c.points) {
+      lignes.push({ ...pt, carte: c.repere, carte_id: c.id, station: c.station, chassis: c.chassis, emplacement: c.emplacement,
+                    cpu: c.nom_cpu ?? (c.traitee_par ?? []).join(", ") });
+    }
+  }
+  etat.pointsAutomate = lignes;
+  const lienCarte = (l, td) => {
+    const s = document.createElement("span");
+    s.className = "repere";
+    s.textContent = l.carte;
+    s.onclick = () => ouvrirAutomate(l.carte_id);
+    td.append(s);
+  };
+  vueListe({
+    nav: "automates", hote: $("#automates-liste"), lignes, id: (l) => l.id, vide: "aucun_point_automate",
+    ouvrir: (l) => etat.ecriture && modifierPointAutomate(l), classe: (l) => (l.representations ? "" : "libre"),
+    menu: (choisis, l) => ({ type: "point_automate", objet: { type: "point_automate", ligne: l, ids: choisis.map((x) => x.id), carte: l.carte_id,
+                             entete: { titre: choisis.length > 1 ? t("n_objets", { n: choisis.length }) : l.repere,
+                                       sous: [l.adresse, l.mnemonique].filter(Boolean).join(" · "), mono: choisis.length < 2 } } }),
+    colonnes: [
+      colonne("station", t("station"), (l) => l.station ?? ""),
+      colonne("cpu", t("cpu"), (l) => l.cpu ?? "", { defaut: false }),
+      colonne("chassis", t("col_chassis"), (l) => l.chassis ?? ""),
+      colonne("emplacement", t("col_emplacement"), (l) => l.emplacement ?? ""),
+      colonne("carte", t("col_carte"), (l) => l.carte, { rendu: lienCarte }),
+      colonne("point", t("point"), (l) => l.point ?? ""),
+      colonne("type", t("signal"), (l) => l.type ?? ""),
+      colonne("adresse", t("adresse"), (l) => l.adresse ?? ""),
+      colonne("mnemonique", t("mnemonique"), (l) => l.mnemonique ?? ""),
+      colonne("texte", t("texte_fonction"), (l) => l.texte ?? ""),
+      colonne("voie", t("col_voie"), (l) => l.voie ?? ""),
+      colonne("cibles", t("raccordement"), (l) => l.cibles.join(", ")),
+      colonne("pages", t("col_pages"), (l) => l.pages.join(" "), { defaut: false }),
+    ],
+    actions: [
+      { texte: t("mnemoniques_auto"), ecriture: true, faire: (ids) => mnemoniquesAutomatiques(ids) },
+      { texte: t("deplacer_es"), ecriture: true, faire: (ids) => deplacerEs(ids) },
+    ],
+  });
+}
+
+/** Saisie d'un point automate depuis le navigateur : adresse, mnémonique, texte de fonction, voie. */
+async function modifierPointAutomate(l) {
+  const v = await saisir({ titre: `${t("modifier_point_automate")} ${l.repere}`, champs: [
+    { nom: "adresse", libelle: t("adresse"), valeur: l.adresse ?? "" },
+    { nom: "mnemonique", libelle: t("mnemonique"), valeur: l.mnemonique ?? "" },
+    { nom: "texte", libelle: t("texte_fonction"), valeur: l.texte ?? "" },
+    { nom: "voie", libelle: t("voie"), valeur: l.voie ?? "" }] });
+  if (v === null) return;
+  if (await ecrire(`/points_automate/${l.id}`, "PATCH", v)) await afficherAutomates();
+}
+
+/** Mnémoniques par suivi des cibles (EPLAN : symbolische Adresse automatisch) : des points choisis, sinon de tous. */
+async function mnemoniquesAutomatiques(ids = []) {
+  const jetons = Object.fromEntries(["nom", "identifiant", "repere", "point", "adresse", "carte"].map((k) => [k, `{${k}}`]));
+  const v = await saisir({ titre: t("mnemoniques_auto"), champs: [
+    { nom: "format", libelle: t("format_mnemonique", jetons), valeur: lireMemo("tableau.format_mnemonique") || "{nom}", requis: true },
+    { nom: "remplacer", libelle: t("remplacer_mnemoniques"), type: "case", valeur: false }] });
+  if (v === null) return;
+  ecrireMemo("tableau.format_mnemonique", v.format);
+  const r = await ecrire(`/projets/${etat.projet}/mnemoniques_automatiques`, "POST",
+                         { points: ids, format: v.format, remplacer: !!v.remplacer });
+  if (!r) return;
+  message(() => t("mnemoniques_auto_rapport", { a: r.appliques.length, i: r.ignores.length, c: r.conflits.length })
+    + (r.conflits.length ? `\n${r.conflits.map((c) => `${c.point}${dp()}${c.mnemonique} (${c.autre})`).join("\n")}` : ""), r.conflits.length > 0);
+  await afficherAutomates();
+  if ($("#automate").open) await afficherAutomate();
+}
+
+/** Déplacer les E/S (« SPS-Ein-/Ausgänge verschieben ») : deux points choisis s'échangent ; un seul, la cible se choisit
+ *  parmi les points de même type de signal (toute la voie au choix). */
+async function deplacerEs(ids) {
+  const points = etat.pointsAutomate || [];
+  const source = points.find((p) => p.id === ids[0]);
+  if (!source) { message(() => t("choisir_un_point"), true); return; }
+  let cible = ids[1];
+  let voie = false;
+  if (!cible) {
+    const options = points.filter((p) => p.id !== source.id && p.type === source.type)
+      .map((p) => ({ valeur: p.id, libelle: `${p.repere}${p.adresse ? " " + p.adresse : ""}${p.mnemonique ? " · " + p.mnemonique : ""}` }));
+    if (!options.length) { message(() => t("aucun_point_compatible"), true); return; }
+    const v = await saisir({ titre: `${t("deplacer_es")} ${source.repere}`, champs: [
+      { nom: "cible", libelle: t("point_cible"), type: "liste", valeur: options[0].valeur, options },
+      { nom: "voie", libelle: t("toute_la_voie"), type: "case", valeur: false }] });
+    if (v === null) return;
+    cible = v.cible;
+    voie = !!v.voie;
+  }
+  const r = await ecrire(`/projets/${etat.projet}/deplacer_points_automate`, "POST", { source: source.id, cible, voie });
+  if (!r) return;
+  message(() => t("es_deplacees", { n: r.paires.length }));
+  await recharger();
+}
+
+/** Liste d'affectation pour le logiciel d'automate : SDF, SEQ, ASC (STEP 7) ou csv, du projet entier. */
+async function exporterAffectation() {
+  const v = await saisir({ titre: t("a_exporter_affectation"), champs: [
+    { nom: "format", libelle: t("format_fichier"), type: "liste", valeur: lireMemo("tableau.format_affectation") || "sdf",
+      options: ["sdf", "seq", "asc", "csv"].map((x) => ({ valeur: x, libelle: x.toUpperCase() })) }] });
+  if (v === null) return;
+  ecrireMemo("tableau.format_affectation", v.format);
+  window.location.href = `/projets/${etat.projet}/liste_affectation?format=${v.format}`;
+}
+
+/** Import (synchronisation) d'une liste d'affectation : rapprochement par adresse ; la simulation montre d'abord le
+ *  rapport, les conflits demandent confirmation (écrire ce qui s'applique). */
+async function importerAffectation(fichier) {
+  if (!etat.projet || !fichier) return;
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const octets = new Uint8Array(await fichier.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < octets.length; i += 0x8000) bin += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+  const corps = { contenu_base64: btoa(bin), nom: fichier.name };
+  let r;
+  try { r = await api(`/projets/${etat.projet}/mnemoniques`, { method: "POST", body: { ...corps, simuler: true } }); }
+  catch (e) { message(e.message, true); return; }
+  const bilan = t("affectation_importee", { a: r.appliques.length, i: r.ignores.length, c: r.conflits.length });
+  if (!r.appliques.length) { message(bilan, r.conflits.length > 0); return; }
+  const details = r.conflits.map((c) => `${c.adresse || "-"}${dp()}${c.motif}`).join("\n");
+  if (!(await confirmer(r.conflits.length ? `${bilan}\n${details}\n${t("affectation_conflits")}` : bilan))) return;
+  const fin = await ecrire(`/projets/${etat.projet}/mnemoniques`, "POST", { ...corps, forcer: true });
+  if (fin) { message(() => t("affectation_importee", { a: fin.appliques.length, i: fin.ignores.length, c: fin.conflits.length })); await recharger(); }
 }
 
 /** Libellé d'un système de bus (« PROFINET »), comme dans la saisie ; à défaut son code. */
@@ -11211,6 +11448,103 @@ async function reglerLegende(o) {
   await ecrire(`/objets_implantation/${o.id}`, "PATCH", { legende: v.legende || null, legende_x: n(v.x), legende_y: n(v.y) });
 }
 
+const INSTALLATIONS_ARMOIRE = ["libre", "mural", "extremite_libre", "extremite_murale", "milieu_libre", "milieu_mural", "milieu_mural_couvert"];
+
+/** Texte du bilan thermique d'un champ (lieu de montage) : puissance, échauffement, refroidissement, appareils comptés. */
+function texteBilanThermique(b, detail = true) {
+  const n = (v) => nombreSaisi(v);
+  const l = [t("th_champ", { l: b.lieu || "—", a: b.armoire || "—", p: n(b.puissance), n: b.appareils.length })];
+  if (b.t_int !== null) {
+    l.push(t("th_echauffement", { s: n(b.surface), dt: n(b.echauffement), ti: n(b.t_int), te: n(b.t_ext), tm: n(b.t_int_max) }));
+    if (b.refroidissement > 0) l.push(t("th_refroidir", { q: n(b.refroidissement) }));
+  } else l.push(t("th_sans_dims"));
+  if (b.sans_valeur.length) l.push(t("th_sans_valeur", { l: b.sans_valeur.join(", ") }));
+  if (detail) for (const a of b.appareils) l.push(t("th_appareil", { r: a.repere, p: n(a.p_unitaire), q: n(a.quantite), f: n(a.facteur), w: n(a.puissance) }));
+  return l.join("\n");
+}
+
+/** Conception thermique (« Thermische Auslegung » d'EPLAN Pro Panel) : sans armoire, le bilan de chaque lieu de montage ;
+ *  avec l'armoire d'un lieu, son bilan et ses réglages (installation, températures, facteur de simultanéité). */
+async function conceptionThermique(armoire = null) {
+  if (!etat.projet) return;
+  const r = await api(`/projets/${etat.projet}/thermique`);
+  if (!armoire) {
+    await saisir({ titre: t("thermique_titre"), annuler: null, ok: t("fermer"),
+                   texte: [t("thermique_aide"), ...(r.champs.length ? r.champs.map((b) => texteBilanThermique(b)) : [t("th_aucun")])].join("\n\n") });
+    return;
+  }
+  const b = r.champs.find((x) => x.armoire_id === armoire);
+  if (!b) return;
+  const v = await saisir({ titre: t("thermique_armoire_titre", { a: b.armoire }), texte: `${t("thermique_aide")}\n\n${texteBilanThermique(b, false)}`, champs: [
+    { nom: "installation", libelle: t("th_installation"), type: "liste", valeur: b.installation,
+      options: (r.installations || INSTALLATIONS_ARMOIRE).map((i) => ({ valeur: i, libelle: t(`th_inst_${i}`) })) },
+    { nom: "t_ext", libelle: t("th_t_ext"), type: "nombre", valeur: nombreSaisi(b.t_ext) },
+    { nom: "t_int_max", libelle: t("th_t_int_max"), type: "nombre", valeur: nombreSaisi(b.t_int_max) },
+    { nom: "simultaneite", libelle: t("th_simultaneite"), type: "nombre", valeur: nombreSaisi(b.simultaneite) }] });
+  if (v === null) return;
+  const z = (x) => (x === "" ? null : nombre(x));
+  await ecrire(`/objets_implantation/${armoire}`, "PATCH", { thermique: { installation: v.installation, t_ext: z(v.t_ext),
+                                                                          t_int_max: z(v.t_int_max), simultaneite: z(v.simultaneite) } });
+}
+
+/** Appareil visé par un menu contextuel d'implantation (appareil placé sur la page, ou ligne du navigateur). */
+function appareilImplantation(o) {
+  if (o?.type === "implantation_nav") return o.ap?.id ? { id: o.ap.id, repere: o.ap.repere } : null;
+  if (o?.type !== "implantation") return null;
+  const ap = etat.implantation?.appareils.find((a) => a.fonctions.some((f) => f.placements.some((q) => q.id === o.id)));
+  return ap ? { id: ap.id, repere: ap.repere } : null;
+}
+
+/** Facteur de simultanéité propre à un appareil (conception thermique) ; vide : celui de l'armoire. */
+async function reglerSimultaneite(ap) {
+  if (!ap) return;
+  const r = await api(`/projets/${etat.projet}/thermique`);
+  const compte = r.champs.flatMap((b) => b.appareils).find((a) => a.appareil === ap.repere && a.facteur_propre);
+  const v = await saisir({ titre: t("simultaneite_titre", { r: ap.repere }), champs: [
+    { nom: "f", libelle: t("simultaneite_libelle"), type: "nombre", valeur: compte ? nombreSaisi(compte.facteur) : "" }] });
+  if (v === null) return;
+  await ecrire(`/appareils/${ap.id}`, "PATCH", { simultaneite: v.f === "" ? null : nombre(v.f) });
+}
+
+/** Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : aperçu du fichier, schéma d'affectation des
+ *  champs (proposé d'après les noms, ou gardé dans le projet), puis import ; s'il reste des conflits, rien n'est écrit
+ *  sauf à écrire les lignes sans conflit. */
+async function importerAppareilsTableur(fichier) {
+  if (!etat.projet || !fichier) return;
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  const format = (fichier.name.split(".").pop() || "csv").toLowerCase();
+  try {
+    const a = await api(`/projets/${etat.projet}/appareils_tableur/apercu?format=${encodeURIComponent(format)}&simuler=true`,
+                        { method: "POST", body: fichier, type: "application/octet-stream" });
+    const proprietes = ["", ...a.proprietes].map((p) => ({ valeur: p, libelle: p ? t(`ia_prop_${p}`) : t("ia_ignorer") }));
+    const champs = a.champs.map((c, i) => ({ nom: `c${i}`, libelle: c, type: "liste", valeur: a.schema[c] || "", options: proprietes }));
+    if (a.schemas.length) {
+      champs.unshift({ nom: "schema", libelle: t("ia_schema"), type: "liste", valeur: "",
+                       options: [{ valeur: "", libelle: "—" }, ...a.schemas.map((n) => ({ valeur: n }))] });
+    }
+    champs.push({ nom: "mettre_a_jour", libelle: t("ia_mettre_a_jour"), type: "case", valeur: false },
+                { nom: "enregistrer", libelle: t("ia_enregistrer"), valeur: "" });
+    const v = await saisir({ titre: t("ia_titre", { f: fichier.name }), texte: t("ia_aide", { n: a.total }), champs });
+    if (v === null) return;
+    const affectation = Object.fromEntries(a.champs.map((c, i) => [c, v[`c${i}`]]).filter(([, p]) => p));
+    const q = new URLSearchParams({ format, mettre_a_jour: String(!!v.mettre_a_jour) });
+    if (v.schema) q.set("schema", v.schema); else q.set("affectation", JSON.stringify(affectation));
+    if (v.enregistrer) q.set("enregistrer", v.enregistrer);
+    const envoyer = (forcer) => api(`/projets/${etat.projet}/appareils_tableur?${q}${forcer ? "&forcer=true" : ""}`,
+                                    { method: "POST", body: fichier, type: "application/octet-stream" });
+    let r = await envoyer(false);
+    if (!r.ecrit && r.conflits.length) {
+      const liste = r.conflits.slice(0, 20).map((x) => `${x.ligne} · ${x.repere || "—"}${dp()}${x.motif}`).join("\n");
+      const ok = await saisir({ titre: t("ia_titre", { f: fichier.name }), texte: `${t("ia_conflits", { k: r.conflits.length })}\n\n${liste}`,
+                                ok: t("ia_forcer"), champs: [] });
+      if (ok === null || !r.crees.length) return;
+      r = await envoyer(true);
+    }
+    await recharger();
+    message(() => t("ia_fait", { c: r.crees.length, r: r.repris.length, k: r.conflits.length }), r.conflits.length > 0);
+  } catch (e) { message(e.message, true); afficherEnLigne(); }
+}
+
 /** Article sans dimensions (dialogue « Abmessungen » d'EPLAN) : largeur × hauteur saisies, puis la pose comme un autre. */
 async function saisirDimensionsPose(f) {
   const v = await saisir({ titre: t("dimensions_pose_titre", { r: f.repere }), texte: t("dimensions_pose_aide", { a: f.article || "" }),
@@ -12969,6 +13303,7 @@ function contexteObjetPage(el) {
            variantes: (el.dataset.variantes || "").split(" ").filter(Boolean), variante: el.dataset.variante || null,
            objet, noeud: el.dataset.noeud || null, unifilaire: !!el.dataset.unifilaire, paire: el.dataset.representation === "paire",
            vueEnsemble: !!el.dataset.vueEnsemble, externe: el.dataset.externe === "true", cle: el.dataset.cle || null,
+           sourceEtoile: el.dataset.sourceEtoile === "true", tousRenvois: el.dataset.tousRenvois === "true",
            potentiel: el.dataset.potentiel ? +el.dataset.potentiel : null, definition: type === "definition" ? id : null,
            lien: el.dataset.lienUrl || el.querySelector("[data-lien-url]")?.dataset.lienUrl || null,
            cable: type === "definition_cable" || type === "blindage" ? (el.dataset.cable || ap?.id || null) : null,
@@ -13634,7 +13969,10 @@ async function numeroterPages(o) {
 function pagesEnPresse(o, mode) {
   const ids = pagesVisees(o).filter((p) => !p.rapport).map((p) => p.id);
   if (!ids.length) return;
-  etat.pressePages = { mode, ids, projet: etat.projet };
+  // Les pages copiées se collent aussi dans un autre projet du profil (copie entre projets, comme EPLAN) : leur nom
+  // et leur structure sont retenus, l'arbre de l'autre projet ne les montre pas.
+  const pages = pagesVisees(o).filter((p) => !p.rapport).map((p) => ({ id: p.id, nom_complet: p.nom_complet, structure: p.structure }));
+  etat.pressePages = { mode, ids, projet: etat.projet, codeProjet: etat.schema?.projet?.code || "", pages };
   afficherArbrePages();
   message(() => t("pages_en_presse", { n: ids.length, m: t(mode === "couper" ? "pages_mode_coupees" : "pages_mode_copiees") }));
 }
@@ -13644,13 +13982,15 @@ function pagesEnPresse(o, mode) {
  *  aperçu des noms d'arrivée, puis copie (ou déplacement) en une opération. */
 async function collerPages(o) {
   const pp = etat.pressePages;
-  if (!pp?.ids.length || pp.projet !== etat.projet) { message(() => t("r_presse_pages_vide"), true); return; }
-  const sources = (etat.schema?.pages || []).filter((p) => pp.ids.includes(p.id));
+  if (!pp?.ids.length) { message(() => t("r_presse_pages_vide"), true); return; }
+  const autre = pp.projet !== etat.projet;
+  if (autre && pp.mode !== "copier") { message(() => t("r_couper_autre_projet"), true); return; }
+  const sources = autre ? pp.pages : (etat.schema?.pages || []).filter((p) => pp.ids.includes(p.id));
   if (!sources.length) { etat.pressePages = null; message(() => t("r_presse_pages_vide"), true); return; }
   const cible = o?.type === "structure_pages" ? o.structure : o?.page?.structure ?? sources[0].structure ?? "";
   const copie = pp.mode === "copier";
   const v = await saisir({ titre: t("coller_pages_titre", { n: sources.length }),
-                           texte: sources.map((p) => p.nom_complet).join(", "), champs: [
+                           texte: (autre ? t("pages_autre_projet", { p: pp.codeProjet }) + dp() : "") + sources.map((p) => p.nom_complet).join(", "), champs: [
     { nom: "structure", libelle: t("structure_cible"), valeur: cible, suggestions: structuresConnues(), aide: t("structure_cible_aide") },
     { nom: "numero", libelle: t("premier_numero"), valeur: "", motif: /^\d+$/, aide: t("premier_numero_aide") },
     { nom: "numeros", libelle: t("numeros_pages"), valeur: "", aide: t("numeros_pages_aide") },
@@ -13661,7 +14001,7 @@ async function collerPages(o) {
   const numeros = v.numeros ? v.numeros.split(",").map((x) => x.trim()) : null;
   const chemin = `/projets/${etat.projet}/${copie ? "copier" : "deplacer"}-pages`;
   const corps = await apercuPagesEcrivable(chemin, {
-    pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null,
+    pages: sources.map((p) => p.id), structure: v.structure || null, numero: v.numero || null, ...(autre ? { source: pp.projet } : {}),
     ...(numeros ? { numeros } : {}), ...(copie ? { appareils: v.appareils } : {}) }, v.apercu, t("a_coller_pages").replace(/…$/, ""));
   if (!corps) return;
   const r = await enOperation(copie ? "copier" : "deplacer", () => ecrire(chemin, "POST", corps));
@@ -14368,6 +14708,8 @@ $("#com-filtre").onchange = () => afficherListeCommentaires();
 // Adresse #projet=…&page=… changée à la main (barre d'adresse, lien collé, retour du navigateur) : suivie aussitôt.
 window.addEventListener("hashchange", suivreAdresse);
 $("#fichier-xml").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; fusionnerXml(f); };
+$("#fichier-appareils").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; importerAppareilsTableur(f); };
+$("#fichier-affectation").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; importerAffectation(f); };
 $("#connexion-formulaire").onsubmit = seConnecter;
 $("#connexion").oncancel = (ev) => ev.preventDefault();
 $("#connexion-oidc").onclick = connexionOidc;

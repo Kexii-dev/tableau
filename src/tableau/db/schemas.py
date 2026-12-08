@@ -358,6 +358,12 @@ class Interruption(Trace, Base):
     y: Mapped[float] = mapped_column(Float)
     direction: Mapped[str] = mapped_column(String(10), default="gauche")
     """Côté d'où part la liaison."""
+    source_etoile: Mapped[bool] = mapped_column(Boolean, default=False)
+    """Source d'étoile (« Sternquelle » d'EPLAN) : les autres interruptions de même clé renvoient à elle seule, elle
+    les liste toutes. Sans source parmi elles, les interruptions forment une chaîne (1↔2, 3↔4…, dans l'ordre des pages)."""
+    tous_renvois: Mapped[bool] = mapped_column(Boolean, default=False)
+    """« Alle Querverweise anzeigen » d'EPLAN : l'interruption liste toutes les autres de même clé, pas seulement son
+    partenaire de chaîne (ou la source d'étoile)."""
 
     page: Mapped[Page] = relationship(back_populates="interruptions")
 

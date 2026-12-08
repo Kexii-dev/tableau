@@ -73,12 +73,13 @@ Optionen stehen in `--help`.
 | `page dxf`, `importer-dxf` | Seiten als DXF exportieren; eine DXF auf eine Seite legen |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | die Betriebsmittel; `modifier` übernimmt die Massenbearbeitung (alles oder nichts) |
 | `appareil numeroter` | die Kennzeichen nach der Norm nummerieren |
+| `appareil importer` | Betriebsmittel aus einer Tabelle (CSV, XLSX) mit einem Feldzuordnungsschema importieren |
 | `appareil externe`, `representations`, `vue-ensemble` | externe Darstellung, Paar-Querverweise, Übersichtsdarstellung |
 | `appareil representation`, `fonction`, `echanger`, `selection` | Darstellungsart normal, extern oder grafisch, nicht platzierte Funktion, zwei Kennzeichen tauschen, Geräteauswahl |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
 | `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten |
+| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | Nummern, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern) |
 | `potentiel lister`, `modifier` | die Potenziale |
 | `macro lister`, `inserer`, `inserees`, `actualiser` | ein Makro einfügen und seine Einfügungen verfolgen (siehe [Makros](07-macros.md)) |
 | `macro rattacher`, `oublier` | einen Inhalt mit seinem Makro verknüpfen oder davon lösen |
@@ -100,7 +101,8 @@ Optionen stehen in `--help`.
 | `automate ajouter`, `regler`, `changer-article` | die SPS-Karten |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, Stationen und Bustopologie |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | Anschlüsse, Adressen, E/A-Liste |
-| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML-Austausch; Symboltabelle als CSV, oder Zuordnungsliste SDF, SEQ, ASC |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | Zuordnungsliste für das SPS-Programm; symbolische Adressen per Zielverfolgung; SPS-Ein-/Ausgänge verschieben |
 
 ### Aufbau und Fertigung {#implantation-et-fabrication}
 
@@ -113,6 +115,7 @@ Optionen stehen in `--help`.
 | `implantation degagements` | Einbauabstände eines platzierten Betriebsmittels |
 | `implantation zone` | Geltungsbereich einer Sperrfläche: Bohrung, Platzierung (gesperrter Bereich) oder beides |
 | `implantation legende` | Schaltschranklegende einer Montageplatte: Positionsnummern, Fenster- oder Seitenlegende |
+| `implantation thermique` | Thermische Auslegung: Verlustleistung, Erwärmung und Kühlbedarf jedes Schaltschranks |
 | `implantation accessoires`, `accessoire` | vorgeschlagenes Tragschienenzubehör; Endhalter, Abschlussplatte, Trennplatte |
 | `implantation router` | die Drähte in den Kabelkanälen routen: Längen, Wege |
 | `implantation usinages` | Bohrplan, DXF, CSV, Maschinendateien |

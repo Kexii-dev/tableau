@@ -285,7 +285,8 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
     for li in page.lignes_liaison:
         objets.append(("ligne-liaison", li, dict(x1=li.x1, y1=li.y1, x2=li.x2, y2=li.y2)))
     for i in page.interruptions:
-        objets.append(("interruption", i, dict(cle=i.cle, x=i.x, y=i.y, direction=i.direction)))
+        objets.append(("interruption", i, dict(cle=i.cle, x=i.x, y=i.y, direction=i.direction,
+                                               source_etoile=i.source_etoile or None, tous_renvois=i.tous_renvois or None)))
     for d in page.definitions:
         objets.append(("definition-potentiel", d, dict(x=d.x, y=d.y, nom=d.nom, nature=d.nature, role=d.role,
                                                        tension=d.tension, couleur=d.couleur, section=d.section)))

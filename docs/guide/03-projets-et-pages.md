@@ -164,6 +164,11 @@ structure, il reste (`=A2-K1`). Un appareil dessiné sur plusieurs pages copiée
 **Déplacer** (couper, coller) change la structure et le numéro des pages ; leurs appareils suivent, comme dans les
 propriétés de la page. Une copie ou un déplacement s'annule d'un seul <kbd>Ctrl+Z</kbd>.
 
+**D'un projet à l'autre** : copiez les pages, ouvrez un autre projet du même profil (même bibliothèque d'articles et
+de symboles), puis **Coller les pages…** : la même fenêtre les copie dans ce projet, avec leurs appareils ; le projet
+d'origine n'est pas modifié. Des pages coupées ne se collent que dans leur projet. En ligne de commande :
+`tableau page copier PROFIL PROJET_CIBLE PAGE… --depuis PROJET_SOURCE`.
+
 En ligne de commande : `tableau page modifier`, `page numeroter`, `page copier`, `page deplacer` (voir
 [Ligne de commande](17-ligne-de-commande.md)).
 

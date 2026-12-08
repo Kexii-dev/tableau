@@ -73,12 +73,13 @@ chaque option est dans `--help`.
 | `page dxf`, `importer-dxf` | exporter des pages en DXF ; poser un DXF sur une page |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | les appareils ; `modifier` fait l'édition en masse (tout ou rien) |
 | `appareil numeroter` | numéroter les repères selon le standard |
+| `appareil importer` | importer des appareils d'un tableur (CSV, XLSX) avec un schéma d'affectation des champs |
 | `appareil externe`, `representations`, `vue-ensemble` | représentation externe, renvois de paire, vue d'ensemble |
 | `appareil representation`, `fonction`, `echanger`, `selection` | représentation normale, externe ou graphique, fonction non placée, échanger deux repères, sélection d'appareils |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | numéros, lignes de liaison, points de définition, ordre au nœud |
+| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | numéros, lignes de liaison, points de définition, ordre au nœud, renvois d'interruption (chaîne, étoile) |
 | `potentiel lister`, `modifier` | les potentiels |
 | `macro lister`, `inserer`, `inserees`, `actualiser` | insérer une macro et suivre ses insertions (voir [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | lier un contenu à sa macro, ou l'en détacher |
@@ -100,7 +101,8 @@ chaque option est dans `--help`.
 | `automate ajouter`, `regler`, `changer-article` | les cartes d'automate |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations et topologie de bus |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, adresses, liste des entrées-sorties |
-| `automate aml`, `importer-aml`, `mnemoniques` | échange AutomationML ; table de mnémoniques en CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | échange AutomationML ; table de mnémoniques en CSV, ou liste d'affectation SDF, SEQ, ASC |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | liste d'affectation pour le logiciel d'automate ; mnémoniques par suivi des cibles ; déplacer des entrées-sorties |
 
 ### Implantation et fabrication
 
@@ -113,6 +115,7 @@ chaque option est dans `--help`.
 | `implantation degagements` | dégagements de montage propres à un appareil placé |
 | `implantation zone` | portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux |
 | `implantation legende` | légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page |
+| `implantation thermique` | conception thermique : puissance dissipée, échauffement et refroidissement de chaque armoire |
 | `implantation accessoires`, `accessoire` | accessoires de rail proposés ; butée, plaque d'extrémité, séparateur |
 | `implantation router` | router les fils dans les goulottes : longueurs, chemins |
 | `implantation usinages` | plan de perçage, DXF, CSV, fichiers machine |

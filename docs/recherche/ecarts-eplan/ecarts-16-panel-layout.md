@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 217 | 63 | 43 | 61 | 49 | 1 | 0 | 12 | 92 |
+| 217 | 67 | 44 | 56 | 49 | 1 | 0 | 8 | 92 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -91,11 +91,11 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-149 | Distances entre chemins et objets (10 mm) | `distance_max` de raccordement | ? |  | non vérifié : aucune distance minimale de 10 mm trouvée dans `DR` |
 | E-16-154 | Filtres de connexions sur les chemins | absent | ❌ | C | le tracé imposé règle fil par fil, pas par filtre (couleur, tension) |
 | E-16-155 | Vue du réseau et suivi | réseau visible dans la visionneuse | ◐ | C | manque : mode de suivi du réseau valide |
-| E-16-158 | Regrouper en faisceaux numérotés | absent (un câble est routé en faisceau, pas de numéros de faisceau) | ❌ | B | manque : faisceaux pour la confection |
-| E-16-159 | Optimiser les réseaux automatiquement | ordre des liaisons tiré du schéma | ❌ | B | manque : réordonner un potentiel par la distance 3D |
+| E-16-158 | Regrouper en faisceaux numérotés | absent (un câble est routé en faisceau, pas de numéros de faisceau) | ❌ | B | manque : faisceaux pour la confection ; **reportée** (lot B8) : schémas de regroupement (filtres, tris, limites de fils et de section) et numéros de faisceau sur les fils routés, plus d'une demi-journée, à faire avec la confection (grille 27) |
+| E-16-159 | Optimiser les réseaux automatiquement | ordre des liaisons tiré du schéma | ❌ | B | manque : réordonner un potentiel par la distance 3D ; **reportée** (lot B8) : demande de laisser le routage réécrire l'ordre de câblage que tableau tire du schéma (connexions de l'autoconnecting) : décision de conception, plus d'une demi-journée |
 | E-16-160 | Optimiser les réseaux à la main | ordre de câblage choisi au nœud dans le schéma | ◐ | C | inv. « Liaisons, compléments » ; manque : dans la 3D |
 | E-16-161 | Accessoires de routage (colliers) | absent | ❌ | C |  |
-| E-16-162 | Liaisons par barre de phase | absent (ponts de bornes seulement) | ❌ | B | `db/projets.py` `Pont` ; manque : liaison par peigne de phase entre disjoncteurs, exclue du câblage |
+| E-16-162 | Liaisons par barre de phase | absent (ponts de bornes seulement) | ❌ | B | `db/projets.py` `Pont` ; manque : liaison par peigne de phase entre disjoncteurs, exclue du câblage ; **reportée** (lot B8) : nouvel objet (liaison de barre de phase avec article, convertie depuis les connexions, exclue du routage et des listes de fils), plus d'une demi-journée |
 | E-16-163 | Système de câblage à peignes | passage porté par le gabarit d'un peigne | ◐ | C | manque : peigne comme profilé |
 | E-16-164 | Ingénierie cuivre | absent | ❌ | C | aucun objet cuivre |
 | E-16-165 | Forme d'une barre cintrée | absent | ❌ | C |  |
@@ -105,10 +105,7 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-169 | Positions et table de cintrage | absent | ❌ | C |  |
 | E-16-170 | Hériter le perçage entre pièces cuivre | absent | ❌ | C |  |
 | E-16-172 | Liste de montage cuivre | absent | ❌ | C |  |
-| E-16-174 | Systèmes de jeux de barres | absent | ❌ | B | manque : jeu de barres posé dans l'armoire avec ses adaptateurs |
-| E-16-175 | Importer des données d'appareils (CSV, Excel) | absent (import XML du projet, mnémoniques d'automate en CSV) | ❌ | B | `cli_projets.py` ; manque : liste d'appareils d'un tableur |
-| E-16-176 | Schéma d'affectation des champs | absent | ❌ | B | lié à E-16-175 |
-| E-16-177 | Règles de l'import d'appareils | absent | ❌ | B | lié à E-16-175 |
+| E-16-174 | Systèmes de jeux de barres | absent | ❌ | B | manque : jeu de barres posé dans l'armoire avec ses adaptateurs ; **reportée** (lot B8) : objet de longueur variable avec supports et pôles, appareils posés sur les pôles, articles par pôle : plusieurs jours |
 | E-16-178 | Importer une liste de câblage | absent | ❌ | C |  |
 | E-16-179 | Synchroniser les données importées | absent | ❌ | C | lié à E-16-175 |
 | E-16-181 | Gabarits de perçage depuis DXF ou DWG | absent | ❌ | C | import DXF des pages seulement |
@@ -116,9 +113,8 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-184 | Importer un espace de conception | absent | ❌ | C |  |
 | E-16-185 | Définir les objets à l'import | absent | ❌ | C |  |
 | E-16-186 | Exporter un espace de conception | absent | ❌ | C |  |
-| E-16-187 | Conception thermique | absent (puissance dissipée importée en attribut `P_dissipee`) | ❌ | B | `bibliotheque/catalogues.py` l. 651 |
+| E-16-187 | Conception thermique | puissance dissipée et échauffement IEC/TR 60890 par armoire, contrôle (lot B8) | ◐ | B | `db/depot_thermique.py` ; manque : densité de puissance, carte de chaleur, lien avec un logiciel de climatisation |
 | E-16-188 | Vues thermiques | absent | ❌ | C |  |
-| E-16-189 | Puissance dissipée totale | absent | ❌ | B | manque : somme par armoire depuis l'attribut des articles |
 | E-16-191 | Contrôle de répartition des pertes | absent | ❌ | C |  |
 | E-16-192 | Poids total d'une armoire | poids importé en attribut (`P_ARTICLE_WEIGHT`), pas de total | ◐ | C | `catalogues.py` l. 739 ; manque : somme articles + fils routés |
 
@@ -187,6 +183,10 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 - E-16-072 : Zones interdites au placement (lot B2, 08/12 : voir E-16-016)
 - E-16-121 : Dimensions saisies pour un article sans taille (lot B2, 08/12 : largeur × hauteur saisies à la pose, navigateur d'implantation, API, `implantation placer --largeur --hauteur` ; sans profondeur saisie)
 - E-16-132 : Légendes des vues (lot B2, 08/12 : une légende par plaque ou porte de la vue, la vue étant la page d'implantation ; tableau n'a pas de vue de modèle, voir E-16-124)
+- E-16-175 : Importer des données d'appareils (lot B8, 08/12 : CSV, TXT, ASC, XLSX, XLSM ; `tableau appareil importer`, Fichier › Importer › Appareils d'un tableur ; `db/depot_import_appareils.py`, guide 10)
+- E-16-176 : Schéma d'affectation des champs (lot B8, 08/12 : proposé d'après les noms FR/DE/EN, donné, ou gardé dans le projet sous un nom ; propriétés repère, article, définition, borne, texte, propriété libre)
+- E-16-177 : Règles de l'import d'appareils (lot B8, 08/12 : repère obligatoire, fonctions de l'article sinon de la définition, bornes par désignation, conflits, appareils présents repris, créés non placés)
+- E-16-189 : Puissance dissipée totale (lot B8, 08/12 : somme par armoire des articles placés, `P_dissipee` × quantité × facteur de simultanéité de l'appareil ou de l'armoire ; collections `thermique` et `dissipation` ; pertes des barres hors calcul, faute de jeu de barres)
 
 ## Hors cible (—)
 

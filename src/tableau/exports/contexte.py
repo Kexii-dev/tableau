@@ -99,7 +99,8 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     """Source `schema` : connexions, extrémités (étiquettes de fils), bornes, appareils, potentiels, câbles et
     conducteurs (plan de câble, liste de câbles), fiches et broches (plan de fiche), cartes et points de
     connexion automate (liste des entrées-sorties, liste d'affectation), appareils placés ou à placer et objets
-    d'implantation (liste d'implantation, longueurs de rail et de goulotte), légende d'armoire, fils routés (Pro Panel : longueur et chemin
+    d'implantation (liste d'implantation, longueurs de rail et de goulotte), légende d'armoire, bilan thermique (par
+    lieu de montage) et puissance dissipée (par appareil), fils routés (Pro Panel : longueur et chemin
     de chaque connexion routée, liste des fils routés), usinages des pièces (Pro Panel : plan de perçage)."""
     from tableau.db.depot_borniers import lire_bornier
     from tableau.db.depot_projets import lire_structure, moteur_projet
@@ -147,14 +148,22 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         extremites.append({**base, "extremite": "A", "ici": c.a.designation, "texte": c.b.designation})
         extremites.append({**base, "extremite": "B", "ici": c.b.designation, "texte": c.a.designation})
 
+    from tableau.db.depot_automates_liste import points_raccordes
+
+    raccordes = points_raccordes(sc, projet)  # « Angeschlossener SPS-Anschluss » d'EPLAN
     bornes, rangee, appareils, borniers = [], [], [], []
     for ap in sorted(projet.appareils, key=lambda a: a.repere):
         if not garde(ap.repere):
             continue
         article = next((af.article for f in ap.principales for af in f.articles), None)
+        pts = raccordes.get(ap.id, [])
         appareils.append({"structure": texte_structure(ap), "repere": ap.repere, "identifiant": ap.identifiant,
                           "libelle": texte_langue(ap.libelle, langue, defaut), "proprietes": ap.proprietes,
-                          "article": article.cle if article else None, "reference": article.reference if article else None})
+                          "article": article.cle if article else None, "reference": article.reference if article else None,
+                          "point_automate": ", ".join(f.repere for f in pts) or None,
+                          "adresse_automate": ", ".join(f.adresse for f in pts if f.adresse) or None,
+                          "mnemonique_automate": ", ".join(f.mnemonique for f in pts if f.mnemonique) or None,
+                          "texte_automate": ", ".join(t for f in pts if (t := texte_langue(f.libelle, langue, defaut))) or None})
         if not any(f.type == "borne" for f in ap.fonctions):
             continue
         par_id = {str(f.id): f for f in ap.fonctions}
@@ -184,8 +193,10 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     automates, points_automate = _automates(session, projet, sc, garde, langue, defaut)
     from tableau.db.depot_implantation import lignes as lignes_implantation
     from tableau.db.depot_implantation import lignes_legende
+    from tableau.db.depot_thermique import lignes as lignes_thermique
 
     implantation, objets_implantation = lignes_implantation(session, projet, garde, filtre, langue, defaut)
+    thermique, dissipation = lignes_thermique(session, projet, filtre)
     return {
         **_commun(projet, structure, None, options),
         "connexions": connexions, "extremites": extremites, "bornes": bornes, "rangee": rangee, "borniers": borniers, "appareils": appareils,
@@ -193,6 +204,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         "automates": automates, "points_automate": points_automate,
         "implantation": implantation, "objets_implantation": objets_implantation,
         "legende": lignes_legende(session, projet, filtre, langue, defaut),
+        "thermique": thermique, "dissipation": dissipation,
         "fils_routes": lignes_fils(session, projet, garde, langue, defaut, couleur, sc),
         "usinages": lignes_usinages(session, projet, filtre, langue),
         "potentiels": [{"numero": p.numero, "nom": p.libelle, "tension": p.tension, "couleur": p.couleur,

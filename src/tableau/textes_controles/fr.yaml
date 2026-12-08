@@ -446,6 +446,7 @@ routage.liste.trace.impose: imposé
 schema.definition: point de définition de potentiel hors liaison
 schema.definition_liaison: point de définition de liaison hors liaison
 schema.interruption: interruption « {cle} » sans correspondant
+schema.interruption_etoile: "interruption « {cle} » : plusieurs sources d'étoile, seule la première compte"
 schema.ligne_liaison: 'ligne de liaison : bout {texte} sur aucun point de connexion (la ligne ne relie rien)'
 schema.ligne_sur_point: 'ligne de liaison : la ligne passe sur le point {point} sans le raccorder'
 schema.non_raccorde: '{designation} non raccordé'
@@ -1736,6 +1737,10 @@ cli.liaisons.lister.pont: (pont)
 cli.liaisons.definir.paire: paire {paire}
 cli.liaisons.definir.definition: 'définition de liaison sur {page} ({x}, {y}) : {valeurs}'
 cli.liaisons.dessiner.ligne: ligne de liaison sur {page} {trace}
+cli.liaisons.interruption.absente: aucune interruption en X Y ; donner --cle pour en poser une
+cli.liaisons.interruption.ligne: 'interruption {cle} sur {page} ({x}, {y}) → {renvois}'
+cli.liaisons.interruption.etoile: source d'étoile
+cli.liaisons.interruption.tous: tous les renvois
 cli.liaisons.dessiner.relie_rien: ' : un bout n''est sur aucun point de connexion, elle ne relie rien'
 cli.liaisons.noeud.symbole: 'symbole de liaison {type} sur {page} ({x}, {y}) : '
 cli.liaisons.noeud.cibles: de {origine} vers {cibles}
@@ -2448,6 +2453,10 @@ aide.liaisons.noeud.-variante: "variante A à D du symbole posé"
 aide.liaisons.noeud.-cibles: "1re et 2e cible d'un T (droite,bas), les trois d'une double dérivation, la cible d'un angle, en directions de la page"
 aide.liaisons.noeud.-lecture: "ordre de lecture du schéma (cibles effacées)"
 aide.liaisons.noeud.-representation: "dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)"
+aide.liaisons.interruption: "interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)"
+aide.liaisons.interruption.-cle: "clé (nom du potentiel ou de la liaison) ; pose l'interruption s'il n'y en a pas en X Y"
+aide.liaisons.interruption.-etoile: "source d'étoile (Sternquelle) : les autres renvoient à elle seule"
+aide.liaisons.interruption.-tous: "afficher tous les renvois de la clé, pas seulement le partenaire"
 aide.potentiel: "navigateur des potentiels"
 aide.potentiel.lister: "potentiels du projet : nom, nature, type, couleur, section, bornes"
 aide.potentiel.modifier: "modifier un potentiel (écrit sur ses points de définition)"
@@ -2681,6 +2690,7 @@ refus.atelier.sans_surcharge: 'article {cle} sans surcharge : il est déjà l''o
 refus.atelier.action: 'action de gestion des articles inconnue {action!r} (supprimer, masquer, afficher, original)'
 refus.pages.numero: 'numéro de page refusé : {numero!r} ({n} caractères au plus, sans « / »)'
 refus.pages.autre_projet: 'la page {page} est d''un autre projet'
+refus.pages.autre_profil: 'le projet {source} n''est pas du profil du projet {projet} : on ne copie des pages qu''entre projets d''un même profil'
 refus.pages.appareil_pris: 'repère déjà pris dans la structure d''arrivée : {liste} (le renommer d''abord, ou laisser les appareils où ils sont)'
 refus.pages.type_contenu: 'la page {page} porte du contenu de schéma : son type ne passe pas de {avant} à {apres} (seule une page vide ou de dessin libre change de type)'
 refus.pages.proprietes: 'propriétés de page : un objet nom → valeur attendu'
@@ -2737,6 +2747,7 @@ aide.page.deplacer.-numero: "premier numéro (défaut : copie à la suite de la 
 aide.page.deplacer.-numeros: "numéro de chaque page, dans l'ordre donné"
 aide.page.deplacer.-simuler: "aperçu des noms d'arrivée, rien n'est écrit"
 aide.page.copier.-appareils: "mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)"
+aide.page.copier.-depuis: "projet du même profil d'où viennent les pages (copie entre projets)"
 aide.page.deplacer.-sans_appareils: "les appareils des pages ne suivent pas"
 aide.commentaire: "commentaires de relecture des pages, import des annotations d'un PDF relu"
 aide.commentaire.ajouter: "poser un commentaire sur une page"
@@ -2988,3 +2999,104 @@ cli.nomenclature.abandonne: "  [abandonné → {remplacant}]"
 aide.rapport.figer: "figer un rapport : ses pages gardent leur contenu, « generer » le passe"
 aide.rapport.figer.-degeler: "dégeler : le rapport se régénère de nouveau"
 aide.biblio.articles.-propriete: "filtre par propriété : conditions nom op valeur séparées par « ; » (In>=10;fabricant=acme ; op : = != < <= > >= ~)"
+refus.thermique.nombre: '{cle} : un nombre est attendu ({valeur})'
+refus.thermique.plage: '{cle} : {valeur} hors de la plage {min} à {max}'
+refus.thermique.armoire: '{designation} : les réglages thermiques se portent sur une armoire'
+refus.thermique.installation: 'installation « {valeur} » inconnue : {liste}'
+refus.thermique.champ: 'réglages thermiques : désigner un lieu de montage (--lieu {lieu}) qui a une armoire posée en vue de face ({n} lieu(x) trouvé(s))'
+implantation.thermique: 'armoire {armoire} : {t_int} °C attendus à l''intérieur ({t_int_max} °C admis) pour {puissance} W dissipés ; refroidissement à prévoir : {refroidissement} W'
+thermique.installation.libre: 'seule, libre de tous côtés'
+thermique.installation.mural: 'seule, contre un mur'
+thermique.installation.extremite_libre: 'en bout de rangée, libre'
+thermique.installation.extremite_murale: 'en bout de rangée, contre un mur'
+thermique.installation.milieu_libre: 'au milieu d''une rangée, libre'
+thermique.installation.milieu_mural: 'au milieu d''une rangée, contre un mur'
+thermique.installation.milieu_mural_couvert: 'au milieu d''une rangée, contre un mur, toit couvert'
+cli.implantation.thermique.champ: '{lieu} : armoire {armoire} ({dimensions} mm, {installation}) : {puissance} W dissipés par {n} appareil(s)'
+cli.implantation.thermique.echauffement: '  A = {surface} m², échauffement {echauffement} K : {t_int} °C dedans pour {t_ext} °C dehors ({t_int_max} °C admis) ; refroidissement à prévoir : {refroidissement} W'
+cli.implantation.thermique.sans_dimensions: '  échauffement non calculé : l''armoire n''a pas d''article avec largeur, hauteur et profondeur'
+cli.implantation.thermique.sans_valeur: '  placés sans puissance dissipée (P_dissipee) : {liste}'
+cli.implantation.thermique.appareil: '  {repere} {article} : {p} W × {quantite} × {facteur} = {puissance} W'
+aide.implantation.thermique: "conception thermique : puissance dissipée et échauffement de chaque armoire"
+aide.implantation.thermique.-lieu: "lieu de montage (+S01) : le seul montré, celui que les réglages visent"
+aide.implantation.thermique.-installation: "installation de l'armoire (IEC/TR 60890) ; vide : libre"
+aide.implantation.thermique.-t_ext: "température extérieure (°C ; vide : 35)"
+aide.implantation.thermique.-t_int_max: "température intérieure admise (°C ; vide : 40)"
+aide.implantation.thermique.-simultaneite: "facteur de simultanéité du champ (0 à 1 ; vide : 1)"
+aide.implantation.thermique.-appareil: "facteur de simultanéité propre à un appareil (vide après = : celui du champ)"
+aide.implantation.thermique.-detail: "une ligne par appareil compté"
+refus.import_appareils.entetes: 'ligne des noms de champs absente du fichier'
+refus.import_appareils.openpyxl: 'import d''un classeur : installer l''extra `tableur` (openpyxl)'
+refus.import_appareils.illisible: 'fichier {format} illisible'
+refus.import_appareils.feuille: 'feuille « {feuille} » absente du classeur : {liste}'
+refus.import_appareils.separateur: 'séparateur « {separateur} » : un seul caractère (ou tab)'
+refus.import_appareils.format: 'format « {format} » non pris en charge : csv, txt, asc, xlsx, xlsm'
+refus.import_appareils.trop: '{n} lignes : {max} au plus par import'
+refus.import_appareils.propriete: 'propriété « {propriete} » inconnue : {liste}, propriete:NOM'
+refus.import_appareils.double: 'propriété {propriete} affectée à deux champs'
+refus.import_appareils.nom_schema: 'nom du schéma d''affectation : 1 à 60 caractères'
+refus.import_appareils.schema_inconnu: 'schéma d''affectation « {nom} » inconnu dans le projet'
+refus.import_appareils.champ_absent: 'champs du schéma absents du fichier : {liste}'
+refus.import_appareils.sans_repere: 'le repère (repere) doit être affecté à un champ du fichier'
+import_appareils.motif.sans_repere: 'repère vide'
+import_appareils.motif.borne_sans_article: 'borne {borne} : un article de borne est attendu'
+import_appareils.motif.borne: 'borne {borne} : désignation invalide ou en double'
+import_appareils.motif.present: 'déjà présente'
+import_appareils.motif.double: 'repère déjà importé ligne {ligne}'
+import_appareils.motif.article: 'article différent dans le fichier ({article}), non changé'
+cli.import_appareils.cree: '  créé     ligne {ligne:<4} {repere}{borne} {article}'
+cli.import_appareils.repris: '  repris   ligne {ligne:<4} {repere}{borne} {detail}'
+cli.import_appareils.conflit: '  conflit  ligne {ligne:<4} {repere} : {motif}'
+cli.import_appareils.schema: 'schéma d''affectation : {schema}'
+cli.import_appareils.bilan: '{lignes} ligne(s) : {crees} créé(s), {repris} repris, {conflits} conflit(s) — '
+aide.appareil.importer: "importer des appareils d'un tableur (CSV, TXT, XLSX) avec un schéma d'affectation des champs"
+aide.appareil.importer.-format: "format du fichier (défaut : d'après son extension)"
+aide.appareil.importer.-feuille: "classeur : feuille à lire (défaut : la première)"
+aide.appareil.importer.-separateur: "texte : séparateur (défaut : ; , ou tabulation, reconnu)"
+aide.appareil.importer.-entetes: "rang de la ligne des noms de champs (0 : aucune, champs #1, #2…)"
+aide.appareil.importer.-champ: "affectation CHAMP=PROPRIETE (repere, article, definition, borne, libelle, propriete:NOM) ; défaut : proposée d'après les noms"
+aide.appareil.importer.-schema: "schéma d'affectation gardé dans le projet sous ce nom"
+aide.appareil.importer.-enregistrer: "garder le schéma d'affectation utilisé sous ce nom"
+aide.appareil.importer.-mettre_a_jour: "appareils déjà présents : reprendre le texte et les propriétés du fichier"
+aide.appareil.importer.-simuler: "montrer ce qui serait fait, sans rien écrire"
+aide.appareil.importer.-forcer: "écrire les lignes sans conflit même s'il en reste"
+api.import_appareils.affectation: 'affectation : objet JSON {{champ: propriété}} attendu'
+# --- lot B7 : liste d'affectation, mnémoniques automatiques, déplacer des entrées-sorties ---
+refus.automates_liste.format: 'format de liste d''affectation inconnu : {format} ({liste})'
+refus.automates_liste.base64: contenu base64 illisible
+refus.automates_liste.format_mnemonique: 'format de mnémonique illisible : {fmt} (jetons : {jetons})'
+refus.automates_liste.sans_voie: '{repere} n''a pas de voie : le déplacement par voie demande une désignation de voie'
+refus.automates_liste.pas_un_point: '{repere} n''est pas un point d''entrée-sortie ou d''alimentation automate'
+refus.automates_liste.projet: les deux points ne sont pas du même projet
+refus.automates_liste.type: '{a} ({sa}) et {b} ({sb}) : seul un point de même type de signal peut recevoir les entrées-sorties'
+refus.automates_liste.poles: '{a} et {b} n''ont pas le même nombre de pôles'
+refus.automates_liste.boite: '{repere} est dessiné dans la boîte d''automate de {carte} : il ne peut aller vers {cible} d''une autre carte (dessinez-le seul, par son symbole)'
+refus.automates_liste.meme_point: source et cible sont le même point
+refus.automates_liste.meme_voie: source et cible sont dans la même voie
+refus.automates_liste.voies: 'les deux voies n''ont pas autant de points ({a} et {b})'
+cli.automate.liste.exportee: 'liste d''affectation exportée : {fichier} ({octets} octets)'
+cli.automate.mnemoniques_auto.deja_saisi: mnémonique déjà saisi
+cli.automate.mnemoniques_auto.sans_cible: aucune cible raccordée
+cli.automate.mnemoniques_auto.vide: mnémonique vide
+cli.automate.mnemoniques_auto.rien_a_changer: rien à changer
+cli.automate.mnemoniques_auto.doublon: 'conflit : mnémonique déjà porté par {autre}'
+cli.automate.mnemoniques_auto.bilan: '{appliques} à écrire, {ignores} ignoré(s), {conflits} en conflit — '
+cli.automate.deplacer.paire: '{a} → {b}'
+aide.automate.mnemoniques.-format: "format du fichier (défaut : son extension, sinon deviné)"
+aide.automate.liste-affectation: "exporter la liste d'affectation (SDF, SEQ, ASC de STEP 7, ou csv)"
+aide.automate.liste-affectation.-format: "format du fichier (défaut : sdf)"
+aide.automate.liste-affectation.-station: "seulement les cartes de cette station"
+aide.automate.liste-affectation.-cpu: "seulement les cartes de cette CPU (station à plusieurs CPU)"
+aide.automate.liste-affectation.-sortie: "fichier ou dossier de sortie (défaut : le dossier courant)"
+aide.automate.mnemoniques-auto: "mnémoniques automatiques par suivi des cibles (repère du capteur ou de l'actionneur raccordé)"
+aide.automate.mnemoniques-auto.-station: "seulement les cartes de cette station"
+aide.automate.mnemoniques-auto.-format: "format du mnémonique : {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (défaut : {nom})"
+aide.automate.mnemoniques-auto.-remplacer: "remplacer un mnémonique déjà saisi"
+aide.automate.mnemoniques-auto.-simuler: "rapport seulement, rien n'est écrit"
+aide.automate.deplacer: "déplacer les entrées-sorties d'un point automate vers un autre (mnémonique, texte, représentations échangés)"
+aide.automate.deplacer.-source: "point automate source (-A1:I0)"
+aide.automate.deplacer.-cible: "point automate cible (-A1:I5)"
+aide.automate.deplacer.-voie: "déplacer toute la voie du point source vers la voie du point cible"
+api.points_projet: les points automate doivent être du projet
+refus.automates_liste.xlsx: 'import xlsx : installer l''extra « tableur » (openpyxl)'
+refus.automates_liste.xlsx_illisible: fichier xlsx illisible

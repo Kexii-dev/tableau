@@ -220,6 +220,26 @@ the list of its points with address, symbolic address and function text. "Addres
 "Station" sets the CPU, the rack and the slot, "Overview…" places the overview of the card on a
 page. Bus ports are connected from the bus navigator.
 
+**PLC navigator** (Window › Navigators, or Project › PLC): every PLC point of the project, all cards and all CPUs,
+with station, CPU, rack, slot, address, symbolic address, function text, channel and connection. Sorting by card,
+address, channel or rack gives the views of the EPLAN PLC navigator; double-click a point to enter its address,
+symbolic address, text or channel. On the selection:
+
+- **Automatic symbolic addresses**: from each point, tableau follows the connections through terminals and plugs to
+  the connected sensor or actuator and makes its symbolic address from it. The format takes `{nom}` (`B1`, default),
+  `{identifiant}` (`-B1`), `{repere}`, `{point}`, `{adresse}`, `{carte}`; special characters become `_`. A symbolic
+  address already entered is kept (unless "Replace"), a duplicate in the station is reported and not written.
+- **Move PLC inputs/outputs**: the symbolic address, the function text and the schematic representations go to
+  another point of the same signal type (two chosen points are swapped); the address and the channel stay with the
+  physical point, the overview keeps the card. "Whole channel" moves every point of a channel to another channel of
+  the same make-up. A point drawn in the PLC box does not change card (draw it alone, with its symbol).
+
+**Assignment list** (Project › PLC): "Export the assignment list" writes the list for the PLC software as SDF, SEQ
+or ASC (STEP 7) or as CSV; "Import an assignment list" reads these formats and matches each line to a point by its
+address (applied / ignored / conflict report before writing). Exporting, completing in the PLC software and
+importing again synchronizes symbolic addresses and texts. In report forms, the `appareils` collection gives each
+device its connected PLC point (`point_automate`, `adresse_automate`, `mnemonique_automate`, `texte_automate`).
+
 ## Deleting a device {#supprimer-un-appareil}
 
 <kbd>Del</kbd> on a symbol deletes only that symbol. To delete the whole device, with all its symbols:

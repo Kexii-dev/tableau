@@ -73,12 +73,13 @@ option are in `--help`.
 | `page dxf`, `importer-dxf` | export pages to DXF; place a DXF on a page |
 | `appareil ajouter`, `article`, `modifier`, `supprimer` | devices; `modifier` does bulk editing (all or nothing) |
 | `appareil numeroter` | number device tags according to the standard |
+| `appareil importer` | import devices from a spreadsheet (CSV, XLSX) with a field assignment scheme |
 | `appareil externe`, `representations`, `vue-ensemble` | external representation, pair cross-references, overview |
 | `appareil representation`, `fonction`, `echanger`, `selection` | normal, external or graphical representation, unplaced function, exchange two tags, device selection |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
-| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud` | numbers, connection lines, definition points, order at the node |
+| `liaisons numeroter`, `lister`, `dessiner`, `definir`, `noeud`, `interruption` | numbers, connection lines, definition points, order at the node, interruption point cross-references (chain, star) |
 | `potentiel lister`, `modifier` | potentials |
 | `macro lister`, `inserer`, `inserees`, `actualiser` | insert a macro and track its insertions (see [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | link a content to its macro, or detach it |
@@ -100,7 +101,8 @@ option are in `--help`.
 | `automate ajouter`, `regler`, `changer-article` | PLC cards |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations and bus topology |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, addresses, list of inputs and outputs |
-| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML exchange; symbolic address table as CSV |
+| `automate aml`, `importer-aml`, `mnemoniques` | AutomationML exchange; symbolic address table as CSV, or SDF, SEQ, ASC assignment list |
+| `automate liste-affectation`, `mnemoniques-auto`, `deplacer` | assignment list for the PLC software; symbolic addresses by target tracking; move PLC inputs/outputs |
 
 ### Panel layout and manufacturing {#implantation-et-fabrication}
 
@@ -113,6 +115,7 @@ option are in `--help`.
 | `implantation degagements` | mounting clearances of a placed device |
 | `implantation zone` | scope of a restricted area: drilling, placement (locked area) or both |
 | `implantation legende` | enclosure legend of a mounting panel: item numbers, window or page legend |
+| `implantation thermique` | thermal design: power dissipation, temperature rise and cooling need of each enclosure |
 | `implantation accessoires`, `accessoire` | suggested rail accessories; end stop, end plate, separator |
 | `implantation router` | route the wires through the wire ducts: lengths, paths |
 | `implantation usinages` | drilling plan, DXF, CSV, machine files |

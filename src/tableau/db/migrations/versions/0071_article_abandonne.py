@@ -3,14 +3,14 @@ article de remplacement (« Ersatzartikel ») ; rapport figé (« Auswertung ein
 contenu et ne sont plus régénérées.
 
 Révision : 0071
-Précédente : 0062
+Précédente : 0068
 Créée le : 2026-12-08 23:30:00.000000
 """
 import sqlalchemy as sa
 from alembic import op
 
 revision = '0071'
-down_revision = '0062'
+down_revision = '0068'
 branch_labels = None
 depends_on = None
 

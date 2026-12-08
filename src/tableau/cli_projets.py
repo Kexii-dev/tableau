@@ -46,6 +46,14 @@ rapports, API.
     tableau dictionnaire exporter PROFIL PROJET [--fichier F] [--langue L]… [--tous]
     tableau dictionnaire importer DOSSIER FICHIER.csv [--sortie F]
     tableau structure ajouter PROFIL PROJET REPERE [--description D]      (REPERE : =A1, +S01, &EFS…)
+    tableau appareil importer PROFIL PROJET FICHIER [--format csv|txt|xlsx|xlsm] [--feuille F] [--separateur S]
+                              [--entetes N] [--champ CHAMP=PROPRIETE]... [--schema NOM] [--enregistrer NOM]
+                              [--mettre-a-jour] [--simuler] [--forcer]
+                                        (import d'appareils d'un tableur, comme « Gerätedaten importieren » d'EPLAN :
+                                         schéma d'affectation des champs donné, gardé dans le projet ou proposé
+                                         d'après les noms de colonnes ; repère obligatoire ; l'article donne les
+                                         fonctions ; bornes d'un bornier par leur désignation ; appareils créés non
+                                         placés)
     tableau appareil ajouter PROFIL PROJET [--structure =A1+S01] [--identifiant -K1] [--article A] [--lettre K]
                              [--definition D] [--libelle L] [--propriete cle=valeur]…
     tableau appareil article PROFIL PROJET -- REPERE ARTICLE [--quantite Q]
@@ -142,6 +150,12 @@ rapports, API.
                                          place des repères ; fenetre : légende dessinée sur la page en X Y (mm réels,
                                          à droite de la plaque par défaut) ; page : légende en rapport (collection
                                          `legende`) ; sans option : les positions)
+    tableau implantation thermique PROFIL PROJET [--lieu L] [--installation I] [--t-ext T] [--t-int-max T]
+                                 [--simultaneite F] [--appareil REPERE=F]... [--detail]
+                                        (conception thermique, IEC/TR 60890 : puissance dissipée des appareils placés
+                                         (P_dissipee de l'article × facteur de simultanéité), échauffement, température
+                                         intérieure et refroidissement à prévoir de chaque lieu de montage ; réglages
+                                         portés par l'armoire du lieu, valeur vide : défaut)
     tableau implantation passage PROFIL PROJET PAGE DESIGNATION [--z Z] [--z2 Z] [--capacite C] [--longueur-supplementaire L]
                                         (Pro Panel, suite : règle un passage de câblage PC1, Verdrahtungsdurchbruch ;
                                          valeur vide : retirée)
@@ -385,7 +399,15 @@ rapports, API.
                                          cartes et points avec adresse, mnémonique, texte de fonction et bus)
     tableau automate mnemoniques PROFIL PROJET FICHIER.csv [--station A] [--simuler] [--remplacer] [--forcer]
                                         (table de mnémoniques du logiciel d'automate : adresse → mnémonique et
-                                         texte de fonction ; rapport appliqué / ignoré / conflit)
+                                         texte de fonction ; rapport appliqué / ignoré / conflit ; aussi SDF, SEQ,
+                                         ASC de STEP 7 : --format, défaut l'extension)
+    tableau automate liste-affectation PROFIL PROJET [--format sdf|seq|asc|csv] [--station A] [--cpu C] [--sortie F]
+                                        (liste d'affectation pour le logiciel d'automate)
+    tableau automate mnemoniques-auto PROFIL PROJET [--station A] [--format "{nom}"] [--remplacer] [--simuler]
+                                        (mnémoniques par suivi des cibles : repère du capteur ou de l'actionneur)
+    tableau automate deplacer PROFIL PROJET SOURCE CIBLE [--voie]
+                                        (déplacer des entrées-sorties : mnémonique, texte et représentations
+                                         échangés entre deux points, ou deux voies)
     tableau automate importer-aml PROFIL PROJET FICHIER.aml [--station A] [--simuler] [--changer-articles]
                                         (import AutomationML, comme EPLAN : mise à jour par repère, cartes et
                                          points absents créés, rien supprimé ; rien d'écrit en cas de conflit ;
@@ -1386,12 +1408,15 @@ def cmd_page_copier(session, args) -> int:
     from tableau.db.depot_pages import copier_pages, planifier_copie
     from tableau.db.depot_schemas import nom_page
 
+    from tableau.db.depot_projets import projet_par_code
+
     p = _projet(session, args)
-    pages = _pages_cli(session, p, args.pages)
+    src = projet_par_code(session, p.profil, args.depuis) if args.depuis else p  # copie depuis un autre projet du profil
+    pages = _pages_cli(session, src, args.pages)
     if args.simuler:
-        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args)), msg("cli.page.copier.simulation"))
+        _afficher_lignes(planifier_copie(session, p, pages, **_plan_cli(args), source=src), msg("cli.page.copier.simulation"))
         return 0
-    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils)
+    r = copier_pages(session, p, pages, **_plan_cli(args), appareils=args.appareils, source=src)
     print(tr("cli.page.lot.entete", titre=msg("cli.page.copier.applique"), n=len(r.pages), changees=len(r.pages), conflits=0))
     for a, b in r.pages:
         print(f"  {nom_page(a):<28} → {nom_page(b)}")
@@ -1723,6 +1748,52 @@ def cmd_implantation_legende(session, args) -> int:
             art = article_de(q.fonction, q.rang_article or 0)
             print(tr("cli.implantation.legende.ligne", position=n, repere=q.fonction.repere,
                      article=art.cle if art is not None else "—"))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_thermique(session, args) -> int:
+    """Conception thermique : réglages du champ (armoire du lieu de montage), facteurs de simultanéité des appareils,
+    puis bilan de chaque champ (puissance dissipée, échauffement, refroidissement à prévoir)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_implantation import INCHANGE
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot_thermique import NOMS_INSTALLATION, bilans, regler_simultaneite, regler_thermique
+
+    p = _projet(session, args)
+    reglages = {k: getattr(args, k) for k in ("installation", "t_ext", "t_int_max", "simultaneite")}
+    if any(v is not None for v in reglages.values()):
+        champs = [b for b in bilans(session, p) if args.lieu is None or (b["lieu"] or "").lstrip("+") == args.lieu.lstrip("+")]
+        if len(champs) != 1 or champs[0]["armoire_id"] is None:
+            raise ErreurDepot(msg("refus.thermique.champ", lieu=args.lieu or "", n=len(champs)))
+        import uuid
+
+        from tableau.db.schemas import ObjetImplantation
+
+        armoire = session.get(ObjetImplantation, uuid.UUID(champs[0]["armoire_id"]))
+        regler_thermique(session, armoire, **{k: INCHANGE if v is None else v for k, v in reglages.items()})
+    for x in args.appareil or ():
+        repere, _, valeur = x.partition("=")
+        regler_simultaneite(session, appareil_par_repere(p, repere.strip()), valeur)
+    for b in bilans(session, p):
+        if args.lieu is not None and (b["lieu"] or "").lstrip("+") != args.lieu.lstrip("+"):
+            continue
+        dims = " × ".join(str(Nombre(v)) for v in (b["largeur"], b["hauteur"], b["profondeur"]) if v is not None)
+        print(tr("cli.implantation.thermique.champ", lieu=b["lieu"] or "—", armoire=b["armoire"] or "—", dimensions=dims or "—",
+                 installation=msg(NOMS_INSTALLATION[b["installation"]]), puissance=Nombre(b["puissance"]),
+                 n=len(b["appareils"])))
+        if b["t_int"] is not None:
+            print(tr("cli.implantation.thermique.echauffement", surface=Nombre(b["surface"]), echauffement=Nombre(b["echauffement"]),
+                     t_ext=Nombre(b["t_ext"]), t_int=Nombre(b["t_int"]), t_int_max=Nombre(b["t_int_max"]),
+                     refroidissement=Nombre(b["refroidissement"])))
+        else:
+            print(tr("cli.implantation.thermique.sans_dimensions"))
+        if b["sans_valeur"]:
+            print(tr("cli.implantation.thermique.sans_valeur", liste=", ".join(b["sans_valeur"])))
+        if args.detail:
+            for a in b["appareils"]:
+                print(tr("cli.implantation.thermique.appareil", repere=a["repere"], article=a["article"], p=Nombre(a["p_unitaire"]),
+                         quantite=Nombre(a["quantite"]), facteur=Nombre(a["facteur"]), puissance=Nombre(a["puissance"])))
     return 0
 
 
@@ -2955,6 +3026,40 @@ def cmd_liaisons_noeud(session, args) -> int:
 
 
 @_ecrire
+def cmd_liaisons_interruption(session, args) -> int:
+    """Interruption en X Y (posée si absente, avec `--cle`) : source d'étoile, tous les renvois ; affiche les renvois de
+    toutes les interruptions de sa clé (chaîne ou étoile, comme EPLAN)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import ajouter_interruption, calculer_schema, nom_page, page_par_nom, pages
+
+    p = _projet(session, args)
+    page = page_par_nom(session, p, args.page)
+    i = next((x for x in page.interruptions if abs(x.x - args.x) < 0.01 and abs(x.y - args.y) < 0.01), None)
+    if i is None:
+        if not args.cle:
+            raise ErreurDepot(msg("cli.liaisons.interruption.absente"))
+        i = ajouter_interruption(session, page, args.cle, args.x, args.y, args.direction or "gauche")
+    elif args.cle:
+        i.cle = args.cle.strip() or i.cle
+    if args.direction:
+        i.direction = args.direction
+    if args.etoile is not None:
+        i.source_etoile = args.etoile == "oui"
+    if args.tous is not None:
+        i.tous_renvois = args.tous == "oui"
+    session.flush()
+    sc = calculer_schema(session, p, nuages=False)
+    for q in sorted((q for pg in pages(session, p) for q in pg.interruptions if q.cle == i.cle),
+                    key=lambda q: (sc.rang_page.get(q.page_id, (0, 0))[0], q.x, q.y)):
+        marques = [tr("cli.liaisons.interruption.etoile") if q.source_etoile else None,
+                   tr("cli.liaisons.interruption.tous") if q.tous_renvois else None]
+        print(tr("cli.liaisons.interruption.ligne", cle=q.cle, page=nom_page(q.page), x=Nombre(q.x), y=Nombre(q.y),
+                 renvois=", ".join(r.texte for r in sc.renvois_interruption.get(q.id, [])) or "—")
+              + "".join(f" [{m}]" for m in marques if m))
+    return 0
+
+
+@_ecrire
 def cmd_potentiel_lister(session, args) -> int:
     from tableau.db.depot_schemas import potentiels_du_projet
 
@@ -3645,14 +3750,53 @@ def cmd_automate_aml(session, args) -> int:
 
 
 @_ecrire
+def cmd_appareil_importer(session, args) -> int:
+    """Import d'appareils d'un tableur (« Gerätedaten importieren » d'EPLAN) : schéma d'affectation donné (--champ),
+    gardé (--schema) ou proposé d'après les noms de colonnes ; rien n'est écrit s'il reste un conflit (sauf --forcer)."""
+    from pathlib import Path
+
+    from tableau.db.depot_import_appareils import importer
+
+    p = _projet(session, args)
+    chemin = Path(args.fichier)
+    schema = None
+    if args.champ:
+        schema = {}
+        for x in args.champ:
+            champ, _, prop = x.partition("=")
+            schema[champ.strip()] = prop.strip()
+    r = importer(session, p, chemin.read_bytes(), args.format or chemin.suffix.lstrip(".") or "csv", schema, args.schema,
+                 args.feuille, args.separateur, args.entetes, not args.simuler, args.mettre_a_jour, args.forcer,
+                 args.enregistrer)
+    print(tr("cli.import_appareils.schema", schema=", ".join(f"{c} → {v}" for c, v in r["schema"].items())))
+    for x in r["crees"]:
+        print(tr("cli.import_appareils.cree", ligne=x["ligne"], repere=x["repere"], borne=f":{x['borne']}" if x.get("borne") else "",
+                 article=x.get("article") or ""))
+    for x in r["repris"]:
+        print(tr("cli.import_appareils.repris", ligne=x["ligne"], repere=x["repere"], borne=f":{x['borne']}" if x.get("borne") else "",
+                 detail=traduit(x.get("motif") or ", ".join(x.get("champs") or ()))))
+    for x in r["conflits"]:
+        print(tr("cli.import_appareils.conflit", ligne=x["ligne"], repere=x["repere"] or "—", motif=traduit(x["motif"])))
+    print(tr("cli.import_appareils.bilan", lignes=r["lignes"], crees=len(r["crees"]), repris=len(r["repris"]),
+             conflits=len(r["conflits"])) + _ecrit(r["ecrit"]))
+    return 0 if r["ecrit"] or not r["conflits"] else 1
+
+
+@_ecrire
 def cmd_automate_mnemoniques(session, args) -> int:
     from pathlib import Path
 
     from tableau.db.depot_automates import importer_mnemoniques
 
+    from tableau.db.depot_automates_liste import format_de, importer_liste
+
     p = _projet(session, args)
-    rapport = importer_mnemoniques(session, p, Path(args.fichier).read_bytes(), args.station, not args.simuler,
-                                   args.remplacer, args.forcer)
+    contenu = Path(args.fichier).read_bytes()
+    if (args.format or format_de(args.fichier, contenu)) == "csv":
+        rapport = importer_mnemoniques(session, p, contenu, args.station, not args.simuler, args.remplacer, args.forcer)
+    else:  # liste d'affectation SDF, SEQ, ASC (STEP 7)
+        rapport = importer_liste(session, p, contenu, args.format, args.fichier, args.station, not args.simuler,
+                                 args.remplacer, args.forcer)
     for cle, titre in (("appliques", msg("cli.automate.mnemoniques.applique")), ("conflits", msg("cli.automate.changer_article.conflit")),
                        ("ignores", msg("cli.automate.mnemoniques.ignore"))):
         for x in rapport[cle]:
@@ -3662,6 +3806,53 @@ def cmd_automate_mnemoniques(session, args) -> int:
     print(tr("cli.automate.mnemoniques.bilan", lignes=rapport["lignes"], appliques=len(rapport["appliques"]), ignores=len(rapport["ignores"]),
              conflits=len(rapport["conflits"])) + _ecrit(rapport["ecrit"]))
     return 0 if rapport["ecrit"] or not rapport["conflits"] else 1
+
+
+@_ecrire
+def cmd_automate_liste_affectation(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_automates_liste import exporter_liste
+
+    p = _projet(session, args)
+    contenu = exporter_liste(p, args.format, args.station, args.cpu)
+    chemin = Path(args.sortie or ".")
+    if chemin.is_dir():
+        chemin = chemin / f"Affectation_{p.code}{'_' + args.station if args.station else ''}.{args.format}"
+    chemin.write_bytes(contenu)
+    print(tr("cli.automate.liste.exportee", fichier=chemin, octets=len(contenu)))
+    return 0
+
+
+@_ecrire
+def cmd_automate_mnemoniques_auto(session, args) -> int:
+    from tableau.db.depot_automates_liste import FORMAT_MNEMONIQUE, mnemoniques_automatiques
+
+    p = _projet(session, args)
+    r = mnemoniques_automatiques(session, p, station=args.station, format=args.format or FORMAT_MNEMONIQUE,
+                                 remplacer=args.remplacer, appliquer=not args.simuler)
+    for x in r["appliques"]:
+        print(f"  {x['point']:<24} → {x['mnemonique']:<20} ({x['cible']})")
+    motifs = {"deja_saisi": msg("cli.automate.mnemoniques_auto.deja_saisi"), "sans_cible": msg("cli.automate.mnemoniques_auto.sans_cible"),
+              "vide": msg("cli.automate.mnemoniques_auto.vide"), "rien_a_changer": msg("cli.automate.mnemoniques_auto.rien_a_changer")}
+    for x in r["conflits"]:
+        print(f"  {x['point']:<24} {tr('cli.automate.mnemoniques_auto.doublon', autre=x['autre'])}")
+    for x in r["ignores"]:
+        print(f"  {x['point']:<24} {traduit(motifs[x['motif']])}")
+    print(tr("cli.automate.mnemoniques_auto.bilan", appliques=len(r["appliques"]), ignores=len(r["ignores"]),
+             conflits=len(r["conflits"])) + _ecrit(r["ecrit"]))
+    return 0
+
+
+@_ecrire
+def cmd_automate_deplacer(session, args) -> int:
+    from tableau.db.depot_automates import point_automate_par_repere
+    from tableau.db.depot_automates_liste import deplacer_points
+
+    p = _projet(session, args)
+    for a, b in deplacer_points(session, point_automate_par_repere(p, args.source), point_automate_par_repere(p, args.cible), args.voie):
+        print(tr("cli.automate.deplacer.paire", a=a, b=b))
+    return 0
 
 
 @_ecrire
@@ -4649,6 +4840,22 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--libelle")
     x.add_argument("--propriete", action="append", metavar="cle=valeur")
     x.set_defaults(fn=cmd_appareil_ajouter, ecrit=True)
+    x = app.add_parser("importer", help="importer des appareils d'un tableur (CSV, TXT, XLSX) avec un schéma d'affectation des champs")
+    for a in ("profil", "projet", "fichier"):
+        x.add_argument(a)
+    x.add_argument("--format", choices=("csv", "txt", "asc", "xlsx", "xlsm"), help="format du fichier (défaut : d'après son extension)")
+    x.add_argument("--feuille", help="classeur : feuille à lire (défaut : la première)")
+    x.add_argument("--separateur", help="texte : séparateur (défaut : ; , ou tabulation, reconnu)")
+    x.add_argument("--entetes", type=int, default=1, help="rang de la ligne des noms de champs (0 : aucune, champs #1, #2…)")
+    x.add_argument("--champ", action="append", metavar="CHAMP=PROPRIETE",
+                   help="affectation CHAMP=PROPRIETE (repere, article, definition, borne, libelle, propriete:NOM) ; "
+                        "défaut : proposée d'après les noms")
+    x.add_argument("--schema", help="schéma d'affectation gardé dans le projet sous ce nom")
+    x.add_argument("--enregistrer", metavar="NOM", help="garder le schéma d'affectation utilisé sous ce nom")
+    x.add_argument("--mettre-a-jour", action="store_true", help="appareils déjà présents : reprendre le texte et les propriétés du fichier")
+    x.add_argument("--simuler", action="store_true", help="montrer ce qui serait fait, sans rien écrire")
+    x.add_argument("--forcer", action="store_true", help="écrire les lignes sans conflit même s'il en reste")
+    x.set_defaults(fn=cmd_appareil_importer, ecrit=lambda a: not a.simuler)
     x = app.add_parser("article", help="ajouter un article à la fonction principale")
     for a in ("profil", "projet", "repere", "article"):
         x.add_argument(a)
@@ -4863,6 +5070,7 @@ def ajouter_commandes(s) -> None:
         if nom == "copier":
             x.add_argument("--appareils", choices=("nouveaux", "inchanges", "numeroter", "marquer"), default="nouveaux",
                            help="mode d'insertion des repères (Einfügemodus ; défaut : renumérotés s'ils sont pris)")
+            x.add_argument("--depuis", metavar="PROJET", help="projet du même profil d'où viennent les pages (copie entre projets)")
         else:
             x.add_argument("--sans-appareils", action="store_true", help="les appareils des pages ne suivent pas")
         x.set_defaults(fn=fn, ecrit=True)
@@ -4994,6 +5202,21 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--x", help="légende de fenêtre : coin haut gauche (mm réels ; vide : à droite de la plaque)")
     x.add_argument("--y", help="légende de fenêtre : coin haut gauche (mm réels ; vide : en haut de la plaque)")
     x.set_defaults(fn=cmd_implantation_legende, ecrit=lambda a: any(v is not None for v in (a.mode, a.x, a.y)))
+    x = im.add_parser("thermique", help="conception thermique : puissance dissipée et échauffement de chaque armoire")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("--lieu", help="lieu de montage (+S01) : le seul montré, celui que les réglages visent")
+    x.add_argument("--installation", choices=("libre", "mural", "extremite_libre", "extremite_murale", "milieu_libre",
+                                              "milieu_mural", "milieu_mural_couvert", ""),
+                   help="installation de l'armoire (IEC/TR 60890) ; vide : libre")
+    x.add_argument("--t-ext", help="température extérieure (°C ; vide : 35)")
+    x.add_argument("--t-int-max", help="température intérieure admise (°C ; vide : 40)")
+    x.add_argument("--simultaneite", help="facteur de simultanéité du champ (0 à 1 ; vide : 1)")
+    x.add_argument("--appareil", action="append", metavar="REPERE=FACTEUR",
+                   help="facteur de simultanéité propre à un appareil (vide après = : celui du champ)")
+    x.add_argument("--detail", action="store_true", help="une ligne par appareil compté")
+    x.set_defaults(fn=cmd_implantation_thermique,
+                   ecrit=lambda a: bool(a.appareil) or any(v is not None for v in (a.installation, a.t_ext, a.t_int_max, a.simultaneite)))
     x = im.add_parser("trace", help="tracé imposé d'une connexion ou d'un câble (Verlegestreckenvorgabe) ; sans clé : les "
                                     "tracés du lieu")
     for a in ("profil", "projet", "page"):
@@ -5590,7 +5813,31 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
     x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
     x.add_argument("--forcer", action="store_true", help="écrire ce qui s'applique malgré les conflits")
+    x.add_argument("--format", choices=("csv", "sdf", "seq", "asc", "xlsx"), help="format du fichier (défaut : son extension, sinon deviné)")
     x.set_defaults(fn=cmd_automate_mnemoniques, ecrit=True)
+    x = au.add_parser("liste-affectation", help="exporter la liste d'affectation (SDF, SEQ, ASC de STEP 7, ou csv)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--format", choices=("sdf", "seq", "asc", "csv"), default="sdf", help="format du fichier (défaut : sdf)")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--cpu", help="seulement les cartes de cette CPU (station à plusieurs CPU)")
+    x.add_argument("--sortie", help="fichier ou dossier de sortie (défaut : le dossier courant)")
+    x.set_defaults(fn=cmd_automate_liste_affectation)
+    x = au.add_parser("mnemoniques-auto", help="mnémoniques automatiques par suivi des cibles (repère du capteur ou de l'actionneur raccordé)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--station", help="seulement les cartes de cette station")
+    x.add_argument("--format", help="format du mnémonique : {nom}, {identifiant}, {repere}, {point}, {adresse}, {carte} (défaut : {nom})")
+    x.add_argument("--remplacer", action="store_true", help="remplacer un mnémonique déjà saisi")
+    x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
+    x.set_defaults(fn=cmd_automate_mnemoniques_auto, ecrit=True)
+    x = au.add_parser("deplacer", help="déplacer les entrées-sorties d'un point automate vers un autre (mnémonique, texte, représentations échangés)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("source", help="point automate source (-A1:I0)")
+    x.add_argument("cible", help="point automate cible (-A1:I5)")
+    x.add_argument("--voie", action="store_true", help="déplacer toute la voie du point source vers la voie du point cible")
+    x.set_defaults(fn=cmd_automate_deplacer, ecrit=True)
     x = au.add_parser("importer-aml", help="importer la configuration automate d'un fichier AutomationML (mise à jour "
                       "par repère, cartes et points absents créés, rien supprimé)")
     x.add_argument("profil")
@@ -5646,6 +5893,16 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--representation", choices=("point", "t", "projet"),
                    help="dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)")
     x.set_defaults(fn=cmd_liaisons_noeud, ecrit=True)
+    x = li.add_parser("interruption", help="interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y"):
+        x.add_argument(a, type=float)
+    x.add_argument("--cle", help="clé (nom du potentiel ou de la liaison) ; pose l'interruption s'il n'y en a pas en X Y")
+    x.add_argument("--direction", choices=("haut", "bas", "gauche", "droite"))
+    x.add_argument("--etoile", choices=("oui", "non"), help="source d'étoile (Sternquelle) : les autres renvoient à elle seule")
+    x.add_argument("--tous", choices=("oui", "non"), help="afficher tous les renvois de la clé, pas seulement le partenaire")
+    x.set_defaults(fn=cmd_liaisons_interruption, ecrit=True)
 
     po = s.add_parser("potentiel", help="navigateur des potentiels").add_subparsers(dest="action", required=True)
     x = po.add_parser("lister", help="potentiels du projet : nom, nature, type, couleur, section, bornes")
