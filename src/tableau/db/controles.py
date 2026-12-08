@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from tableau.constats import Constat, Gravite, avertissement, erreur, info, msg
 from tableau.db.depot_projets import moteur_projet
 from tableau.db.projets import TYPES_BROCHE, Appareil, Fonction, Projet, StatutRevision
+from tableau.db.schemas import Page
 
 
 def controler_appareils(session: Session, projet: Projet, appareils: Iterable[Appareil] | None = None) -> list[Constat]:
@@ -152,8 +153,23 @@ def controles_du_projet(projet: Projet, schema: str | None = None):
     return moteur_projet(projet).controles_tolerant(voulu)
 
 
-def controler_projet(session: Session, projet: Projet, schema: str | None = None) -> list[Constat]:
-    """Contrôles du projet, filtrés par son schéma de vérification (`--schema` pour en essayer un autre)."""
+def controler_projet(session: Session, projet: Projet, schema: str | None = None,
+                     pages: Iterable[Page] | None = None) -> list[Constat]:
+    """Contrôles du projet, filtrés par son schéma de vérification (`--schema` pour en essayer un autre).
+
+    `pages` : la portée du contrôle (« Prüfen » d'EPLAN sur des pages choisies dans le navigateur de pages) : seuls
+    restent les constats qui touchent l'une de ces pages (`PorteeConstats`) ; les constats du projet entier (standard,
+    révision, projet vide) et ceux sans page en sont exclus. Le calcul reste celui du projet entier (un repère en
+    double se voit même si l'autre appareil est hors de la portée)."""
+    uniques = _controler_projet(session, projet, schema)
+    if pages is None:
+        return uniques
+    portee = PorteeConstats(session, projet)
+    ids = {pg.id for pg in pages}
+    return [c for c in uniques if portee.pages(c) & ids]
+
+
+def _controler_projet(session: Session, projet: Projet, schema: str | None = None) -> list[Constat]:
     from tableau.db.depot_schemas import controler_schema
     from tableau.db.traduction import controler_traductions
 
@@ -181,6 +197,69 @@ def controler_projet(session: Session, projet: Projet, schema: str | None = None
             vus.add(cle)
             uniques.append(x)
     return uniques
+
+
+class PorteeConstats:
+    """Rattache un constat à ses pages et à son appareil, d'après son objet (comme le saut de l'éditeur, `cibleObjet`) :
+    le nom complet d'une page (`=A1+S01/3`, ou suivi d'un point : `=A1+S01/3.4`) donne cette page ; un repère
+    d'appareil (`=A1+S01-K1`, suivi de `:` ou d'une espace : `-K1:13`, `-K1 (…)`, le plus long qui convient) donne
+    toutes les pages où l'appareil est représenté (symboles, boîtes noires, câbles, blindages, implantation)."""
+
+    def __init__(self, session: Session, projet: Projet) -> None:
+        from tableau.db.depot_schemas import nom_page, pages
+
+        self.noms = {nom_page(pg): pg.id for pg in pages(session, projet)}
+        self.reperes: dict[str, set] = {}
+        for ap in projet.appareils:
+            ids = set()
+            for f in ap.fonctions:
+                for x in (*f.placements, *f.boites_noires, *f.definitions_cable, *f.blindages, *f.implantations):
+                    ids.add(x.page_id)
+            self.reperes.setdefault(ap.repere, set()).update(ids)  # repère en double : les pages des deux
+
+    def page(self, objet: str | None):
+        """Page nommée par l'objet (le nom le plus long qui convient), sinon `None`."""
+        if not objet:
+            return None
+        if objet in self.noms:
+            return self.noms[objet]
+        noms = [n for n in self.noms if objet.startswith(n + ".")]
+        return self.noms[max(noms, key=len)] if noms else None
+
+    def appareil(self, objet: str | None) -> str | None:
+        """Repère de l'appareil visé par l'objet (le plus long qui convient), sinon `None`."""
+        if not objet:
+            return None
+        if objet in self.reperes:
+            return objet
+        r = [x for x in self.reperes if objet.startswith((x + ":", x + " "))]
+        return max(r, key=len) if r else None
+
+    def pages(self, c: Constat) -> set:
+        """Pages que le constat touche (vide : constat du projet entier ou objet inconnu)."""
+        p = self.page(c.objet)
+        if p is not None:
+            return {p}
+        ap = self.appareil(c.objet)
+        return set(self.reperes[ap]) if ap is not None else set()
+
+
+def pages_de_portee(session: Session, projet: Projet, structure: str | None = None,
+                    noms: Iterable[str] | None = None) -> list[Page]:
+    """Pages d'une portée de contrôle : celles sous la structure (`+S01`, niveaux inférieurs compris) et/ou nommées
+    (`=A1+S01/3`, ou `3` si le numéro est unique)."""
+    from tableau.db.depot_projets import lire_structure
+    from tableau.db.depot_schemas import page_par_nom, pages
+    from tableau.db.projets import dans_structure
+
+    choisies = pages(session, projet)
+    if structure:
+        filtre = lire_structure(structure)
+        choisies = [pg for pg in choisies if dans_structure(pg, filtre)]
+    if noms is not None:
+        voulues = {page_par_nom(session, projet, n).id for n in noms}
+        choisies = [pg for pg in choisies if pg.id in voulues]
+    return choisies
 
 
 def resume(constats: list[Constat]) -> str:

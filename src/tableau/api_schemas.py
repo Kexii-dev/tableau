@@ -234,15 +234,22 @@ def _marquage(m) -> dict[str, Any]:
             "portee": m.portee, "schema": m.schema or None}
 
 
-def constats_et_messages(session: Session, projet, constats, masquer_traites: bool = False) -> list[dict[str, Any]]:
-    """Constats avec leur état traité (commentaire, acteur, date) ; `masquer_traites` les retire."""
+def constats_et_messages(session: Session, projet, constats, masquer_traites: bool = False,
+                         portee: bool = False) -> list[dict[str, Any]]:
+    """Constats avec leur état traité (commentaire, acteur, date) ; `masquer_traites` les retire. `portee` : chacun
+    avec `pages` (ids des pages qu'il touche) et `appareil` (repère visé, sinon `null`), pour limiter la liste à des
+    pages ou à la sélection de l'éditeur (`PorteeConstats`)."""
+    from tableau.db.controles import PorteeConstats
     from tableau.db.messages import messages
 
+    rattache = PorteeConstats(session, projet) if portee else None
     resultat = []
     for m in messages(session, projet, constats):
         if masquer_traites and m.traite:
             continue
         d = _constat(m.constat) | {"numero": m.numero, "traite": m.traite}
+        if rattache is not None:
+            d |= {"pages": sorted(str(x) for x in rattache.pages(m.constat)), "appareil": rattache.appareil(m.constat.objet)}
         if m.marquage is not None:
             d |= {"marquage": str(m.marquage.id), "commentaire": m.marquage.commentaire,
                   "traite_par": m.marquage.modifie_par, "traite_le": horodatage(m.marquage.modifie_le),
@@ -779,11 +786,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             return None if v is None else {"detenteur": v.detenteur, "pris_le": horodatage(v.pris_le),
                                            "a_moi": v.detenteur == qui(s)}
 
+        from tableau.db.traduction import langues_du_projet
         from tableau.db.depot_organiser import reperes_utilises
 
         utilises = reperes_utilises(s, p)
         return {
-            "projet": {"id": str(p.id), "code": p.code, "titre": p.titre, "langue": langue,
+            "projet": {"id": str(p.id), "code": p.code, "titre": p.titre, "langue": langue, "langues": langues_du_projet(p),
                        "cartouches": [c.code for c in dp.moteur_projet(p).standard.cartouches],
                        "types_page": [x for x in TYPES_PAGE if x != "rapport"],  # une page de rapport naît d'un rapport
                        "visas": [{"code": v.code, "libelle": _texte_interface(v.libelle, langue) if v.libelle else v.code}
@@ -841,7 +849,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                           for ap in sorted(p.appareils, key=lambda a: a.repere)],
             "potentiels": [{"numero": x.numero, "nom": x.libelle, "tension": x.tension, "couleur": x.couleur, "bornes": x.designations}
                            for x in sc.resultat.potentiels],
-            "constats": constats_et_messages(s, p, ds.controler_schema(s, p)),
+            "constats": constats_et_messages(s, p, ds.controler_schema(s, p), portee=True),
             "controles": _controles(p),
             "nuages": _depuis_schema(p, sc),
             "traduction_saisie": _traduction_saisie(p),
@@ -1399,7 +1407,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.get("/projets/{ident}/pdf")
     def pdf(ident: str, s: L, structure: str | None = None, liens: bool = True, nuages: bool = True,
             signets: str = "structure", page: Annotated[list[str] | None, Query()] = None,
-            zoom: float | None = None, appareils: bool = False, documents: bool = False, pdfa: bool = False) -> Response:
+            zoom: float | None = None, appareils: bool = False, documents: bool = False, pdfa: bool = False,
+            langue: str | None = None) -> Response:
         """`liens` (défaut) : PDF navigable, renvois, lignes de sommaire et hyperliens cliquables ; `signets` :
         `structure` (défaut, comme EPLAN), `type` (type de page) ou `plat` ; `page` (répétable) : ces pages seules, par
         leur nom complet (`=A1+S01/2`), comme l'export d'une sélection de pages d'EPLAN ; `zoom` (mm, par exemple 120) :
@@ -1407,15 +1416,17 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         `appareils` : signets supplémentaires par appareil, vers chacune de ses représentations ; `documents` : un zip du
         PDF et des documents liés (copiés sous `documents/`, liens relatifs), lus dans `documents/` du dossier du profil
         (chemins absolus refusés) ; l'en-tête `X-Tableau-Documents` donne le rapport (JSON, encodé pour l'URL) ; `pdfa` :
-        PDF/A-2b pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN ; sans `documents`, comme EPLAN)."""
+        PDF/A-2b pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN ; sans `documents`, comme EPLAN) ; `langue` :
+        langue de sortie (« PDF-Ausgabesprache » d'EPLAN), l'une des langues du projet ; défaut : celle du projet."""
         import json
         from urllib.parse import quote
 
         from tableau.exports.pdf import exporter_pdf, exporter_pdf_documents, nom_fichier_pdf
 
         p = objet(s, Projet, ident)
-        nom = nom_fichier_pdf(p, structure)
-        options = {"nuages": None if nuages else False, "signets": signets, "zoom": zoom, "appareils": appareils, "pdfa": pdfa}
+        nom = nom_fichier_pdf(p, structure, langue)
+        options = {"nuages": None if nuages else False, "signets": signets, "zoom": zoom, "appareils": appareils, "pdfa": pdfa,
+                   "langue": langue}
         if documents:
             contenu, rapport = exporter_pdf_documents(s, p, structure, page or None, absolus=False, **options)
             nom_zip = nom.removesuffix(".pdf") + ".zip"

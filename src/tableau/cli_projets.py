@@ -4,7 +4,7 @@ rapports, API.
     tableau projet creer PROFIL CODE TITRE [--langue L] [--propriete cle=valeur]…
     tableau projet lister PROFIL
     tableau projet montrer PROFIL PROJET
-    tableau projet controler PROFIL PROJET [--schema S] [--masquer-traites]
+    tableau projet controler PROFIL PROJET [--schema S] [--masquer-traites] [--structure S] [--page P]…
                                         (schéma de vérification à appliquer ; une erreur traitée ne compte plus)
     tableau message lister PROFIL PROJET [--masquer-traites] [--sans-objet]
                                         (gestion des messages : constats numérotés, traités ou non, avec
@@ -698,13 +698,19 @@ def _afficher_messages(session, p, constats, masquer_traites: bool = False, sche
 def cmd_projet_controler(session, args) -> int:
     """Contrôle du projet ; une erreur marquée traitée (`tableau message traiter`) ne compte plus
     dans le code retour, comme un message « erledigt » d'EPLAN."""
-    from tableau.db.controles import controler_projet, controles_du_projet
+    from tableau.db.controles import controler_projet, controles_du_projet, pages_de_portee
 
     p = _projet(session, args)
     schema = getattr(args, "schema", None)
-    constats = controler_projet(session, p, schema)
+    structure, noms = getattr(args, "structure", None), getattr(args, "page", None)
+    portee = pages_de_portee(session, p, structure, noms) if structure or noms else None
+    constats = controler_projet(session, p, schema, portee)
     code = controles_du_projet(p, schema)[0].code
     print(tr("cli.projet.controler.entete", code=p.code, schema=code or msg("cli.projet.controler.aucun")))
+    if portee is not None:
+        from tableau.db.depot_schemas import nom_page
+
+        print(tr("cli.projet.controler.portee", n=len(portee), liste=", ".join(nom_page(pg) for pg in portee) or "—"))
     liste = _afficher_messages(session, p, constats, getattr(args, "masquer_traites", False), schema)
     return 1 if any(m.bloquant for m in liste) else 0
 
@@ -4435,14 +4441,14 @@ def cmd_pdf(session, args) -> int:
 
     p = _projet(session, args)
     options = {"nuages": False if args.sans_nuages else None, "signets": args.signets, "zoom": args.zoom,
-               "appareils": args.signets_appareils, "pdfa": args.pdfa}
+               "appareils": args.signets_appareils, "pdfa": args.pdfa, "langue": args.langue}
     sortie = Path(args.sortie)
     if args.documents is not None:  # zip : le PDF et les documents liés
         dossier = args.documents or (None if p.profil.dossier else Path.cwd())
         contenu, rapport = exporter_pdf_documents(session, p, args.structure, args.page or None, dossier, absolus=True,
                                                   **options)
         if sortie.is_dir():
-            sortie = sortie / (nom_fichier_pdf(p, args.structure).removesuffix(".pdf") + ".zip")
+            sortie = sortie / (nom_fichier_pdf(p, args.structure, args.langue).removesuffix(".pdf") + ".zip")
         sortie.write_bytes(contenu)
         print(tr("cli.pdf.documents", fichier=sortie, n=len(rapport.fichiers)))
         for cible in rapport.absents:
@@ -4452,7 +4458,7 @@ def cmd_pdf(session, args) -> int:
         return 0
     contenu = exporter_pdf(session, p, args.structure, args.page or None, liens=not args.sans_liens, **options)
     if sortie.is_dir():
-        sortie = sortie / nom_fichier_pdf(p, args.structure)
+        sortie = sortie / nom_fichier_pdf(p, args.structure, args.langue)
     sortie.write_bytes(contenu)
     print(tr("cli.ecrit", fichier=sortie))
     return 0
@@ -4682,6 +4688,8 @@ def ajouter_commandes(s) -> None:
         if nom == "controler":
             x.add_argument("--schema", help="schéma de vérification à appliquer (défaut : celui du projet)")
             x.add_argument("--masquer-traites", action="store_true", help="ne pas lister les messages traités")
+            x.add_argument("--structure", help="portée : les pages sous cette structure (+S01)")
+            x.add_argument("--page", action="append", help="portée : cette page (=A1+S01/3 ou numéro unique ; répétable)")
         x.set_defaults(fn=fn)
     x = projet.add_parser("schema-controle", help="schéma de vérification suivi par le projet (sans argument : le montrer)")
     x.add_argument("profil")
@@ -6111,6 +6119,8 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--documents", nargs="?", const="", metavar="DOSSIER",
                    help="zip du PDF et des documents liés (copiés sous documents/, liens relatifs) ; DOSSIER : où lire "
                         "les chemins relatifs (défaut : documents/ du dossier du profil, sinon le dossier courant)")
+    x.add_argument("--langue", help="langue de sortie (« PDF-Ausgabesprache » d'EPLAN) : l'une des langues du projet ; "
+                                     "défaut : celle du projet ; fichier P1-de.pdf dans un dossier")
     x.add_argument("--pdfa", action="store_true",
                    help="PDF/A-2b pour l'archivage (polices incorporées, profil ICC sRGB, métadonnées XMP), comme "
                         "« Archivierungsformat PDF/A » d'EPLAN ; sans documents liés")

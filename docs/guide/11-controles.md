@@ -17,6 +17,20 @@ vérification…** y mène aussi.
   ouvre le navigateur d'appareils filtré sur son repère.
 - L'info-bulle d'un message donne la règle qui l'a produit et sa gravité.
 
+## Limiter la liste
+
+Comme le contrôle d'EPLAN lancé sur une partie du projet :
+
+- clic droit sur une page de l'arborescence › « Contrôler ces pages » (les pages choisies par <kbd>Maj</kbd>+clic si
+  elle en est), ou sur un niveau de structure (toutes ses pages) : la liste ne garde que les messages qui touchent ces
+  pages, ceux de la page et ceux des appareils qui y sont représentés. Une ligne « Portée » le rappelle en haut de la
+  liste ; son bouton « Tout le projet » rend la liste entière. Les messages du projet entier (standard, révision) et
+  ceux d'un appareil qui n'est représenté nulle part n'appartiennent à aucune page ;
+- la case « Limiter à la sélection » ne garde que les messages des appareils sélectionnés sur la page ou dans la
+  liste du navigateur d'appareils ; sans sélection, ceux des pages choisies dans l'arborescence, sinon ceux de la page ouverte. La liste suit la sélection.
+
+Le compte de la barre d'état reste celui du projet entier.
+
 ## Textes qui se chevauchent
 
 Sur chaque page de schéma, la règle `schema.textes` (avertissement) signale les textes de propriétés (repère,
@@ -51,5 +65,6 @@ les messages de la dernière modification. Selon le schéma de vérification, un
 ```
 uv run tableau projet controler demo DEMO
 uv run tableau projet controler demo DEMO --masquer-traites
+uv run tableau projet controler demo DEMO --structure +S01 --page =A1+S02/3
 uv run tableau regles lister
 ```

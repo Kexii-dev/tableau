@@ -8,18 +8,18 @@ Remarque de fond : tableau nomme ses règles par code (`reperage.doublon`, `cabl
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 13 | 10 | 8 | 9 | 0 | 40 |
+| 15 | 9 | 7 | 9 | 0 | 40 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 2 | 16 |
+| 0 | 0 | 16 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-15-014 | Contrôle hors ligne et sa portée (projet, structure, pages) | projet entier | ◐ | B | `tableau projet controler`, `GET …/controles` ; pas de contrôle limité à une structure ou à des pages |
-| E-15-023 | Limiter la liste à la sélection | non | ❌ | B | le panneau Contrôles liste tout le projet (filtre « masquer les traités » seulement) |
+| E-15-014 | Contrôle hors ligne et sa portée (projet, structure, pages) | projet, structure ou pages | ✅ | B | lot B13 : `tableau projet controler --structure +S01 --page P`, `GET …/controles?structure=&page=`, clic droit sur une page ou un niveau de structure de l'arborescence › « Contrôler ces pages » (ligne « Portée », bouton « Tout le projet ») ; seuls restent les constats qui touchent ces pages (`PorteeConstats` : la page nommée, ou les pages où l'appareil est représenté) ; comme EPLAN, les constats du projet entier et des appareils non représentés n'appartiennent qu'au contrôle du projet ; le calcul reste celui du projet entier (filtre des constats) |
+| E-15-023 | Limiter la liste à la sélection | case « Limiter à la sélection » | ✅ | B | lot B13 : case du bloc Contrôles (retenue) : appareils sélectionnés sur la page, sinon choisis dans la liste du navigateur d'appareils, sinon pages choisies dans l'arborescence (Maj+clic), sinon page ouverte ; la liste suit la sélection ; chaque constat porte `pages` et `appareil` (`GET /projets/{id}/schema`) ; pas de point d'exclamation sur les fonctions fautives des navigateurs |
 | E-15-001 | Vérification d'un projet revenu d'un partenaire | comparaison de projets | ◐ | C | `tableau revision comparer` (deux projets : ajouté, modifié, supprimé) ; pas de vérification en quatre critères |
 | E-15-002 | Projet de comparaison et projet entrant | comparaison de deux projets | ◐ | C | idem |
 | E-15-003 | Procédure de vérification en sept étapes | non | ❌ | C | — |

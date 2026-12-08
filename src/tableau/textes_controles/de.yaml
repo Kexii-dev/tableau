@@ -1258,6 +1258,7 @@ refus.projets.modifier_projet.titre: "Projekttitel erwartet"
 refus.projets.modifier_projet.cle: "leerer Eigenschaftsname"
 refus.projets.modifier_projet.corps: "code, titre, proprietes oder traduction_saisie erwartet"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false oder null (Einstellung des Standards) erwartet"
+refus.pdf.langue: "PDF-Export: Ausgabesprache {langue} im Projekt unbekannt (Sprachen: {liste})"
 refus.pdf.pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert (wie in EPLAN); für das ZIP ohne PDF/A exportieren"
 refus.pdf.pdfa_police: "PDF/A: nicht eingebettete Schriftart(en): {liste}"
 refus.schemas.ilots_polyligne: "Inseln (innere Konturen): nur auf einer geschlossenen Polylinie, nicht auf {type_}"
@@ -1447,6 +1448,7 @@ cli.projet.montrer.page: '  Seite {page}  {type}  {nom}'
 cli.message.dont_traites: ', davon {n} erledigt'
 cli.message.masques: ' (ausgeblendet)'
 cli.projet.controler.entete: 'Projekt {code} — Prüfschema: {schema}'
+cli.projet.controler.portee: 'Bereich: {n} Seite(n) ({liste})'
 cli.projet.controler.aucun: keines (alle Regeln)
 cli.message.lister.entete: Projekt {code} — Meldungen
 cli.message.lister.sans_objet: '{n} gegenstandslose Markierung(en) (Meldung verschwunden; `tableau message nettoyer` löscht sie):'

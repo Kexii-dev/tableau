@@ -12,7 +12,12 @@ Montageaufbau-Seite) erzeugt das PDF des Projekts.
 - **Zoom beim Springen verwenden** und die Zoomstufe in mm: ein Klick auf einen Querverweis zoomt auf das Zielobjekt;
 - **Extern verknüpfte Dokumente neben das PDF kopieren**: eine `.zip`-Datei mit dem PDF und den verknüpften
   Datenblättern;
-- **Archivierungsformat PDF/A** (PDF/A-2b), für die Langzeitarchivierung (ohne kopierte verknüpfte Dokumente).
+- **Archivierungsformat PDF/A** (PDF/A-2b), für die Langzeitarchivierung (ohne kopierte verknüpfte Dokumente);
+- **Ausgabesprache**: die Projektsprache oder eine andere seiner Sprachen («PDF-Ausgabesprache» von EPLAN). Die
+  mehrsprachigen Texte (Seitennamen, Betriebsmittelbeschriftungen, Funktionstexte, freie Texte, Schriftfeld,
+  Lesezeichen) erscheinen in dieser Sprache; ein Text ohne Übersetzung bleibt in der Projektsprache (zuerst
+  **Extras › Projekt übersetzen**, siehe [Übersetzung](12-traduction.md)). Die Datei erhält das Sprachkürzel
+  (`P1-de.pdf`). Auswertungsseiten behalten den in der Projektsprache erzeugten Inhalt.
 
 Im PDF bleiben die Querverweise und das Inhaltsverzeichnis **anklickbar**, und es zeigt die Revisionswolken, wenn sie
 eingeblendet sind.

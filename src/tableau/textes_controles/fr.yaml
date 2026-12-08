@@ -1259,6 +1259,7 @@ refus.projets.modifier_projet.titre: "titre du projet attendu"
 refus.projets.modifier_projet.cle: "nom de propriété vide"
 refus.projets.modifier_projet.corps: "code, titre, proprietes ou traduction_saisie attendus"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie : true, false ou null (réglage du standard) attendu"
+refus.pdf.langue: "export PDF : langue de sortie {langue} inconnue du projet (langues : {liste})"
 refus.pdf.pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format (comme EPLAN) ; exporter sans PDF/A pour le zip"
 refus.pdf.pdfa_police: "PDF/A : police(s) non incorporée(s) : {liste}"
 refus.schemas.ilots_polyligne: "îlots (contours intérieurs) : sur une polyligne fermée seulement, pas sur {type_}"
@@ -1448,6 +1449,7 @@ cli.projet.montrer.page: '  page {page}  {type}  {nom}'
 cli.message.dont_traites: ', dont {n} traité(s)'
 cli.message.masques: ' (masqués)'
 cli.projet.controler.entete: 'projet {code} — schéma de contrôle : {schema}'
+cli.projet.controler.portee: 'portée : {n} page(s) ({liste})'
 cli.projet.controler.aucun: aucun (toutes les règles)
 cli.message.lister.entete: projet {code} — messages
 cli.message.lister.sans_objet: '{n} marquage(s) sans objet (constat disparu ; `tableau message nettoyer` les efface) :'

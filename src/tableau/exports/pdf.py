@@ -57,7 +57,7 @@ from sqlalchemy.orm import Session
 
 from tableau.constats import msg
 from tableau.db.depot import ErreurDepot
-from tableau.db.projets import Projet, dans_structure
+from tableau.db.projets import LANGUE_SORTIE, Projet, dans_structure
 
 _LIEN = re.compile(r'data-lien-(page|url)="([^"]*)"\s+data-lien-boite="([-\d.e ]+)"(?:\s+data-lien-point="([-\d.e ]+)")?')
 ZOOM_DEFAUT = 120.0
@@ -119,7 +119,8 @@ def _dimensions(svg: str) -> tuple[float, float]:
 def exporter_pdf(session: Session, projet: Projet, structure: str | None = None, noms: Iterable[str] | None = None,
                  liens: bool = True, nuages: bool | None = None, signets: str = "structure",
                  zoom: float | None = None, appareils: bool = False,
-                 documents: Callable[[str], str | None] | None = None, pdfa: bool = False) -> bytes:
+                 documents: Callable[[str], str | None] | None = None, pdfa: bool = False,
+                 langue: str | None = None) -> bytes:
     """PDF des pages du projet, filtrées par structure (`+S01`) ou par nom (`=A1+S01/21`).
 
     Avec `liens` (défaut), les renvois, les lignes du sommaire et les hyperliens sont cliquables (PDF navigable).
@@ -128,7 +129,24 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
     (« Zoom verwenden » d'EPLAN) ; sans : la page entière. `appareils` : signets supplémentaires par appareil, vers
     chacune de ses représentations. `documents` : appelé pour chaque hyperlien vers un fichier, rend sa nouvelle cible
     (document copié à côté du PDF) ou `None` pour garder le lien tel quel (`exporter_pdf_documents`). `pdfa` : PDF/A-2b
-    pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN, `tableau.exports.pdfa`)."""
+    pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN, `tableau.exports.pdfa`). `langue` : langue de sortie
+    (« PDF-Ausgabesprache » d'EPLAN), l'une des langues du projet (`langues_du_projet`) ; les textes multilingues
+    (pages, appareils, fonctions, textes libres, cartouche, signets) s'y dessinent, à défaut de traduction dans la
+    langue du projet ; défaut : la langue du projet. Les pages de rapport gardent le contenu généré."""
+    from tableau.db.traduction import langues_du_projet
+
+    if langue is not None and langue != projet.langue:
+        if langue not in langues_du_projet(projet):
+            raise ErreurDepot(msg("refus.pdf.langue", langue=langue, liste=", ".join(langues_du_projet(projet))))
+        jeton = LANGUE_SORTIE.set(langue)
+        try:
+            return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa)
+        finally:
+            LANGUE_SORTIE.reset(jeton)
+    return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa)
+
+
+def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa) -> bytes:
     from tableau.db.depot_projets import lire_structure
     from tableau.db.commentaires import marquer_page_pdf
     from tableau.db.depot_schemas import calculer_schema, nom_page
@@ -166,7 +184,7 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
         tailles[rang] = _dimensions(svg)
         if liens:
             poser.append((rang, svg, liens_du_svg(svg), hyperliens_du_svg(svg), points_des_liens(svg)))
-        _signet(sortie, noeuds, page, rang, signets, projet.langue)
+        _signet(sortie, noeuds, page, rang, signets, projet.langue_sortie)
     if appareils:
         _signets_appareils(sortie, projet, {p.id: p for p in choisies}, rangs_id, tailles, zoom)
     for rang, svg, trouves, externes, points in poser:
@@ -331,8 +349,8 @@ def _signets_appareils(sortie, projet: Projet, pages: dict, rangs: dict, tailles
             continue
         reps = sorted(dict.fromkeys(reps))
         if racine is None:
-            racine = sortie.add_outline_item(TITRE_APPAREILS.get(projet.langue, TITRE_APPAREILS["fr"]), reps[0][0], is_open=False)
-        libelle = texte_langue(ap.libelle, projet.langue)
+            racine = sortie.add_outline_item(TITRE_APPAREILS.get(projet.langue_sortie, TITRE_APPAREILS["fr"]), reps[0][0], is_open=False)
+        libelle = texte_langue(ap.libelle, projet.langue_sortie)
         noeud = sortie.add_outline_item(f"{ap.repere} {libelle}".strip() if libelle else ap.repere, reps[0][0],
                                         parent=racine, is_open=False)
         vus: set = set()
@@ -447,8 +465,10 @@ def exporter_pdf_documents(session: Session, projet: Projet, structure: str | No
     return tampon.getvalue(), rapport
 
 
-def nom_fichier_pdf(projet: Projet, structure: str | None = None) -> str:
+def nom_fichier_pdf(projet: Projet, structure: str | None = None, langue: str | None = None) -> str:
+    """`P1_S01.pdf` ; dans une autre langue que celle du projet : `P1_S01-de.pdf`."""
     import re
 
     base = re.sub(r'[<>:"/\\|?*\x00-\x1f=+&#]+', "_", f"{projet.code}{structure or ''}").strip(" ._") or "projet"
-    return f"{base}.pdf"
+    suffixe = f"-{langue}" if langue and langue != projet.langue else ""
+    return f"{base}{suffixe}.pdf"
