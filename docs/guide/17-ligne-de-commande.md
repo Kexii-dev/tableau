@@ -58,6 +58,8 @@ chaque option est dans `--help`.
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | les messages du contrôle : marquer traité, rouvrir, effacer les marquages sans objet |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | l'échange XML (voir [Exporter](13-exports.md)) |
 | `projet traduire` | remplir les langues manquantes depuis le dictionnaire |
+| `projet retirer-traduction` | retirer les traductions d'une ou plusieurs langues (`--langue`, répétable ; pas la langue du projet ; annulable) |
+| `projet statistiques` | pages par type (dernière modification, rapports figés) et totaux |
 | `structure ajouter` | ajouter un repère de structure |
 | `structure lister`, `modifier`, `supprimer` | repères dans leur ordre ; renommer, décrire ; supprimer un inutilisé (`--inutilises` : tous) |
 | `structure deplacer`, `trier` | ordre des repères d'un aspect (l'ordre des pages suit) |

@@ -795,9 +795,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                            "a_moi": v.detenteur == qui(s)}
 
         from tableau.db.traduction import langues_du_projet
-        from tableau.db.depot_organiser import reperes_utilises
+        from tableau.db.depot_organiser import compter_usages_reperes, sous_reperes_utilises
 
-        utilises = reperes_utilises(s, p)
+        usages = compter_usages_reperes(s, p)
+        sous_utilises = sous_reperes_utilises(p, usages)
         return {
             "projet": {"id": str(p.id), "code": p.code, "titre": p.titre, "langue": langue, "langues": langues_du_projet(p),
                        "cartouches": [c.code for c in dp.moteur_projet(p).standard.cartouches],
@@ -809,7 +810,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                        # Propriétés définies par l'utilisateur (nom affiché, type, liste de choix) : dialogues typés.
                        "proprietes_definies": description_definitions(dp.moteur_projet(p).standard, interface, langue)},
             "structures": [{"aspect": r.aspect, "code": r.code, "texte": r.texte, "description": _texte(r.description, langue) if r.description else "",
-                            "rang": r.ordre, "utilise": r.id in utilises}
+                            "rang": r.ordre, "utilise": bool(usages.get(r.id)), "usages": usages.get(r.id, 0),
+                            "sous_reperes_utilises": r.id in sous_utilises}
                            for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code))],
             "pages": [{"id": str(x.id), "nom_complet": ds.nom_page(x), "numero": x.numero, "nom": _texte(x.nom, langue) if x.nom else "",
                        "type": x.type, "structure": texte_structure(x), "rang": sc.rang_page.get(x.id),
@@ -1218,6 +1220,19 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 "deja_presents": r.deja_presents,
                 "absents": [{"langue": l, "texte": t} for l, t in r.absents]}
 
+    @app.post("/projets/{ident}/traduction-retirer")
+    def retirer_traduction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Retire les traductions des `langues` (liste) de tous les textes multilingues du projet (« Übersetzung
+        entfernen » d'EPLAN) ; la langue du projet ne se retire pas (422). `simuler` : la liste seulement."""
+        from tableau.db.traduction import retirer_traduction as retirer
+
+        langues = corps.get("langues") or []
+        if isinstance(langues, str):
+            langues = [langues]
+        simuler = bool(corps.get("simuler", False))
+        r = retirer(s, projet_entier(s, ident), [str(x) for x in langues], simuler=simuler)
+        return {"simule": simuler, "langues": langues, "retires": [{"objet": o, "langue": l, "texte": t} for o, l, t in r]}
+
     @app.get("/projets/{ident}/connexions")
     def connexions(ident: str, s: L) -> list[dict[str, Any]]:
         """Liste de liaisons et navigateur des connexions ; `de_appareil`, `vers_appareil` : repères des appareils des deux
@@ -1491,15 +1506,19 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 "totaux": {k: len(diff.get(k, [])) for k in ("ajoutes", "modifies", "supprimes")}}
 
     @app.get("/pages/{ident}.svg")
-    def page_svg(ident: str, s: L, editeur: bool = False) -> Response:
+    def page_svg(ident: str, s: L, editeur: bool = False, couleur: str = "couleur") -> Response:
+        """`couleur` : `couleur` (défaut), `noir_blanc` ou `gris`, comme l'export PDF (`tableau.exports.couleurs`)."""
+        from tableau.exports.couleurs import convertir_svg
+
         pg = objet(s, Page, ident)
-        return Response(rendre_page(pg, ds.calculer_schema(s, pg.projet), editeur), media_type="image/svg+xml")
+        return Response(convertir_svg(rendre_page(pg, ds.calculer_schema(s, pg.projet), editeur), couleur),
+                        media_type="image/svg+xml")
 
     @app.get("/projets/{ident}/pdf")
     def pdf(ident: str, s: L, structure: str | None = None, liens: bool = True, nuages: bool = True,
             signets: str = "structure", page: Annotated[list[str] | None, Query()] = None,
             zoom: float | None = None, appareils: bool = False, documents: bool = False, pdfa: bool = False,
-            langue: str | None = None) -> Response:
+            langue: str | None = None, couleur: str = "couleur") -> Response:
         """`liens` (défaut) : PDF navigable, renvois, lignes de sommaire et hyperliens cliquables ; `signets` :
         `structure` (défaut, comme EPLAN), `type` (type de page) ou `plat` ; `page` (répétable) : ces pages seules, par
         leur nom complet (`=A1+S01/2`), comme l'export d'une sélection de pages d'EPLAN ; `zoom` (mm, par exemple 120) :
@@ -1508,7 +1527,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         PDF et des documents liés (copiés sous `documents/`, liens relatifs), lus dans `documents/` du dossier du profil
         (chemins absolus refusés) ; l'en-tête `X-Tableau-Documents` donne le rapport (JSON, encodé pour l'URL) ; `pdfa` :
         PDF/A-2b pour l'archivage (« Archivierungsformat PDF/A » d'EPLAN ; sans `documents`, comme EPLAN) ; `langue` :
-        langue de sortie (« PDF-Ausgabesprache » d'EPLAN), l'une des langues du projet ; défaut : celle du projet."""
+        langue de sortie (« PDF-Ausgabesprache » d'EPLAN), l'une des langues du projet ; défaut : celle du projet ;
+        `couleur` : mode de couleur (« Ausgabe » d'EPLAN) : `couleur` (défaut), `noir_blanc` ou `gris`."""
         import json
         from urllib.parse import quote
 
@@ -1517,7 +1537,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         p = objet(s, Projet, ident)
         nom = nom_fichier_pdf(p, structure, langue)
         options = {"nuages": None if nuages else False, "signets": signets, "zoom": zoom, "appareils": appareils, "pdfa": pdfa,
-                   "langue": langue}
+                   "langue": langue, "couleur": couleur}
         if documents:
             contenu, rapport = exporter_pdf_documents(s, p, structure, page or None, absolus=False, **options)
             nom_zip = nom.removesuffix(".pdf") + ".zip"
@@ -1527,6 +1547,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return Response(exporter_pdf(s, p, structure, noms=page or None, liens=liens, **options),
                         media_type="application/pdf",
                         headers={"Content-Disposition": piece_jointe(nom, "inline")})
+
+    @app.get("/projets/{ident}/statistiques")
+    def statistiques(ident: str, s: L) -> dict[str, Any]:
+        """Statistiques du projet (onglet « Statistik » des propriétés du projet d'EPLAN) : chaque type de page (pages,
+        dernière modification, rapports figés), pages créées, pages de rapport, total, espaces de montage, appareils."""
+        from tableau.db.resume_projets import statistiques_projet
+
+        return statistiques_projet(s, objet(s, Projet, ident))
 
     @app.get("/projets/{ident}/rapports")
     def liste_rapports(ident: str, s: L) -> list[dict[str, Any]]:

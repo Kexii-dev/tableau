@@ -526,7 +526,7 @@ const T = {
     modifier_structure: "Modifier le repère", code_structure: "Code (après {a})",
     code_structure_aide: "Renommé partout où il sert (pages, appareils)",
     structures_ajoutees: "repère(s) {s}", structure_modifiee: "repère {s} modifié",
-    structure_inutilisee: "inutilisé", monter_structure: "Monter", descendre_structure: "Descendre",
+    structure_inutilisee: "inutilisé", structure_inutilisee_sous: "inutilisé *", structure_inutilisee_sous_aide: "Inutilisé, mais un sous-repère l'est", structure_usages: "{n}×", structure_usages_aide: "Usages : {n} (pages, appareils, objets, rôles, cadres de structure)", monter_structure: "Monter", descendre_structure: "Descendre",
     supprimer_structure: "Supprimer le repère", r_structure_utilisee: "Repère utilisé (pages, appareils…) : il ne se supprime pas",
     supprimer_structure_texte: "Supprimer le repère de structure {s} ?", structure_supprimee: "repère {s} supprimé",
     trier_structures: "Trier", structures_triees: "Repères triés par code",
@@ -592,7 +592,7 @@ const T = {
     a_nouveau_projet: "Nouveau projet…", a_ouvrir_projet: "Ouvrir un projet…", a_ouvrir: "Ouvrir", a_projets_recents: "Projets récents",
     a_aucun_recent: "Aucun projet récent", a_accueil: "Accueil", a_nouvelle_page: "Nouvelle page…", a_supprimer_page: "Supprimer la page…",
     a_importer: "Importer", a_importer_dxf: "DXF dans la page…", a_fusionner_xml: "Fusionner un projet XML…", a_exporter: "Exporter",
-    a_exporter_pdf: "PDF du projet", pdf_langue: "Langue de sortie", pdf_langue_projet: "Langue du projet ({l})", pdf_signets: "Signets des pages", pdf_signets_structure: "par structure", pdf_signets_type: "par type de page", pdf_signets_plat: "à plat", pdf_zoom: "Zoom au saut vers un objet", pdf_zoom_hauteur: "Hauteur de la vue (mm)", pdf_signets_appareils: "Signets par appareil (vers chaque représentation)", pdf_documents: "Copier les documents liés à côté du PDF (zip)", pdf_pdfa: "Format d'archivage PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format", pdf_documents_faits: "zip téléchargé : {n} document(s) lié(s) copié(s)", pdf_documents_manquants: "non copié(s), lien gardé : {l}", exporter_pdf_court: "Exporter PDF", a_exporter_dxf: "DXF de la page", a_exporter_listes: "Listes du profil",
+    a_exporter_pdf: "PDF du projet", pdf_langue: "Langue de sortie", pdf_langue_projet: "Langue du projet ({l})", pdf_signets: "Signets des pages", pdf_signets_structure: "par structure", pdf_signets_type: "par type de page", pdf_signets_plat: "à plat", pdf_zoom: "Zoom au saut vers un objet", pdf_zoom_hauteur: "Hauteur de la vue (mm)", pdf_signets_appareils: "Signets par appareil (vers chaque représentation)", pdf_documents: "Copier les documents liés à côté du PDF (zip)", pdf_pdfa: "Format d'archivage PDF/A (PDF/A-2b)", pdf_couleur: "Sortie", pdf_couleur_couleur: "en couleur", pdf_couleur_noir_blanc: "noir et blanc", pdf_couleur_gris: "niveaux de gris", pdf_pdfa_documents: "PDF/A : les documents liés ne sont pas copiés dans ce format", pdf_documents_faits: "zip téléchargé : {n} document(s) lié(s) copié(s)", pdf_documents_manquants: "non copié(s), lien gardé : {l}", exporter_pdf_court: "Exporter PDF", a_exporter_dxf: "DXF de la page", a_exporter_listes: "Listes du profil",
     a_exporter_glb: "Modèle 3D glTF (.glb)", a_exporter_step: "Modèle 3D STEP (.step)", a_usinages: "Usinages…", a_exporter_fils_machine: "Fils pour une machine de confection…", machine_fils: "Machine de fils", aucune_machine_fils: "aucune machine de fils au standard (routage.machines_fils)",
     a_remplacer_symbole: "Remplacer le symbole…", nouveau_symbole: "Nouveau symbole", r_un_symbole: "Aucun autre symbole pour cette fonction",
     symbole_remplace: "{r} : symbole {a} remplacé par {b}", symbole_remplace_a: "{r} : symbole {a} remplacé par {b}, variante A (variante {v} non admise)",
@@ -665,9 +665,11 @@ const T = {
     a_creer_projet_base: "Créer un projet de base…", projet_base_aide: "Le projet (pages, structure, appareils, rapports) écrit dans le dossier du profil : « Nouveau projet depuis un modèle » le propose.",
     nom_projet_base: "Nom du projet de base", modele_base: "Projet de base {b} ({p})", modele_copie: "Copie de {c} — {t}",
     a_proprietes_projet: "Propriétés du projet…",
+    a_statistiques_projet: "Statistiques du projet…", stat_ligne: "{type} : {n} page(s) — modifiée(s) {d}{f}", stat_figees: " — {n} rapport(s) figé(s)", stat_jamais: "—",
+    stat_totaux: "Pages créées : {c}\nPages de rapport générées : {r}\nTotal des pages : {t}\nEspaces de montage : {e}\nAppareils : {a}",
     proprietes_projet_aide: "Propriétés libres lues par le cartouche et les rapports ; une valeur vidée retire la propriété.", nouvelle_propriete: "Nouvelle propriété", nouvelle_propriete_indication: "nom, par ex. client", valeur_propriete: "Valeur", prop_oui: "oui", prop_non: "non", prop_date_indication: "AAAA-MM-JJ", projet_modifie: "Propriétés du projet {c} enregistrées",
     proprietes_projet_texte: "Code : {c}\nTitre : {t}\nProfil : {p}\nLangue : {l}\nPages : {n}\nAppareils : {a}",
-    a_controles: "Contrôles et schéma de vérification…", a_traduire: "Traduire le projet", a_traduction_saisie: "Traduire à la saisie", traduction_saisie_active: "Traduction à la saisie activée pour ce projet", traduction_saisie_inactive: "Traduction à la saisie désactivée pour ce projet", a_comparer: "Comparer des révisions…",
+    a_controles: "Contrôles et schéma de vérification…", a_traduire: "Traduire le projet", a_retirer_traduction: "Retirer une traduction…", retirer_traduction_texte: "Retirer les textes de ces langues de tous les textes du projet (structures, appareils, fonctions, pages, textes libres). La langue du projet ({l}) reste. Annulable.", retirer_traduction_aucune: "Aucune langue de traduction dans ce projet", retirer_traduction_choisir: "Choisir au moins une langue", retirer_traduction_ok: "Retirer", traduction_retiree: "{n} traduction(s) retirée(s)", a_traduction_saisie: "Traduire à la saisie", traduction_saisie_active: "Traduction à la saisie activée pour ce projet", traduction_saisie_inactive: "Traduction à la saisie désactivée pour ce projet", a_comparer: "Comparer des révisions…",
     a_atelier: "Atelier d'articles…", a_administration: "Utilisateurs et rôles…", a_panneau_gauche: "Panneau gauche", a_panneau_droit: "Panneau droit",
     a_navigateurs: "Navigateurs", a_nav_appareils: "Navigateur d'appareils", a_reinitialiser_disposition: "Réinitialiser la disposition",
     a_raccourcis: "Raccourcis clavier", a_documentation: "Guide d'utilisation", a_a_propos: "À propos de tableau",
@@ -1273,7 +1275,7 @@ const T = {
     modifier_structure: "Kennzeichen ändern", code_structure: "Code (nach {a})",
     code_structure_aide: "Überall umbenannt, wo es verwendet wird (Seiten, Betriebsmittel)",
     structures_ajoutees: "Kennzeichen {s}", structure_modifiee: "Kennzeichen {s} geändert",
-    structure_inutilisee: "nicht verwendet", monter_structure: "Nach oben", descendre_structure: "Nach unten",
+    structure_inutilisee: "nicht verwendet", structure_inutilisee_sous: "nicht verwendet *", structure_inutilisee_sous_aide: "Nicht verwendet, aber ein untergeordnetes Kennzeichen", structure_usages: "{n}×", structure_usages_aide: "Verwendung: {n} (Seiten, Betriebsmittel, Objekte, Rollen, Strukturkästen)", monter_structure: "Nach oben", descendre_structure: "Nach unten",
     supprimer_structure: "Kennzeichen löschen", r_structure_utilisee: "Kennzeichen wird verwendet (Seiten, Betriebsmittel…): es lässt sich nicht löschen",
     supprimer_structure_texte: "Strukturkennzeichen {s} löschen?", structure_supprimee: "Kennzeichen {s} gelöscht",
     trier_structures: "Sortieren", structures_triees: "Kennzeichen nach Code sortiert",
@@ -1339,7 +1341,7 @@ const T = {
     a_nouveau_projet: "Neues Projekt…", a_ouvrir_projet: "Projekt öffnen…", a_ouvrir: "Öffnen", a_projets_recents: "Zuletzt geöffnete Projekte",
     a_aucun_recent: "Kein zuletzt geöffnetes Projekt", a_accueil: "Startseite", a_nouvelle_page: "Neue Seite…", a_supprimer_page: "Seite löschen…",
     a_importer: "Importieren", a_importer_dxf: "DXF in die Seite…", a_fusionner_xml: "XML-Projekt zusammenführen…", a_exporter: "Exportieren",
-    a_exporter_pdf: "PDF des Projekts", pdf_langue: "Ausgabesprache", pdf_langue_projet: "Projektsprache ({l})", pdf_signets: "Lesezeichen der Seiten", pdf_signets_structure: "nach Struktur", pdf_signets_type: "nach Seitentyp", pdf_signets_plat: "flach", pdf_zoom: "Zoom beim Springen verwenden", pdf_zoom_hauteur: "Zoomstufe (mm)", pdf_signets_appareils: "Lesezeichen pro Betriebsmittel (zu jeder Darstellung)", pdf_documents: "Extern verknüpfte Dokumente neben das PDF kopieren (ZIP)", pdf_pdfa: "Archivierungsformat PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert", pdf_documents_faits: "ZIP heruntergeladen: {n} verknüpfte(s) Dokument(e) kopiert", pdf_documents_manquants: "nicht kopiert, Link beibehalten: {l}", exporter_pdf_court: "PDF exportieren", a_exporter_dxf: "DXF der Seite", a_exporter_listes: "Listen des Profils",
+    a_exporter_pdf: "PDF des Projekts", pdf_langue: "Ausgabesprache", pdf_langue_projet: "Projektsprache ({l})", pdf_signets: "Lesezeichen der Seiten", pdf_signets_structure: "nach Struktur", pdf_signets_type: "nach Seitentyp", pdf_signets_plat: "flach", pdf_zoom: "Zoom beim Springen verwenden", pdf_zoom_hauteur: "Zoomstufe (mm)", pdf_signets_appareils: "Lesezeichen pro Betriebsmittel (zu jeder Darstellung)", pdf_documents: "Extern verknüpfte Dokumente neben das PDF kopieren (ZIP)", pdf_pdfa: "Archivierungsformat PDF/A (PDF/A-2b)", pdf_couleur: "Ausgabe", pdf_couleur_couleur: "Farbig", pdf_couleur_noir_blanc: "Schwarz-Weiss", pdf_couleur_gris: "Graustufen", pdf_pdfa_documents: "PDF/A: Verknüpfte Dokumente werden in diesem Format nicht kopiert", pdf_documents_faits: "ZIP heruntergeladen: {n} verknüpfte(s) Dokument(e) kopiert", pdf_documents_manquants: "nicht kopiert, Link beibehalten: {l}", exporter_pdf_court: "PDF exportieren", a_exporter_dxf: "DXF der Seite", a_exporter_listes: "Listen des Profils",
     a_exporter_glb: "3D-Modell glTF (.glb)", a_exporter_step: "3D-Modell STEP (.step)", a_usinages: "Bearbeitungen…", a_exporter_fils_machine: "Drähte für eine Drahtkonfektionierung…", machine_fils: "Drahtmaschine", aucune_machine_fils: "keine Drahtmaschine im Standard (routage.machines_fils)",
     a_remplacer_symbole: "Symbol tauschen…", nouveau_symbole: "Neues Symbol", r_un_symbole: "Kein anderes Symbol für diese Funktion",
     symbole_remplace: "{r}: Symbol {a} durch {b} ersetzt", symbole_remplace_a: "{r}: Symbol {a} durch {b} ersetzt, Variante A (Variante {v} nicht zulässig)",
@@ -1412,9 +1414,11 @@ const T = {
     a_creer_projet_base: "Basisprojekt erstellen…", projet_base_aide: "Das Projekt (Seiten, Struktur, Betriebsmittel, Auswertungen) wird in den Profilordner geschrieben: »Neues Projekt aus Vorlage« bietet es an.",
     nom_projet_base: "Name des Basisprojekts", modele_base: "Basisprojekt {b} ({p})", modele_copie: "Kopie von {c} — {t}",
     a_proprietes_projet: "Projekteigenschaften…",
+    a_statistiques_projet: "Projektstatistik…", stat_ligne: "{type}: {n} Seite(n) — geändert {d}{f}", stat_figees: " — {n} eingefrorene Auswertungsseite(n)", stat_jamais: "—",
+    stat_totaux: "Erstellte Seiten: {c}\nGenerierte Auswertungsseiten: {r}\nSeiten gesamt: {t}\nBauräume: {e}\nBetriebsmittel: {a}",
     proprietes_projet_aide: "Freie Eigenschaften für Schriftfeld und Auswertungen; ein geleerter Wert entfernt die Eigenschaft.", nouvelle_propriete: "Neue Eigenschaft", nouvelle_propriete_indication: "Name, z. B. Kunde", valeur_propriete: "Wert", prop_oui: "ja", prop_non: "nein", prop_date_indication: "JJJJ-MM-TT", projet_modifie: "Projekteigenschaften von {c} gespeichert",
     proprietes_projet_texte: "Code: {c}\nTitel: {t}\nProfil: {p}\nSprache: {l}\nSeiten: {n}\nGeräte: {a}",
-    a_controles: "Prüfungen und Prüfschema…", a_traduire: "Projekt übersetzen", a_traduction_saisie: "Bei Eingabe übersetzen", traduction_saisie_active: "Übersetzung bei Eingabe für dieses Projekt eingeschaltet", traduction_saisie_inactive: "Übersetzung bei Eingabe für dieses Projekt ausgeschaltet", a_comparer: "Revisionen vergleichen…",
+    a_controles: "Prüfungen und Prüfschema…", a_traduire: "Projekt übersetzen", a_retirer_traduction: "Übersetzung entfernen…", retirer_traduction_texte: "Die Texte dieser Sprachen aus allen Texten des Projekts entfernen (Strukturen, Betriebsmittel, Funktionen, Seiten, freie Texte). Die Projektsprache ({l}) bleibt. Rückgängig machbar.", retirer_traduction_aucune: "Keine Übersetzungssprache in diesem Projekt", retirer_traduction_choisir: "Mindestens eine Sprache wählen", retirer_traduction_ok: "Entfernen", traduction_retiree: "{n} Übersetzung(en) entfernt", a_traduction_saisie: "Bei Eingabe übersetzen", traduction_saisie_active: "Übersetzung bei Eingabe für dieses Projekt eingeschaltet", traduction_saisie_inactive: "Übersetzung bei Eingabe für dieses Projekt ausgeschaltet", a_comparer: "Revisionen vergleichen…",
     a_atelier: "Artikelwerkstatt…", a_administration: "Benutzer und Rollen…", a_panneau_gauche: "Linker Bereich", a_panneau_droit: "Rechter Bereich",
     a_navigateurs: "Navigatoren", a_nav_appareils: "Betriebsmittel-Navigator", a_reinitialiser_disposition: "Anordnung zurücksetzen",
     a_raccourcis: "Tastenkürzel", a_documentation: "Benutzerhandbuch", a_a_propos: "Über tableau",
@@ -2017,7 +2021,7 @@ const T = {
     modifier_structure: "Edit the identifier", code_structure: "Code (after {a})",
     code_structure_aide: "Renamed wherever it is used (pages, devices)",
     structures_ajoutees: "identifier(s) {s}", structure_modifiee: "identifier {s} modified",
-    structure_inutilisee: "unused", monter_structure: "Move up", descendre_structure: "Move down",
+    structure_inutilisee: "unused", structure_inutilisee_sous: "unused *", structure_inutilisee_sous_aide: "Unused, but a subordinate identifier is", structure_usages: "{n}×", structure_usages_aide: "Usage: {n} (pages, devices, objects, roles, structure boxes)", monter_structure: "Move up", descendre_structure: "Move down",
     supprimer_structure: "Delete identifier", r_structure_utilisee: "Identifier in use (pages, devices…): it cannot be deleted",
     supprimer_structure_texte: "Delete structure identifier {s}?", structure_supprimee: "identifier {s} deleted",
     trier_structures: "Sort", structures_triees: "Identifiers sorted by code",
@@ -2083,7 +2087,7 @@ const T = {
     a_nouveau_projet: "New project…", a_ouvrir_projet: "Open project…", a_ouvrir: "Open", a_projets_recents: "Recent projects",
     a_aucun_recent: "No recent project", a_accueil: "Home", a_nouvelle_page: "New page…", a_supprimer_page: "Delete page…",
     a_importer: "Import", a_importer_dxf: "DXF into the page…", a_fusionner_xml: "Merge an XML project…", a_exporter: "Export",
-    a_exporter_pdf: "Project PDF", pdf_langue: "Output language", pdf_langue_projet: "Project language ({l})", pdf_signets: "Page bookmarks", pdf_signets_structure: "by structure", pdf_signets_type: "by page type", pdf_signets_plat: "flat", pdf_zoom: "Use zoom when jumping to an object", pdf_zoom_hauteur: "Zoom level (mm)", pdf_signets_appareils: "Bookmarks per device (to each representation)", pdf_documents: "Copy linked documents next to the PDF (zip)", pdf_pdfa: "Archiving format PDF/A (PDF/A-2b)", pdf_pdfa_documents: "PDF/A: linked documents are not copied in this format", pdf_documents_faits: "zip downloaded: {n} linked document(s) copied", pdf_documents_manquants: "not copied, link kept: {l}", exporter_pdf_court: "Export PDF", a_exporter_dxf: "Page DXF", a_exporter_listes: "Profile lists",
+    a_exporter_pdf: "Project PDF", pdf_langue: "Output language", pdf_langue_projet: "Project language ({l})", pdf_signets: "Page bookmarks", pdf_signets_structure: "by structure", pdf_signets_type: "by page type", pdf_signets_plat: "flat", pdf_zoom: "Use zoom when jumping to an object", pdf_zoom_hauteur: "Zoom level (mm)", pdf_signets_appareils: "Bookmarks per device (to each representation)", pdf_documents: "Copy linked documents next to the PDF (zip)", pdf_pdfa: "Archiving format PDF/A (PDF/A-2b)", pdf_couleur: "Output", pdf_couleur_couleur: "Colour", pdf_couleur_noir_blanc: "Black and white", pdf_couleur_gris: "Grayscale", pdf_pdfa_documents: "PDF/A: linked documents are not copied in this format", pdf_documents_faits: "zip downloaded: {n} linked document(s) copied", pdf_documents_manquants: "not copied, link kept: {l}", exporter_pdf_court: "Export PDF", a_exporter_dxf: "Page DXF", a_exporter_listes: "Profile lists",
     a_exporter_glb: "glTF 3D model (.glb)", a_exporter_step: "STEP 3D model (.step)", a_usinages: "Machining…", a_exporter_fils_machine: "Wires for a wire processing machine…", machine_fils: "Wire machine", aucune_machine_fils: "no wire machine in the standard (routage.machines_fils)",
     a_remplacer_symbole: "Exchange symbol…", nouveau_symbole: "New symbol", r_un_symbole: "No other symbol for this function",
     symbole_remplace: "{r}: symbol {a} replaced by {b}", symbole_remplace_a: "{r}: symbol {a} replaced by {b}, variant A (variant {v} not allowed)",
@@ -2156,9 +2160,11 @@ const T = {
     a_creer_projet_base: "Create basic project…", projet_base_aide: "The project (pages, structure, devices, reports) is written to the profile folder: “New project from a template” offers it.",
     nom_projet_base: "Basic project name", modele_base: "Basic project {b} ({p})", modele_copie: "Copy of {c} — {t}",
     a_proprietes_projet: "Project properties…",
+    a_statistiques_projet: "Project statistics…", stat_ligne: "{type}: {n} page(s) — changed {d}{f}", stat_figees: " — {n} frozen report page(s)", stat_jamais: "—",
+    stat_totaux: "Created pages: {c}\nGenerated report pages: {r}\nTotal pages: {t}\nLayout spaces: {e}\nDevices: {a}",
     proprietes_projet_aide: "User-defined properties read by the title block and reports; clearing a value removes the property.", nouvelle_propriete: "New property", nouvelle_propriete_indication: "name, e.g. customer", valeur_propriete: "Value", prop_oui: "yes", prop_non: "no", prop_date_indication: "YYYY-MM-DD", projet_modifie: "Project properties of {c} saved",
     proprietes_projet_texte: "Code: {c}\nTitle: {t}\nProfile: {p}\nLanguage: {l}\nPages: {n}\nDevices: {a}",
-    a_controles: "Checks and check scheme…", a_traduire: "Translate the project", a_traduction_saisie: "Translate on input", traduction_saisie_active: "Translation on input switched on for this project", traduction_saisie_inactive: "Translation on input switched off for this project", a_comparer: "Compare revisions…",
+    a_controles: "Checks and check scheme…", a_traduire: "Translate the project", a_retirer_traduction: "Remove translation…", retirer_traduction_texte: "Remove the texts of these languages from all texts of the project (structures, devices, functions, pages, free texts). The project language ({l}) stays. Can be undone.", retirer_traduction_aucune: "No translation language in this project", retirer_traduction_choisir: "Choose at least one language", retirer_traduction_ok: "Remove", traduction_retiree: "{n} translation(s) removed", a_traduction_saisie: "Translate on input", traduction_saisie_active: "Translation on input switched on for this project", traduction_saisie_inactive: "Translation on input switched off for this project", a_comparer: "Compare revisions…",
     a_atelier: "Part workshop…", a_administration: "Users and roles…", a_panneau_gauche: "Left panel", a_panneau_droit: "Right panel",
     a_navigateurs: "Navigators", a_nav_appareils: "Device navigator", a_reinitialiser_disposition: "Reset layout",
     a_raccourcis: "Keyboard shortcuts", a_documentation: "User guide", a_a_propos: "About tableau",
@@ -2544,6 +2550,8 @@ const ACTIONS = {
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
   bilan_thermique: { cle: "a_bilan_thermique", ...SANS_PROJET, faire: () => conceptionThermique() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
+  // Statistiques du projet (onglet « Statistik » des propriétés du projet d'EPLAN) : lecture seule.
+  statistiques_projet: { cle: "a_statistiques_projet", ...SANS_PROJET, faire: () => statistiquesProjet() },
   renommer_projet: { cle: "a_renommer_projet", ecriture: true, ...SANS_PROJET, faire: () => renommerProjet(projetCourant()) },
   passer_standard: { cle: "a_passer_standard", ecriture: true, ...SANS_PROJET, faire: () => passerStandard() },
   supprimer_projet: { cle: "a_supprimer_projet", ecriture: true, danger: true,
@@ -2553,6 +2561,8 @@ const ACTIONS = {
   // Outils
   controles: { cle: "a_controles", ...SANS_PROJET, faire: () => montrerControles("#choix-controle") },
   traduire: { cle: "a_traduire", ecriture: true, ...SANS_PROJET, faire: () => traduireProjet() },
+  // « Übersetzung entfernen » d'EPLAN : les textes des langues choisies, retirés de tout le projet (annulable).
+  retirer_traduction: { cle: "a_retirer_traduction", ecriture: true, danger: true, ...SANS_PROJET, faire: () => retirerTraduction() },
   traduction_saisie: { cle: "a_traduction_saisie", ecriture: true, ...SANS_PROJET, coche: () => !!etat.schema?.traduction_saisie?.active,
                        faire: () => basculerTraductionSaisie(!etat.schema?.traduction_saisie?.active) },
   comparer_revisions: { cle: "a_comparer", ...SANS_PROJET, faire: () => comparerDialogue() },
@@ -2883,8 +2893,8 @@ const MENUS = [
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "numeroter_positions", "|", "generer_cables", "supprimer_cables_auto", "|",
     "router_fils", "bilan_thermique", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
-    "proprietes_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
-  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
+    "proprietes_projet", "statistiques_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
+  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
     { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
@@ -4190,7 +4200,11 @@ function afficherStructures() {
     li.innerHTML = '<span class="code"></span><span class="desc"></span>';
     li.querySelector(".code").textContent = r.texte;
     li.querySelector(".desc").textContent = r.description || "";
-    if (!r.utilise) li.querySelector(".desc").append(Object.assign(document.createElement("span"), { className: "etiquette neutre", textContent: t("structure_inutilisee") }));
+    // Usage (« Verwendung prüfen » d'EPLAN) : nombre d'usages ; inutilisé ; « * » : inutilisé avec un sous-repère utilisé.
+    const usage = r.utilise ? { textContent: t("structure_usages", { n: r.usages ?? 1 }), title: t("structure_usages_aide", { n: r.usages ?? 1 }) }
+      : r.sous_reperes_utilises ? { textContent: t("structure_inutilisee_sous"), title: t("structure_inutilisee_sous_aide") }
+        : { textContent: t("structure_inutilisee") };
+    li.querySelector(".desc").append(Object.assign(document.createElement("span"), { className: "etiquette neutre", ...usage }));
     if (etat.ecriture) {
       // Ordre parmi les repères de l'aspect (glisser dans la gestion des structures d'EPLAN) : l'ordre des pages suit.
       const freres = liste.filter((x) => x.aspect === r.aspect);
@@ -4313,7 +4327,7 @@ function menuProjet(ev) {
   if (menus.pile[0]?.ancre === b) { fermerMenus(0, true); return; }
   menus.retour = b;
   ouvrirMenu(["accueil", "ouvrir_projet", { cle: "a_projets_recents", sous: () => entreesProjetsRecents() }, "|", "proprietes_projet",
-              "nouveau_depuis_modele"], b, { etiquette: t("projet"), focus: ev.detail === 0 ? "premier" : null });
+              "statistiques_projet", "nouveau_depuis_modele"], b, { etiquette: t("projet"), focus: ev.detail === 0 ? "premier" : null });
   b.setAttribute("aria-expanded", "true");
 }
 
@@ -4903,6 +4917,23 @@ async function traduireProjet() {
   const r = await ecrire(`/projets/${etat.projet}/traduire`, "POST", { ...(v.segment ? { segment: v.segment } : {}),
     ...(v.casse_sortie ? { casse_sortie: v.casse_sortie } : {}), ...(v.casse ? { casse: true } : {}) });
   if (r) message(() => t("traduction_faite", { n: r.traduits.length, a: r.absents.length }));
+}
+
+// Outils › Retirer une traduction (« Übersetzung entfernen » d'EPLAN) : les langues de traduction du projet, au choix
+// (une ou plusieurs) ; la langue du projet n'est pas proposée. Une seule écriture, annulable par Ctrl+Z.
+async function retirerTraduction() {
+  const projet = etat.schema?.projet;
+  if (!etat.projet || !projet) return;
+  const langues = (projet.langues || []).filter((l) => l !== projet.langue);
+  if (!langues.length) { message(() => t("retirer_traduction_aucune")); return; }
+  const nomLangue = (l) => (t(`langue_${l}`) === `langue_${l}` ? l.toUpperCase() : t(`langue_${l}`));
+  const v = await saisir({ titre: t("a_retirer_traduction"), texte: t("retirer_traduction_texte", { l: (projet.langue || "").toUpperCase() }),
+    ok: t("retirer_traduction_ok"), danger: true,
+    champs: langues.map((l) => ({ nom: `l_${l}`, libelle: nomLangue(l), type: "case", valeur: false })),
+    valider: (x) => (langues.some((l) => x[`l_${l}`]) ? null : t("retirer_traduction_choisir")) });
+  if (!v) return;
+  const r = await ecrire(`/projets/${etat.projet}/traduction-retirer`, "POST", { langues: langues.filter((l) => v[`l_${l}`]) });
+  if (r) message(() => t("traduction_retiree", { n: r.retires.length }));
 }
 
 // --- navigateurs (câbles, fiches, potentiels), comme les navigateurs d'EPLAN ---------------------
@@ -11231,7 +11262,8 @@ async function actualiserRapports() {
 // Export PDF du projet, comme la fenêtre d'export PDF d'EPLAN : signets (arborescence des pages par structure, par type
 // de page ou à plat) et zoom au saut (« Zoom verwenden », hauteur de la vue en mm, 120 proposés, désactivé par défaut),
 // signets par appareil, documents liés copiés à côté du PDF (zip, « Extern verknüpfte Dokumente in Ausgabeverzeichnis
-// kopieren »), format d'archivage PDF/A (sans documents liés, comme EPLAN) ; réglages retenus par navigateur.
+// kopieren »), format d'archivage PDF/A (sans documents liés, comme EPLAN), mode de couleur (couleur, noir et blanc,
+// gris) ; réglages retenus par navigateur.
 async function ouvrirPdf() {
   if (!etat.projet) return;
   const memo = (() => { try { return JSON.parse(lireMemo("tableau.pdf") || "{}"); } catch { return {}; } })();
@@ -11239,6 +11271,9 @@ async function ouvrirPdf() {
     { nom: "signets", libelle: t("pdf_signets"), type: "liste", valeur: memo.signets || "structure",
       options: ["structure", "type", "plat"].map((x) => ({ valeur: x, libelle: t(`pdf_signets_${x}`) })) },
     { nom: "appareils", libelle: t("pdf_signets_appareils"), type: "case", valeur: !!memo.appareils },
+    // Mode de couleur (« Ausgabe » d'EPLAN : farbig, schwarz-weiss, Graustufen) ; les images gardent leurs couleurs.
+    { nom: "couleur", libelle: t("pdf_couleur"), type: "liste", valeur: memo.couleur || "couleur",
+      options: ["couleur", "noir_blanc", "gris"].map((x) => ({ valeur: x, libelle: t(`pdf_couleur_${x}`) })) },
     { nom: "zoom", libelle: t("pdf_zoom"), type: "case", valeur: !!memo.zoom },
     { nom: "hauteur", libelle: t("pdf_zoom_hauteur"), type: "nombre", valeur: nombreSaisi(memo.hauteur ?? 120) },
     { nom: "documents", libelle: t("pdf_documents"), type: "case", valeur: !!memo.documents },
@@ -11253,10 +11288,11 @@ async function ouvrirPdf() {
   if (v === null) return;
   const hauteur = nombre(v.hauteur) > 0 ? nombre(v.hauteur) : 120;
   ecrireMemo("tableau.pdf", JSON.stringify({ signets: v.signets, zoom: v.zoom, hauteur, appareils: v.appareils, documents: v.documents, pdfa: v.pdfa,
-                                             langue: v.langue }));
+                                             langue: v.langue, couleur: v.couleur }));
   const q = new URLSearchParams({ signets: v.signets, ...(v.zoom ? { zoom: String(hauteur) } : {}),
                                   ...(v.appareils ? { appareils: "true" } : {}), ...(v.documents ? { documents: "true" } : {}),
-                                  ...(v.pdfa ? { pdfa: "true" } : {}), ...(v.langue ? { langue: v.langue } : {}) });
+                                  ...(v.pdfa ? { pdfa: "true" } : {}), ...(v.langue ? { langue: v.langue } : {}),
+                                  ...(v.couleur && v.couleur !== "couleur" ? { couleur: v.couleur } : {}) });
   if (!v.documents) { window.open(`/projets/${etat.projet}/pdf?${q}`, "_blank"); return; }
   // Zip du PDF et des documents liés : téléchargé ; les documents introuvables ou refusés sont dits.
   const r = await fetch(`/projets/${etat.projet}/pdf?${q}`, { credentials: "same-origin",
@@ -12009,6 +12045,19 @@ async function proprietesProjet() {
   $("#choix-projet").value = etat.projet;
   afficherTitreProjet();
   message(() => t("projet_modifie", { c: r.code }));
+}
+
+// Projet › Statistiques du projet (onglet « Statistik » d'EPLAN) : chaque type de page du programme (pages, dernière
+// modification de la page ou d'un objet posé dessus, pages de rapport figées), puis les totaux ; calculé à la demande.
+async function statistiquesProjet() {
+  const p = projetCourant();
+  if (!p) return;
+  let st;
+  try { st = await api(`/projets/${p.id}/statistiques`); } catch (e) { message(texteRefus(e), true); return; }
+  const lignes = st.types.map((x) => t("stat_ligne", { type: t(`type_page_${x.type}`), n: x.pages,
+    d: x.modifie_le ? heureLocale(x.modifie_le) : t("stat_jamais"), f: x.figees ? t("stat_figees", { n: x.figees }) : "" }));
+  const totaux = t("stat_totaux", { c: st.pages_creees, r: st.pages_rapport, t: st.total, e: st.espaces_montage, a: st.appareils });
+  await saisir({ titre: `${t("a_statistiques_projet")} ${p.code}`, annuler: null, ok: t("fermer"), texte: [...lignes, "", totaux].join("\n") });
 }
 
 /** Projet › Renommer le projet… (Organiser › Renommer d'EPLAN) : son code ; le titre se change dans les propriétés. */

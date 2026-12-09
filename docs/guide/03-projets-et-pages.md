@@ -28,6 +28,11 @@ ou JJ.MM.AAAA), liste de choix (liste déroulante, ou valeurs proposées quand u
 hors type ou hors liste est refusée avec la raison. Il en va de même dans les propriétés de la page et, pour les
 appareils, dans l'édition en masse (la liste de choix est proposée sous la valeur).
 
+**Projet › Statistiques du projet…** (onglet « Statistik » d'EPLAN) liste chaque type de page, même absent du projet :
+nombre de pages, date de la dernière modification (de la page ou d'un objet posé dessus) et pages de rapport figées ;
+puis les pages créées, les pages de rapport générées, le total, les espaces de montage (lieux qui ont une page
+d'implantation) et le nombre d'appareils. Ligne de commande : `tableau projet statistiques PROFIL PROJET`.
+
 ## Renommer ou supprimer un projet
 
 Comme le menu « Organiser » de la gestion de projets d'EPLAN :
@@ -64,6 +69,9 @@ Dans cette liste, comme dans la gestion des structures d'EPLAN :
 - **↑** et **↓** changent l'**ordre** d'un repère parmi ceux de son aspect ; **Trier** les range par code (`A2` avant
   `A10`). L'arborescence des pages et l'ordre des pages suivent cet ordre.
 - **✎** renomme le repère (partout où il sert) ou change sa description.
+- L'**usage** de chaque repère est affiché (« Verwendung prüfen » d'EPLAN) : le nombre de pages, d'appareils et
+  d'objets qui le citent (`3×`, détail au survol), « inutilisé », ou « inutilisé \* » quand un sous-repère
+  (`+S02.T1` sous `+S02`) est utilisé. Toujours à jour, rien n'est stocké ; `tableau structure lister` le donne aussi.
 - **✕** supprime un repère **inutilisé** (marqué « inutilisé ») : aucune page, aucun appareil, aucun rôle ni cadre de
   structure ne le cite. **Supprimer les inutilisés** les retire tous, après la liste.
 

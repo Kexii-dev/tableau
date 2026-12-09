@@ -24,6 +24,14 @@ demande :
 Le message final donne le nombre de textes traduits et de segments absents du dictionnaire. Le bouton « Traduire »
 du bloc Contrôles fait la même chose.
 
+## Retirer une traduction
+
+**Outils › Retirer une traduction…** (« Übersetzung entfernen » d'EPLAN) : cocher une ou plusieurs langues ; leurs
+textes sont retirés de tous les textes du projet (structures, appareils, fonctions, noms de pages, textes libres du
+dessin), même ceux qui ne sont pas affichés. La langue du projet n'est pas proposée. **Édition › Annuler** les rend.
+Les langues restent celles du profil : **Traduire le projet** les remplirait de nouveau depuis le dictionnaire.
+Ligne de commande : `tableau projet retirer-traduction PROFIL PROJET --langue de [--simuler]`.
+
 ## Traduire à la saisie
 
 **Outils › Traduire à la saisie** (case à cocher) : chaque texte saisi reçoit aussitôt ses autres langues, s'il est

@@ -38,6 +38,10 @@ est signalé.
 **Relecture** (commentaires d'EPLAN) : chaque page du PDF porte l'identifiant de sa page (`/PieceInfo /Tableau`) ;
 `tableau.db.commentaires.importer_pdf` reprend les annotations d'un relecteur comme commentaires, page par page.
 
+**Mode de couleur** (« Ausgabe : Farbig, Schwarz-Weiss, Graustufen » d'EPLAN : `couleur`) : en couleur (défaut), en
+noir et blanc (tout en noir sur blanc) ou en gris (gris de même luminance) ; les images en pixels gardent leurs
+couleurs, comme dans EPLAN (`tableau.exports.couleurs`).
+
 **PDF/A** (« Archivierungsformat PDF/A » d'EPLAN : `pdfa`) : PDF/A-2b, polices incorporées, profil ICC sRGB, métadonnées
 XMP (`tableau.exports.pdfa`) ; comme EPLAN, les documents liés ne sont pas copiés dans ce format.
 """
@@ -120,7 +124,7 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
                  liens: bool = True, nuages: bool | None = None, signets: str = "structure",
                  zoom: float | None = None, appareils: bool = False,
                  documents: Callable[[str], str | None] | None = None, pdfa: bool = False,
-                 langue: str | None = None) -> bytes:
+                 langue: str | None = None, couleur: str = "couleur") -> bytes:
     """PDF des pages du projet, filtrées par structure (`+S01`) ou par nom (`=A1+S01/21`).
 
     Avec `liens` (défaut), les renvois, les lignes du sommaire et les hyperliens sont cliquables (PDF navigable).
@@ -133,7 +137,8 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
     (« PDF-Ausgabesprache » d'EPLAN), l'une des langues du projet (`langues_du_projet`) ; les textes multilingues
     (pages, appareils, fonctions, textes libres, cartouche, signets) s'y dessinent, à défaut de traduction dans la
     langue du projet ; défaut : la langue du projet. Les pages de rapport sont recalculées dans cette langue, sans
-    être écrites (`_rapports_dans_la_langue`) ; un rapport figé garde son contenu."""
+    être écrites (`_rapports_dans_la_langue`) ; un rapport figé garde son contenu. `couleur` : mode de couleur de la
+    sortie (« Ausgabe » d'EPLAN) : `couleur` (défaut), `noir_blanc` ou `gris` (`tableau.exports.couleurs`)."""
     from tableau.db.traduction import langues_du_projet
 
     if langue is not None and langue != projet.langue:
@@ -141,10 +146,11 @@ def exporter_pdf(session: Session, projet: Projet, structure: str | None = None,
             raise ErreurDepot(msg("refus.pdf.langue", langue=langue, liste=", ".join(langues_du_projet(projet))))
         jeton = LANGUE_SORTIE.set(langue)
         try:
-            return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa)
+            return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa,
+                                 couleur)
         finally:
             LANGUE_SORTIE.reset(jeton)
-    return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa)
+    return _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa, couleur)
 
 
 def _rapports_dans_la_langue(session: Session, projet: Projet, sc, choisies: set) -> None:
@@ -166,12 +172,15 @@ def _rapports_dans_la_langue(session: Session, projet: Projet, sc, choisies: set
             sc.rapports_sortie.update((p.id, c) for p, c in zip(pages, contenus, strict=True))
 
 
-def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa) -> bytes:
+def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa,
+                  couleur="couleur") -> bytes:
     from tableau.db.depot_projets import lire_structure
     from tableau.db.commentaires import marquer_page_pdf
     from tableau.db.depot_schemas import calculer_schema, nom_page
+    from tableau.exports.couleurs import convertir_svg, verifier_mode
     from tableau.schemas.rendu import rendre_page
 
+    couleur = verifier_mode(couleur)
     if signets not in SIGNETS:
         raise ErreurDepot(f"export PDF : signets {signets!r} inconnus ({', '.join(SIGNETS)})")
     if zoom is not None and not zoom > 0:
@@ -195,7 +204,7 @@ def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom
     noeuds: dict[tuple, object] = {}
     for page in choisies:
         svg = rendre_page(page, sc)
-        pdf = cairosvg.svg2pdf(bytestring=svg.encode("utf-8"))
+        pdf = cairosvg.svg2pdf(bytestring=convertir_svg(svg, couleur).encode("utf-8"))
         lecteur = pypdf.PdfReader(io.BytesIO(pdf))
         rang = len(sortie.pages)
         for p in lecteur.pages:

@@ -4,6 +4,7 @@ rapports, API.
     tableau projet creer PROFIL CODE TITRE [--langue L] [--propriete cle=valeur]…
     tableau projet lister PROFIL
     tableau projet montrer PROFIL PROJET
+    tableau projet statistiques PROFIL PROJET          (pages par type, dernière modification, rapports figés, totaux)
     tableau projet controler PROFIL PROJET [--schema S] [--masquer-traites] [--structure S] [--page P]…
                                         (schéma de vérification à appliquer ; une erreur traitée ne compte plus)
     tableau message lister PROFIL PROJET [--masquer-traites] [--sans-objet]
@@ -42,6 +43,9 @@ rapports, API.
     tableau projet base enregistrer PROFIL PROJET NOM [--remplacer]     (« Basisprojekt erstellen » : le projet écrit
                                          comme projet de base du profil ; droit bibliotheque.ecrire)
     tableau projet traduire PROFIL PROJET [--langue L]… [--simuler]
+    tableau projet retirer-traduction PROFIL PROJET --langue L… [--simuler]
+                                        (« Übersetzung entfernen » d'EPLAN : textes de ces langues retirés de tous
+                                         les textes multilingues ; pas la langue du projet ; annulable)
     tableau dictionnaire lister PROFIL
     tableau dictionnaire exporter PROFIL PROJET [--fichier F] [--langue L]… [--tous]
     tableau dictionnaire importer DOSSIER FICHIER.csv [--sortie F]
@@ -486,6 +490,7 @@ rapports, API.
                                         nomenclatures d'abord : aller à la ligne de nomenclature)
     tableau pdf PROFIL PROJET [--structure +S01] [--page NOM]… [--sortie FICHIER|DOSSIER] [--sans-liens] [--sans-nuages]
                                         [--signets structure|type|plat] [--zoom [MM]]
+                                        [--couleur couleur|noir_blanc|gris]
                                         (PDF navigable : une page PDF par page, signets rangés par structure
                                          comme EPLAN (ou par type de page, ou à plat), renvois, lignes du sommaire
                                          et hyperliens cliquables ; --sans-liens les retire ; --zoom : le saut
@@ -710,6 +715,20 @@ def cmd_projet_montrer(session, args) -> int:
     return 0
 
 
+@_ecrire
+def cmd_projet_statistiques(session, args) -> int:
+    """Statistiques du projet (onglet « Statistik » d'EPLAN) : chaque type de page, puis les totaux."""
+    from tableau.db.resume_projets import statistiques_projet
+
+    st = statistiques_projet(session, _projet(session, args))
+    for x in st["types"]:
+        print(tr("cli.projet.statistiques.type", type=x["type"], n=x["pages"], quand=_heure_locale(x["modifie_le"]) or "—",
+                 figees=x["figees"]))
+    print(tr("cli.projet.statistiques.totaux", creees=st["pages_creees"], rapports=st["pages_rapport"], total=st["total"],
+             espaces=st["espaces_montage"], appareils=st["appareils"]))
+    return 0
+
+
 def _afficher_messages(session, p, constats, masquer_traites: bool = False, schema: str | None = None) -> list:
     """Constats numérotés, chacun marqué « traité » s'il l'est sous le schéma de vérification (gestion des messages)."""
     from tableau.db.controles import resume
@@ -872,6 +891,20 @@ def cmd_projet_traduire(session, args) -> int:
     return 0
 
 
+@_ecrire
+def cmd_projet_retirer_traduction(session, args) -> int:
+    """Retire les traductions des langues données (« Übersetzung entfernen » d'EPLAN), annulable."""
+    from tableau.db.traduction import retirer_traduction
+
+    r = retirer_traduction(session, _projet(session, args), args.langue, simuler=args.simuler)
+    for objet, langue, texte in r:
+        print(f"  {traduit(objet)}  [{langue}] {texte}")
+    print(tr("cli.projet.retirer_traduction.bilan", n=len(r), simulation=tr("cli.simulation") if args.simuler else ""))
+    if args.simuler:
+        session.rollback()
+    return 0
+
+
 # --- structure, appareils, bornes, pages ------------------------------------------------
 
 
@@ -897,13 +930,17 @@ def _un_repere(texte: str) -> tuple[str, str]:
 
 @_ecrire
 def cmd_structure_lister(session, args) -> int:
-    from tableau.db.depot_organiser import usages_repere
+    from tableau.db.depot_organiser import compter_usages_reperes, sous_reperes_utilises
     from tableau.db.projets import ASPECTS
 
     p = _projet(session, args)
+    usages = compter_usages_reperes(session, p)  # « Verwendung prüfen » d'EPLAN : nombre d'usages, « * »
+    sous = sous_reperes_utilises(p, usages)
     for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code)):
+        usage = (tr("cli.structure.usages", n=usages[r.id]) if usages.get(r.id)
+                 else tr("cli.structure.inutilise_sous") if r.id in sous else tr("cli.structure.inutilise"))
         print(tr("cli.structure.ligne", rang=r.ordre + 1, repere=r.texte, description=(r.description or {}).get(p.langue, ""),
-                 usage="" if usages_repere(session, r) else tr("cli.structure.inutilise")))
+                 usage=usage))
     return 0
 
 
@@ -4708,7 +4745,8 @@ def cmd_pdf(session, args) -> int:
 
     p = _projet(session, args)
     options = {"nuages": False if args.sans_nuages else None, "signets": args.signets, "zoom": args.zoom,
-               "appareils": args.signets_appareils, "pdfa": args.pdfa, "langue": args.langue}
+               "appareils": args.signets_appareils, "pdfa": args.pdfa, "langue": args.langue,
+               "couleur": args.couleur}
     sortie = Path(args.sortie)
     if args.documents is not None:  # zip : le PDF et les documents liés
         dossier = args.documents or (None if p.profil.dossier else Path.cwd())
@@ -4948,6 +4986,8 @@ def ajouter_commandes(s) -> None:
     x.add_argument("profil")
     x.set_defaults(fn=cmd_projet_lister)
     for nom, fn, aide in (("montrer", cmd_projet_montrer, "structure, appareils, fonctions et pages du projet"),
+                          ("statistiques", cmd_projet_statistiques,
+                           "pages par type (dernière modification, rapports figés) et totaux, comme EPLAN"),
                           ("controler", cmd_projet_controler, "contrôler le projet selon son schéma de vérification")):
         x = projet.add_parser(nom, help=aide)
         x.add_argument("profil")
@@ -5011,6 +5051,13 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--casse-sortie", choices=("dictionnaire", "majuscules", "minuscules", "initiale"),
                    help="casse des traductions (défaut : réglage du standard, celle du dictionnaire)")
     x.set_defaults(fn=cmd_projet_traduire, ecrit=True)
+    x = projet.add_parser("retirer-traduction", help="retirer les traductions d'une ou plusieurs langues (« Übersetzung "
+                                                     "entfernen » d'EPLAN) ; pas la langue du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("--langue", action="append", required=True, help="langue à retirer (répétable)")
+    x.add_argument("--simuler", action="store_true", help="aperçu : rien n'est écrit")
+    x.set_defaults(fn=cmd_projet_retirer_traduction, ecrit=True)
 
     msg = s.add_parser("message", help="gestion des messages : constats traités, avec commentaire").add_subparsers(
         dest="action", required=True)
@@ -6492,6 +6539,9 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--pdfa", action="store_true",
                    help="PDF/A-2b pour l'archivage (polices incorporées, profil ICC sRGB, métadonnées XMP), comme "
                         "« Archivierungsformat PDF/A » d'EPLAN ; sans documents liés")
+    x.add_argument("--couleur", choices=("couleur", "noir_blanc", "gris"), default="couleur",
+                   help="mode de couleur, comme « Ausgabe » d'EPLAN : en couleur (défaut), noir et blanc (tout en noir "
+                        "sur blanc) ou en gris ; les images gardent leurs couleurs")
     x.set_defaults(fn=cmd_pdf)
 
     x = s.add_parser("api", help="servir l'API HTTP de lecture (FastAPI)")
