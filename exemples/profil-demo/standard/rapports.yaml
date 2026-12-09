@@ -294,7 +294,7 @@ formulaires:
     libelle: {fr: Plan de perçage, de: Bohrplan, en: Drilling plan}
     # Pro Panel : une page par pièce usinée (plaque de montage, porte, paroi), cotes depuis le coin bas gauche de la
     # pièce, comme le gabarit de perçage (Bohrbild) qu'EPLAN sort pour percer à la main ou contrôler la machine.
-    groupe: ligne.titre_piece
+    groupe: {fr: ligne.titres_piece.fr, de: ligne.titres_piece.de, en: ligne.titres_piece.en}
     # Une page dessinée par pièce (le plan de perçage coté, à l'échelle de la page), puis le tableau des usinages.
     dessin: plan_percage
     tri: [ligne.lieu, ligne.piece, ligne.numero]

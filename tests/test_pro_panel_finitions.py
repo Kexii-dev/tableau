@@ -616,3 +616,18 @@ def test_proposition_de_longueur_cable_verrouille(pr, session):
     session.commit()
     r = router(session, pr["face"])
     assert r.cables[0]["longueur_proposee"] == "verrouille" and "longueur" not in w1.proprietes
+
+
+def test_pages_du_plan_de_percage_nommees_dans_chaque_langue(pu, session):
+    """Essais des suites de la recette n° 7 : le nom des pages du plan de perçage (arbre, signets, sommaire d'un PDF
+    sorti dans une autre langue) suit la langue, comme leur contenu (« Tür T1 », pas « porte T1 »)."""
+    from tableau.db.depot_rapports import ajouter_rapport, generer
+    from tableau.db.traduction import langues_du_projet
+
+    r = ajouter_rapport(session, pu["projet"], "plan-percage", "900", structure="=A1&RAP")
+    porte = next(p for p in generer(session, r) if "T1" in p.nom["fr"])
+    assert "porte T1" in porte.nom["fr"]
+    if "de" in langues_du_projet(pu["projet"]):
+        assert "Tür T1" in porte.nom["de"] and "porte" not in porte.nom["de"]
+    if "en" in langues_du_projet(pu["projet"]):
+        assert "door T1" in porte.nom["en"]
