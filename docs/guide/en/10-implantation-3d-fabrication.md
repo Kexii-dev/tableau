@@ -76,13 +76,13 @@ schematic, "Go to" leads to its panel layout.
 **Line up without gaps.** Right-click a rail (or a device placed on it) › **Line up without gaps to the rail start** or
 **to the rail end** (also in **Edit › Align and distribute**): its devices and accessories close up against the chosen
 end, in their order, with no gap. Mounting clearances stay (between two neighbours, the larger of the two); an end stop
-keeps its place in the row. From the command line: `tableau implantation serrer PROFILE PROJECT R1 [--vers fin]`.
+keeps its place in the row. From the command line: `tableau implantation serrer PROFILE PROJECT R1` (`--vers fin`: to the end).
 
 **Update part dimensions.** When the part of a device changes size (library updated, part exchanged), the check
 "dimensions taken by default" reports it. **Edit › Update part dimensions** sets the selected devices, otherwise all
 those of the page, to the current dimensions of their part (right-click a device: that one only). On a rail, the device
 keeps its place along the rail; placed freely, it keeps its centre. A device placed with entered dimensions (part
-without dimensions) does not change. From the command line: `tableau implantation dimensions PROFILE PROJECT 31 [-- -K1]`.
+without dimensions) does not change. From the command line: `tableau implantation dimensions PROFILE PROJECT 31` (followed by `-- -K1` for a single device).
 
 The panel layout navigator also sets the **scale**, the **dimensions** and the **view** of the page.
 

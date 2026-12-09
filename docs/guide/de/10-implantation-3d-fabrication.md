@@ -83,14 +83,14 @@ seinem Symbol; vom Schaltplan aus führt «Gehe zu» zu seinem Aufbau.
 Schienenanfang aufreihen** oder **zum Schienenende aufreihen** (auch unter **Bearbeiten › Ausrichten und verteilen**):
 Betriebsmittel und Zubehör der Schiene rücken in ihrer Reihenfolge lückenlos an das gewählte Ende. Einbauabstände
 bleiben (zwischen zwei Nachbarn der grössere der beiden); ein Endhalter behält seinen Platz in der Reihe. Über die
-Befehlszeile: `tableau implantation serrer PROFIL PROJEKT R1 [--vers fin]`.
+Befehlszeile: `tableau implantation serrer PROFIL PROJEKT R1` (`--vers fin`: zum Ende).
 
 **Artikelabmessungen aktualisieren.** Ändern sich die Abmessungen des Artikels eines Betriebsmittels (Bibliothek
 aktualisiert, Artikel getauscht), meldet es die Prüfung «Abmessungen ersatzweise übernommen». **Bearbeiten ›
 Artikelabmessungen aktualisieren** setzt die ausgewählten Betriebsmittel, sonst alle der Seite, auf die aktuellen
 Abmessungen ihres Artikels (Rechtsklick auf ein Betriebsmittel: nur dieses). Auf einer Tragschiene behält es seinen Platz
 entlang der Schiene, frei platziert seine Mitte. Ein mit eingegebenen Abmessungen platziertes Betriebsmittel (Artikel
-ohne Abmessungen) bleibt unverändert. Über die Befehlszeile: `tableau implantation dimensions PROFIL PROJEKT 31 [-- -K1]`.
+ohne Abmessungen) bleibt unverändert. Über die Befehlszeile: `tableau implantation dimensions PROFIL PROJEKT 31` (gefolgt von `-- -K1` für ein einzelnes Betriebsmittel).
 
 Der Montageaufbau-Navigator stellt auch **Massstab**, **Bemassung** und **Ansicht** der Seite ein.
 

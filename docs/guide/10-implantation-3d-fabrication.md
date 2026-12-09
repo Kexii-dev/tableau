@@ -77,14 +77,14 @@ symbole ; depuis le schéma, « Aller à » mène à son implantation.
 rail** ou **vers la fin du rail** (aussi dans **Édition › Aligner et répartir**) : ses appareils et ses accessoires se
 serrent contre le bout choisi, dans leur ordre, sans trou. Les dégagements de montage restent (entre deux voisins, le
 plus grand des deux) ; une butée suit sa place dans la rangée. En ligne de commande :
-`tableau implantation serrer PROFIL PROJET R1 [--vers fin]`.
+`tableau implantation serrer PROFIL PROJET R1` (`--vers fin` : vers la fin).
 
 **Mettre à jour les dimensions.** Quand l'article d'un appareil change de cotes (bibliothèque mise à jour, article
 échangé), le contrôle « dimensions reprises par défaut » le signale. **Édition › Mettre à jour les dimensions** remet
 aux cotes actuelles de leur article les appareils sélectionnés, sinon tous ceux de la page (clic droit sur un appareil :
 lui seul). Sur un rail, l'appareil garde sa place le long du rail ; libre, il garde son centre. Un appareil posé aux
 dimensions saisies (article sans dimensions) ne change pas. En ligne de commande :
-`tableau implantation dimensions PROFIL PROJET 31 [-- -K1]`.
+`tableau implantation dimensions PROFIL PROJET 31` (suivi de `-- -K1` pour un seul appareil).
 
 Le navigateur d'implantation règle aussi l'**échelle**, les **cotes** et la **vue** de la page.
 
