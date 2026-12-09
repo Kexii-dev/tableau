@@ -3198,3 +3198,24 @@ aide.bornier.type-potentiel.-type: "Potenzialtyp; indefini: der der Kategorie"
 aide.bornier.type-potentiel.-niveau: "Etage der Klemme (standardmässig alle Etagen)"
 aide.liaisons.modifier.-section_alternative: "alternativer Querschnitt / Durchmesser: 14 AWG, 250 kcmil (leer: gelöscht)"
 aide.liaisons.definir.-section_alternative: "alternativer Querschnitt / Durchmesser: 14 AWG, 250 kcmil"
+refus.borniers.trier.critere: 'unbekanntes Sortierkriterium: {critere} (erwartet: {liste})'
+refus.borniers.decaler.ecart: 'Verschiebung: eine ganze Zahl ungleich null'
+refus.borniers.decaler.negatif: 'Verschiebung um {ecart}: die Bezeichnung {designation} würde negativ'
+refus.borniers.decaler.prise: 'Verschiebung abgelehnt: {designation} würde zu {nouvelle}, das bereits eine andere Klemme von {repere} trägt'
+refus.fiches.trier_broches: '{nom} ist kein Steckerkontakt von {repere}'
+refus.fiches.deplacer_broche: 'Position ausserhalb des Steckers: 1 bis {n}'
+refus.reperes.nouveau_repere: '{repere}: Kennbuchstabe unbekannt, kein neues BMK vorzuschlagen'
+cli.bornier.trier.fait: '{repere} sortiert: {liste}'
+cli.appareil.nouveau_repere.propose: 'neues BMK für {a} vorgeschlagen: {n}'
+cli.appareil.nouveau_repere.renomme: '{a} umbenannt in {n}'
+bibliotheque.symbole.ports_superposes: 'Anschlüsse {liste} an derselben Stelle ({x}, {y})'
+aide.bornier.trier: "Klemmen sortieren: numerique (numerisch), alphanumerique (alphanumerisch) oder page (seitenorientiert)"
+aide.bornier.trier.-bornes: "nur diese Klemmen, zwischen ihren Plätzen: 1-4,7"
+aide.bornier.decaler: "Bezeichnungen einer Klemme und aller folgenden verschieben"
+aide.bornier.decaler.-ecart: "Verschiebung (negativ: nach unten)"
+aide.bornier.decaler.-bornes: "gewählte Klemmen: die Verschiebung beginnt bei der ersten (Standard: erste der Klemmleiste)"
+aide.fiche.trier: "Steckerkontakte sortieren: numerique (numerisch), alphanumerique (alphanumerisch) oder page (seitenorientiert)"
+aide.fiche.deplacer: "einen Steckerkontakt im Stecker verschieben"
+aide.fiche.deplacer.-type: "Kontakttyp, wenn die Bezeichnung zwei trägt"
+aide.appareil.nouveau-repere: "neues BMK ermitteln: nächster freier Zähler seines Kennbuchstabens"
+aide.appareil.nouveau-repere.-renommer: "das Betriebsmittel erhält das vorgeschlagene BMK"

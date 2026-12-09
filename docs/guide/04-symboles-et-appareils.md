@@ -104,7 +104,10 @@ Le clic droit sur le symbole donne le reste :
 
 - « Propriétés… » : le panneau Propriétés (repère, type, article, renvois) ;
 - « Propriétés de l'appareil… » : libellé, structure, propriétés libres, article ;
-- « Renommer le repère… » (<kbd>F2</kbd>) : refusé si le repère est déjà pris ;
+- « Renommer le repère… » (<kbd>F2</kbd>) : refusé si le repère est déjà pris ; le bouton « Trouver un nouveau
+  repère » du champ (Ctrl+N d'EPLAN, raccourci réservé par les navigateurs) y met le prochain numéro libre de sa
+  lettre dans sa structure (`-K1` → `-K4` si `-K2` et `-K3` existent) ; en ligne de commande
+  `tableau appareil nouveau-repere demo P1 -- -K1` (`--renommer` pour l'appliquer) ;
 - « Changer d'article… » ;
 - « Remplacer le symbole… » : un autre symbole de la même fonction (« Symbol austauschen ») ;
 - « Variante » : A à H, selon ce que le symbole admet ;

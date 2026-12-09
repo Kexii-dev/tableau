@@ -3198,3 +3198,24 @@ aide.bornier.type-potentiel.-type: "potential type; indefini: the category's"
 aide.bornier.type-potentiel.-niveau: "level of the terminal (all levels by default)"
 aide.liaisons.modifier.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil (empty: cleared)"
 aide.liaisons.definir.-section_alternative: "alternative cross-section / diameter: 14 AWG, 250 kcmil"
+refus.borniers.trier.critere: 'unknown sort criterion: {critere} (expected: {liste})'
+refus.borniers.decaler.ecart: 'shift: a non-zero whole number'
+refus.borniers.decaler.negatif: 'shift by {ecart}: designation {designation} would become negative'
+refus.borniers.decaler.prise: 'shift refused: {designation} would become {nouvelle}, already held by another terminal of {repere}'
+refus.fiches.trier_broches: '{nom} is not a pin of {repere}'
+refus.fiches.deplacer_broche: 'position outside the plug: 1 to {n}'
+refus.reperes.nouveau_repere: '{repere}: unknown identifying letter, no new device tag to suggest'
+cli.bornier.trier.fait: '{repere} sorted: {liste}'
+cli.appareil.nouveau_repere.propose: 'new device tag suggested for {a}: {n}'
+cli.appareil.nouveau_repere.renomme: '{a} renamed {n}'
+bibliotheque.symbole.ports_superposes: 'ports {liste} at the same place ({x}, {y})'
+aide.bornier.trier: "sort terminals: numerique (numeric), alphanumerique (alphanumeric) or page (page-based)"
+aide.bornier.trier.-bornes: "only these terminals, between their places: 1-4,7"
+aide.bornier.decaler: "shift the designations of a terminal and of all following ones"
+aide.bornier.decaler.-ecart: "offset (negative: downwards)"
+aide.bornier.decaler.-bornes: "chosen terminals: the shift starts at the first (default: the first of the strip)"
+aide.fiche.trier: "sort pins: numerique (numeric), alphanumerique (alphanumeric) or page (page-based)"
+aide.fiche.deplacer: "move a pin within its plug"
+aide.fiche.deplacer.-type: "pin type when the designation holds two"
+aide.appareil.nouveau-repere: "find new device tag: next free counter of its letter"
+aide.appareil.nouveau-repere.-renommer: "the device takes the suggested tag"

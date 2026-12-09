@@ -103,7 +103,10 @@ Right-clicking the symbol gives the rest:
 
 - "Properties…": the Properties panel (device tag, type, part, cross-references);
 - "Device properties…": label, structure, user-defined properties, part;
-- "Rename device tag…" (<kbd>F2</kbd>): refused if the device tag is already taken;
+- "Rename device tag…" (<kbd>F2</kbd>): refused if the device tag is already taken; the field's "Find new device tag"
+  button (Ctrl+N in EPLAN, reserved by browsers) puts in the next free counter of its letter in its structure (`-K1` →
+  `-K4` if `-K2` and `-K3` exist); command line `tableau appareil nouveau-repere demo P1 -- -K1` (`--renommer`
+  applies it);
 - "Change part…";
 - "Exchange symbol…": another symbol of the same function (EPLAN's "Exchange symbol");
 - "Variant": A to H, depending on what the symbol allows;

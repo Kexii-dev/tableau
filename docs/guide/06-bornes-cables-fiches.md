@@ -61,9 +61,20 @@ Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
   `1-12`, `A1-A8`). Avec des bornes cochées, seules elles sont renumérotées. « + bornes » accepte le même motif pour
   créer une borne par désignation.
 
+- **Trier** (« Sortieren » d'EPLAN) : « Trier… » remet les bornes dans l'ordre d'un critère, sans changer leurs
+  désignations. *Numérique* : seules les bornes dont la désignation commence par un chiffre changent de place
+  (`4, 12, A2, PE, 1` → `1, 4, A2, PE, 12`) ; *alphanumérique* : les nombres d'abord, puis les textes
+  (`1, 4, 12, A2, PE`) ; *selon la page* : l'ordre du schéma (page, puis de haut en bas et de gauche à droite), les
+  bornes non placées d'abord. Avec des bornes cochées, seules elles sont triées, entre les places qu'elles occupent.
+  Une borne à étages reste d'un bloc, ses accessoires la suivent.
+- **Décaler** (« Verschieben » d'EPLAN) : « Décaler… » ajoute un écart (négatif : retire) au numéro de la première
+  borne cochée (ou de celle du clic droit) et de toutes les suivantes jusqu'au bout du bornier : un trou s'ouvre ou
+  se referme dans la numérotation (`X07` → `X09` ; `PE` ne change pas). Refusé si un numéro devient négatif ou
+  rejoint celui d'une autre borne. L'ordre des bornes ne change pas.
+
 En ligne de commande : `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, `type-potentiel`
 (un étage avec `--niveau`), `tableau bornier modifier --type-potentiel`, et les options
-`--schema`, `--prefixe`, `--pas`, `--garder-terre` de `tableau bornier numeroter` (voir
+`--schema`, `--prefixe`, `--pas`, `--garder-terre` de `tableau bornier numeroter`, `tableau bornier trier` et `tableau bornier decaler` (voir
 [Ligne de commande](17-ligne-de-commande.md)).
 
 ### Textes des bornes sur le schéma
@@ -129,7 +140,9 @@ traversante (le potentiel passe, comme une borne). Les broches viennent de l'art
 
 Clic droit › « Ouvrir la fiche » : la liste des broches avec le côté extérieur, le côté intérieur, le conducteur du
 câble et le potentiel. « Apparier… » associe une fiche mâle à une fiche femelle d'un autre repère ;
-« Enficher… » enfiche la fiche d'un câble confectionné dans une embase.
+« Enficher… » enfiche la fiche d'un câble confectionné dans une embase. « Trier… » remet les broches dans l'ordre
+numérique, alphanumérique ou selon la page, comme pour les bornes. En ligne de commande :
+`tableau fiche trier` et `tableau fiche deplacer` (une broche à un rang donné).
 
 **Fenêtre › Navigateurs › Navigateur de fiches** les liste toutes.
 

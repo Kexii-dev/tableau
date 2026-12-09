@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : bornes et fiches
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅ ; lot V6-1 : E-08-082, E-08-084 et E-08-107 passées à ✅.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 52 | 35 | 17 | 20 | 0 | 0 | 4 | 48 | 124 |
+| 55 | 32 | 17 | 20 | 0 | 0 | 4 | 45 | 124 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -52,19 +52,19 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-08-077 | Vue orientée points de connexion | absent | ❌ | C | aucune |
 | E-08-078 | « Contrôler le bornier » | partiel | ◐ | C | contrôles en ligne et `projet controler` ; pas de commande limitée au bornier |
 | E-08-079 | Hauteur des lignes de l'éditeur | absent | ❌ | C | confort d'affichage absent |
-| E-08-082 | Trier les bornes (critères) | partiel | ◐ | C | renuméroter dans l'ordre ; pas de tri numérique / alphanumérique / par désignation |
 | E-08-083 | Ordre « scinder puis trier » | absent | ❌ | C | dépend de E-08-082 |
-| E-08-084 | Déplacer avec un écart | partiel | ◐ | C | déplacement d'une position (`deplacer_borne`) ; pas de « de combien » |
 | E-08-089 | Sortie par point de connexion dans les plans | partiel | ◐ | C | colonnes extérieur / intérieur par étage (exports/contexte.py) |
 | E-08-090 | Ponts à étrier dans les plans par point | partiel | ◐ | C | colonne `ponts` (type et borne visée) |
 | E-08-091 | Point de connexion direct | absent | ❌ | C | aucun |
 | E-08-100 | Renvoi vers la contrepartie de la fiche | partiel | ◐ | C | appariement montré au plan de fiche (« -X2 = -X3 ») ; pas de propriété de renvoi affichée |
 | E-08-103 | Onglet de la définition de fiche | partiel | ◐ | C | formulaire de plan propre à la fiche absent |
-| E-08-107 | Trier les broches | partiel | ◐ | C | pas de tri ni de glisser-déposer des broches trouvé |
 | E-08-108 | Numéroter les broches | absent | ❌ | C | seul `numeroter_bornes` existe (db/depot_borniers.py) |
 
 ## Présents (✅)
 
+- E-08-082 : Trier les bornes (critères) (lot V6-1 : `trier_bornes` : numérique (désignations à chiffre en tête remises en ordre à leurs places), alphanumérique, selon la page (ordre de lecture, non placées d'abord) ; bornes cochées triées entre leurs places ; borne à étages d'un bloc ; bouton « Trier… » et clic droit de la fenêtre de bornier, `POST /appareils/{id}/bornes/trier`, `tableau bornier trier`. Non repris : tri par câbles extérieurs et par ponts ; « supprimer le tri » sans objet (pas de position d'appareil ni de code de tri, E-08-035))
+- E-08-084 : Déplacer avec un écart (lot V6-1 : `decaler_bornes` : la partie numérique finale de la première borne choisie et de toutes les suivantes avance ou recule de l'écart (`X07` → `X09`, zéros gardés), refus si négative ou déjà portée ; bouton « Décaler… » et clic droit, `POST /appareils/{id}/bornes/decaler`, `tableau bornier decaler`)
+- E-08-107 : Trier les broches (lot V6-1 : `trier_broches` (mêmes critères que les bornes) et `deplacer_broche` (rang donné) ; bouton « Trier… » de la fenêtre de fiche, `POST /appareils/{id}/broches/trier`, `POST /broches/{id}/deplacer`, `tableau fiche trier`, `tableau fiche deplacer` ; pas de flèches ni de glisser-déposer dans la fenêtre de fiche)
 - E-08-006 : Catégorie de borne (passage, sectionnable, diode…) lue par les rapports (propriété `categorie` des étages (passage, sectionnable, commutation, diode, fusible, terre, neutre, potentiel, capteur), tirée de l'article sinon saisie ; colonne de l'éditeur, champ `categorie` des collections `bornes`/`rangee`, comptes de `borniers` (db/depot_borniers.py `categorie_de`))
 - E-08-007 : Type de potentiel par borne et par étage (lot V5-1 : `type_potentiel` par étage, défaut tiré de la catégorie, type commun ou « indéfini », rôle donné au potentiel sans rôle, contrôle `borne.type_potentiel` (db/depot_borniers.py))
 - E-08-023 : Créer plusieurs bornes d'après un motif de numérotation (« + bornes » avec un motif (`L1;L2;N;PE`, `1-12`, `A1-A8`) : une borne par désignation (`ajouter_bornes(motif=)`, `--motif`, champ de l'éditeur))
