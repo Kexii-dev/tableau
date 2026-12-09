@@ -802,6 +802,7 @@ def lignes(session: Session, projet, filtre: dict[str, str], langue: str | None 
     from tableau.db.depot_3d import _nom_page
     from tableau.db.depot_implantation import pages_implantation
     from tableau.db.projets import dans_structure
+    from tableau.db.traduction import langues_du_projet
 
     vus: set = set()
     sortie: list[dict[str, Any]] = []
@@ -812,10 +813,15 @@ def lignes(session: Session, projet, filtre: dict[str, str], langue: str | None 
         r = calculer(session, page)
         lieu = page.lieu.texte if page.lieu else None
         for pc in r.pieces:
+            # titre dans chaque langue du projet : le nom des pages du plan de perçage (arbre, signets, sommaire) suit
+            # la langue d'affichage ou de sortie du PDF (`groupe` par langue du formulaire)
+            titres = {l: f"{lieu or ''} {pc.nom().texte(l)} ({pc.largeur:g} × {pc.hauteur:g} mm)".strip()
+                      for l in dict.fromkeys([*(langues_du_projet(projet) if projet is not None else []), langue or "fr"])}
             nom = pc.nom().texte(langue)
-            titre = f"{lieu or ''} {nom} ({pc.largeur:g} × {pc.hauteur:g} mm)".strip()
+            titre = titres[langue or "fr"]
             for u in pc.usinages:
                 sortie.append({**u.en_donnees(), "lieu": lieu, "piece": pc.code, "nom_piece": nom, "titre_piece": titre,
+                               "titres_piece": titres,
                                "page_lieu": str(page.id),
                                "type_piece": pc.type, "largeur_piece": pc.largeur, "hauteur_piece": pc.hauteur,
                                "page": _nom_page(pc.page), "libelle": u.decrire().texte(langue),
