@@ -337,12 +337,12 @@ Schéma : `Formulaire` ; exemple : [`standard/rapports.yaml`](../../exemples/pro
 | `code`, `type`, `libelle` | `type` = source des données, comme pour les gabarits d'export : `nomenclature`, `schema` ou `projet` |
 | `usage` | `rapport` (défaut) ou `garde` : formulaire d'une **page de garde** (Deckblatt), sans tableau |
 | `source` | rapport : collection écrite, une ligne par élément (`ligne` dans les expressions) |
-| `titre` | expression du nom des pages (racines et `groupe`) ; à défaut le libellé, suivi du groupe |
+| `titre` | expression du nom des pages (racines et `groupe`), ou une expression par langue (`{fr: …, de: …}`) : calculée dans la langue de sortie du PDF, et dans chaque langue du projet pour les noms de page (arbre de l'éditeur, cartouche, signets) ; à défaut le libellé, suivi du groupe |
 | `cartouche` | gabarit de cartouche des pages ; à défaut le premier du standard |
 | `filtre`, `tri` | expression de filtre ; liste d'expressions de tri (ordre naturel : `X1:2` avant `X1:10`) |
-| `groupe` | expression : nouvelle page à chaque changement de valeur (un plan par bornier, par câble, par fiche, une liste d'entrées-sorties par carte d'automate) |
-| `entete` | champs d'en-tête de page : `libelle` (un texte, ou un texte par langue `{fr: Projet, de: Projekt}` écrit dans la langue de sortie), `valeur` (racines et `groupe`) ou `texte` |
-| `colonnes` | `entete` (un texte, ou un texte par langue `{fr: Page, de: Seite, en: Page}` écrit dans la langue de sortie, comme le PDF sorti dans une autre langue), `valeur` ou `texte`, `largeur` (relative), `alignement` (`gauche`, `centre`, `droite`), `lien` (`page` : la cellule porte un nom de page `=A1+S01/21` et y renvoie — cliquable dans le PDF navigable, saut de page dans l'éditeur ; `sommaire` et `liste-liaisons` du profil de démonstration) |
+| `groupe` | expression : nouvelle page à chaque changement de valeur (un plan par bornier, par câble, par fiche, une liste d'entrées-sorties par carte d'automate) ; une par langue quand le texte du groupe porte des mots (`liste-es` du profil de démonstration : « emplacement », « Steckplatz », « slot ») |
+| `entete` | champs d'en-tête de page : `libelle` (un texte, ou un texte par langue `{fr: Projet, de: Projekt}` écrit dans la langue de sortie), `valeur` (racines et `groupe` ; une expression, ou une par langue : `{fr: 'defaut(structure.filtre, "tout le projet")', de: '… "gesamtes Projekt")'}`) ou `texte` |
+| `colonnes` | `entete` (un texte, ou un texte par langue `{fr: Page, de: Seite, en: Page}` écrit dans la langue de sortie, comme le PDF sorti dans une autre langue), `valeur` (une expression, ou une par langue) ou `texte`, `largeur` (relative), `alignement` (`gauche`, `centre`, `droite`), `lien` (`page` : la cellule porte un nom de page `=A1+S01/21` et y renvoie — cliquable dans le PDF navigable, saut de page dans l'éditeur ; `sommaire` et `liste-liaisons` du profil de démonstration) |
 | `hauteur_ligne`, `taille_texte` | mm (5 et 2,5 par défaut) ; le nombre de lignes par page s'en déduit |
 | `logo` | page de garde : logo en SVG normalisé (même règle que la géométrie d'un symbole), en haut à droite |
 | `options` | options de la source (`regrouper` pour la nomenclature) |

@@ -336,7 +336,7 @@ const T = {
     taille_zone: "Largeur × hauteur de la zone interdite (mm) :",
     portee_zone: "Interdit :", portee_percage: "le perçage (usinages)", portee_placement: "le placement d'appareils (zone verrouillée)",
     a_poids_armoires: "Poids des armoires…", a_poids_armoire: "Poids de l'armoire…", poids_titre: "Poids des armoires",
-    poids_aide: "Somme de l'attribut poids des articles : appareils placés, armoire, plaque, profilés (au prorata de leur longueur) et accessoires de rail. Fils et câbles non comptés.",
+    poids_aide: "Somme des poids des articles : appareils placés, armoire, plaque, profilés (au prorata de leur longueur) et accessoires de rail. Fils et câbles non comptés.",
     pd_champ: "{l} : armoire {a} : {p} kg", pd_parts: "Appareils {ap} kg ; armoire, plaque et profilés {o} kg",
     pd_sans_valeur: "Sans poids : {l}", pd_ligne: "  {r} : {p} kg",
     a_bilan_thermique: "Conception thermique…", a_thermique_armoire: "Conception thermique…", a_simultaneite: "Facteur de simultanéité…",
@@ -724,7 +724,7 @@ const T = {
     etat_controles_ok: "Aucune erreur ni avertissement", etat_controles_titre: "Clic : ouvrir les contrôles", etat_lecture: "Lecture seule",
     etat_lecture_titre: "Projet en lecture seule : rien ne peut être modifié", etat_ecriture: "Écriture",
     etat_ecriture_titre: "Projet en écriture : chaque modification est enregistrée aussitôt", etat_verrouillee: "Verrouillée par {q}",
-    etat_enregistrement: "Enregistrement…", etat_non_enregistre: "Non enregistré", etat_enregistre: "Enregistré",
+    etat_enregistrement: "Enregistrement…", etat_non_enregistre: "Non enregistré", etat_refuse: "Écriture refusée", etat_refuse_titre: "rien n'a été modifié, le reste est enregistré", etat_enregistre: "Enregistré",
     etat_enregistre_titre: "Toutes les modifications sont enregistrées sur le serveur", etat_enregistre_le: " (dernière à {h})",
     type_page_rapport: "rapport", prop_repere: "Repère", prop_nom: "Nom", prop_type: "Type", prop_echelle: "Échelle", prop_formulaire: "Formulaire",
     prop_indice: "Indice de révision", prop_rang: "Position", prop_aucune_selection: "Cliquer un objet de la page pour voir ses propriétés.",
@@ -1095,7 +1095,7 @@ const T = {
     taille_zone: "Breite × Höhe der Sperrfläche (mm):",
     portee_zone: "Gesperrt:", portee_percage: "Bohrung (Bearbeitung)", portee_placement: "Platzierung von Betriebsmitteln (gesperrter Bereich)",
     a_poids_armoires: "Gewicht der Schaltschränke…", a_poids_armoire: "Gewicht des Schaltschranks…", poids_titre: "Gewicht der Schaltschränke",
-    poids_aide: "Summe des Attributs poids der Artikel: platzierte Betriebsmittel, Schaltschrank, Montageplatte, Profile (anteilig nach Länge) und Tragschienenzubehör. Drähte und Kabel nicht gezählt.",
+    poids_aide: "Summe der Artikelgewichte: platzierte Betriebsmittel, Schaltschrank, Montageplatte, Profile (anteilig nach Länge) und Tragschienenzubehör. Drähte und Kabel nicht gezählt.",
     pd_champ: "{l}: Schaltschrank {a}: {p} kg", pd_parts: "Betriebsmittel {ap} kg; Schaltschrank, Montageplatte und Profile {o} kg",
     pd_sans_valeur: "Ohne Gewicht: {l}", pd_ligne: "  {r}: {p} kg",
     a_bilan_thermique: "Thermische Auslegung…", a_thermique_armoire: "Thermische Auslegung…", a_simultaneite: "Gleichzeitigkeitsfaktor…",
@@ -1484,7 +1484,7 @@ const T = {
     etat_controles_titre: "Klick: Prüfungen öffnen", etat_lecture: "Nur lesen",
     etat_lecture_titre: "Projekt schreibgeschützt: nichts kann geändert werden", etat_ecriture: "Schreiben",
     etat_ecriture_titre: "Projekt beschreibbar: jede Änderung wird sofort gespeichert", etat_verrouillee: "Gesperrt von {q}",
-    etat_enregistrement: "Speichern…", etat_non_enregistre: "Nicht gespeichert", etat_enregistre: "Gespeichert",
+    etat_enregistrement: "Speichern…", etat_non_enregistre: "Nicht gespeichert", etat_refuse: "Schreiben abgelehnt", etat_refuse_titre: "nichts wurde geändert, alles andere ist gespeichert", etat_enregistre: "Gespeichert",
     etat_enregistre_titre: "Alle Änderungen sind auf dem Server gespeichert", etat_enregistre_le: " (zuletzt um {h})",
     type_page_rapport: "Auswertung", prop_repere: "BMK", prop_nom: "Name", prop_type: "Typ", prop_echelle: "Massstab", prop_formulaire: "Formular",
     prop_indice: "Revisionsindex", prop_rang: "Position", prop_aucune_selection: "Ein Objekt der Seite anklicken, um seine Eigenschaften zu sehen.",
@@ -1855,7 +1855,7 @@ const T = {
     taille_zone: "Width × height of the restricted area (mm):",
     portee_zone: "Forbidden:", portee_percage: "drilling (machining)", portee_placement: "placing devices (locked area)",
     a_poids_armoires: "Enclosure weights…", a_poids_armoire: "Enclosure weight…", poids_titre: "Enclosure weights",
-    poids_aide: "Sum of the poids attribute of the parts: placed devices, enclosure, mounting panel, profiles (in proportion to their length) and rail accessories. Wires and cables not counted.",
+    poids_aide: "Sum of the part weights: placed devices, enclosure, mounting panel, profiles (in proportion to their length) and rail accessories. Wires and cables not counted.",
     pd_champ: "{l}: enclosure {a}: {p} kg", pd_parts: "Devices {ap} kg; enclosure, mounting panel and profiles {o} kg",
     pd_sans_valeur: "Without weight: {l}", pd_ligne: "  {r}: {p} kg",
     a_bilan_thermique: "Thermal design…", a_thermique_armoire: "Thermal design…", a_simultaneite: "Simultaneity factor…",
@@ -2240,7 +2240,7 @@ const T = {
     etat_sans_constat: "No message", etat_controles: "{e} error(s), {a} warning(s)", etat_controles_ok: "No errors or warnings",
     etat_controles_titre: "Click: open the checks", etat_lecture: "Read-only", etat_lecture_titre: "Read-only project: nothing can be changed",
     etat_ecriture: "Editing", etat_ecriture_titre: "Project open for editing: every change is saved at once", etat_verrouillee: "Locked by {q}",
-    etat_enregistrement: "Saving…", etat_non_enregistre: "Not saved", etat_enregistre: "Saved",
+    etat_enregistrement: "Saving…", etat_non_enregistre: "Not saved", etat_refuse: "Write refused", etat_refuse_titre: "nothing was changed, everything else is saved", etat_enregistre: "Saved",
     etat_enregistre_titre: "All changes are saved on the server", etat_enregistre_le: " (last at {h})", type_page_rapport: "report",
     prop_repere: "DT", prop_nom: "Name", prop_type: "Type", prop_echelle: "Scale", prop_formulaire: "Form", prop_indice: "Revision index",
     prop_rang: "Position", prop_aucune_selection: "Click an object on the page to see its properties.",
@@ -3242,10 +3242,20 @@ async function api(chemin, options = {}) {
   try {
     const r = await appelApi(chemin, options);
     enregistrement.erreur = null;
+    enregistrement.refus = null;
     enregistrement.le = new Date();
     return r;
   } catch (e) {
-    enregistrement.erreur = e.message;
+    if (e.statut) {
+      // Le serveur a répondu (refus de droit, de verrou, de saisie, erreur) : la transaction est annulée, rien n'est en
+      // attente. La barre le dit un moment (« Écriture refusée »), puis revient à l'état réel : tout le reste est
+      // enregistré (recette n° 7). Seule une écriture restée sans réponse laisse « Non enregistré ».
+      clearTimeout(enregistrement.minuterie);
+      enregistrement.refus = e.message;
+      enregistrement.minuterie = setTimeout(() => { enregistrement.refus = null; afficherEnregistrement(); }, 6000);
+    } else {
+      enregistrement.erreur = e.message;
+    }
     throw e;
   } finally {
     enregistrement.enCours--;
@@ -13570,7 +13580,7 @@ function afficherCompteControles() {
 }
 
 // Enregistrement : chaque écriture part au serveur aussitôt (pas de fichier à enregistrer) ; la barre dit où on en est.
-const enregistrement = { enCours: 0, le: null, erreur: null };
+const enregistrement = { enCours: 0, le: null, erreur: null, refus: null, minuterie: null };
 
 function afficherEnregistrement() {
   const el = $("#etat-enregistrement");
@@ -13579,6 +13589,7 @@ function afficherEnregistrement() {
   if (etat.config && !etat.ecriture) { classe = "lecture"; nom = "lecture"; texte = t("etat_lecture"); bulleTexte = t("etat_lecture_titre"); }
   else if (verrou) { classe = "avert"; nom = "verrou"; texte = t("etat_verrouillee", { q: verrou.detenteur }); bulleTexte = t("aide_page_verrouillee"); }
   else if (enregistrement.enCours) { classe = "en-cours"; nom = "actualiser"; texte = t("etat_enregistrement"); bulleTexte = texte; }
+  else if (enregistrement.refus) { classe = "erreur"; nom = "erreur"; texte = t("etat_refuse"); bulleTexte = `${enregistrement.refus} — ${t("etat_refuse_titre")}`; }
   else if (enregistrement.erreur) { classe = "erreur"; nom = "erreur"; texte = t("etat_non_enregistre"); bulleTexte = enregistrement.erreur; }
   else {
     classe = "ok"; nom = "ok"; texte = t("etat_enregistre");

@@ -29,6 +29,7 @@ from tableau.db.depot_projets import moteur_projet
 from tableau.db.depot_schemas import cadre_gabarit, creer_page, nom_page, pages
 from tableau.db.projets import Projet
 from tableau.db.schemas import Page, Rapport
+from tableau.db.traduction import langues_du_projet
 from tableau.expressions import ErreurExpression, evaluer_valeur
 from tableau.standard.schema import Formulaire
 
@@ -197,6 +198,8 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
     collection = ctx.get(f.source)
     if collection is None:
         raise ErreurDepot(msg("refus.rapports.calculer", code=f.code, source=f.source, type=f.type))
+    langue = projet.langue_sortie
+    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     elements = []
     premiers: dict[str | None, Any] = {}
     """Groupe → premier élément de la collection qui y tombe (le dessin du groupe en part)."""
@@ -205,8 +208,9 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
         if f.filtre and not _valeur(f.filtre, None, c, f"{f.code}, filtre, élément {i}"):
             continue
         cles = tuple(_cle_naturelle(_valeur(t, None, c, f"{f.code}, tri")) for t in f.tri)
-        groupe = cellule(_valeur(f.groupe, None, c, f"{f.code}, groupe")) if f.groupe else None
-        lignes = [cellule(_valeur(col.valeur, col.texte, c, f"{f.code}, colonne {col.entete!r}")) for col in f.colonnes]
+        groupe = cellule(_valeur(_expression(f.groupe, langue, defaut), None, c, f"{f.code}, groupe")) if f.groupe else None
+        lignes = [cellule(_valeur(_expression(col.valeur, langue, defaut), col.texte, c, f"{f.code}, colonne {col.entete!r}"))
+                  for col in f.colonnes]
         elements.append((cles, groupe, lignes, reperes_element(e)))
         premiers.setdefault(groupe, e)
     if f.tri:
@@ -222,25 +226,32 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
 
     c = cadre_gabarit(projet, f.cartouche)
     par_page = capacite(f, c.y_cartouche - c.y0)
-    langue = projet.langue_sortie
-    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
     colonnes = [{"entete": _dans_la_langue(col.entete, langue, defaut), "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
                 for col in f.colonnes]
     contenus = []
     for groupe, lignes, reperes in groupes:
         cg = {**ctx, "groupe": groupe}
-        titre = cellule(_valeur(f.titre, None, cg, f"{f.code}, titre")) if f.titre else (
-            f"{libelle} {groupe}" if groupe else libelle)
-        entete = [[_dans_la_langue(ch.libelle, langue, defaut), cellule(_valeur(ch.valeur, ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))] for ch in f.entete]
+        titre = _titre(f, cg, groupe, langue, defaut, cellule)
+        noms = {langue: titre}
+        for autre in langues_du_projet(projet):
+            if autre not in noms:  # nom de la page dans l'arbre de l'éditeur, le cartouche et les signets de cette langue
+                g = groupe
+                if f.groupe and isinstance(f.groupe, Mapping) and groupe in premiers:
+                    g = cellule(_valeur(_expression(f.groupe, autre, defaut), None, {**ctx, "ligne": premiers[groupe]},
+                                        f"{f.code}, groupe"))
+                noms[autre] = _titre(f, {**ctx, "groupe": g}, g, autre, defaut, cellule)
+        entete = [[_dans_la_langue(ch.libelle, langue, defaut),
+                   cellule(_valeur(_expression(ch.valeur, langue, defaut), ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))]
+                  for ch in f.entete]
         morceaux = [(lignes[k:k + par_page], reperes[k:k + par_page]) for k in range(0, len(lignes), par_page)]
         if f.dessin and (svg := _dessin(session, f.dessin, premiers.get(groupe), langue)):
-            contenus.append({"formulaire": f.code, "titre": titre, "groupe": groupe, "entete": entete, "colonnes": colonnes,
-                             "lignes": [], "suite": [1, 1], "hauteur_ligne": f.hauteur_ligne,
+            contenus.append({"formulaire": f.code, "titre": titre, "noms": noms, "groupe": groupe, "entete": entete,
+                             "colonnes": colonnes, "lignes": [], "suite": [1, 1], "hauteur_ligne": f.hauteur_ligne,
                              "taille_texte": f.taille_texte, "dessin": svg})
         for k, (morceau, siens) in enumerate(morceaux, 1):
-            contenus.append({"formulaire": f.code, "titre": titre, "groupe": groupe, "entete": entete, "colonnes": colonnes,
-                             "lignes": morceau, "suite": [k, len(morceaux)], "hauteur_ligne": f.hauteur_ligne,
+            contenus.append({"formulaire": f.code, "titre": titre, "noms": noms, "groupe": groupe, "entete": entete,
+                             "colonnes": colonnes, "lignes": morceau, "suite": [k, len(morceaux)], "hauteur_ligne": f.hauteur_ligne,
                              "taille_texte": f.taille_texte, "reperes": siens})
     return contenus
 
@@ -282,8 +293,10 @@ def calculer_garde(session: Session, page: Page) -> dict[str, Any] | None:
     langue = projet.langue_sortie
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     libelle = f.libelle.get(langue) or f.libelle.get(defaut) or f.code
-    titre = cellule(_valeur(f.titre, None, ctx, f"{f.code}, titre")) if f.titre else libelle
-    champs = [[_dans_la_langue(ch.libelle, langue, defaut), cellule(_valeur(ch.valeur, ch.texte, ctx, f"{f.code}, champ {ch.libelle!r}"))] for ch in f.entete]
+    titre = cellule(_valeur(_expression(f.titre, langue, defaut), None, ctx, f"{f.code}, titre")) if f.titre else libelle
+    champs = [[_dans_la_langue(ch.libelle, langue, defaut),
+               cellule(_valeur(_expression(ch.valeur, langue, defaut), ch.texte, ctx, f"{f.code}, champ {ch.libelle!r}"))]
+              for ch in f.entete]
     return {"formulaire": f.code, "titre": titre, "champs": champs, "logo": f.logo,
             "hauteur_ligne": f.hauteur_ligne, "taille_texte": f.taille_texte}
 
@@ -292,6 +305,22 @@ def _dans_la_langue(texte: str | dict[str, str], langue: str, defaut: str) -> st
     """Texte d'un formulaire (en-tête de colonne, libellé d'un champ) : tel quel, ou dans la langue de sortie s'il est
     donné par langue (à défaut la langue par défaut du standard, puis la première)."""
     return texte if isinstance(texte, str) else dans_les_langues(texte, langue, defaut)
+
+
+def _expression(expr: str | dict[str, str] | None, langue: str, defaut: str) -> str | None:
+    """Expression d'un formulaire (titre, groupe, valeur d'un champ ou d'une colonne) : une seule, ou une par langue
+    (`{fr: 'joindre(" ", "emplacement", …)', de: '… "Steckplatz" …'}`), prise dans la langue de sortie comme les
+    autres textes multilingues (à défaut la langue par défaut du standard, puis la première)."""
+    return expr if expr is None or isinstance(expr, str) else (dans_les_langues(expr, langue, defaut) or None)
+
+
+def _titre(f: Formulaire, cg: Mapping[str, Any], groupe: Any, langue: str, defaut: str, cellule) -> str:
+    """Nom d'une page de rapport dans une langue : le titre calculé par le formulaire, à défaut son libellé suivi du
+    groupe."""
+    if f.titre:
+        return cellule(_valeur(_expression(f.titre, langue, defaut), None, cg, f"{f.code}, titre"))
+    libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
+    return f"{libelle} {groupe}" if groupe else libelle
 
 
 def generer(session: Session, rapport: Rapport) -> list[Page]:
@@ -314,18 +343,12 @@ def generer(session: Session, rapport: Rapport) -> list[Page]:
 
 
 def _noms_page(projet: Projet, f: Formulaire, contenu: dict[str, Any]) -> dict[str, str]:
-    """Nom d'une page de rapport : le titre généré ; sans titre calculé par le formulaire, le libellé du formulaire
-    (et le groupe) dans chaque langue du projet, pour que le cartouche, les signets et le sommaire d'un PDF sorti dans
-    une autre langue (« PDF-Ausgabesprache ») nomment la page dans cette langue."""
-    from tableau.db.traduction import langues_du_projet
-
+    """Nom d'une page de rapport dans chaque langue du projet (`noms` calculés par `calculer` : titre du formulaire,
+    ou libellé et groupe, une expression par langue admise), pour que l'arbre de l'éditeur, le cartouche, les signets
+    et le sommaire d'un PDF sorti dans une autre langue (« PDF-Ausgabesprache ») nomment la page dans cette langue."""
     noms = {projet.langue: contenu["titre"]}
-    if f.titre is None:
-        defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
-        groupe = contenu.get("groupe")
-        for langue in langues_du_projet(projet):
-            libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
-            noms.setdefault(langue, f"{libelle} {groupe}" if groupe else libelle)
+    for langue, nom in (contenu.pop("noms", None) or {}).items():
+        noms.setdefault(langue, nom)
     return noms
 
 

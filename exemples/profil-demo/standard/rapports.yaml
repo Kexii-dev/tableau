@@ -18,7 +18,7 @@ formulaires:
     options: {regrouper: true}
     entete:
       - {libelle: {fr: 'Projet', de: 'Projekt', en: 'Project'}, valeur: 'joindre(" ", projet.code, projet.titre)'}
-      - {libelle: {fr: 'Structure', de: 'Struktur', en: 'Structure'}, valeur: 'defaut(structure.filtre, "tout le projet")'}
+      - {libelle: {fr: 'Structure', de: 'Struktur', en: 'Structure'}, valeur: {fr: 'defaut(structure.filtre, "tout le projet")', de: 'defaut(structure.filtre, "gesamtes Projekt")', en: 'defaut(structure.filtre, "entire project")'}}
     colonnes:
       - {entete: {fr: 'Repère', de: 'BMK', en: 'Device tag'}, valeur: ligne.reperes, largeur: 4}
       - {entete: {fr: 'Qté', de: 'Menge', en: 'Qty'}, valeur: ligne.quantite, largeur: 1, alignement: droite}
@@ -121,8 +121,14 @@ formulaires:
     libelle: {fr: Liste des entrées-sorties, de: SPS-Übersicht, en: I/O list}
     # Une page par carte d'automate (vue d'ensemble automate d'EPLAN).
     # Une page par carte, titrée par sa place dans l'automate (station, châssis.emplacement).
-    groupe: 'joindre(" · ", joindre(" ", ligne.carte, ligne.reference), ligne.station,
-                     joindre(" ", "emplacement", joindre(".", ligne.chassis, ligne.emplacement)) if ligne.emplacement else "")'
+    # Une expression par langue : le mot « emplacement » du titre suit la langue de sortie (Steckplatz, slot).
+    groupe:
+      fr: 'joindre(" · ", joindre(" ", ligne.carte, ligne.reference), ligne.station,
+               joindre(" ", "emplacement", joindre(".", ligne.chassis, ligne.emplacement)) if ligne.emplacement else "")'
+      de: 'joindre(" · ", joindre(" ", ligne.carte, ligne.reference), ligne.station,
+               joindre(" ", "Steckplatz", joindre(".", ligne.chassis, ligne.emplacement)) if ligne.emplacement else "")'
+      en: 'joindre(" · ", joindre(" ", ligne.carte, ligne.reference), ligne.station,
+               joindre(" ", "slot", joindre(".", ligne.chassis, ligne.emplacement)) if ligne.emplacement else "")'
     entete:
       - {libelle: {fr: 'Carte', de: 'Baugruppe', en: 'Card'}, valeur: groupe}
     colonnes:
@@ -192,7 +198,7 @@ formulaires:
       - {entete: {fr: 'Largeur', de: 'Breite', en: 'Width'}, valeur: ligne.largeur, largeur: 1.2, alignement: droite}
       - {entete: {fr: 'Hauteur', de: 'Höhe', en: 'Height'}, valeur: ligne.hauteur, largeur: 1.2, alignement: droite}
       - {entete: {fr: 'Rail', de: 'Tragschiene', en: 'Mounting rail'}, valeur: ligne.rail, largeur: 1, alignement: centre}
-      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: 'ligne.page if ligne.place else "non placé"', largeur: 3}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: {fr: 'ligne.page if ligne.place else "non placé"', de: 'ligne.page if ligne.place else "nicht platziert"', en: 'ligne.page if ligne.place else "not placed"'}, largeur: 3}
       - {entete: {fr: 'X', de: 'X', en: 'X'}, valeur: ligne.x, largeur: 1, alignement: droite}
       - {entete: {fr: 'Y', de: 'Y', en: 'Y'}, valeur: ligne.y, largeur: 1, alignement: droite}
 
@@ -315,7 +321,7 @@ formulaires:
       - {libelle: {fr: 'Organisation', de: 'Firma', en: 'Company'}, valeur: profil.organisation}
       - {libelle: {fr: 'Client', de: 'Kunde', en: 'Customer'}, valeur: 'defaut(projet.proprietes.client, "-")'}
       - {libelle: {fr: 'Affaire', de: 'Auftrag', en: 'Job'}, valeur: 'defaut(projet.proprietes.affaire, "-")'}
-      - {libelle: {fr: 'Structure', de: 'Struktur', en: 'Structure'}, valeur: 'defaut(structure.filtre, "tout le projet")'}
+      - {libelle: {fr: 'Structure', de: 'Struktur', en: 'Structure'}, valeur: {fr: 'defaut(structure.filtre, "tout le projet")', de: 'defaut(structure.filtre, "gesamtes Projekt")', en: 'defaut(structure.filtre, "entire project")'}}
       - {libelle: {fr: 'Pages', de: 'Seiten', en: 'Pages'}, valeur: 'longueur(pages)'}
       - {libelle: {fr: 'Indice', de: 'Index', en: 'Revision'}, valeur: 'defaut(revision.affichage, "-")'}
       - {libelle: {fr: 'Établi', de: 'Erstellt', en: 'Drawn'}, valeur: 'defaut(revision.visas.etabli.par, "-")'}

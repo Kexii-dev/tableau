@@ -68,9 +68,10 @@ Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
   bornes non placées d'abord. Avec des bornes cochées, seules elles sont triées, entre les places qu'elles occupent.
   Une borne à étages reste d'un bloc, ses accessoires la suivent.
 - **Décaler** (« Verschieben » d'EPLAN) : « Décaler… » ajoute un écart (négatif : retire) au numéro de la première
-  borne cochée (ou de celle du clic droit) et de toutes les suivantes jusqu'au bout du bornier : un trou s'ouvre ou
-  se referme dans la numérotation (`X07` → `X09` ; `PE` ne change pas). Refusé si un numéro devient négatif ou
-  rejoint celui d'une autre borne. L'ordre des bornes ne change pas.
+  borne cochée (ou de celle du clic droit) et de toutes les suivantes jusqu'au bout du bornier, dans l'ordre affiché :
+  un trou s'ouvre ou se referme dans la numérotation (`X07` → `X09` ; `PE` ne change pas). Après un tri, une borne
+  placée plus haut dont le numéro est atteint (18 en tête, quand 17 devient 18) est poussée elle aussi. Refusé si un
+  numéro devient négatif ou, en reculant, rejoint celui d'une autre borne. L'ordre des bornes ne change pas.
 - **Contrôler le bornier** (« Klemmleiste prüfen » d'EPLAN) : le bouton de la fenêtre du bornier, ou le clic droit sur
   le bornier dans le navigateur d'appareils, ouvre les contrôles limités aux messages du bornier et de ses bornes
   (« Portée : -X1 » ; « Tout le projet » rend la liste entière). En ligne de commande :
