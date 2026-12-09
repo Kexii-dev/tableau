@@ -5,8 +5,11 @@
   bibliothèque (code, nom, définition, représentation, fichier, nature `editeur` | `surcharge` | `fichier` | `base`,
   aperçu : cadre et dessin réécrit par la liste blanche) ;
 - `GET /profils/{code}/editeur-symboles/symboles/{symbole}` : un symbole tel qu'il s'écrit (forme YAML), son dessin lu
-  en formes (`tableau.bibliotheque.dessin_symbole`), son fichier, sa nature, ses variantes admises ;
-- `POST /profils/{code}/editeur-symboles/valider` : le symbole saisi (`symbole`, `dessin`) contrôlé comme au
+  en formes (`tableau.bibliotheque.dessin_symbole`), le dessin propre à chacune de ses variantes (`dessins` : lettre →
+  formes et cadre) et son image des contacts (`image_contacts`) lus de même, son fichier, sa nature, ses variantes
+  admises ;
+- `POST /profils/{code}/editeur-symboles/valider` : le symbole saisi (`symbole`, `dessin`, `dessins`,
+  `image_contacts`) contrôlé comme au
   chargement (schéma, puis contrôles de la bibliothèque avec le reste du profil), sans rien écrire ; sa géométrie SVG
   et sa forme YAML ;
 - `POST /profils/{code}/editeur-symboles/symboles` (écriture, droit `bibliotheque.ecrire`) : écrit le symbole dans
@@ -98,13 +101,16 @@ def installer(app: FastAPI, L, E) -> None:
         else:
             lu = _symbole_base(en_base)
         forme = symbole_yaml(lu)
-        return {"code": symbole, "symbole": forme, "dessin": lire_dessin(lu.geometrie), "fichier": fichier,
+        return {"code": symbole, "symbole": forme, "dessin": lire_dessin(lu.geometrie),
+                "dessins": {lettre: lire_dessin(d) for lettre, d in sorted((lu.dessins or {}).items())},
+                "image_contacts": lire_dessin(lu.image_contacts) if lu.image_contacts else None, "fichier": fichier,
                 "nature": nature, "original": original, "admises": list(variantes_admises(lu.variantes)),
                 "enregistrement": "surcharge" if nature in ("fichier", "surcharge") else "editeur"}
 
     @app.post("/profils/{code}/editeur-symboles/valider")
     def valider(code: str, s: L, corps: dict[str, Any] = Body()) -> dict[str, Any]:
-        """Symbole saisi (`symbole` en forme YAML, `dessin` : formes et cadre) contrôlé sans rien écrire : erreurs du
+        """Symbole saisi (`symbole` en forme YAML, `dessin` : formes et cadre ; `dessins` : ceux du dessin propre à une
+        variante, par lettre ; `image_contacts` : ceux de l'image des contacts) contrôlé sans rien écrire : erreurs du
         schéma et du dessin, puis contrôles de la bibliothèque avec le reste du profil ; géométrie et forme YAML."""
         from tableau.bibliotheque.controle import verifier_bibliotheque
         from tableau.bibliotheque.dessin_symbole import symbole_yaml
@@ -115,7 +121,7 @@ def installer(app: FastAPI, L, E) -> None:
 
         p = _profil(s, code)
         try:
-            sy = construire(corps.get("symbole") or {}, corps.get("dessin"))
+            sy = construire(corps.get("symbole") or {}, corps.get("dessin"), corps.get("dessins"), corps.get("image_contacts"))
         except ErreurDepot as exc:
             return {"valide": False, "erreurs": [texte_erreur(exc)], "avertissements": [], "yaml": None, "geometrie": None}
         erreurs: list[str] = []
@@ -138,14 +144,16 @@ def installer(app: FastAPI, L, E) -> None:
     def enregistrer(code: str, s: E, corps: dict[str, Any] = Body()) -> dict[str, Any]:
         """Écrit le symbole dans `bibliotheque/symboles/editeur.yaml` du profil et recharge la bibliothèque. Corps :
         `symbole` (forme YAML), `dessin` (`formes`, `boite` : sa géométrie est écrite ici ; absent : `geometrie` du
-        symbole), `remplacer`. 409 (`existe`) : déjà dans le fichier ou défini dans un autre, à confirmer ; 422 :
+        symbole), `dessins` (lettre de variante → `formes`, `boite` : dessin propre à la variante ; `null` le retire),
+        `image_contacts` (`formes`, `boite`), `remplacer`. 409 (`existe`) : déjà dans le fichier ou défini dans un autre, à confirmer ; 422 :
         refus (profil en lecture seule, symbole invalide, rechargement refusé)."""
         from tableau.api_schemas import _ecrit_profil
         from tableau.db.depot_symboles import ecrire_symbole
 
         p = _profil(s, code)
         symbole = corps.get("symbole") or {}
-        r = ecrire_symbole(s, p, symbole, corps.get("dessin"), bool(corps.get("remplacer")))
+        r = ecrire_symbole(s, p, symbole, corps.get("dessin"), bool(corps.get("remplacer")), corps.get("dessins"),
+                           corps.get("image_contacts"))
         return {"code": symbole.get("code"), "action": r.action, **_ecrit_profil(r)}
 
     @app.post("/profils/{code}/editeur-symboles/supprimer")

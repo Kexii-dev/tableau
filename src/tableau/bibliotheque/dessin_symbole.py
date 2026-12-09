@@ -10,12 +10,17 @@ Formes (coordonnées en mm, repère du symbole : origine au point d'insertion, y
 - `ligne` : `x1`, `y1`, `x2`, `y2` → `<line>` ;
 - `rectangle` : `x`, `y`, `l`, `h` → `<rect>` ;
 - `cercle` : `cx`, `cy`, `r` → `<circle>` ;
+- `ellipse` : `cx`, `cy`, `rx`, `ry` (axes horizontal et vertical) → `<ellipse>` ;
 - `arc` : `cx`, `cy`, `r`, `a1`, `a2` (degrés, de `a1` à `a2` dans le sens des aiguilles d'une montre à l'écran) →
   `<path d="M… A…">` ;
 - `polyligne` : `points` (`[[x, y], …]`), `ferme` → `<polyline>` ou `<polygon>` ;
+- `courbe` : courbe libre de Bézier — `depart` (`[x, y]`), `segments` (chacun une liste de points dont le dernier est
+  le bout du segment : `[[x, y]]` droit, `[[x1, y1], [x, y]]` quadratique, `[[x1, y1], [x2, y2], [x, y]]` cubique),
+  `ferme` → `<path d="M… L… Q… C… Z">`. Un tracé écrit en relatif (`m`, `l`, `c`…) ou en raccourci (`H`, `V`, `S`,
+  `T`) se lit de même, ramené à ces trois commandes en coordonnées absolues ;
 - `texte` : `x`, `y`, `texte`, `taille` (hauteur, facultative) → `<text>` ;
-- `brut` : `svg` — tout élément que l'éditeur ne sait pas redessiner (groupe, transformation, tracé libre, ellipse…),
-  gardé tel quel (réécrit par la liste blanche de `tableau.bibliotheque.svg`) : on peut le supprimer, pas le modifier.
+- `brut` : `svg` — tout élément que l'éditeur ne sait pas redessiner (groupe, transformation, tracé à plusieurs
+  morceaux ou mêlant arcs et courbes, rectangle à coins ronds…), gardé tel quel (réécrit par la liste blanche de `tableau.bibliotheque.svg`) : on peut le supprimer, pas le modifier.
 
 Chaque forme porte `attrs` : ses attributs de présentation (`fill`, `stroke-width`, `stroke-dasharray`…), repris tels
 quels. Un élément qui porte un autre attribut (`transform`, `id`, `style`…) reste `brut` : rien ne se perd à
@@ -40,7 +45,7 @@ POINTS_MAX = 500
 COTE_MAX = 10_000.0
 TEXTE_MAX = 200
 BRUT_MAX = 20_000
-TYPES = ("ligne", "rectangle", "cercle", "arc", "polyligne", "texte", "brut")
+TYPES = ("ligne", "rectangle", "cercle", "ellipse", "arc", "polyligne", "courbe", "texte", "brut")
 
 STYLE = (
     "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-dasharray", "stroke-dashoffset",
@@ -51,7 +56,7 @@ STYLE = (
 
 _GEOMETRIE = {
     "line": ("x1", "y1", "x2", "y2"), "rect": ("x", "y", "width", "height"), "circle": ("cx", "cy", "r"),
-    "polyline": ("points",), "polygon": ("points",), "path": ("d",), "text": ("x", "y", "font-size"),
+    "ellipse": ("cx", "cy", "rx", "ry"),     "polyline": ("points",), "polygon": ("points",), "path": ("d",), "text": ("x", "y", "font-size"),
 }
 _NOMBRE = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 _RE_NOMBRE = re.compile(_NOMBRE)
@@ -143,12 +148,31 @@ def _angle(cx: float, cy: float, x: float, y: float) -> float:
     return _arrondi(math.degrees(math.atan2(y - cy, x - cx)) % 360)
 
 
+_ARGUMENTS = {"M": 2, "L": 2, "H": 1, "V": 1, "Q": 4, "T": 2, "C": 6, "S": 4, "Z": 0}
+"""Nombre d'arguments des commandes de tracé lues (les arcs `A` mêlés à d'autres commandes ne le sont pas)."""
+
+
+def _arc(x1: float, y1: float, n: list[float]) -> dict[str, Any] | None:
+    rx, ry, rot, grand, sens, x2, y2 = n
+    if rx != ry or rot != 0 or grand not in (0, 1) or sens not in (0, 1):
+        return None
+    c = centre_arc(x1, y1, x2, y2, rx, bool(grand), bool(sens))
+    if c is None:
+        return None
+    cx, cy, r = c
+    a1, a2 = _angle(cx, cy, x1, y1), _angle(cx, cy, x2, y2)
+    if not sens:  # sens trigonométrique à l'écran : le même arc, parcouru de l'autre bout
+        a1, a2 = a2, a1
+    return {"type": "arc", "cx": _arrondi(cx), "cy": _arrondi(cy), "r": _arrondi(r), "a1": a1, "a2": a2}
+
+
 def _chemin(d: str) -> dict[str, Any] | None:
-    """Tracé simple → `arc` (un seul arc de cercle) ou `polyligne` (segments absolus M, L, H, V, Z) ; sinon None."""
+    """Tracé d'un seul morceau → `arc` (un seul arc de cercle), `polyligne` (que des segments droits) ou `courbe`
+    (au moins un segment de Bézier) ; sinon None. Commandes M, L, H, V, Q, T, C, S, Z, absolues ou relatives."""
     if _RE_CHEMIN.sub("", d).replace(",", "").strip():
         return None
     jetons = _RE_CHEMIN.findall(d)
-    if not jetons or jetons[0] != "M":
+    if not jetons or jetons[0] not in ("M", "m"):
         return None
     commandes: list[tuple[str, list[float]]] = []
     for j in jetons:
@@ -157,35 +181,57 @@ def _chemin(d: str) -> dict[str, Any] | None:
         else:
             commandes[-1][1].append(float(j))
     if [c for c, _ in commandes] == ["M", "A"] and len(commandes[0][1]) == 2 and len(commandes[1][1]) == 7:
-        (x1, y1), (rx, ry, rot, grand, sens, x2, y2) = commandes[0][1], commandes[1][1]
-        if rx != ry or rot != 0 or grand not in (0, 1) or sens not in (0, 1):
-            return None
-        c = centre_arc(x1, y1, x2, y2, rx, bool(grand), bool(sens))
-        if c is None:
-            return None
-        cx, cy, r = c
-        a1, a2 = _angle(cx, cy, x1, y1), _angle(cx, cy, x2, y2)
-        if not sens:  # sens trigonométrique à l'écran : le même arc, parcouru de l'autre bout
-            a1, a2 = a2, a1
-        return {"type": "arc", "cx": _arrondi(cx), "cy": _arrondi(cy), "r": _arrondi(r), "a1": a1, "a2": a2}
-    points: list[list[float]] = []
+        return _arc(*commandes[0][1], commandes[1][1])
+    x = y = 0.0
+    depart: list[float] | None = None
+    segments: list[list[list[float]]] = []
+    controle: tuple[str, float, float] | None = None  # dernier point de contrôle (commande Q ou C), pour T et S
     ferme = False
-    for i, (c, n) in enumerate(commandes):
-        if ferme:
+    for c, n in commandes:
+        nom = c.upper()
+        if ferme or nom not in _ARGUMENTS or (nom == "M") != (depart is None):
             return None
-        if c in ("M", "L") and (c == "L" or i == 0) and n and len(n) % 2 == 0:
-            points += [[_arrondi(n[k]), _arrondi(n[k + 1])] for k in range(0, len(n), 2)]
-        elif c == "H" and points and len(n) == 1:
-            points.append([_arrondi(n[0]), points[-1][1]])
-        elif c == "V" and points and len(n) == 1:
-            points.append([points[-1][0], _arrondi(n[0])])
-        elif c in ("Z", "z") and not n:
+        k = _ARGUMENTS[nom]
+        if nom == "Z":
+            if n:
+                return None
             ferme = True
-        else:
+            continue
+        if not n or len(n) % k:
             return None
-    if len(points) < 2 or len(points) > POINTS_MAX:
+        relatif = c.islower()
+        for i in range(0, len(n), k):
+            a = n[i:i + k]
+            suivant = None
+            if nom in ("M", "L"):
+                px, py = (x + a[0], y + a[1]) if relatif else (a[0], a[1])
+                if depart is None:
+                    depart = [px, py]
+                else:
+                    segments.append([[px, py]])
+            elif nom == "H":
+                px, py = (x + a[0] if relatif else a[0]), y
+                segments.append([[px, py]])
+            elif nom == "V":
+                px, py = x, (y + a[0] if relatif else a[0])
+                segments.append([[px, py]])
+            else:
+                if relatif:
+                    a = [v + (x if q % 2 == 0 else y) for q, v in enumerate(a)]
+                if nom in ("T", "S"):  # premier point de contrôle : le symétrique du précédent, sinon le point courant
+                    genre = "Q" if nom == "T" else "C"
+                    reflet = [2 * x - controle[1], 2 * y - controle[2]] if controle and controle[0] == genre else [x, y]
+                    a = reflet + a
+                px, py = a[-2], a[-1]
+                segments.append([[a[q], a[q + 1]] for q in range(0, len(a), 2)])
+                suivant = ("Q" if nom in ("Q", "T") else "C", a[-4], a[-3])
+            x, y, controle = px, py, suivant
+    if depart is None or not segments or len(segments) >= POINTS_MAX:
         return None
-    return {"type": "polyligne", "points": points, "ferme": ferme}
+    r = lambda p: [_arrondi(p[0]), _arrondi(p[1])]  # noqa: E731
+    if all(len(sg) == 1 for sg in segments):
+        return {"type": "polyligne", "points": [r(depart)] + [r(sg[0]) for sg in segments], "ferme": ferme}
+    return {"type": "courbe", "depart": r(depart), "segments": [[r(p) for p in sg] for sg in segments], "ferme": ferme}
 
 
 def _forme(el: ET.Element) -> dict[str, Any] | None:
@@ -208,6 +254,11 @@ def _forme(el: ET.Element) -> dict[str, Any] | None:
             f = {"type": "cercle", "cx": _lire_nombre(a.get("cx")), "cy": _lire_nombre(a.get("cy")),
                  "r": _lire_nombre(a.get("r"), None)}
             if f["r"] <= 0:
+                return None
+        elif balise == "ellipse":
+            f = {"type": "ellipse", "cx": _lire_nombre(a.get("cx")), "cy": _lire_nombre(a.get("cy")),
+                 "rx": _lire_nombre(a.get("rx"), None), "ry": _lire_nombre(a.get("ry"), None)}
+            if f["rx"] <= 0 or f["ry"] <= 0:
                 return None
         elif balise in ("polyline", "polygon"):
             points = _points(a.get("points") or "")
@@ -289,6 +340,39 @@ def _points_arc(f: dict[str, Any]) -> list[tuple[float, float]]:
     return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in angles]
 
 
+def _extremes(p0: float, p1: float, p2: float, p3: float) -> list[float]:
+    """Paramètres t de ]0 ; 1[ où une coordonnée de la cubique de Bézier (p0, p1, p2, p3) est extrême."""
+    a, b, c = -p0 + 3 * p1 - 3 * p2 + p3, 2 * (p0 - 2 * p1 + p2), p1 - p0  # dérivée / 3 : a·t² + b·t + c
+    if abs(a) < 1e-12:
+        racines = [-c / b] if abs(b) > 1e-12 else []
+    else:
+        delta = b * b - 4 * a * c
+        racines = [(-b + s * math.sqrt(delta)) / (2 * a) for s in (1, -1)] if delta >= 0 else []
+    return [t for t in racines if 0 < t < 1]
+
+
+def points_courbe(f: dict[str, Any]) -> list[tuple[float, float]]:
+    """Points qui bornent une courbe : ses bouts de segment et les extrêmes de chaque segment de Bézier."""
+    x, y = f["depart"]
+    pts = [(x, y)]
+    for sg in f["segments"]:
+        if len(sg) == 2:  # quadratique : la même courbe en cubique
+            (qx, qy), (ex, ey) = sg
+            c = [(x, y), (x + 2 * (qx - x) / 3, y + 2 * (qy - y) / 3), (ex + 2 * (qx - ex) / 3, ey + 2 * (qy - ey) / 3), (ex, ey)]
+        elif len(sg) == 3:
+            c = [(x, y), *[(p[0], p[1]) for p in sg]]
+        else:
+            c = None
+        if c is not None:
+            for t in _extremes(*[p[0] for p in c]) + _extremes(*[p[1] for p in c]):
+                u = 1 - t
+                k = (u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3)
+                pts.append((sum(k[i] * c[i][0] for i in range(4)), sum(k[i] * c[i][1] for i in range(4))))
+        x, y = sg[-1]
+        pts.append((x, y))
+    return pts
+
+
 def _etendue(f: dict[str, Any]) -> list[tuple[float, float]]:
     match f["type"]:
         case "ligne":
@@ -297,8 +381,12 @@ def _etendue(f: dict[str, Any]) -> list[tuple[float, float]]:
             return [(f["x"], f["y"]), (f["x"] + f["l"], f["y"] + f["h"])]
         case "cercle":
             return [(f["cx"] - f["r"], f["cy"] - f["r"]), (f["cx"] + f["r"], f["cy"] + f["r"])]
+        case "ellipse":
+            return [(f["cx"] - f["rx"], f["cy"] - f["ry"]), (f["cx"] + f["rx"], f["cy"] + f["ry"])]
         case "arc":
             return _points_arc(f)
+        case "courbe":
+            return points_courbe(f)
         case "polyligne":
             return [(p[0], p[1]) for p in f["points"]]
         case "texte":
@@ -374,6 +462,18 @@ def normaliser_forme(f: Any, rang: int = 1) -> dict[str, Any]:
         n = {"type": t, "x": c("x"), "y": c("y"), "l": c("l", True), "h": c("h", True)}
     elif t == "cercle":
         n = {"type": t, "cx": c("cx"), "cy": c("cy"), "r": c("r", True)}
+    elif t == "ellipse":
+        n = {"type": t, "cx": c("cx"), "cy": c("cy"), "rx": c("rx", True), "ry": c("ry", True)}
+    elif t == "courbe":
+        point = lambda p: isinstance(p, (list, tuple)) and len(p) == 2  # noqa: E731
+        sgs = f.get("segments")
+        if (not point(f.get("depart")) or not isinstance(sgs, list) or not 1 <= len(sgs) < POINTS_MAX
+                or not all(isinstance(sg, (list, tuple)) and 1 <= len(sg) <= 3 and all(point(p) for p in sg) for sg in sgs)):
+            raise ErreurDessin(msg("refus.symboles.forme", rang=rang, raison="segments"))
+        xy = lambda p: [_cote(p[0], "courbe.x"), _cote(p[1], "courbe.y")]  # noqa: E731
+        n = {"type": t, "depart": xy(f["depart"]), "segments": [[xy(p) for p in sg] for sg in sgs], "ferme": bool(f.get("ferme"))}
+        if all(p == n["depart"] for sg in n["segments"] for p in sg):
+            raise ErreurDessin(msg("refus.symboles.forme", rang=rang, raison="longueur nulle"))
     elif t == "arc":
         n = {"type": t, "cx": c("cx"), "cy": c("cy"), "r": c("r", True), "a1": c("a1") % 360, "a2": c("a2") % 360}
         if n["a1"] == n["a2"]:
@@ -406,6 +506,13 @@ def _element(f: dict[str, Any], rang: int) -> str:
         return f'<rect x="{_f(f["x"])}" y="{_f(f["y"])}" width="{_f(f["l"])}" height="{_f(f["h"])}"{style}/>'
     if t == "cercle":
         return f'<circle cx="{_f(f["cx"])}" cy="{_f(f["cy"])}" r="{_f(f["r"])}"{style}/>'
+    if t == "ellipse":
+        return f'<ellipse cx="{_f(f["cx"])}" cy="{_f(f["cy"])}" rx="{_f(f["rx"])}" ry="{_f(f["ry"])}"{style}/>'
+    if t == "courbe":
+        d = f'M{_f(f["depart"][0])} {_f(f["depart"][1])}'
+        for sg in f["segments"]:
+            d += f' {"LQC"[len(sg) - 1]}' + " ".join(f"{_f(p[0])} {_f(p[1])}" for p in sg)
+        return f'<path d="{d}{" Z" if f["ferme"] else ""}"{style}/>'
     if t == "arc":
         r = f["r"]
         x1, y1 = f["cx"] + r * math.cos(math.radians(f["a1"])), f["cy"] + r * math.sin(math.radians(f["a1"]))
