@@ -267,23 +267,46 @@ The window has three columns:
   offers to open it, copy it under a new code, delete it or revert to the original;
 - in the centre, the **drawing** on the grid of the symbol (2.5 mm by default): the cross marks the insertion point
   (0 ; 0), the dashed frame is the symbol frame, ports are green with their direction;
-- on the right, the **properties**: those of the selection, then those of the symbol (code, function definition, name
-  in each language of the profile, IEC 60617 reference, representation, grid, allowed variants A to H, frame) and
-  the table of connection points.
+- on the right, the **properties**: those of the selection, the **variant** shown, then those of the symbol (code,
+  function definition, name in each language of the profile, IEC 60617 reference, representation, grid, allowed
+  variants A to H, frame) and the table of connection points.
 
 **Drawing.** The tools are in the toolbar and in the Insert menu of the window, each with its key: line (G),
-rectangle (U), circle (C), circular arc (A), polyline (Y), text (T) and connection point (P); S returns to
-selection. A line, a rectangle and a circle take two clicks or a drag; an arc takes three clicks (centre, start, end,
-clockwise); a polyline is drawn vertex by vertex, finished with a double-click or Enter, closed by clicking the first
-vertex. Points snap to a fraction of the grid, chosen in the status bar. The wheel zooms; the middle button, or Alt
+rectangle (U), circle (C), ellipse (E), circular arc (A), polyline (Y), free curve (B), text (T) and connection
+point (P); S returns to selection. A line, a rectangle, a circle and an ellipse (its centre, then a corner of the
+enclosing rectangle) take two clicks or a drag; an arc takes three clicks (centre, start, end, clockwise); a polyline
+is drawn vertex by vertex, finished with a double-click or Enter, closed by clicking the first vertex. A **free
+curve** is drawn the same way, anchor point by anchor point: the editor turns it into a smooth Bézier curve, whose
+handles then set its shape. Points snap to a fraction of the grid, chosen in the status bar. The wheel zooms; the middle button, or Alt
 while dragging, pans the view.
 
 **Editing.** A click selects, Shift + click adds, dragging on empty space box-selects. The selection is moved with
 the mouse or the arrow keys, copied, duplicated and deleted (<kbd>Del</kbd>); the handles of a single shape change
 its points, and its dimensions are entered on the right (solid, dashed, dotted or dash-dot line; filled or empty).
-<kbd>Ctrl+Z</kbd> undoes and <kbd>Ctrl+Y</kbd> redoes each change, properties included. A right-click opens the menu
-of the object under the pointer. An element the editor cannot redraw (group, free path) is kept as is: it can be
-moved and deleted.
+A free curve shows two kinds of handles: round ones, its anchor points (which carry their control points along);
+square ones, its control points, linked by a dashed line to the point they steer. <kbd>Ctrl+Z</kbd> undoes and
+<kbd>Ctrl+Y</kbd> redoes each change, properties included. The status bar says "Modified" as long as the symbol
+differs from what is saved: undoing back to the saved state returns it to "Saved". A right-click opens the menu of
+the object under the pointer. Ellipses and Bézier paths of an existing symbol (hand-written, imported) open as
+editable shapes. An element the editor cannot redraw (group, transform, multi-part path or path mixing arcs and
+curves) is kept as is: it can be moved and deleted.
+
+**Variants.** A symbol is placed in eight variants, as in EPLAN: A to D rotated by 0, 90, 180 and 270°, E to H the
+same mirrored; the "Allowed variants" boxes say which. The "Variant shown" list in the right panel (or the
+**Variant** menu) picks the one you see:
+
+- **A** is the base drawing, the one you draw;
+- another variant shows by default the **base drawing rotated and mirrored**, read-only (dimmed): this is what the
+  page will display. "Create its own drawing" turns it into a separate drawing that you retouch freely (a text set
+  upright again, a detail moved); "Remove its own drawing" returns to the transformed base drawing;
+- the connection points remain those of variant A: on another variant they are shown at their oriented place, and
+  can be neither placed nor moved;
+- the **transformation point** of a variant (x ; y from the insertion point) is the point that stays in place when a
+  placed symbol takes this variant; a diamond marks it on the drawing;
+- **Contact image** is the small drawing of the contact (frame 2.5 mm high) shown before its designations in the
+  contact image of a coil; "Create its own drawing" starts one.
+
+Unticking an allowed variant removes its own drawing and its transformation point (Ctrl+Z brings them back).
 
 **Connection points.** Tool P places a port on the grid; it takes the first logical point of the function definition
 that is still free, and the direction of the side of the drawing where it sits. Its name, position, direction (up,
@@ -298,5 +321,5 @@ the original…" removes it. Deleting a symbol placed in projects asks for confi
 library, or on a read-only profile, the editor opens read-only.
 
 The IEC 60617 reference is only a number: drawing the symbol is up to you, the normative drawing is not supplied.
-Current limit: a symbol with its own drawing per variant (`dessins`) keeps those drawings as they are; the editor
-only changes the base drawing.
+Current limit: in the own drawing of a rotated variant, a text keeps its reading direction (on the page, without an
+own drawing, it rotates with the symbol).

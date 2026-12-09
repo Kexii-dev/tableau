@@ -2,13 +2,13 @@
 
 D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test ni serveur lancé).
 
-Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothèque du profil (`Symbole` dans `src/tableau/bibliotheque/schema.py` : code, définition, nom multilingue, SVG, grille, représentation, variantes A à H, dessins par variante, point de transformation, image des contacts, ports), contrôlée par `tableau biblio verifier` et chargée en base. Il n'y a **pas d'éditeur de symboles** : on écrit le SVG et les ports à la main (ou on part d'un symbole QElectroTech, `origine: qelectrotech`). Toutes les lignes de l'éditeur de symboles et du changement de norme sont donc ❌. Le second écart notable est la pose **symbole d'abord** (cf. ecarts-04, E-04-001).
+Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothèque du profil (`Symbole` dans `src/tableau/bibliotheque/schema.py` : code, définition, nom multilingue, SVG, grille, représentation, variantes A à H, dessins par variante, point de transformation, image des contacts, ports), contrôlée par `tableau biblio verifier` et chargée en base. Depuis le lot B5 (2026-12-09), l'**éditeur de symboles** (éditeur › Outils) dessine le symbole, ses ports et ses dessins par variante, et écrit dans `bibliotheque/symboles/editeur.yaml` du profil ; on peut toujours écrire le SVG et les ports à la main (ou partir d'un symbole QElectroTech, `origine: qelectrotech`). Les lignes du changement de norme restent ❌. Le second écart notable est la pose **symbole d'abord** (cf. ecarts-04, E-04-001).
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 30 | 23 | 44 | 25 | 1 | 123 |
+| 32 | 21 | 44 | 25 | 1 | 123 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
@@ -37,7 +37,7 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-032 | Signe devant le nom de la bibliothèque | non | ❌ | C | |
 | E-05-033 | Aperçu avec variantes | non | ❌ | C | |
 | E-05-034 | Ligne d'information | non | ❌ | C | |
-| E-05-035 | Éditeur de symboles | Outils › Éditeur de symboles | ✅ | B | **fait (lot B5, 09/12)** : `editeur/symboles.js` (dessin sur la grille : ligne, rectangle, cercle, arc, polyligne, texte ; sélection, déplacement, poignées, copier-coller, annuler-rétablir ; ports ; propriétés ; variantes admises), `bibliotheque/dessin_symbole.py` (SVG ↔ formes), `db/depot_symboles.py`, `api_symboles.py` ; écrit dans `bibliotheque/symboles/editeur.yaml` puis recharge la bibliothèque ; reste : dessin propre par variante (`dessins`) gardé tel quel, non éditable |
+| E-05-035 | Éditeur de symboles | Outils › Éditeur de symboles | ✅ | B | **fait (lot B5, 09/12)** : `editeur/symboles.js` (dessin sur la grille : ligne, rectangle, cercle, ellipse, arc, polyligne, courbe libre de Bézier à poignées, texte ; sélection, déplacement, poignées, copier-coller, annuler-rétablir ; ports ; propriétés ; variantes admises), `bibliotheque/dessin_symbole.py` (SVG ↔ formes), `db/depot_symboles.py`, `api_symboles.py` ; écrit dans `bibliotheque/symboles/editeur.yaml` puis recharge la bibliothèque ; **suite (09/12)** : dessin propre par variante, point de transformation et image des contacts éditables (E-05-052), ellipses et tracés de Bézier lus en formes, indicateur « Modifié » comparé à l'état enregistré |
 | E-05-036 | Différences éditeur de symboles / éditeur de pages | fenêtre propre | ◐ | C | fenêtre plein écran avec ses menus, ses outils et sa barre d'état ; mêmes composants de menu que l'éditeur de pages |
 | E-05-039 | Ouvrir une bibliothèque pour la modifier | éditeur de symboles | ✅ | C | la bibliothèque du profil s'ouvre dans l'éditeur de symboles (liste, recherche, aperçus) ; un symbole d'un autre fichier n'est pas réécrit, la version de `symboles/editeur.yaml` le remplace (« Revenir à l'original ») |
 | E-05-040 | Fermer une bibliothèque | Fermer | ◐ | C | la fenêtre se ferme après confirmation des modifications non enregistrées ; une seule bibliothèque (celle du profil) |
@@ -47,8 +47,8 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-047 | Propriétés d'un point (numéro, désignation, description) | nom, position, direction, point logique | ◐ | C | pas de description de point |
 | E-05-048 | Numéroter les points automatiquement | non | ❌ | C | |
 | E-05-049 | Contrôle à la fermeture | Vérifier, et à l'enregistrement | ◐ | C | l'éditeur de symboles contrôle le symbole (schéma, SVG, bibliothèque) à « Vérifier » et à l'enregistrement, pas à la fermeture ; `tableau biblio verifier` |
-| E-05-051 | Créer une variante (rotation, miroir) | variantes admises cochées | ◐ | C | cases A à H de l'éditeur de symboles (variantes dérivées par rotation et miroir) ; pas de dessin propre par variante dans l'éditeur |
-| E-05-052 | Supprimer, changer de variante dans l'éditeur | cases A à H | ◐ | C | une variante se retire en la décochant ; l'éditeur ne montre et ne modifie que le dessin de base (variante A) |
+| E-05-051 | Créer une variante (rotation, miroir) | variantes admises cochées, « Créer un dessin propre » | ✅ | C | cases A à H de l'éditeur de symboles (variantes dérivées par rotation et miroir) ; menu Variante › « Créer un dessin propre » : la variante part du dessin de base orienté et se retouche (`Symbole.dessins`) |
+| E-05-052 | Supprimer, changer de variante dans l'éditeur | « Variante montrée », menu Variante | ✅ | C | **fait (09/12)** : la variante montrée se choisit (A à H, image des contacts) ; sans dessin propre elle montre le dessin de base tourné et retourné, en lecture ; « Créer un dessin propre » / « Retirer le dessin propre » ; ports de la variante A montrés orientés ; point de transformation par variante ; une variante se retire en la décochant (son dessin propre part avec elle). Limite : un texte d'un dessin propre garde son sens de lecture |
 | E-05-053 | Variante « représentation comme point de connexion » | non | ❌ | C | |
 | E-05-054 | Modifier plusieurs symboles à la fois | non | ❌ | C | |
 | E-05-055 | Graphique du symbole tiré du calque | non | ❌ | C | pas de calques ; trait et couleur dans le SVG |

@@ -40,20 +40,53 @@ from tableau.ecriture_yaml import texte_yaml
 ENTETE = "# Symboles dessinés dans l'éditeur de symboles de l'éditeur (à relire, versionner avec le profil).\n"
 
 
-def construire(symbole: dict[str, Any], dessin: dict[str, Any] | None = None):
+def construire(symbole: dict[str, Any], dessin: dict[str, Any] | None = None, dessins: dict[str, Any] | None = None,
+               image_contacts: dict[str, Any] | None = None):
     """Symbole saisi (forme YAML) → `Symbole` validé ; `dessin` (formes et cadre de l'éditeur) : sa géométrie est
-    écrite ici (`dessin_symbole.ecrire_dessin`), elle remplace `geometrie`. Refus clair sinon (champ et raison)."""
+    écrite ici (`dessin_symbole.ecrire_dessin`), elle remplace `geometrie`. `dessins` (lettre de variante → formes et
+    cadre) : le dessin propre à chaque variante citée est écrit de même dans `Symbole.dessins` (déjà orienté, repère
+    de la page autour du point d'insertion ; sans cadre : la boîte de ses formes et des ports orientés par la
+    variante) ; une lettre à `None` retire son dessin propre, les lettres non citées gardent le leur.
+    `image_contacts` : formes et cadre de la variante « image des contacts ». Refus clair sinon (champ et raison)."""
     from tableau.bibliotheque.dessin_symbole import ErreurDessin, ecrire_dessin
     from tableau.bibliotheque.schema import Symbole
+    from tableau.schemas.geometrie import VARIANTES, transformer
 
     if not isinstance(symbole, dict):
         raise ErreurDepot(msg("refus.symboles.invalide", lieu="symbole", raison="dictionnaire attendu"))
     donnees = dict(symbole)
     if dessin is not None:
-        ports = [p for p in donnees.get("ports") or [] if isinstance(p, dict)
-                 and all(isinstance(p.get(k), (int, float)) and not isinstance(p.get(k), bool) for k in ("x", "y"))]
+        ports = ports_nombres(donnees)
         try:
             donnees["geometrie"] = ecrire_dessin(dessin, ports)
+        except ErreurDessin as exc:
+            raise ErreurDepot(exc.args[0]) from None
+    if dessins is not None:
+        if not isinstance(dessins, dict) or not isinstance(donnees.get("dessins") or {}, dict):
+            raise ErreurDepot(msg("refus.symboles.invalide", lieu="dessins", raison="dictionnaire attendu"))
+        propres = dict(donnees.get("dessins") or {})
+        for lettre, d in dessins.items():
+            if lettre not in VARIANTES:
+                raise ErreurDepot(msg("refus.symboles.invalide", lieu=f"dessins.{lettre}", raison="variante A à H attendue"))
+            if d is None:
+                propres.pop(lettre, None)
+                continue
+            rotation, miroir = VARIANTES[lettre]
+            orientes = []
+            for p in ports_nombres(donnees):
+                x, y = transformer(p["x"], p["y"], 0, 0, rotation, miroir)
+                orientes.append({"x": x, "y": y})
+            try:
+                propres[lettre] = ecrire_dessin(d, orientes)
+            except ErreurDessin as exc:
+                raise ErreurDepot(f"{lettre} : {exc.args[0]}") from None
+        if propres:
+            donnees["dessins"] = propres
+        else:
+            donnees.pop("dessins", None)
+    if image_contacts is not None:
+        try:
+            donnees["image_contacts"] = ecrire_dessin(image_contacts)
         except ErreurDessin as exc:
             raise ErreurDepot(exc.args[0]) from None
     try:
@@ -62,6 +95,13 @@ def construire(symbole: dict[str, Any], dessin: dict[str, Any] | None = None):
         e = exc.errors()[0]
         lieu = ".".join(str(p) for p in e["loc"]) or "symbole"
         raise ErreurDepot(msg("refus.symboles.invalide", lieu=lieu, raison=e["msg"])) from None
+
+
+def ports_nombres(symbole: dict[str, Any]) -> list[dict[str, Any]]:
+    """Ports du symbole saisi dont la position est un nombre (les autres sont refusés ensuite par le schéma)."""
+    ports = symbole.get("ports")
+    return [p for p in (ports if isinstance(ports, list) else []) if isinstance(p, dict)
+            and all(isinstance(p.get(k), (int, float)) and not isinstance(p.get(k), bool) for k in ("x", "y"))]
 
 
 def _propre(fichier: Path) -> dict[str, Any]:
@@ -127,14 +167,16 @@ def projets_employant(session: Session, profil: Profil, code: str) -> list[str]:
 
 
 def ecrire_symbole(session: Session, profil: Profil, symbole: dict[str, Any], dessin: dict[str, Any] | None = None,
-                   remplacer: bool = False) -> ResultatEcriture:
-    """Écrit le symbole (forme YAML ; `dessin` : formes de l'éditeur, qui donnent sa géométrie) dans
+                   remplacer: bool = False, dessins: dict[str, Any] | None = None,
+                   image_contacts: dict[str, Any] | None = None) -> ResultatEcriture:
+    """Écrit le symbole (forme YAML ; `dessin` : formes de l'éditeur, qui donnent sa géométrie ; `dessins` et
+    `image_contacts` : celles du dessin propre à une variante et de l'image des contacts, voir `construire`) dans
     `bibliotheque/symboles/editeur.yaml` du profil, puis recharge la bibliothèque. Déjà dans ce fichier, ou défini dans
     un autre (alors remplacé au chargement, l'autre fichier n'est pas touché) : sur confirmation (`remplacer`).
     `action` du résultat : `ecrit` ou `surcharge`."""
     from tableau.bibliotheque.dessin_symbole import symbole_yaml
 
-    sy = construire(symbole, dessin)
+    sy = construire(symbole, dessin, dessins, image_contacts)
     code = sy.code
     etat = {"surcharge": False}
 

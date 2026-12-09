@@ -1216,7 +1216,8 @@ dialog.symboles .at-corps { grid-template-columns: 240px minmax(0, 1fr) 340px; }
 .barre-menus-fenetre > button:hover { background: var(--survol); }
 .barre-menus-fenetre > button[aria-expanded=true] { background: var(--accent-fond); color: var(--accent-texte); }
 .barre-menus-fenetre > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.es-barre { align-items: center; min-height: 40px; flex-wrap: nowrap; gap: var(--e2); }
+/* Une ligne en largeur de bureau ; plus étroit, la barre passe à la ligne plutôt que de couper « Enregistrer ». */
+.es-barre { align-items: center; min-height: 40px; flex-wrap: wrap; gap: var(--e1) var(--e2); }
 .es-barre .at-principal { white-space: nowrap; }
 .es-barre .at-groupe + .at-groupe { padding-left: var(--e3); border-left: 1px solid var(--bord); }
 dialog.symboles .at-bouton[aria-disabled=true] { color: var(--grise); border-color: var(--bord); background: var(--surface-2); cursor: default; }
@@ -1244,6 +1245,13 @@ dialog.symboles .at-centre { background: var(--zone); }
 .es-svg .es-port.choisi line { stroke: var(--selection); }
 .es-svg .es-port.choisi circle:not(.es-cible), .es-svg .es-port.choisi text { fill: var(--selection); }
 .es-svg .es-poignee { fill: var(--papier); stroke: var(--selection); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.es-svg .es-poignee.controle { stroke: var(--affecte); }
+.es-svg .es-lien { stroke: var(--affecte); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.es-svg .es-formes.derive { opacity: .55; }
+.es-svg .es-port.oriente { opacity: .7; }
+.es-svg .es-transformation { fill: none; stroke: var(--aimant); stroke-width: 1.5px; }
+.es-svg .es-transformation path { vector-effect: non-scaling-stroke; }
+.es-boutons { display: flex; flex-wrap: wrap; gap: var(--e2); margin: 0 0 var(--e2); }
 .es-svg .es-apercu { fill: none; stroke: var(--selection); stroke-width: 1.5px; pointer-events: none; }
 .es-svg .es-apercu * { vector-effect: non-scaling-stroke; }
 .es-svg .es-apercu .es-rayon { stroke-dasharray: 4 3; }
