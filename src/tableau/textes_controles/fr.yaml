@@ -282,7 +282,7 @@ implantation.cote.haut: 'au-dessus'
 implantation.degagement: '{nom} dans le dégagement de montage de {repere_place} : {ecart} mm {cote}, {requis} mm requis'
 implantation.depassement.armoire: '{nom} dépasse de l''armoire {liste}'
 implantation.depassement.porte: '{nom} dépasse de la porte {liste}'
-implantation.dimensions: '{repere_place} : placé en {largeur:g} × {hauteur:g} mm, article en {l:g} × {h:g} mm (replacer l''appareil)'
+implantation.dimensions: '{repere_place} : placé en {largeur:g} × {hauteur:g} mm, article en {l:g} × {h:g} mm (Mettre à jour les dimensions)'
 implantation.doublon: placé {n} fois en implantation ({pages})
 implantation.doublon.article: article {cle} placé {n} fois en implantation ({pages})
 implantation.hors_plaque: '{nom_occupant} hors de la plaque de montage'
@@ -3212,6 +3212,17 @@ aide.bornier.type-potentiel.-type: "type de potentiel ; indefini : celui de la c
 aide.bornier.type-potentiel.-niveau: "étage de la borne (tous les étages par défaut)"
 aide.liaisons.modifier.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil (vide : effacée)"
 aide.liaisons.definir.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil"
+implantation.usinage_sans_gabarit: '{repere_place} posé à même la {piece} sans gabarit de perçage (ni fixation ni découpe usinée) : donner un gabarit à l''article ou le poser sur un rail'
+refus.implantation.serrer.rail: 'aligner sans écart : {designation} n''est pas un rail'
+refus.implantation.serrer.sens: 'aligner sans écart : sens attendu {liste}'
+cli.implantation.serrer.ligne: '  {nom} en ({x}, {y})'
+cli.implantation.serrer.bilan: 'rail {rail} serré : {n} déplacé(s)'
+cli.implantation.dimensions.ligne: '  {repere} : {largeur} × {hauteur} mm en ({x}, {y})'
+cli.implantation.dimensions.bilan: 'dimensions mises à jour : {n} placement(s)'
+aide.implantation.serrer: "aligner sans écart : serrer les appareils et accessoires d'un rail vers son début ou sa fin"
+aide.implantation.serrer.-vers: "debut (gauche, ou haut d'un rail vertical, défaut) ou fin"
+aide.implantation.dimensions: "mettre à jour les dimensions des placements depuis leur article"
+aide.implantation.dimensions.-cible: "appareil (-K1) ; sans : tous les appareils placés de la page"
 refus.borniers.trier.critere: 'critère de tri inconnu : {critere} (attendu : {liste})'
 refus.borniers.decaler.ecart: 'écart du décalage : un nombre entier non nul'
 refus.borniers.decaler.negatif: 'décalage de {ecart} : la désignation {designation} deviendrait négative'

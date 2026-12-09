@@ -207,6 +207,12 @@ rapports, API.
                                          reprendre ceux de l'article)
     tableau implantation accessoire PROFIL PROJET RAIL TYPE [--position P] [--article A] [--largeur L]
                                         (accessoire posé sur le rail : butee, plaque_extremite, separateur)
+    tableau implantation serrer PROFIL PROJET RAIL [--vers debut|fin]
+                                        (aligner sans écart : appareils et accessoires du rail serrés vers son début
+                                         ou sa fin, dégagements de montage gardés)
+    tableau implantation dimensions PROFIL PROJET PAGE [-- REPERE]
+                                        (placements remis aux dimensions actuelles de leur article ; sans repère :
+                                         toute la page)
     tableau implantation deplacer PROFIL PROJET PAGE X Y -- CIBLE       (CIBLE : -K1, -X1:3 ou objet R1, G1…)
     tableau implantation retirer PROFIL PROJET PAGE -- CIBLE
     tableau implantation montrer PROFIL PROJET [PAGE]                   (navigateur d'implantation : placés, non placés)
@@ -2338,6 +2344,35 @@ def cmd_implantation_accessoire(session, args) -> int:
     epaisseur = a.largeur if rail.horizontal else a.hauteur
     print(tr("cli.implantation.accessoire.pose", nom=_nom_type(a.type, NOMS.get(a.type)), designation=a.designation, rail=rail.designation,
              x=Nombre(a.x), y=Nombre(a.y), epaisseur=Nombre(epaisseur)) + (f" ({a.article.cle})" if a.article else ""))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_serrer(session, args) -> int:
+    from tableau.db.depot_implantation import nom_occupant, rail_par_designation, serrer
+
+    p = _projet(session, args)
+    rail = rail_par_designation(session, p, args.rail)
+    bouges = serrer(session, rail, args.vers)
+    for q in bouges:
+        print(tr("cli.implantation.serrer.ligne", nom=nom_occupant(q), x=Nombre(q.x), y=Nombre(q.y)))
+    print(tr("cli.implantation.serrer.bilan", rail=rail.designation, n=len(bouges)))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_dimensions(session, args) -> int:
+    from tableau.db.depot_implantation import adopter_dimensions, repere_place
+    from tableau.db.schemas import PlacementImplantation
+
+    p, pg = _page_implantation(session, args)
+    cibles = (_cible_implantation(session, p, pg, args.cible) if args.cible
+              else sorted(pg.placements_implantation, key=lambda q: (q.y, q.x)))
+    changes = adopter_dimensions(session, [q for q in cibles if isinstance(q, PlacementImplantation)])
+    for q in changes:
+        print(tr("cli.implantation.dimensions.ligne", repere=repere_place(q), largeur=Nombre(q.largeur), hauteur=Nombre(q.hauteur),
+                 x=Nombre(q.x), y=Nombre(q.y)))
+    print(tr("cli.implantation.dimensions.bilan", n=len(changes)))
     return 0
 
 
@@ -5611,6 +5646,17 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--article")
     x.add_argument("--designation", help="B1, E1, S1… (proposée à défaut)")
     x.set_defaults(fn=cmd_implantation_accessoire, ecrit=True)
+    x = im.add_parser("serrer", help="aligner sans écart : serrer les appareils et accessoires d'un rail vers son début ou sa fin")
+    for a in ("profil", "projet", "rail"):
+        x.add_argument(a)
+    x.add_argument("--vers", choices=("debut", "fin"), default="debut",
+                   help="debut (gauche, ou haut d'un rail vertical, défaut) ou fin")
+    x.set_defaults(fn=cmd_implantation_serrer, ecrit=True)
+    x = im.add_parser("dimensions", help="mettre à jour les dimensions des placements depuis leur article")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("cible", nargs="?", help="appareil (-K1) ; sans : tous les appareils placés de la page")
+    x.set_defaults(fn=cmd_implantation_dimensions, ecrit=True)
     x = im.add_parser("deplacer", help="déplacer un appareil placé ou un objet d'implantation")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)

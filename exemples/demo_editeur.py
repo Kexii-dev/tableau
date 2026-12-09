@@ -275,7 +275,7 @@ def main(chemin: str) -> None:
         modifier_cable(s, w1, entree="EC1", longueur_exterieure=10)
         s.flush()
         implantation = controler_implantation(s, projet)
-        assert not [c for c in implantation if c.regle != "implantation.non_place"], implantation
+        assert not [c for c in implantation if c.regle not in ("implantation.non_place", "implantation.usinage_sans_gabarit")], implantation
         n_places, n_objets = len(p7.placements_implantation), len(p7.objets_implantation)
         n_accessoires = len(p7.accessoires_implantation)
 
@@ -305,7 +305,7 @@ def main(chemin: str) -> None:
         ajouter_objet_implantation(s, p72, "decoupe", ox + 140, oy + 740, largeur=20.5, forme="ronde")
         s.flush()
         implantation = controler_implantation(s, projet)
-        assert not [c for c in implantation if c.regle != "implantation.non_place"], implantation
+        assert not [c for c in implantation if c.regle not in ("implantation.non_place", "implantation.usinage_sans_gabarit")], implantation
         from tableau.db.depot_usinage import calculer as calculer_usinages
 
         usinages = {pc.code: len(pc.usinages) for pc in calculer_usinages(s, p7).pieces}

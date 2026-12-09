@@ -73,6 +73,17 @@ A placed device: drag it along the rail, <kbd>R</kbd> or <kbd>Tab</kbd> rotates 
 (<kbd>Shift+Tab</kbd> in the other direction). Right-click › "Show in the schematic" leads to its symbol; from the
 schematic, "Go to" leads to its panel layout.
 
+**Line up without gaps.** Right-click a rail (or a device placed on it) › **Line up without gaps to the rail start** or
+**to the rail end** (also in **Edit › Align and distribute**): its devices and accessories close up against the chosen
+end, in their order, with no gap. Mounting clearances stay (between two neighbours, the larger of the two); an end stop
+keeps its place in the row. From the command line: `tableau implantation serrer PROFILE PROJECT R1` (`--vers fin`: to the end).
+
+**Update part dimensions.** When the part of a device changes size (library updated, part exchanged), the check
+"dimensions taken by default" reports it. **Edit › Update part dimensions** sets the selected devices, otherwise all
+those of the page, to the current dimensions of their part (right-click a device: that one only). On a rail, the device
+keeps its place along the rail; placed freely, it keeps its centre. A device placed with entered dimensions (part
+without dimensions) does not change. From the command line: `tableau implantation dimensions PROFILE PROJECT 31` (followed by `-- -K1` for a single device).
+
 The panel layout navigator also sets the **scale**, the **dimensions** and the **view** of the page.
 
 With **dimensions**, as with EPLAN's automatic dimensioning: each rail gets a chain dimension of its devices (restarted
@@ -235,6 +246,10 @@ computed from the dimensions of the part). See [Creating and importing parts](19
 The fixings of a rail or a wire duct are spread evenly between the first and the last, placed at `bout` from the
 ends, the `pas` of the template being the maximum spacing (400 mm wire duct: 30, 200, 370); `repartition: fixe` in
 the template keeps a constant pitch, like EPLAN.
+
+**Mounting check** (as in EPLAN): a device placed directly on an NC-relevant part (mounting panel, door), off any rail,
+whose part has no drilling pattern is reported as information (`implantation.usinage_sans_gabarit`): nothing fixes it
+or cuts it out of the sheet. Give the part a drilling pattern, or place the device on a rail.
 
 A restricted area reports any hole that cuts into it; those of a rail or a wire duct are moved just outside the area
 when there is room.

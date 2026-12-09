@@ -19,6 +19,11 @@
   centré sur le rail et glisse le long ; sans position le long du rail, il se met après le dernier appareil
   du rail. Les bornes d'un bornier se placent l'une après l'autre (largeur de borne de l'article).
   Déplacer un rail déplace ses appareils et ses accessoires ; déplacer une plaque ou une armoire déplace ce qui est dessus.
+  **Aligner sans écart** (`serrer`, « Lückenlos aufreihen » d'EPLAN) : ce qui occupe un rail se serre vers son début ou
+  sa fin, dégagements de montage gardés.
+- **Mettre à jour les dimensions** (`adopter_dimensions`, « Artikelabmessungen aktualisieren » d'EPLAN) : les placements
+  reprennent les cotes actuelles de leur article (après un changement d'article ou de ses dimensions), ce que le
+  contrôle `implantation.dimensions` signale.
 - **Accessoires de rail** (« Zubehör » d'EPLAN) : butée d'extrémité (Endhalter), plaque d'extrémité
   (Abschlussplatte) et séparateur de bornier (Trennwand), posés sur un rail à une position, avec leur article
   et leur épaisseur le long du rail. Ils **occupent le rail** comme un appareil et comptent à la pièce dans
@@ -1489,6 +1494,87 @@ def repartir(session: Session, objets: list, sens: str) -> None:
         cibles.append((o, _mm(pos), b[1]) if k == 0 else (o, b[0], _mm(pos)))
         pos += b[k + 2] + ecart
     _appliquer(session, cibles)
+
+
+SENS_SERRAGE = ("debut", "fin")
+"""Aligner sans écart : vers le début du rail (gauche, ou haut d'un rail vertical) ou vers sa fin."""
+
+
+def serrer(session: Session, rail: ObjetImplantation, vers: str = "debut") -> list:
+    """« Aligner sans écart » (« Lückenlos aufreihen » d'EPLAN) : les appareils et les accessoires d'un rail se serrent
+    vers son début (gauche, ou haut d'un rail vertical) ou vers sa fin, dans leur ordre, sans trou entre eux. Les
+    dégagements de montage restent (entre deux voisins, le plus grand des deux dégagements en regard, comme la pose
+    après le dernier) ; le premier va au bout du rail. Un accessoire (butée, séparateur) suit sa place dans la rangée.
+    Rend ce qui a bougé. Une zone verrouillée refuse le tout."""
+    if not isinstance(rail, ObjetImplantation) or rail.type != "rail":
+        raise ErreurDepot(msg("refus.implantation.serrer.rail", designation=getattr(rail, "designation", "?")))
+    if vers not in SENS_SERRAGE:
+        raise ErreurDepot(msg("refus.implantation.serrer.sens", liste=", ".join(SENS_SERRAGE)))
+    verifier_implantation(rail.page)
+    h = rail.horizontal
+    debut_rail, fin_rail = (rail.x, rail.x + rail.largeur) if h else (rail.y, rail.y + rail.hauteur)
+
+    def debut(q) -> float:
+        return q.x if h else q.y
+
+    def longueur(q) -> float:
+        return q.largeur if h else q.hauteur
+
+    entree, sortie = ("gauche", "droite") if h else ("haut", "bas")
+    if vers == "fin":
+        entree, sortie = sortie, entree
+    ordre = sorted(occupants(rail), key=lambda q: (debut(q), str(q.id)), reverse=vers == "fin")
+    cibles: list[tuple[Any, float]] = []
+    pos, precedent = (debut_rail if vers == "debut" else fin_rail), None
+    for q in ordre:
+        dg = degagements_effectifs(q)
+        ecart = max(degagements_effectifs(precedent)[sortie], dg[entree]) if precedent is not None else 0.0
+        if vers == "debut":
+            d = pos + ecart
+            pos = d + longueur(q)
+        else:
+            d = pos - ecart - longueur(q)
+            pos = d
+        cibles.append((q, _mm(d)))
+        precedent = q
+    bouges = []
+    for q, d in cibles:
+        if abs(debut(q) - d) <= TOLERANCE / 2:
+            continue
+        x, y = (d, q.y) if h else (q.x, d)
+        if isinstance(q, PlacementImplantation):
+            _refuser_zone(rail.page, x, y, q.largeur, q.hauteur, repere_place(q))
+        q.x, q.y = x, y
+        bouges.append(q)
+    session.flush()
+    return bouges
+
+
+def adopter_dimensions(session: Session, placements: Iterable[PlacementImplantation]) -> list[PlacementImplantation]:
+    """« Mettre à jour les dimensions de l'article » d'EPLAN : les placements reprennent les dimensions actuelles de leur
+    article dans la vue (rotation comprise), après un changement d'article ou de ses cotes. Sur un rail, l'appareil garde
+    sa position le long du rail et se recentre dessus ; libre, il garde son centre (comme une rotation). Un placement
+    aux dimensions saisies à la pose (article sans dimensions) ne change pas. Rend les placements changés ; ce qui
+    chevauche ensuite un voisin est laissé aux contrôles."""
+    changes = []
+    for q in placements:
+        verifier_implantation(q.page)
+        d = dimensions(article_de(q.fonction, q.rang_article or 0), vue(q.page))
+        if d is None:
+            continue
+        l, hh = encombrement(d, q.rotation or 0)
+        if abs(l - q.largeur) <= TOLERANCE and abs(hh - q.hauteur) <= TOLERANCE:
+            continue
+        cx, cy = q.x + q.largeur / 2, q.y + q.hauteur / 2
+        q.largeur, q.hauteur = l, hh
+        if q.rail is not None:
+            x, y = (q.x, None) if q.rail.horizontal else (None, q.y)
+            q.x, q.y, q.rail = _position(q, q.page, x, y, q.rail)
+        else:  # libre, il le reste (pas d'accrochage à un rail voisin)
+            q.x, q.y = _mm(cx - l / 2), _mm(cy - hh / 2)
+        changes.append(q)
+    session.flush()
+    return changes
 
 
 def supprimer(session: Session, objet: ObjetImplantation | PlacementImplantation | AccessoireImplantation) -> None:

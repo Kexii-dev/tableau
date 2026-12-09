@@ -85,7 +85,7 @@ VERIFIABLES_EN_LIGNE = frozenset({
     "implantation.chemin", "implantation.plage",
     # usinages des pièces du lieu de montage (Pro Panel, étape 3)
     "implantation.usinage_hors_piece", "implantation.usinage_chevauchement", "implantation.usinage_bord",
-    "implantation.usinage_zone_interdite",
+    "implantation.usinage_zone_interdite", "implantation.usinage_sans_gabarit",
 })
 """Règles de portée locale, calculées sur l'appareil ou la page touchés."""
 
@@ -372,6 +372,8 @@ _REGLES: tuple[RegleControle, ...] = (
     # Pro Panel, finitions (zones interdites au perçage, câbles routés en entier)
     _r("implantation.usinage_zone_interdite", "implantation", A, "usinage dans une zone interdite au perçage",
        "Bearbeitung in einer Sperrfläche", "machining in a restricted area"),
+    _r("implantation.usinage_sans_gabarit", "implantation", I, "appareil sur une pièce usinée sans gabarit de perçage",
+       "Betriebsmittel auf einer NC-relevanten Fläche ohne Bohrbild", "device on an NC-relevant surface without a drilling pattern"),
     _r("implantation.longueur_cable", "implantation", I, "longueur de câble saisie ≠ longueur routée",
        "eingegebene Kabellänge ≠ geroutete Länge", "entered cable length ≠ routed length"),
     # Pro Panel, suite (tracés imposés, rayons de courbure)

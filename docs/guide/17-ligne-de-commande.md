@@ -118,6 +118,7 @@ chaque option est dans `--help`.
 | `implantation chemin`, `passage`, `plage`, `trace` | réglages du routage : chemins, passages, plages, tracés imposés |
 | `implantation placer`, `tourner`, `deplacer`, `retirer` | placer un appareil (ou un bornier) et le manipuler |
 | `implantation degagements` | dégagements de montage propres à un appareil placé |
+| `implantation serrer`, `dimensions` | aligner sans écart sur un rail ; mettre à jour les dimensions des placements |
 | `implantation zone` | portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux |
 | `implantation legende` | légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page |
 | `implantation thermique` | conception thermique : puissance dissipée, échauffement et refroidissement de chaque armoire |

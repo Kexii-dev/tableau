@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 62 | 45 | 58 | 11 | 3 | 0 | 3 | 100 | 179 |
+| 63 | 44 | 58 | 11 | 3 | 0 | 3 | 99 | 179 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -41,7 +41,6 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-10-060 | Priorité entre représentations à l'import | partiel | ◐ | C | données uniques par point ; règle non comparée |
 | E-10-062 | GUID par objet | partiel | ◐ | C | identifiants tirés des UUID internes (exports/aml.py `_ident`) ; format exact non comparé |
 | E-10-063 | Accessoires dans l'AML | absent | ❌ | C | aucun |
-| E-10-065 | Noms de modules uniques par châssis | partiel | ◐ | C | contrôle d'emplacement occupé ; nom de module non vérifié |
 | E-10-066 | Textes de fonction de toutes les langues dans l'AML | partiel | ◐ | C | une langue |
 | E-10-067 | Points réglables dans l'AML | absent | ❌ | C | dépend de E-10-013 |
 | E-10-069 | Versions AR APC | partiel | ◐ | C | CAEX 3.0 et 2.15 ; versions AR APC non distinguées |
@@ -160,6 +159,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-10-072 : Navigateur automate (lot B7 : Fenêtre › Navigateurs › Navigateur automate ; vues par tri : repère, adresse, voie, châssis ; pas de vue entraînements, voir E-10-008)
 - E-10-090 : Importer une liste d'affectation (lot B7 : SDF, SEQ, ASC, csv, XLSX, par station ; sans import « dans une nouvelle CPU »)
 - E-10-107 : Déplacer des E/S vers d'autres points physiques (lot B7 : `deplacer_points`, point à point ou par voie, mnémonique, texte et représentations échangés, adresse et voie gardées au point physique)
+- E-10-065 : Noms de modules uniques par châssis (lot V6-2 : le nom de module AML est le repère complet de la carte, unique dans le projet ; un nom déjà pris sous le même parent est suffixé `_1`, `_2`… comme EPLAN, `exports/aml.py` `nom_module` ; l'attribut `Repere` garde le repère)
 
 ## Hors cible (—)
 
