@@ -38,7 +38,7 @@ est signalé.
 **Relecture** (commentaires d'EPLAN) : chaque page du PDF porte l'identifiant de sa page (`/PieceInfo /Tableau`) ;
 `tableau.db.commentaires.importer_pdf` reprend les annotations d'un relecteur comme commentaires, page par page.
 
-**Mode de couleur** (« Ausgabe : Farbig, Schwarz-Weiß, Graustufen » d'EPLAN : `couleur`) : en couleur (défaut), en
+**Mode de couleur** (« Ausgabe : Farbig, Schwarz-Weiss, Graustufen » d'EPLAN : `couleur`) : en couleur (défaut), en
 noir et blanc (tout en noir sur blanc) ou en gris (gris de même luminance) ; les images en pixels gardent leurs
 couleurs, comme dans EPLAN (`tableau.exports.couleurs`).
 

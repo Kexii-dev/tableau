@@ -1,4 +1,4 @@
-"""Mode de couleur d'une sortie (« Ausgabe : Farbig, Schwarz-Weiß, Graustufen » de l'export PDF d'EPLAN).
+"""Mode de couleur d'une sortie (« Ausgabe : Farbig, Schwarz-Weiss, Graustufen » de l'export PDF d'EPLAN).
 
 - `couleur` (défaut) : les couleurs du dessin, telles quelles ;
 - `noir_blanc` : tous les éléments en noir sur blanc ; une couleur presque blanche (fond, fond de tableau) devient
@@ -19,7 +19,7 @@ from tableau.constats import msg
 from tableau.db.depot import ErreurDepot
 
 MODES_COULEUR = ("couleur", "noir_blanc", "gris")
-"""Modes de couleur de la sortie, dans l'ordre d'EPLAN (Farbig, Schwarz-Weiß, Graustufen)."""
+"""Modes de couleur de la sortie, dans l'ordre d'EPLAN (Farbig, Schwarz-Weiss, Graustufen)."""
 
 SEUIL_BLANC = 0.9
 """Luminance (0 à 1) à partir de laquelle une couleur compte comme blanche en noir et blanc."""

@@ -58,6 +58,8 @@ Optionen stehen in `--help`.
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | die Meldungen der Prüfung: als bearbeitet markieren, wieder öffnen, gegenstandslose Markierungen löschen |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | der XML-Austausch (siehe [Exportieren](13-exports.md)) |
 | `projet traduire` | fehlende Sprachen aus dem Wörterbuch ergänzen |
+| `projet retirer-traduction` | Übersetzungen einer oder mehrerer Sprachen entfernen (`--langue`, wiederholbar; nicht die Projektsprache; rückgängig machbar) |
+| `projet statistiques` | Seiten pro Seitentyp (letzte Änderung, eingefrorene Auswertungen) und Summen |
 | `structure ajouter` | ein Strukturkennzeichen hinzufügen |
 | `structure lister`, `modifier`, `supprimer` | Kennzeichen in ihrer Reihenfolge; umbenennen, beschreiben; ein nicht verwendetes löschen (`--inutilises`: alle) |
 | `structure deplacer`, `trier` | Reihenfolge der Kennzeichen eines Aspekts (die Seitenreihenfolge folgt) |
