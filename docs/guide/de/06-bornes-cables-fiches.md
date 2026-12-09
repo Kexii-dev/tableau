@@ -64,9 +64,11 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   nach rechts), unplatzierte Klemmen zuerst. Mit markierten Klemmen werden nur diese sortiert, zwischen ihren
   Plätzen. Eine Etagenklemme bleibt zusammen, ihr Zubehör folgt ihr.
 - **Verschieben**: «Verschieben…» addiert einen Wert (negativ: subtrahiert) zur Nummer der ersten markierten Klemme
-  (oder der des Kontextmenüs) und aller folgenden bis zum Ende der Klemmleiste: eine Lücke in der Nummerierung
-  öffnet oder schliesst sich (`X07` → `X09`; `PE` bleibt). Abgelehnt, wenn eine Nummer negativ wird oder auf die
-  einer anderen Klemme fällt. Die Reihenfolge der Klemmen bleibt.
+  (oder der des Kontextmenüs) und aller folgenden bis zum Ende der Klemmleiste, in der angezeigten Reihenfolge: eine
+  Lücke in der Nummerierung öffnet oder schliesst sich (`X07` → `X09`; `PE` bleibt). Nach einem Sortieren wird eine
+  weiter oben stehende Klemme, deren Nummer erreicht wird (18 zuoberst, wenn 17 zu 18 wird), ebenfalls verschoben.
+  Abgelehnt, wenn eine Nummer negativ wird oder beim Zurückschieben auf die einer anderen Klemme fällt. Die
+  Reihenfolge der Klemmen bleibt.
 - **Klemmleiste prüfen**: die Schaltfläche des Klemmleistenfensters oder der Rechtsklick auf die Klemmleiste im
   Betriebsmittelnavigator öffnet die Prüfungen, beschränkt auf die Meldungen der Klemmleiste und ihrer Klemmen
   («Bereich: -X1»; «Gesamtes Projekt» zeigt wieder alles). Auf der Befehlszeile:

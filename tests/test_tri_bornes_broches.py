@@ -101,6 +101,26 @@ def test_decaler_bornes(session, projet):
     assert _designations(x1) == ["1", "2", "3", "PE", "X04"]
 
 
+
+def test_decaler_apres_tri_selon_la_page(session, projet):
+    """Recette n° 7 : après un tri « selon la page », la borne 18 non placée est en tête ; décaler de 1 depuis la
+    borne 2 atteignait 18 (17 → 18) et était refusé. La borne 18, rattrapée, est poussée elle aussi."""
+    x1 = _bornier(session, projet, ["1", "2", "3", "17", "18"])
+    page = creer_page(session, projet, "21", "Schéma", S01 + "&EFS")
+    b = bornes_du_bornier(x1)
+    for x, g in zip((40, 50, 60, 70), (b[0], b[1], b[3], b[2])):
+        placer(session, page, g[0], x, 70)
+    trier_bornes(session, x1, "page")
+    assert _designations(x1) == ["18", "1", "2", "17", "3"]  # ordre affiché du bornier
+    assert decaler_bornes(session, x1, 1, [bornes_du_bornier(x1)[2]]) == [
+        ("18", "19"), ("2", "3"), ("17", "18"), ("3", "4")]
+    assert _designations(x1) == ["19", "1", "3", "18", "4"]
+    # En reculant, une borne placée avant n'est pas déplacée : le trou à fermer doit être libre.
+    with pytest.raises(ErreurDepot, match="déjà portée"):
+        decaler_bornes(session, x1, -2, [bornes_du_bornier(x1)[2]])
+    assert _designations(x1) == ["19", "1", "3", "18", "4"]
+
+
 def test_broches_trier_et_deplacer(session, projet):
     x2 = creer_fiche(session, projet, identifiant="-X2", structure=S01)
     ajouter_broches(session, x2, "male", 3)

@@ -935,6 +935,8 @@ class GabaritExport(Modele):
 
 
 class ColonneFormulaire(_Valeur):
+    valeur: str | Textes | None = None
+    """Expression de la cellule : une seule, ou une par langue (`{fr: …, de: …}`) prise dans la langue de sortie."""
     entete: str | Textes
     """En-tête de la colonne : un texte, ou un texte par langue (`{fr: Page, de: Seite}`) écrit dans la langue de
     sortie, comme les textes multilingues d'un formulaire d'EPLAN."""
@@ -951,6 +953,9 @@ class ChampFormulaire(_Valeur):
 
     libelle: str | Textes
     """Un texte, ou un texte par langue (`{fr: Projet, de: Projekt}`) écrit dans la langue de sortie."""
+    valeur: str | Textes | None = None
+    """Expression du champ : une seule, ou une par langue (`{fr: 'defaut(structure.filtre, "tout le projet")', de: …}`)
+    prise dans la langue de sortie."""
 
 
 UsageFormulaire = Literal["rapport", "garde"]
@@ -972,15 +977,17 @@ class Formulaire(Modele):
     source: str | None = Field(default=None, pattern=CODE)
     """Rapport : collection écrite, une ligne par élément (`ligne` dans les expressions)."""
     libelle: Textes = {}
-    titre: str | None = None
-    """Expression du nom des pages générées ; à défaut le libellé du formulaire."""
+    titre: str | Textes | None = None
+    """Expression du nom des pages générées, ou une par langue (calculée dans la langue de sortie, et dans chaque
+    langue du projet pour les noms de page) ; à défaut le libellé du formulaire."""
     cartouche: str | None = None
     """Gabarit de cartouche des pages ; à défaut le premier du standard."""
     filtre: str | None = None
     tri: list[str] = []
     """Expressions de tri, dans l'ordre ; à défaut l'ordre de la collection."""
-    groupe: str | None = None
-    """Expression : une nouvelle page à chaque changement de valeur (un plan par bornier, par câble)."""
+    groupe: str | Textes | None = None
+    """Expression : une nouvelle page à chaque changement de valeur (un plan par bornier, par câble) ; ou une par
+    langue, quand le texte du groupe porte des mots (« emplacement », « Steckplatz »)."""
     entete: list[ChampFormulaire] = []
     """Champs écrits en tête de page ; pour une page de garde, les données du projet qu'elle porte."""
     colonnes: list[ColonneFormulaire] = []

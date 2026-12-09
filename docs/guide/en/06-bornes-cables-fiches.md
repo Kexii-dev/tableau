@@ -62,9 +62,10 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   checked terminals only these are sorted, between the places they hold. A multi-level terminal stays together, its
   accessories follow it.
 - **Move with offset**: "Move with offset…" adds a value (negative: subtracts) to the number of the first checked
-  terminal (or the right-clicked one) and of all following ones to the end of the strip: a gap in the numbering
-  opens or closes (`X07` → `X09`; `PE` stays). Refused if a number becomes negative or meets another terminal's.
-  The order of the terminals does not change.
+  terminal (or the right-clicked one) and of all following ones to the end of the strip, in the displayed order: a gap
+  in the numbering opens or closes (`X07` → `X09`; `PE` stays). After a sort, a terminal higher up whose number is
+  reached (18 at the top, when 17 becomes 18) is moved as well. Refused if a number becomes negative or, when moving
+  down, meets another terminal's. The order of the terminals does not change.
 - **Check terminal strip**: the button of the strip window, or a right-click on the strip in the device navigator,
   opens the checks limited to the messages of the strip and its terminals ("Scope: -X1"; "Entire project" shows the
   whole list again). On the command line: `tableau bornier controler demo P1 -- =A1+S01-X1`, or

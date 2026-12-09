@@ -3127,7 +3127,7 @@ aide.implantation.thermique.-simultaneite: "Gleichzeitigkeitsfaktor des Feldes (
 aide.implantation.thermique.-appareil: "eigener Gleichzeitigkeitsfaktor eines Betriebsmittels (leer nach =: der des Feldes)"
 aide.implantation.thermique.-detail: "eine Zeile je gezähltes Betriebsmittel"
 cli.implantation.poids.champ: '{lieu}: Schaltschrank {armoire}: {poids} kg (Betriebsmittel {appareils} kg, Schaltschrank, Montageplatte und Profile {objets} kg)'
-cli.implantation.poids.sans_valeur: '  ohne Gewicht (Artikelattribut poids): {liste}'
+cli.implantation.poids.sans_valeur: '  ohne Gewicht (Artikelgewicht fehlt): {liste}'
 cli.implantation.poids.ligne: '  {nom} {article} × {quantite}: {poids} kg'
 aide.implantation.poids: "Gesamtgewicht jedes Schaltschranks (platzierte Artikel, Schaltschrank, Montageplatte, Profile)"
 aide.implantation.poids.-lieu: "Einbauort (+S01): nur dieser wird gezeigt"

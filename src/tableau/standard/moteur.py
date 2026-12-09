@@ -461,8 +461,9 @@ def _verifier_formulaires(s: Standard) -> list[Constat]:
         a_controler += [(ch.valeur, msg("formulaire.ou.entete", libelle=ch.libelle), racines | {"groupe"}) for ch in f.entete]
         a_controler += [(col.valeur, msg("formulaire.ou.colonne", entete=col.entete), ligne) for col in f.colonnes]
         for expr, ou, noms in a_controler:
-            if expr is not None:
-                for p in verifier_valeur(expr, noms):
+            # Une expression, ou une par langue (titre, groupe, valeur d'un champ ou d'une colonne).
+            for une in ([] if expr is None else [expr] if isinstance(expr, str) else expr.values()):
+                for p in verifier_valeur(une, noms):
                     c.append(erreur("formulaire.expression", msg("formulaire.expression", ou=ou, p=p), f.code))
     return c
 

@@ -38,7 +38,8 @@ désignations remises dans l'ordre (`L1;L2;L3;N;PE`, plages `1-12`, `A1-A8`), co
 
 **Trier et décaler** (`trier_bornes`, `decaler_bornes`) : le bouton « Sortieren » d'EPLAN (numérique, alphanumérique,
 selon la page) remet les bornes dans un ordre sans toucher leurs désignations ; « Verschieben » décale les désignations
-d'une borne et de toutes les suivantes d'un écart, sans toucher l'ordre. Une borne à étages reste d'un bloc. Il n'y a ni
+d'une borne et de toutes les suivantes d'un écart, sans toucher l'ordre (après un tri, une borne placée avant qu'un
+numéro décalé rattrape est poussée elle aussi). Une borne à étages reste d'un bloc. Il n'y a ni
 position d'appareil ni code de tri séparés (E-08-035) : l'ordre est `Fonction.ordre`, et « supprimer le tri » d'EPLAN
 n'a donc pas d'équivalent.
 """
@@ -396,35 +397,52 @@ DESIGNATION_NUMEROTEE = re.compile(r"(.*?)(\d+)")
 def decaler_bornes(session: Session, bornier: Appareil, ecart: int,
                    bornes: Iterable[Fonction | list[Fonction]] | None = None) -> list[tuple[str, str]]:
     """« Verschieben » d'EPLAN (déplacer avec un écart) : les désignations de la première borne choisie et de toutes les
-    bornes qui la suivent jusqu'au bout du bornier avancent de `ecart` (négatif : reculent), ce qui ouvre ou ferme un
-    trou dans la numérotation ; l'ordre des bornes ne change pas. Seule la partie numérique finale change (`X7` → `X9`) ;
-    une désignation sans nombre final (`PE`) est gardée. Refus si une désignation devient négative ou en rejoint une
-    autre du bornier. Sans `bornes` : depuis la première borne. Rend les couples (ancienne, nouvelle désignation)."""
+    bornes qui la suivent jusqu'au bout du bornier, **dans l'ordre affiché du bornier** (rangée, ordre de tri), avancent
+    de `ecart` (négatif : reculent), ce qui ouvre ou ferme un trou dans la numérotation ; l'ordre des bornes ne change
+    pas. Seule la partie numérique finale change (`X7` → `X9`) ; une désignation sans nombre final (`PE`) est gardée.
+
+    Après un tri (« selon la page » met les bornes non placées en tête), une borne placée **avant** la première choisie
+    peut porter un numéro que le décalage atteint (18 en tête, 17 → 18) : en avançant (écart positif), elle est poussée
+    elle aussi, de proche en proche, pour que le trou s'ouvre sans doublon. En reculant, une telle borne n'est pas
+    touchée et le décalage est refusé (le trou à fermer n'est pas libre). Refus aussi si une désignation devient
+    négative. Sans `bornes` : depuis la première borne. Rend les couples (ancienne, nouvelle désignation)."""
     if not isinstance(ecart, int) or ecart == 0:
         raise ErreurDepot(msg("refus.borniers.decaler.ecart"))
     groupes = bornes_du_bornier(bornier)
     choisies = None if bornes is None else _groupes(bornes)
     debut = 0 if choisies is None else min(i for i, g in enumerate(groupes) if any(g == h for h in choisies))
-    changements: list[tuple[list[Fonction], str, str]] = []
-    for g in groupes[debut:]:
+
+    def nouvelle(g: list[Fonction]) -> str | None:
         d = g[0].designation or ""
         m = DESIGNATION_NUMEROTEE.fullmatch(d)
         if m is None:
-            continue
+            return None
         n = int(m.group(2)) + ecart
         if n < 0:
             raise ErreurDepot(msg("refus.borniers.decaler.negatif", designation=d, ecart=ecart))
-        changements.append((g, d, f"{m.group(1)}{str(n).zfill(len(m.group(2)))}"))  # `01` → `03`
-    touchees = {id(g) for g, _, _ in changements}
+        return f"{m.group(1)}{str(n).zfill(len(m.group(2)))}"  # `01` → `03`
+
+    decalees = [g for g in groupes[debut:] if nouvelle(g) is not None]
+    avant = [g for g in groupes[:debut] if nouvelle(g) is not None] if ecart > 0 else []
+    while True:  # bornes placées avant, rattrapées par un numéro décalé : poussées à leur tour
+        visees = {nouvelle(g) for g in decalees}
+        poussees = [g for g in avant if g[0].designation in visees]
+        if not poussees:
+            break
+        decalees += poussees
+        avant = [g for g in avant if not any(g is p for p in poussees)]
+    changements = [(g, g[0].designation or "", nouvelle(g)) for g in decalees]
+    touchees = {id(g) for g in decalees}
     gardees = {g[0].designation for g in groupes if id(g) not in touchees}
-    for _, d, nouvelle in changements:
-        if nouvelle in gardees:
-            raise ErreurDepot(msg("refus.borniers.decaler.prise", designation=d, nouvelle=nouvelle, repere=bornier.repere))
-    for g, _, nouvelle in changements:
+    for _, d, n in changements:
+        if n in gardees:
+            raise ErreurDepot(msg("refus.borniers.decaler.prise", designation=d, nouvelle=n, repere=bornier.repere))
+    for g, _, n in changements:
         for f in g:
-            f.designation = nouvelle
+            f.designation = n
     session.flush()
-    return [(d, n) for _, d, n in changements if d != n]
+    rang = {id(g): i for i, g in enumerate(groupes)}
+    return [(d, n) for g, d, n in sorted(changements, key=lambda x: rang[id(x[0])]) if d != n]
 
 
 # --- borne principale et bornes auxiliaires -------------------------------------------------------
