@@ -94,6 +94,7 @@ Optionen stehen in `--help`.
 |---|---|
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | Klemmen hinzufügen, die Klemmleiste anzeigen, neu nummerieren, umsortieren |
 | `bornier trier`, `decaler` | Klemmen sortieren (numerisch, alphanumerisch, seitenorientiert), Bezeichnungen um einen Wert verschieben |
+| `bornier controler` | Klemmleiste prüfen: die Meldungen der Klemmleiste und ihrer Klemmen |
 | `bornier pont`, `reserve`, `principale` | Brücken, Reserveklemmen, Hauptklemme |
 | `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke, Potenzialtyp einer Etage |

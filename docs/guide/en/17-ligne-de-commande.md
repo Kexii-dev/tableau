@@ -94,6 +94,7 @@ option are in `--help`.
 |---|---|
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | add terminals, see the terminal strip, renumber, reorder |
 | `bornier trier`, `decaler` | sort terminals (numeric, alphanumeric, page-based), shift designations by an offset |
+| `bornier controler` | check terminal strip: the messages of the strip and its terminals |
 | `bornier pont`, `reserve`, `principale` | jumpers, spare terminals, main terminal |
 | `bornier article`, `modifier` | bulk editing of terminals |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | swap internal / external, alignable accessories, switching jumper, potential type of a level |

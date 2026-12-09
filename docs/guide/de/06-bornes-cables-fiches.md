@@ -67,6 +67,10 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   (oder der des Kontextmenüs) und aller folgenden bis zum Ende der Klemmleiste: eine Lücke in der Nummerierung
   öffnet oder schliesst sich (`X07` → `X09`; `PE` bleibt). Abgelehnt, wenn eine Nummer negativ wird oder auf die
   einer anderen Klemme fällt. Die Reihenfolge der Klemmen bleibt.
+- **Klemmleiste prüfen**: die Schaltfläche des Klemmleistenfensters oder der Rechtsklick auf die Klemmleiste im
+  Betriebsmittelnavigator öffnet die Prüfungen, beschränkt auf die Meldungen der Klemmleiste und ihrer Klemmen
+  («Bereich: -X1»; «Gesamtes Projekt» zeigt wieder alles). Auf der Befehlszeile:
+  `tableau bornier controler demo P1 -- =A1+S01-X1` oder `tableau projet controler --appareil` (wiederholbar).
 - **Nummerierungsschemas**: «Nummerieren» nimmt ein Präfix und eine Schrittweite (`X10`, `X20`…), behält Reserve-
   oder Schutzleiterklemmen bei oder folgt einem Schema: einer Tabelle von Bezeichnungen, die der Reihe nach vergeben
   werden (`L1;L2;L3;N;PE`, Bereiche `1-12`, `A1-A8`). Mit markierten Klemmen werden nur diese neu nummeriert.

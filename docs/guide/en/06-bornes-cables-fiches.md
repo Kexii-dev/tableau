@@ -65,6 +65,10 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   terminal (or the right-clicked one) and of all following ones to the end of the strip: a gap in the numbering
   opens or closes (`X07` → `X09`; `PE` stays). Refused if a number becomes negative or meets another terminal's.
   The order of the terminals does not change.
+- **Check terminal strip**: the button of the strip window, or a right-click on the strip in the device navigator,
+  opens the checks limited to the messages of the strip and its terminals ("Scope: -X1"; "Entire project" shows the
+  whole list again). On the command line: `tableau bornier controler demo P1 -- =A1+S01-X1`, or
+  `tableau projet controler --appareil` (repeatable).
 - **Numbering schemes**: "Renumber" takes a prefix and a step (`X10`, `X20`…), keeps spare or ground terminals, or
   follows a scheme: a table of designations handed out in order (`L1;L2;L3;N;PE`, ranges `1-12`, `A1-A8`). With
   checked terminals, only those are renumbered. "+ terminals" takes the same pattern to create one terminal per

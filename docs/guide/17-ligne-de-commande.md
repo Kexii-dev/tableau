@@ -94,6 +94,7 @@ chaque option est dans `--help`.
 |---|---|
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | ajouter des bornes, voir le bornier, renuméroter, réordonner |
 | `bornier trier`, `decaler` | trier les bornes (numérique, alphanumérique, selon la page), décaler les désignations d'un écart |
+| `bornier controler` | contrôler le bornier : les messages du bornier et de ses bornes |
 | `bornier pont`, `reserve`, `principale` | ponts, bornes de réserve, borne principale |
 | `bornier article`, `modifier` | édition en masse des bornes |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | permuter intérieur / extérieur, accessoires alignables, pont commutable, type de potentiel d'un étage |

@@ -754,19 +754,41 @@ def _afficher_messages(session, p, constats, masquer_traites: bool = False, sche
 def cmd_projet_controler(session, args) -> int:
     """Contrôle du projet ; une erreur marquée traitée (`tableau message traiter`) ne compte plus
     dans le code retour, comme un message « erledigt » d'EPLAN."""
+    return _controler_projet(session, args)
+
+
+@_ecrire
+def cmd_bornier_controler(session, args) -> int:
+    """« Klemmleiste prüfen » d'EPLAN : le contrôle du projet, limité aux constats du bornier et de ses bornes."""
+    from tableau.db.depot_projets import appareil_par_repere
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.verrous import genre_appareil
+
+    if genre_appareil(appareil_par_repere(_projet(session, args), args.repere)) != "bornier":
+        raise ErreurDepot(msg("refus.borniers.pas_un_bornier", repere=args.repere))
+    args.appareil = [args.repere]
+    return _controler_projet(session, args)
+
+
+def _controler_projet(session, args) -> int:
     from tableau.db.controles import controler_projet, controles_du_projet, pages_de_portee
+    from tableau.db.depot_projets import appareil_par_repere
 
     p = _projet(session, args)
     schema = getattr(args, "schema", None)
     structure, noms = getattr(args, "structure", None), getattr(args, "page", None)
     portee = pages_de_portee(session, p, structure, noms) if structure or noms else None
-    constats = controler_projet(session, p, schema, portee)
+    reperes = getattr(args, "appareil", None)
+    appareils = [appareil_par_repere(p, r) for r in reperes] if reperes else None
+    constats = controler_projet(session, p, schema, portee, appareils)
     code = controles_du_projet(p, schema)[0].code
     print(tr("cli.projet.controler.entete", code=p.code, schema=code or msg("cli.projet.controler.aucun")))
     if portee is not None:
         from tableau.db.depot_schemas import nom_page
 
         print(tr("cli.projet.controler.portee", n=len(portee), liste=", ".join(nom_page(pg) for pg in portee) or "—"))
+    if appareils is not None:
+        print(tr("cli.projet.controler.appareils", liste=", ".join(ap.repere for ap in appareils)))
     liste = _afficher_messages(session, p, constats, getattr(args, "masquer_traites", False), schema)
     return 1 if any(m.bloquant for m in liste) else 0
 
@@ -5032,6 +5054,8 @@ def ajouter_commandes(s) -> None:
             x.add_argument("--masquer-traites", action="store_true", help="ne pas lister les messages traités")
             x.add_argument("--structure", help="portée : les pages sous cette structure (+S01)")
             x.add_argument("--page", action="append", help="portée : cette page (=A1+S01/3 ou numéro unique ; répétable)")
+            x.add_argument("--appareil", action="append",
+                           help="portée : les constats de cet appareil et de ses points (bornier -X1 ; répétable)")
         x.set_defaults(fn=fn)
     x = projet.add_parser("schema-controle", help="schéma de vérification suivi par le projet (sans argument : le montrer)")
     x.add_argument("profil")
@@ -5284,6 +5308,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--definition", help="définition de la fonction « définition de bornier », si le bornier est créé")
     x.add_argument("--motif", help="schéma de numérotation (L1;L2;L3;N;PE, 1-12, A1-A8) : une borne par désignation, NOMBRE ignoré")
     x.set_defaults(fn=cmd_bornier_bornes, ecrit=True)
+    x = bo.add_parser("controler", help="contrôler le bornier : les constats du projet limités à ce bornier et à ses bornes")
+    for a in ("profil", "projet", "repere"):
+        x.add_argument(a)
+    x.add_argument("--schema", help="schéma de vérification à appliquer (défaut : celui du projet)")
+    x.add_argument("--masquer-traites", action="store_true", help="ne pas lister les messages traités")
+    x.set_defaults(fn=cmd_bornier_controler)
     x = bo.add_parser("montrer", help="bornes dans l'ordre : côtés extérieur et intérieur, potentiels, ponts, réserve")
     for a in ("profil", "projet", "repere"):
         x.add_argument(a)

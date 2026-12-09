@@ -1464,6 +1464,7 @@ cli.message.dont_traites: ', davon {n} erledigt'
 cli.message.masques: ' (ausgeblendet)'
 cli.projet.controler.entete: 'Projekt {code} — Prüfschema: {schema}'
 cli.projet.controler.portee: 'Bereich: {n} Seite(n) ({liste})'
+cli.projet.controler.appareils: 'Bereich: {liste}'
 cli.projet.controler.aucun: keines (alle Regeln)
 cli.message.lister.entete: Projekt {code} — Meldungen
 cli.message.lister.sans_objet: '{n} gegenstandslose Markierung(en) (Meldung verschwunden; `tableau message nettoyer` löscht sie):'
@@ -3246,3 +3247,4 @@ aide.appareil.nouveau-repere.-renommer: "das Betriebsmittel erhält das vorgesch
 refus.schemas.fleches: 'Pfeile: {liste} (leer: keine)'
 refus.schemas.fleches.type: 'kein Pfeil auf einem {type_}: nur Linie oder offene Polylinie'
 aide.page.dessin.-fleches: "Linie, offene Polylinie: Pfeil am Anfang, am Ende oder an beiden Enden, wie EPLAN"
+refus.borniers.pas_un_bornier: '{repere} ist keine Klemmleiste'
