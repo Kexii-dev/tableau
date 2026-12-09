@@ -24,6 +24,14 @@ nach:
 Die abschliessende Meldung nennt die Zahl der übersetzten Texte und der Segmente, die nicht im Wörterbuch stehen. Die
 Schaltfläche «Übersetzen» im Block Prüfungen tut dasselbe.
 
+## Übersetzung entfernen {#retirer-une-traduction}
+
+**Extras › Übersetzung entfernen…** (wie in EPLAN): eine oder mehrere Sprachen ankreuzen; ihre Texte werden aus
+allen Texten des Projekts entfernt (Strukturen, Betriebsmittel, Funktionen, Seitennamen, freie Texte der Zeichnung),
+auch aus den nicht angezeigten. Die Projektsprache wird nicht angeboten. **Bearbeiten › Rückgängig** stellt sie wieder
+her. Die Sprachen bleiben die des Profils: **Projekt übersetzen** würde sie wieder aus dem Wörterbuch füllen.
+Befehlszeile: `tableau projet retirer-traduction PROFIL PROJET --langue de [--simuler]`.
+
 ## Bei Eingabe übersetzen {#traduire-a-la-saisie}
 
 **Extras › Bei Eingabe übersetzen** (Kontrollkästchen): Jeder eingegebene Text erhält sofort seine anderen Sprachen,

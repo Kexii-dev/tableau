@@ -279,26 +279,46 @@ def usages_repere(session: Session, r: RepereStructure) -> dict[str, int]:
 def reperes_utilises(session: Session, projet: Projet) -> set[uuid.UUID]:
     """Repères de structure du projet que quelque chose cite (`usages_repere` non vide), en quelques requêtes : pour
     la gestion des structures de l'éditeur, qui grise « Supprimer » sur un repère utilisé."""
+    return {i for i, n in compter_usages_reperes(session, projet).items() if n}
+
+
+def compter_usages_reperes(session: Session, projet: Projet) -> dict[uuid.UUID, int]:
+    """Nombre d'usages de chaque repère de structure du projet (« Verwendung prüfen » de la gestion des structures
+    d'EPLAN, colonne « Verwendung ») : objets qui le désignent (pages, appareils, routage…), rôles limités à lui,
+    cadres de structure qui le portent ; 0 : inutilisé. Calculé à la demande en quelques requêtes groupées, rien
+    n'est stocké (comme EPLAN, qui ne garde pas ces valeurs)."""
     from tableau.db.modeles import AffectationRole
     from tableau.db.schemas import ObjetGraphique, Page
 
     reperes = {r.id: r for r in projet.structures}
+    usages = dict.fromkeys(reperes, 0)
     if not reperes:
-        return set()
-    utilises: set[uuid.UUID] = set()
+        return usages
     table_repere = Base.metadata.tables["repere_structure"]
     with session.no_autoflush:
         for t in Base.metadata.sorted_tables:
             for fk in t.foreign_keys:
                 if fk.column.table is table_repere:
-                    utilises.update(session.scalars(select(fk.parent).distinct().where(fk.parent.in_(list(reperes)))))
+                    for i, n in session.execute(select(fk.parent, func.count()).where(fk.parent.in_(list(reperes)))
+                                                .group_by(fk.parent)):
+                        usages[i] += n
         textes = [a.structure for a in session.scalars(select(AffectationRole).where(
             AffectationRole.projet_id == projet.id, AffectationRole.structure.is_not(None)))]
         textes += [o.contenu for o in session.scalars(select(ObjetGraphique).join(Page).where(
             Page.projet_id == projet.id, ObjetGraphique.type == "structure"))]
     for texte in textes:
-        utilises.update(i for i, r in reperes.items() if _cite(texte, r))
-    return utilises
+        for i, r in reperes.items():
+            if _cite(texte, r):
+                usages[i] += 1
+    return usages
+
+
+def sous_reperes_utilises(projet: Projet, usages: dict[uuid.UUID, int]) -> set[uuid.UUID]:
+    """Repères inutilisés dont un sous-repère (`A1.B2` sous `A1`, même aspect) est utilisé : marqués « * » dans la
+    gestion des structures, comme EPLAN (« nicht verwendet, mit untergeordneten Kennzeichen »)."""
+    utilises = [r for r in projet.structures if usages.get(r.id)]
+    return {r.id for r in projet.structures if not usages.get(r.id)
+            and any(u.aspect == r.aspect and u.code.startswith(r.code + ".") for u in utilises)}
 
 
 def _cite(structure: str | None, r: RepereStructure) -> bool:
@@ -382,4 +402,4 @@ def trier_reperes_structure(session: Session, projet: Projet, aspect: str | None
 
 __all__ = ["BilanSuppression", "CODE_PROJET", "PassageStandard", "bilan_suppression", "deplacer_repere_structure",
            "passer_standard", "renommer_projet", "supprimer_projet", "supprimer_repere_structure",
-           "supprimer_reperes_inutilises", "reperes_utilises", "trier_reperes_structure", "usages_repere", "verifier_passage"]
+           "supprimer_reperes_inutilises", "reperes_utilises", "compter_usages_reperes", "sous_reperes_utilises", "trier_reperes_structure", "usages_repere", "verifier_passage"]

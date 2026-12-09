@@ -1172,6 +1172,8 @@ refus.textes.nombre: 'symbol texts: {nom} expects a number (mm, between -500 and
 refus.textes.reglages: 'symbol texts: expected settings {liste}'
 refus.textes.symbole: 'shift texts: placed symbols of the page only'
 refus.traduction.segment: 'unknown segment {segment!r} ({liste})'
+refus.traduction.retirer_sans_langue: 'remove translation: no language given'
+refus.traduction.retirer_principale: 'the project language ({langue}) cannot be removed'
 refus.verrous.verrouille: '{quoi} locked by {detenteur} since {depuis} (UTC){suite}'
 refus.verrous.verrouille.reprise: ' (take over: --forcer)'
 refus.verrous.verrouille.rendre: ': cannot release (--forcer)'
@@ -1269,6 +1271,7 @@ refus.projets.modifier_projet.cle: "empty property name"
 refus.projets.modifier_projet.corps: "code, titre, proprietes or traduction_saisie expected"
 refus.projets.modifier_projet.traduction_saisie: "traduction_saisie: true, false or null (standard setting) expected"
 refus.pdf.langue: "PDF export: output language {langue} unknown in the project (languages: {liste})"
+refus.sortie.couleur: "colour mode {mode} unknown ({liste})"
 refus.pdf.pdfa_documents: "PDF/A: linked documents are not copied in this format (as in EPLAN); export without PDF/A for the zip"
 refus.pdf.pdfa_police: "PDF/A: font(s) not embedded: {liste}"
 refus.schemas.ilots_polyligne: "islands (inner boundaries): on a closed polyline only, not on {type_}"
@@ -1455,6 +1458,8 @@ cli.projet.montrer.entete: project {code} "{titre}" (standard {standard}, langua
 cli.projet.montrer.structure: '  structure {repere}  {description}'
 cli.projet.montrer.principale: 'main '
 cli.projet.montrer.page: '  page {page}  {type}  {nom}'
+cli.projet.statistiques.type: '  {type:<14} {n} page(s)  last changed {quand}  frozen report page(s): {figees}'
+cli.projet.statistiques.totaux: 'created pages: {creees}; generated report pages: {rapports}; total: {total}; layout spaces: {espaces}; devices: {appareils}'
 cli.message.dont_traites: ', of which {n} done'
 cli.message.masques: ' (hidden)'
 cli.projet.controler.entete: 'project {code} — check scheme: {schema}'
@@ -1484,6 +1489,7 @@ cli.projet.traduire.entete: 'dictionary: {n} entry(ies); target languages: {lang
 cli.projet.traduire.absent: '  not in the dictionary  [{langue}] {source}'
 cli.simulation: 'simulation: '
 cli.projet.traduire.resume: '{simulation}{traduits} text(s) translated, {presents} already present, {absents} not in the dictionary'
+cli.projet.retirer_traduction.bilan: '{simulation}{n} translation(s) removed'
 cli.structure.ajouter.structure: structure {repere}
 cli.appareil.ajouter.appareil: 'device {repere}: {fonctions}'
 cli.appareil.article.ajoute: '{repere}: part {article} × {quantite} added'
@@ -2013,6 +2019,7 @@ aide.projet.modifier.-propriete: "empty value: property removed"
 aide.projet.modifier.-traduction_saisie: "Translate on input; standard: follow the setting of the standard"
 aide.projet.lister: "projects of a profile"
 aide.projet.montrer: "structure, devices, functions and pages of the project"
+aide.projet.statistiques: "pages per page type (last change, frozen reports) and totals, as in EPLAN"
 aide.projet.controler: "check the project against its check scheme"
 aide.projet.controler.-schema: "check scheme to apply (default: that of the project)"
 aide.projet.controler.-masquer_traites: "do not list the processed messages"
@@ -2043,6 +2050,9 @@ aide.projet.traduire.-segment: "whole entry, sentence or word; default: `traduct
 aide.projet.traduire.-separateurs: "additional word separators in the word segment (« -/ »)"
 aide.projet.traduire.-casse: "match case (Gross-/Kleinschreibung beachten)"
 aide.projet.traduire.-casse_sortie: "case of the translations (default: setting of the standard, that of the dictionary)"
+aide.projet.retirer-traduction: "remove the translations of one or more languages (Remove translation in EPLAN); not the project language"
+aide.projet.retirer-traduction.-langue: "language to remove (repeatable)"
+aide.projet.retirer-traduction.-simuler: "preview: nothing is written"
 aide.message: "message management: processed messages, with comment"
 aide.message.lister: "numbered messages of the project, processed or not, and obsolete markings"
 aide.message.lister.-masquer_traites: "do not list the processed messages"
@@ -2560,6 +2570,7 @@ aide.pdf.-langue: "output language (EPLAN PDF output language): one of the proje
 aide.projet.controler.-structure: "scope: the pages under this structure (+S01)"
 aide.projet.controler.-page: "scope: this page (=A1+S01/3 or unique number; repeatable)"
 aide.pdf.-pdfa: "PDF/A-2b for archiving (embedded fonts, sRGB ICC profile, XMP metadata), as Archiving format PDF/A in EPLAN; without linked documents"
+aide.pdf.-couleur: "colour mode, as Output in EPLAN: colour (default), black and white (everything black on white) or grayscale; images keep their colours"
 aide.api: "serve the HTTP read API (FastAPI)"
 aide.api.-ecriture: "allow writing (editor), on behalf of --acteur or of the logged-in user"
 aide.api.-authentification: "aucune: declared author, local workstation (default); mot_de_passe: each request carries its user"
@@ -2885,6 +2896,8 @@ cli.structure.inutilises_aucun: 'no unused structure identifier'
 cli.structure.ordre: 'order {aspect}: {liste}'
 cli.structure.ligne: '  {rang}. {repere}  {description}{usage}'
 cli.structure.inutilise: '  (unused)'
+cli.structure.inutilise_sous: '  (unused *, a subordinate identifier is used)'
+cli.structure.usages: '  ({n} use(s))'
 cli.structure.modifier.options: '--code or --description expected'
 cli.structure.supprimer.options: 'REPERE or --inutilises expected'
 refus.schemas.cadre_structure: 'structure box: structure expected (=A2+S02, without &)'

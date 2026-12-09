@@ -58,6 +58,8 @@ option are in `--help`.
 | `message lister`, `traiter`, `rouvrir`, `nettoyer` | the check messages: mark as processed, reopen, clear markings whose object is gone |
 | `projet exporter-xml`, `importer-xml`, `fusionner-xml` | XML exchange (see [Exporting](13-exports.md)) |
 | `projet traduire` | fill in the missing languages from the dictionary |
+| `projet retirer-traduction` | remove the translations of one or more languages (`--langue`, repeatable; not the project language; undoable) |
+| `projet statistiques` | pages per page type (last change, frozen reports) and totals |
 | `structure ajouter` | add a structure identifier |
 | `structure lister`, `modifier`, `supprimer` | identifiers in their order; rename, describe; delete an unused one (`--inutilises`: all) |
 | `structure deplacer`, `trier` | order of the identifiers of an aspect (the page order follows) |
