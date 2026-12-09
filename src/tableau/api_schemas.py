@@ -9,7 +9,8 @@ navigateur des connexions (`GET /projets/{id}/connexions`, vue arbre `GET /proje
 numérotation des repères d'appareil (`/projets/{id}/numeroter-reperes`, corps `{"mode", "structure", "simuler"}`, et pour
 une sélection `pages`, `appareils`) ; édition en masse des propriétés d'appareils et de câbles (`PATCH /projets/{id}/appareils`,
 corps `{"appareils": [...], "valeurs": {...}}`, tout ou rien) ;
-rechercher et remplacer dans le projet, comme EPLAN (`GET /projets/{id}/rechercher?terme=…`, `POST /projets/{id}/remplacer`,
+rechercher et remplacer dans le projet, comme EPLAN (`GET /projets/{id}/rechercher?terme=…` (`tri`), liste en CSV
+`GET /projets/{id}/rechercher.csv`, `POST /projets/{id}/remplacer`,
 `tableau.db.recherche`) ; propriétés écrites près d'un symbole (`GET /placements/{id}/proprietes_affichees`, réglées par
 `textes` de `PATCH /placements/{id}` : `proprietes`, `position`, `alignement`) ;
 navigateur des potentiels (`GET /projets/{id}/potentiels`, modification d'un potentiel `PATCH /projets/{id}/potentiels/{numero}` :
@@ -1386,15 +1387,31 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.get("/projets/{ident}/rechercher")
     def rechercher(ident: str, s: L, terme: str = "", casse: bool = False, mot_entier: bool = False,
-                   categories: str | None = None, page: Annotated[list[str] | None, Query()] = None) -> dict[str, Any]:
+                   categories: str | None = None, page: Annotated[list[str] | None, Query()] = None,
+                   tri: str | None = None) -> dict[str, Any]:
         """Rechercher dans le projet (« Suchen » d'EPLAN) : `terme` (jokers `*`, `?`), `casse`, `mot_entier`,
         `categories` (`repere,libelle,…`, `tableau.db.recherche.CATEGORIES` ; toutes par défaut), `page` (répétable :
-        pages où chercher). Rend la liste des résultats (objet, propriété, valeur, page et objet où sauter)."""
-        from tableau.db.recherche import CATEGORIES, rechercher as chercher
+        pages où chercher), `tri` (`lieu`, `nom`, `champ`, `valeur`, `page` ; `-` devant : à l'envers). Rend la liste
+        des résultats (objet, propriété, valeur, page et objet où sauter)."""
+        from tableau.db.recherche import CATEGORIES, TRIS, rechercher as chercher
 
         p = objet(s, Projet, ident)
-        r = chercher(s, p, terme, casse=casse, mot_entier=mot_entier, **_options_recherche(s, p, categories, page))
-        return {"resultats": [x.en_dict() for x in r.resultats], "tronquee": r.tronquee, "categories": list(CATEGORIES)}
+        r = chercher(s, p, terme, casse=casse, mot_entier=mot_entier, tri=tri, **_options_recherche(s, p, categories, page))
+        return {"resultats": [x.en_dict() for x in r.resultats], "tronquee": r.tronquee, "categories": list(CATEGORIES),
+                "tris": list(TRIS)}
+
+    @app.get("/projets/{ident}/rechercher.csv")
+    def rechercher_csv(ident: str, s: L, terme: str = "", casse: bool = False, mot_entier: bool = False,
+                       categories: str | None = None, page: Annotated[list[str] | None, Query()] = None,
+                       tri: str | None = None) -> Response:
+        """Liste des résultats en CSV (`;`, UTF-8 avec BOM ; objet, propriété, valeur, page, raison s'il n'est pas
+        modifiable), mêmes paramètres que `rechercher` : l'export de la liste des résultats d'EPLAN."""
+        from tableau.db.recherche import en_csv, rechercher as chercher
+
+        p = objet(s, Projet, ident)
+        r = chercher(s, p, terme, casse=casse, mot_entier=mot_entier, tri=tri, **_options_recherche(s, p, categories, page))
+        return Response(en_csv(r.resultats), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": piece_jointe(f"{p.code}-recherche.csv")})
 
     @app.post("/projets/{ident}/remplacer")
     def remplacer(ident: str, s: E, corps: B) -> dict[str, Any]:

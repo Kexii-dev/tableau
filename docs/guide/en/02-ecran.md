@@ -55,6 +55,12 @@ Each line of the list gives the object (device tag or page), the property, the v
 the page and selects the object. A greyed value cannot be replaced: a frozen revision, or the description of a report
 page.
 
+"Sort by" orders the list by project order (pages in order, objects from top to bottom), by object, property, value
+or page; "Reverse order" turns it round. Numbers follow their value (`-K2` before `-K10`). **Edit › Export results
+(CSV)** (or the button of the tab) downloads the list in that order: object, property, value, page and, for a greyed
+value, the reason; the file opens in Excel. On the command line:
+`tableau rechercher demo P1 pompe --tri valeur --csv > resultats.csv`.
+
 **Edit › Replace…** (<kbd>Ctrl+H</kbd>, or the button of the tab) asks for the term and the replacement text, then
 replaces in the ticked results or in all of them. Only the term found changes, in the language where it was found:
 translations do not move. It is a single operation: <kbd>Ctrl+Z</kbd> undoes the whole replacement. An object you
@@ -76,7 +82,10 @@ its name and its key.
 Five tabs:
 
 - **Project**: the page tree, sorted by structure identifier, the "+ New page" button and the project views
-  (panel layout, reports).
+  (panel layout, reports). "List" shows the pages as a table, like the list view of EPLAN's page navigator: one row
+  per page (page, description, type; structure, number, form, scale to choose under "Columns"), sorted by clicking a
+  column header and filtered; a click opens the page, a right click gives its menu. "Tree" goes back to the page
+  tree; the choice is kept.
 - **Navigators**: the devices (as a tree or a list), and depending on the page the panel layout navigator, then the
   cable, plug, bus and potential navigators.
 - **Macros**: insert a macro from the profile and keep track of the macros already inserted.

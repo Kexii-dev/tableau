@@ -75,7 +75,9 @@
     </div>
     <section id="volet-projet" class="volet" role="tabpanel" aria-labelledby="onglet-projet">
       <h2 class="titre-volet" data-t="pages_projet"></h2>
+      <span class="vues" data-nav="pages"><button data-vue="arbre" data-t="vue_arbre"></button><button data-vue="liste" data-t="vue_liste"></button></span>
       <ul id="arbre-pages" role="tree"></ul>
+      <div id="pages-liste" hidden></div>
       <button type="button" id="ajouter-page" class="ajout ecriture" data-action="nouvelle_page" data-t="nouvelle_page_plus"></button>
       <h2 class="titre-volet" data-t="vues_projet"></h2>
       <ul id="vues-projet"></ul>
@@ -188,6 +190,12 @@
         </fieldset>
         <p class="boutons"><button type="submit" id="re-chercher" class="principal" data-t="a_chercher"></button>
           <button type="button" id="re-remplacer" class="ecriture" data-action="remplacer_projet" data-t="a_remplacer_projet"></button></p>
+        <p class="boutons re-tri"><label><span data-t="resultats_tri"></span> <select id="re-tri">
+            <option value="lieu" data-t="tri_lieu"></option><option value="nom" data-t="tri_nom"></option>
+            <option value="champ" data-t="tri_champ"></option><option value="valeur" data-t="tri_valeur"></option>
+            <option value="page" data-t="tri_page"></option></select></label>
+          <label class="case"><input type="checkbox" id="re-envers"> <span data-t="tri_envers"></span></label>
+          <button type="button" id="re-exporter" data-action="exporter_resultats" data-t="a_exporter_resultats"></button></p>
       </form>
       <p id="re-bilan" role="status"></p>
       <ul id="re-refuses" class="re-refuses" hidden></ul>

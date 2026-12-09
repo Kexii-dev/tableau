@@ -31,7 +31,7 @@ rapports, API.
                                         l'éditeur : la même pile ; objet changé depuis par un autre : refus, pile vidée)
     tableau retablir PROFIL PROJET [--nombre N]
     tableau historique PROFIL PROJET              (pile de l'acteur : à annuler, à rétablir)
-    tableau rechercher PROFIL PROJET TERME [--casse] [--mot-entier] [--categorie C]… [--page P]… [--ids]
+    tableau rechercher PROFIL PROJET TERME [--casse] [--mot-entier] [--categorie C]… [--page P]… [--ids] [--tri T] [--csv]
                                         (« Suchen » d'EPLAN : repères, textes de fonction, propriétés, automate,
                                          dessin libre, numéros de liaison, potentiels, pages, révisions ; jokers * ?)
     tableau remplacer PROFIL PROJET TERME REMPLACEMENT [mêmes options] [--resultat ID]… [--simuler]
@@ -4723,10 +4723,15 @@ def _ligne_resultat(r) -> str:
 def cmd_rechercher(session, args) -> int:
     """Valeurs du projet où se trouve le terme : repères, textes de fonction, propriétés, textes libres, numéros de
     liaison, potentiels, pages, révisions (lecture)."""
-    from tableau.db.recherche import MAX_RESULTATS, rechercher
+    from tableau.db.recherche import MAX_RESULTATS, en_csv, rechercher
 
     p = _projet(session, args)
-    r = rechercher(session, p, args.terme, **_options_recherche(session, args, p))
+    r = rechercher(session, p, args.terme, tri=args.tri, **_options_recherche(session, args, p))
+    if args.csv:
+        sys.stdout.write(en_csv(r.resultats).removeprefix("\ufeff"))
+        if r.tronquee:
+            print(tr("cli.recherche.tronquee", n=MAX_RESULTATS), file=sys.stderr)
+        return 0
     for x in r.resultats:
         print((f"{x.id}  " if args.ids else "") + _ligne_resultat(x)
               + (tr("cli.recherche.non_modifiable", raison=traduit(x.raison)) if x.raison else ""))
@@ -6553,6 +6558,10 @@ def ajouter_commandes(s) -> None:
                                         "pages), comme « Suchen » d'EPLAN")
     options_recherche(x)
     x.add_argument("--ids", action="store_true", help="écrire l'id de chaque résultat (pour remplacer --resultat)")
+    x.add_argument("--tri", help="ordre de la liste : lieu (ordre du projet, par défaut), nom, champ, valeur, page ; "
+                                 "« - » devant pour l'ordre inverse (--tri=-valeur)")
+    x.add_argument("--csv", action="store_true", help="écrire la liste en CSV (« ; » : objet, propriété, valeur, page, "
+                                                     "raison s'il n'est pas modifiable)")
     x.set_defaults(fn=cmd_rechercher)
     x = s.add_parser("remplacer", help="remplacer un texte dans le projet, comme « Ersetzen » d'EPLAN (une opération "
                                        "annulable ; objets refusés listés)")

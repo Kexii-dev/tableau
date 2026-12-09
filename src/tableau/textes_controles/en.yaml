@@ -2829,6 +2829,12 @@ refus.textes.valeur: 'symbol texts: {nom} expects {liste}'
 refus.recherche.terme: 'find: the search term is empty'
 refus.recherche.categories: 'find: unknown categories {inconnues} (expected: {liste})'
 refus.recherche.resultat: 'replace: unknown result {id}'
+refus.recherche.tri: 'find: unknown order {tri} (expected: {liste}, « - » in front for reverse order)'
+recherche.csv.nom: 'Object'
+recherche.csv.champ: 'Property'
+recherche.csv.valeur: 'Value'
+recherche.csv.page: 'Page'
+recherche.csv.raison: 'Not modifiable'
 refus.commentaires.texte: "comment text: {n} characters at most"
 refus.commentaires.texte_vide: "comment without text: enter a text"
 refus.commentaires.statut: "unknown review state: {statut} ({liste})"

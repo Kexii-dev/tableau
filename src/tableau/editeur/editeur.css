@@ -332,6 +332,7 @@ body.redimensionne #zone, body.redimensionne .panneau { pointer-events: none; }
 #arbre-pages [aria-selected=true] > .noeud { background: var(--accent-fond); color: var(--accent-texte); font-weight: 600; }
 /* Pages choisies (Maj+clic) pour couper, copier, numéroter ; pages coupées : en attente du collage, estompées. */
 #arbre-pages .choisie > .noeud { box-shadow: inset 3px 0 0 var(--accent); background: var(--survol); }
+#pages-liste tr.courante td:first-child { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
 #arbre-pages .coupee > .noeud { opacity: .55; }
 #arbre-pages [aria-selected=true] > .noeud .numero, #arbre-pages [aria-selected=true] > .noeud .icone { color: var(--accent-texte); }
 #arbre-pages [role=treeitem]:focus { outline: none; }

@@ -2830,6 +2830,12 @@ refus.textes.valeur: 'textes du symbole : {nom} attend {liste}'
 refus.recherche.terme: 'rechercher : le terme cherché est vide'
 refus.recherche.categories: 'rechercher : catégories inconnues {inconnues} (attendu : {liste})'
 refus.recherche.resultat: 'remplacer : résultat inconnu {id}'
+refus.recherche.tri: 'rechercher : ordre inconnu {tri} (attendu : {liste}, « - » devant pour l''ordre inverse)'
+recherche.csv.nom: 'Objet'
+recherche.csv.champ: 'Propriété'
+recherche.csv.valeur: 'Valeur'
+recherche.csv.page: 'Page'
+recherche.csv.raison: 'Non modifiable'
 refus.commentaires.texte: "texte de commentaire : {n} caractères au plus"
 refus.commentaires.texte_vide: "commentaire sans texte : saisir un texte"
 refus.commentaires.statut: "état de relecture inconnu : {statut} ({liste})"

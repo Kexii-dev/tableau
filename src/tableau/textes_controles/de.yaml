@@ -2829,6 +2829,12 @@ refus.textes.valeur: 'Symboltexte: {nom} erwartet {liste}'
 refus.recherche.terme: 'Suchen: der Suchbegriff ist leer'
 refus.recherche.categories: 'Suchen: unbekannte Kategorien {inconnues} (erwartet: {liste})'
 refus.recherche.resultat: 'Ersetzen: unbekanntes Ergebnis {id}'
+refus.recherche.tri: 'Suchen: unbekannte Sortierung {tri} (erwartet: {liste}, « - » davor für umgekehrte Reihenfolge)'
+recherche.csv.nom: 'Objekt'
+recherche.csv.champ: 'Eigenschaft'
+recherche.csv.valeur: 'Wert'
+recherche.csv.page: 'Seite'
+recherche.csv.raison: 'Nicht änderbar'
 refus.commentaires.texte: "Kommentartext: höchstens {n} Zeichen"
 refus.commentaires.texte_vide: "Kommentar ohne Text: einen Text eingeben"
 refus.commentaires.statut: "Unbekannter Status: {statut} ({liste})"

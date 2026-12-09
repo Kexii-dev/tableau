@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 34 | 27 | 29 | 16 | 1 | 0 | 2 | 54 | 107 |
+| 39 | 22 | 29 | 16 | 1 | 0 | 2 | 49 | 107 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -38,8 +38,8 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-036 | Texte de fonction automatique (repris du texte du chemin) | absent | ❌ | B | aucune occurrence de texte de chemin ; **reportée** (lot B11) : nouvelle notion (texte libre marqué « texte de chemin », colonne du cadre) qui touche le rendu, les rapports, les renvois et l'échange XML : plus d'une demi-journée |
 | E-11-037 à E-11-038 | Dialogue de format : ouverture, éléments, aperçu | absent | ❌ | C | formats écrits en YAML dans le profil |
 | E-11-039 à E-11-040 | Objets atteignables depuis une fonction ou un autre objet | partiel | ◐ | C | champs fixes des collections de rapport |
-| E-11-044 | Nombre ou booléen écrit en texte | partiel | ◐ | C | `texte()` ; pas de texte par valeur |
-| E-11-045 | Tables de remplacement | partiel | ◐ | C | `remplacer()` (expressions.py) ; pas de table |
+| E-11-044 | Nombre ou booléen écrit en texte | `table()` des expressions de valeur | ✅ | - | lot V7-3 : `table(x, True, "oui", False, "non")` écrit un booléen ou un nombre en texte (`expressions.py`, format-profil.md) |
+| E-11-045 | Tables de remplacement | `table(v, clé, valeur…, [défaut])` | ✅ | - | lot V7-3 : table de remplacement des expressions de valeur (« Ersetzungstabelle ») : première clé égale, nombre et texte confondus, sinon le défaut, sinon la valeur (`expressions.py`) |
 | E-11-046 | Langue de la valeur | partiel | ◐ | C | langue du projet |
 | E-11-047 | Liste de choix des propriétés du format | absent | ❌ | C | saisie YAML |
 | E-11-049 | Élément commentaire | absent | ❌ | C | commentaires YAML seulement |
@@ -65,7 +65,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-078 | Éditer la seule représentation choisie | partiel | ◐ | C | disposition des textes par placement ; le reste est commun |
 | E-11-080 | Édition depuis une page de rapport | non vérifié | ? |  | lien appareil → ligne vérifié, ligne → objet non vérifié |
 | E-11-090 | Synchroniser la sélection | partiel | ◐ | C | appareil trouvé : page ouverte et appareil sélectionné (guide 02) |
-| E-11-105 à E-11-107 | Commandes de la liste de résultats | partiel | ◐ | C | choisir, aller à et remplacer faits (onglet Résultats) ; ni export ni tri de la liste |
+| E-11-105 à E-11-107 | Commandes de la liste de résultats | choisir, aller à, remplacer, trier, exporter | ✅ | - | lot V7-3 : « Trier par » (ordre du projet, objet, propriété, valeur, page ; ordre inverse) et Édition › Exporter les résultats (CSV) de l'onglet Résultats ; `tri` et `GET /projets/{id}/rechercher.csv` ; `tableau rechercher --tri --csv` (`db/recherche.py` : `trier`, `en_csv`) |
 
 ## Présents (✅)
 

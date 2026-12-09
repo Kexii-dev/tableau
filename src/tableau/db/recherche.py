@@ -17,7 +17,9 @@ Chaque résultat (`Resultat`, liste « Suchergebnisse » d'EPLAN) dit l'objet (t
 propriété (`champ` : `identifiant`, `libelle.fr`, `proprietes.tension`, `contenu`, `numero`…), sa valeur, et où le
 voir : page et objet à sélectionner sur la page (`cible`) ; l'éditeur y saute. Les résultats suivent l'ordre du
 projet : projet et révisions, puis les pages dans l'ordre (objets de haut en bas, de gauche à droite), puis les
-appareils sans représentation.
+appareils sans représentation. Comme la liste des résultats d'EPLAN, elle se trie autrement (`trier`, `TRIS` : par
+objet, propriété, valeur ou page, à l'endroit ou à l'envers) et s'exporte en CSV (`en_csv` : objet, propriété,
+valeur, page, modifiable ; `;` et UTF-8 avec BOM, comme les autres CSV de tableau, pour Excel).
 
 **Remplacer** (`remplacer`) écrit le remplacement dans les résultats choisis (`ids`) ou dans tous, en une seule
 écriture (une opération annulable, Ctrl+Z ; `tableau annuler`). Seul le terme trouvé change, dans la langue où il est
@@ -253,11 +255,54 @@ def _rang(r: Resultat, rangs: dict) -> tuple:
             float(getattr(c, "x", 0) or 0) if c is not None else -1.0, r.nom, r.champ)
 
 
+TRIS = ("lieu", "nom", "champ", "valeur", "page")
+"""Ordres de la liste des résultats : `lieu` (ordre du projet, par défaut), objet, propriété, valeur, page ; préfixe
+`-` : à l'envers (`-valeur`)."""
+
+
+def _cle_naturelle(texte: str) -> tuple:
+    """Clé de tri sans casse où les nombres se suivent par valeur (`-K2` avant `-K10`)."""
+    return tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"(\d+)", texte.casefold()) if x)
+
+
+def trier(resultats: list[Resultat], tri: str | None = None) -> list[Resultat]:
+    """Résultats dans l'ordre `tri` (`TRIS`, `-` devant : à l'envers) ; l'ordre du projet départage les égalités."""
+    tri = (tri or "lieu").strip()
+    envers = tri.startswith("-")
+    cle = tri.lstrip("-")
+    if cle not in TRIS:
+        raise ErreurDepot(msg("refus.recherche.tri", tri=tri, liste=", ".join(TRIS)))
+    def valeur(r: Resultat) -> tuple:
+        if cle == "page":
+            return (r.page is None, r.rang[:2] if r.page is not None else ())
+        return () if cle == "lieu" else _cle_naturelle(str(getattr(r, cle) or ""))
+
+    liste = sorted(resultats, key=lambda r: r.rang)  # stable : l'ordre du projet départage
+    liste.sort(key=valeur, reverse=envers)  # la page suit l'ordre des pages du projet, pas leur nom
+    return liste
+
+
+def en_csv(resultats: Iterable[Resultat], langue: str | None = None) -> str:
+    """Liste des résultats en CSV (`;`, UTF-8 avec BOM) : objet, propriété, page, valeur, modifiable ou raison."""
+    import csv
+    import io
+
+    from tableau.db.depot_schemas import nom_page
+
+    tampon = io.StringIO()
+    w = csv.writer(tampon, delimiter=";", lineterminator="\r\n")
+    w.writerow([msg(f"recherche.csv.{c}").texte(langue) for c in ("nom", "champ", "valeur", "page", "raison")])
+    for r in resultats:
+        w.writerow([r.nom, r.champ, r.valeur, nom_page(r.page) if r.page is not None else "",
+                    traduit(r.raison, langue) if r.raison is not None else ""])
+    return "\ufeff" + tampon.getvalue()
+
+
 def rechercher(session: Session, projet: Projet, terme: str, *, casse: bool = False, mot_entier: bool = False,
                categories: Iterable[str] | None = None, pages: Iterable[Page] | None = None,
-               limite: int = MAX_RESULTATS) -> Recherche:
+               limite: int = MAX_RESULTATS, tri: str | None = None) -> Recherche:
     """Valeurs du projet où se trouve `terme` (voir le module). `categories` : sous-ensemble de `CATEGORIES` (toutes
-    par défaut) ; `pages` : pages où chercher (tout le projet par défaut)."""
+    par défaut) ; `pages` : pages où chercher (tout le projet par défaut) ; `tri` : ordre de la liste (`TRIS`)."""
     from tableau.db.acces import lecture_partielle, lisible
     from tableau.db.depot_schemas import pages as pages_du_projet
 
@@ -281,8 +326,7 @@ def rechercher(session: Session, projet: Projet, terme: str, *, casse: bool = Fa
                 break
             r.rang = _rang(r, rangs)
             trouves.append(r)
-    trouves.sort(key=lambda r: r.rang)
-    return Recherche(trouves, tronquee)
+    return Recherche(trier(trouves, tri), tronquee)
 
 
 # --- remplacer ----------------------------------------------------------------------------------------------------
@@ -417,5 +461,5 @@ def resultats_par_id(ids: Iterable[str]) -> list[str]:
     return propres
 
 
-__all__ = ["CATEGORIES", "MAX_RESULTATS", "Recherche", "Remplacement", "Resultat", "motif", "rechercher", "remplacer",
+__all__ = ["CATEGORIES", "MAX_RESULTATS", "TRIS", "Recherche", "en_csv", "trier", "Remplacement", "Resultat", "motif", "rechercher", "remplacer",
            "resultats_par_id"]

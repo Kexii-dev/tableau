@@ -8,13 +8,13 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 27 | 37 | 64 | 25 | 1 | 154 | 0 | 5 | 96 |
+| 28 | 36 | 64 | 25 | 1 | 154 | 0 | 5 | 95 |
 
 ## Écarts et points non vérifiés
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-02-001 | Navigateur de pages en arbre et en liste | Arbre des pages par structure | ◐ | C | panneau Projet (`#arbre-pages`) ; pas de vue liste des pages (la vue liste existe pour les autres navigateurs) |
+| E-02-001 | Navigateur de pages en arbre et en liste | Arbre des pages par structure, vue liste | ✅ | - | panneau Projet : bascule Arbre / Liste (lot V7-3) ; la liste (`afficherListePages`, `#pages-liste`) : page, description, type, colonnes au choix (structure, numéro, formulaire, échelle), tri, filtre, clic pour ouvrir, menu de la page ; le choix est retenu par utilisateur |
 | E-02-002 | Niveaux d'arbre et type de page comme niveau | Arbre par structure, sans réglage | ❌ | C | suit E-03-013 |
 | E-02-003 | Ordre des pages en sortie (liste ou arbre) | Un seul ordre (`Page.ordre`) | ◐ | C | pas d'option d'ordre de sortie distinct |
 | E-02-005 | Menu des pages (couper, copier, coller, renuméroter, tableau…) | Nouvelle avant/après, ouvrir, onglet, renommer, propriétés, couper, copier, coller (Ctrl+X/C/V), numéroter, PDF de la structure, supprimer ; menu d'un niveau de structure (coller, numéroter) ; Maj+clic pour plusieurs pages | ✅ | - | lot « pages » (`couper_pages`, `copier_pages`, `coller_pages`, `numeroter_pages` de `editeur.js`) ; reste l'édition en tableau des pages (C) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitenuebersicht.htm)) |
