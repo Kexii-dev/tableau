@@ -54,6 +54,10 @@ Toute **erreur bloque la publication**. Les avertissements n'empêchent rien.
 Comme EPLAN, qui écrit une macro créée dans sa bibliothèque de macros et un article créé dans la base d'articles, l'éditeur (et `--dans-profil` en ligne de commande) écrit dans le **dossier du profil** retenu par `tableau profil charger`, puis recharge la bibliothèque :
 - macro créée (bord de macro, boîte noire, zone) : `bibliotheque/macros/<code>.yaml`, un fichier par macro, avec un en-tête ;
 - article de câble confectionné (« Artikel erzeugen ») : `bibliotheque/catalogues/articles-crees.yaml` ;
+- symbole dessiné dans l'**éditeur de symboles** (Outils › Éditeur de symboles, `POST /profils/{code}/editeur-symboles/symboles`) :
+  `bibliotheque/symboles/editeur.yaml` (liste `symboles`, un seul fichier) ; un symbole de ce fichier qui porte le code d'un
+  symbole d'un autre fichier le **remplace** au chargement (`lecture.FICHIER_SYMBOLES`, `BibliothequeLue.surcharges_symboles`),
+  l'autre fichier n'étant pas réécrit ; le retirer rend la place à l'original ;
 - article créé dans l'**atelier d'articles** (Outils › Atelier d'articles, `POST /profils/{code}/atelier/articles`) :
   `bibliotheque/articles/atelier.yaml` (fabricant nouveau compris), son modèle 3D dessiné ou importé sous
   `bibliotheque/modeles_3d/atelier/<fabricant>-<référence>.glb|stl|stp`, et les paramètres du dessin (gabarit,

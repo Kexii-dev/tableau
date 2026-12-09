@@ -263,3 +263,49 @@ Auswertungsformularen liefert die Sammlung `appareils` für jedes Betriebsmittel
 
 <kbd>Entf</kbd> auf einem Symbol löscht nur dieses Symbol. Um das ganze Betriebsmittel mit allen seinen Symbolen zu
 löschen: Rechtsklick auf das Betriebsmittel im Navigator › «Löschen…».
+
+## Symboleditor {#editeur-de-symboles}
+
+Ein Symbol der Bibliothek zeichnen Sie im Editor, ohne SVG oder YAML zu schreiben, wie im Symboleditor von EPLAN. Er
+öffnet sich über **Extras › Symboleditor…**, mit oder ohne geöffnetes Projekt (ohne Projekt: das erste Profil der
+Datenbank). Das Fenster hat drei Spalten:
+
+- links die **Symbolbibliothek** des Profils (Suche nach Code oder Name): ein Klick öffnet das Symbol, der Rechtsklick
+  bietet an, es zu öffnen, unter neuem Code zu kopieren, zu löschen oder zum Original zurückzukehren;
+- in der Mitte die **Zeichnung** auf dem Raster des Symbols (Standard 2,5 mm): das Kreuz markiert den Einfügepunkt
+  (0 ; 0), der gestrichelte Rahmen ist der Symbolrahmen, die Anschlüsse sind grün mit ihrer Richtung;
+- rechts die **Eigenschaften**: die der Auswahl, dann die des Symbols (Code, Funktionsdefinition, Name in jeder
+  Sprache des Profils, Referenz IEC 60617, Darstellung, Raster, zulässige Varianten A bis H, Rahmen) und die Tabelle
+  der Anschlusspunkte.
+
+**Zeichnen.** Die Werkzeuge stehen in der Symbolleiste und im Menü Einfügen des Fensters, jedes mit seiner Taste:
+Linie (G), Rechteck (U), Kreis (C), Kreisbogen (A), Polylinie (Y), Text (T) und Anschlusspunkt (P); S kehrt zur
+Auswahl zurück. Linie, Rechteck und Kreis entstehen mit zwei Klicks oder durch Ziehen; ein Bogen mit drei Klicks
+(Mittelpunkt, Anfang, Ende, im Uhrzeigersinn); eine Polylinie Punkt für Punkt, beendet mit Doppelklick oder Enter,
+geschlossen durch einen Klick auf den ersten Punkt. Die Punkte rasten auf einem Bruchteil des Rasters ein, wählbar in
+der Statusleiste. Das Mausrad zoomt; die mittlere Taste, oder Alt beim Ziehen, verschiebt die Ansicht.
+
+**Ändern.** Ein Klick markiert, Umschalt + Klick fügt hinzu, Ziehen im Leeren zieht einen Rahmen auf. Die Auswahl
+lässt sich mit der Maus oder den Pfeiltasten verschieben, kopieren, duplizieren und löschen (<kbd>Entf</kbd>); die
+Griffe einer einzelnen Form ändern ihre Punkte, und ihre Masse geben Sie rechts ein (Linie durchgezogen, gestrichelt,
+gepunktet oder strichpunktiert; gefüllt oder leer). <kbd>Strg+Z</kbd> macht jede Änderung rückgängig und
+<kbd>Strg+Y</kbd> stellt sie wieder her, Eigenschaften eingeschlossen. Der Rechtsklick öffnet das Menü des Objekts.
+Ein Element, das der Editor nicht neu zeichnen kann (Gruppe, freier Pfad), bleibt unverändert: es lässt sich
+verschieben und löschen.
+
+**Anschlusspunkte.** Das Werkzeug P setzt einen Anschluss auf das Raster; er erhält den ersten noch freien logischen
+Punkt der Funktionsdefinition und die Richtung der Seite der Zeichnung, auf der er liegt. Name, Position, Richtung
+(oben, unten, links, rechts: die Seite, von der die Verbindung kommt) und logischer Punkt lassen sich rechts oder per
+Rechtsklick ändern. Über seine Anschlüsse verbindet sich das platzierte Symbol mit den anderen.
+
+**Speichern.** «Prüfen» kontrolliert das Symbol wie beim Laden der Bibliothek und zeigt das YAML, das geschrieben
+wird. «Im Profil speichern» schreibt es in `bibliotheque/symboles/editeur.yaml` des Profils und lädt die Bibliothek
+neu: das Symbol lässt sich sofort platzieren, und die Seiten, die es verwenden, folgen. Ein Symbol, das in einer
+anderen Datei des Profils definiert ist, wird nie überschrieben: nach Bestätigung **ersetzt** es die Fassung des
+Editors (Kennzeichen «ersetzt» in der Liste), und «Zum Original zurückkehren…» entfernt sie. Das Löschen eines in
+Projekten platzierten Symbols verlangt eine Bestätigung. Ohne das Recht, die Bibliothek zu schreiben, oder bei einem
+schreibgeschützten Profil öffnet sich der Editor nur lesend.
+
+Die Referenz IEC 60617 ist nur eine Nummer: das Symbol zeichnen Sie selbst, die normative Zeichnung wird nicht
+mitgeliefert. Aktuelle Grenze: ein Symbol mit eigener Zeichnung pro Variante (`dessins`) behält diese Zeichnungen
+unverändert; der Editor ändert nur die Grundzeichnung.

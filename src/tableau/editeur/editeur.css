@@ -1207,6 +1207,67 @@ dialog.atelier[open] { display: flex; flex-direction: column; overflow: hidden; 
 .at-articles li.abandonne .at-cle { text-decoration: line-through; }
 .at-tete-ligne { display: flex; align-items: center; gap: var(--e2); flex-wrap: wrap; }
 
+/* --- Éditeur de symboles (Outils › Éditeur de symboles, symboles.js) : plein écran, bibliothèque · dessin · propriétés.
+   Reprend les blocs de l'atelier d'articles (.at-…) ; le dessin est noir sur papier blanc dans les deux thèmes. */
+dialog.symboles .at-corps { grid-template-columns: 240px minmax(0, 1fr) 340px; }
+.es-entete { padding-top: var(--e1); padding-bottom: var(--e1); }
+.barre-menus-fenetre { display: flex; gap: 1px; flex: none; }
+.barre-menus-fenetre > button { border: 0; background: none; color: var(--texte); padding: 5px 10px; min-height: 32px; border-radius: var(--r-s); cursor: default; font: inherit; }
+.barre-menus-fenetre > button:hover { background: var(--survol); }
+.barre-menus-fenetre > button[aria-expanded=true] { background: var(--accent-fond); color: var(--accent-texte); }
+.barre-menus-fenetre > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.es-barre { align-items: center; min-height: 40px; flex-wrap: nowrap; gap: var(--e2); }
+.es-barre .at-principal { white-space: nowrap; }
+.es-barre .at-groupe + .at-groupe { padding-left: var(--e3); border-left: 1px solid var(--bord); }
+dialog.symboles .at-bouton[aria-disabled=true] { color: var(--grise); border-color: var(--bord); background: var(--surface-2); cursor: default; }
+dialog.symboles .at-centre { background: var(--zone); }
+.es-zone { overflow: hidden; }
+.es-svg { flex: 1; width: 100%; min-height: 0; display: block; touch-action: none; cursor: crosshair; outline: none; user-select: none; }
+.es-svg:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.es-svg .es-papier { fill: var(--papier); }
+.es-svg .es-grille { fill: none; stroke: var(--grille-point); stroke-width: 1px; stroke-opacity: .35; vector-effect: non-scaling-stroke; }
+.es-svg .es-axe { fill: none; stroke: var(--grille-point); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.es-svg .es-origine { fill: none; stroke: var(--aimant); stroke-width: 1.5px; }
+.es-svg .es-origine circle, .es-svg .es-origine path { vector-effect: non-scaling-stroke; }
+.es-svg .es-cadre { fill: none; stroke: var(--accent); stroke-width: 1px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.es-svg .es-formes { pointer-events: none; }
+.es-svg .es-cible { fill: none; stroke: transparent; stroke-width: 9px; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: move; }
+.es-svg .es-cible.plein { fill: transparent; pointer-events: all; }
+.es-svg .es-surbrillance { pointer-events: none; }
+.es-svg .es-choisi { fill: none; stroke: var(--selection); stroke-width: 3px; stroke-opacity: .55; vector-effect: non-scaling-stroke; }
+.es-svg .es-port { pointer-events: none; }
+.es-svg .es-port line { stroke: var(--affecte); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.es-svg .es-port circle { fill: var(--affecte); stroke: none; }
+.es-svg .es-port text { fill: var(--affecte); stroke: none; font-family: var(--mono); font-weight: 600; }
+.es-svg .es-port .es-cible { fill: transparent; }
+.es-svg .es-ports .es-cible, .es-svg .es-cibles circle.es-cible { fill: transparent; stroke: none; pointer-events: all; }
+.es-svg .es-port.choisi line { stroke: var(--selection); }
+.es-svg .es-port.choisi circle:not(.es-cible), .es-svg .es-port.choisi text { fill: var(--selection); }
+.es-svg .es-poignee { fill: var(--papier); stroke: var(--selection); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.es-svg .es-apercu { fill: none; stroke: var(--selection); stroke-width: 1.5px; pointer-events: none; }
+.es-svg .es-apercu * { vector-effect: non-scaling-stroke; }
+.es-svg .es-apercu .es-rayon { stroke-dasharray: 4 3; }
+.es-svg .es-viseur { fill: var(--selection); stroke: none; pointer-events: none; }
+.es-svg .es-rect-sel { fill: var(--rect-sel-fond); stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.es-symboles li { grid-template-columns: 1fr auto; }
+.es-symboles .at-cle { display: flex; align-items: center; gap: var(--e2); }
+.es-vignette { flex: none; width: 24px; height: 24px; color: var(--texte); }
+.es-vignette text { fill: currentColor; stroke: none; }
+.es-panneau .es-section + .es-section { margin-top: var(--e3); padding-top: var(--e1); border-top: 1px solid var(--bord); }
+.es-note { margin: var(--e1) 0 var(--e2); font-size: var(--t-xs); color: var(--texte-2); }
+.es-objet { margin: 0 0 var(--e2); font-weight: 600; }
+.es-aide-champ { grid-column: 1 / 3; }
+.es-variantes, .es-cadre-champs { margin: 0 0 var(--e2); padding: var(--e1) var(--e2) var(--e2); border: 1px solid var(--bord); border-radius: var(--r-m); }
+.es-variantes { display: flex; flex-wrap: wrap; gap: 0 var(--e3); }
+.es-variantes .es-note { flex-basis: 100%; margin-bottom: 0; }
+.es-table-ports tbody tr { cursor: pointer; }
+.es-table-ports tbody tr:hover td { background: var(--survol); }
+.es-etat-barre { flex: none; display: flex; align-items: center; gap: var(--e4); min-height: 28px; padding: 0 var(--e3); border-top: 1px solid var(--bord); background: var(--surface); color: var(--texte-2); font-size: var(--t-s); white-space: nowrap; overflow: hidden; }
+.es-etat-barre .mono { min-width: 15em; font-variant-numeric: tabular-nums; }
+.es-pas { display: inline-flex; align-items: center; gap: var(--e1); }
+.es-pas select { min-height: 22px; border: 1px solid var(--bord-champ); border-radius: var(--r-s); background: var(--surface); color: var(--texte); font: inherit; font-size: var(--t-xs); }
+.es-modifie { color: var(--avert); font-weight: 600; }
+
 /* --- Mouvement réduit : pas d'animation ni de transition ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }

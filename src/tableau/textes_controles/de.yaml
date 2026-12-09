@@ -3288,3 +3288,16 @@ aide.projet.controler.-appareil: "Bereich: die Meldungen dieses Betriebsmittels 
 aide.bornier.controler: "Klemmleiste prüfen: die Meldungen des Projekts, beschränkt auf diese Klemmleiste und ihre Klemmen"
 aide.bornier.controler.-schema: "anzuwendendes Prüfschema (Standard: das des Projekts)"
 aide.bornier.controler.-masquer_traites: "bearbeitete Meldungen nicht auflisten"
+refus.symboles.nombre: 'Symbolgrafik, {quoi}: ungültige Zahl oder ausserhalb der Grenzen ({valeur})'
+refus.symboles.forme: 'Symbolgrafik, Form {rang} abgelehnt ({raison})'
+refus.symboles.attribut: 'Symbolgrafik, Form {rang}: Attribut {nom!r} nicht zulässig'
+refus.symboles.dessin: 'Symbolgrafik: eine Liste von Formen wird erwartet'
+refus.symboles.trop_de_formes: 'Symbolgrafik: {n} Formen, höchstens {max}'
+refus.symboles.boite: 'Symbolrahmen: x, y, Breite und Höhe erwartet (Breite und Höhe positiv)'
+refus.symboles.invalide: 'ungültiges Symbol, {lieu}: {raison}'
+refus.symboles.surcharge_a_confirmer: 'Symbol {code} ist in {fichier} definiert: diese Datei wird nie überschrieben; bestätigen, um es in {editeur} zu speichern, wo es das Original ersetzt (umkehrbar: zum Original zurückkehren)'
+refus.symboles.surcharge_existe: 'Symbol {code} (definiert in {fichier}) ist in {editeur} bereits ersetzt: bestätigen, um es zu ersetzen'
+refus.symboles.existe: 'Symbol {code} bereits in {fichier}: bestätigen, um es zu ersetzen'
+refus.symboles.inconnu: 'Symbol {code} in der Bibliothek des Profils unbekannt'
+refus.symboles.autre_fichier: 'Symbol {code} ist in {fichier} definiert, das der Symboleditor nie überschreibt: dort entfernen'
+refus.symboles.employe: 'Symbol {code} ist in {n} Projekt(en) platziert ({projets}): bestätigen; es bleibt für diese Projekte erhalten'

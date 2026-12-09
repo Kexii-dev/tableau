@@ -3289,3 +3289,16 @@ aide.projet.controler.-appareil: "portée : les constats de cet appareil et de s
 aide.bornier.controler: "contrôler le bornier : les constats du projet limités à ce bornier et à ses bornes"
 aide.bornier.controler.-schema: "schéma de vérification à appliquer (défaut : celui du projet)"
 aide.bornier.controler.-masquer_traites: "ne pas lister les messages traités"
+refus.symboles.nombre: 'dessin du symbole, {quoi} : nombre invalide ou hors limites ({valeur})'
+refus.symboles.forme: 'dessin du symbole, forme {rang} refusée ({raison})'
+refus.symboles.attribut: 'dessin du symbole, forme {rang} : attribut {nom!r} non admis'
+refus.symboles.dessin: 'dessin du symbole : une liste de formes est attendue'
+refus.symboles.trop_de_formes: 'dessin du symbole : {n} formes, au plus {max}'
+refus.symboles.boite: 'cadre du symbole : x, y, largeur et hauteur attendus (largeur et hauteur positives)'
+refus.symboles.invalide: 'symbole invalide, {lieu} : {raison}'
+refus.symboles.surcharge_a_confirmer: 'symbole {code} défini dans {fichier} : ce fichier n''est jamais réécrit ; confirmer pour l''enregistrer dans {editeur}, où il l''emporte sur l''original (réversible : revenir à l''original)'
+refus.symboles.surcharge_existe: 'symbole {code} (défini dans {fichier}) déjà remplacé dans {editeur} : confirmer pour le remplacer'
+refus.symboles.existe: 'symbole {code} déjà dans {fichier} : confirmer pour le remplacer'
+refus.symboles.inconnu: 'symbole {code} inconnu de la bibliothèque du profil'
+refus.symboles.autre_fichier: 'symbole {code} défini dans {fichier}, jamais réécrit par l''éditeur de symboles : le retirer dans ce fichier'
+refus.symboles.employe: 'symbole {code} posé dans {n} projet(s) ({projets}) : confirmer ; il reste en base pour ces projets'

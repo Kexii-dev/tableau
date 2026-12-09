@@ -3288,3 +3288,16 @@ aide.projet.controler.-appareil: "scope: the messages of this device and its con
 aide.bornier.controler: "check terminal strip: the project messages limited to this strip and its terminals"
 aide.bornier.controler.-schema: "check scheme to apply (default: that of the project)"
 aide.bornier.controler.-masquer_traites: "do not list the processed messages"
+refus.symboles.nombre: 'symbol drawing, {quoi}: invalid or out-of-range number ({valeur})'
+refus.symboles.forme: 'symbol drawing, shape {rang} rejected ({raison})'
+refus.symboles.attribut: 'symbol drawing, shape {rang}: attribute {nom!r} not allowed'
+refus.symboles.dessin: 'symbol drawing: a list of shapes is expected'
+refus.symboles.trop_de_formes: 'symbol drawing: {n} shapes, at most {max}'
+refus.symboles.boite: 'symbol frame: x, y, width and height expected (positive width and height)'
+refus.symboles.invalide: 'invalid symbol, {lieu}: {raison}'
+refus.symboles.surcharge_a_confirmer: 'symbol {code} is defined in {fichier}: that file is never rewritten; confirm to save it in {editeur}, where it overrides the original (reversible: revert to the original)'
+refus.symboles.surcharge_existe: 'symbol {code} (defined in {fichier}) is already overridden in {editeur}: confirm to replace it'
+refus.symboles.existe: 'symbol {code} already in {fichier}: confirm to replace it'
+refus.symboles.inconnu: 'symbol {code} unknown to the profile library'
+refus.symboles.autre_fichier: 'symbol {code} is defined in {fichier}, which the symbol editor never rewrites: remove it there'
+refus.symboles.employe: 'symbol {code} placed in {n} project(s) ({projets}): confirm; it stays in the database for these projects'

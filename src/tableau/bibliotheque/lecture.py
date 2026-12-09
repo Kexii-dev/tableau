@@ -13,6 +13,10 @@ et appliquées après la fusion (jamais un autre fichier n'est réécrit pour mo
 - `masques` : clés d'articles **masqués** : ils restent dans la bibliothèque (un projet qui les emploie ne casse pas)
   mais ne sont plus proposés à la sélection (`Article.masque` en base).
 
+Éditeur de symboles : un symbole de `symboles/editeur.yaml` (le fichier où l'éditeur de symboles écrit) qui porte le
+code d'un symbole d'un autre fichier le **remplace**, à sa place dans la liste (surcharge) ; le fichier d'origine n'est
+jamais réécrit. Partout ailleurs, deux symboles de même code restent une erreur du contrôle.
+
 Le format est décrit dans `docs/architecture/format-profil.md`.
 """
 
@@ -26,7 +30,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from tableau.bibliotheque.schema import Article, Bibliotheque, SurchargeArticle
+from tableau.bibliotheque.schema import Article, Bibliotheque, SurchargeArticle, Symbole
 from tableau.constats import Constat, avertissement, msg
 from tableau.profil import ErreurProfil, _lire_yaml
 
@@ -34,6 +38,8 @@ DOSSIER = "bibliotheque"
 FICHIER_ATELIER = "articles/atelier.yaml"
 """Fichier de l'atelier d'articles, relatif à `bibliotheque/` : le seul qui porte `surcharges` et `masques`."""
 CLES_ATELIER = ("surcharges", "masques")
+FICHIER_SYMBOLES = "symboles/editeur.yaml"
+"""Fichier de l'éditeur de symboles, relatif à `bibliotheque/` : ses symboles l'emportent sur ceux de même code."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +50,14 @@ class Surcharge:
     original: Article | None
     origine: Path | None
     original_modifie: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class SurchargeSymbole:
+    """Symbole d'un autre fichier remplacé par celui de `symboles/editeur.yaml` : l'original et son fichier."""
+
+    original: Symbole
+    origine: Path
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +76,8 @@ class BibliothequeLue:
     """Clés des articles masqués (`articles/atelier.yaml`) : chargés, mais plus proposés à la sélection."""
     avis: list[Constat] = field(default_factory=list)
     """Avertissements de la lecture (surcharge dont l'original a changé ou disparu, masque d'un article inconnu)."""
+    surcharges_symboles: dict[str, SurchargeSymbole] = field(default_factory=dict)
+    """Code de symbole → symbole d'un autre fichier que celui de `symboles/editeur.yaml` remplace."""
 
 
 def empreinte_article(a: Article) -> str:
@@ -93,6 +109,8 @@ def lire_bibliotheque(dossier_profil: str | Path) -> BibliothequeLue | None:
     origines: dict[str, Path] = {}
     erreurs: list[str] = []
     atelier = dossier / FICHIER_ATELIER
+    editeur_symboles = dossier / FICHIER_SYMBOLES
+    symboles_editeur: list[Symbole] = []
     surcharges: list[SurchargeArticle] = []
     masques: list[str] = []
     for chemin in sorted(dossier.rglob("*.yaml")):
@@ -114,6 +132,9 @@ def lire_bibliotheque(dossier_profil: str | Path) -> BibliothequeLue | None:
                 erreurs.append(f"  {chemin.relative_to(dossier)} : {loc} : {e['msg']}")
             continue
         for nom in contenu:
+            if nom == "symboles" and chemin == editeur_symboles:
+                symboles_editeur += partie.symboles  # appliqués après la fusion : ils l'emportent
+                continue
             for element in getattr(partie, nom):
                 fusion[nom].append(element)
                 origines.setdefault(_cle(nom, element), chemin)
@@ -126,12 +147,32 @@ def lire_bibliotheque(dossier_profil: str | Path) -> BibliothequeLue | None:
         if cle not in connues:
             avis.append(avertissement("bibliotheque.surcharge", msg("bibliotheque.masque_inconnu", cle=cle), cle))
     fusion["articles"], fichiers = _modeles_3d(dossier, fusion["articles"], origines)
+    remplaces = _symboles_editeur(fusion["symboles"], origines, symboles_editeur, editeur_symboles)
     b = Bibliotheque(**fusion)
     caches = frozenset(masques) & connues
     e = empreinte(b)
     if caches:  # les masques changent ce qui se charge (`Article.masque`) : ils changent l'empreinte
         e = hashlib.sha256((e + json.dumps(sorted(caches))).encode("utf-8")).hexdigest()
-    return BibliothequeLue(b, dossier, e, origines, fichiers, appliquees, caches, avis)
+    return BibliothequeLue(b, dossier, e, origines, fichiers, appliquees, caches, avis, remplaces)
+
+
+def _symboles_editeur(symboles: list[Any], origines: dict[str, Path], propres: list[Symbole],
+                      fichier: Path) -> dict[str, SurchargeSymbole]:
+    """Symboles de `symboles/editeur.yaml` : celui qui porte le code d'un symbole d'un autre fichier le remplace à sa
+    place (l'origine reste le fichier d'origine, comme pour un article surchargé) ; les autres s'ajoutent. Deux
+    symboles de même code dans ce fichier restent deux symboles : le contrôle des doublons les refuse."""
+    index = {s.code: i for i, s in enumerate(symboles)}
+    remplaces: dict[str, SurchargeSymbole] = {}
+    for s in propres:
+        i = index.get(s.code)
+        if i is None or s.code in remplaces or origines.get(f"symboles {s.code}") == fichier:
+            symboles.append(s)
+            index.setdefault(s.code, len(symboles) - 1)
+            origines.setdefault(f"symboles {s.code}", fichier)
+            continue
+        remplaces[s.code] = SurchargeSymbole(symboles[i], origines[f"symboles {s.code}"])
+        symboles[i] = s
+    return remplaces
 
 
 def _lire_atelier(speciaux: dict[str, Any], surcharges: list[SurchargeArticle], masques: list[str]) -> list[str]:
