@@ -44,7 +44,7 @@ option are in `--help`.
 | `biblio supprimer`, `masquer`, `afficher`, `original` | delete a workshop part or hide a part from another file (`--confirmer` if a project uses it); show it again; remove its override |
 | `repere verifier`, `convertir` | check device tags against the standard; convert old device tags |
 | `regles lister`, `schema` | the catalogue of check rules; the check scheme of a profile |
-| `dictionnaire lister`, `exporter`, `importer` | the translation dictionary (see [Translation](12-traduction.md)) |
+| `dictionnaire lister`, `exporter`, `tester`, `importer` | the translation dictionary (see [Translation](12-traduction.md)) |
 
 ### Projects {#projets}
 
