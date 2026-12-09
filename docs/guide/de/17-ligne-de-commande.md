@@ -78,6 +78,7 @@ Optionen stehen in `--help`.
 | `appareil importer` | Betriebsmittel aus einer Tabelle (CSV, XLSX) mit einem Feldzuordnungsschema importieren |
 | `appareil externe`, `representations`, `vue-ensemble` | externe Darstellung, Paar-Querverweise, Übersichtsdarstellung |
 | `appareil representation`, `fonction`, `echanger`, `selection` | Darstellungsart normal, extern oder grafisch, nicht platzierte Funktion, zwei Kennzeichen tauschen, Geräteauswahl |
+| `appareil nouveau-repere` | neues BMK ermitteln (nächster freier Zähler seines Kennbuchstabens) |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
 | `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
@@ -92,6 +93,7 @@ Optionen stehen in `--help`.
 | Befehl | Wozu |
 |---|---|
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | Klemmen hinzufügen, die Klemmleiste anzeigen, neu nummerieren, umsortieren |
+| `bornier trier`, `decaler` | Klemmen sortieren (numerisch, alphanumerisch, seitenorientiert), Bezeichnungen um einen Wert verschieben |
 | `bornier pont`, `reserve`, `principale` | Brücken, Reserveklemmen, Hauptklemme |
 | `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke, Potenzialtyp einer Etage |
@@ -100,6 +102,7 @@ Optionen stehen in `--help`.
 | `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |
 | `cable affecter`, `echanger`, `changer-article`, `article` | die Adern zuordnen, tauschen, den Artikel tauschen, konfektionierter Artikel |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | die Stecker und ihre Stifte |
+| `fiche trier`, `deplacer` | Stifte sortieren, einen Stift verschieben |
 | `automate ajouter`, `regler`, `changer-article` | die SPS-Karten |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, Stationen und Bustopologie |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | Anschlüsse, Adressen, E/A-Liste |

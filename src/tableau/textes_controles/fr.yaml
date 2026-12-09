@@ -3212,3 +3212,24 @@ aide.bornier.type-potentiel.-type: "type de potentiel ; indefini : celui de la c
 aide.bornier.type-potentiel.-niveau: "étage de la borne (tous les étages par défaut)"
 aide.liaisons.modifier.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil (vide : effacée)"
 aide.liaisons.definir.-section_alternative: "section ou diamètre alternatif : 14 AWG, 250 kcmil"
+refus.borniers.trier.critere: 'critère de tri inconnu : {critere} (attendu : {liste})'
+refus.borniers.decaler.ecart: 'écart du décalage : un nombre entier non nul'
+refus.borniers.decaler.negatif: 'décalage de {ecart} : la désignation {designation} deviendrait négative'
+refus.borniers.decaler.prise: 'décalage refusé : {designation} deviendrait {nouvelle}, déjà portée par une autre borne de {repere}'
+refus.fiches.trier_broches: '{nom} n''est pas une broche de {repere}'
+refus.fiches.deplacer_broche: 'position hors de la fiche : 1 à {n}'
+refus.reperes.nouveau_repere: '{repere} : lettre de classe inconnue, pas de nouveau repère à proposer'
+cli.bornier.trier.fait: '{repere} trié : {liste}'
+cli.appareil.nouveau_repere.propose: 'nouveau repère proposé pour {a} : {n}'
+cli.appareil.nouveau_repere.renomme: '{a} renommé {n}'
+bibliotheque.symbole.ports_superposes: 'ports {liste} au même endroit ({x}, {y})'
+aide.bornier.trier: "trier les bornes : numerique, alphanumerique ou page (ordre graphique)"
+aide.bornier.trier.-bornes: "seulement ces bornes, entre leurs places : 1-4,7"
+aide.bornier.decaler: "décaler les désignations d'une borne et de toutes les suivantes"
+aide.bornier.decaler.-ecart: "écart (négatif : vers le bas)"
+aide.bornier.decaler.-bornes: "bornes choisies : le décalage part de la première (défaut : la première du bornier)"
+aide.fiche.trier: "trier les broches : numerique, alphanumerique ou page (ordre graphique)"
+aide.fiche.deplacer: "déplacer une broche dans sa fiche"
+aide.fiche.deplacer.-type: "type de la broche si la désignation en porte deux"
+aide.appareil.nouveau-repere: "trouver un nouveau repère : prochain compteur libre de sa lettre"
+aide.appareil.nouveau-repere.-renommer: "l'appareil prend le repère proposé"

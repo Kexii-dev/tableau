@@ -105,7 +105,10 @@ Der Rechtsklick auf das Symbol bietet den Rest:
 
 - «Eigenschaften…»: der Bereich Eigenschaften (BMK, Typ, Artikel, Querverweise);
 - «Betriebsmitteleigenschaften…»: Bezeichnung, Struktur, freie Eigenschaften, Artikel;
-- «Kennzeichen umbenennen…» (<kbd>F2</kbd>): abgelehnt, wenn das BMK bereits vergeben ist;
+- «Kennzeichen umbenennen…» (<kbd>F2</kbd>): abgelehnt, wenn das BMK bereits vergeben ist; die Schaltfläche «Neues
+  BMK ermitteln» des Felds (Strg+N in EPLAN, im Browser reserviert) setzt den nächsten freien Zähler seines
+  Kennbuchstabens in seiner Struktur ein (`-K1` → `-K4`, wenn `-K2` und `-K3` bestehen); Befehlszeile
+  `tableau appareil nouveau-repere demo P1 -- -K1` (`--renommer` wendet es an);
 - «Artikel tauschen…»;
 - «Symbol tauschen…»: ein anderes Symbol derselben Funktion (wie «Symbol austauschen» in EPLAN);
 - «Variante»: A bis H, je nachdem, was das Symbol zulässt;

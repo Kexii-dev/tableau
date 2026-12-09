@@ -78,6 +78,7 @@ chaque option est dans `--help`.
 | `appareil importer` | importer des appareils d'un tableur (CSV, XLSX) avec un schéma d'affectation des champs |
 | `appareil externe`, `representations`, `vue-ensemble` | représentation externe, renvois de paire, vue d'ensemble |
 | `appareil representation`, `fonction`, `echanger`, `selection` | représentation normale, externe ou graphique, fonction non placée, échanger deux repères, sélection d'appareils |
+| `appareil nouveau-repere` | trouver un nouveau repère (prochain compteur libre de sa lettre) |
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
@@ -92,6 +93,7 @@ chaque option est dans `--help`.
 | Commande | Pour |
 |---|---|
 | `bornier bornes`, `montrer`, `numeroter`, `deplacer` | ajouter des bornes, voir le bornier, renuméroter, réordonner |
+| `bornier trier`, `decaler` | trier les bornes (numérique, alphanumérique, selon la page), décaler les désignations d'un écart |
 | `bornier pont`, `reserve`, `principale` | ponts, bornes de réserve, borne principale |
 | `bornier article`, `modifier` | édition en masse des bornes |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | permuter intérieur / extérieur, accessoires alignables, pont commutable, type de potentiel d'un étage |
@@ -100,6 +102,7 @@ chaque option est dans `--help`.
 | `cable poser`, `blindage` | tracer la définition de câble et le blindage sur la page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | affecter les conducteurs, les échanger, changer l'article, article confectionné |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | les fiches et leurs broches |
+| `fiche trier`, `deplacer` | trier les broches, déplacer une broche |
 | `automate ajouter`, `regler`, `changer-article` | les cartes d'automate |
 | `automate station`, `stations`, `relier`, `delier`, `bus` | CPU, stations et topologie de bus |
 | `automate points`, `point`, `adresser`, `montrer`, `vue-ensemble` | points, adresses, liste des entrées-sorties |

@@ -57,6 +57,16 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   auf alle Etagen. Ein eingegebener Typ N, PE, PEN, + oder − gibt seine Rolle dem Potenzial, das keine hat (die Farbe
   folgt); die Prüfung `borne.type_potentiel` meldet eine Etage, deren Typ nicht zum Potenzial passt (PE-Etage auf
   L1), oder zwei unverträgliche Typen auf demselben Potenzial.
+- **Sortieren**: «Sortieren…» ordnet die Klemmen nach einem Kriterium, ohne ihre Bezeichnungen zu ändern.
+  *Numerisch*: nur Klemmen, deren Bezeichnung mit einer Ziffer beginnt, wechseln den Platz
+  (`4, 12, A2, PE, 1` → `1, 4, A2, PE, 12`); *alphanumerisch*: zuerst die Zahlen, dann die Texte
+  (`1, 4, 12, A2, PE`); *seitenorientiert*: Reihenfolge im Schaltplan (Seite, dann von oben nach unten und von links
+  nach rechts), unplatzierte Klemmen zuerst. Mit markierten Klemmen werden nur diese sortiert, zwischen ihren
+  Plätzen. Eine Etagenklemme bleibt zusammen, ihr Zubehör folgt ihr.
+- **Verschieben**: «Verschieben…» addiert einen Wert (negativ: subtrahiert) zur Nummer der ersten markierten Klemme
+  (oder der des Kontextmenüs) und aller folgenden bis zum Ende der Klemmleiste: eine Lücke in der Nummerierung
+  öffnet oder schliesst sich (`X07` → `X09`; `PE` bleibt). Abgelehnt, wenn eine Nummer negativ wird oder auf die
+  einer anderen Klemme fällt. Die Reihenfolge der Klemmen bleibt.
 - **Nummerierungsschemas**: «Nummerieren» nimmt ein Präfix und eine Schrittweite (`X10`, `X20`…), behält Reserve-
   oder Schutzleiterklemmen bei oder folgt einem Schema: einer Tabelle von Bezeichnungen, die der Reihe nach vergeben
   werden (`L1;L2;L3;N;PE`, Bereiche `1-12`, `A1-A8`). Mit markierten Klemmen werden nur diese neu nummeriert.
@@ -64,7 +74,7 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
 
 In der Befehlszeile: `tableau bornier accessoire`, `retirer-accessoire`, `permuter`, `commuter`, `type-potentiel`
 (eine Etage mit `--niveau`), `tableau bornier modifier --type-potentiel` sowie die Optionen
-`--schema`, `--prefixe`, `--pas`, `--garder-terre` von `tableau bornier numeroter` (siehe
+`--schema`, `--prefixe`, `--pas`, `--garder-terre` von `tableau bornier numeroter`, `tableau bornier trier` und `tableau bornier decaler` (siehe
 [Befehlszeile](17-ligne-de-commande.md)).
 
 ### Klemmentexte im Schaltplan {#textes-des-bornes-sur-le-schema}
@@ -133,7 +143,9 @@ Stift-Buchse (das Potenzial läuft durch, wie bei einer Klemme). Die Pins stamme
 
 Rechtsklick › «Stecker öffnen»: die Liste der Pins mit externer Seite, interner Seite, Kabelader und Potenzial.
 «Paaren…» ordnet einen Stiftstecker einem Buchsenstecker mit einem anderen BMK zu; «Stecken…» steckt den Stecker
-eines konfektionierten Kabels in eine Einbaubuchse.
+eines konfektionierten Kabels in eine Einbaubuchse. «Sortieren…» ordnet die Pins numerisch, alphanumerisch oder
+seitenorientiert, wie bei den Klemmen. Befehlszeile: `tableau fiche trier` und `tableau fiche deplacer` (ein Pin an
+einen gegebenen Rang).
 
 **Fenster › Navigatoren › Stecker-Navigator** listet alle auf.
 
