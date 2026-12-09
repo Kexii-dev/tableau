@@ -111,8 +111,8 @@ def test_editeur_tri_et_export(registre):  # noqa: F811
     assert "exporter_resultats" in edition["entrees"]
     for langue in ("fr", "de", "en"):
         t = registre["T"][langue]
-        assert all(t.get(k) for k in ("a_exporter_resultats", "resultats_tri", "tri_lieu", "tri_nom", "tri_champ",
-                                      "tri_valeur", "tri_page", "tri_envers", "r_sans_resultats"))
+        assert all(t.get(k) for k in ("a_exporter_resultats", "resultats_tri", "re_tri_lieu", "re_tri_nom", "re_tri_champ",
+                                      "re_tri_valeur", "re_tri_page", "re_tri_envers", "r_sans_resultats"))
     html, js = _html(), _js()
     volet = html[html.index('id="volet-resultats"'):]
     assert 'id="re-tri"' in volet and 'id="re-envers"' in volet and 'data-action="exporter_resultats"' in volet

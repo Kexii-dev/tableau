@@ -291,7 +291,8 @@ def en_csv(resultats: Iterable[Resultat], langue: str | None = None) -> str:
 
     tampon = io.StringIO()
     w = csv.writer(tampon, delimiter=";", lineterminator="\r\n")
-    w.writerow([msg(f"recherche.csv.{c}").texte(langue) for c in ("nom", "champ", "valeur", "page", "raison")])
+    w.writerow([x.texte(langue) for x in (msg("recherche.csv.nom"), msg("recherche.csv.champ"), msg("recherche.csv.valeur"),
+                                          msg("recherche.csv.page"), msg("recherche.csv.raison"))])
     for r in resultats:
         w.writerow([r.nom, r.champ, r.valeur, nom_page(r.page) if r.page is not None else "",
                     traduit(r.raison, langue) if r.raison is not None else ""])
