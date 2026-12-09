@@ -682,7 +682,7 @@ const T = {
     proprietes_projet_aide: "Propriétés libres lues par le cartouche et les rapports ; une valeur vidée retire la propriété.", nouvelle_propriete: "Nouvelle propriété", nouvelle_propriete_indication: "nom, par ex. client", valeur_propriete: "Valeur", prop_oui: "oui", prop_non: "non", prop_date_indication: "AAAA-MM-JJ", projet_modifie: "Propriétés du projet {c} enregistrées",
     proprietes_projet_texte: "Code : {c}\nTitre : {t}\nProfil : {p}\nLangue : {l}\nPages : {n}\nAppareils : {a}",
     a_controles: "Contrôles et schéma de vérification…", a_traduire: "Traduire le projet", a_retirer_traduction: "Retirer une traduction…", retirer_traduction_texte: "Retirer les textes de ces langues de tous les textes du projet (structures, appareils, fonctions, pages, textes libres). La langue du projet ({l}) reste. Annulable.", retirer_traduction_aucune: "Aucune langue de traduction dans ce projet", retirer_traduction_choisir: "Choisir au moins une langue", retirer_traduction_ok: "Retirer", traduction_retiree: "{n} traduction(s) retirée(s)", a_traduction_saisie: "Traduire à la saisie", a_test_saisie: "Test de saisie…", test_saisie_texte: "Texte à traduire (mot-clé du dictionnaire), avec les réglages de traduction du projet. Rien n'est écrit.", test_saisie_champ: "Texte", test_saisie_ok: "Traduire", test_saisie_absent: "— absent du dictionnaire : {m}", test_saisie_aucune: "Aucune langue de traduction dans ce projet", traduction_saisie_active: "Traduction à la saisie activée pour ce projet", traduction_saisie_inactive: "Traduction à la saisie désactivée pour ce projet", a_comparer: "Comparer des révisions…",
-    a_atelier: "Atelier d'articles…", a_administration: "Utilisateurs et rôles…", a_panneau_gauche: "Panneau gauche", a_panneau_droit: "Panneau droit",
+    a_atelier: "Atelier d'articles…", a_editeur_symboles: "Éditeur de symboles…", a_administration: "Utilisateurs et rôles…", a_panneau_gauche: "Panneau gauche", a_panneau_droit: "Panneau droit",
     a_navigateurs: "Navigateurs", a_nav_appareils: "Navigateur d'appareils", a_reinitialiser_disposition: "Réinitialiser la disposition",
     a_raccourcis: "Raccourcis clavier", a_documentation: "Guide d'utilisation", a_a_propos: "À propos de tableau",
     aide_fenetre: "Aide sur cette fenêtre (F1)",
@@ -1443,7 +1443,7 @@ const T = {
     proprietes_projet_aide: "Freie Eigenschaften für Schriftfeld und Auswertungen; ein geleerter Wert entfernt die Eigenschaft.", nouvelle_propriete: "Neue Eigenschaft", nouvelle_propriete_indication: "Name, z. B. Kunde", valeur_propriete: "Wert", prop_oui: "ja", prop_non: "nein", prop_date_indication: "JJJJ-MM-TT", projet_modifie: "Projekteigenschaften von {c} gespeichert",
     proprietes_projet_texte: "Code: {c}\nTitel: {t}\nProfil: {p}\nSprache: {l}\nSeiten: {n}\nGeräte: {a}",
     a_controles: "Prüfungen und Prüfschema…", a_traduire: "Projekt übersetzen", a_retirer_traduction: "Übersetzung entfernen…", retirer_traduction_texte: "Die Texte dieser Sprachen aus allen Texten des Projekts entfernen (Strukturen, Betriebsmittel, Funktionen, Seiten, freie Texte). Die Projektsprache ({l}) bleibt. Rückgängig machbar.", retirer_traduction_aucune: "Keine Übersetzungssprache in diesem Projekt", retirer_traduction_choisir: "Mindestens eine Sprache wählen", retirer_traduction_ok: "Entfernen", traduction_retiree: "{n} Übersetzung(en) entfernt", a_traduction_saisie: "Bei Eingabe übersetzen", a_test_saisie: "Testeingabe…", test_saisie_texte: "Zu übersetzender Text (Stichwort des Wörterbuchs), mit den Übersetzungseinstellungen des Projekts. Es wird nichts geschrieben.", test_saisie_champ: "Text", test_saisie_ok: "Übersetzen", test_saisie_absent: "— fehlt im Wörterbuch: {m}", test_saisie_aucune: "Keine Übersetzungssprache in diesem Projekt", traduction_saisie_active: "Übersetzung bei Eingabe für dieses Projekt eingeschaltet", traduction_saisie_inactive: "Übersetzung bei Eingabe für dieses Projekt ausgeschaltet", a_comparer: "Revisionen vergleichen…",
-    a_atelier: "Artikelwerkstatt…", a_administration: "Benutzer und Rollen…", a_panneau_gauche: "Linker Bereich", a_panneau_droit: "Rechter Bereich",
+    a_atelier: "Artikelwerkstatt…", a_editeur_symboles: "Symboleditor…", a_administration: "Benutzer und Rollen…", a_panneau_gauche: "Linker Bereich", a_panneau_droit: "Rechter Bereich",
     a_navigateurs: "Navigatoren", a_nav_appareils: "Betriebsmittel-Navigator", a_reinitialiser_disposition: "Anordnung zurücksetzen",
     a_raccourcis: "Tastenkürzel", a_documentation: "Benutzerhandbuch", a_a_propos: "Über tableau",
     aide_fenetre: "Hilfe zu diesem Fenster (F1)",
@@ -2201,7 +2201,7 @@ const T = {
     proprietes_projet_aide: "User-defined properties read by the title block and reports; clearing a value removes the property.", nouvelle_propriete: "New property", nouvelle_propriete_indication: "name, e.g. customer", valeur_propriete: "Value", prop_oui: "yes", prop_non: "no", prop_date_indication: "YYYY-MM-DD", projet_modifie: "Project properties of {c} saved",
     proprietes_projet_texte: "Code: {c}\nTitle: {t}\nProfile: {p}\nLanguage: {l}\nPages: {n}\nDevices: {a}",
     a_controles: "Checks and check scheme…", a_traduire: "Translate the project", a_retirer_traduction: "Remove translation…", retirer_traduction_texte: "Remove the texts of these languages from all texts of the project (structures, devices, functions, pages, free texts). The project language ({l}) stays. Can be undone.", retirer_traduction_aucune: "No translation language in this project", retirer_traduction_choisir: "Choose at least one language", retirer_traduction_ok: "Remove", traduction_retiree: "{n} translation(s) removed", a_traduction_saisie: "Translate on input", a_test_saisie: "Test input…", test_saisie_texte: "Text to translate (dictionary keyword), with the translation settings of the project. Nothing is written.", test_saisie_champ: "Text", test_saisie_ok: "Translate", test_saisie_absent: "— missing from the dictionary: {m}", test_saisie_aucune: "No translation language in this project", traduction_saisie_active: "Translation on input switched on for this project", traduction_saisie_inactive: "Translation on input switched off for this project", a_comparer: "Compare revisions…",
-    a_atelier: "Part workshop…", a_administration: "Users and roles…", a_panneau_gauche: "Left panel", a_panneau_droit: "Right panel",
+    a_atelier: "Part workshop…", a_editeur_symboles: "Symbol editor…", a_administration: "Users and roles…", a_panneau_gauche: "Left panel", a_panneau_droit: "Right panel",
     a_navigateurs: "Navigators", a_nav_appareils: "Device navigator", a_reinitialiser_disposition: "Reset layout",
     a_raccourcis: "Keyboard shortcuts", a_documentation: "User guide", a_a_propos: "About tableau",
     aide_fenetre: "Help on this window (F1)",
@@ -2623,6 +2623,7 @@ const ACTIONS = {
   commentaire_supprimer: ctx("a_commentaire_supprimer", { ecriture: true, danger: true,
                                                           faire: (o) => ecrire(`/commentaires/${o.id}`, "DELETE") }),
   atelier_articles: { cle: "a_atelier", faire: () => ouvrirAtelierArticles() },
+  editeur_symboles: { cle: "a_editeur_symboles", faire: () => ouvrirEditeurSymboles() },
   administration: { cle: "a_administration",
                     visible: () => !!(etat.config?.ecriture && etat.config.gestion_droits && etat.config.droits?.includes("administration")),
                     faire: () => ouvrirAdministration() },
@@ -2949,7 +2950,7 @@ const MENUS = [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "numeroter_positions", "|", "generer_cables", "supprimer_cables_auto", "|",
     "router_fils", "bilan_thermique", "poids_armoires", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
     "proprietes_projet", "statistiques_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
-  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "test_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
+  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "test_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "editeur_symboles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
     { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
@@ -4505,6 +4506,22 @@ async function ouvrirAtelierArticles() {
   const c = etat.config || {};
   const ecriture = !!etat.ecriture && (!c.gestion_droits || !!c.droits?.includes("bibliotheque.ecrire"));
   await etat.atelier.ouvrirAtelier($("#atelier"), { api, profil, langue: etat.langue, ecriture, message, confirmer, saisir });
+}
+
+// Outils › Éditeur de symboles (symboles.js, chargé à la première ouverture) : bibliothèque du profil du projet ouvert,
+// sinon du premier profil. Mêmes droits que l'atelier d'articles ; ses menus sont ceux de l'éditeur (`ouvrirMenu`).
+async function ouvrirEditeurSymboles() {
+  let profil = etat.profil;
+  if (!profil) {
+    try { profil = (await api("/profils"))[0]?.code; } catch (e) { message(e.message, true); return; }
+  }
+  if (!profil) { message(() => t("aucun_projet"), true); return; }
+  fermerMenus();
+  if (!etat.editeurSymboles) etat.editeurSymboles = await import("./symboles.js");
+  const c = etat.config || {};
+  const ecriture = !!etat.ecriture && (!c.gestion_droits || !!c.droits?.includes("bibliotheque.ecrire"));
+  await etat.editeurSymboles.ouvrirSymboles($("#editeur-symboles"), { api, profil, langue: etat.langue, ecriture, message, confirmer, saisir,
+                                                              ouvrirMenu, fermerMenus });
 }
 
 async function ouvrirAdministration() {
@@ -12504,6 +12521,7 @@ function changerLangue(langue) {
   remplirMacros();
   afficherCentreInsertion();
   etat.atelier?.retraduireAtelier?.(langue);
+  etat.editeurSymboles?.retraduireSymboles?.(langue);
   // Tout ce qui porte du texte se redessine dans la nouvelle langue : panneaux (macros, rapports, révisions),
   // navigateurs, contrôles et la page elle-même.
   if (etat.schema) recharger().catch((e) => message(e.message, true));
@@ -12606,6 +12624,7 @@ const AIDE_FENETRES = {
   raccourcis: "02-ecran#raccourcis-clavier",
   "vue-3d": "10-implantation-3d-fabrication#vue-3d",
   atelier: "19-atelier-articles",
+  "editeur-symboles": "04-symboles-et-appareils#editeur-de-symboles",
   "vue-usinages": "10-implantation-3d-fabrication#usinages-et-plan-de-percage",
 };
 
@@ -12691,7 +12710,8 @@ function decrireEntree(e, objet) {
   if (e.sous) {
     if (e.visible && !e.visible(objet)) return null;
     const s = e.actif && !e.actif(objet) ? t(e.raison || "r_indisponible") : null;
-    return { libelle: t(e.cle), sous: e.sous, actif: !s, raison: s || "" };
+    // `libelle` : sous-menu d'une fenêtre qui a ses propres textes (éditeur de symboles)
+    return { libelle: e.libelle ?? t(e.cle), sous: e.sous, actif: !s, raison: s || "" };
   }
   return { libelle: e.libelle, actif: e.actif !== false && !!e.faire, raison: e.raison || "", coche: e.coche, radio: !!e.groupe,
            detail: e.detail || "", mono: !!e.mono, danger: !!e.danger, faire: e.faire };
@@ -15596,7 +15616,7 @@ $("#raccourcis-fermer").onclick = () => $("#raccourcis").close();
 // Menus ouverts : fermés par un clic dehors, la fenêtre quittée ou redimensionnée.
 document.addEventListener("pointerdown", (ev) => {
   raccourciClavier.alt = false;
-  if (menus.pile.length && !ev.target.closest?.("#menus, #barre-menus, #barre-etat [aria-haspopup], #nom-projet")) fermerMenus();
+  if (menus.pile.length && !ev.target.closest?.("#menus, #barre-menus, .barre-menus-fenetre, #barre-etat [aria-haspopup], #nom-projet")) fermerMenus();
 }, true);
 window.addEventListener("blur", () => fermerMenus());
 window.addEventListener("resize", () => fermerMenus());

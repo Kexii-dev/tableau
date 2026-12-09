@@ -262,3 +262,48 @@ formulaires de rapport, la collection `appareils` donne pour chaque appareil le 
 
 <kbd>Suppr</kbd> sur un symbole ne supprime que ce symbole. Pour supprimer l'appareil entier, avec tous ses symboles :
 clic droit sur l'appareil dans le navigateur › « Supprimer… ».
+
+## Éditeur de symboles
+
+Un symbole de la bibliothèque se dessine dans l'éditeur, sans écrire de SVG ni de YAML, comme dans l'éditeur de
+symboles d'EPLAN. Il s'ouvre par **Outils › Éditeur de symboles…**, avec ou sans projet ouvert (sans projet : le
+premier profil de la base). La fenêtre a trois colonnes :
+
+- à gauche, la **bibliothèque de symboles** du profil (recherche par code ou par nom) : un clic ouvre le symbole, le
+  clic droit propose de l'ouvrir, de le copier sous un nouveau code, de le supprimer ou de revenir à l'original ;
+- au centre, le **dessin** sur la grille du symbole (2,5 mm par défaut) : la croix marque le point d'insertion
+  (0 ; 0), le cadre en tirets est le cadre du symbole, les ports sont en vert avec leur direction ;
+- à droite, les **propriétés** : celles de la sélection, puis celles du symbole (code, définition de fonction, nom
+  dans chaque langue du profil, référence IEC 60617, représentation, grille, variantes admises A à H, cadre) et la
+  table des points de connexion.
+
+**Dessiner.** Les outils sont dans la barre d'outils et le menu Insertion de la fenêtre, chacun avec sa touche :
+ligne (G), rectangle (U), cercle (C), arc de cercle (A), polyligne (Y), texte (T) et point de connexion (P) ; S
+revient à la sélection. Une ligne, un rectangle et un cercle se tracent en deux clics ou en glissant ; un arc en
+trois clics (centre, début, fin, dans le sens des aiguilles d'une montre) ; une polyligne sommet par sommet, terminée
+par un double-clic ou Entrée, fermée par un clic sur le premier sommet. Les points s'accrochent à une fraction de la
+grille, choisie dans la barre d'état. La molette zoome ; le bouton du milieu, ou Alt en glissant, déplace la vue.
+
+**Modifier.** Un clic sélectionne, Maj + clic ajoute, un glisser dans le vide encadre. La sélection se déplace à la
+souris ou aux flèches, se copie, se duplique et se supprime (<kbd>Suppr</kbd>) ; les poignées d'une forme seule
+changent ses points, et ses cotes se saisissent à droite (trait continu, tireté, pointillé ou mixte ; plein ou
+vide). <kbd>Ctrl+Z</kbd> annule et <kbd>Ctrl+Y</kbd> rétablit chaque modification, propriétés comprises. Le clic
+droit ouvre le menu de l'objet visé. Un élément que l'éditeur ne sait pas redessiner (groupe, tracé libre) est gardé
+tel quel : il se déplace et se supprime.
+
+**Points de connexion.** L'outil P pose un port sur la grille ; il prend le premier point logique encore libre de
+la définition de fonction, et la direction du côté du dessin où il se trouve. Son nom, sa position, sa direction
+(haut, bas, gauche, droite : le côté d'où arrive la liaison) et son point logique se changent à droite ou au clic
+droit. C'est par ses ports que le symbole posé se relie aux autres.
+
+**Enregistrer.** « Vérifier » contrôle le symbole comme au chargement de la bibliothèque et montre le YAML qui sera
+écrit. « Enregistrer dans le profil » l'écrit dans `bibliotheque/symboles/editeur.yaml` du profil et recharge la
+bibliothèque : le symbole se pose aussitôt, et les pages qui l'emploient suivent. Un symbole défini dans un autre
+fichier du profil n'est jamais réécrit : après confirmation, la version de l'éditeur le **remplace** (badge
+« remplacé » dans la liste), et « Revenir à l'original… » la retire. Supprimer un symbole posé dans des projets
+demande une confirmation. Sans le droit d'écrire la bibliothèque, ou sur un profil en lecture seule, l'éditeur
+s'ouvre en lecture.
+
+La référence IEC 60617 n'est qu'un numéro : dessiner le symbole reste à votre charge, le dessin normatif n'est pas
+fourni. Limite actuelle : un symbole qui a un dessin propre par variante (`dessins`) garde ces dessins tels quels ;
+l'éditeur ne modifie que le dessin de base.

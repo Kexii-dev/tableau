@@ -8,11 +8,11 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 27 | 22 | 48 | 25 | 1 | 123 |
+| 30 | 23 | 44 | 25 | 1 | 123 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 3 | 68 |
+| 0 | 2 | 66 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -37,18 +37,18 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-032 | Signe devant le nom de la bibliothèque | non | ❌ | C | |
 | E-05-033 | Aperçu avec variantes | non | ❌ | C | |
 | E-05-034 | Ligne d'information | non | ❌ | C | |
-| E-05-035 | Éditeur de symboles | non | ❌ | B | symboles écrits à la main en SVG + YAML dans le profil ; aucun outil graphique ; **reportée (lot B5)** : un éditeur graphique de symboles (dessin, ports, variantes) prend plusieurs jours |
-| E-05-036 | Différences éditeur de symboles / éditeur de pages | non | ❌ | C | suit E-05-035 |
-| E-05-039 | Ouvrir une bibliothèque pour la modifier | fichiers du profil | ◐ | C | on édite le YAML ; pas d'ouverture dans l'éditeur |
-| E-05-040 | Fermer une bibliothèque | non | ❌ | C | suit E-05-035 |
+| E-05-035 | Éditeur de symboles | Outils › Éditeur de symboles | ✅ | B | **fait (lot B5, 09/12)** : `editeur/symboles.js` (dessin sur la grille : ligne, rectangle, cercle, arc, polyligne, texte ; sélection, déplacement, poignées, copier-coller, annuler-rétablir ; ports ; propriétés ; variantes admises), `bibliotheque/dessin_symbole.py` (SVG ↔ formes), `db/depot_symboles.py`, `api_symboles.py` ; écrit dans `bibliotheque/symboles/editeur.yaml` puis recharge la bibliothèque ; reste : dessin propre par variante (`dessins`) gardé tel quel, non éditable |
+| E-05-036 | Différences éditeur de symboles / éditeur de pages | fenêtre propre | ◐ | C | fenêtre plein écran avec ses menus, ses outils et sa barre d'état ; mêmes composants de menu que l'éditeur de pages |
+| E-05-039 | Ouvrir une bibliothèque pour la modifier | éditeur de symboles | ✅ | C | la bibliothèque du profil s'ouvre dans l'éditeur de symboles (liste, recherche, aperçus) ; un symbole d'un autre fichier n'est pas réécrit, la version de `symboles/editeur.yaml` le remplace (« Revenir à l'original ») |
+| E-05-040 | Fermer une bibliothèque | Fermer | ◐ | C | la fenêtre se ferme après confirmation des modifications non enregistrées ; une seule bibliothèque (celle du profil) |
 | E-05-043 | Rapport « vue d'ensemble des symboles » | non | ❌ | C | aucun formulaire ni export de la bibliothèque de symboles |
-| E-05-044 | Créer un symbole | YAML à la main | ◐ | C | suit E-05-035 |
-| E-05-046 | Poser les points de connexion par direction | ports `direction` | ◐ | C | saisis en YAML (`PortSymbole`), pas d'outil |
+| E-05-044 | Créer un symbole | éditeur de symboles | ✅ | C | « Nouveau symbole » ou « Copier le symbole sous un nouveau code », puis « Enregistrer dans le profil » (E-05-035) |
+| E-05-046 | Poser les points de connexion par direction | outil Port | ◐ | C | outil « Point de connexion » (P) de l'éditeur de symboles : direction déduite du côté du dessin, modifiable ; pas un outil par direction |
 | E-05-047 | Propriétés d'un point (numéro, désignation, description) | nom, position, direction, point logique | ◐ | C | pas de description de point |
 | E-05-048 | Numéroter les points automatiquement | non | ❌ | C | |
-| E-05-049 | Contrôle à la fermeture | `tableau biblio verifier` | ◐ | C | contrôle du SVG et de la bibliothèque (`bibliotheque/controle.py`), au chargement et non à la fermeture d'un éditeur |
-| E-05-051 | Créer une variante (rotation, miroir) | `dessins` par variante, E à H dérivées | ◐ | C | variantes déclarées ou dérivées d'office ; pas de commande |
-| E-05-052 | Supprimer, changer de variante dans l'éditeur | non | ❌ | C | suit E-05-035 |
+| E-05-049 | Contrôle à la fermeture | Vérifier, et à l'enregistrement | ◐ | C | l'éditeur de symboles contrôle le symbole (schéma, SVG, bibliothèque) à « Vérifier » et à l'enregistrement, pas à la fermeture ; `tableau biblio verifier` |
+| E-05-051 | Créer une variante (rotation, miroir) | variantes admises cochées | ◐ | C | cases A à H de l'éditeur de symboles (variantes dérivées par rotation et miroir) ; pas de dessin propre par variante dans l'éditeur |
+| E-05-052 | Supprimer, changer de variante dans l'éditeur | cases A à H | ◐ | C | une variante se retire en la décochant ; l'éditeur ne montre et ne modifie que le dessin de base (variante A) |
 | E-05-053 | Variante « représentation comme point de connexion » | non | ❌ | C | |
 | E-05-054 | Modifier plusieurs symboles à la fois | non | ❌ | C | |
 | E-05-055 | Graphique du symbole tiré du calque | non | ❌ | C | pas de calques ; trait et couleur dans le SVG |

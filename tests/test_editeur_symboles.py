@@ -357,7 +357,7 @@ def test_editeur_de_symboles_dans_le_menu_outils_par_le_registre():
     assert '"editeur_symboles"' in outils
     for texte in ("Éditeur de symboles…", "Symboleditor…", "Symbol editor…"):
         assert texte in js
-    assert 'await import("./symboles.js")' in js and "etat.symboles?.retraduireSymboles?.(langue)" in js
+    assert 'await import("./symboles.js")' in js and "etat.editeurSymboles?.retraduireSymboles?.(langue)" in js
     assert '<dialog id="editeur-symboles" class="atelier symboles"></dialog>' in (EDITEUR / "index.html").read_text(encoding="utf-8")
     assert '"editeur-symboles": "04-symboles-et-appareils#editeur-de-symboles"' in js  # touche F1 : le guide
 
@@ -384,7 +384,8 @@ def test_editeur_de_symboles_textes_en_trois_langues_registre_et_menus():
     cites = set(re.findall(r'"(\w+)"', js[js.index("const MENUS = ["):js.index("\n];\n", js.index("const MENUS = ["))]))
     cites |= set(re.findall(r'"(\w+)"', js[js.index("const BARRE = ["):js.index("\n];\n", js.index("const BARRE = ["))]))
     assert cites - actions - cles[0] - {"|"} == set(), cites - actions - cles[0]
-    for role in ('role: "menubar"', 'role: "menu"', '"menuitem"', "contextmenu", "F10"):
+    # menus de l'éditeur (un seul composant, `ouvrirMenu`), barre de menus de la fenêtre, clic droit et Maj+F10
+    for role in ('role: "menubar"', "S.ouvrirMenu(", "contexte: true", '"contextmenu"', "F10", "barre-menus-fenetre"):
         assert role in js, role
     # chaque type de forme du serveur a son outil ou son libellé
     from tableau.bibliotheque.dessin_symbole import TYPES

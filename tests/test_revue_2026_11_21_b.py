@@ -709,6 +709,9 @@ def test_basse_dialogues_titres_et_boucle_de_focus():
         if 'id="atelier"' in attrs:
             assert 'setAttribute("aria-labelledby", "at-titre")' in (EDITEUR_DIR / "atelier.js").read_text(encoding="utf-8")
             continue
+        if 'id="editeur-symboles"' in attrs:  # titre posé par symboles.js, comme l'atelier
+            assert 'setAttribute("aria-labelledby", "es-titre")' in (EDITEUR_DIR / "symboles.js").read_text(encoding="utf-8")
+            continue
         m = re.search(r'aria-labelledby="([^"]+)"', attrs)
         assert m and m.group(1) in ids, attrs
     assert 'document.addEventListener("keydown", boucleFocus, true)' in js

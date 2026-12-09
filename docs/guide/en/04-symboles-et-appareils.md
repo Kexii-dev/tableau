@@ -256,3 +256,47 @@ device its connected PLC point (`point_automate`, `adresse_automate`, `mnemoniqu
 
 <kbd>Del</kbd> on a symbol deletes only that symbol. To delete the whole device, with all its symbols:
 right-click the device in the navigator › "Delete…".
+
+## Symbol editor {#editeur-de-symboles}
+
+A library symbol is drawn in the editor, without writing SVG or YAML, as in the symbol editor of EPLAN. It opens with
+**Tools › Symbol editor…**, with or without an open project (without a project: the first profile of the database).
+The window has three columns:
+
+- on the left, the **symbol library** of the profile (search by code or name): a click opens the symbol, a right-click
+  offers to open it, copy it under a new code, delete it or revert to the original;
+- in the centre, the **drawing** on the grid of the symbol (2.5 mm by default): the cross marks the insertion point
+  (0 ; 0), the dashed frame is the symbol frame, ports are green with their direction;
+- on the right, the **properties**: those of the selection, then those of the symbol (code, function definition, name
+  in each language of the profile, IEC 60617 reference, representation, grid, allowed variants A to H, frame) and
+  the table of connection points.
+
+**Drawing.** The tools are in the toolbar and in the Insert menu of the window, each with its key: line (G),
+rectangle (U), circle (C), circular arc (A), polyline (Y), text (T) and connection point (P); S returns to
+selection. A line, a rectangle and a circle take two clicks or a drag; an arc takes three clicks (centre, start, end,
+clockwise); a polyline is drawn vertex by vertex, finished with a double-click or Enter, closed by clicking the first
+vertex. Points snap to a fraction of the grid, chosen in the status bar. The wheel zooms; the middle button, or Alt
+while dragging, pans the view.
+
+**Editing.** A click selects, Shift + click adds, dragging on empty space box-selects. The selection is moved with
+the mouse or the arrow keys, copied, duplicated and deleted (<kbd>Del</kbd>); the handles of a single shape change
+its points, and its dimensions are entered on the right (solid, dashed, dotted or dash-dot line; filled or empty).
+<kbd>Ctrl+Z</kbd> undoes and <kbd>Ctrl+Y</kbd> redoes each change, properties included. A right-click opens the menu
+of the object under the pointer. An element the editor cannot redraw (group, free path) is kept as is: it can be
+moved and deleted.
+
+**Connection points.** Tool P places a port on the grid; it takes the first logical point of the function definition
+that is still free, and the direction of the side of the drawing where it sits. Its name, position, direction (up,
+down, left, right: the side the connection comes from) and logical point are changed on the right or with a
+right-click. The placed symbol connects to the others through its ports.
+
+**Saving.** "Check" verifies the symbol as when the library is loaded and shows the YAML that will be written. "Save
+to profile" writes it to `bibliotheque/symboles/editeur.yaml` of the profile and reloads the library: the symbol can
+be placed right away, and the pages that use it follow. A symbol defined in another file of the profile is never
+rewritten: after confirmation, the editor version **overrides** it ("overridden" badge in the list), and "Revert to
+the original…" removes it. Deleting a symbol placed in projects asks for confirmation. Without the right to write the
+library, or on a read-only profile, the editor opens read-only.
+
+The IEC 60617 reference is only a number: drawing the symbol is up to you, the normative drawing is not supplied.
+Current limit: a symbol with its own drawing per variant (`dessins`) keeps those drawings as they are; the editor
+only changes the base drawing.
