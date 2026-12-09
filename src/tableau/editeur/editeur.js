@@ -675,7 +675,7 @@ const T = {
     stat_totaux: "Pages créées : {c}\nPages de rapport générées : {r}\nTotal des pages : {t}\nEspaces de montage : {e}\nAppareils : {a}",
     proprietes_projet_aide: "Propriétés libres lues par le cartouche et les rapports ; une valeur vidée retire la propriété.", nouvelle_propriete: "Nouvelle propriété", nouvelle_propriete_indication: "nom, par ex. client", valeur_propriete: "Valeur", prop_oui: "oui", prop_non: "non", prop_date_indication: "AAAA-MM-JJ", projet_modifie: "Propriétés du projet {c} enregistrées",
     proprietes_projet_texte: "Code : {c}\nTitre : {t}\nProfil : {p}\nLangue : {l}\nPages : {n}\nAppareils : {a}",
-    a_controles: "Contrôles et schéma de vérification…", a_traduire: "Traduire le projet", a_retirer_traduction: "Retirer une traduction…", retirer_traduction_texte: "Retirer les textes de ces langues de tous les textes du projet (structures, appareils, fonctions, pages, textes libres). La langue du projet ({l}) reste. Annulable.", retirer_traduction_aucune: "Aucune langue de traduction dans ce projet", retirer_traduction_choisir: "Choisir au moins une langue", retirer_traduction_ok: "Retirer", traduction_retiree: "{n} traduction(s) retirée(s)", a_traduction_saisie: "Traduire à la saisie", traduction_saisie_active: "Traduction à la saisie activée pour ce projet", traduction_saisie_inactive: "Traduction à la saisie désactivée pour ce projet", a_comparer: "Comparer des révisions…",
+    a_controles: "Contrôles et schéma de vérification…", a_traduire: "Traduire le projet", a_retirer_traduction: "Retirer une traduction…", retirer_traduction_texte: "Retirer les textes de ces langues de tous les textes du projet (structures, appareils, fonctions, pages, textes libres). La langue du projet ({l}) reste. Annulable.", retirer_traduction_aucune: "Aucune langue de traduction dans ce projet", retirer_traduction_choisir: "Choisir au moins une langue", retirer_traduction_ok: "Retirer", traduction_retiree: "{n} traduction(s) retirée(s)", a_traduction_saisie: "Traduire à la saisie", a_test_saisie: "Test de saisie…", test_saisie_texte: "Texte à traduire (mot-clé du dictionnaire), avec les réglages de traduction du projet. Rien n'est écrit.", test_saisie_champ: "Texte", test_saisie_ok: "Traduire", test_saisie_absent: "— absent du dictionnaire : {m}", test_saisie_aucune: "Aucune langue de traduction dans ce projet", traduction_saisie_active: "Traduction à la saisie activée pour ce projet", traduction_saisie_inactive: "Traduction à la saisie désactivée pour ce projet", a_comparer: "Comparer des révisions…",
     a_atelier: "Atelier d'articles…", a_administration: "Utilisateurs et rôles…", a_panneau_gauche: "Panneau gauche", a_panneau_droit: "Panneau droit",
     a_navigateurs: "Navigateurs", a_nav_appareils: "Navigateur d'appareils", a_reinitialiser_disposition: "Réinitialiser la disposition",
     a_raccourcis: "Raccourcis clavier", a_documentation: "Guide d'utilisation", a_a_propos: "À propos de tableau",
@@ -1430,7 +1430,7 @@ const T = {
     stat_totaux: "Erstellte Seiten: {c}\nGenerierte Auswertungsseiten: {r}\nSeiten gesamt: {t}\nBauräume: {e}\nBetriebsmittel: {a}",
     proprietes_projet_aide: "Freie Eigenschaften für Schriftfeld und Auswertungen; ein geleerter Wert entfernt die Eigenschaft.", nouvelle_propriete: "Neue Eigenschaft", nouvelle_propriete_indication: "Name, z. B. Kunde", valeur_propriete: "Wert", prop_oui: "ja", prop_non: "nein", prop_date_indication: "JJJJ-MM-TT", projet_modifie: "Projekteigenschaften von {c} gespeichert",
     proprietes_projet_texte: "Code: {c}\nTitel: {t}\nProfil: {p}\nSprache: {l}\nSeiten: {n}\nGeräte: {a}",
-    a_controles: "Prüfungen und Prüfschema…", a_traduire: "Projekt übersetzen", a_retirer_traduction: "Übersetzung entfernen…", retirer_traduction_texte: "Die Texte dieser Sprachen aus allen Texten des Projekts entfernen (Strukturen, Betriebsmittel, Funktionen, Seiten, freie Texte). Die Projektsprache ({l}) bleibt. Rückgängig machbar.", retirer_traduction_aucune: "Keine Übersetzungssprache in diesem Projekt", retirer_traduction_choisir: "Mindestens eine Sprache wählen", retirer_traduction_ok: "Entfernen", traduction_retiree: "{n} Übersetzung(en) entfernt", a_traduction_saisie: "Bei Eingabe übersetzen", traduction_saisie_active: "Übersetzung bei Eingabe für dieses Projekt eingeschaltet", traduction_saisie_inactive: "Übersetzung bei Eingabe für dieses Projekt ausgeschaltet", a_comparer: "Revisionen vergleichen…",
+    a_controles: "Prüfungen und Prüfschema…", a_traduire: "Projekt übersetzen", a_retirer_traduction: "Übersetzung entfernen…", retirer_traduction_texte: "Die Texte dieser Sprachen aus allen Texten des Projekts entfernen (Strukturen, Betriebsmittel, Funktionen, Seiten, freie Texte). Die Projektsprache ({l}) bleibt. Rückgängig machbar.", retirer_traduction_aucune: "Keine Übersetzungssprache in diesem Projekt", retirer_traduction_choisir: "Mindestens eine Sprache wählen", retirer_traduction_ok: "Entfernen", traduction_retiree: "{n} Übersetzung(en) entfernt", a_traduction_saisie: "Bei Eingabe übersetzen", a_test_saisie: "Testeingabe…", test_saisie_texte: "Zu übersetzender Text (Stichwort des Wörterbuchs), mit den Übersetzungseinstellungen des Projekts. Es wird nichts geschrieben.", test_saisie_champ: "Text", test_saisie_ok: "Übersetzen", test_saisie_absent: "— fehlt im Wörterbuch: {m}", test_saisie_aucune: "Keine Übersetzungssprache in diesem Projekt", traduction_saisie_active: "Übersetzung bei Eingabe für dieses Projekt eingeschaltet", traduction_saisie_inactive: "Übersetzung bei Eingabe für dieses Projekt ausgeschaltet", a_comparer: "Revisionen vergleichen…",
     a_atelier: "Artikelwerkstatt…", a_administration: "Benutzer und Rollen…", a_panneau_gauche: "Linker Bereich", a_panneau_droit: "Rechter Bereich",
     a_navigateurs: "Navigatoren", a_nav_appareils: "Betriebsmittel-Navigator", a_reinitialiser_disposition: "Anordnung zurücksetzen",
     a_raccourcis: "Tastenkürzel", a_documentation: "Benutzerhandbuch", a_a_propos: "Über tableau",
@@ -2182,7 +2182,7 @@ const T = {
     stat_totaux: "Created pages: {c}\nGenerated report pages: {r}\nTotal pages: {t}\nLayout spaces: {e}\nDevices: {a}",
     proprietes_projet_aide: "User-defined properties read by the title block and reports; clearing a value removes the property.", nouvelle_propriete: "New property", nouvelle_propriete_indication: "name, e.g. customer", valeur_propriete: "Value", prop_oui: "yes", prop_non: "no", prop_date_indication: "YYYY-MM-DD", projet_modifie: "Project properties of {c} saved",
     proprietes_projet_texte: "Code: {c}\nTitle: {t}\nProfile: {p}\nLanguage: {l}\nPages: {n}\nDevices: {a}",
-    a_controles: "Checks and check scheme…", a_traduire: "Translate the project", a_retirer_traduction: "Remove translation…", retirer_traduction_texte: "Remove the texts of these languages from all texts of the project (structures, devices, functions, pages, free texts). The project language ({l}) stays. Can be undone.", retirer_traduction_aucune: "No translation language in this project", retirer_traduction_choisir: "Choose at least one language", retirer_traduction_ok: "Remove", traduction_retiree: "{n} translation(s) removed", a_traduction_saisie: "Translate on input", traduction_saisie_active: "Translation on input switched on for this project", traduction_saisie_inactive: "Translation on input switched off for this project", a_comparer: "Compare revisions…",
+    a_controles: "Checks and check scheme…", a_traduire: "Translate the project", a_retirer_traduction: "Remove translation…", retirer_traduction_texte: "Remove the texts of these languages from all texts of the project (structures, devices, functions, pages, free texts). The project language ({l}) stays. Can be undone.", retirer_traduction_aucune: "No translation language in this project", retirer_traduction_choisir: "Choose at least one language", retirer_traduction_ok: "Remove", traduction_retiree: "{n} translation(s) removed", a_traduction_saisie: "Translate on input", a_test_saisie: "Test input…", test_saisie_texte: "Text to translate (dictionary keyword), with the translation settings of the project. Nothing is written.", test_saisie_champ: "Text", test_saisie_ok: "Translate", test_saisie_absent: "— missing from the dictionary: {m}", test_saisie_aucune: "No translation language in this project", traduction_saisie_active: "Translation on input switched on for this project", traduction_saisie_inactive: "Translation on input switched off for this project", a_comparer: "Compare revisions…",
     a_atelier: "Part workshop…", a_administration: "Users and roles…", a_panneau_gauche: "Left panel", a_panneau_droit: "Right panel",
     a_navigateurs: "Navigators", a_nav_appareils: "Device navigator", a_reinitialiser_disposition: "Reset layout",
     a_raccourcis: "Keyboard shortcuts", a_documentation: "User guide", a_a_propos: "About tableau",
@@ -2582,6 +2582,7 @@ const ACTIONS = {
   traduire: { cle: "a_traduire", ecriture: true, ...SANS_PROJET, faire: () => traduireProjet() },
   // « Übersetzung entfernen » d'EPLAN : les textes des langues choisies, retirés de tout le projet (annulable).
   retirer_traduction: { cle: "a_retirer_traduction", ecriture: true, danger: true, ...SANS_PROJET, faire: () => retirerTraduction() },
+  test_saisie: { cle: "a_test_saisie", ...SANS_PROJET, faire: () => testSaisie() },
   traduction_saisie: { cle: "a_traduction_saisie", ecriture: true, ...SANS_PROJET, coche: () => !!etat.schema?.traduction_saisie?.active,
                        faire: () => basculerTraductionSaisie(!etat.schema?.traduction_saisie?.active) },
   comparer_revisions: { cle: "a_comparer", ...SANS_PROJET, faire: () => comparerDialogue() },
@@ -2922,7 +2923,7 @@ const MENUS = [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "numeroter_positions", "|", "generer_cables", "supprimer_cables_auto", "|",
     "router_fils", "bilan_thermique", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
     "proprietes_projet", "statistiques_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
-  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
+  { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "test_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
     { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
@@ -4945,6 +4946,26 @@ async function traduireProjet() {
   const r = await ecrire(`/projets/${etat.projet}/traduire`, "POST", { ...(v.segment ? { segment: v.segment } : {}),
     ...(v.casse_sortie ? { casse_sortie: v.casse_sortie } : {}), ...(v.casse ? { casse: true } : {}) });
   if (r) message(() => t("traduction_faite", { n: r.traduits.length, a: r.absents.length }));
+}
+
+// Outils › Test de saisie… (« Testeingabe » d'EPLAN) : un texte traduit dans chaque langue de traduction du projet,
+// avec ses réglages, sans rien écrire ; la fenêtre reste ouverte sur le résultat pour essayer un autre texte.
+async function testSaisie() {
+  if (!etat.projet) return;
+  let texte = "";
+  let resultat = t("test_saisie_texte");
+  for (;;) {
+    const v = await saisir({ titre: t("a_test_saisie"), texte: resultat, ok: t("test_saisie_ok"), annuler: t("fermer"),
+      champs: [{ nom: "texte", libelle: t("test_saisie_champ"), valeur: texte, requis: true }] });
+    if (!v) return;
+    texte = v.texte;
+    let r;
+    try { r = await api(`/projets/${etat.projet}/traduction-test?texte=${encodeURIComponent(texte)}`); }
+    catch (e) { message(texteRefus(e), true); return; }
+    resultat = r.resultats.length
+      ? r.resultats.map((x) => `${x.langue.toUpperCase()} : ${x.texte ?? t("test_saisie_absent", { m: x.manquants.join(", ") })}`).join("\n")
+      : t("test_saisie_aucune");
+  }
 }
 
 // Outils › Retirer une traduction (« Übersetzung entfernen » d'EPLAN) : les langues de traduction du projet, au choix

@@ -48,7 +48,8 @@ rapports, API.
                                          les textes multilingues ; pas la langue du projet ; annulable)
     tableau dictionnaire lister PROFIL
     tableau dictionnaire exporter PROFIL PROJET [--fichier F] [--langue L]… [--tous]
-    tableau dictionnaire importer DOSSIER FICHIER.csv [--sortie F]
+    tableau dictionnaire tester PROFIL PROJET TEXTE [--source L] [--langue L]…   (test de saisie, sans écrire)
+    tableau dictionnaire importer DOSSIER FICHIER.csv [--sortie F] [--existantes completer|ecraser|garder] [--sans-nouvelles]
     tableau structure ajouter PROFIL PROJET REPERE [--description D]      (REPERE : =A1, +S01, &EFS…)
     tableau appareil importer PROFIL PROJET FICHIER [--format csv|txt|xlsx|xlsm] [--feuille F] [--separateur S]
                               [--entetes N] [--champ CHAMP=PROPRIETE]... [--schema NOM] [--enregistrer NOM]
@@ -4934,6 +4935,24 @@ def cmd_dictionnaire_exporter(session, args) -> int:
     return 0
 
 
+@_ecrire
+def cmd_dictionnaire_tester(session, args) -> int:
+    """« Testeingabe » d'EPLAN : traduit un texte isolé avec les réglages du projet, sans rien écrire."""
+    from tableau.db.depot_bibliotheque import dictionnaire_du_profil
+    from tableau.db.traduction import tester_saisie
+
+    p = _projet(session, args)
+    lignes = tester_saisie(p, dictionnaire_du_profil(session, p.profil), args.texte, args.source, args.langue or None)
+    for x in lignes:
+        if x["texte"] is not None:
+            print(f"{x['langue']}{deux_points()}{x['texte']}")
+        else:
+            print(tr("cli.dictionnaire.tester.absent", langue=x["langue"], manquants=", ".join(x["manquants"])))
+    if not lignes:
+        print(tr("cli.dictionnaire.tester.aucune_langue"))
+    return 0 if lignes and all(x["texte"] is not None for x in lignes) else 1
+
+
 def cmd_dictionnaire_importer(args) -> int:
     """Lit un csv complété et l'écrit dans le dictionnaire du profil sur disque (YAML à recharger)."""
     from pathlib import Path
@@ -4941,7 +4960,7 @@ def cmd_dictionnaire_importer(args) -> int:
     import yaml
 
     from tableau.ecriture_yaml import texte_yaml
-    from tableau.traduction import ErreurDictionnaire, importer_csv, normaliser
+    from tableau.traduction import ErreurDictionnaire, fusionner_import, importer_csv, normaliser
 
     contenu = Path(args.fichier).read_text(encoding="utf-8-sig")
     try:
@@ -4954,24 +4973,14 @@ def cmd_dictionnaire_importer(args) -> int:
     if cible.is_file():
         for e in (yaml.safe_load(cible.read_text(encoding="utf-8")) or {}).get("traductions", []):
             existantes[(e["langue"], normaliser(e["source"]))] = e
-    ajoutees = completees = 0
-    for e in entrees:
-        if not e.textes:
-            continue
-        cle = (e.langue, e.cle)
-        if cle in existantes:
-            avant = dict(existantes[cle].get("textes") or {})
-            avant.update(e.textes)
-            if avant != (existantes[cle].get("textes") or {}):
-                existantes[cle]["textes"] = avant
-                completees += 1
-        else:
-            existantes[cle] = {"langue": e.langue, "source": e.source, "textes": dict(e.textes)}
-            ajoutees += 1
+    bilan = fusionner_import(existantes, entrees, nouvelles=not args.sans_nouvelles, mode=args.existantes)
     sortie = {"traductions": [existantes[c] for c in sorted(existantes)]}
     cible.parent.mkdir(parents=True, exist_ok=True)
     cible.write_text(texte_yaml(sortie, largeur=None), encoding="utf-8")
-    print(tr("cli.dictionnaire.importer.bilan", fichier=cible, n=len(sortie["traductions"]), ajoutees=ajoutees, completees=completees))
+    print(tr("cli.dictionnaire.importer.bilan", fichier=cible, n=len(sortie["traductions"]), ajoutees=bilan.ajoutees,
+             completees=bilan.completees))
+    if bilan.ignorees:
+        print(tr("cli.dictionnaire.importer.ignorees", n=bilan.ignorees))
     print(tr("cli.dictionnaire.importer.recharger", dossier=args.dossier))
     return 0
 
@@ -5133,10 +5142,22 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--tous", action="store_true", help="tous les textes, et pas seulement ceux qui manquent")
     _options_segment(x)
     x.set_defaults(fn=cmd_dictionnaire_exporter)
+    x = dic.add_parser("tester", help="test de saisie : traduire un texte isolé avec les réglages du projet, sans écrire")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("texte", help="texte à traduire (mot-clé du dictionnaire)")
+    x.add_argument("--source", help="langue du texte ; défaut : langue du projet")
+    x.add_argument("--langue", action="append", help="langue cible (répétable) ; défaut : langues du projet")
+    x.set_defaults(fn=cmd_dictionnaire_tester)
     x = dic.add_parser("importer", help="verser un csv complété dans le dictionnaire du profil sur disque")
     x.add_argument("dossier", help="dossier du profil")
     x.add_argument("fichier", help="csv complété")
     x.add_argument("--sortie", help="fichier YAML écrit ; défaut : <profil>/bibliotheque/dictionnaire.yaml")
+    x.add_argument("--existantes", choices=("completer", "ecraser", "garder"), default="completer",
+                   help="traductions déjà présentes : compléter (les langues du fichier remplacent les mêmes langues ; "
+                        "défaut), écraser (toutes les langues du mot-clé) ou garder (seules les langues manquantes s'ajoutent)")
+    x.add_argument("--sans-nouvelles", action="store_true",
+                   help="ne pas ajouter de mot-clé nouveau (« Neue Übersetzungen anhängen » décoché d'EPLAN)")
     x.set_defaults(fn=cmd_dictionnaire_importer)
 
     st = s.add_parser("structure", help="repères de structure (=, +, & …)").add_subparsers(dest="action", required=True)

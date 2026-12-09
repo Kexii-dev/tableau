@@ -37,6 +37,11 @@ Befehlszeile: `tableau projet retirer-traduction PROFIL PROJET --langue de [--si
 **Extras › Bei Eingabe übersetzen** (Kontrollkästchen): Jeder eingegebene Text erhält sofort seine anderen Sprachen,
 wenn er im Wörterbuch steht («Bei Eingabe übersetzen» von EPLAN).
 
+**Extras › Testeingabe…** («Testeingabe» von EPLAN): Ein eingegebener Text wird mit den Einstellungen des Projekts
+(Segment, Gross-/Kleinschreibung) in jede Übersetzungssprache des Projekts übersetzt, ohne etwas zu schreiben; eine
+Sprache ohne Übersetzung zeigt die im Wörterbuch fehlenden Wörter. Das Fenster bleibt offen, um einen anderen Text zu
+versuchen. Befehlszeile: `tableau dictionnaire tester demo DEMO "Arrêt d'urgence" --langue de`.
+
 ## Das Wörterbuch ergänzen {#completer-le-dictionnaire}
 
 Die im Wörterbuch fehlenden Texte werden als CSV exportiert, ergänzt (von einem Übersetzer, in einer
@@ -47,5 +52,10 @@ uv run tableau dictionnaire exporter demo DEMO --fichier a-traduire.csv --langue
 uv run tableau dictionnaire importer exemples/profil-demo a-traduire.csv
 uv run tableau --acteur moi projet traduire demo DEMO
 ```
+
+Importoptionen (die des Wörterbuchs von EPLAN): `--existantes completer` (Standard: die Sprachen der Datei ersetzen
+dieselben Sprachen, die anderen bleiben), `--existantes ecraser` (alle Sprachen des Stichworts werden durch die der
+Datei ersetzt) oder `--existantes garder` (eine vorhandene Übersetzung wird nie geändert, nur fehlende Sprachen kommen
+hinzu); `--sans-nouvelles` fügt kein neues Stichwort hinzu.
 
 Laden Sie nach dem Import das Profil neu (`uv run tableau --acteur moi profil charger exemples/profil-demo`), damit das Wörterbuch in der Datenbank aktuell ist.

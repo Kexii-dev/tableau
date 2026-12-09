@@ -24,7 +24,7 @@ Montageaufbau-Seite) erzeugt das PDF des Projekts.
   Beschriftungen, Dezimaltrennzeichen), ohne das Projekt zu ändern; eine **eingefrorene** Auswertung, oder eine, deren
   Seitenzahl sich seit der Erzeugung geändert hat (zu aktualisieren), behält ihren Inhalt.
 
-Im PDF bleiben die Querverweise und das Inhaltsverzeichnis **anklickbar**, und es zeigt die Revisionswolken, wenn sie
+Im PDF bleiben die Querverweise und das Inhaltsverzeichnis **anklickbar** (jede Sprungzone trägt eine Quickinfo: die Zielseite oder die Adresse des Links), und es zeigt die Revisionswolken, wenn sie
 eingeblendet sind.
 
 Für nur einen Teil:

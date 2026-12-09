@@ -1172,6 +1172,7 @@ refus.textes.nombre: 'symbol texts: {nom} expects a number (mm, between -500 and
 refus.textes.reglages: 'symbol texts: expected settings {liste}'
 refus.textes.symbole: 'shift texts: placed symbols of the page only'
 refus.traduction.segment: 'unknown segment {segment!r} ({liste})'
+refus.traduction.test_vide: 'empty test text'
 refus.traduction.retirer_sans_langue: 'remove translation: no language given'
 refus.traduction.retirer_principale: 'the project language ({langue}) cannot be removed'
 refus.verrous.verrouille: '{quoi} locked by {detenteur} since {depuis} (UTC){suite}'
@@ -1953,7 +1954,10 @@ cli.dictionnaire.lister.total: '{n} entry(ies)'
 cli.dictionnaire.exporter.ecrits: '{n} segment(s) written to {fichier}'
 cli.dictionnaire.importer.refuse: 'CSV rejected: {texte}'
 cli.dictionnaire.importer.bilan: '{fichier}: {n} entry(ies) ({ajoutees} added, {completees} completed)'
+cli.dictionnaire.importer.ignorees: '{n} new keyword(s) skipped (--sans-nouvelles)'
 cli.dictionnaire.importer.recharger: 'reload the profile: tableau profil charger {dossier} --acteur …'
+cli.dictionnaire.tester.absent: '{langue}: — (missing from the dictionary: {manquants})'
+cli.dictionnaire.tester.aucune_langue: 'no translation language in this project'
 cli.revision.diff.aucun: no diff
 cli.revision.diff.premiere: first frozen revision
 cli.revision.diff.resume: '{ajouts} addition(s), {modifications} change(s), {suppressions} deletion(s)'

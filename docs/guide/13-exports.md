@@ -23,7 +23,7 @@ projet.
   projet ; un rapport **figé**, ou dont le nombre de pages a changé depuis la génération (à actualiser), garde son
   contenu.
 
-Le PDF garde les renvois croisés et le sommaire **cliquables**, et montre les nuages de révision s'ils sont affichés.
+Le PDF garde les renvois croisés et le sommaire **cliquables** (chaque zone de saut porte une info-bulle : la page visée ou l'adresse du lien), et montre les nuages de révision s'ils sont affichés.
 
 Pour une partie seulement :
 

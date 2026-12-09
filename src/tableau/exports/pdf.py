@@ -11,7 +11,8 @@ puis les pages sont assemblées par pypdf. Extra : `pdf` (cairosvg, pypdf ; cair
 (`data-lien-page`) et la boîte qu'ils occupent, en mm (`data-lien-boite`) : renvois d'interruption, image des
 contacts, renvois croisés des représentations, renvois de la vue d'ensemble automate et colonnes de page des
 rapports (sommaire, liste de liaisons). L'export en fait des liens internes `/Link` vers la page visée,
-quand elle fait partie de l'export. Le repère du SVG est en mm, origine en haut à gauche ; celui du PDF en
+quand elle fait partie de l'export. Chaque zone de saut porte une **info-bulle** (`/Contents`, « Quickinfo » des
+zones de saut du PDF d'EPLAN 2027) : le nom complet de la page visée, ou l'adresse de l'hyperlien. Le repère du SVG est en mm, origine en haut à gauche ; celui du PDF en
 points, origine en bas à gauche : l'échelle se lit sur la boîte média de la page produite.
 
 **Hyperliens** (EPLAN : un hyperlien saisi sur un texte, ou une valeur de propriété qui en est un, est un lien
@@ -296,6 +297,7 @@ def _poser_hyperliens(sortie, rang: int, svg: str, trouves, documents: Callable[
             NameObject("/Rect"): ArrayObject([FloatObject(v) for v in rect]),
             NameObject("/Border"): ArrayObject([NumberObject(0), NumberObject(0), NumberObject(0)]),
             NameObject("/A"): action,
+            NameObject("/Contents"): TextStringObject(cible),  # info-bulle de la zone de saut (EPLAN 2027)
         })
         sortie.add_annotation(page_number=rang, annotation=annotation)
 
@@ -306,7 +308,7 @@ def _poser_liens(pypdf, sortie, rang: int, svg: str, trouves, rangs: dict[str, i
     gauche. Un renvoi vers une page absente de l'export est laissé tel quel. Avec `points` et `zoom`, le saut vers un
     objet montre une vue de `zoom` mm de haut centrée sur lui (`_vue_zoom`)."""
     from pypdf.annotations import Link
-    from pypdf.generic import Fit
+    from pypdf.generic import Fit, NameObject, TextStringObject
 
     if not trouves:
         return
@@ -323,8 +325,10 @@ def _poser_liens(pypdf, sortie, rang: int, svg: str, trouves, rangs: dict[str, i
         rect = (x0 * echelle, haut - y1 * echelle, x1 * echelle, haut - y0 * echelle)
         point = points[k] if points else None
         vue = _vue_zoom(sortie.pages[cible].mediabox, (tailles or {}).get(cible), point, zoom) if point and zoom else None
-        sortie.add_annotation(page_number=rang, annotation=Link(rect=rect, target_page_index=cible, border=[0, 0, 0],
-                                                                **({"fit": Fit.fit_rectangle(*vue)} if vue else {})))
+        lien = Link(rect=rect, target_page_index=cible, border=[0, 0, 0],
+                    **({"fit": Fit.fit_rectangle(*vue)} if vue else {}))
+        lien[NameObject("/Contents")] = TextStringObject(nom)  # info-bulle de la zone de saut : la page visée (EPLAN 2027)
+        sortie.add_annotation(page_number=rang, annotation=lien)
 
 
 def _vue_zoom(boite, taille: tuple[float, float] | None, point: tuple[float, float], zoom: float

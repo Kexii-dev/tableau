@@ -37,6 +37,11 @@ Ligne de commande : `tableau projet retirer-traduction PROFIL PROJET --langue de
 **Outils › Traduire à la saisie** (case à cocher) : chaque texte saisi reçoit aussitôt ses autres langues, s'il est
 dans le dictionnaire (« Bei Eingabe übersetzen » d'EPLAN).
 
+**Outils › Test de saisie…** (« Testeingabe » d'EPLAN) : un texte saisi est traduit dans chaque langue de traduction
+du projet, avec ses réglages (segment, casse), sans rien écrire ; une langue sans traduction montre les mots absents
+du dictionnaire. La fenêtre reste ouverte pour essayer un autre texte. Ligne de commande :
+`tableau dictionnaire tester demo DEMO "Arrêt d'urgence" --langue de`.
+
 ## Compléter le dictionnaire
 
 Les textes absents du dictionnaire s'exportent en CSV, se complètent (par un traducteur, dans un tableur), puis
@@ -47,5 +52,10 @@ uv run tableau dictionnaire exporter demo DEMO --fichier a-traduire.csv --langue
 uv run tableau dictionnaire importer exemples/profil-demo a-traduire.csv
 uv run tableau --acteur moi projet traduire demo DEMO
 ```
+
+Options de l'import (celles du dictionnaire d'EPLAN) : `--existantes completer` (défaut : les langues du fichier
+remplacent les mêmes langues, les autres restent), `--existantes ecraser` (toutes les langues du mot-clé sont
+remplacées par celles du fichier) ou `--existantes garder` (une traduction présente n'est jamais changée, seules les
+langues manquantes s'ajoutent) ; `--sans-nouvelles` n'ajoute aucun mot-clé nouveau.
 
 Après l'import, rechargez le profil (`uv run tableau --acteur moi profil charger exemples/profil-demo`) pour que le dictionnaire en base soit à jour.

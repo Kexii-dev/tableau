@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 40 | 36 | 28 | 83 | 16 | 203 | 0 | 7 | 57 |
+| 41 | 36 | 27 | 83 | 16 | 203 | 0 | 7 | 57 |
 
 ## Écarts et points non vérifiés
 
@@ -86,7 +86,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-01-245 | 2027 : tri gardé des objets de remplacement | Jeux de valeurs des macros | ? | - | hors du domaine de ce lot (macros), non vérifié |
 | E-01-246 | 2027 : graphisme changé par jeu de valeurs | Jeux de valeurs : textes et articles | ◐ | C | pas de graphisme commandé par un jeu de valeurs (guide `07-macros.md`) |
 | E-01-247 | 2027 : copie des fichiers référencés à la sauvegarde | Voir E-01-132 | ◐ | C | pas de sauvegarde intégrée |
-| E-01-248 | 2027 : info-bulles des zones de saut du PDF | Absent | ❌ | C | liens `/Link` sans info-bulle (`exports/pdf.py`) |
+| E-01-248 | 2027 : info-bulles des zones de saut du PDF | Info-bulle `/Contents` de chaque lien : page visée ou adresse | ✅ | C | `_poser_liens`, `_poser_hyperliens` (`exports/pdf.py`), lot V7-4 |
 | E-01-250 | 2027 : recalcul des formules Excel après étiquetage | — | ? | - | export xlsx des gabarits non vérifié sur ce point |
 | E-01-257 | 2027 : remplissage à droite des formats de propriétés | Absent | ❌ | C | — |
 | E-01-259 | 2027 : position d'appareil d'une borne dans le rapport | — | ? | - | hors du domaine de ce lot (bornes), non vérifié |

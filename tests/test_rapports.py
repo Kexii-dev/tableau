@@ -314,6 +314,8 @@ def test_pdf_navigable(scene, session):
     # Renvois d'interruption : chaque page renvoie à l'autre.
     assert [rang for rang, _ in _liens(lecteur.pages[1], lecteur)] == [2]
     assert [rang for rang, _ in _liens(lecteur.pages[2], lecteur)] == [1]
+    # Info-bulle de la zone de saut (EPLAN 2027) : le nom de la page visée.
+    assert [str(a.get_object()["/Contents"]) for a in lecteur.pages[1]["/Annots"]] == ["=A1+S01/2"]
     rect = _liens(lecteur.pages[1], lecteur)[0][1]
     assert rect[0] > 430 and hauteur - rect[3] < 290  # repère PDF : en points, origine en bas à gauche
     # Sans liens, et vers une page absente de l'export : aucune annotation.

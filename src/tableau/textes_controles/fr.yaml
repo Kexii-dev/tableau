@@ -1173,6 +1173,7 @@ refus.textes.nombre: 'textes du symbole : {nom} attend un nombre (mm, entre -500
 refus.textes.reglages: 'textes du symbole : réglages attendus {liste}'
 refus.textes.symbole: 'décaler les textes : symboles placés de la page seulement'
 refus.traduction.segment: 'segment {segment!r} inconnu ({liste})'
+refus.traduction.test_vide: 'texte à tester vide'
 refus.traduction.retirer_sans_langue: 'retirer une traduction : aucune langue donnée'
 refus.traduction.retirer_principale: 'la langue du projet ({langue}) ne se retire pas'
 refus.verrous.verrouille: '{quoi} verrouillé par {detenteur} depuis {depuis} (UTC){suite}'
@@ -1954,7 +1955,10 @@ cli.dictionnaire.lister.total: '{n} entrée(s)'
 cli.dictionnaire.exporter.ecrits: '{n} segment(s) écrit(s) dans {fichier}'
 cli.dictionnaire.importer.refuse: 'csv refusé : {texte}'
 cli.dictionnaire.importer.bilan: '{fichier} : {n} entrée(s) ({ajoutees} ajoutée(s), {completees} complétée(s))'
+cli.dictionnaire.importer.ignorees: '{n} mot(s)-clé(s) nouveau(x) laissé(s) de côté (--sans-nouvelles)'
 cli.dictionnaire.importer.recharger: 'recharger le profil : tableau profil charger {dossier} --acteur …'
+cli.dictionnaire.tester.absent: '{langue} : — (absent du dictionnaire : {manquants})'
+cli.dictionnaire.tester.aucune_langue: 'aucune langue de traduction dans ce projet'
 cli.revision.diff.aucun: aucun diff
 cli.revision.diff.premiere: première révision figée
 cli.revision.diff.resume: '{ajouts} ajout(s), {modifications} modification(s), {suppressions} suppression(s)'

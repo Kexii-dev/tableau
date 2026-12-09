@@ -245,6 +245,7 @@ def test_pdf_documents_lies_dans_un_zip(session, tmp_path):
         o = a.get_object()
         if "/A" in o:
             actions.add((str(o["/A"]["/S"]), str(o["/A"].get("/F") or o["/A"].get("/URI"))))
+            assert str(o["/Contents"]) == str(o["/A"].get("/F") or o["/A"].get("/URI"))  # info-bulle (EPLAN 2027)
     assert {("/Launch", "documents/relais.pdf"), ("/Launch", "documents/plan.pdf"), ("/Launch", "documents/plan-2.pdf"),
             ("/Launch", "absent.pdf"), ("/URI", "https://exemple.ch")} <= actions
     # sans chemins absolus permis (API) : le document hors du dossier est refusé, son lien gardé
