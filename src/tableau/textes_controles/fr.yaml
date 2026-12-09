@@ -3220,3 +3220,6 @@ aide.fiche.deplacer: "déplacer une broche dans sa fiche"
 aide.fiche.deplacer.-type: "type de la broche si la désignation en porte deux"
 aide.appareil.nouveau-repere: "trouver un nouveau repère : prochain compteur libre de sa lettre"
 aide.appareil.nouveau-repere.-renommer: "l'appareil prend le repère proposé"
+refus.schemas.fleches: 'flèches : {liste} (vide : aucune)'
+refus.schemas.fleches.type: 'pas de flèche sur un {type_} : ligne ou polyligne ouverte seulement'
+aide.page.dessin.-fleches: "ligne, polyligne ouverte : flèche au début, à la fin ou aux deux bouts, comme EPLAN"

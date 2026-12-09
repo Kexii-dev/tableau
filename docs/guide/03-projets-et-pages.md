@@ -129,6 +129,9 @@ valeur vide retire la propriété).
   dessiné aussi sur une autre page garde la sienne. Si son repère est déjà pris dans la nouvelle structure, rien
   n'est écrit : le message nomme le repère.
 - Les renvois croisés, « page x/N » et l'ordre des pages se recalculent tout seuls ; <kbd>Ctrl+Z</kbd> annule.
+- **Dernière modification** (« Bearbeitet am / von » d'EPLAN) : la date et l'auteur du dernier changement de la page
+  ou d'un objet posé dessus, tenus à jour seuls. Le cartouche et le texte spécial les lisent (`page.modifie_le`,
+  `page.modifie_par`).
 
 ## Texte spécial
 
@@ -140,6 +143,13 @@ hauteur, l'angle et l'alignement du texte. Le texte suit tout seul (une page ajo
 traduit pas et ne se saisit pas : <kbd>E</kbd> ou un double-clic change la propriété affichée. Sans valeur, rien
 n'est imprimé ; l'éditeur montre alors la propriété entre chevrons (`‹projet.client›`). En ligne de commande :
 `tableau page dessin PROFIL PROJET PAGE special X Y --texte page.page_x_sur_n`.
+
+## Flèches d'une ligne
+
+Une ligne ou une polyligne ouverte du dessin libre peut finir en **flèche**, comme la ligne d'EPLAN : sélectionnez-la,
+<kbd>D</kbd> (clic droit › « Trait… ») › **Flèches** : aucune, au début, à la fin, aux deux bouts. La pointe, pleine,
+suit l'axe du dernier segment ; elle passe telle quelle au PDF et au DXF. En ligne de commande :
+`tableau page dessin PROFIL PROJET PAGE ligne X Y --x2 X --y2 Y --fleches fin`.
 
 ## Numéroter les pages
 

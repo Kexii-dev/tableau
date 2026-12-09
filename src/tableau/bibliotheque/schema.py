@@ -1025,6 +1025,8 @@ class ObjetMacro(Modele):
     """Alignement d'un texte ou d'une note sur son point (vide : à gauche), comme EPLAN ; le miroir l'inverse."""
     ilots: list[list[tuple[Coordonnee, Coordonnee]]] | None = Field(default=None, exclude_if=lambda v: v is None)
     """Îlots d'une polyligne fermée (contours intérieurs, surface trouée remplie en pair-impair)."""
+    fleches: Literal["debut", "fin", "deux"] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Flèches d'une ligne ou d'une polyligne ouverte (début, fin, les deux)."""
 
     @field_validator("alignement", mode="before")
     @classmethod

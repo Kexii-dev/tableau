@@ -45,6 +45,19 @@ def _naif(t: datetime) -> datetime:
     return t.replace(tzinfo=None) if t.tzinfo else t
 
 
+def derniere_modification_page(session: Session, page: Page) -> tuple[datetime, str]:
+    """Date et auteur de la dernière modification de la page (« Bearbeitet am / von » d'EPLAN) : la plus récente de
+    la ligne de la page (propriétés, régénération d'un rapport) et des objets posés dessus (`OBJETS_DE_PAGE`). Une
+    suppression d'objet ne laisse pas de trace sur la page : elle ne compte pas, comme le résumé des projets."""
+    quand, par = page.modifie_le, page.modifie_par
+    for modele in OBJETS_DE_PAGE:
+        ligne = session.execute(select(modele.modifie_le, modele.modifie_par).where(modele.page_id == page.id)
+                                .order_by(modele.modifie_le.desc()).limit(1)).first()
+        if ligne is not None and ligne[0] is not None and (quand is None or _naif(ligne[0]) > _naif(quand)):
+            quand, par = ligne
+    return quand, par
+
+
 def resumer_projets(session: Session, projets: list[Projet]) -> dict[uuid.UUID, dict[str, Any]]:
     """Par projet : `nb_pages`, `premiere_page` (id de la première page de schéma, sinon la première page hors
     rapport, sinon vide), `modifie_le` (ISO 8601 avec fuseau), `modifie_par`, `revision` (`indice` et `statut` de la

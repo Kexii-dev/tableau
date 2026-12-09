@@ -505,6 +505,10 @@ cartouche ; les autres sont des formes."""
 STYLES_TRAIT = ("continu", "tirets", "mixte", "pointille")
 """Styles de trait d'un objet graphique (EPLAN : type de ligne)."""
 
+FLECHES = ("debut", "fin", "deux")
+"""Flèches d'une ligne ou d'une polyligne ouverte (« Pfeil » au début, à la fin de la ligne d'EPLAN) : au premier point,
+au dernier, aux deux."""
+
 TIRETS = {"continu": None, "tirets": "4 2", "mixte": "6 1.5 1 1.5", "pointille": "0.8 1.2"}
 
 EPAISSEUR_TRAIT = 0.35
@@ -566,6 +570,9 @@ class ObjetGraphique(Trace, Base):
     rempli: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     """Forme fermée (rectangle, cercle, ellipse, polyligne fermée) à la surface remplie de la couleur du trait
     (« Fläche füllen » / « Gefüllt » d'EPLAN) ; une hachure pleine ou un solide d'un DXF importé le devient."""
+    fleches: Mapped[str | None] = mapped_column(String(10))
+    """Ligne ou polyligne ouverte : flèche au premier point (`debut`), au dernier (`fin`) ou aux deux (`deux`), comme
+    les flèches de début et de fin de la ligne d'EPLAN ; vide : aucune."""
     boite_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("boite_noire.id", ondelete="CASCADE"))
     """Texte ou graphique d'une boîte noire : il la suit et disparaît avec elle."""
     lien: Mapped[str | None] = mapped_column(String(500))

@@ -445,7 +445,7 @@ const T = {
     telecharger: "Télécharger",
     aide_cercle: "Cliquer le centre, puis un point du cercle · Échap annule",
     aide_polyligne: "Cliquer les sommets · double-clic ou Entrée termine · Échap annule",
-    style_trait: "Style du trait :", epaisseur_trait: "Épaisseur du trait (mm) :",
+    style_trait: "Style du trait :", epaisseur_trait: "Épaisseur du trait (mm) :", fleches: "Flèches :", fleches_aucune: "aucune", fleches_debut: "au début", fleches_fin: "à la fin", fleches_deux: "aux deux bouts",
     nb_conducteurs: "Nombre de conducteurs (vide : les pôles de l'appareil) :",
     aide_selection_dessin: " · dessin : D style et épaisseur · unifilaire : D nombre de conducteurs · V renvoi de paire · Q renvois croisés (affichage, repère affiché) · texte : E texte et hyperlien, Ctrl+clic ouvre un hyperlien",
     representation_paire: "{r} : renvoi de paire (dessiné, sans connexion ; renvoie à la représentation principale)",
@@ -1192,7 +1192,7 @@ const T = {
     telecharger: "Herunterladen",
     aide_cercle: "Mittelpunkt, dann einen Punkt des Kreises klicken · Esc bricht ab",
     aide_polyligne: "Eckpunkte klicken · Doppelklick oder Enter beendet · Esc bricht ab",
-    style_trait: "Linienart:", epaisseur_trait: "Linienstärke (mm):",
+    style_trait: "Linienart:", epaisseur_trait: "Linienstärke (mm):", fleches: "Pfeile:", fleches_aucune: "keine", fleches_debut: "am Anfang", fleches_fin: "am Ende", fleches_deux: "an beiden Enden",
     nb_conducteurs: "Anzahl Adern (leer: die Pole des Betriebsmittels):",
     aide_selection_dessin: " · Grafik: D Linienart und -stärke · einpolig: D Anzahl Adern · V Paarverweis · Q Querverweise (Anzeige, BMK-Anzeige) · Text: E Text und Hyperlink, Strg+Klick öffnet einen Hyperlink",
     representation_paire: "{r}: Paarverweis (nur gezeichnet, ohne Verbindung; verweist auf die Hauptdarstellung)",
@@ -1936,7 +1936,7 @@ const T = {
     telecharger: "Download",
     aide_cercle: "Click the centre, then a point of the circle · Esc cancels",
     aide_polyligne: "Click the vertices · double-click or Enter finishes · Esc cancels",
-    style_trait: "Line style:", epaisseur_trait: "Line width (mm):",
+    style_trait: "Line style:", epaisseur_trait: "Line width (mm):", fleches: "Arrows:", fleches_aucune: "none", fleches_debut: "at the start", fleches_fin: "at the end", fleches_deux: "at both ends",
     nb_conducteurs: "Number of conductors (empty: the device's poles):",
     aide_selection_dessin: " · drawing: D style and width · single-line: D number of conductors · V pair cross-reference · Q cross-references (display, displayed DT) · text: E text and hyperlink, Ctrl+click opens a hyperlink",
     representation_paire: "{r}: pair cross-reference (drawn, without connection; refers to the main representation)",
@@ -5549,7 +5549,7 @@ async function afficherPotentiels() {
 async function modifierPotentiel(p) {
   const actuels = { nom: p.definitions.length ? p.nom : "", tension: p.tension, role: p.role, nature: p.nature,
                     couleur: p.couleur, section: p.section };
-  const v = await saisir({ titre: `${t("modifier_potentiel")} ${p.nom}`, champs: champsPotentiel(actuels, "pot_type") });
+  const v = await saisir({ titre: `${t("modifier_potentiel")} ${p.nom}`, champs: champsPotentiel(actuels, "pot_type", nomsPotentiels()) });
   if (v === null) return;
   const valeurs = {};
   for (const [champ, x] of Object.entries(v)) if (x !== String(actuels[champ] ?? "")) valeurs[champ] = x;
@@ -5725,7 +5725,7 @@ function allerInterruption(i) {
 /** Renomme toutes les interruptions du nom de `i` (comme le renommage dans le navigateur d'EPLAN). */
 async function renommerInterruptions(i) {
   const v = await saisir({ titre: t("a_interruption_renommer").replace(/…$/, ""), champs: [{ nom: "cle", libelle: t("cle"), requis: true, valeur: i.cle,
-    suggestions: [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))] }] });
+    suggestions: nomsPotentiels() }] });
   if (!v?.cle || v.cle === i.cle) return;
   const liste = await chargerListe(`/projets/${etat.projet}/interruptions`);
   const memes = (liste || []).filter((x) => x.cle === i.cle);
@@ -5737,10 +5737,31 @@ async function renommerInterruptions(i) {
   await afficherInterruptions();
 }
 
+/** Noms proposés pour une interruption (« Vorhandenen Unterbrechungspunkt platzieren » d'EPLAN : la liste des noms du
+ *  projet) : d'abord les interruptions encore sans vis-à-vis (celles qui attendent leur autre bout), puis les autres
+ *  noms d'interruption, enfin les noms de potentiel. */
+async function suggestionsInterruption() {
+  let liste = [];
+  if (etat.projet) liste = await api(`/projets/${etat.projet}/interruptions`).catch(() => []);
+  const vus = new Set(), sorties = [];
+  const ajouter = (valeur, libelle) => {
+    if (!valeur || vus.has(valeur)) return;
+    vus.add(valeur);
+    sorties.push({ valeur, libelle });
+  };
+  for (const i of liste.filter((x) => x.seule)) ajouter(i.cle, `${t("sans_vis_a_vis")} · ${i.nom_page}`);
+  for (const i of liste) ajouter(i.cle, `${t("interruption")} · ${i.nom_page}`);
+  for (const p of etat.schema?.potentiels || []) ajouter(p.nom, t("col_potentiel"));
+  return sorties;
+}
+
+/** Noms de potentiel du projet, proposés à la saisie d'un nom de potentiel (sélection des noms existants d'EPLAN). */
+const nomsPotentiels = () => [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))];
+
 /** Champs d'un potentiel (pose d'une définition, navigateur des potentiels) : nature et rôle en listes. */
-function champsPotentiel(v = {}, cleRole = "pot_role") {
+function champsPotentiel(v = {}, cleRole = "pot_role", noms = []) {
   return [
-    { nom: "nom", libelle: t("pot_nom"), valeur: v.nom ?? "" },
+    { nom: "nom", libelle: t("pot_nom"), valeur: v.nom ?? "", suggestions: noms },
     { nom: "tension", libelle: t("pot_tension"), valeur: v.tension ?? "", suggestions: ["24VDC", "+24VDC", "230VAC", "400VAC", "0V"] },
     { nom: "nature", libelle: t("pot_nature"), type: "liste", valeur: v.nature ?? "",
       options: [{ valeur: "", libelle: "—" }, { valeur: "AC" }, { valeur: "DC" }] },
@@ -6526,14 +6547,14 @@ async function appui(ev) {
     }
     case "interruption": {
       const cle = await demander("cle", etat.derniereCle, { titre: t("interruption"), champ: { requis: true,
-        suggestions: [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))] } });
+        suggestions: await suggestionsInterruption() } });
       if (!cle) return;
       etat.derniereCle = cle;
       return ecrire(`${p}/interruptions`, "POST", { cle, x, y, direction: directionsOutil()[0] });
     }
     case "potentiel": {  // une seule fenêtre, la même qu'en modification : nom, tension, nature, rôle, couleur, section
       if (!surUneLiaison(x, y)) { message(() => t("hors_liaison"), true); return; }  // avant la saisie, pas après
-      const v = await saisir({ titre: t("potentiel"), champs: champsPotentiel(),
+      const v = await saisir({ titre: t("potentiel"), champs: champsPotentiel({}, "pot_role", nomsPotentiels()),
                                valider: (x) => (Object.values(x).some(Boolean) ? null : t("un_champ_au_moins")) });
       if (v === null) return;
       await ecrire(`${p}/definitions`, "POST", { x, y, nom: v.nom || null, tension: v.tension || null, nature: v.nature || null,
@@ -7020,15 +7041,19 @@ async function toucheBoiteNoire(k, sel, el) {
   if (sel.type === "objet" && k === "d") {  // dessin libre : style et épaisseur du trait ; surface remplie (forme fermée)
     const fermee = ["rectangle", "cercle", "ellipse"].includes(el?.dataset.objet)
       || (el?.dataset.objet === "polyligne" && !!el.querySelector("polygon"));
+    const ouverte = el?.dataset.objet === "ligne" || (el?.dataset.objet === "polyligne" && !el.querySelector("polygon"));
     const v = await saisir({ titre: t("trait"), champs: [
       { nom: "style", libelle: t("style_trait"), type: "liste", valeur: el?.dataset.style || "continu",
         options: ["continu", "tirets", "mixte", "pointille"].map((s) => ({ valeur: s, libelle: t(`trait_${s}`) })) },
       { nom: "epaisseur", libelle: t("epaisseur_trait"), type: "nombre", valeur: el?.dataset.epaisseur || "0.35",
         suggestions: ["0.18", "0.25", "0.35", "0.5", "0.7"] },
-      ...(fermee ? [{ nom: "rempli", libelle: t("rempli"), type: "case", valeur: !!el.dataset.rempli }] : [])] });
+      ...(fermee ? [{ nom: "rempli", libelle: t("rempli"), type: "case", valeur: !!el.dataset.rempli }] : []),
+      // Ligne ou polyligne ouverte : flèche au début, à la fin, aux deux bouts (« Pfeil » de la ligne d'EPLAN).
+      ...(ouverte ? [{ nom: "fleches", libelle: t("fleches"), type: "liste", valeur: el.dataset.fleches || "",
+                       options: ["", "debut", "fin", "deux"].map((f) => ({ valeur: f, libelle: t(`fleches_${f || "aucune"}`) })) }] : [])] });
     if (v === null) return true;
     await ecrire(`/objets/${sel.id}`, "PATCH", { style: v.style || null, epaisseur: v.epaisseur ? nombre(v.epaisseur) : null,
-      ...(fermee ? { rempli: !!v.rempli } : {}) });
+      ...(fermee ? { rempli: !!v.rempli } : {}), ...(ouverte ? { fleches: v.fleches || null } : {}) });
     return true;
   }
   if (sel.type === "objet_implantation" && k === "d" && el?.dataset.objet === "chemin") {  // chemin de routage
@@ -14369,7 +14394,7 @@ async function changerArticleAppareil(ap) {
 
 async function modifierInterruption(o) {
   const v = await saisir({ titre: t("interruption"), champs: [{ nom: "cle", libelle: t("cle"), requis: true, valeur: o.cle || "",
-    suggestions: [...new Set((etat.schema?.potentiels || []).map((x) => x.nom).filter(Boolean))] }] });
+    suggestions: await suggestionsInterruption() }] });
   if (v?.cle && v.cle !== o.cle) await ecrire(`/interruptions/${o.id}`, "PATCH", { cle: v.cle });
 }
 

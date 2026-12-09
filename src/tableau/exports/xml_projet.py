@@ -303,7 +303,7 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
     for o in page.objets:
         objets.append(("objet", o, dict(type=o.type, x=o.x, y=o.y, largeur=o.largeur, hauteur=o.hauteur, x2=o.x2, y2=o.y2,
                                         epaisseur=o.epaisseur, style=o.style, ferme=o.ferme or None, lien=o.lien,
-                                        taille_texte=o.taille_texte, angle=o.angle, alignement=o.alignement, rempli=o.rempli or None,
+                                        taille_texte=o.taille_texte, angle=o.angle, alignement=o.alignement, rempli=o.rempli or None, fleches=o.fleches,
                                         boite=ids.de_uuid(o.boite_id) if o.boite_id else None)))  # boîte posée avant
     for b in page.bords_macro:
         objets.append(("bord-macro", b, dict(nom=b.nom, variante=b.variante, type=b.type, x=b.x, y=b.y, largeur=b.largeur,

@@ -271,6 +271,7 @@ Le **cartouche** donne le format, l'orientation et la grille de la page : la col
 | `page.revision.indice`, `page.revision.date`, `page.revision.description`, `page.revision.motif`, `page.revision.projet`, `page.revision.historique` | **révision de la page** : indice propre à la page (dernière révision de page figée), date, description de la modification de la page (à défaut celle de la révision) et motif, indice du projet à ce moment, historique des indices de la page |
 | `page.revision.verifie`, `page.revision.valide` (et `…_par`, `…_le`) | vérifié et validé de la dernière révision de la page |
 | `page.verifie`, `page.valide` (et `page.verifie_par`, `page.verifie_le`, `page.valide_par`, `page.valide_le`) | vérifié et validé **saisis dans les propriétés de la page**, à tout moment, sans révision figée (« Geprüft von », « Freigegeben von » d'EPLAN) |
+| `page.modifie_le`, `page.modifie_par` | **dernière modification** de la page (« Bearbeitet am / von » d'EPLAN) : date (`2026-12-09`) et auteur du changement le plus récent de la page ou d'un objet posé dessus (une suppression d'objet ne compte pas) |
 | `page.modification`, `page.modifiee`, `page.nb_modifications` | **marque de modification** : indice que la page recevra au figeage de la révision ouverte (`*` hors révision ouverte), `oui`, nombre de zones — vides si la page n'a pas changé depuis la dernière révision figée |
 | `visa.<étape>` | initiales et date du visa de cette révision |
 

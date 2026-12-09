@@ -3219,3 +3219,6 @@ aide.fiche.deplacer: "einen Steckerkontakt im Stecker verschieben"
 aide.fiche.deplacer.-type: "Kontakttyp, wenn die Bezeichnung zwei trägt"
 aide.appareil.nouveau-repere: "neues BMK ermitteln: nächster freier Zähler seines Kennbuchstabens"
 aide.appareil.nouveau-repere.-renommer: "das Betriebsmittel erhält das vorgeschlagene BMK"
+refus.schemas.fleches: 'Pfeile: {liste} (leer: keine)'
+refus.schemas.fleches.type: 'kein Pfeil auf einem {type_}: nur Linie oder offene Polylinie'
+aide.page.dessin.-fleches: "Linie, offene Polylinie: Pfeil am Anfang, am Ende oder an beiden Enden, wie EPLAN"

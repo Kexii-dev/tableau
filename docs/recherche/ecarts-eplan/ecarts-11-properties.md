@@ -6,7 +6,7 @@ D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/epla
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 33 | 28 | 29 | 16 | 1 | 0 | 2 | 55 | 107 |
+| 34 | 27 | 29 | 16 | 1 | 0 | 2 | 54 | 107 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -46,7 +46,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-11-054 | Objet bloc (graphismes groupés) | absent | ❌ | C | aucun |
 | E-11-096 | Groupes de format par sorte d'objet | partiel | ◐ | C | collections de rapport par sorte d'objet |
 | E-11-097 | Propriétés calculées : où et avec quelles données | partiel | ◐ | C | dans les rapports et le standard, pas sur le schéma |
-| E-11-098 | Éléments de calcul | partiel | ◐ | C | + - * / ** et ceil, floor, round, min, max, abs ; pas de trigonométrie |
+| E-11-098 | Éléments de calcul | Fonctions mathématiques ajoutées | ✅ | - | lot V6-3 : sqrt, exp, log, frac, sin, cos, tan, asin, acos, atan (degrés), sinh, cosh, tanh (`expressions.py`) ; pas de statistiques sur séries ni de regex / wildcard |
 | E-11-100 | Unités et format du résultat | partiel | ◐ | C | séparateur décimal ; pas d'unité |
 | E-11-101 | Dialogue des remplacements | absent | ❌ | C | aucun |
 | E-11-102 | Définir un format sur un objet | absent | ❌ | C | aucun |

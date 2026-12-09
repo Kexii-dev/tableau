@@ -45,6 +45,7 @@ from tableau.db.projets import (
     texte_structure,
 )
 from tableau.db.schemas import (
+    FLECHES,
     STYLES_TRAIT,
     TYPES_LIAISON,
     TYPES_OBJET_GRAPHIQUE,
@@ -1038,13 +1039,35 @@ def regler_format(session: Session, objet: ObjetGraphique, taille_texte: Any = N
     return objet
 
 
+def lire_fleches(type_: str, ferme: bool, fleches: str | None) -> str | None:
+    """Flèches d'une ligne ou d'une polyligne ouverte (`FLECHES` ; vide ou `aucune` : aucune), refusées ailleurs."""
+    if fleches in (None, "", "aucune"):
+        return None
+    if fleches not in FLECHES:
+        raise ErreurDepot(msg("refus.schemas.fleches", liste=", ".join(FLECHES)))
+    if type_ not in ("ligne", "polyligne") or ferme:
+        raise ErreurDepot(msg("refus.schemas.fleches.type", type_=type_))
+    return fleches
+
+
+def regler_fleches(session: Session, objet: ObjetGraphique, fleches: str | None) -> ObjetGraphique:
+    """Change les flèches d'une ligne ou d'une polyligne ouverte (vide : aucune)."""
+    verifier_modifiable(objet.page)
+    objet.fleches = lire_fleches(objet.type, objet.ferme, fleches)
+    session.flush()
+    return objet
+
+
 def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, contenu: str | None = None,
                   largeur: float | None = None, hauteur: float | None = None, x2: float | None = None,
                   y2: float | None = None, points=None, epaisseur: float | None = None, style: str | None = None,
                   ferme: bool = False, boite: BoiteNoire | None = None, textes: dict[str, str] | None = None,
                   lien: str | None = None, taille_texte: float | None = None, angle: float | None = None,
-                  rempli: bool = False, alignement: str | None = None, ilots=None) -> ObjetGraphique:
+                  rempli: bool = False, alignement: str | None = None, ilots=None,
+                  fleches: str | None = None) -> ObjetGraphique:
     """Dessin libre : texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne.
+
+    `fleches` : flèche au début, à la fin ou aux deux bouts d'une ligne ou d'une polyligne ouverte (`lire_fleches`).
 
     `ilots` : contours intérieurs d'une polyligne fermée (`[[[x, y], …], …]`, trois sommets au moins chacun), surface
     trouée remplie en pair-impair (`lire_ilots`).
@@ -1108,10 +1131,11 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
     taille_texte, angle, rempli = verifier_format(type_, ferme, taille_texte, angle, rempli)
     alignement = verifier_alignement(type_, alignement)
     ilots = lire_ilots(type_, ferme, ilots)
+    fleches = lire_fleches(type_, ferme, fleches)
     o = ObjetGraphique(page=page, type=type_, x=x, y=y, contenu=contenu, textes=textes or None, largeur=largeur, hauteur=hauteur, x2=x2, y2=y2,
                        points=sommets or None, epaisseur=epaisseur, style=style, ferme=ferme,
                        boite=boite, lien=lien, taille_texte=taille_texte, angle=angle, rempli=rempli,
-                       alignement=alignement, ilots=ilots)
+                       alignement=alignement, ilots=ilots, fleches=fleches)
     session.add(o)
     session.flush()
     return o
@@ -1573,6 +1597,8 @@ class SchemaCalcule:
     croisements: dict[uuid.UUID, list] = field(default_factory=dict)
     """Trait de définition de câble → `depot_cables.Croisement` (segments coupés, dans l'ordre du trait)."""
     nuages: dict[uuid.UUID, dict] = field(default_factory=dict)
+    modifications_pages: dict[uuid.UUID, tuple] = field(default_factory=dict)
+    """Page → (date, auteur) de sa dernière modification, lus au besoin par le cartouche (`page.modifie_le`)."""
     """Page → nuages de révision (`tableau.db.nuages`) : indice, zones modifiées, champs changés."""
     revisions_pages: dict[uuid.UUID, list] = field(default_factory=dict)
     """Page → ses révisions de page figées (`tableau.db.revisions_pages`), pour le cartouche."""
@@ -1735,7 +1761,8 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
         return nom_page(page) + (f".{cadres[page.id].chemin(x, y)}" if x is not None else "")
 
     def renvoi(cible: Page, x: float, depuis: Page | None = None, y: float | None = None) -> Renvoi:
-        col = cadres[cible.id].chemin(x, y)
+        # Objet hors du cadre : renvoi sans colonne (page seule), comme EPLAN, au lieu de la colonne la plus proche.
+        col = "" if cadres[cible.id].hors_cadre(x, y) else cadres[cible.id].chemin(x, y)
         texte = moteur.reperage.renvoi(cible.numero, col)
         if depuis is not None and texte_structure(cible) != texte_structure(depuis):
             texte = texte_structure(cible) + texte

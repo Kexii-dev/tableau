@@ -3219,3 +3219,6 @@ aide.fiche.deplacer: "move a pin within its plug"
 aide.fiche.deplacer.-type: "pin type when the designation holds two"
 aide.appareil.nouveau-repere: "find new device tag: next free counter of its letter"
 aide.appareil.nouveau-repere.-renommer: "the device takes the suggested tag"
+refus.schemas.fleches: 'arrows: {liste} (empty: none)'
+refus.schemas.fleches.type: 'no arrow on a {type_}: line or open polyline only'
+aide.page.dessin.-fleches: "line, open polyline: arrow at the start, the end or both ends, as in EPLAN"
