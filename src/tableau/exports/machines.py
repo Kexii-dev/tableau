@@ -127,15 +127,30 @@ def _filetage(f: str | None) -> str:
 
 
 def pas_taraud(outil) -> float | None:
-    if outil.pas:
-        return outil.pas
+    return outil.pas or pas_filetage(outil.filetage)
+
+
+def pas_filetage(filetage: str | None) -> float | None:
+    """Pas d'un filetage métrique : le pas fin écrit (`M6x0,75`), sinon le pas gros ISO ; None s'il est inconnu."""
     from tableau.bibliotheque.schema import diametre_filetage
 
-    m = re.match(r"^M\d+(?:[.,]\d+)?[X×]([\d.,]+)$", _filetage(outil.filetage))
+    m = re.match(r"^M\d+(?:[.,]\d+)?[X×]([\d.,]+)$", _filetage(filetage))
     if m:
         return float(m.group(1).replace(",", "."))
     try:
-        return PAS_ISO.get(diametre_filetage(outil.filetage))
+        return PAS_ISO.get(diametre_filetage(filetage or ""))
+    except ValueError:
+        return None
+
+
+def diametre_noyau(filetage: str) -> float | None:
+    """Trou de noyau d'un filetage métrique (DIN 13-1 : nominal − pas) : `M5` → 4,2, `M6x0,75` → 5,25 ; None si le
+    filetage ou son pas est inconnu."""
+    from tableau.bibliotheque.schema import diametre_filetage
+
+    pas = pas_filetage(filetage)
+    try:
+        return round(diametre_filetage(filetage) - pas, 3) if pas is not None else None
     except ValueError:
         return None
 
@@ -487,7 +502,7 @@ def exporter(u: Usinages, nom: str, piece: str | None = None) -> Sortie:
             fichiers[cible] = exporter_csv(r, pc.code)
             continue
         if m.format == "dxf":
-            fichiers[cible] = exporter_dxf(r, pc.code)
+            fichiers[cible] = exporter_dxf(r, pc.code, m.dxf)
             continue
         ops, sans = operations(pc, m)
         for x in sans:

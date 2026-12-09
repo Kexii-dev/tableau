@@ -166,6 +166,10 @@ rapports, API.
                                          place des repères ; fenetre : légende dessinée sur la page en X Y (mm réels,
                                          à droite de la plaque par défaut) ; page : légende en rapport (collection
                                          `legende`) ; sans option : les positions)
+    tableau implantation poids PROFIL PROJET [--lieu L] [--detail]
+                                        (poids total de chaque armoire : attribut poids des articles des appareils
+                                         placés, de l'armoire, de la plaque, des profilés au prorata de leur longueur
+                                         et des accessoires de rail ; éléments sans poids signalés)
     tableau implantation thermique PROFIL PROJET [--lieu L] [--installation I] [--t-ext T] [--t-int-max T]
                                  [--simultaneite F] [--appareil REPERE=F]... [--detail]
                                         (conception thermique, IEC/TR 60890 : puissance dissipée des appareils placés
@@ -1878,6 +1882,30 @@ def cmd_implantation_legende(session, args) -> int:
             art = article_de(q.fonction, q.rang_article or 0)
             print(tr("cli.implantation.legende.ligne", position=n, repere=q.fonction.repere,
                      article=art.cle if art is not None else "—"))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_poids(session, args) -> int:
+    """Poids total de chaque armoire (lieu de montage) : articles des appareils placés, armoire, plaque, profilés au
+    prorata de leur longueur, accessoires de rail ; éléments sans poids signalés."""
+    from tableau.db.depot_poids import bilans
+
+    p = _projet(session, args)
+    for b in bilans(session, p):
+        if args.lieu is not None and (b["lieu"] or "").lstrip("+") != args.lieu.lstrip("+"):
+            continue
+        print(tr("cli.implantation.poids.champ", lieu=b["lieu"] or "—", armoire=b["armoire"] or "—", poids=Nombre(b["poids"]),
+                 appareils=Nombre(b["poids_appareils"]), objets=Nombre(b["poids_objets"])))
+        if b["sans_valeur"]:
+            print(tr("cli.implantation.poids.sans_valeur", liste=", ".join(b["sans_valeur"])))
+        if args.detail:
+            for a in b["appareils"]:
+                print(tr("cli.implantation.poids.ligne", nom=a["repere"], article=a["article"], quantite=Nombre(a["quantite"]),
+                         poids=Nombre(a["poids"])))
+            for o in b["objets"]:
+                print(tr("cli.implantation.poids.ligne", nom=o["designation"], article=o["article"], quantite=1,
+                         poids=Nombre(o["poids"])))
     return 0
 
 
@@ -5573,6 +5601,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--x", help="légende de fenêtre : coin haut gauche (mm réels ; vide : à droite de la plaque)")
     x.add_argument("--y", help="légende de fenêtre : coin haut gauche (mm réels ; vide : en haut de la plaque)")
     x.set_defaults(fn=cmd_implantation_legende, ecrit=lambda a: any(v is not None for v in (a.mode, a.x, a.y)))
+    x = im.add_parser("poids", help="poids total de chaque armoire (articles placés, armoire, plaque, profilés)")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("--lieu", help="lieu de montage (+S01) : le seul montré")
+    x.add_argument("--detail", action="store_true", help="une ligne par article compté")
+    x.set_defaults(fn=cmd_implantation_poids)
     x = im.add_parser("thermique", help="conception thermique : puissance dissipée et échauffement de chaque armoire")
     for a in ("profil", "projet"):
         x.add_argument(a)

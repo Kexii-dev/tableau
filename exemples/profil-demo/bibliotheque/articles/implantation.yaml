@@ -8,6 +8,7 @@ articles:
     designation: {fr: "Coffret 600 × 800 × 300 mm", de: "Kompaktgehäuse 600 × 800 × 300 mm", en: "Enclosure 600 × 800 × 300 mm"}
     categorie: mecanique/coffret
     dimensions: {largeur: 600, hauteur: 800, profondeur: 300}
+    attributs: {poids: 24 kg}
     offres:
       - {fournisseur: grossiste, reference: "600 800 000", prix: 310.00, devise: CHF}
   - fabricant: acme
@@ -20,6 +21,7 @@ articles:
     designation: {fr: "Rail DIN 35 × 7,5 mm, perforé, barre de 2 m", de: "Tragschiene 35 × 7,5 mm, gelocht, 2 m", en: "DIN rail 35 × 7.5 mm, slotted, 2 m"}
     categorie: mecanique/rail
     dimensions: {largeur: 2000, hauteur: 35, profondeur: 7.5}
+    attributs: {poids: 0.6 kg}  # la barre de 2 m : un rail posé compte au prorata de sa longueur
     # Gabarit de perçage : un taraudage M5 sur l'axe, à 25 mm de chaque bout et tous les 250 mm (Wiederholabstand).
     percage:
       usinages: [{type: taraudage, filetage: M5, y: 17.5, pas: 250, bout: 25}]
@@ -30,6 +32,7 @@ articles:
     designation: {fr: "Goulotte 40 × 60 mm, barre de 2 m", de: "Verdrahtungskanal 40 × 60 mm, 2 m", en: "Wire duct 40 × 60 mm, 2 m"}
     categorie: mecanique/goulotte
     dimensions: {largeur: 2000, hauteur: 40, profondeur: 60}
+    attributs: {poids: 1 kg}
     # Gabarit de perçage : un trou de 5,5 mm sur l'axe du fond, à 30 mm de chaque bout et tous les 300 mm (rivets).
     percage:
       usinages: [{type: trou, diametre: 5.5, y: 20, pas: 300, bout: 30}]

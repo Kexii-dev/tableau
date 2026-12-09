@@ -121,6 +121,7 @@ chaque option est dans `--help`.
 | `implantation serrer`, `dimensions` | aligner sans écart sur un rail ; mettre à jour les dimensions des placements |
 | `implantation zone` | portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux |
 | `implantation legende` | légende d'armoire d'une plaque : numéros de position, légende de fenêtre ou de page |
+| `implantation poids` | poids total de chaque armoire (articles placés, armoire, plaque, profilés au prorata de leur longueur) |
 | `implantation thermique` | conception thermique : puissance dissipée, échauffement et refroidissement de chaque armoire |
 | `implantation accessoires`, `accessoire` | accessoires de rail proposés ; butée, plaque d'extrémité, séparateur |
 | `implantation router` | router les fils dans les goulottes : longueurs, chemins |

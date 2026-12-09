@@ -3095,6 +3095,12 @@ aide.implantation.thermique.-t_int_max: "permitted inside temperature (°C; empt
 aide.implantation.thermique.-simultaneite: "simultaneity factor of the field (0 to 1; empty: 1)"
 aide.implantation.thermique.-appareil: "simultaneity factor of one device (empty after =: that of the field)"
 aide.implantation.thermique.-detail: "one line per counted device"
+cli.implantation.poids.champ: '{lieu}: enclosure {armoire}: {poids} kg (devices {appareils} kg, enclosure, mounting panel and profiles {objets} kg)'
+cli.implantation.poids.sans_valeur: '  without weight (part attribute poids): {liste}'
+cli.implantation.poids.ligne: '  {nom} {article} × {quantite}: {poids} kg'
+aide.implantation.poids: "total weight of each enclosure (placed parts, enclosure, mounting panel, profiles)"
+aide.implantation.poids.-lieu: "mounting location (+S01): the only one shown"
+aide.implantation.poids.-detail: "one line per counted part"
 refus.import_appareils.entetes: 'row of field names missing from the file'
 refus.import_appareils.openpyxl: 'workbook import: install the `tableur` extra (openpyxl)'
 refus.import_appareils.illisible: 'unreadable {format} file'

@@ -189,6 +189,19 @@ def _code_lieu(ap: Appareil) -> str | None:
     return r.code if r is not None else None
 
 
+def appareils_du_champ(projet: Projet, champs: list[tuple[Any, list[Page]]], lieu: Any, pages: list[Page]) -> list[Appareil]:
+    """Appareils du champ (lieu de montage `lieu`, de pages `pages`) : ceux de son lieu qui ne sont pas dans un champ
+    plus précis (`+S01.R1` est compté dans son propre champ, pas dans `+S01`)."""
+    codes = {li: pg[0].lieu.code for li, pg in champs if li is not None}
+
+    def champ_de(ap: Appareil) -> Any:
+        code = _code_lieu(ap)
+        meilleurs = [(len(c), li) for li, c in codes.items() if code is not None and (code == c or code.startswith(c + "."))]
+        return max(meilleurs, key=lambda x: x[0])[1] if meilleurs else None
+
+    return [ap for ap in appareils_du_lieu(projet, pages[0]) if lieu is None or champ_de(ap) == lieu]
+
+
 NIVEAUX_DENSITE = 5
 """Niveaux de la vue de densité de puissance (comme EPLAN) : 1 (faible) à 5 (point chaud)."""
 SEUIL_REPARTITION = 0.25
@@ -270,14 +283,6 @@ def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = Non
     from tableau.db.depot_schemas import nom_page
 
     champs = _champs(session, projet)
-    codes = {lieu: pages[0].lieu.code for lieu, pages in champs if lieu is not None}
-
-    def champ_de(ap: Appareil) -> Any:
-        """Le champ le plus précis dont le lieu contient l'appareil (`+S01.R1` avant `+S01`)."""
-        code = _code_lieu(ap)
-        meilleurs = [(len(c), lieu) for lieu, c in codes.items() if code is not None and (code == c or code.startswith(c + "."))]
-        return max(meilleurs, key=lambda x: x[0])[1] if meilleurs else None
-
     sortie = []
     for lieu, pages in champs:
         if filtre and not dans_structure(pages[0], filtre):
@@ -285,9 +290,7 @@ def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = Non
         armoire = armoire_du_champ(pages)
         r = reglages(armoire)
         appareils, sans_valeur = [], []
-        for ap in appareils_du_lieu(projet, pages[0]):
-            if lieu is not None and champ_de(ap) != lieu:
-                continue
+        for ap in appareils_du_champ(projet, champs, lieu, pages):
             propre = simultaneite_appareil(ap)
             facteur = propre if propre is not None else float(r["simultaneite"])
             for f in fonctions_placables(ap):
@@ -362,6 +365,6 @@ def lignes(session: Session, projet: Projet, filtre: dict[str, str]) -> tuple[li
 
 
 __all__ = ["DEFAUTS", "INSTALLATIONS", "NOMS_INSTALLATION", "K_TOLE", "NIVEAUX_DENSITE", "REGLAGES", "SEUIL_REPARTITION",
-           "armoire_du_champ", "bilans", "controler_thermique", "densites", "lignes", "puissance_placement", "repartition",
+           "appareils_du_champ", "armoire_du_champ", "bilans", "controler_thermique", "densites", "lignes", "puissance_placement", "repartition",
            "lire_simultaneite", "puissance_article", "reglages", "regler_simultaneite", "regler_thermique",
            "simultaneite_appareil", "surface_effective"]

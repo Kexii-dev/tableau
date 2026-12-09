@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 96 | 17 | 19 | 9 | 50 | 1 | 0 | 1 | 27 |
+| 96 | 18 | 18 | 9 | 50 | 1 | 0 | 1 | 26 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -29,7 +29,7 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-26-022 | Enregistrement NC d'un contour | contours libres fraisés au centre de l'outil | ◐ | C | `MA` `decaler_contour` ; manque : point de départ, approche |
 | E-26-030 | Onglet général DXF (version, page de codes) | R2000 fixe, mm | ◐ | C | `US` docstring ; manque : choix de version et de page de codes |
 | E-26-031 | Onglet articles DXF (champs, calques, couleurs) | calques et couleurs fixes | ◐ | C | `US` `COULEURS_DXF` ; manque : noms et couleurs réglables, champs dessinés |
-| E-26-032 | DXF : trous et taraudages (centre, texte du diamètre) | cercles sur leur calque | ◐ | C | manque : repère de centre et texte du diamètre |
+| E-26-032 | DXF : trous et taraudages (centre, texte du diamètre) | cercles sur leur calque ; réglages `dxf` de la machine (lot V7-2) : point au centre, texte du diamètre avec préfixe, taraudage au trou de noyau DIN 13-1 ou au nominal | ✅ | C | `MA` `diametre_noyau`, `US` `piece_en_dxf` ; écart assumé : pas de bascule trou / contour au-delà d'un diamètre, calques fixes (voir E-26-031) |
 | E-26-035 | Onglet vue d'une vue de perçage | plan par pièce | ◐ | C | manque : nom, description multilingue, choix de vue |
 | E-26-036 | Vues de perçage d'un projet | plan par pièce dans les rapports (`dessin: plan_percage`) | ◐ | C | manque : arborescence des vues de perçage |
 | E-26-039 | Machines de confection de fils prises en charge | liste de fils générale et machines de fils au standard (CSV configurable ; Rittal WT par modèle d'import) | ◐ | B | `exports/confection.py` ; **reportée** : formats propres Komax, Schleuniger, CadCabel, Metzner, Steinhauer PWA non publiés (même cas que Perforex et Steinhauer `.CNC`, `restes.md` (c)) — décision à prendre : les classer « — » |

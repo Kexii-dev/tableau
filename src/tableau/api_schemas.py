@@ -2457,6 +2457,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
         return {"champs": bilans(s, projet_entier(s, ident)), "installations": list(INSTALLATIONS)}
 
+    @app.get("/projets/{ident}/poids")
+    def poids(ident: str, s: L) -> dict[str, Any]:
+        """Poids total de chaque armoire (« Gesamtgewicht » d'EPLAN Pro Panel) : par lieu de montage, total (kg),
+        appareils placés et objets d'implantation comptés (attribut `poids` de leur article), éléments sans poids."""
+        from tableau.db.depot_poids import bilans
+
+        return {"champs": bilans(s, projet_entier(s, ident))}
+
     # --- implantation 2D (navigateur d'implantation) -----------------------------------------------
 
     def rail_du_corps(s: Session, pg: Page, corps: dict[str, Any]) -> ObjetImplantation | None:

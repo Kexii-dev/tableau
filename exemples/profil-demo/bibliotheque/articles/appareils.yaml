@@ -40,7 +40,7 @@ articles:
     reference: MCB-C10-1P
     designation: {fr: "Disjoncteur modulaire C10, 1P", de: "Leitungsschutzschalter C10, 1P", en: "Miniature circuit breaker C10, 1P"}
     categorie: disjoncteur_modulaire
-    attributs: {In: 10 A, courbe: C, Icu: 6 kA, nb_poles: 1, Un: 230 V AC, P_dissipee: 2.1 W}
+    attributs: {In: 10 A, courbe: C, Icu: 6 kA, nb_poles: 1, Un: 230 V AC, P_dissipee: 2.1 W, poids: 120 g}
     dimensions: {largeur: 17.5, hauteur: 85, profondeur: 69}
     degagements: {haut: 30, bas: 30}
     fixation: rail_din_35
@@ -73,7 +73,7 @@ articles:
     reference: PS-24-5
     designation: {fr: Alimentation 24 V DC 5 A, de: Stromversorgung 24 V DC 5 A, en: Power supply 24 V DC 5 A}
     categorie: alimentation
-    attributs: {Ue: 100..240 V AC, Us: 24 V DC, Is: 5 A, rendement: 92 %, P_dissipee: 10.4 W}
+    attributs: {Ue: 100..240 V AC, Us: 24 V DC, Is: 5 A, rendement: 92 %, P_dissipee: 10.4 W, poids: 0.6 kg}
     dimensions: {largeur: 40, hauteur: 125, profondeur: 120}
     degagements: {haut: 25, bas: 25}
     fixation: rail_din_35

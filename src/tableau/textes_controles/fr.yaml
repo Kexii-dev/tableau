@@ -3096,6 +3096,9 @@ aide.implantation.thermique.-t_int_max: "température intérieure admise (°C ; 
 aide.implantation.thermique.-simultaneite: "facteur de simultanéité du champ (0 à 1 ; vide : 1)"
 aide.implantation.thermique.-appareil: "facteur de simultanéité propre à un appareil (vide après = : celui du champ)"
 aide.implantation.thermique.-detail: "une ligne par appareil compté"
+cli.implantation.poids.champ: '{lieu} : armoire {armoire} : {poids} kg (appareils {appareils} kg, armoire, plaque et profilés {objets} kg)'
+cli.implantation.poids.sans_valeur: '  sans poids (attribut poids de l''article) : {liste}'
+cli.implantation.poids.ligne: '  {nom} {article} × {quantite} : {poids} kg'
 refus.import_appareils.entetes: 'ligne des noms de champs absente du fichier'
 refus.import_appareils.openpyxl: 'import d''un classeur : installer l''extra `tableur` (openpyxl)'
 refus.import_appareils.illisible: 'fichier {format} illisible'

@@ -194,6 +194,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     automates, points_automate = _automates(session, projet, sc, garde, langue, defaut)
     from tableau.db.depot_implantation import lignes as lignes_implantation
     from tableau.db.depot_implantation import lignes_legende
+    from tableau.db.depot_poids import lignes as lignes_poids
     from tableau.db.depot_thermique import lignes as lignes_thermique
 
     implantation, objets_implantation = lignes_implantation(session, projet, garde, filtre, langue, defaut)
@@ -205,7 +206,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         "automates": automates, "points_automate": points_automate,
         "implantation": implantation, "objets_implantation": objets_implantation,
         "legende": lignes_legende(session, projet, filtre, langue, defaut),
-        "thermique": thermique, "dissipation": dissipation,
+        "thermique": thermique, "dissipation": dissipation, "poids": lignes_poids(session, projet, filtre),
         "fils_routes": lignes_fils(session, projet, garde, langue, defaut, couleur, sc),
         "usinages": lignes_usinages(session, projet, filtre, langue),
         "potentiels": [{"numero": p.numero, "nom": p.libelle, "tension": p.tension, "couleur": p.couleur,

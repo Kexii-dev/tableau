@@ -36,6 +36,9 @@ usinage:
     perforex:
       libelle: {fr: Rittal Perforex, de: Rittal Perforex, en: Rittal Perforex}
       format: dxf
+      # Trous et taraudages (onglets « Bohrungen » et « Gewinde » de l'export NC DXF d'EPLAN) : point au centre,
+      # texte du diamètre « D5.5 » au centre, taraudages au trou de noyau (M5 → D4.2).
+      dxf: {centres: true, textes: true, prefixe: D, taraudage: noyau}
       exceptions:
         - {type: trou, diametre: 5.5, par: {type: trou, diametre: 6}}   # pas de foret de 5,5 : percé à 6
     # Centre d'usinage à commande ISO (G-code, RS-274) : outils du magasin, porte usinée depuis l'intérieur.

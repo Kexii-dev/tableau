@@ -8,7 +8,7 @@ Vérifié par lecture du code et de la doc (aucun test lancé). Abréviations : 
 
 | Lignes | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 217 | 72 | 41 | 54 | 49 | 1 | 0 | 8 | 90 |
+| 217 | 73 | 40 | 54 | 49 | 1 | 0 | 8 | 89 |
 
 Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine en schéma ou en armoire, son absence bloque ou gêne nettement ; B : utile, moins fréquent ; C : rare, avancé ou confort.
 
@@ -111,7 +111,7 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-185 | Définir les objets à l'import | absent | ❌ | C |  |
 | E-16-186 | Exporter un espace de conception | absent | ❌ | C |  |
 | E-16-188 | Vues thermiques | densité de puissance (lot V5-2) | ◐ | C | flux d'air, zones climatisées, zones réservées : données étendues Rittal, non lues |
-| E-16-192 | Poids total d'une armoire | poids importé en attribut (`P_ARTICLE_WEIGHT`), pas de total | ◐ | C | `catalogues.py` l. 739 ; manque : somme articles + fils routés |
+| E-16-192 | Poids total d'une armoire | total calculé par armoire (lot V7-2) : attribut `poids` des appareils placés, de l'armoire, de la plaque, des profilés au prorata de leur longueur, des accessoires ; Projet › Poids des armoires…, `tableau implantation poids`, `GET /projets/{id}/poids`, collection `poids` | ✅ | C | `db/depot_poids.py` ; écart assumé : fils et câbles non comptés (pas de poids linéique dans la bibliothèque) |
 
 ## Présent et conforme (✅)
 
