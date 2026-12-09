@@ -935,7 +935,9 @@ class GabaritExport(Modele):
 
 
 class ColonneFormulaire(_Valeur):
-    entete: str
+    entete: str | Textes
+    """En-tête de la colonne : un texte, ou un texte par langue (`{fr: Page, de: Seite}`) écrit dans la langue de
+    sortie, comme les textes multilingues d'un formulaire d'EPLAN."""
     largeur: float = Field(default=1, gt=0)
     """Part de la largeur utile de la page (les largeurs sont relatives)."""
     alignement: Literal["gauche", "centre", "droite"] = "gauche"
@@ -947,7 +949,8 @@ class ColonneFormulaire(_Valeur):
 class ChampFormulaire(_Valeur):
     """Champ de l'en-tête de page : un libellé et une valeur (`groupe` donne la valeur du groupe courant)."""
 
-    libelle: str
+    libelle: str | Textes
+    """Un texte, ou un texte par langue (`{fr: Projet, de: Projekt}`) écrit dans la langue de sortie."""
 
 
 UsageFormulaire = Literal["rapport", "garde"]

@@ -282,6 +282,18 @@ def trier(resultats: list[Resultat], tri: str | None = None) -> list[Resultat]:
     return liste
 
 
+def libelle_champ(champ: str, langue: str | None = None) -> str:
+    """Nom lisible d'un champ de résultat, comme la liste de l'éditeur : « Texte (fr) », « Propriété (tension) »,
+    « Repère » ; un champ inconnu reste tel quel."""
+    from tableau.constats import catalogue
+
+    nom, _, suite = champ.partition(".")
+    if f"recherche.champ.{nom}" not in catalogue("fr"):
+        return champ
+    texte = msg(f"recherche.champ.{nom}").texte(langue)
+    return f"{texte} ({suite})" if suite else texte
+
+
 def en_csv(resultats: Iterable[Resultat], langue: str | None = None) -> str:
     """Liste des résultats en CSV (`;`, UTF-8 avec BOM) : objet, propriété, page, valeur, modifiable ou raison."""
     import csv
@@ -294,7 +306,7 @@ def en_csv(resultats: Iterable[Resultat], langue: str | None = None) -> str:
     w.writerow([x.texte(langue) for x in (msg("recherche.csv.nom"), msg("recherche.csv.champ"), msg("recherche.csv.valeur"),
                                           msg("recherche.csv.page"), msg("recherche.csv.raison"))])
     for r in resultats:
-        w.writerow([r.nom, r.champ, r.valeur, nom_page(r.page) if r.page is not None else "",
+        w.writerow([r.nom, libelle_champ(r.champ, langue), r.valeur, nom_page(r.page) if r.page is not None else "",
                     traduit(r.raison, langue) if r.raison is not None else ""])
     return "\ufeff" + tampon.getvalue()
 

@@ -3156,7 +3156,7 @@ const ICONES = {
 const NS = "http://www.w3.org/2000/svg";
 
 const etat = {
-  langue: lireMemo("tableau.langue") || "fr",
+  langue: T[lireMemo("tableau.langue")] ? lireMemo("tableau.langue") : "fr",  // langue mémorisée inconnue : le français
   ecriture: false, projets: [], projet: null, profil: null, schema: null, page: null, verrou_page: null,
   outil: "selection", fonction: null, rotation: 0, variante: "A", selection: null, glisse: null, zoom: 1, decalage: [20, 20],
   derniereCle: "", articleBorne: lireMemo("tableau.article_borne") || "", bornier: null, macros: [], macro: null,

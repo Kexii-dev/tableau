@@ -288,6 +288,7 @@ def contexte_projet(session: Session, projet: Projet, structure: str | None = No
     from tableau.db.depot_schemas import nom_page, pages
 
     from tableau.db.revisions_pages import en_dict, historique, indice_page, texte_signature
+    from tableau.exports.pdf import NOMS_TYPES_PAGE
 
     filtre = lire_structure(structure)
     liste = pages(session, projet)
@@ -301,6 +302,7 @@ def contexte_projet(session: Session, projet: Projet, structure: str | None = No
         entrees = hist.get(p.id, [])
         derniere = entrees[-1] if entrees else None
         lignes.append({"rang": rang, "nom": nom_page(p), "numero": p.numero, "structure": texte_structure(p), "type": p.type,
+                       "type_libelle": NOMS_TYPES_PAGE.get(langue, NOMS_TYPES_PAGE["fr"]).get(p.type, p.type),
                        "titre": texte_langue(p.nom, langue), "proprietes": p.proprietes, "modifie_le": p.modifie_le.date(),
                        "rapport": p.rapport is not None,
                        # révision de la page : son indice propre, sa vérification et sa validation

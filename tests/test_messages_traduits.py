@@ -79,8 +79,9 @@ def test_chaque_gabarit_a_un_texte_dans_chaque_langue_avec_les_memes_parametres(
     # `aide.*` : textes d'aide de la ligne de commande, clés tirées de l'arbre des commandes (tableau.cli_aide),
     # contrôlés contre le parseur par tests/test_restes_lot6.py
     # `annulation.verbe.*`, `annulation.type.*` : libellés composés des opérations à annuler (tests/test_restes_lot7.py)
+    # `recherche.champ.*` : noms des champs de résultat du CSV, comme l'éditeur (tests/test_resultats_tri_export.py)
     familles = {k for k in fr if k.startswith((*FAMILLES, "nomenclature.article.", "aide.", "annulation.verbe.",
-                                               "annulation.type."))}
+                                               "annulation.type.", "recherche.champ."))}
     assert set(fr) - utilises - familles == set(), "textes sans usage"
     for langue in LANGUES:
         textes = catalogue(langue)

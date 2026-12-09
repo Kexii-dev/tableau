@@ -156,7 +156,7 @@ def test_sommaire_se_liste_lui_meme_et_actualiser(scene, session):
     assert nombre == {"2:plan-bornier": 1, "3:liste-liaisons": 1, "1:sommaire": 1}
     lignes = s.pages[0].contenu["lignes"]
     assert [l[0] for l in lignes] == ["=A1&RAP/1", "=A1&RAP/200", "=A1&RAP/300", "=A1+S01/1"]
-    assert lignes[2][1] == "Plan de bornier =A1+S01-X1" and lignes[3][2] == "multipolaire"
+    assert lignes[2][1] == "Plan de bornier =A1+S01-X1" and lignes[3][2] == "Schéma multipolaire"  # type nommé (type_libelle)
     # Une seconde actualisation ne change rien.
     actualiser(session, p)
     assert s.pages[0].contenu["lignes"] == lignes
