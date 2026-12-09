@@ -76,6 +76,10 @@ class Cadre:
             return self.ligne(self.y0 if y is None else y)
         return self.colonne(x)
 
+    def hors_cadre(self, x: float, y: float | None = None) -> bool:
+        """Point hors du cadre (« ausserhalb des Plotrahmens » d'EPLAN) : son renvoi n'a pas de colonne."""
+        return not (self.x0 - 1e-6 <= x <= self.x1 + 1e-6) or (y is not None and not (self.y0 - 1e-6 <= y <= self.y1 + 1e-6))
+
     def dans_zone(self, x: float, y: float) -> bool:
         return self.x0 <= x <= self.x1 and self.y0 <= y <= self.y_cartouche
 

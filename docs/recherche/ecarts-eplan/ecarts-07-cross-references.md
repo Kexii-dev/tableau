@@ -8,13 +8,13 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 17 | 13 | 8 | 11 | 2 | 51 | 0 | 0 | 21 |
+| 18 | 12 | 8 | 11 | 2 | 51 | 0 | 0 | 20 |
 
 ## Écarts et points non vérifiés
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-07-005 | Composant hors du cadre : pas de colonne | Colonne ramenée à la plus proche | ◐ | C | `Cadre.colonne` borne l'indice (`schemas/geometrie.py`) au lieu d'omettre la colonne |
+| E-07-005 | Composant hors du cadre : pas de colonne | Renvoi sans colonne hors du cadre | ✅ | - | lot V6-3 : `Cadre.hors_cadre`, `Reperage.renvoi` sans colonne (le séparateur tombe : `/12`, `(12)`) |
 | E-07-008 | Ordre par désignation de point (numériques d'abord) | Ordre de tri non relevé | ? | - | tri des renvois non retrouvé dans `db/depot_schemas.py` lors de cette lecture ; à tester sur un appareil à contacts `13` et `A1` |
 | E-07-011 | Seulement le premier renvoi par type de représentation | Toujours la liste complète | ❌ | C | pas de réglage |
 | E-07-019 | Réglages d'affichage des interruptions (ligne, colonne, nombre) | Renvois posés côte à côte | ◐ | C | `_renvois_cote_a_cote`, `schemas/rendu.py` ; pas de matrice réglable |

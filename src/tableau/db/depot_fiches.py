@@ -212,6 +212,44 @@ def broche_par_repere(projet: Projet, repere: str, type_: str | None = None) -> 
     return broches[0]
 
 
+# --- ordre des broches (trier, déplacer) ---------------------------------------------------------
+
+
+def trier_broches(session: Session, fiche: Appareil, critere: str, broches: list[Fonction] | None = None) -> list[Fonction]:
+    """Trie les broches de la fiche (bouton « Sortieren » de l'éditeur de fiche d'EPLAN) : `numerique`, `alphanumerique`
+    ou `page` (`depot_borniers.ordre_trie`). Avec `broches`, seules celles-ci sont triées, entre les places qu'elles
+    occupent. Rend les broches dans le nouvel ordre."""
+    from tableau.db.depot_borniers import _reordonner, cles_lecture, ordre_trie
+
+    toutes = broches_de(fiche)
+    choisies = toutes if broches is None else broches
+    for b in choisies:
+        if b.appareil is not fiche or not est_broche(b):
+            raise ErreurDepot(msg("refus.fiches.trier_broches", nom=b.nom, repere=fiche.repere))
+    ids = {b.id for b in choisies}
+    places = [i for i, b in enumerate(toutes) if b.id in ids]
+    cles = cles_lecture(session, fiche.projet, choisies) if critere == "page" else {}
+    tries = ordre_trie([toutes[i] for i in places], lambda b: b.designation, critere, lambda b: cles.get(b.id))
+    for i, b in zip(places, tries):
+        toutes[i] = b
+    _reordonner(session, fiche, toutes, est_broche)
+    return toutes
+
+
+def deplacer_broche(session: Session, broche: Fonction, position: int) -> None:
+    """Déplace la broche au rang `position` (1 = première) de sa fiche (flèches de l'éditeur de fiche d'EPLAN)."""
+    from tableau.db.depot_borniers import _reordonner
+
+    if not est_broche(broche):
+        raise ErreurDepot(msg("refus.fiches.trier_broches", nom=broche.nom, repere=broche.appareil.repere))
+    toutes = broches_de(broche.appareil)
+    if position < 1 or position > len(toutes):
+        raise ErreurDepot(msg("refus.fiches.deplacer_broche", n=len(toutes)))
+    toutes.remove(broche)
+    toutes.insert(position - 1, broche)
+    _reordonner(session, broche.appareil, toutes, est_broche)
+
+
 # --- fiches appariées (fiches de plusieurs appareils) ---------------------------------------------
 
 

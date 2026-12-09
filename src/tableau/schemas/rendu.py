@@ -59,6 +59,8 @@ import re
 from html import escape
 from typing import Any
 
+from sqlalchemy.orm import object_session
+
 from tableau.bibliotheque.svg import contenu_sur
 from tableau.constats import dans_les_langues, msg
 from tableau.db.depot_schemas import (
@@ -344,6 +346,14 @@ def valeurs_cartouche(page: Page, sc: SchemaCalcule) -> dict[str, str]:
         v["page.revision.valide"] = texte_signature(e.valide_par, e.valide_le)
     # Vérifié / validé saisis dans les propriétés de la page (« Geprüft von », « Freigegeben von » d'EPLAN), à
     # tout moment, sans révision figée.
+    # Date et auteur de la dernière modification de la page (« Bearbeitet am / von » d'EPLAN), tenus à jour par
+    # tout changement de la page ou d'un objet posé dessus ; lus une fois par page et par calcul.
+    if page.id not in sc.modifications_pages and (session := object_session(page)) is not None:
+        from tableau.db.resume_projets import derniere_modification_page
+
+        sc.modifications_pages[page.id] = derniere_modification_page(session, page)
+    quand, par = sc.modifications_pages.get(page.id, (page.modifie_le, page.modifie_par))
+    v["page.modifie_le"], v["page.modifie_par"] = (quand.date().isoformat() if quand else None), par
     v["page.verifie_par"], v["page.verifie_le"] = page.verifie_par, page.verifie_le
     v["page.valide_par"], v["page.valide_le"] = page.valide_par, page.valide_le
     v["page.verifie"] = texte_signature(page.verifie_par, page.verifie_le)
@@ -615,6 +625,7 @@ def _objet_graphique(o, valeurs: dict[str, str] | None = None, editeur: bool = F
         + (f' data-taille="{o.taille_texte:g}"' if o.taille_texte else "") \
         + (f' data-angle="{o.angle:g}"' if o.angle else "") + (' data-rempli="1"' if o.rempli else "") \
         + (f' data-alignement="{o.alignement}"' if o.alignement else "") \
+        + (f' data-fleches="{o.fleches}"' if o.fleches else "") \
         + (f' data-ilots="{"|".join(" ".join(f"{px:g},{py:g}" for px, py in c) for c in o.ilots)}"' if o.ilots else "")
     if o.rempli:  # surface remplie (« Fläche füllen » d'EPLAN) : de la couleur du trait ; trouée par ses îlots
         style += ' style="fill:#000;fill-rule:evenodd"' if o.ilots else ' style="fill:#000"'
@@ -669,7 +680,30 @@ def _objet_graphique(o, valeurs: dict[str, str] | None = None, editeur: bool = F
         points = " ".join(f"{px:g},{py:g}" for px, py in o.sommets)
         balise = "polygon" if o.ferme else "polyline"
         corps = f'<{balise} class="dessin" points="{points}"{style}/>'
+    if o.fleches and o.type in ("ligne", "polyligne") and not o.ferme:
+        corps += _fleches(o.sommets, o.fleches, trait)
     return debut + corps + "</g>"
+
+
+def _fleches(sommets: list[tuple[float, float]], fleches: str, trait: float) -> str:
+    """Pointes de flèche pleines au début et / ou à la fin d'une ligne (« Pfeil » de la ligne d'EPLAN), dans l'axe
+    du segment d'extrémité : 2,5 mm de long (davantage pour un trait épais), un tiers de large de chaque côté. Des
+    triangles remplis : le PDF et le DXF (solide) les reprennent tels quels."""
+    longueur = max(2.5, 6 * trait)
+    morceaux = []
+    bouts = ([(sommets[0], sommets[1])] if fleches in ("debut", "deux") else []) \
+        + ([(sommets[-1], sommets[-2])] if fleches in ("fin", "deux") else [])
+    for (px, py), (qx, qy) in bouts:
+        dx, dy = px - qx, py - qy
+        n = math.hypot(dx, dy)
+        if n < 1e-9:
+            continue
+        ux, uy = dx / n, dy / n
+        bx, by = px - ux * longueur, py - uy * longueur
+        lx, ly = -uy * longueur / 3, ux * longueur / 3
+        morceaux.append(f'<path class="fleche" d="M{px:g},{py:g} L{bx + lx:.3f},{by + ly:.3f} L{bx - lx:.3f},{by - ly:.3f} Z" '
+                        'style="fill:#000;stroke:none"/>')
+    return "".join(morceaux)
 
 
 def _garde(contenu: dict, c) -> str:

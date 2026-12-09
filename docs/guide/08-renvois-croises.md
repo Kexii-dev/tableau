@@ -1,7 +1,8 @@
 # Renvois croisés
 
 Les renvois croisés se calculent seuls : vous n'avez rien à saisir. Ils suivent le cadre de la page (colonnes, ou
-lignes pour un cadre horizontal comme en NFPA).
+lignes pour un cadre horizontal comme en NFPA). Un objet posé **hors du cadre** (dans la marge) n'a pas de colonne :
+son renvoi ne donne que la page (`/12`), comme dans EPLAN.
 
 ## Bobine et contacts
 

@@ -70,6 +70,20 @@ FONCTIONS_DE_BASE: dict[str, Callable[..., float]] = {
     "min": min,
     "max": max,
     "abs": abs,
+    # Fonctions mathématiques des propriétés calculées d'EPLAN (angles en degrés, comme les angles de tableau) :
+    "sqrt": math.sqrt,
+    "exp": math.exp,
+    "log": math.log,
+    "frac": lambda x: math.fmod(x, 1),
+    "sin": lambda a: math.sin(math.radians(a)),
+    "cos": lambda a: math.cos(math.radians(a)),
+    "tan": lambda a: math.tan(math.radians(a)),
+    "asin": lambda x: math.degrees(math.asin(x)),
+    "acos": lambda x: math.degrees(math.acos(x)),
+    "atan": lambda x: math.degrees(math.atan(x)),
+    "sinh": math.sinh,
+    "cosh": math.cosh,
+    "tanh": math.tanh,
 }
 
 

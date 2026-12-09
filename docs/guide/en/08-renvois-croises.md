@@ -1,7 +1,8 @@
 # Cross-references {#renvois-croises}
 
 Cross-references are calculated by themselves: you have nothing to enter. They follow the frame of the page (columns,
-or rows for a horizontal frame as in NFPA).
+or rows for a horizontal frame as in NFPA). An object placed **outside the frame** (in the margin) has no column: its
+cross-reference gives only the page (`/12`), as in EPLAN.
 
 ## Coil and contacts {#bobine-et-contacts}
 

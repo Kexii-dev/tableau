@@ -35,6 +35,12 @@ par-dessus (contrôle de faisabilité des ponts, comme EPLAN : ni accessoire int
 
 **Schémas de numérotation** (`numeroter_bornes`, `ajouter_bornes`) : préfixe et pas, bornes de terre gardées, ou table de
 désignations remises dans l'ordre (`L1;L2;L3;N;PE`, plages `1-12`, `A1-A8`), comme les schémas de numérotation d'EPLAN.
+
+**Trier et décaler** (`trier_bornes`, `decaler_bornes`) : le bouton « Sortieren » d'EPLAN (numérique, alphanumérique,
+selon la page) remet les bornes dans un ordre sans toucher leurs désignations ; « Verschieben » décale les désignations
+d'une borne et de toutes les suivantes d'un écart, sans toucher l'ordre. Une borne à étages reste d'un bloc. Il n'y a ni
+position d'appareil ni code de tri séparés (E-08-035) : l'ordre est `Fonction.ordre`, et « supprimer le tri » d'EPLAN
+n'a donc pas d'équivalent.
 """
 
 from __future__ import annotations
@@ -303,6 +309,122 @@ def deplacer_borne(session: Session, fonction: Fonction, position: int) -> None:
         f.ordre = ordre
     session.flush()
     session.expire(bornier, ["fonctions"])
+
+
+# --- tri et décalage des bornes ------------------------------------------------------------------
+
+CRITERES_TRI = ("numerique", "alphanumerique", "page")
+"""Critères du bouton « Sortieren » d'EPLAN repris ici (éditeur de bornier, éditeur de fiche)."""
+
+
+def cle_naturelle(texte: str | None) -> tuple:
+    """`2` avant `10`, `A2` avant `A10` : morceaux numériques comparés comme des nombres."""
+    return tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"(\d+)", texte or "") if x)
+
+
+def cles_lecture(session: Session, projet, fonctions: Iterable[Fonction]) -> dict[Any, tuple[int, float, float]]:
+    """Fonction → clé de lecture (rang de la page, y, x) de sa première représentation, dans l'ordre de lecture de la
+    numérotation des repères (`depot_reperes.ordre_de_lecture`). Une fonction non représentée n'a pas de clé."""
+    from tableau.db.depot_reperes import _ancrages
+    from tableau.db.depot_schemas import pages
+
+    voulues = {f.id for f in fonctions}
+    cles: dict[Any, tuple[int, float, float]] = {}
+    for rang, page in enumerate(pages(session, projet)):
+        for fonction, x, y in _ancrages(page):
+            if fonction is None or fonction.id not in voulues:
+                continue
+            cle = (rang, float(y or 0), float(x or 0))
+            if fonction.id not in cles or cle < cles[fonction.id]:
+                cles[fonction.id] = cle
+    return cles
+
+
+def ordre_trie(elements: list, designation, critere: str, lecture=None) -> list:
+    """Éléments (bornes, broches) remis dans l'ordre d'un critère d'EPLAN, tri stable :
+
+    - `numerique` : les éléments dont la désignation commence par un chiffre sont remis en ordre numérique **à leurs
+      places** ; les autres gardent la leur (`4, 12, A2, PE, 1` → `1, 4, A2, PE, 12`) ;
+    - `alphanumerique` : les nombres d'abord, croissants, puis les textes (`1, 4, 12, A2, PE`) ;
+    - `page` : ordre graphique (clé de lecture `lecture(element)`) ; les éléments non représentés d'abord, dans leur ordre.
+    """
+    if critere not in CRITERES_TRI:
+        raise ErreurDepot(msg("refus.borniers.trier.critere", critere=critere, liste=", ".join(CRITERES_TRI)))
+    if critere == "numerique":
+        places = [i for i, e in enumerate(elements) if (designation(e) or "")[:1].isdigit()]
+        tries = sorted((elements[i] for i in places), key=lambda e: cle_naturelle(designation(e)))
+        out = list(elements)
+        for i, e in zip(places, tries):
+            out[i] = e
+        return out
+    if critere == "alphanumerique":
+        return sorted(elements, key=lambda e: (0 if (designation(e) or "")[:1].isdigit() else 1, cle_naturelle(designation(e))))
+    return sorted(elements, key=lambda e: (0, ()) if lecture(e) is None else (1, lecture(e)))
+
+
+def _reordonner(session: Session, appareil: Appareil, suite: list[Fonction], est_membre) -> None:
+    """Réécrit `ordre` : les fonctions qui ne sont pas membres (définition…) d'abord, puis `suite`."""
+    autres = [f for f in sorted(appareil.fonctions, key=lambda f: f.ordre) if not est_membre(f)]
+    for ordre, f in enumerate([*autres, *suite]):
+        f.ordre = ordre
+    session.flush()
+    session.expire(appareil, ["fonctions"])
+
+
+def trier_bornes(session: Session, bornier: Appareil, critere: str,
+                 bornes: Iterable[Fonction | list[Fonction]] | None = None) -> list[list[Fonction]]:
+    """Trie les bornes du bornier (bouton « Sortieren » de l'éditeur de bornier d'EPLAN) selon `critere` (`ordre_trie`) ;
+    une borne à étages reste d'un bloc, ses accessoires alignables la suivent. Avec `bornes`, seules ces bornes sont
+    triées, entre les places qu'elles occupent ; les autres ne bougent pas. Rend les bornes dans le nouvel ordre."""
+    groupes = bornes_du_bornier(bornier)
+    choisies = groupes if bornes is None else _groupes(bornes)
+    places = [i for i, g in enumerate(groupes) if any(g == h for h in choisies)]
+    lecture = None
+    if critere == "page":
+        cles = cles_lecture(session, bornier.projet, (f for i in places for f in groupes[i]))
+        lecture = lambda g: min((cles[f.id] for f in g if f.id in cles), default=None)  # noqa: E731
+    tries = ordre_trie([groupes[i] for i in places], lambda g: g[0].designation, critere, lecture)
+    for i, g in zip(places, tries):
+        groupes[i] = g
+    _reordonner(session, bornier, [f for g in groupes for f in g], est_borne)
+    return groupes
+
+
+DESIGNATION_NUMEROTEE = re.compile(r"(.*?)(\d+)")
+
+
+def decaler_bornes(session: Session, bornier: Appareil, ecart: int,
+                   bornes: Iterable[Fonction | list[Fonction]] | None = None) -> list[tuple[str, str]]:
+    """« Verschieben » d'EPLAN (déplacer avec un écart) : les désignations de la première borne choisie et de toutes les
+    bornes qui la suivent jusqu'au bout du bornier avancent de `ecart` (négatif : reculent), ce qui ouvre ou ferme un
+    trou dans la numérotation ; l'ordre des bornes ne change pas. Seule la partie numérique finale change (`X7` → `X9`) ;
+    une désignation sans nombre final (`PE`) est gardée. Refus si une désignation devient négative ou en rejoint une
+    autre du bornier. Sans `bornes` : depuis la première borne. Rend les couples (ancienne, nouvelle désignation)."""
+    if not isinstance(ecart, int) or ecart == 0:
+        raise ErreurDepot(msg("refus.borniers.decaler.ecart"))
+    groupes = bornes_du_bornier(bornier)
+    choisies = None if bornes is None else _groupes(bornes)
+    debut = 0 if choisies is None else min(i for i, g in enumerate(groupes) if any(g == h for h in choisies))
+    changements: list[tuple[list[Fonction], str, str]] = []
+    for g in groupes[debut:]:
+        d = g[0].designation or ""
+        m = DESIGNATION_NUMEROTEE.fullmatch(d)
+        if m is None:
+            continue
+        n = int(m.group(2)) + ecart
+        if n < 0:
+            raise ErreurDepot(msg("refus.borniers.decaler.negatif", designation=d, ecart=ecart))
+        changements.append((g, d, f"{m.group(1)}{str(n).zfill(len(m.group(2)))}"))  # `01` → `03`
+    touchees = {id(g) for g, _, _ in changements}
+    gardees = {g[0].designation for g in groupes if id(g) not in touchees}
+    for _, d, nouvelle in changements:
+        if nouvelle in gardees:
+            raise ErreurDepot(msg("refus.borniers.decaler.prise", designation=d, nouvelle=nouvelle, repere=bornier.repere))
+    for g, _, nouvelle in changements:
+        for f in g:
+            f.designation = nouvelle
+    session.flush()
+    return [(d, n) for _, d, n in changements if d != n]
 
 
 # --- borne principale et bornes auxiliaires -------------------------------------------------------

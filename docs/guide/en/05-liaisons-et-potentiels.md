@@ -30,7 +30,10 @@ point, click elsewhere to make bends, then click the second point. A double-clic
 
 An interruption point carries a **key** (often the name of the potential, `L1`, `24V`), asked for when it is placed.
 Two interruption points with the same key are connected, even on two pages: each one shows the cross-reference to the
-other (`/12.3`). To change the key: right-click › "Rename interruption point…".
+other (`/12.3`). To change the key: right-click › "Rename interruption point…". Like EPLAN's "Place existing
+interruption point", the key field offers the project's names: first the interruption points **without a
+counterpart** (with their page), then the others, then the potentials. The name of a potential definition likewise
+offers the project's potential names.
 
 **Window › Navigators › Interruption point navigator** lists them all: name, page, potential, cross-references (chain or star, as drawn). An
 interruption point without a counterpart is underlined. A click selects the interruption point on its page;

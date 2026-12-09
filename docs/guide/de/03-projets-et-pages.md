@@ -133,6 +133,8 @@ Strukturkennzeichen, `=A1+S01&EFS`; leer: keine), **Name**, **Seitentyp**, **Plo
   `=A2-K1`). Ein Betriebsmittel, das auch auf einer anderen Seite dargestellt ist, behält seine. Ist sein
   Kennzeichen in der neuen Struktur schon vergeben, wird nichts geschrieben: die Meldung nennt das Kennzeichen.
 - Querverweise, «Seite x/N» und die Reihenfolge der Seiten werden neu berechnet; <kbd>Strg+Z</kbd> macht rückgängig.
+- **Letzte Änderung** («Bearbeitet am / von» in EPLAN): Datum und Autor der letzten Änderung der Seite oder eines
+  Objekts darauf, von selbst nachgeführt. Schriftfeld und Sondertext lesen sie (`page.modifie_le`, `page.modifie_par`).
 
 ## Sondertext {#texte-special}
 
@@ -144,6 +146,13 @@ dann Höhe, Winkel und Ausrichtung des Textes. Der Text folgt von selbst (eine h
 er wird weder übersetzt noch eingegeben: <kbd>E</kbd> oder ein Doppelklick ändert die angezeigte Eigenschaft. Ohne
 Wert wird nichts gedruckt; der Editor zeigt dann die Eigenschaft in Winkeln (`‹projet.client›`). In der Befehlszeile:
 `tableau page dessin PROFIL PROJET SEITE special X Y --texte page.page_x_sur_n`.
+
+## Pfeile einer Linie {#fleches-d-une-ligne}
+
+Eine Linie oder offene Polylinie der freien Grafik kann wie die Linie von EPLAN in einem **Pfeil** enden: markieren,
+<kbd>D</kbd> (Rechtsklick › «Linie…») › **Pfeile**: keine, am Anfang, am Ende, an beiden Enden. Die gefüllte Spitze
+folgt der Achse des letzten Segments; sie geht unverändert ins PDF und ins DXF. In der Befehlszeile:
+`tableau page dessin PROFIL PROJET SEITE ligne X Y --x2 X --y2 Y --fleches fin`.
 
 ## Seiten nummerieren {#numeroter-les-pages}
 

@@ -8,11 +8,11 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 47 | 40 | 53 | 27 | 1 | 168 |
+| 48 | 39 | 53 | 27 | 1 | 168 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 6 | 88 |
+| 0 | 6 | 87 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -35,7 +35,7 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-155 | Affectations dans la gestion des étiquettes | non | ❌ | C | |
 | E-04-018 | Appareils généraux et spéciaux ; appareil général posé par la sélection de symboles | appareils créés depuis le navigateur ou à la pose d'un symbole | ✅ | B | repère proposé à la création et à la pose (numérotation en ligne, `depot_pose`) |
 | E-04-021 | Fenêtre « repère complet » | renommer + structure | ◐ | C | « Renommer le repère… » et structure dans « Propriétés de l'appareil » ; pas de fenêtre qui recompose le repère complet champ par champ |
-| E-04-022 | Repère proposé, « trouver un nouveau repère » (Ctrl+N) | proposé à la création | ◐ | C | repère vide → suivant libre (guide 04) ; pas de commande sur un repère déjà saisi |
+| E-04-022 | Repère proposé, « trouver un nouveau repère » (Ctrl+N) | proposé à la création, nouveau repère d'un appareil existant | ✅ | C | lot V6-1 : bouton « Trouver un nouveau repère » du champ de « Renommer le repère… » (Ctrl+N d'EPLAN, réservé par les navigateurs) : prochain compteur libre de sa lettre dans sa structure, folio du repère actuel gardé (`depot_reperes.nouveau_repere`, `GET /appareils/{id}/nouveau_repere`, `tableau appareil nouveau-repere [--renommer]`) |
 | E-04-023 | Sous-classes d'identifiants | lettres de classe seulement | ❌ | C | `LettreClasse` du standard, sans sous-classe |
 | E-04-027 | Quels objets reprennent le repère de quels autres | symboles, boîtes | ◐ | C | reprise faite pour les symboles et boîtes noires ; non vérifié pour bornes, broches, points d'automate |
 | E-04-029 | Déplacer en gardant le repère complet d'origine (Maj) | non | ❌ | C | l'imbrication est recalculée après chaque déplacement |
@@ -116,7 +116,7 @@ Remarque de fond : tableau travaille **appareil d'abord**. On crée l'appareil (
 | E-04-164 | Filtres par étiquettes et références d'article | non | ❌ | C | |
 | E-04-165 | Fenêtre de gestion des étiquettes (2027) | non | ❌ | C | |
 | E-04-166 | Autres changements du centre d'insertion (2027) | non | ❌ | C | |
-| E-04-167 | Champ repère affiché et son menu | renommer | ◐ | C | cf. E-04-022 |
+| E-04-167 | Champ repère affiché et son menu | renommer, nouveau repère | ◐ | C | « Trouver un nouveau repère » (E-04-022) ✅ ; pas de sous-classes d'identifiant |
 | E-04-125 | Pièces de rechange | non | ❌ | C | « réserve » existe pour une borne seulement |
 | E-04-126 | Contrôle par rapport à la définition d'appareil | P007016 ✅ | ◐ | C | `appareil.modele_double` ; pas de comparaison au modèle de l'article après modification |
 | E-04-127 | Correspondance des modèles de fonctions | par désignation | ◐ | C | changement d'article de carte et de câble : points repris par désignation |

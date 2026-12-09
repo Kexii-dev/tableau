@@ -128,6 +128,9 @@ removes the property).
   are all on this page changes structure with it (`=A1-K1` → `=A2-K1`). A device also shown on another page keeps
   its own. If its tag is already taken in the new structure, nothing is written: the message names the tag.
 - Cross-references, "page x/N" and the order of the pages are recalculated; <kbd>Ctrl+Z</kbd> undoes.
+- **Last modification** (EPLAN's "Edited on / by"): date and author of the last change to the page or to an object on
+  it, kept up to date by themselves. The title block and special text read them (`page.modifie_le`,
+  `page.modifie_par`).
 
 ## Special text {#texte-special}
 
@@ -139,6 +142,13 @@ alignment of the text. The text follows by itself (an added page changes "page x
 typed: <kbd>E</kbd> or a double-click changes the property shown. Without a value nothing is printed; the editor then
 shows the property in angle brackets (`‹projet.client›`). On the command line:
 `tableau page dessin PROFILE PROJECT PAGE special X Y --texte page.page_x_sur_n`.
+
+## Line arrows {#fleches-d-une-ligne}
+
+A line or open polyline of free graphics can end in an **arrow**, like EPLAN's line: select it, <kbd>D</kbd>
+(right-click › "Line…") › **Arrows**: none, at the start, at the end, at both ends. The filled head follows the axis
+of the last segment; it goes unchanged into the PDF and the DXF. On the command line:
+`tableau page dessin PROFILE PROJECT PAGE ligne X Y --x2 X --y2 Y --fleches fin`.
 
 ## Numbering pages {#numeroter-les-pages}
 

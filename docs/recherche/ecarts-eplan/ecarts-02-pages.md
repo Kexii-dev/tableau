@@ -8,7 +8,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 
 | ✅ | ◐ | ❌ | — | ? | Total | A | B | C |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 25 | 39 | 64 | 25 | 1 | 154 | 0 | 5 | 98 |
+| 27 | 37 | 64 | 25 | 1 | 154 | 0 | 5 | 96 |
 
 ## Écarts et points non vérifiés
 
@@ -27,7 +27,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-017 | Échelle de page | Pages d'implantation seulement | ◐ | C | `Page.echelle` « page d'implantation » ; pas sur les pages graphiques |
 | E-02-018 | Grille par type de page | Grille de l'éditeur et son pas ; serveur sur 2,5 mm | ◐ | C | Affichage › Grille ; pas de grille mémorisée par page |
 | E-02-019 | Cadre et formulaire par page | Cartouche choisi par page à la création | ◐ | C | `Page.cartouche` ; pas de changement de cadre relevé après création |
-| E-02-020 | Date et auteur de dernière modification de la page | Colonnes `modifie_le`, `modifie_par` de la ligne de page | ◐ | C | pas tenues à jour par les changements du contenu ni exposées au cartouche (`valeurs_cartouche`) |
+| E-02-020 | Date et auteur de dernière modification de la page | Dernière modification de la page lue au cartouche | ✅ | - | lot V6-3 : sources `page.modifie_le` et `page.modifie_par` (`valeurs_cartouche`, `resume_projets.derniere_modification_page`) : le plus récent de la page et de ses objets posés ; une suppression d'objet ne compte pas ; pas de date de modification manuelle |
 | E-02-021 | Compter les pages par valeur de propriété | Absent | ❌ | C | — |
 | E-02-022 | Numérotation des chemins (par page, projet, structure) | Colonnes du cadre, par page | ◐ | C | pas de numérotation continue sur le projet ni par structure |
 | E-02-023 | Fenêtre des propriétés de page (une ou plusieurs) | Numéro, structure, description, type (page sans contenu de schéma), cadre, formulaire, échelle, vue, propriétés libres ; appareils de la page qui suivent sa structure | ✅ | - | `depot_pages.modifier_page`, `PATCH /pages/{id}`, `tableau page modifier` ; une page à la fois (plusieurs : numéroter, déplacer) ([eplan.help](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenanlegen.htm)) |
@@ -108,7 +108,7 @@ Légende : ✅ présent et conforme ; ◐ partiel ; ❌ absent ; — hors cible 
 | E-02-106 | Nouvelle fenêtre de choix de calque (2027) | Absent | ❌ | C | suit E-02-097 |
 | E-02-107 | Action `changelayer` | Absent | ❌ | C | suit E-02-097 |
 | E-02-145 | Vues de modèle 3D sur une page | Vue 3D de l'armoire dans l'éditeur, pas sur une page | ◐ | C | `visionneuse3d.js`, export glTF et STEP ; pas de vue 3D posée sur une page imprimable |
-| E-02-149 | Propriétés d'une ligne (flèches, angle) | Points et style | ◐ | C | pas de flèche aux extrémités |
+| E-02-149 | Propriétés d'une ligne (flèches, angle) | Flèches au début, à la fin, aux deux bouts | ✅ | - | lot V6-3 : `ObjetGraphique.fleches` (migration 0080), touche D › Flèches, `--fleches`, `PATCH /objets/{id}` ; pointes pleines dans le SVG (PDF, DXF) ; l'angle se règle par les points |
 | E-02-150 | Propriétés d'un cercle, arc, secteur | Cercle seulement | ◐ | C | pas d'arc ni de secteur |
 | E-02-151 | Propriétés d'une ellipse (demi-axes, angle) | Ellipse sans rotation | ◐ | C | pas d'angle d'ellipse (`ObjetGraphique`) |
 | E-02-152 | Propriétés d'une polyligne (segments) | Sommets, fermée, îlots | ◐ | C | pas de liste de segments éditable |

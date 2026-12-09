@@ -3209,3 +3209,27 @@ aide.implantation.serrer: "line up without gaps: push the devices and accessorie
 aide.implantation.serrer.-vers: "debut (left, or top of a vertical rail, default) or fin"
 aide.implantation.dimensions: "update the placements' dimensions from their part"
 aide.implantation.dimensions.-cible: "device (-K1); without: all placed devices of the page"
+refus.borniers.trier.critere: 'unknown sort criterion: {critere} (expected: {liste})'
+refus.borniers.decaler.ecart: 'shift: a non-zero whole number'
+refus.borniers.decaler.negatif: 'shift by {ecart}: designation {designation} would become negative'
+refus.borniers.decaler.prise: 'shift refused: {designation} would become {nouvelle}, already held by another terminal of {repere}'
+refus.fiches.trier_broches: '{nom} is not a pin of {repere}'
+refus.fiches.deplacer_broche: 'position outside the plug: 1 to {n}'
+refus.reperes.nouveau_repere: '{repere}: unknown identifying letter, no new device tag to suggest'
+cli.bornier.trier.fait: '{repere} sorted: {liste}'
+cli.appareil.nouveau_repere.propose: 'new device tag suggested for {a}: {n}'
+cli.appareil.nouveau_repere.renomme: '{a} renamed {n}'
+bibliotheque.symbole.ports_superposes: 'ports {liste} at the same place ({x}, {y})'
+aide.bornier.trier: "sort terminals: numerique (numeric), alphanumerique (alphanumeric) or page (page-based)"
+aide.bornier.trier.-bornes: "only these terminals, between their places: 1-4,7"
+aide.bornier.decaler: "shift the designations of a terminal and of all following ones"
+aide.bornier.decaler.-ecart: "offset (negative: downwards)"
+aide.bornier.decaler.-bornes: "chosen terminals: the shift starts at the first (default: the first of the strip)"
+aide.fiche.trier: "sort pins: numerique (numeric), alphanumerique (alphanumeric) or page (page-based)"
+aide.fiche.deplacer: "move a pin within its plug"
+aide.fiche.deplacer.-type: "pin type when the designation holds two"
+aide.appareil.nouveau-repere: "find new device tag: next free counter of its letter"
+aide.appareil.nouveau-repere.-renommer: "the device takes the suggested tag"
+refus.schemas.fleches: 'arrows: {liste} (empty: none)'
+refus.schemas.fleches.type: 'no arrow on a {type_}: line or open polyline only'
+aide.page.dessin.-fleches: "line, open polyline: arrow at the start, the end or both ends, as in EPLAN"

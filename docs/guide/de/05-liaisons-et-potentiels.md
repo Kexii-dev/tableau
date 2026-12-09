@@ -33,6 +33,9 @@ verschoben wird.
 Ein Unterbrechungspunkt trägt einen **Schlüssel** (oft den Potenzialnamen, `L1`, `24V`), der beim Setzen abgefragt
 wird. Zwei Unterbrechungspunkte mit demselben Schlüssel sind verbunden, auch über zwei Seiten hinweg: Jeder zeigt den
 Querverweis auf den anderen (`/12.3`). Um den Schlüssel zu ändern: Rechtsklick › «Unterbrechungspunkt umbenennen…».
+Wie «Vorhandenen Unterbrechungspunkt platzieren» in EPLAN schlägt das Feld die Namen des Projekts vor: zuerst die
+Unterbrechungspunkte **ohne Gegenstück** (mit ihrer Seite), dann die übrigen, dann die Potenziale. Der Name einer
+Potenzialdefinition schlägt ebenso die Potenzialnamen des Projekts vor.
 
 **Fenster › Navigatoren › Unterbrechungspunkt-Navigator** listet sie alle auf: Name, Seite, Potenzial, Querverweise (Kette oder Stern, wie gezeichnet).
 Ein Unterbrechungspunkt ohne Gegenstück ist unterstrichen. Ein Klick wählt den Unterbrechungspunkt auf seiner Seite

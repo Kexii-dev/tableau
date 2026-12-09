@@ -8,11 +8,11 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 26 | 23 | 48 | 25 | 1 | 123 |
+| 27 | 22 | 48 | 25 | 1 | 123 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 3 | 69 |
+| 0 | 3 | 68 |
 
 ## Écarts (◐, ❌, ?)
 
@@ -57,7 +57,7 @@ Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothè
 | E-05-059 | Exporter des symboles | fichiers YAML | ◐ | C | idem |
 | E-05-061 | Mettre à l'échelle une partie d'un symbole | non | ❌ | C | |
 | E-05-062 | Copier et mettre à l'échelle une bibliothèque entière | non | ❌ | C | |
-| E-05-063 | Problèmes trouvés à l'édition (points doublés, trous) | contrôle partiel | ◐ | C | `biblio verifier` ; doublons de ports non vérifiés |
+| E-05-063 | Problèmes trouvés à l'édition (points doublés, trous) | `biblio verifier` | ✅ | C | lot V6-1 : ports de même nom (doublons) et ports au même endroit (points doublés, erreur `bibliotheque.symbole`), points logiques sans port (avertissement) ; contrôle au chargement (`bibliotheque/controle.py`), pas à la fermeture d'un éditeur (E-05-049) |
 | E-05-065 | Logique des points propre au symbole | non | ◐ | C | ports reliés aux points logiques de la définition ; pas de surcharge par symbole |
 | E-05-066 | Propriétés de la bibliothèque (auteur, version…) | version du profil | ◐ | C | la version est celle du profil |
 | E-05-067 | Propriétés posées avec le symbole | noyau | ◐ | C | cf. E-05-001 |
