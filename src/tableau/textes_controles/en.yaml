@@ -3248,3 +3248,7 @@ refus.schemas.fleches: 'arrows: {liste} (empty: none)'
 refus.schemas.fleches.type: 'no arrow on a {type_}: line or open polyline only'
 aide.page.dessin.-fleches: "line, open polyline: arrow at the start, the end or both ends, as in EPLAN"
 refus.borniers.pas_un_bornier: '{repere} is not a terminal strip'
+aide.projet.controler.-appareil: "scope: the messages of this device and its connection points (strip -X1; repeatable)"
+aide.bornier.controler: "check terminal strip: the project messages limited to this strip and its terminals"
+aide.bornier.controler.-schema: "check scheme to apply (default: that of the project)"
+aide.bornier.controler.-masquer_traites: "do not list the processed messages"

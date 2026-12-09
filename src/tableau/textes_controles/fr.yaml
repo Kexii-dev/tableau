@@ -3249,3 +3249,7 @@ refus.schemas.fleches: 'flèches : {liste} (vide : aucune)'
 refus.schemas.fleches.type: 'pas de flèche sur un {type_} : ligne ou polyligne ouverte seulement'
 aide.page.dessin.-fleches: "ligne, polyligne ouverte : flèche au début, à la fin ou aux deux bouts, comme EPLAN"
 refus.borniers.pas_un_bornier: '{repere} n''est pas un bornier'
+aide.projet.controler.-appareil: "portée : les constats de cet appareil et de ses points (bornier -X1 ; répétable)"
+aide.bornier.controler: "contrôler le bornier : les constats du projet limités à ce bornier et à ses bornes"
+aide.bornier.controler.-schema: "schéma de vérification à appliquer (défaut : celui du projet)"
+aide.bornier.controler.-masquer_traites: "ne pas lister les messages traités"

@@ -3248,3 +3248,7 @@ refus.schemas.fleches: 'Pfeile: {liste} (leer: keine)'
 refus.schemas.fleches.type: 'kein Pfeil auf einem {type_}: nur Linie oder offene Polylinie'
 aide.page.dessin.-fleches: "Linie, offene Polylinie: Pfeil am Anfang, am Ende oder an beiden Enden, wie EPLAN"
 refus.borniers.pas_un_bornier: '{repere} ist keine Klemmleiste'
+aide.projet.controler.-appareil: "Bereich: die Meldungen dieses Betriebsmittels und seiner Anschlüsse (Klemmleiste -X1; wiederholbar)"
+aide.bornier.controler: "Klemmleiste prüfen: die Meldungen des Projekts, beschränkt auf diese Klemmleiste und ihre Klemmen"
+aide.bornier.controler.-schema: "anzuwendendes Prüfschema (Standard: das des Projekts)"
+aide.bornier.controler.-masquer_traites: "bearbeitete Meldungen nicht auflisten"
