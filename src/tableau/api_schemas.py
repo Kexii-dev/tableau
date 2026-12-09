@@ -4100,3 +4100,6 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     from tableau.api_atelier import installer as installer_atelier
 
     installer_atelier(app, L, E)  # Outils › Atelier d'articles
+    from tableau.api_symboles import installer as installer_symboles
+
+    installer_symboles(app, L, E)  # Outils › Éditeur de symboles
