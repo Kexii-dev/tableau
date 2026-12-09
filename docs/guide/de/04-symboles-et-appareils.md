@@ -274,24 +274,48 @@ Datenbank). Das Fenster hat drei Spalten:
   bietet an, es zu öffnen, unter neuem Code zu kopieren, zu löschen oder zum Original zurückzukehren;
 - in der Mitte die **Zeichnung** auf dem Raster des Symbols (Standard 2,5 mm): das Kreuz markiert den Einfügepunkt
   (0 ; 0), der gestrichelte Rahmen ist der Symbolrahmen, die Anschlüsse sind grün mit ihrer Richtung;
-- rechts die **Eigenschaften**: die der Auswahl, dann die des Symbols (Code, Funktionsdefinition, Name in jeder
-  Sprache des Profils, Referenz IEC 60617, Darstellung, Raster, zulässige Varianten A bis H, Rahmen) und die Tabelle
-  der Anschlusspunkte.
+- rechts die **Eigenschaften**: die der Auswahl, die angezeigte **Variante**, dann die des Symbols (Code,
+  Funktionsdefinition, Name in jeder Sprache des Profils, Referenz IEC 60617, Darstellung, Raster, zulässige
+  Varianten A bis H, Rahmen) und die Tabelle der Anschlusspunkte.
 
 **Zeichnen.** Die Werkzeuge stehen in der Symbolleiste und im Menü Einfügen des Fensters, jedes mit seiner Taste:
-Linie (G), Rechteck (U), Kreis (C), Kreisbogen (A), Polylinie (Y), Text (T) und Anschlusspunkt (P); S kehrt zur
-Auswahl zurück. Linie, Rechteck und Kreis entstehen mit zwei Klicks oder durch Ziehen; ein Bogen mit drei Klicks
-(Mittelpunkt, Anfang, Ende, im Uhrzeigersinn); eine Polylinie Punkt für Punkt, beendet mit Doppelklick oder Enter,
-geschlossen durch einen Klick auf den ersten Punkt. Die Punkte rasten auf einem Bruchteil des Rasters ein, wählbar in
+Linie (G), Rechteck (U), Kreis (C), Ellipse (E), Kreisbogen (A), Polylinie (Y), freie Kurve (B), Text (T) und
+Anschlusspunkt (P); S kehrt zur Auswahl zurück. Linie, Rechteck, Kreis und Ellipse (ihr Mittelpunkt, dann eine Ecke
+des umschliessenden Rechtecks) entstehen mit zwei Klicks oder durch Ziehen; ein Bogen mit drei Klicks (Mittelpunkt,
+Anfang, Ende, im Uhrzeigersinn); eine Polylinie Punkt für Punkt, beendet mit Doppelklick oder Enter, geschlossen
+durch einen Klick auf den ersten Punkt. Eine **freie Kurve** entsteht ebenso, Stützpunkt für Stützpunkt: der Editor
+macht daraus eine glatte Bézierkurve, deren Griffe danach die Form einstellen. Die Punkte rasten auf einem Bruchteil des Rasters ein, wählbar in
 der Statusleiste. Das Mausrad zoomt; die mittlere Taste, oder Alt beim Ziehen, verschiebt die Ansicht.
 
 **Ändern.** Ein Klick markiert, Umschalt + Klick fügt hinzu, Ziehen im Leeren zieht einen Rahmen auf. Die Auswahl
 lässt sich mit der Maus oder den Pfeiltasten verschieben, kopieren, duplizieren und löschen (<kbd>Entf</kbd>); die
 Griffe einer einzelnen Form ändern ihre Punkte, und ihre Masse geben Sie rechts ein (Linie durchgezogen, gestrichelt,
-gepunktet oder strichpunktiert; gefüllt oder leer). <kbd>Strg+Z</kbd> macht jede Änderung rückgängig und
-<kbd>Strg+Y</kbd> stellt sie wieder her, Eigenschaften eingeschlossen. Der Rechtsklick öffnet das Menü des Objekts.
-Ein Element, das der Editor nicht neu zeichnen kann (Gruppe, freier Pfad), bleibt unverändert: es lässt sich
-verschieben und löschen.
+gepunktet oder strichpunktiert; gefüllt oder leer). Eine freie Kurve zeigt zwei Arten von Griffen: runde, ihre
+Stützpunkte (die ihre Kontrollpunkte mitnehmen); eckige, ihre Kontrollpunkte, gestrichelt mit dem Punkt verbunden,
+den sie ausrichten. <kbd>Strg+Z</kbd> macht jede Änderung rückgängig und <kbd>Strg+Y</kbd> stellt sie wieder her,
+Eigenschaften eingeschlossen. Die Statusleiste zeigt «Geändert», solange das Symbol vom gespeicherten Stand abweicht:
+Rückgängig bis zum gespeicherten Stand setzt sie wieder auf «Gespeichert». Der Rechtsklick öffnet das Menü des
+Objekts. Ellipsen und Bézierpfade eines bestehenden Symbols (von Hand geschrieben, importiert) öffnen sich als
+änderbare Formen. Ein Element, das der Editor nicht neu zeichnen kann (Gruppe, Transformation, mehrteiliger Pfad oder
+Pfad mit Bögen und Kurven gemischt), bleibt unverändert: es lässt sich verschieben und löschen.
+
+**Varianten.** Ein Symbol wird in acht Varianten platziert, wie in EPLAN: A bis D um 0, 90, 180 und 270° gedreht, E
+bis H dieselben gespiegelt; die Kästchen «Zulässige Varianten» legen fest, welche. Die Liste «Angezeigte Variante»
+rechts (oder das Menü **Variante**) wählt, welche Sie sehen:
+
+- **A** ist die Grundgrafik, die Sie zeichnen;
+- eine andere Variante zeigt standardmässig die **gedrehte und gespiegelte Grundgrafik**, nur lesbar (abgeblendet): so
+  zeigt sie die Seite. «Eigene Grafik anlegen» macht daraus eine eigene Grafik, die Sie frei nachbearbeiten (ein Text
+  wieder aufrecht, ein Detail verschoben); «Eigene Grafik entfernen» kehrt zur transformierten Grundgrafik zurück;
+- die Anschlusspunkte bleiben jene der Variante A: auf einer anderen Variante werden sie an ihrem ausgerichteten Platz
+  gezeigt und lassen sich weder setzen noch verschieben;
+- der **Transformationspunkt** einer Variante (x ; y ab dem Einfügepunkt) ist der Punkt, der an seinem Platz bleibt,
+  wenn ein platziertes Symbol diese Variante annimmt; eine Raute markiert ihn in der Grafik;
+- **Kontaktspiegel** ist die kleine Grafik des Kontakts (Rahmen 2,5 mm hoch), die vor seinen Bezeichnungen im
+  Kontaktspiegel einer Spule steht; «Eigene Grafik anlegen» beginnt eine.
+
+Eine zulässige Variante abzuwählen entfernt ihre eigene Grafik und ihren Transformationspunkt (Strg+Z bringt sie
+zurück).
 
 **Anschlusspunkte.** Das Werkzeug P setzt einen Anschluss auf das Raster; er erhält den ersten noch freien logischen
 Punkt der Funktionsdefinition und die Richtung der Seite der Zeichnung, auf der er liegt. Name, Position, Richtung
@@ -307,5 +331,5 @@ Projekten platzierten Symbols verlangt eine Bestätigung. Ohne das Recht, die Bi
 schreibgeschützten Profil öffnet sich der Editor nur lesend.
 
 Die Referenz IEC 60617 ist nur eine Nummer: das Symbol zeichnen Sie selbst, die normative Zeichnung wird nicht
-mitgeliefert. Aktuelle Grenze: ein Symbol mit eigener Zeichnung pro Variante (`dessins`) behält diese Zeichnungen
-unverändert; der Editor ändert nur die Grundzeichnung.
+mitgeliefert. Aktuelle Grenze: in der eigenen Grafik einer gedrehten Variante behält ein Text seine Leserichtung (auf
+der Seite, ohne eigene Grafik, dreht er sich mit dem Symbol).

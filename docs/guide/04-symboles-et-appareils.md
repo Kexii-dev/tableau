@@ -273,23 +273,46 @@ premier profil de la base). La fenêtre a trois colonnes :
   clic droit propose de l'ouvrir, de le copier sous un nouveau code, de le supprimer ou de revenir à l'original ;
 - au centre, le **dessin** sur la grille du symbole (2,5 mm par défaut) : la croix marque le point d'insertion
   (0 ; 0), le cadre en tirets est le cadre du symbole, les ports sont en vert avec leur direction ;
-- à droite, les **propriétés** : celles de la sélection, puis celles du symbole (code, définition de fonction, nom
-  dans chaque langue du profil, référence IEC 60617, représentation, grille, variantes admises A à H, cadre) et la
-  table des points de connexion.
+- à droite, les **propriétés** : celles de la sélection, la **variante** montrée, puis celles du symbole (code,
+  définition de fonction, nom dans chaque langue du profil, référence IEC 60617, représentation, grille, variantes
+  admises A à H, cadre) et la table des points de connexion.
 
 **Dessiner.** Les outils sont dans la barre d'outils et le menu Insertion de la fenêtre, chacun avec sa touche :
-ligne (G), rectangle (U), cercle (C), arc de cercle (A), polyligne (Y), texte (T) et point de connexion (P) ; S
-revient à la sélection. Une ligne, un rectangle et un cercle se tracent en deux clics ou en glissant ; un arc en
-trois clics (centre, début, fin, dans le sens des aiguilles d'une montre) ; une polyligne sommet par sommet, terminée
-par un double-clic ou Entrée, fermée par un clic sur le premier sommet. Les points s'accrochent à une fraction de la
+ligne (G), rectangle (U), cercle (C), ellipse (E), arc de cercle (A), polyligne (Y), courbe libre (B), texte (T) et
+point de connexion (P) ; S revient à la sélection. Une ligne, un rectangle, un cercle et une ellipse (son centre, puis
+un coin du rectangle qui l'entoure) se tracent en deux clics ou en glissant ; un arc en trois clics (centre, début,
+fin, dans le sens des aiguilles d'une montre) ; une polyligne sommet par sommet, terminée par un double-clic ou
+Entrée, fermée par un clic sur le premier sommet. Une **courbe libre** se trace de même, point de passage par point
+de passage : l'éditeur en fait une courbe de Bézier lisse, dont les poignées règlent ensuite la forme. Les points s'accrochent à une fraction de la
 grille, choisie dans la barre d'état. La molette zoome ; le bouton du milieu, ou Alt en glissant, déplace la vue.
 
 **Modifier.** Un clic sélectionne, Maj + clic ajoute, un glisser dans le vide encadre. La sélection se déplace à la
 souris ou aux flèches, se copie, se duplique et se supprime (<kbd>Suppr</kbd>) ; les poignées d'une forme seule
 changent ses points, et ses cotes se saisissent à droite (trait continu, tireté, pointillé ou mixte ; plein ou
-vide). <kbd>Ctrl+Z</kbd> annule et <kbd>Ctrl+Y</kbd> rétablit chaque modification, propriétés comprises. Le clic
-droit ouvre le menu de l'objet visé. Un élément que l'éditeur ne sait pas redessiner (groupe, tracé libre) est gardé
-tel quel : il se déplace et se supprime.
+vide). Une courbe libre montre deux sortes de poignées : rondes, ses points de passage (qui emmènent leurs points de
+contrôle) ; carrées, ses points de contrôle, reliés par un tireté au point qu'ils orientent. <kbd>Ctrl+Z</kbd> annule
+et <kbd>Ctrl+Y</kbd> rétablit chaque modification, propriétés comprises. La barre d'état dit « Modifié » tant que le
+symbole diffère de ce qui est enregistré : annuler jusqu'à l'état enregistré la remet à « Enregistré ». Le clic droit
+ouvre le menu de l'objet visé. Les ellipses et les tracés de Bézier d'un symbole existant (écrit à la main, importé)
+s'ouvrent en formes modifiables. Un élément que l'éditeur ne sait pas redessiner (groupe, transformation, tracé en
+plusieurs morceaux ou mêlant arcs et courbes) est gardé tel quel : il se déplace et se supprime.
+
+**Variantes.** Un symbole se pose en huit variantes, comme dans EPLAN : A à D tournées de 0, 90, 180 et 270°, E à H
+les mêmes en miroir ; les cases « Variantes admises » disent lesquelles. La liste « Variante montrée » du panneau de
+droite (ou le menu **Variante**) choisit celle que l'on voit :
+
+- **A** est le dessin de base, celui que l'on dessine ;
+- une autre variante montre par défaut le **dessin de base tourné et retourné**, en lecture (grisé) : c'est ce que
+  la page affichera. « Créer un dessin propre » en fait un dessin à part, que l'on retouche librement (un texte remis
+  droit, un détail déplacé) ; « Retirer le dessin propre » revient au dessin de base transformé ;
+- les points de connexion restent ceux de la variante A : sur une autre variante ils sont montrés à leur place
+  orientée, et ne se posent ni ne se déplacent ;
+- le **point de transformation** d'une variante (x ; y depuis le point d'insertion) est le point qui reste en place
+  quand un symbole posé prend cette variante ; un losange le marque sur le dessin ;
+- **Image des contacts** est le petit dessin du contact (cadre de 2,5 mm de haut) montré devant ses désignations dans
+  l'image des contacts d'une bobine ; « Créer un dessin propre » en commence une.
+
+Décocher une variante admise retire son dessin propre et son point de transformation (Ctrl+Z les rend).
 
 **Points de connexion.** L'outil P pose un port sur la grille ; il prend le premier point logique encore libre de
 la définition de fonction, et la direction du côté du dessin où il se trouve. Son nom, sa position, sa direction
@@ -305,5 +328,5 @@ demande une confirmation. Sans le droit d'écrire la bibliothèque, ou sur un pr
 s'ouvre en lecture.
 
 La référence IEC 60617 n'est qu'un numéro : dessiner le symbole reste à votre charge, le dessin normatif n'est pas
-fourni. Limite actuelle : un symbole qui a un dessin propre par variante (`dessins`) garde ces dessins tels quels ;
-l'éditeur ne modifie que le dessin de base.
+fourni. Limite actuelle : dans le dessin propre d'une variante tournée, un texte garde son sens de lecture (sur la
+page, sans dessin propre, il tourne avec le symbole).
