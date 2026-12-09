@@ -4963,7 +4963,7 @@ async function testSaisie() {
     try { r = await api(`/projets/${etat.projet}/traduction-test?texte=${encodeURIComponent(texte)}`); }
     catch (e) { message(texteRefus(e), true); return; }
     resultat = r.resultats.length
-      ? r.resultats.map((x) => `${x.langue.toUpperCase()} : ${x.texte ?? t("test_saisie_absent", { m: x.manquants.join(", ") })}`).join("\n")
+      ? r.resultats.map((x) => `${x.langue.toUpperCase()}${dp()}${x.texte ?? t("test_saisie_absent", { m: x.manquants.join(", ") })}`).join("\n")
       : t("test_saisie_aucune");
   }
 }
