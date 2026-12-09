@@ -1465,6 +1465,7 @@ cli.message.dont_traites: ', dont {n} traité(s)'
 cli.message.masques: ' (masqués)'
 cli.projet.controler.entete: 'projet {code} — schéma de contrôle : {schema}'
 cli.projet.controler.portee: 'portée : {n} page(s) ({liste})'
+cli.projet.controler.appareils: 'portée : {liste}'
 cli.projet.controler.aucun: aucun (toutes les règles)
 cli.message.lister.entete: projet {code} — messages
 cli.message.lister.sans_objet: '{n} marquage(s) sans objet (constat disparu ; `tableau message nettoyer` les efface) :'
@@ -3247,3 +3248,8 @@ aide.appareil.nouveau-repere.-renommer: "l'appareil prend le repère proposé"
 refus.schemas.fleches: 'flèches : {liste} (vide : aucune)'
 refus.schemas.fleches.type: 'pas de flèche sur un {type_} : ligne ou polyligne ouverte seulement'
 aide.page.dessin.-fleches: "ligne, polyligne ouverte : flèche au début, à la fin ou aux deux bouts, comme EPLAN"
+refus.borniers.pas_un_bornier: '{repere} n''est pas un bornier'
+aide.projet.controler.-appareil: "portée : les constats de cet appareil et de ses points (bornier -X1 ; répétable)"
+aide.bornier.controler: "contrôler le bornier : les constats du projet limités à ce bornier et à ses bornes"
+aide.bornier.controler.-schema: "schéma de vérification à appliquer (défaut : celui du projet)"
+aide.bornier.controler.-masquer_traites: "ne pas lister les messages traités"

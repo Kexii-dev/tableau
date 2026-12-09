@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : bornes et fiches
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅ ; lot V6-1 : E-08-082, E-08-084 et E-08-107 passées à ✅.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅ ; lot V6-1 : E-08-082, E-08-084 et E-08-107 passées à ✅ ; lot V7-1 : E-08-078 passée à ✅.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 55 | 32 | 17 | 20 | 0 | 0 | 4 | 45 | 124 |
+| 56 | 31 | 17 | 20 | 0 | 0 | 4 | 44 | 124 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -50,7 +50,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-08-075 | Groupes de colonnes de l'éditeur | partiel | ◐ | C | colonnes fixes (article, côtés, potentiel, ponts, réserve, texte) |
 | E-08-076 | Schémas de colonnes | partiel | ◐ | C | colonnes au choix dans la vue liste des navigateurs, pas dans la fenêtre de bornier |
 | E-08-077 | Vue orientée points de connexion | absent | ❌ | C | aucune |
-| E-08-078 | « Contrôler le bornier » | partiel | ◐ | C | contrôles en ligne et `projet controler` ; pas de commande limitée au bornier |
+| E-08-078 | « Contrôler le bornier » | lot V7-1 | ✅ | C | contrôle du projet limité aux constats du bornier et de ses bornes (`controler_projet(appareils=…)`) : bouton « Contrôler le bornier » de la fenêtre de bornier (les messages s'affichent dans le panneau des contrôles, portée « -X1 », pas dans des colonnes de la fenêtre) et clic droit du navigateur, `GET …/controles?appareil=`, `tableau bornier controler`, `projet controler --appareil` ; les modifications sont déjà enregistrées, pas de confirmation d'enregistrement |
 | E-08-079 | Hauteur des lignes de l'éditeur | absent | ❌ | C | confort d'affichage absent |
 | E-08-083 | Ordre « scinder puis trier » | absent | ❌ | C | dépend de E-08-082 |
 | E-08-089 | Sortie par point de connexion dans les plans | partiel | ◐ | C | colonnes extérieur / intérieur par étage (exports/contexte.py) |

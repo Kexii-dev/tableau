@@ -771,7 +771,7 @@ const T = {
     insertion_nouveaux: "Renuméroter si le repère est pris", pages_collees: "{n} page(s) copiée(s)", pages_deplacees: "{n} page(s) déplacée(s)",
     repere_renumerotes: "renumérotés : {l}",
     a_nouvelle_page_avant: "Nouvelle page avant…", a_nouvelle_page_apres: "Nouvelle page après…", a_exporter_pdf_structure: "PDF de la structure",
-    a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte", a_automates: "Automates", a_mnemoniques_auto: "Mnémoniques automatiques…", a_deplacer_es: "Déplacer les E/S…", a_importer_affectation: "Importer une liste d'affectation…", a_exporter_affectation: "Exporter la liste d'affectation", a_modifier_point_automate: "Modifier le point…", r_un_point_automate: "choisir un point automate",
+    a_exporter_dxf_page: "DXF de la page", a_ouvrir_bornier: "Ouvrir le bornier", a_controler_bornier: "Contrôler le bornier", a_ouvrir_fiche: "Ouvrir la fiche", a_ouvrir_automate: "Ouvrir la carte", a_automates: "Automates", a_mnemoniques_auto: "Mnémoniques automatiques…", a_deplacer_es: "Déplacer les E/S…", a_importer_affectation: "Importer une liste d'affectation…", a_exporter_affectation: "Exporter la liste d'affectation", a_modifier_point_automate: "Modifier le point…", r_un_point_automate: "choisir un point automate",
     a_demarquer_suppression: "Garder (démarquer)", a_marquer_suppression: "Marquer pour suppression", col_a_supprimer: "À supprimer",
     a_placer_page: "Placer sur la page", a_placer_implantation: "Placer sur l'implantation", a_ajouter_bornes: "Ajouter des bornes…",
     a_ajouter_broches: "Ajouter des broches…", a_ajouter_points: "Ajouter des points…", a_numeroter_selection: "Numéroter les repères…",
@@ -1524,7 +1524,7 @@ const T = {
     insertion_nouveaux: "Neu nummerieren, wenn das Kennzeichen vergeben ist", pages_collees: "{n} Seite(n) kopiert", pages_deplacees: "{n} Seite(n) verschoben",
     repere_renumerotes: "neu nummeriert: {l}",
     a_nouvelle_page_avant: "Neue Seite davor…", a_nouvelle_page_apres: "Neue Seite danach…", a_exporter_pdf_structure: "PDF der Struktur",
-    a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen", a_automates: "SPS", a_mnemoniques_auto: "Automatische symbolische Adressen…", a_deplacer_es: "SPS-Ein-/Ausgänge verschieben…", a_importer_affectation: "Zuordnungsliste importieren…", a_exporter_affectation: "Zuordnungsliste exportieren", a_modifier_point_automate: "Anschluss bearbeiten…", r_un_point_automate: "einen SPS-Anschluss wählen",
+    a_exporter_dxf_page: "DXF der Seite", a_ouvrir_bornier: "Klemmleiste öffnen", a_controler_bornier: "Klemmleiste prüfen", a_ouvrir_fiche: "Stecker öffnen", a_ouvrir_automate: "Karte öffnen", a_automates: "SPS", a_mnemoniques_auto: "Automatische symbolische Adressen…", a_deplacer_es: "SPS-Ein-/Ausgänge verschieben…", a_importer_affectation: "Zuordnungsliste importieren…", a_exporter_affectation: "Zuordnungsliste exportieren", a_modifier_point_automate: "Anschluss bearbeiten…", r_un_point_automate: "einen SPS-Anschluss wählen",
     a_demarquer_suppression: "Behalten (Markierung entfernen)", a_marquer_suppression: "Zum Löschen markieren", col_a_supprimer: "Zum Löschen markiert",
     a_placer_page: "Auf der Seite platzieren", a_placer_implantation: "Im Montageaufbau platzieren", a_ajouter_bornes: "Klemmen hinzufügen…",
     a_ajouter_broches: "Stifte hinzufügen…", a_ajouter_points: "Anschlüsse hinzufügen…", a_numeroter_selection: "Betriebsmittel nummerieren…",
@@ -2274,7 +2274,7 @@ const T = {
     insertion_nouveaux: "Renumber if the tag is taken", pages_collees: "{n} page(s) copied", pages_deplacees: "{n} page(s) moved",
     repere_renumerotes: "renumbered: {l}",
     a_nouvelle_page_avant: "New page before…", a_nouvelle_page_apres: "New page after…", a_exporter_pdf_structure: "PDF of the structure",
-    a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card", a_automates: "PLC", a_mnemoniques_auto: "Automatic symbolic addresses…", a_deplacer_es: "Move PLC inputs/outputs…", a_importer_affectation: "Import an assignment list…", a_exporter_affectation: "Export the assignment list", a_modifier_point_automate: "Edit point…", r_un_point_automate: "choose a PLC point",
+    a_exporter_dxf_page: "DXF of the page", a_ouvrir_bornier: "Open terminal strip", a_controler_bornier: "Check terminal strip", a_ouvrir_fiche: "Open plug", a_ouvrir_automate: "Open card", a_automates: "PLC", a_mnemoniques_auto: "Automatic symbolic addresses…", a_deplacer_es: "Move PLC inputs/outputs…", a_importer_affectation: "Import an assignment list…", a_exporter_affectation: "Export the assignment list", a_modifier_point_automate: "Edit point…", r_un_point_automate: "choose a PLC point",
     a_demarquer_suppression: "Keep (clear the mark)", a_marquer_suppression: "Mark for deletion", col_a_supprimer: "Marked for deletion",
     a_placer_page: "Place on the page", a_placer_implantation: "Place in the panel layout", a_ajouter_bornes: "Add terminals…",
     a_ajouter_broches: "Add pins…", a_ajouter_points: "Add points…", a_numeroter_selection: "Number device tags…",
@@ -2793,6 +2793,8 @@ const ACTIONS = {
   numeroter_pages: { cle: "a_numeroter_pages", ecriture: true, ...SANS_PROJET, faire: (o) => numeroterPages(o) },
   // Appareils, fonctions et lignes des navigateurs
   ouvrir_bornier: ctx("a_ouvrir_bornier", { visible: (o) => o?.genre === "bornier", faire: (o) => ouvrirBornier(o.ap.id) }),
+  // « Klemmleiste prüfen » d'EPLAN : la liste des contrôles limitée aux constats du bornier et de ses bornes.
+  controler_bornier: ctx("a_controler_bornier", { visible: (o) => o?.genre === "bornier", faire: (o) => controlerAppareils([o.ap.repere]) }),
   ouvrir_cable_appareil: ctx("a_ouvrir_cable", { visible: (o) => o?.genre === "cable", faire: (o) => montrerCable(o.ap.id) }),
   ouvrir_fiche: ctx("a_ouvrir_fiche", { visible: (o) => o?.genre === "fiche", faire: (o) => ouvrirFiche(o.ap.id) }),
   ouvrir_automate: ctx("a_ouvrir_automate", { visible: (o) => o?.genre === "automate" || !!o?.carte, faire: (o) => ouvrirAutomate(o.carte || o.ap.id) }),
@@ -2986,7 +2988,8 @@ const MENUS_CONTEXTUELS = {
   onglet: () => ["ouvrir_page", "|", "fermer_onglet", "fermer_autres_onglets", "|", "deplacer_onglet_gauche", "deplacer_onglet_droite", "|",
                  "renommer_page", "proprietes_page"],
   // Navigateurs
-  appareil: () => ["ouvrir_bornier", "ouvrir_cable_appareil", "ouvrir_fiche", "ouvrir_automate", "modifier_appareil", "renommer_repere", "|",
+  appareil: () => ["ouvrir_bornier", "controler_bornier", "ouvrir_cable_appareil", "ouvrir_fiche", "ouvrir_automate", "modifier_appareil",
+                   "renommer_repere", "|",
                    { cle: "a_aller_au_symbole", sous: (o) => entreesAllerA(o) }, "|", "placer_page", "placer_implantation",
                    "nouvelle_fonction", "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "selection_appareils",
                    "numeroter_selection", "|", "supprimer_appareil"],
@@ -4822,7 +4825,8 @@ function afficherControles() {
   afficherCompteControles();
 }
 
-/** Portée du contrôle (`controler_pages`) : `{ projet, pages: [ids], libelle }`, ou `null` pour le projet entier. */
+/** Portée du contrôle (`controler_pages`, `controler_bornier`) : `{ projet, pages: [ids], libelle }` ou
+ *  `{ projet, reperes: [repères d'appareil], libelle }`, ou `null` pour le projet entier. */
 function porteeControles() {
   const p = etat.porteeControles;
   return p && p.projet === etat.projet ? p : null;
@@ -4835,6 +4839,18 @@ function controlerPages(pages, structure = null) {
   const libelle = structure ? `${structure} (${t("pages_n", { n: pages.length })})`
     : pages.length === 1 ? pages[0].nom_complet : t("pages_n", { n: pages.length });
   etat.porteeControles = { projet: etat.projet, pages: pages.map((p) => p.id), libelle };
+  afficherControles();
+  montrerControles();
+  message(() => t("portee_controles_faite", { p: libelle }));
+}
+
+/** Limite la liste des messages aux appareils visés et à leurs points, comme « Klemmleiste prüfen » d'EPLAN lancé
+ *  depuis l'éditeur de bornier : seuls restent les constats dont l'appareil (`appareil` de chaque constat) en est un. */
+function controlerAppareils(reperes) {
+  if (!reperes.length) return;
+  const libelle = reperes.join(", ");
+  etat.porteeControles = { projet: etat.projet, reperes, libelle };
+  if ($("#bornier").open) $("#bornier").close();
   afficherControles();
   montrerControles();
   message(() => t("portee_controles_faite", { p: libelle }));
@@ -4873,7 +4889,10 @@ function constatsDansLaPortee(constats) {
   let r = constats;
   const portee = porteeControles();
   const touche = (c, pages) => (c.pages || []).some((id) => pages.has(id));
-  if (portee) {
+  if (portee?.reperes) {
+    const reperes = new Set(portee.reperes);
+    r = r.filter((c) => reperes.has(c.appareil));
+  } else if (portee) {
     const pages = new Set(portee.pages);
     r = r.filter((c) => touche(c, pages));
   }
@@ -15520,6 +15539,9 @@ $("#bornier-accessoire").onclick = () => accessoireBornes(null);
 $("#bornier-permuter").onclick = () => permuterBornes(null);
 $("#bornier-trier").onclick = () => trierBornes();
 $("#bornier-decaler").onclick = () => decalerBornes(null);
+$("#bornier-controler").onclick = async () => {
+  try { controlerAppareils([(await api(`/appareils/${etat.bornier}/bornier`)).repere]); } catch (e) { message(e.message, true); }
+};
 $("#fiche-trier").onclick = () => trierBroches();
 $("#fiche-fermer").onclick = () => $("#fiche").close();
 $("#fiche-apparier").onclick = () => apparierFiche();

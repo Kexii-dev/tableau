@@ -1464,6 +1464,7 @@ cli.message.dont_traites: ', of which {n} done'
 cli.message.masques: ' (hidden)'
 cli.projet.controler.entete: 'project {code} — check scheme: {schema}'
 cli.projet.controler.portee: 'scope: {n} page(s) ({liste})'
+cli.projet.controler.appareils: 'scope: {liste}'
 cli.projet.controler.aucun: none (all rules)
 cli.message.lister.entete: project {code} — messages
 cli.message.lister.sans_objet: '{n} obsolete mark(s) (message gone; `tableau message nettoyer` deletes them):'
@@ -3246,3 +3247,8 @@ aide.appareil.nouveau-repere.-renommer: "the device takes the suggested tag"
 refus.schemas.fleches: 'arrows: {liste} (empty: none)'
 refus.schemas.fleches.type: 'no arrow on a {type_}: line or open polyline only'
 aide.page.dessin.-fleches: "line, open polyline: arrow at the start, the end or both ends, as in EPLAN"
+refus.borniers.pas_un_bornier: '{repere} is not a terminal strip'
+aide.projet.controler.-appareil: "scope: the messages of this device and its connection points (strip -X1; repeatable)"
+aide.bornier.controler: "check terminal strip: the project messages limited to this strip and its terminals"
+aide.bornier.controler.-schema: "check scheme to apply (default: that of the project)"
+aide.bornier.controler.-masquer_traites: "do not list the processed messages"

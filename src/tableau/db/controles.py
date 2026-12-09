@@ -160,19 +160,28 @@ def controles_du_projet(projet: Projet, schema: str | None = None):
 
 
 def controler_projet(session: Session, projet: Projet, schema: str | None = None,
-                     pages: Iterable[Page] | None = None) -> list[Constat]:
+                     pages: Iterable[Page] | None = None, appareils: Iterable[Appareil] | None = None) -> list[Constat]:
     """Contrôles du projet, filtrés par son schéma de vérification (`--schema` pour en essayer un autre).
 
     `pages` : la portée du contrôle (« Prüfen » d'EPLAN sur des pages choisies dans le navigateur de pages) : seuls
     restent les constats qui touchent l'une de ces pages (`PorteeConstats`) ; les constats du projet entier (standard,
     révision, projet vide) et ceux sans page en sont exclus. Le calcul reste celui du projet entier (un repère en
-    double se voit même si l'autre appareil est hors de la portée)."""
+    double se voit même si l'autre appareil est hors de la portée).
+
+    `appareils` : la portée par appareil (« Klemmleiste prüfen » d'EPLAN, lancé depuis l'éditeur de bornier) : seuls
+    restent les constats dont l'objet est l'un de ces appareils ou l'un de leurs points (`-X1`, `-X1:3`). Avec `pages`,
+    un constat doit toucher les deux portées."""
     uniques = _controler_projet(session, projet, schema)
-    if pages is None:
+    if pages is None and appareils is None:
         return uniques
     portee = PorteeConstats(session, projet)
-    ids = {pg.id for pg in pages}
-    return [c for c in uniques if portee.pages(c) & ids]
+    if pages is not None:
+        ids = {pg.id for pg in pages}
+        uniques = [c for c in uniques if portee.pages(c) & ids]
+    if appareils is not None:
+        reperes = {ap.repere for ap in appareils}
+        uniques = [c for c in uniques if portee.appareil(c.objet) in reperes]
+    return uniques
 
 
 def _controler_projet(session: Session, projet: Projet, schema: str | None = None) -> list[Constat]:
