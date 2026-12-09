@@ -116,6 +116,7 @@ option are in `--help`.
 | `implantation chemin`, `passage`, `plage`, `trace` | routing settings: routing paths, wiring openings, routing ranges, imposed tracks |
 | `implantation placer`, `tourner`, `deplacer`, `retirer` | place a device (or a terminal strip) and handle it |
 | `implantation degagements` | mounting clearances of a placed device |
+| `implantation serrer`, `dimensions` | line up without gaps on a rail; update the part dimensions of placements |
 | `implantation zone` | scope of a restricted area: drilling, placement (locked area) or both |
 | `implantation legende` | enclosure legend of a mounting panel: item numbers, window or page legend |
 | `implantation thermique` | thermal design: power dissipation, temperature rise and cooling need of each enclosure |
