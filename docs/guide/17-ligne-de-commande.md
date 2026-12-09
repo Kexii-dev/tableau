@@ -44,7 +44,7 @@ chaque option est dans `--help`.
 | `biblio supprimer`, `masquer`, `afficher`, `original` | supprimer un article de l'atelier ou masquer un article d'un autre fichier (`--confirmer` s'il est employé par un projet) ; l'afficher à nouveau ; retirer sa surcharge |
 | `repere verifier`, `convertir` | vérifier des repères selon le standard ; convertir d'anciens repères |
 | `regles lister`, `schema` | le catalogue des règles de contrôle ; le schéma de vérification d'un profil |
-| `dictionnaire lister`, `exporter`, `importer` | le dictionnaire de traduction (voir [Traduction](12-traduction.md)) |
+| `dictionnaire lister`, `exporter`, `tester`, `importer` | le dictionnaire de traduction (voir [Traduction](12-traduction.md)) |
 
 ### Projets
 

@@ -1575,6 +1575,17 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
         return statistiques_projet(s, objet(s, Projet, ident))
 
+    @app.get("/projets/{ident}/traduction-test")
+    def traduction_test(ident: str, s: L, texte: str, source: str | None = None) -> dict[str, Any]:
+        """Test de saisie (« Testeingabe » d'EPLAN) : `texte` traduit dans chaque langue de traduction du projet avec
+        ses réglages (segment, casse), sans rien écrire ; `source` : langue du texte (défaut : langue du projet)."""
+        from tableau.db.depot_bibliotheque import dictionnaire_du_profil
+        from tableau.db.traduction import tester_saisie
+
+        p = objet(s, Projet, ident)
+        return {"source": source or p.langue,
+                "resultats": tester_saisie(p, dictionnaire_du_profil(s, p.profil), texte, source)}
+
     @app.get("/projets/{ident}/rapports")
     def liste_rapports(ident: str, s: L) -> list[dict[str, Any]]:
         return [_rapport(r) for r in dr.rapports(s, objet(s, Projet, ident))]

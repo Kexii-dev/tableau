@@ -1,6 +1,6 @@
 # Écarts EPLAN : traduction (22-translation)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot V6-4 : E-22-029 passée à ✅ (retirer une traduction).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot V6-4 : E-22-029 passée à ✅ (retirer une traduction). Lot V7-4 : E-22-010 et E-22-028 passées à ✅ (options d'import du dictionnaire, test de saisie).
 
 Remarque de fond : le dictionnaire de tableau est un fichier YAML du profil (`EntreeDictionnaire`, `bibliotheque/schema.py`), chargé en base ; la traduction est dans `src/tableau/traduction.py` et `src/tableau/db/traduction.py`, les réglages dans `Standard.traduction` (`RegleTraduction`). Un projet a **une** langue d'affichage, fixée à sa création (`docs/guide/12-traduction.md`). La bibliothèque elle-même n'est pas traduite par le dictionnaire (décision, restes § d).
 
@@ -8,7 +8,7 @@ Remarque de fond : le dictionnaire de tableau est un fichier YAML du profil (`En
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 12 | 15 | 8 | 9 | 0 | 44 |
+| 14 | 14 | 7 | 9 | 0 | 44 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
@@ -23,7 +23,7 @@ Remarque de fond : le dictionnaire de tableau est un fichier YAML du profil (`En
 | E-22-006 | Suggestion de coupure dans un mot-clé | non | ❌ | C | — |
 | E-22-007 | Créer et éditer des mots-clés (commentaire, casse) | YAML ou csv | ◐ | C | pas d'éditeur de dictionnaire dans l'interface ; pas de commentaire pour distinguer deux sens |
 | E-22-009 | Import et export du dictionnaire | csv | ◐ | C | `tableau dictionnaire exporter / importer` ; pas de .etd ni de texte tabulé Unicode |
-| E-22-010 | Options d'import (ajouter, écraser) | ajoute et complète | ◐ | C | `cmd_dictionnaire_importer` ajoute les entrées et complète les langues ; pas d'option d'écrasement |
+| E-22-010 | Options d'import (ajouter, écraser) | ajoute et complète | ✅ | C | `tableau dictionnaire importer --existantes completer/ecraser/garder --sans-nouvelles` (`fusionner_import`) ; pas de demande au cas par cas ni d'entrée en double (un mot-clé n'a qu'un sens) |
 | E-22-012 | Liste de correction automatique | non | ❌ | C | — |
 | E-22-015 | Textes neutres et textes liés à une langue | textes par langue | ◐ | C | un texte est un dictionnaire langue → texte ; pas d'état « neutre » |
 | E-22-016 | Traduction automatique et manuelle | automatique ✅ | ◐ | C | traduction du projet entier (`tableau projet traduire`, Outils › Traduire le projet) ; pas de traduction d'une page ou d'une sélection, pas de dialogue de choix manuel |
@@ -37,7 +37,7 @@ Remarque de fond : le dictionnaire de tableau est un fichier YAML du profil (`En
 | E-22-043 | Portée et place des réglages de traduction | standard + projet | ◐ | C | `Standard.traduction` ; seul `traduction_saisie` se règle par projet |
 | E-22-026 | Traduction à la saisie et complétion automatique | traduction à la saisie ✅ | ◐ | C | `traduction.a_la_saisie`, Outils › Traduire à la saisie ; pas de complétion automatique |
 | E-22-027 | Dialogue de traduction et propositions | non | ❌ | C | — |
-| E-22-028 | Test de saisie | non | ❌ | C | la simulation (`--simuler`) traduit le projet sans écrire, pas un texte isolé |
+| E-22-028 | Test de saisie | non | ✅ | C | Outils › Test de saisie…, `tableau dictionnaire tester`, `GET /projets/{id}/traduction-test` (`tester_saisie`) |
 | E-22-041 | Endroits qui ouvrent les dialogues de traduction | fenêtre Traduire | ◐ | C | Outils › Traduire le projet, bouton « Traduire » du bloc Contrôles ; pas depuis un champ de texte |
 | E-22-029 | Retirer une traduction (supprimer une langue) | **Outils › Retirer une traduction…** : textes des langues cochées retirés de tous les textes du projet, langue du projet refusée, annulable | ✅ | C | `retirer_traduction` (`db/traduction.py`), `POST /projets/{id}/traduction-retirer`, `tableau projet retirer-traduction` (lot V6-4) ; les langues restent celles du profil (pas de langues par projet dans tableau) |
 | E-22-030 | Exporter la liste des mots manquants | projet entier | ◐ | C | `tableau dictionnaire exporter` (segment, langues) ; pas de portée par page ou sélection |

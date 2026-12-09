@@ -35,6 +35,11 @@ Command line: `tableau projet retirer-traduction PROFIL PROJET --langue de [--si
 **Tools › Translate on input** (check box): each text entered immediately receives its other languages, if it is in
 the dictionary ("Translate on input" in EPLAN).
 
+**Tools › Test input…** ("Test input" in EPLAN): an entered text is translated into each translation language of the
+project with its settings (segment, case), without writing anything; a language without a translation shows the words
+missing from the dictionary. The window stays open to try another text. Command line:
+`tableau dictionnaire tester demo DEMO "Arrêt d'urgence" --langue de`.
+
 ## Completing the dictionary {#completer-le-dictionnaire}
 
 The texts missing from the dictionary are exported to CSV, completed (by a translator, in a spreadsheet), then come
@@ -45,5 +50,10 @@ uv run tableau dictionnaire exporter demo DEMO --fichier a-traduire.csv --langue
 uv run tableau dictionnaire importer exemples/profil-demo a-traduire.csv
 uv run tableau --acteur moi projet traduire demo DEMO
 ```
+
+Import options (those of the EPLAN dictionary): `--existantes completer` (default: the languages of the file replace
+the same languages, the others stay), `--existantes ecraser` (all languages of the keyword are replaced by those of
+the file) or `--existantes garder` (an existing translation is never changed, only missing languages are added);
+`--sans-nouvelles` adds no new keyword.
 
 After the import, reload the profile (`uv run tableau --acteur moi profil charger exemples/profil-demo`) so that the dictionary in the database is up to date.

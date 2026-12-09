@@ -173,6 +173,28 @@ def traduire_projet(session: Session, projet: Projet, dictionnaire: Dictionnaire
     return rapport
 
 
+def tester_saisie(projet: Projet, dictionnaire: Dictionnaire, texte: str, langue: str | None = None,
+                  langues: Iterable[str] | None = None) -> list[dict]:
+    """« Testeingabe » d'EPLAN : traduit un texte isolé avec les réglages du projet (segment, séparateurs, casse),
+    sans rien écrire, pour vérifier le dictionnaire. Une ligne par langue de traduction du projet (ou `langues`) :
+    `{"langue", "texte", "manquants"}`, `texte` `None` si un segment manque au dictionnaire. `langue` : langue du
+    texte saisi (défaut : langue du projet)."""
+    texte = (texte or "").strip()
+    if not texte:
+        raise ErreurDepot(msg("refus.traduction.test_vide"))
+    segment, separateurs = reglage(projet)
+    dictionnaire = dictionnaire_regle(projet, dictionnaire)
+    source = langue or projet.langue
+    cibles = list(langues) if langues is not None else langues_du_projet(projet)
+    sortie = []
+    for cible in cibles:
+        if cible == source:
+            continue
+        r = dictionnaire.traduire_texte(texte, source, cible, segment, separateurs)
+        sortie.append({"langue": cible, "texte": r.texte, "manquants": list(r.manquants)})
+    return sortie
+
+
 def retirer_traduction(session: Session, projet: Projet, langues: Iterable[str],
                        simuler: bool = False) -> list[tuple[str, str, str]]:
     """Retire les traductions des `langues` de tous les textes multilingues du projet (« Übersetzung entfernen »

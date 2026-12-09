@@ -217,3 +217,80 @@ def test_api(fabrique, url_base):
     o2 = c.post(f"/pages/{page_id}/objets", json={"type": "note", "x": 50, "y": 60,
                                                   "textes": {"fr": "Pompe", "de": "Pumpe"}}).json()
     assert "Pompe" in c.get(f"/pages/{page_id}.svg").text and o2["id"]
+
+
+
+# --- options d'import du dictionnaire et test de saisie (lot V7-4) -------------------------------------------------
+
+
+def test_options_d_import_du_dictionnaire():
+    """Options d'import du dictionnaire d'EPLAN : ajouter ou non les mots-clés nouveaux ; traductions présentes
+    complétées (défaut), écrasées (toutes les langues du mot-clé) ou gardées (seules les langues manquantes)."""
+    from tableau.traduction import fusionner_import
+
+    def base():
+        return {("fr", "pompe"): {"langue": "fr", "source": "Pompe", "textes": {"de": "Pumpe", "it": "Pompa"}}}
+
+    lues = [Entree("fr", "Pompe", {"de": "Förderpumpe", "en": "Pump"}), Entree("fr", "Moteur", {"de": "Motor"})]
+    d = base()
+    b = fusionner_import(d, lues)
+    assert d[("fr", "pompe")]["textes"] == {"de": "Förderpumpe", "it": "Pompa", "en": "Pump"}
+    assert (b.ajoutees, b.completees, b.ignorees) == (1, 1, 0) and ("fr", "moteur") in d
+    d = base()
+    fusionner_import(d, lues, mode="ecraser")
+    assert d[("fr", "pompe")]["textes"] == {"de": "Förderpumpe", "en": "Pump"}
+    d = base()
+    b = fusionner_import(d, lues, nouvelles=False, mode="garder")
+    assert d[("fr", "pompe")]["textes"] == {"de": "Pumpe", "it": "Pompa", "en": "Pump"}
+    assert (b.ajoutees, b.completees, b.ignorees) == (0, 1, 1) and ("fr", "moteur") not in d
+    with pytest.raises(ErreurDictionnaire):
+        fusionner_import(base(), lues, mode="autre")
+
+
+def test_test_de_saisie(scene, session):
+    """Test de saisie d'EPLAN : un texte isolé traduit dans les langues du projet, sans rien écrire."""
+    from tableau.db.traduction import tester_saisie
+
+    p = scene[0]
+    d = dictionnaire_du_profil(session, p.profil)
+    r = {x["langue"]: x for x in tester_saisie(p, d, "arrêt d'urgence")}
+    assert r["de"]["texte"] == "Not-Halt" and "fr" not in r
+    absent = tester_saisie(p, d, "Mot sans traduction", langues=["de"])
+    assert absent == [{"langue": "de", "texte": None, "manquants": ["Mot sans traduction"]}]
+    with pytest.raises(ErreurDepot):
+        tester_saisie(p, d, "  ")
+
+
+def test_cli_test_de_saisie_et_import(tmp_path, capsys):
+    url = f"sqlite:///{tmp_path / 'trad.db'}"
+    db = ["--db", url, "--acteur", "DR"]
+    assert main([*db, "db", "migrer"]) == 0
+    assert main([*db, "profil", "charger", str(PROFIL_DEMO), "--publier"]) == 0
+    assert main([*db, "projet", "creer", "demo", "P1", "Projet un"]) == 0
+    capsys.readouterr()
+    assert main([*db, "dictionnaire", "tester", "demo", "P1", "Arrêt d'urgence", "--langue", "de"]) == 0
+    assert "Not-Halt" in capsys.readouterr().out
+    assert main([*db, "dictionnaire", "tester", "demo", "P1", "Inconnu", "--langue", "de"]) == 1
+    assert "Inconnu" in capsys.readouterr().out
+    cible = tmp_path / "dictionnaire.yaml"
+    cible.write_text("traductions:\n- langue: fr\n  source: Pompe\n  textes:\n    de: Pumpe\n    it: Pompa\n", encoding="utf-8")
+    csv = tmp_path / "t.csv"
+    csv.write_text("langue;texte;de\nfr;Pompe;Förderpumpe\nfr;Moteur;Motor\n", encoding="utf-8")
+    assert main(["dictionnaire", "importer", str(tmp_path), str(csv), "--sortie", str(cible),
+                 "--existantes", "ecraser", "--sans-nouvelles"]) == 0
+    assert "1" in capsys.readouterr().out
+    import yaml
+
+    (e,) = yaml.safe_load(cible.read_text(encoding="utf-8"))["traductions"]
+    assert e["textes"] == {"de": "Förderpumpe"}
+
+
+def test_api_test_de_saisie(fabrique, url_base):
+    with ouvrir_session(fabrique, "test") as s:
+        charger_demo(s)
+        projet = str(creer_projet(s, "demo", "P1", "Projet un").id)
+        s.commit()
+    c = TestClient(creer_app(url_base, acteur="api"))
+    r = c.get(f"/projets/{projet}/traduction-test", params={"texte": "Arrêt d'urgence"}).json()
+    assert r["source"] == "fr" and {"langue": "de", "texte": "Not-Halt", "manquants": []} in r["resultats"]
+    assert c.get(f"/projets/{projet}/traduction-test", params={"texte": " "}).status_code in (400, 409, 422)

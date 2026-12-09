@@ -1172,6 +1172,7 @@ refus.textes.nombre: 'symbol texts: {nom} expects a number (mm, between -500 and
 refus.textes.reglages: 'symbol texts: expected settings {liste}'
 refus.textes.symbole: 'shift texts: placed symbols of the page only'
 refus.traduction.segment: 'unknown segment {segment!r} ({liste})'
+refus.traduction.test_vide: 'empty test text'
 refus.traduction.retirer_sans_langue: 'remove translation: no language given'
 refus.traduction.retirer_principale: 'the project language ({langue}) cannot be removed'
 refus.verrous.verrouille: '{quoi} locked by {detenteur} since {depuis} (UTC){suite}'
@@ -1954,7 +1955,10 @@ cli.dictionnaire.lister.total: '{n} entry(ies)'
 cli.dictionnaire.exporter.ecrits: '{n} segment(s) written to {fichier}'
 cli.dictionnaire.importer.refuse: 'CSV rejected: {texte}'
 cli.dictionnaire.importer.bilan: '{fichier}: {n} entry(ies) ({ajoutees} added, {completees} completed)'
+cli.dictionnaire.importer.ignorees: '{n} new keyword(s) skipped (--sans-nouvelles)'
 cli.dictionnaire.importer.recharger: 'reload the profile: tableau profil charger {dossier} --acteur …'
+cli.dictionnaire.tester.absent: '{langue}: — (missing from the dictionary: {manquants})'
+cli.dictionnaire.tester.aucune_langue: 'no translation language in this project'
 cli.revision.diff.aucun: no diff
 cli.revision.diff.premiere: first frozen revision
 cli.revision.diff.resume: '{ajouts} addition(s), {modifications} change(s), {suppressions} deletion(s)'
@@ -2083,6 +2087,12 @@ aide.dictionnaire.importer: "merge a completed CSV into the dictionary of the pr
 aide.dictionnaire.importer.-dossier: "profile folder"
 aide.dictionnaire.importer.-fichier: "completed CSV"
 aide.dictionnaire.importer.-sortie: "YAML file written; default: <profil>/bibliotheque/dictionnaire.yaml"
+aide.dictionnaire.importer.-existantes: "translations already present: complete (the languages of the file replace the same languages; default), overwrite (all languages of the keyword) or keep (only missing languages are added)"
+aide.dictionnaire.importer.-sans_nouvelles: "add no new keyword (\"Append new translations\" of EPLAN switched off)"
+aide.dictionnaire.tester: "test input: translate a single text with the settings of the project, without writing"
+aide.dictionnaire.tester.-texte: "text to translate (dictionary keyword)"
+aide.dictionnaire.tester.-source: "language of the text; default: project language"
+aide.dictionnaire.tester.-langue: "target language (repeatable); default: languages of the project"
 aide.structure: "structure identifiers (=, +, & …)"
 aide.structure.ajouter: "add a structure identifier"
 aide.appareil: "devices: creation, properties, numbering of device tags"

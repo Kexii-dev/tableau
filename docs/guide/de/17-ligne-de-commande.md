@@ -44,7 +44,7 @@ Optionen stehen in `--help`.
 | `biblio supprimer`, `masquer`, `afficher`, `original` | einen Artikel der Werkstatt löschen oder einen Artikel aus einer anderen Datei ausblenden (`--confirmer`, wenn ein Projekt ihn verwendet); wieder einblenden; seine Überschreibung entfernen |
 | `repere verifier`, `convertir` | Kennzeichen nach der Norm prüfen; alte Kennzeichen umwandeln |
 | `regles lister`, `schema` | der Katalog der Prüfregeln; das Prüfschema eines Profils |
-| `dictionnaire lister`, `exporter`, `importer` | das Übersetzungswörterbuch (siehe [Übersetzung](12-traduction.md)) |
+| `dictionnaire lister`, `exporter`, `tester`, `importer` | das Übersetzungswörterbuch (siehe [Übersetzung](12-traduction.md)) |
 
 ### Projekte {#projets}
 

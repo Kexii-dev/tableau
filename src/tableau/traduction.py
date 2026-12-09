@@ -465,6 +465,53 @@ def _lire_entrees(lecteur) -> list[Entree]:
     return entrees
 
 
-__all__ = ["EXCLUSION", "PARAMETRE", "SEGMENTS", "Dictionnaire", "Entree", "ErreurDictionnaire", "Resultat", "a_parametres",
-           "affichable", "exporter_csv", "gabarit_parametres", "importer_csv", "morceaux", "non_traduisible", "normaliser",
+MODES_EXISTANTES = ("completer", "ecraser", "garder")
+"""Traductions déjà présentes à l'import (« Vorhandene Übersetzungen » d'EPLAN) : `completer` (défaut : les langues du
+fichier remplacent les mêmes langues, les autres restent), `ecraser` (toutes les langues du mot-clé, même absentes du
+fichier, sont remplacées par celles du fichier), `garder` (une traduction présente n'est jamais changée ; seules les
+langues manquantes sont ajoutées)."""
+
+
+@dataclass
+class BilanImport:
+    ajoutees: int = 0
+    completees: int = 0
+    ignorees: int = 0
+    """Mots-clés nouveaux laissés de côté (`nouvelles=False`)."""
+
+
+def fusionner_import(existantes: dict[tuple[str, str], dict], entrees: Iterable[Entree], nouvelles: bool = True,
+                     mode: str = "completer") -> BilanImport:
+    """Verse les `entrees` lues d'un csv dans `existantes` (`(langue, clé)` → `{"langue", "source", "textes"}`, modifié
+    sur place), comme les options d'import du dictionnaire d'EPLAN : « Neue Übersetzungen anhängen » (`nouvelles`) et
+    le traitement des traductions présentes (`mode`, `MODES_EXISTANTES`)."""
+    if mode not in MODES_EXISTANTES:
+        raise ErreurDictionnaire(f"mode {mode!r} : {', '.join(MODES_EXISTANTES)}")
+    bilan = BilanImport()
+    for e in entrees:
+        if not e.textes:
+            continue
+        cle = (e.langue, e.cle)
+        if cle in existantes:
+            avant = dict(existantes[cle].get("textes") or {})
+            if mode == "ecraser":
+                apres = dict(e.textes)
+            elif mode == "garder":
+                apres = {**e.textes, **{k: v for k, v in avant.items() if v}}
+            else:
+                apres = {**avant, **e.textes}
+            if apres != avant:
+                existantes[cle]["textes"] = apres
+                bilan.completees += 1
+        elif nouvelles:
+            existantes[cle] = {"langue": e.langue, "source": e.source, "textes": dict(e.textes)}
+            bilan.ajoutees += 1
+        else:
+            bilan.ignorees += 1
+    return bilan
+
+
+__all__ = ["EXCLUSION", "MODES_EXISTANTES", "PARAMETRE", "SEGMENTS", "BilanImport", "Dictionnaire", "Entree",
+           "ErreurDictionnaire", "Resultat", "a_parametres", "affichable", "exporter_csv", "fusionner_import",
+           "gabarit_parametres", "importer_csv", "morceaux", "non_traduisible", "normaliser",
            "remplir_parametres"]

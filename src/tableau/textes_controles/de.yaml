@@ -1172,6 +1172,7 @@ refus.textes.nombre: 'Symboltexte: {nom} erwartet eine Zahl (mm, zwischen -500 u
 refus.textes.reglages: 'Symboltexte: erwartete Einstellungen {liste}'
 refus.textes.symbole: 'Texte verschieben: nur platzierte Symbole der Seite'
 refus.traduction.segment: 'Segment {segment!r} unbekannt ({liste})'
+refus.traduction.test_vide: 'Testtext leer'
 refus.traduction.retirer_sans_langue: 'Übersetzung entfernen: keine Sprache angegeben'
 refus.traduction.retirer_principale: 'die Projektsprache ({langue}) kann nicht entfernt werden'
 refus.verrous.verrouille: '{quoi} gesperrt von {detenteur} seit {depuis} (UTC){suite}'
@@ -1954,7 +1955,10 @@ cli.dictionnaire.lister.total: '{n} Eintrag/Einträge'
 cli.dictionnaire.exporter.ecrits: '{n} Segment(e) geschrieben in {fichier}'
 cli.dictionnaire.importer.refuse: 'CSV abgelehnt: {texte}'
 cli.dictionnaire.importer.bilan: '{fichier}: {n} Eintrag/Einträge ({ajoutees} hinzugefügt, {completees} ergänzt)'
+cli.dictionnaire.importer.ignorees: '{n} neue(s) Stichwort/Stichwörter übergangen (--sans-nouvelles)'
 cli.dictionnaire.importer.recharger: 'Profil neu laden: tableau profil charger {dossier} --acteur …'
+cli.dictionnaire.tester.absent: '{langue}: — (fehlt im Wörterbuch: {manquants})'
+cli.dictionnaire.tester.aucune_langue: 'keine Übersetzungssprache in diesem Projekt'
 cli.revision.diff.aucun: keine Unterschiede
 cli.revision.diff.premiere: erste eingefrorene Revision
 cli.revision.diff.resume: '{ajouts} Hinzufügung(en), {modifications} Änderung(en), {suppressions} Löschung(en)'
@@ -2083,6 +2087,12 @@ aide.dictionnaire.importer: "eine ergänzte CSV in das Wörterbuch des Profils a
 aide.dictionnaire.importer.-dossier: "Ordner des Profils"
 aide.dictionnaire.importer.-fichier: "ergänzte CSV"
 aide.dictionnaire.importer.-sortie: "geschriebene YAML-Datei; Standard: <profil>/bibliotheque/dictionnaire.yaml"
+aide.dictionnaire.importer.-existantes: "bereits vorhandene Übersetzungen: ergänzen (die Sprachen der Datei ersetzen dieselben Sprachen; Standard), überschreiben (alle Sprachen des Stichworts) oder behalten (nur fehlende Sprachen kommen hinzu)"
+aide.dictionnaire.importer.-sans_nouvelles: "kein neues Stichwort hinzufügen («Neue Übersetzungen anhängen» von EPLAN ausgeschaltet)"
+aide.dictionnaire.tester: "Testeingabe: einen einzelnen Text mit den Einstellungen des Projekts übersetzen, ohne zu schreiben"
+aide.dictionnaire.tester.-texte: "zu übersetzender Text (Stichwort des Wörterbuchs)"
+aide.dictionnaire.tester.-source: "Sprache des Textes; Standard: Projektsprache"
+aide.dictionnaire.tester.-langue: "Zielsprache (wiederholbar); Standard: Sprachen des Projekts"
 aide.structure: "Strukturkennzeichen (=, +, & …)"
 aide.structure.ajouter: "ein Strukturkennzeichen hinzufügen"
 aide.appareil: "Betriebsmittel: Erstellung, Eigenschaften, Nummerierung der BMK"

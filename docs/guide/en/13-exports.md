@@ -23,7 +23,7 @@ the PDF of the project.
   that language for the PDF (titles, designations, labels, decimal separator), without changing the project; a
   **frozen** report, or one whose page count changed since it was generated (to be updated), keeps its content.
 
-The PDF keeps the cross-references and the table of contents **clickable**, and shows the revision clouds if they are
+The PDF keeps the cross-references and the table of contents **clickable** (each jump area carries a tooltip: the target page or the address of the link), and shows the revision clouds if they are
 displayed.
 
 For one part only:
