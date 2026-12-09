@@ -6,10 +6,10 @@ formulaires:
     source: pages
     libelle: {fr: Sommaire, de: Inhaltsverzeichnis, en: Table of contents}
     colonnes:
-      - {entete: Page, valeur: ligne.nom, largeur: 3, lien: page}
-      - {entete: Titre, valeur: ligne.titre, largeur: 6}
-      - {entete: Type, valeur: ligne.type, largeur: 2}
-      - {entete: Modifiée le, valeur: ligne.modifie_le, largeur: 2}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.nom, largeur: 3, lien: page}
+      - {entete: {fr: 'Titre', de: 'Titel', en: 'Title'}, valeur: ligne.titre, largeur: 6}
+      - {entete: {fr: 'Type', de: 'Typ', en: 'Type'}, valeur: ligne.type_libelle, largeur: 2}
+      - {entete: {fr: 'Modifiée le', de: 'Geändert am', en: 'Modified on'}, valeur: ligne.modifie_le, largeur: 2}
 
   - code: nomenclature
     type: nomenclature
@@ -17,15 +17,15 @@ formulaires:
     libelle: {fr: Nomenclature, de: Stückliste, en: Bill of materials}
     options: {regrouper: true}
     entete:
-      - {libelle: Projet, valeur: 'joindre(" ", projet.code, projet.titre)'}
-      - {libelle: Structure, valeur: 'defaut(structure.filtre, "tout le projet")'}
+      - {libelle: {fr: 'Projet', de: 'Projekt', en: 'Project'}, valeur: 'joindre(" ", projet.code, projet.titre)'}
+      - {libelle: {fr: 'Structure', de: 'Struktur', en: 'Structure'}, valeur: 'defaut(structure.filtre, "tout le projet")'}
     colonnes:
-      - {entete: Repère, valeur: ligne.reperes, largeur: 4}
-      - {entete: Qté, valeur: ligne.quantite, largeur: 1, alignement: droite}
-      - {entete: Désignation, valeur: ligne.designation, largeur: 6}
-      - {entete: Fabricant, valeur: ligne.fabricant_nom, largeur: 3}
-      - {entete: Référence, valeur: ligne.reference, largeur: 3}
-      - {entete: Fournisseur, valeur: ligne.fournisseur_nom, largeur: 3}
+      - {entete: {fr: 'Repère', de: 'BMK', en: 'Device tag'}, valeur: ligne.reperes, largeur: 4}
+      - {entete: {fr: 'Qté', de: 'Menge', en: 'Qty'}, valeur: ligne.quantite, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Désignation', de: 'Bezeichnung', en: 'Designation'}, valeur: ligne.designation, largeur: 6}
+      - {entete: {fr: 'Fabricant', de: 'Hersteller', en: 'Manufacturer'}, valeur: ligne.fabricant_nom, largeur: 3}
+      - {entete: {fr: 'Référence', de: 'Bestellnummer', en: 'Order number'}, valeur: ligne.reference, largeur: 3}
+      - {entete: {fr: 'Fournisseur', de: 'Lieferant', en: 'Supplier'}, valeur: ligne.fournisseur_nom, largeur: 3}
 
   - code: liste-liaisons
     type: schema
@@ -33,16 +33,16 @@ formulaires:
     libelle: {fr: Liste de liaisons, de: Verbindungsliste, en: Connection list}
     tri: [ligne.de, ligne.vers]
     colonnes:
-      - {entete: Liaison, valeur: ligne.numero, largeur: 2}
-      - {entete: De, valeur: ligne.de, largeur: 3}
-      - {entete: Vers, valeur: ligne.vers, largeur: 3}
-      - {entete: Potentiel, valeur: ligne.potentiel, largeur: 3}
-      - {entete: Couleur, valeur: ligne.couleur_libelle, largeur: 2}
-      - {entete: Section, valeur: ligne.section, largeur: 1, alignement: droite}
-      - {entete: Câble, valeur: 'joindre(" : ", ligne.cable, ligne.conducteur)', largeur: 2}
-      - {entete: Longueur, valeur: ligne.longueur, largeur: 1.4, alignement: droite}
-      - {entete: Chemin, valeur: ligne.chemin, largeur: 2}
-      - {entete: Page, valeur: ligne.page_de, largeur: 3, lien: page}
+      - {entete: {fr: 'Liaison', de: 'Verbindung', en: 'Connection'}, valeur: ligne.numero, largeur: 2}
+      - {entete: {fr: 'De', de: 'Von', en: 'From'}, valeur: ligne.de, largeur: 3}
+      - {entete: {fr: 'Vers', de: 'Nach', en: 'To'}, valeur: ligne.vers, largeur: 3}
+      - {entete: {fr: 'Potentiel', de: 'Potenzial', en: 'Potential'}, valeur: ligne.potentiel, largeur: 3}
+      - {entete: {fr: 'Couleur', de: 'Farbe', en: 'Color'}, valeur: ligne.couleur_libelle, largeur: 2}
+      - {entete: {fr: 'Section', de: 'Querschnitt', en: 'Cross-section'}, valeur: ligne.section, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Câble', de: 'Kabel', en: 'Cable'}, valeur: 'joindre(" : ", ligne.cable, ligne.conducteur)', largeur: 2}
+      - {entete: {fr: 'Longueur', de: 'Länge', en: 'Length'}, valeur: ligne.longueur, largeur: 1.4, alignement: droite}
+      - {entete: {fr: 'Chemin', de: 'Verlegeweg', en: 'Route'}, valeur: ligne.chemin, largeur: 2}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.page_de, largeur: 3, lien: page}
 
   - code: plan-bornier
     type: schema
@@ -50,17 +50,17 @@ formulaires:
     libelle: {fr: Plan de bornier, de: Klemmenplan, en: Terminal diagram}
     groupe: ligne.bornier
     entete:
-      - {libelle: Bornier, valeur: groupe}
+      - {libelle: {fr: 'Bornier', de: 'Klemmleiste', en: 'Terminal strip'}, valeur: groupe}
     colonnes:
-      - {entete: Extérieur, valeur: ligne.exterieur, largeur: 4, alignement: droite}
-      - {entete: Borne, valeur: ligne.borne, largeur: 1, alignement: centre}
-      - {entete: Pont, valeur: ligne.ponts, largeur: 2}
-      - {entete: Intérieur, valeur: ligne.interieur, largeur: 4}
-      - {entete: Potentiel, valeur: ligne.potentiel, largeur: 2}
-      - {entete: Article, valeur: ligne.reference, largeur: 2}
-      - {entete: Réserve, valeur: ligne.reserve, largeur: 1, alignement: centre}
-      - {entete: Catégorie, valeur: ligne.categorie, largeur: 2}
-      - {entete: Adresse API, valeur: ligne.adresse_automate, largeur: 2}
+      - {entete: {fr: 'Extérieur', de: 'Aussen', en: 'External'}, valeur: ligne.exterieur, largeur: 4, alignement: droite}
+      - {entete: {fr: 'Borne', de: 'Klemme', en: 'Terminal'}, valeur: ligne.borne, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Pont', de: 'Brücke', en: 'Jumper'}, valeur: ligne.ponts, largeur: 2}
+      - {entete: {fr: 'Intérieur', de: 'Innen', en: 'Internal'}, valeur: ligne.interieur, largeur: 4}
+      - {entete: {fr: 'Potentiel', de: 'Potenzial', en: 'Potential'}, valeur: ligne.potentiel, largeur: 2}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.reference, largeur: 2}
+      - {entete: {fr: 'Réserve', de: 'Reserve', en: 'Spare'}, valeur: ligne.reserve, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Catégorie', de: 'Kategorie', en: 'Category'}, valeur: ligne.categorie, largeur: 2}
+      - {entete: {fr: 'Adresse API', de: 'SPS-Adresse', en: 'PLC address'}, valeur: ligne.adresse_automate, largeur: 2}
 
   # Vue d'ensemble des borniers (« Klemmenleistenübersicht » d'EPLAN) : une ligne par bornier.
   - code: vue-borniers
@@ -68,17 +68,17 @@ formulaires:
     source: borniers
     libelle: {fr: Vue d'ensemble des borniers, de: Klemmenleistenübersicht, en: Terminal strip overview}
     colonnes:
-      - {entete: Bornier, valeur: ligne.bornier, largeur: 3}
-      - {entete: Désignation, valeur: ligne.libelle, largeur: 4}
-      - {entete: Bornes, valeur: ligne.nb_bornes, largeur: 1, alignement: droite}
-      - {entete: De, valeur: ligne.premiere, largeur: 1, alignement: centre}
-      - {entete: À, valeur: ligne.derniere, largeur: 1, alignement: centre}
-      - {entete: Réserves, valeur: ligne.nb_reserves, largeur: 1, alignement: droite}
-      - {entete: Ponts, valeur: ligne.nb_ponts, largeur: 1, alignement: droite}
-      - {entete: Accessoires, valeur: ligne.nb_accessoires, largeur: 1, alignement: droite}
-      - {entete: Catégories, valeur: ligne.categories, largeur: 4}
-      - {entete: Articles, valeur: ligne.articles, largeur: 3}
-      - {entete: Longueur (mm), valeur: ligne.longueur_mm, largeur: 2, alignement: droite}
+      - {entete: {fr: 'Bornier', de: 'Klemmleiste', en: 'Terminal strip'}, valeur: ligne.bornier, largeur: 3}
+      - {entete: {fr: 'Désignation', de: 'Bezeichnung', en: 'Designation'}, valeur: ligne.libelle, largeur: 4}
+      - {entete: {fr: 'Bornes', de: 'Klemmen', en: 'Terminals'}, valeur: ligne.nb_bornes, largeur: 1, alignement: droite}
+      - {entete: {fr: 'De', de: 'Von', en: 'From'}, valeur: ligne.premiere, largeur: 1, alignement: centre}
+      - {entete: {fr: 'À', de: 'Nach', en: 'To'}, valeur: ligne.derniere, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Réserves', de: 'Reserven', en: 'Spares'}, valeur: ligne.nb_reserves, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Ponts', de: 'Brücken', en: 'Jumpers'}, valeur: ligne.nb_ponts, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Accessoires', de: 'Zubehör', en: 'Accessories'}, valeur: ligne.nb_accessoires, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Catégories', de: 'Kategorien', en: 'Categories'}, valeur: ligne.categories, largeur: 4}
+      - {entete: {fr: 'Articles', de: 'Artikel', en: 'Parts'}, valeur: ligne.articles, largeur: 3}
+      - {entete: {fr: 'Longueur (mm)', de: 'Länge (mm)', en: 'Length (mm)'}, valeur: ligne.longueur_mm, largeur: 2, alignement: droite}
 
   - code: plan-cable
     type: schema
@@ -86,16 +86,16 @@ formulaires:
     libelle: {fr: Plan de câble, de: Kabelplan, en: Cable diagram}
     groupe: ligne.cable
     entete:
-      - {libelle: Câble, valeur: groupe}
+      - {libelle: {fr: 'Câble', de: 'Kabel', en: 'Cable'}, valeur: groupe}
     colonnes:
-      - {entete: Conducteur, valeur: ligne.conducteur, largeur: 2}
-      - {entete: Couleur, valeur: ligne.couleur_libelle, largeur: 2}
-      - {entete: Section, valeur: ligne.section, largeur: 1, alignement: droite}
-      - {entete: De, valeur: ligne.de, largeur: 3}
-      - {entete: Vers, valeur: ligne.vers, largeur: 3}
+      - {entete: {fr: 'Conducteur', de: 'Ader', en: 'Conductor'}, valeur: ligne.conducteur, largeur: 2}
+      - {entete: {fr: 'Couleur', de: 'Farbe', en: 'Color'}, valeur: ligne.couleur_libelle, largeur: 2}
+      - {entete: {fr: 'Section', de: 'Querschnitt', en: 'Cross-section'}, valeur: ligne.section, largeur: 1, alignement: droite}
+      - {entete: {fr: 'De', de: 'Von', en: 'From'}, valeur: ligne.de, largeur: 3}
+      - {entete: {fr: 'Vers', de: 'Nach', en: 'To'}, valeur: ligne.vers, largeur: 3}
       # Fiche et broche aux bouts du conducteur (plan de câble d'EPLAN : cible, raccordement, conducteur).
-      - {entete: Fiche, valeur: 'joindre(" / ", ligne.de_fiche, ligne.vers_fiche)', largeur: 3}
-      - {entete: Potentiel, valeur: ligne.potentiel, largeur: 2}
+      - {entete: {fr: 'Fiche', de: 'Stecker', en: 'Plug'}, valeur: 'joindre(" / ", ligne.de_fiche, ligne.vers_fiche)', largeur: 3}
+      - {entete: {fr: 'Potentiel', de: 'Potenzial', en: 'Potential'}, valeur: ligne.potentiel, largeur: 2}
 
   - code: plan-fiche
     type: schema
@@ -104,16 +104,16 @@ formulaires:
     # Fiches appariées (mâle -X2 enfichée dans femelle -X3) : un seul plan, « -X2 = -X3 ».
     groupe: joindre(" = ", ligne.fiche, ligne.fiche_appariee)
     entete:
-      - {libelle: Fiche, valeur: groupe}
+      - {libelle: {fr: 'Fiche', de: 'Stecker', en: 'Plug'}, valeur: groupe}
     colonnes:
-      - {entete: Extérieur, valeur: ligne.exterieur, largeur: 4, alignement: droite}
-      - {entete: Broche, valeur: ligne.broche, largeur: 1, alignement: centre}
-      - {entete: Type, valeur: ligne.type, largeur: 1.5}
-      - {entete: Intérieur, valeur: ligne.interieur, largeur: 4}
+      - {entete: {fr: 'Extérieur', de: 'Aussen', en: 'External'}, valeur: ligne.exterieur, largeur: 4, alignement: droite}
+      - {entete: {fr: 'Broche', de: 'Stift', en: 'Pin'}, valeur: ligne.broche, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Type', de: 'Typ', en: 'Type'}, valeur: ligne.type, largeur: 1.5}
+      - {entete: {fr: 'Intérieur', de: 'Innen', en: 'Internal'}, valeur: ligne.interieur, largeur: 4}
       # Câble raccordé à la broche et son conducteur (plan de fiche d'EPLAN : broche ↔ conducteur ↔ destination).
-      - {entete: Câble, valeur: ligne.conducteur, largeur: 3.5}
-      - {entete: Potentiel, valeur: ligne.potentiel, largeur: 1.5}
-      - {entete: Article, valeur: ligne.reference, largeur: 2}
+      - {entete: {fr: 'Câble', de: 'Kabel', en: 'Cable'}, valeur: ligne.conducteur, largeur: 3.5}
+      - {entete: {fr: 'Potentiel', de: 'Potenzial', en: 'Potential'}, valeur: ligne.potentiel, largeur: 1.5}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.reference, largeur: 2}
 
   - code: liste-es
     type: schema
@@ -124,28 +124,28 @@ formulaires:
     groupe: 'joindre(" · ", joindre(" ", ligne.carte, ligne.reference), ligne.station,
                      joindre(" ", "emplacement", joindre(".", ligne.chassis, ligne.emplacement)) if ligne.emplacement else "")'
     entete:
-      - {libelle: Carte, valeur: groupe}
+      - {libelle: {fr: 'Carte', de: 'Baugruppe', en: 'Card'}, valeur: groupe}
     colonnes:
-      - {entete: Point, valeur: ligne.point, largeur: 1}
-      - {entete: Signal, valeur: ligne.type, largeur: 1.2}
-      - {entete: Adresse, valeur: ligne.adresse, largeur: 1.4}
-      - {entete: Mnémonique, valeur: ligne.mnemonique, largeur: 2.5}
-      - {entete: Texte de fonction, valeur: ligne.texte, largeur: 3.5}
-      - {entete: Bus, valeur: 'joindre(" ", ligne.bus, ligne.adresse_station)', largeur: 1.8}
-      - {entete: Raccordement, valeur: ligne.cibles, largeur: 2.5}
-      - {entete: Page, valeur: ligne.pages, largeur: 2}
+      - {entete: {fr: 'Point', de: 'Anschluss', en: 'Connection point'}, valeur: ligne.point, largeur: 1}
+      - {entete: {fr: 'Signal', de: 'Signal', en: 'Signal'}, valeur: ligne.type, largeur: 1.2}
+      - {entete: {fr: 'Adresse', de: 'Adresse', en: 'Address'}, valeur: ligne.adresse, largeur: 1.4}
+      - {entete: {fr: 'Mnémonique', de: 'Symbolische Adresse', en: 'Symbolic address'}, valeur: ligne.mnemonique, largeur: 2.5}
+      - {entete: {fr: 'Texte de fonction', de: 'Funktionstext', en: 'Function text'}, valeur: ligne.texte, largeur: 3.5}
+      - {entete: {fr: 'Bus', de: 'Bus', en: 'Bus'}, valeur: 'joindre(" ", ligne.bus, ligne.adresse_station)', largeur: 1.8}
+      - {entete: {fr: 'Raccordement', de: 'Anschluss', en: 'Connection point'}, valeur: ligne.cibles, largeur: 2.5}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.pages, largeur: 2}
 
   - code: revisions
     type: projet
     source: revisions
     libelle: {fr: Liste des révisions, de: Revisionsübersicht, en: Revision overview}
     colonnes:
-      - {entete: Indice, valeur: ligne.affichage, largeur: 2}
-      - {entete: Date, valeur: ligne.date, largeur: 2}
-      - {entete: Modification, valeur: ligne.description, largeur: 6}
-      - {entete: Statut, valeur: ligne.statut, largeur: 2}
-      - {entete: Vérifié, valeur: ligne.verifie, largeur: 2.5}
-      - {entete: Validé, valeur: ligne.valide, largeur: 2.5}
+      - {entete: {fr: 'Indice', de: 'Index', en: 'Revision'}, valeur: ligne.affichage, largeur: 2}
+      - {entete: {fr: 'Date', de: 'Datum', en: 'Date'}, valeur: ligne.date, largeur: 2}
+      - {entete: {fr: 'Modification', de: 'Änderung', en: 'Change'}, valeur: ligne.description, largeur: 6}
+      - {entete: {fr: 'Statut', de: 'Status', en: 'Status'}, valeur: ligne.statut, largeur: 2}
+      - {entete: {fr: 'Vérifié', de: 'Geprüft', en: 'Checked'}, valeur: ligne.verifie, largeur: 2.5}
+      - {entete: {fr: 'Validé', de: 'Freigegeben', en: 'Approved'}, valeur: ligne.valide, largeur: 2.5}
 
   - code: revisions-pages
     type: projet
@@ -154,13 +154,13 @@ formulaires:
     # Révision de page (comme EPLAN) : une ligne par page modifiée à chaque révision figée, avec l'indice
     # propre à la page, celui du projet, et la vérification et la validation de la page.
     colonnes:
-      - {entete: Page, valeur: ligne.page, largeur: 3, lien: page}
-      - {entete: Indice, valeur: ligne.affichage, largeur: 1.5}
-      - {entete: Révision, valeur: ligne.revision, largeur: 1.5}
-      - {entete: Date, valeur: ligne.date, largeur: 2}
-      - {entete: Modification, valeur: ligne.description, largeur: 4}
-      - {entete: Vérifié, valeur: ligne.verifie, largeur: 2.5}
-      - {entete: Validé, valeur: ligne.valide, largeur: 2.5}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.page, largeur: 3, lien: page}
+      - {entete: {fr: 'Indice', de: 'Index', en: 'Revision'}, valeur: ligne.affichage, largeur: 1.5}
+      - {entete: {fr: 'Révision', de: 'Revision', en: 'Revision'}, valeur: ligne.revision, largeur: 1.5}
+      - {entete: {fr: 'Date', de: 'Datum', en: 'Date'}, valeur: ligne.date, largeur: 2}
+      - {entete: {fr: 'Modification', de: 'Änderung', en: 'Change'}, valeur: ligne.description, largeur: 4}
+      - {entete: {fr: 'Vérifié', de: 'Geprüft', en: 'Checked'}, valeur: ligne.verifie, largeur: 2.5}
+      - {entete: {fr: 'Validé', de: 'Freigegeben', en: 'Approved'}, valeur: ligne.valide, largeur: 2.5}
 
   - code: comparaison
     type: projet
@@ -170,15 +170,15 @@ formulaires:
     # Comparaison de l'état courant avec la dernière révision figée : ce que montrent les nuages de
     # révision, listé objet par objet (comme la comparaison de projets d'EPLAN).
     entete:
-      - {libelle: Depuis la révision, valeur: comparaison.depuis}
+      - {libelle: {fr: 'Depuis la révision', de: 'Seit Revision', en: 'Since revision'}, valeur: comparaison.depuis}
     tri: [ligne.famille, ligne.objet, ligne.champ]
     colonnes:
-      - {entete: Nature, valeur: ligne.nature, largeur: 1.5}
-      - {entete: Type, valeur: ligne.famille, largeur: 1.5}
-      - {entete: Objet, valeur: ligne.objet, largeur: 4}
-      - {entete: Propriété, valeur: ligne.champ, largeur: 2.5}
-      - {entete: Avant, valeur: ligne.avant, largeur: 3}
-      - {entete: Après, valeur: ligne.apres, largeur: 5}
+      - {entete: {fr: 'Nature', de: 'Art', en: 'Kind'}, valeur: ligne.nature, largeur: 1.5}
+      - {entete: {fr: 'Type', de: 'Typ', en: 'Type'}, valeur: ligne.famille, largeur: 1.5}
+      - {entete: {fr: 'Objet', de: 'Objekt', en: 'Object'}, valeur: ligne.objet, largeur: 4}
+      - {entete: {fr: 'Propriété', de: 'Eigenschaft', en: 'Property'}, valeur: ligne.champ, largeur: 2.5}
+      - {entete: {fr: 'Avant', de: 'Vorher', en: 'Before'}, valeur: ligne.avant, largeur: 3}
+      - {entete: {fr: 'Après', de: 'Nachher', en: 'After'}, valeur: ligne.apres, largeur: 5}
 
   - code: liste-implantation
     type: schema
@@ -187,14 +187,14 @@ formulaires:
     # Appareils du coffret placés (page, position, rail) ou encore à placer, aux dimensions de leur article.
     tri: [ligne.repere]
     colonnes:
-      - {entete: Repère, valeur: ligne.repere, largeur: 3}
-      - {entete: Article, valeur: ligne.reference, largeur: 2.5}
-      - {entete: Largeur, valeur: ligne.largeur, largeur: 1.2, alignement: droite}
-      - {entete: Hauteur, valeur: ligne.hauteur, largeur: 1.2, alignement: droite}
-      - {entete: Rail, valeur: ligne.rail, largeur: 1, alignement: centre}
-      - {entete: Page, valeur: 'ligne.page if ligne.place else "non placé"', largeur: 3}
-      - {entete: X, valeur: ligne.x, largeur: 1, alignement: droite}
-      - {entete: Y, valeur: ligne.y, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Repère', de: 'BMK', en: 'Device tag'}, valeur: ligne.repere, largeur: 3}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.reference, largeur: 2.5}
+      - {entete: {fr: 'Largeur', de: 'Breite', en: 'Width'}, valeur: ligne.largeur, largeur: 1.2, alignement: droite}
+      - {entete: {fr: 'Hauteur', de: 'Höhe', en: 'Height'}, valeur: ligne.hauteur, largeur: 1.2, alignement: droite}
+      - {entete: {fr: 'Rail', de: 'Tragschiene', en: 'Mounting rail'}, valeur: ligne.rail, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: 'ligne.page if ligne.place else "non placé"', largeur: 3}
+      - {entete: {fr: 'X', de: 'X', en: 'X'}, valeur: ligne.x, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Y', de: 'Y', en: 'Y'}, valeur: ligne.y, largeur: 1, alignement: droite}
 
   - code: rails-goulottes
     type: schema
@@ -203,13 +203,13 @@ formulaires:
     # Longueurs à couper (comme EPLAN calcule les longueurs de rail et de goulotte).
     filtre: 'ligne.longueur'
     colonnes:
-      - {entete: Désignation, valeur: ligne.designation, largeur: 1.5}
-      - {entete: Type, valeur: ligne.nom, largeur: 2}
-      - {entete: Article, valeur: ligne.reference, largeur: 2.5}
-      - {entete: Longueur (mm), valeur: ligne.longueur, largeur: 2, alignement: droite}
-      - {entete: Orientation, valeur: ligne.orientation, largeur: 2}
-      - {entete: Occupé (mm), valeur: ligne.occupe, largeur: 2, alignement: droite}
-      - {entete: Page, valeur: ligne.page, largeur: 3}
+      - {entete: {fr: 'Désignation', de: 'Bezeichnung', en: 'Designation'}, valeur: ligne.designation, largeur: 1.5}
+      - {entete: {fr: 'Type', de: 'Typ', en: 'Type'}, valeur: ligne.nom, largeur: 2}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.reference, largeur: 2.5}
+      - {entete: {fr: 'Longueur (mm)', de: 'Länge (mm)', en: 'Length (mm)'}, valeur: ligne.longueur, largeur: 2, alignement: droite}
+      - {entete: {fr: 'Orientation', de: 'Ausrichtung', en: 'Orientation'}, valeur: ligne.orientation, largeur: 2}
+      - {entete: {fr: 'Occupé (mm)', de: 'Belegt (mm)', en: 'Occupied (mm)'}, valeur: ligne.occupe, largeur: 2, alignement: droite}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.page, largeur: 3}
 
   - code: accessoires-rail
     type: schema
@@ -218,12 +218,12 @@ formulaires:
     # Butées d'extrémité, plaques d'extrémité et séparateurs posés sur les rails (comme le Zubehör d'EPLAN).
     filtre: 'ligne.rail'
     colonnes:
-      - {entete: Désignation, valeur: ligne.designation, largeur: 1.5}
-      - {entete: Type, valeur: ligne.nom, largeur: 2.5}
-      - {entete: Rail, valeur: ligne.rail, largeur: 1, alignement: centre}
-      - {entete: Article, valeur: ligne.reference, largeur: 2.5}
-      - {entete: Épaisseur (mm), valeur: ligne.epaisseur, largeur: 2, alignement: droite}
-      - {entete: Page, valeur: ligne.page, largeur: 3}
+      - {entete: {fr: 'Désignation', de: 'Bezeichnung', en: 'Designation'}, valeur: ligne.designation, largeur: 1.5}
+      - {entete: {fr: 'Type', de: 'Typ', en: 'Type'}, valeur: ligne.nom, largeur: 2.5}
+      - {entete: {fr: 'Rail', de: 'Tragschiene', en: 'Mounting rail'}, valeur: ligne.rail, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.reference, largeur: 2.5}
+      - {entete: {fr: 'Épaisseur (mm)', de: 'Dicke (mm)', en: 'Thickness (mm)'}, valeur: ligne.epaisseur, largeur: 2, alignement: droite}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.page, largeur: 3}
 
   - code: legende-armoire
     type: schema
@@ -234,14 +234,14 @@ formulaires:
     groupe: ligne.titre
     tri: [ligne.page, ligne.plaque, ligne.position]
     entete:
-      - {libelle: Plaque, valeur: groupe}
+      - {libelle: {fr: 'Plaque', de: 'Montageplatte', en: 'Mounting panel'}, valeur: groupe}
     colonnes:
-      - {entete: Pos., valeur: ligne.position, largeur: 0.8, alignement: droite}
-      - {entete: Repère, valeur: ligne.repere_place, largeur: 2.5}
-      - {entete: Article, valeur: ligne.reference, largeur: 2.5}
-      - {entete: Désignation, valeur: ligne.texte, largeur: 4}
-      - {entete: Rail, valeur: ligne.rail, largeur: 1, alignement: centre}
-      - {entete: Page, valeur: ligne.page, largeur: 2.5}
+      - {entete: {fr: 'Pos.', de: 'Pos.', en: 'Item'}, valeur: ligne.position, largeur: 0.8, alignement: droite}
+      - {entete: {fr: 'Repère', de: 'BMK', en: 'Device tag'}, valeur: ligne.repere_place, largeur: 2.5}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.reference, largeur: 2.5}
+      - {entete: {fr: 'Désignation', de: 'Bezeichnung', en: 'Designation'}, valeur: ligne.texte, largeur: 4}
+      - {entete: {fr: 'Rail', de: 'Tragschiene', en: 'Mounting rail'}, valeur: ligne.rail, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Page', de: 'Seite', en: 'Page'}, valeur: ligne.page, largeur: 2.5}
 
   - code: bilan-thermique
     type: schema
@@ -251,17 +251,17 @@ formulaires:
     # des appareils placés, échauffement, température intérieure et refroidissement à prévoir. Valeurs indicatives.
     tri: [ligne.lieu]
     colonnes:
-      - {entete: Lieu, valeur: ligne.lieu, largeur: 1.5}
-      - {entete: Armoire, valeur: ligne.armoire, largeur: 1, alignement: centre}
-      - {entete: Article, valeur: ligne.article, largeur: 2.5}
-      - {entete: Installation, valeur: ligne.installation, largeur: 2.2}
-      - {entete: P (W), valeur: ligne.puissance, largeur: 1, alignement: droite}
-      - {entete: A (m²), valeur: ligne.surface, largeur: 1, alignement: droite}
-      - {entete: ΔT (K), valeur: ligne.echauffement, largeur: 1, alignement: droite}
-      - {entete: Te (°C), valeur: ligne.t_ext, largeur: 1, alignement: droite}
-      - {entete: Ti (°C), valeur: ligne.t_int, largeur: 1, alignement: droite}
-      - {entete: Ti max (°C), valeur: ligne.t_int_max, largeur: 1.2, alignement: droite}
-      - {entete: Froid (W), valeur: ligne.refroidissement, largeur: 1.2, alignement: droite}
+      - {entete: {fr: 'Lieu', de: 'Einbauort', en: 'Mounting location'}, valeur: ligne.lieu, largeur: 1.5}
+      - {entete: {fr: 'Armoire', de: 'Schaltschrank', en: 'Enclosure'}, valeur: ligne.armoire, largeur: 1, alignement: centre}
+      - {entete: {fr: 'Article', de: 'Artikel', en: 'Part'}, valeur: ligne.article, largeur: 2.5}
+      - {entete: {fr: 'Installation', de: 'Anlage', en: 'Plant'}, valeur: ligne.installation, largeur: 2.2}
+      - {entete: {fr: 'P (W)', de: 'P (W)', en: 'P (W)'}, valeur: ligne.puissance, largeur: 1, alignement: droite}
+      - {entete: {fr: 'A (m²)', de: 'A (m²)', en: 'A (m²)'}, valeur: ligne.surface, largeur: 1, alignement: droite}
+      - {entete: {fr: 'ΔT (K)', de: 'ΔT (K)', en: 'ΔT (K)'}, valeur: ligne.echauffement, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Te (°C)', de: 'Te (°C)', en: 'Te (°C)'}, valeur: ligne.t_ext, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Ti (°C)', de: 'Ti (°C)', en: 'Ti (°C)'}, valeur: ligne.t_int, largeur: 1, alignement: droite}
+      - {entete: {fr: 'Ti max (°C)', de: 'Ti max (°C)', en: 'Ti max (°C)'}, valeur: ligne.t_int_max, largeur: 1.2, alignement: droite}
+      - {entete: {fr: 'Froid (W)', de: 'Kühlung (W)', en: 'Cooling (W)'}, valeur: ligne.refroidissement, largeur: 1.2, alignement: droite}
 
   - code: fils-routes
     type: schema
@@ -271,16 +271,16 @@ formulaires:
     # liste de fils d'EPLAN après le routage. Longueur avec la réserve de raccordement des deux bouts.
     tri: [ligne.lieu, ligne.rang]
     colonnes:
-      - {entete: Liaison, valeur: ligne.numero, largeur: 1.5}
-      - {entete: De, valeur: ligne.de, largeur: 3}
-      - {entete: Vers, valeur: ligne.vers, largeur: 3}
-      - {entete: Couleur, valeur: ligne.couleur_libelle, largeur: 1.8}
-      - {entete: Section, valeur: ligne.section, largeur: 1.2, alignement: droite}
-      - {entete: Longueur (mm), valeur: 'ligne.longueur if ligne.route else ligne.etat', largeur: 2, alignement: droite}
-      - {entete: Embout, valeur: ligne.embout, largeur: 3}
-      - {entete: Chemin, valeur: ligne.chemin, largeur: 2.5}
-      - {entete: Raccordement, valeur: ligne.raccordement, largeur: 1.6}
-      - {entete: Tracé, valeur: ligne.trace, largeur: 1.4}
+      - {entete: {fr: 'Liaison', de: 'Verbindung', en: 'Connection'}, valeur: ligne.numero, largeur: 1.5}
+      - {entete: {fr: 'De', de: 'Von', en: 'From'}, valeur: ligne.de, largeur: 3}
+      - {entete: {fr: 'Vers', de: 'Nach', en: 'To'}, valeur: ligne.vers, largeur: 3}
+      - {entete: {fr: 'Couleur', de: 'Farbe', en: 'Color'}, valeur: ligne.couleur_libelle, largeur: 1.8}
+      - {entete: {fr: 'Section', de: 'Querschnitt', en: 'Cross-section'}, valeur: ligne.section, largeur: 1.2, alignement: droite}
+      - {entete: {fr: 'Longueur (mm)', de: 'Länge (mm)', en: 'Length (mm)'}, valeur: 'ligne.longueur if ligne.route else ligne.etat', largeur: 2, alignement: droite}
+      - {entete: {fr: 'Embout', de: 'Aderendhülse', en: 'Ferrule'}, valeur: ligne.embout, largeur: 3}
+      - {entete: {fr: 'Chemin', de: 'Verlegeweg', en: 'Route'}, valeur: ligne.chemin, largeur: 2.5}
+      - {entete: {fr: 'Raccordement', de: 'Anschluss', en: 'Connection point'}, valeur: ligne.raccordement, largeur: 1.6}
+      - {entete: {fr: 'Tracé', de: 'Verlegestrecke', en: 'Routing track'}, valeur: ligne.trace, largeur: 1.4}
 
   - code: plan-percage
     type: schema
@@ -293,15 +293,15 @@ formulaires:
     dessin: plan_percage
     tri: [ligne.lieu, ligne.piece, ligne.numero]
     entete:
-      - {libelle: Pièce, valeur: groupe}
+      - {libelle: {fr: 'Pièce', de: 'Bauteil', en: 'Part'}, valeur: groupe}
     colonnes:
-      - {entete: N°, valeur: ligne.numero, largeur: 0.8, alignement: droite}
-      - {entete: Usinage, valeur: ligne.libelle, largeur: 3}
-      - {entete: X (mm), valeur: ligne.x, largeur: 1.4, alignement: droite}
-      - {entete: Y (mm), valeur: ligne.y, largeur: 1.4, alignement: droite}
-      - {entete: Profondeur, valeur: ligne.profondeur_texte, largeur: 1.4, alignement: droite}
-      - {entete: Calque DXF, valeur: ligne.calque, largeur: 1.8}
-      - {entete: Pour, valeur: ligne.source, largeur: 2.5}
+      - {entete: {fr: 'N°', de: 'Nr.', en: 'No.'}, valeur: ligne.numero, largeur: 0.8, alignement: droite}
+      - {entete: {fr: 'Usinage', de: 'Bearbeitung', en: 'Machining'}, valeur: ligne.libelle, largeur: 3}
+      - {entete: {fr: 'X (mm)', de: 'X (mm)', en: 'X (mm)'}, valeur: ligne.x, largeur: 1.4, alignement: droite}
+      - {entete: {fr: 'Y (mm)', de: 'Y (mm)', en: 'Y (mm)'}, valeur: ligne.y, largeur: 1.4, alignement: droite}
+      - {entete: {fr: 'Profondeur', de: 'Tiefe', en: 'Depth'}, valeur: ligne.profondeur_texte, largeur: 1.4, alignement: droite}
+      - {entete: {fr: 'Calque DXF', de: 'DXF-Layer', en: 'DXF layer'}, valeur: ligne.calque, largeur: 1.8}
+      - {entete: {fr: 'Pour', de: 'Für', en: 'For'}, valeur: ligne.source, largeur: 2.5}
 
   # Formulaire de la page de garde (Deckblatt) : pas de tableau, les données du projet et un logo.
   - code: garde
@@ -312,11 +312,11 @@ formulaires:
     logo: |
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><rect x="0" y="0" width="40" height="20" fill="none" stroke="#000" stroke-width="0.6"/><path d="M4 16 L10 4 L16 16" fill="none" stroke="#000" stroke-width="1.2"/><text x="19" y="13" font-family="sans-serif" font-size="6">demo</text></svg>
     entete:
-      - {libelle: Organisation, valeur: profil.organisation}
-      - {libelle: Client, valeur: 'defaut(projet.proprietes.client, "-")'}
-      - {libelle: Affaire, valeur: 'defaut(projet.proprietes.affaire, "-")'}
-      - {libelle: Structure, valeur: 'defaut(structure.filtre, "tout le projet")'}
-      - {libelle: Pages, valeur: 'longueur(pages)'}
-      - {libelle: Indice, valeur: 'defaut(revision.affichage, "-")'}
-      - {libelle: Établi, valeur: 'defaut(revision.visas.etabli.par, "-")'}
-      - {libelle: Date, valeur: date}
+      - {libelle: {fr: 'Organisation', de: 'Firma', en: 'Company'}, valeur: profil.organisation}
+      - {libelle: {fr: 'Client', de: 'Kunde', en: 'Customer'}, valeur: 'defaut(projet.proprietes.client, "-")'}
+      - {libelle: {fr: 'Affaire', de: 'Auftrag', en: 'Job'}, valeur: 'defaut(projet.proprietes.affaire, "-")'}
+      - {libelle: {fr: 'Structure', de: 'Struktur', en: 'Structure'}, valeur: 'defaut(structure.filtre, "tout le projet")'}
+      - {libelle: {fr: 'Pages', de: 'Seiten', en: 'Pages'}, valeur: 'longueur(pages)'}
+      - {libelle: {fr: 'Indice', de: 'Index', en: 'Revision'}, valeur: 'defaut(revision.affichage, "-")'}
+      - {libelle: {fr: 'Établi', de: 'Erstellt', en: 'Drawn'}, valeur: 'defaut(revision.visas.etabli.par, "-")'}
+      - {libelle: {fr: 'Date', de: 'Datum', en: 'Date'}, valeur: date}

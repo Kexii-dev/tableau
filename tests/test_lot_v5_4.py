@@ -221,6 +221,42 @@ def test_rapport_dans_la_langue_de_sortie(session):
     assert sc2.rapports_sortie == {}
 
 
+
+def test_entetes_et_type_de_page_dans_la_langue_de_sortie(session):
+    """Recette n° 7 : en-têtes de colonne, libellés d'en-tête et type de page du sommaire dans la langue de sortie."""
+    from tableau.db.depot_rapports import ajouter_rapport, calculer, generer
+    from tableau.db.projets import LANGUE_SORTIE
+
+    p = _projet(session)
+    nomenclature = ajouter_rapport(session, p, "nomenclature", "90")
+    generer(session, nomenclature)
+    sommaire = ajouter_rapport(session, p, "sommaire", "91")
+    generer(session, sommaire)
+    fr = calculer(session, nomenclature)[0]
+    assert fr["colonnes"][0]["entete"] == "Repère" and fr["entete"][0][0] == "Projet"
+    jeton = LANGUE_SORTIE.set("de")
+    try:
+        de, som = calculer(session, nomenclature)[0], calculer(session, sommaire)[0]
+    finally:
+        LANGUE_SORTIE.reset(jeton)
+    assert de["colonnes"][0]["entete"] == "BMK" and de["entete"][0][0] == "Projekt"
+    assert [c["entete"] for c in som["colonnes"]] == ["Seite", "Titel", "Typ", "Geändert am"]
+    assert {ligne[2] for ligne in som["lignes"]} >= {"Auswertung"}
+    assert "rapport" not in {ligne[2] for ligne in som["lignes"]}
+
+
+def test_deux_points_de_l_entete_selon_la_langue():
+    from types import SimpleNamespace
+
+    from tableau.schemas.rendu import _rapport
+
+    c = SimpleNamespace(x0=0, x1=400, y0=0, y_cartouche=250)
+    contenu = {"titre": "Stückliste", "entete": [["Projekt", "DEMO"]], "colonnes": [], "lignes": [], "hauteur_ligne": 5,
+               "taille_texte": 2.5}
+    assert "Projekt:<" in _rapport(contenu, c, "de") and "Projekt :<" not in _rapport(contenu, c, "de")
+    assert "Projekt :<" in _rapport(contenu, c, "fr")
+
+
 def test_pdf_rapport_en_allemand(session):
     import io
 

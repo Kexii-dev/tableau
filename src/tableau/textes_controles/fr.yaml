@@ -293,6 +293,7 @@ implantation.nom_vue.droite: côté droit
 implantation.nom_vue.face: face
 implantation.nom_vue.gauche: côté gauche
 implantation.nom_vue.porte: porte
+implantation.titre_vue: 'Vue : {vue}'
 implantation.non_place: non placé en implantation
 implantation.non_place.articles: 'article non placé : {n} sur {total} en implantation : {liste}'
 implantation.non_place.fonctions: '{n} sur {total} non placée(s) en implantation : {liste}'
@@ -2849,6 +2850,17 @@ recherche.csv.champ: 'Propriété'
 recherche.csv.valeur: 'Valeur'
 recherche.csv.page: 'Page'
 recherche.csv.raison: 'Non modifiable'
+recherche.champ.identifiant: 'Repère'
+recherche.champ.libelle: 'Texte'
+recherche.champ.proprietes: 'Propriété'
+recherche.champ.contenu: 'Texte'
+recherche.champ.textes: 'Texte'
+recherche.champ.numero: 'Numéro de liaison'
+recherche.champ.nom: 'Nom'
+recherche.champ.cle: 'Interruption'
+recherche.champ.adresse: 'Adresse'
+recherche.champ.mnemonique: 'Mnémonique'
+recherche.champ.description: 'Description'
 refus.commentaires.texte: "texte de commentaire : {n} caractères au plus"
 refus.commentaires.texte_vide: "commentaire sans texte : saisir un texte"
 refus.commentaires.statut: "état de relecture inconnu : {statut} ({liste})"

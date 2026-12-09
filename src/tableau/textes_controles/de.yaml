@@ -292,6 +292,7 @@ implantation.nom_vue.droite: "rechte Seite"
 implantation.nom_vue.face: "Vorderansicht"
 implantation.nom_vue.gauche: "linke Seite"
 implantation.nom_vue.porte: "Tür"
+implantation.titre_vue: 'Ansicht: {vue}'
 implantation.non_place: "im Aufbau nicht platziert"
 implantation.non_place.articles: "Artikel nicht platziert: {n} von {total} im Aufbau: {liste}"
 implantation.non_place.fonctions: "{n} von {total} im Aufbau nicht platziert: {liste}"
@@ -2848,6 +2849,17 @@ recherche.csv.champ: 'Eigenschaft'
 recherche.csv.valeur: 'Wert'
 recherche.csv.page: 'Seite'
 recherche.csv.raison: 'Nicht änderbar'
+recherche.champ.identifiant: 'BMK'
+recherche.champ.libelle: 'Text'
+recherche.champ.proprietes: 'Eigenschaft'
+recherche.champ.contenu: 'Text'
+recherche.champ.textes: 'Text'
+recherche.champ.numero: 'Verbindungsnummer'
+recherche.champ.nom: 'Name'
+recherche.champ.cle: 'Unterbrechungspunkt'
+recherche.champ.adresse: 'Adresse'
+recherche.champ.mnemonique: 'Symbolische Adresse'
+recherche.champ.description: 'Beschreibung'
 refus.commentaires.texte: "Kommentartext: höchstens {n} Zeichen"
 refus.commentaires.texte_vide: "Kommentar ohne Text: einen Text eingeben"
 refus.commentaires.statut: "Unbekannter Status: {statut} ({liste})"

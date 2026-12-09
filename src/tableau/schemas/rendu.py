@@ -62,7 +62,7 @@ from typing import Any
 from sqlalchemy.orm import object_session
 
 from tableau.bibliotheque.svg import contenu_sur
-from tableau.constats import dans_les_langues, msg
+from tableau.constats import dans_les_langues, deux_points, msg, traduit
 from tableau.db.depot_schemas import (
     SchemaCalcule,
     cadre,
@@ -423,11 +423,11 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
 
     # Page de rapport : contenu généré (formulaire), ou recalculé dans la langue de sortie du PDF.
     if contenu_rapport := sc.rapports_sortie.get(page.id) or page.contenu:
-        out.append(_rapport(contenu_rapport, c))
+        out.append(_rapport(contenu_rapport, c, page.projet.langue_sortie))
 
     # Page de garde : titre, champs du projet et logo, mis en page par le formulaire du standard.
     if page.type == "garde" and sc.gardes.get(page.id):
-        out.append(_garde(sc.gardes[page.id], c))
+        out.append(_garde(sc.gardes[page.id], c, page.projet.langue_sortie))
 
     # Dessin libre (graphique), sur toute page.
     for o in page.objets:
@@ -706,7 +706,7 @@ def _fleches(sommets: list[tuple[float, float]], fleches: str, trait: float) -> 
     return "".join(morceaux)
 
 
-def _garde(contenu: dict, c) -> str:
+def _garde(contenu: dict, c, langue: str = "fr") -> str:
     """Page de garde (Deckblatt d'EPLAN) : pas de grille ni de schéma, le titre du projet et les champs du
     formulaire au milieu de la page, le logo du standard en haut à droite."""
     from tableau.db.depot_rapports import MARGE_INTERIEURE
@@ -727,7 +727,7 @@ def _garde(contenu: dict, c) -> str:
     out.append(f'<line x1="{x0:g}" y1="{y + t:g}" x2="{x1:g}" y2="{y + t:g}"/>')
     y += t * 3
     for libelle, valeur in contenu["champs"]:
-        out.append(_texte(x0, y, f"{libelle} :", "lib", font_size=f"{t * 1.2:g}"))
+        out.append(_texte(x0, y, f"{libelle}{deux_points(langue).rstrip()}", "lib", font_size=f"{t * 1.2:g}"))
         out.append(_texte_propriete(x0 + 60, y, valeur, "val", taille=t * 1.2, font_size=f"{t * 1.2:g}"))
         y += hl * 1.4
     out.append("</g>")
@@ -754,7 +754,7 @@ def _dessin_rapport(svg: str, x: float, y: float, largeur: float, hauteur: float
             f'preserveAspectRatio="xMidYMid meet">{svg[debut:fin]}</svg>')
 
 
-def _rapport(contenu: dict, c) -> str:
+def _rapport(contenu: dict, c, langue: str = "fr") -> str:
     """Page de rapport : titre, en-tête (libellé : valeur), tableau à colonnes de largeurs relatives."""
     from tableau.db.depot_rapports import HAUTEUR_TITRE, MARGE_INTERIEURE
 
@@ -766,7 +766,7 @@ def _rapport(contenu: dict, c) -> str:
     out = ['<g class="rapport" data-type="rapport">', _texte(x0, y + 5, titre, "titre", font_size=f"{t * 1.6:g}")]
     y += HAUTEUR_TITRE
     for libelle, valeur in contenu["entete"]:
-        out.append(_texte(x0, y + hl * 0.7, f"{libelle} :", "lib", font_size=f"{t:g}"))
+        out.append(_texte(x0, y + hl * 0.7, f"{libelle}{deux_points(langue).rstrip()}", "lib", font_size=f"{t:g}"))
         out.append(_texte_propriete(x0 + 40, y + hl * 0.7, valeur, "val", taille=t, font_size=f"{t:g}"))
         y += hl
     if contenu["entete"]:
@@ -1428,7 +1428,7 @@ def _texte_echelle(page: Page) -> str:
 def _implantation(page: Page, c, editeur: bool) -> str:
     """Vue de face à l'échelle : coordonnées réelles (mm) dans un groupe mis à l'échelle ; traits et textes
     restent à leur taille papier (multipliés par l'échelle)."""
-    from tableau.db.depot_implantation import NOMS, NOMS_VUE, echelle, mode_legende, numeros_legende, repere_place, vue
+    from tableau.db.depot_implantation import NOMS, echelle, mode_legende, numeros_legende, repere_place, vue
 
     e = echelle(page)
     ox, oy = c.x0, c.y0
@@ -1437,7 +1437,7 @@ def _implantation(page: Page, c, editeur: bool) -> str:
     out = [f'<g class="impl" data-echelle="{e:g}" data-origine-x="{ox:g}" data-origine-y="{oy:g}" '
            f'transform="translate({ox:g} {oy:g}) scale({1 / e:g})"' + (f' data-vue="{v}"' if v != "face" else "") + ">"]
     if v != "face":  # vue de porte ou de côté : nommée en haut à gauche de la zone de dessin
-        out.append(_texte(0, -1.5 * e, f"Vue : {NOMS_VUE[v]}", "irep", font_size=f"{3 * e:g}"))
+        out.append(_texte(0, -1.5 * e, traduit(msg("implantation.titre_vue", vue=msg(f"implantation.nom_vue.{v}")), page.projet.langue_sortie), "irep", font_size=f"{3 * e:g}"))
     ordre = {"armoire": 0, "porte": 1, "plaque": 2, "plage": 2.5, "zone_interdite": 3, "decoupe": 4, "goulotte": 5, "rail": 6, "chemin": 7,
              "entree_cable": 8, "passage": 9}
     if any(o.type == "zone_interdite" for o in page.objets_implantation) or any(_a_zones(q) for q in page.placements_implantation):

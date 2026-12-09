@@ -225,14 +225,14 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
     langue = projet.langue_sortie
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
-    colonnes = [{"entete": col.entete, "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
+    colonnes = [{"entete": _dans_la_langue(col.entete, langue, defaut), "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
                 for col in f.colonnes]
     contenus = []
     for groupe, lignes, reperes in groupes:
         cg = {**ctx, "groupe": groupe}
         titre = cellule(_valeur(f.titre, None, cg, f"{f.code}, titre")) if f.titre else (
             f"{libelle} {groupe}" if groupe else libelle)
-        entete = [[ch.libelle, cellule(_valeur(ch.valeur, ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))] for ch in f.entete]
+        entete = [[_dans_la_langue(ch.libelle, langue, defaut), cellule(_valeur(ch.valeur, ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))] for ch in f.entete]
         morceaux = [(lignes[k:k + par_page], reperes[k:k + par_page]) for k in range(0, len(lignes), par_page)]
         if f.dessin and (svg := _dessin(session, f.dessin, premiers.get(groupe), langue)):
             contenus.append({"formulaire": f.code, "titre": titre, "groupe": groupe, "entete": entete, "colonnes": colonnes,
@@ -283,9 +283,15 @@ def calculer_garde(session: Session, page: Page) -> dict[str, Any] | None:
     defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
     libelle = f.libelle.get(langue) or f.libelle.get(defaut) or f.code
     titre = cellule(_valeur(f.titre, None, ctx, f"{f.code}, titre")) if f.titre else libelle
-    champs = [[ch.libelle, cellule(_valeur(ch.valeur, ch.texte, ctx, f"{f.code}, champ {ch.libelle!r}"))] for ch in f.entete]
+    champs = [[_dans_la_langue(ch.libelle, langue, defaut), cellule(_valeur(ch.valeur, ch.texte, ctx, f"{f.code}, champ {ch.libelle!r}"))] for ch in f.entete]
     return {"formulaire": f.code, "titre": titre, "champs": champs, "logo": f.logo,
             "hauteur_ligne": f.hauteur_ligne, "taille_texte": f.taille_texte}
+
+
+def _dans_la_langue(texte: str | dict[str, str], langue: str, defaut: str) -> str:
+    """Texte d'un formulaire (en-tête de colonne, libellé d'un champ) : tel quel, ou dans la langue de sortie s'il est
+    donné par langue (à défaut la langue par défaut du standard, puis la première)."""
+    return texte if isinstance(texte, str) else dans_les_langues(texte, langue, defaut)
 
 
 def generer(session: Session, rapport: Rapport) -> list[Page]:

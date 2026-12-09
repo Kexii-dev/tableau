@@ -96,7 +96,8 @@ def test_liste_de_liaisons_dans_la_langue(session, langue, attendu):
     session.flush()
     r = ajouter_rapport(session, projet, "liste-liaisons", "R1", structure="=A1&RAP")
     pages = generer(session, r)
-    k = [c["entete"] for c in pages[0].contenu["colonnes"]].index("Section")
+    k = [c["entete"] for c in pages[0].contenu["colonnes"]].index(
+        {"fr": "Section", "de": "Querschnitt", "en": "Cross-section"}[langue])  # en-tête dans la langue (recette n° 7)
     sections = {ligne[k] for p in pages for ligne in p.contenu["lignes"]} - {""}
     assert attendu in sections and not {s for s in sections if ("." if attendu == "2,5" else ",") in s}
 

@@ -58,6 +58,28 @@ def test_export_csv(session):
     assert [x[2] for x in lignes[1:]] == ["Pompe A2", "pompe A10", "pompe B2"]
     assert lignes[1][3] and lignes[1][4] == ""
     assert en_csv(r.resultats).startswith("﻿Objet;Propriété;Valeur;Page;")
+    # recette n° 7 : la colonne « Propriété » porte le nom lisible de la liste, pas la clé interne
+    assert {x[1] for x in lignes[1:]} == {"Text"}
+
+
+def test_nom_lisible_des_champs():
+    from tableau.db.recherche import libelle_champ
+
+    assert libelle_champ("libelle.fr") == "Texte (fr)"
+    assert libelle_champ("identifiant", "de") == "BMK"
+    assert libelle_champ("proprietes.tension", "en") == "Property (tension)"
+    assert libelle_champ("mnemonique", "en") == "Symbolic address"
+    assert libelle_champ("inconnu.x") == "inconnu.x"
+
+
+def test_noms_des_champs_comme_l_editeur(registre):  # noqa: F811
+    from tableau.constats import catalogue
+
+    for langue in ("fr", "de", "en"):
+        js = {k.removeprefix("rch_"): v for k, v in registre["T"][langue].items() if k.startswith("rch_")}
+        serveur = {k.removeprefix("recherche.champ."): v for k, v in catalogue(langue).items()
+                   if k.startswith("recherche.champ.")}
+        assert js == serveur, langue
 
 
 def test_api_tri_et_csv(base):  # noqa: F811

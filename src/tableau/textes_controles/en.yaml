@@ -292,6 +292,7 @@ implantation.nom_vue.droite: "right side"
 implantation.nom_vue.face: "front"
 implantation.nom_vue.gauche: "left side"
 implantation.nom_vue.porte: "door"
+implantation.titre_vue: 'View: {vue}'
 implantation.non_place: "not placed in the layout"
 implantation.non_place.articles: "part not placed: {n} of {total} in the layout: {liste}"
 implantation.non_place.fonctions: "{n} of {total} not placed in the layout: {liste}"
@@ -2848,6 +2849,17 @@ recherche.csv.champ: 'Property'
 recherche.csv.valeur: 'Value'
 recherche.csv.page: 'Page'
 recherche.csv.raison: 'Not modifiable'
+recherche.champ.identifiant: 'Device tag'
+recherche.champ.libelle: 'Text'
+recherche.champ.proprietes: 'Property'
+recherche.champ.contenu: 'Text'
+recherche.champ.textes: 'Text'
+recherche.champ.numero: 'Connection number'
+recherche.champ.nom: 'Name'
+recherche.champ.cle: 'Interruption point'
+recherche.champ.adresse: 'Address'
+recherche.champ.mnemonique: 'Symbolic address'
+recherche.champ.description: 'Revision description'
 refus.commentaires.texte: "comment text: {n} characters at most"
 refus.commentaires.texte_vide: "comment without text: enter a text"
 refus.commentaires.statut: "unknown review state: {statut} ({liste})"
