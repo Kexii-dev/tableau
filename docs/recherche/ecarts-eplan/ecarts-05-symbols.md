@@ -2,7 +2,7 @@
 
 D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test ni serveur lancé).
 
-Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothèque du profil (`Symbole` dans `src/tableau/bibliotheque/schema.py` : code, définition, nom multilingue, SVG, grille, représentation, variantes A à H, dessins par variante, point de transformation, image des contacts, ports), contrôlée par `tableau biblio verifier` et chargée en base. Il n'y a **pas d'éditeur de symboles** : on écrit le SVG et les ports à la main (ou on part d'un symbole QElectroTech, `origine: qelectrotech`). Toutes les lignes de l'éditeur de symboles et du changement de norme sont donc ❌. Le second écart notable est la pose **symbole d'abord** (cf. ecarts-04, E-04-001).
+Remarque de fond : dans tableau un symbole est une entrée YAML de la bibliothèque du profil (`Symbole` dans `src/tableau/bibliotheque/schema.py` : code, définition, nom multilingue, SVG, grille, représentation, variantes A à H, dessins par variante, point de transformation, image des contacts, ports), contrôlée par `tableau biblio verifier` et chargée en base. Depuis le lot B5 (2026-12-09), l'**éditeur de symboles** (éditeur › Outils) dessine le symbole, ses ports et ses dessins par variante, et écrit dans `bibliotheque/symboles/editeur.yaml` du profil ; on peut toujours écrire le SVG et les ports à la main (ou partir d'un symbole QElectroTech, `origine: qelectrotech`). Les lignes du changement de norme restent ❌. Le second écart notable est la pose **symbole d'abord** (cf. ecarts-04, E-04-001).
 
 ## Comptes
 
