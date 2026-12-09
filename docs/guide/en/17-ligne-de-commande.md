@@ -122,6 +122,7 @@ option are in `--help`.
 | `implantation serrer`, `dimensions` | line up without gaps on a rail; update the part dimensions of placements |
 | `implantation zone` | scope of a restricted area: drilling, placement (locked area) or both |
 | `implantation legende` | enclosure legend of a mounting panel: item numbers, window or page legend |
+| `implantation poids` | total weight of each enclosure (placed parts, enclosure, mounting panel, profiles in proportion to their length) |
 | `implantation thermique` | thermal design: power dissipation, temperature rise and cooling need of each enclosure |
 | `implantation accessoires`, `accessoire` | suggested rail accessories; end stop, end plate, separator |
 | `implantation router` | route the wires through the wire ducts: lengths, paths |

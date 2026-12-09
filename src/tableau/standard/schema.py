@@ -555,6 +555,22 @@ class GabaritNC(Modele):
         return self
 
 
+class DxfUsinage(Modele):
+    """Trous et taraudages du DXF d'une machine au format `dxf` (onglets « Bohrungen » et « Gewinde » de l'export NC
+    DXF d'EPLAN) : la machine lit la position au centre du cercle et, selon le cas, le diamètre dans un texte posé à
+    ce centre. Repère au centre et texte sont sur le calque de l'usinage (TROUS, TARAUDAGES)."""
+
+    centres: bool = False
+    """Point (entité POINT) au centre de chaque trou et taraudage."""
+    textes: bool = False
+    """Texte du diamètre (`prefixe` + diamètre en mm) au centre de chaque trou et taraudage."""
+    prefixe: str = Field(default="D", max_length=10)
+    hauteur_texte: float = Field(default=2.5, gt=0)
+    taraudage: Literal["nominal", "noyau"] = "nominal"
+    """Diamètre d'un taraudage (cercle et texte) : nominal (M5 → 5) ou trou de noyau (DIN 13-1 : nominal − pas,
+    pas gros ISO sauf pas fin écrit `M6x0,75` ; M5 → 4,2)."""
+
+
 class MachineUsinage(Modele):
     """Machine d'usinage et son post-processeur (Pro Panel, suite : formats machine), comme une machine NC configurée
     d'EPLAN : le **format** du fichier qu'elle lit, l'**origine** et l'**orientation** de la pièce sur la machine,
@@ -595,6 +611,8 @@ class MachineUsinage(Modele):
     outils: list[OutilMachine] = []
     exceptions: list[ExceptionPercage] = []
     gabarit: GabaritNC | None = None
+    dxf: DxfUsinage = DxfUsinage()
+    """Format `dxf` : repère au centre et texte du diamètre des trous et taraudages, diamètre des taraudages."""
     fichier: str = "{projet}{lieu}-{piece}"
     """Nom du fichier d'une pièce (sans extension), comme « Dateinamen erzeugen » d'EPLAN : champs `{projet}`,
     `{lieu}`, `{piece}`, `{type_piece}`, `{machine}`, `{nombre}` (numéro d'ordre)."""

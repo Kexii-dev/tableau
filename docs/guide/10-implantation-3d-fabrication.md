@@ -225,6 +225,19 @@ Les réglages thermiques de l'armoire suivent dans les macros et comptent dans l
 En ligne de commande : `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
 (`--appareil=-G1=0.5` pour le facteur d'un appareil).
 
+## Poids des armoires
+
+Comme le poids total d'EPLAN Pro Panel, tableau additionne le **poids** (attribut `poids` de l'article, en kg ou en g ;
+l'import des catalogues EPLAN le remplit depuis `P_ARTICLE_WEIGHT`) de ce qui est monté dans chaque armoire (lieu de
+montage) : les appareils **placés** (avec la quantité de l'article), l'armoire elle-même, la plaque, les rails et les
+goulottes **au prorata de leur longueur** (un rail de 300 mm pris dans une barre de 2 m de 0,6 kg pèse 0,09 kg) et les
+accessoires de rail. Les articles sans poids sont listés : le total est alors incomplet. Les fils et les câbles ne sont
+pas comptés.
+
+**Projet › Poids des armoires…** montre le total de chaque armoire ; clic droit sur l'armoire › **Poids de
+l'armoire…** donne aussi le détail des articles comptés. Les rapports ont la collection `poids` (une ligne par armoire).
+En ligne de commande : `tableau implantation poids PROFIL PROJET --detail`.
+
 ## Vue 3D
 
 **Affichage › Vue 3D de l'armoire** ouvre l'armoire en 3D : glisser pour tourner, clic droit ou <kbd>Maj</kbd> +
@@ -249,6 +262,9 @@ chaque pièce (plaque, porte, côtés), cotés depuis le coin bas gauche. On en 
   page par pièce) ;
 - les fichiers de la machine choisie, dans son repère : G-code ISO, DXF NC, CSV, ou un gabarit de lignes réglable dans
   le standard. Les formats propres de Rittal Perforex et de Steinhauer ne sont pas écrits ; leur logiciel relit le DXF.
+  Pour une machine DXF, le standard règle les trous et taraudages comme les onglets « Bohrungen » et « Gewinde »
+  d'EPLAN (`dxf` de la machine) : point au centre, texte du diamètre avec un préfixe (`D5.5`), taraudage écrit à son
+  trou de noyau (M5 → 4,2 mm) ou à son diamètre nominal.
 
 Les fixations d'un rail ou d'une goulotte se répartissent régulièrement entre la première et la dernière, posées à
 `bout` des extrémités, le `pas` du gabarit étant l'écart maximal (goulotte de 400 mm : 30, 200, 370) ;

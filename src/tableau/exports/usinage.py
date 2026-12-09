@@ -6,8 +6,11 @@ Panel : plan de perçage, DXF par pièce, CSV générique. Les usinages viennent
   l'éditeur et que la CLI écrit (`--svg`).
 - **DXF** d'une pièce (R2000, mm, origine au coin bas gauche, y vers le haut) : calque `CONTOUR` (rectangle de la
   pièce), `TROUS` (cercles), `TARAUDAGES` (cercle du diamètre nominal), `DECOUPES` (cercles ; rectangles, coins
-  arrondis compris ; contours libres en LWPOLYLINE fermée) ; rien d'autre (ni texte, ni cote, ni zone interdite) (ni texte ni cote) : c'est le fichier qu'une machine ou une FAO relit, comme
-  l'export DXF des données NC d'EPLAN. Toutes les pièces d'un lieu : une archive zip.
+  arrondis compris ; contours libres en LWPOLYLINE fermée) ; rien d'autre (ni texte, ni cote, ni zone interdite) :
+  c'est le fichier qu'une machine ou une FAO relit, comme l'export DXF des données NC d'EPLAN. Toutes les pièces d'un
+  lieu : une archive zip. Pour une **machine** au format `dxf`, ses réglages `dxf` (onglets « Bohrungen » et
+  « Gewinde » d'EPLAN) ajoutent un point au centre et le texte du diamètre (préfixe + mm) des trous et taraudages, et
+  écrivent un taraudage à son trou de noyau (DIN 13-1) plutôt qu'au nominal.
 - **CSV** générique (séparateur `;`, point décimal, UTF-8, une ligne par usinage) : `lieu`, `piece`, `numero`, `type`,
   `x`, `y` (centre), `diametre`, `largeur`, `hauteur`, `rayon`, `filetage`, `profondeur` (vide : débouchant),
   `source`, `sommets` (contour libre : `x y` de chaque sommet, séparés par `|`, dans l'ordre du contour ; `largeur`
@@ -106,7 +109,19 @@ def _rectangle(msp, x0: float, y0: float, x1: float, y1: float, rayon: float | N
     msp.add_lwpolyline(pts, format="xyb", close=True, dxfattribs={"layer": calque})
 
 
-def piece_en_dxf(u: Usinages, pc: Piece):
+def _diametre_dxf(x, reglages) -> float:
+    """Diamètre écrit d'un trou ou d'un taraudage : celui de l'usinage, ou le trou de noyau d'un taraudage."""
+    if x.type == "taraudage" and reglages is not None and reglages.taraudage == "noyau" and x.filetage:
+        from tableau.exports.machines import diametre_noyau
+
+        if (d := diametre_noyau(x.filetage)) is not None:
+            return d
+    return x.diametre or 0
+
+
+def piece_en_dxf(u: Usinages, pc: Piece, reglages=None):
+    """DXF d'une pièce ; `reglages` (`DxfUsinage` d'une machine) : repère au centre et texte du diamètre des trous et
+    taraudages, taraudage au diamètre nominal ou au trou de noyau."""
     from tableau.exports.dxf import VERSION_DXF, _cadrer, _outil
 
     ezdxf = _outil()
@@ -131,17 +146,30 @@ def piece_en_dxf(u: Usinages, pc: Piece):
         if x.points:  # contour libre : polyligne fermée
             msp.add_lwpolyline(x.points, close=True, dxfattribs={"layer": calque})
         elif x.rond:
-            msp.add_circle((x.x, x.y), (x.diametre or 0) / 2, dxfattribs={"layer": calque})
+            d = _diametre_dxf(x, reglages)
+            msp.add_circle((x.x, x.y), d / 2, dxfattribs={"layer": calque})
+            if reglages is not None and x.type in ("trou", "taraudage"):
+                if reglages.centres:
+                    msp.add_point((x.x, x.y), dxfattribs={"layer": calque})
+                if reglages.textes:
+                    t = msp.add_text(f"{reglages.prefixe}{d:g}", height=reglages.hauteur_texte, dxfattribs={"layer": calque})
+                    t.set_placement((x.x, x.y), align=_centre_milieu())
         else:
             x0, y0, x1, y1 = x.boite
             _rectangle(msp, x0, y0, x1, y1, x.rayon, calque)
     return doc
 
 
-def exporter_dxf(u: Usinages, piece: str) -> bytes:
+def _centre_milieu():
+    from ezdxf.enums import TextEntityAlignment
+
+    return TextEntityAlignment.MIDDLE_CENTER
+
+
+def exporter_dxf(u: Usinages, piece: str, reglages=None) -> bytes:
     from tableau.exports.dxf import _octets
 
-    return _octets(piece_en_dxf(u, u.piece(piece)))
+    return _octets(piece_en_dxf(u, u.piece(piece), reglages))
 
 
 def exporter_zip(u: Usinages) -> bytes:

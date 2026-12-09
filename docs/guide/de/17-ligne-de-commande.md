@@ -122,6 +122,7 @@ Optionen stehen in `--help`.
 | `implantation serrer`, `dimensions` | lückenlos auf einer Tragschiene aufreihen; Artikelabmessungen der Platzierungen aktualisieren |
 | `implantation zone` | Geltungsbereich einer Sperrfläche: Bohrung, Platzierung (gesperrter Bereich) oder beides |
 | `implantation legende` | Schaltschranklegende einer Montageplatte: Positionsnummern, Fenster- oder Seitenlegende |
+| `implantation poids` | Gesamtgewicht jedes Schaltschranks (platzierte Artikel, Gehäuse, Montageplatte, Profile anteilig nach Länge) |
 | `implantation thermique` | Thermische Auslegung: Verlustleistung, Erwärmung und Kühlbedarf jedes Schaltschranks |
 | `implantation accessoires`, `accessoire` | vorgeschlagenes Tragschienenzubehör; Endhalter, Abschlussplatte, Trennplatte |
 | `implantation router` | die Drähte in den Kabelkanälen routen: Längen, Wege |

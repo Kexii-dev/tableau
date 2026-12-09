@@ -242,6 +242,19 @@ Schaltschranks werden in Makros übernommen und zählen in den Revisionen.
 In der Kommandozeile: `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
 (`--appareil=-G1=0.5` für den Faktor eines Betriebsmittels).
 
+## Gewicht der Schaltschränke {#poids-des-armoires}
+
+Wie das Gesamtgewicht von EPLAN Pro Panel addiert tableau das **Gewicht** (Artikelattribut `poids`, in kg oder g; der
+Import der EPLAN-Kataloge füllt es aus `P_ARTICLE_WEIGHT`) dessen, was in jedem Schaltschrank (Einbauort) montiert
+ist: die **platzierten** Betriebsmittel (mit der Menge des Artikels), das Gehäuse selbst, die Montageplatte, die
+Tragschienen und Verdrahtungskanäle **anteilig nach ihrer Länge** (eine Tragschiene von 300 mm aus einer Stange von
+2 m mit 0,6 kg wiegt 0,09 kg) und das Tragschienenzubehör. Artikel ohne Gewicht werden aufgelistet: die Summe ist
+dann unvollständig. Drähte und Kabel werden nicht gezählt.
+
+**Projekt › Gewicht der Schaltschränke…** zeigt die Summe jedes Schaltschranks; Rechtsklick auf das Gehäuse ›
+**Gewicht des Schaltschranks…** zeigt zusätzlich die gezählten Artikel. Die Berichte haben die Sammlung `poids` (eine
+Zeile je Schaltschrank). In der Kommandozeile: `tableau implantation poids PROFIL PROJET --detail`.
+
 ## 3D-Ansicht {#vue-3d}
 
 **Ansicht › 3D-Ansicht des Schaltschranks** öffnet den Schaltschrank in 3D: Ziehen dreht, Rechtsklick oder
@@ -268,7 +281,9 @@ Ausgegeben werden:
   Befehlszeile `--pdf DATEI` (eine Seite pro Bauteil);
 - die Dateien der gewählten Maschine, in ihrem Koordinatensystem: ISO-G-Code, NC-DXF, CSV oder eine im Standard
   einstellbare Zeilenvorlage. Die eigenen Formate von Rittal Perforex und Steinhauer werden nicht geschrieben; deren
-  Software liest das DXF ein.
+  Software liest das DXF ein. Für eine DXF-Maschine stellt der Standard Bohrungen und Gewinde wie die Registerkarten
+  «Bohrungen» und «Gewinde» von EPLAN ein (`dxf` der Maschine): Punkt im Mittelpunkt, Durchmessertext mit Präfix
+  (`D5.5`), Gewinde mit Kernloch (M5 → 4,2 mm) oder Nenndurchmesser.
 
 Die Befestigungen einer Tragschiene oder eines Kabelkanals werden gleichmässig zwischen der ersten und der letzten
 verteilt, die im Abstand `bout` von den Enden sitzen; der `pas` der Vorlage ist der grösste Abstand (Kabelkanal von

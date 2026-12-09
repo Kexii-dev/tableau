@@ -335,6 +335,10 @@ const T = {
     zone_interdite: "Zone interdite", aide_zone_interdite: "Cliquer le coin haut gauche de la zone interdite au perçage",
     taille_zone: "Largeur × hauteur de la zone interdite (mm) :",
     portee_zone: "Interdit :", portee_percage: "le perçage (usinages)", portee_placement: "le placement d'appareils (zone verrouillée)",
+    a_poids_armoires: "Poids des armoires…", a_poids_armoire: "Poids de l'armoire…", poids_titre: "Poids des armoires",
+    poids_aide: "Somme de l'attribut poids des articles : appareils placés, armoire, plaque, profilés (au prorata de leur longueur) et accessoires de rail. Fils et câbles non comptés.",
+    pd_champ: "{l} : armoire {a} : {p} kg", pd_parts: "Appareils {ap} kg ; armoire, plaque et profilés {o} kg",
+    pd_sans_valeur: "Sans poids : {l}", pd_ligne: "  {r} : {p} kg",
     a_bilan_thermique: "Conception thermique…", a_thermique_armoire: "Conception thermique…", a_simultaneite: "Facteur de simultanéité…",
     thermique_titre: "Conception thermique", thermique_armoire_titre: "Conception thermique {a}",
     thermique_aide: "Puissance dissipée des appareils placés (attribut P_dissipee de l'article × facteur de simultanéité) et échauffement de l'armoire (IEC/TR 60890, tôle d'acier). Valeurs indicatives.",
@@ -1090,6 +1094,10 @@ const T = {
     zone_interdite: "Sperrfläche", aide_zone_interdite: "Linke obere Ecke der Sperrfläche (keine Bearbeitung) klicken",
     taille_zone: "Breite × Höhe der Sperrfläche (mm):",
     portee_zone: "Gesperrt:", portee_percage: "Bohrung (Bearbeitung)", portee_placement: "Platzierung von Betriebsmitteln (gesperrter Bereich)",
+    a_poids_armoires: "Gewicht der Schaltschränke…", a_poids_armoire: "Gewicht des Schaltschranks…", poids_titre: "Gewicht der Schaltschränke",
+    poids_aide: "Summe des Attributs poids der Artikel: platzierte Betriebsmittel, Schaltschrank, Montageplatte, Profile (anteilig nach Länge) und Tragschienenzubehör. Drähte und Kabel nicht gezählt.",
+    pd_champ: "{l}: Schaltschrank {a}: {p} kg", pd_parts: "Betriebsmittel {ap} kg; Schaltschrank, Montageplatte und Profile {o} kg",
+    pd_sans_valeur: "Ohne Gewicht: {l}", pd_ligne: "  {r}: {p} kg",
     a_bilan_thermique: "Thermische Auslegung…", a_thermique_armoire: "Thermische Auslegung…", a_simultaneite: "Gleichzeitigkeitsfaktor…",
     thermique_titre: "Thermische Auslegung", thermique_armoire_titre: "Thermische Auslegung {a}",
     thermique_aide: "Verlustleistung der platzierten Betriebsmittel (Attribut P_dissipee des Artikels × Gleichzeitigkeitsfaktor) und Erwärmung des Schaltschranks (IEC/TR 60890, Stahlblech). Richtwerte.",
@@ -1846,6 +1854,10 @@ const T = {
     zone_interdite: "Restricted area", aide_zone_interdite: "Click the top left corner of the area where drilling is forbidden",
     taille_zone: "Width × height of the restricted area (mm):",
     portee_zone: "Forbidden:", portee_percage: "drilling (machining)", portee_placement: "placing devices (locked area)",
+    a_poids_armoires: "Enclosure weights…", a_poids_armoire: "Enclosure weight…", poids_titre: "Enclosure weights",
+    poids_aide: "Sum of the poids attribute of the parts: placed devices, enclosure, mounting panel, profiles (in proportion to their length) and rail accessories. Wires and cables not counted.",
+    pd_champ: "{l}: enclosure {a}: {p} kg", pd_parts: "Devices {ap} kg; enclosure, mounting panel and profiles {o} kg",
+    pd_sans_valeur: "Without weight: {l}", pd_ligne: "  {r}: {p} kg",
     a_bilan_thermique: "Thermal design…", a_thermique_armoire: "Thermal design…", a_simultaneite: "Simultaneity factor…",
     thermique_titre: "Thermal design", thermique_armoire_titre: "Thermal design {a}",
     thermique_aide: "Power dissipation of the placed devices (part attribute P_dissipee × simultaneity factor) and temperature rise of the enclosure (IEC/TR 60890, sheet steel). Reference values.",
@@ -2576,6 +2588,8 @@ const ACTIONS = {
   supprimer_cables_auto: { cle: "a_supprimer_cables_auto", ecriture: true, ...SANS_PROJET, faire: () => supprimerCablesAuto() },
   router_fils: { cle: "router", ecriture: true, icone: "router_fils", ...IMPLANTATION, faire: () => routerFils() },
   bilan_thermique: { cle: "a_bilan_thermique", ...SANS_PROJET, faire: () => conceptionThermique() },
+  // Poids total des armoires (« Gesamtgewicht » d'EPLAN Pro Panel) : lecture seule.
+  poids_armoires: { cle: "a_poids_armoires", ...SANS_PROJET, faire: () => poidsArmoires() },
   proprietes_projet: { cle: "a_proprietes_projet", ...SANS_PROJET, faire: () => proprietesProjet() },
   // Statistiques du projet (onglet « Statistik » des propriétés du projet d'EPLAN) : lecture seule.
   statistiques_projet: { cle: "a_statistiques_projet", ...SANS_PROJET, faire: () => statistiquesProjet() },
@@ -2720,6 +2734,8 @@ const ACTIONS = {
   // Conception thermique (Pro Panel) : réglages du champ portés par l'armoire, facteur de simultanéité d'un appareil.
   thermique_armoire: ctx("a_thermique_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && o.objet === "armoire",
                                                   faire: (o) => conceptionThermique(o.id) }),
+  poids_armoire: ctx("a_poids_armoire", { visible: (o) => o?.type === "objet_implantation" && o.objet === "armoire",
+                                          faire: (o) => poidsArmoires(o.id) }),
   simultaneite_appareil: ctx("a_simultaneite", { ecriture: true, visible: (o) => !!appareilImplantation(o),
                                                  faire: (o) => reglerSimultaneite(appareilImplantation(o)) }),
   legende_armoire: ctx("a_legende_armoire", { ecriture: "page", visible: (o) => o?.type === "objet_implantation" && ["plaque", "porte"].includes(o.objet),
@@ -2930,7 +2946,7 @@ const MENUS = [
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "numeroter_positions", "|", "generer_cables", "supprimer_cables_auto", "|",
-    "router_fils", "bilan_thermique", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
+    "router_fils", "bilan_thermique", "poids_armoires", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
     "proprietes_projet", "statistiques_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
@@ -2975,7 +2991,7 @@ const MENUS_CONTEXTUELS = {
   // Implantation
   implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "simultaneite_appareil",
                        "maj_dimensions", "vue_3d", "|", "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
-  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
+  objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "poids_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
@@ -12351,6 +12367,24 @@ async function conceptionThermique(armoire = null) {
   const z = (x) => (x === "" ? null : nombre(x));
   await ecrire(`/objets_implantation/${armoire}`, "PATCH", { thermique: { installation: v.installation, t_ext: z(v.t_ext),
                                                                           t_int_max: z(v.t_int_max), simultaneite: z(v.simultaneite) } });
+}
+
+/** Poids des armoires (« Gesamtgewicht » d'EPLAN Pro Panel, calculé) : toutes, ou celle de l'armoire `armoire` avec
+ *  le détail des articles comptés. */
+async function poidsArmoires(armoire = null) {
+  if (!etat.projet) return;
+  const r = await api(`/projets/${etat.projet}/poids`);
+  const champs = armoire ? r.champs.filter((b) => b.armoire_id === armoire) : r.champs;
+  const n = (v) => nombreSaisi(v);
+  const texte = (b) => {
+    const l = [t("pd_champ", { l: b.lieu || "—", a: b.armoire || "—", p: n(b.poids) }),
+               t("pd_parts", { ap: n(b.poids_appareils), o: n(b.poids_objets) })];
+    if (b.sans_valeur.length) l.push(t("pd_sans_valeur", { l: b.sans_valeur.join(", ") }));
+    if (armoire) for (const x of [...b.objets, ...b.appareils]) l.push(t("pd_ligne", { r: x.designation || x.repere, p: n(x.poids) }));
+    return l.join("\n");
+  };
+  await saisir({ titre: t("poids_titre"), annuler: null, ok: t("fermer"),
+                 texte: [t("poids_aide"), ...(champs.length ? champs.map(texte) : [t("th_aucun")])].join("\n\n") });
 }
 
 /** Appareil visé par un menu contextuel d'implantation (appareil placé sur la page, ou ligne du navigateur). */

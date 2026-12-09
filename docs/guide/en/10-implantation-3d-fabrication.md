@@ -219,6 +219,18 @@ and count in revisions.
 On the command line: `tableau implantation thermique PROFIL PROJET --installation mural --t-ext 30 --detail`
 (`--appareil=-G1=0.5` for the factor of one device).
 
+## Enclosure weights {#poids-des-armoires}
+
+Like the total weight of EPLAN Pro Panel, tableau adds up the **weight** (part attribute `poids`, in kg or g; the
+import of EPLAN catalogues fills it from `P_ARTICLE_WEIGHT`) of what is mounted in each enclosure (mounting location):
+the **placed** devices (with the quantity of the part), the enclosure itself, the mounting panel, the rails and wire
+ducts **in proportion to their length** (a 300 mm rail cut from a 2 m bar of 0.6 kg weighs 0.09 kg) and the rail
+accessories. Parts without weight are listed: the total is then incomplete. Wires and cables are not counted.
+
+**Project › Enclosure weights…** shows the total of each enclosure; right-click the enclosure › **Enclosure
+weight…** also lists the counted parts. Reports have the `poids` collection (one row per enclosure). On the command
+line: `tableau implantation poids PROFIL PROJET --detail`.
+
 ## 3D view {#vue-3d}
 
 **View › 3D view of the enclosure** opens the enclosure in 3D: drag to rotate, right-click or <kbd>Shift</kbd> + drag
@@ -242,6 +254,9 @@ computed from the dimensions of the part). See [Creating and importing parts](19
   `--pdf FILE` (one page per part);
 - the files of the chosen machine, in its coordinate system: ISO G-code, NC DXF, CSV, or a line template set in the
   standard. The native formats of Rittal Perforex and Steinhauer are not written; their software reads the DXF.
+  For a DXF machine, the standard sets holes and threads like EPLAN's "Bohrungen" and "Gewinde" tabs (`dxf` of the
+  machine): a point at the centre, the diameter text with a prefix (`D5.5`), a thread written at its core hole
+  (M5 → 4.2 mm) or at its nominal diameter.
 
 The fixings of a rail or a wire duct are spread evenly between the first and the last, placed at `bout` from the
 ends, the `pas` of the template being the maximum spacing (400 mm wire duct: 30, 200, 370); `repartition: fixe` in

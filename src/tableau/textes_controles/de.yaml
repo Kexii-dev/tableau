@@ -3104,6 +3104,12 @@ aide.implantation.thermique.-t_int_max: "zulässige Innentemperatur (°C; leer: 
 aide.implantation.thermique.-simultaneite: "Gleichzeitigkeitsfaktor des Feldes (0 bis 1; leer: 1)"
 aide.implantation.thermique.-appareil: "eigener Gleichzeitigkeitsfaktor eines Betriebsmittels (leer nach =: der des Feldes)"
 aide.implantation.thermique.-detail: "eine Zeile je gezähltes Betriebsmittel"
+cli.implantation.poids.champ: '{lieu}: Schaltschrank {armoire}: {poids} kg (Betriebsmittel {appareils} kg, Schaltschrank, Montageplatte und Profile {objets} kg)'
+cli.implantation.poids.sans_valeur: '  ohne Gewicht (Artikelattribut poids): {liste}'
+cli.implantation.poids.ligne: '  {nom} {article} × {quantite}: {poids} kg'
+aide.implantation.poids: "Gesamtgewicht jedes Schaltschranks (platzierte Artikel, Schaltschrank, Montageplatte, Profile)"
+aide.implantation.poids.-lieu: "Einbauort (+S01): nur dieser wird gezeigt"
+aide.implantation.poids.-detail: "eine Zeile je gezählter Artikel"
 refus.import_appareils.entetes: 'Zeile der Feldnamen fehlt in der Datei'
 refus.import_appareils.openpyxl: 'Import einer Arbeitsmappe: das Extra `tableur` (openpyxl) installieren'
 refus.import_appareils.illisible: '{format}-Datei nicht lesbar'
