@@ -2699,6 +2699,8 @@ aide.rechercher.-mot_entier: "mot entier seulement"
 aide.rechercher.-categorie: "où chercher (répétable ; toutes par défaut) : repères, textes de fonction, propriétés, automate, dessin libre, numéros de liaison, potentiels, pages, révisions"
 aide.rechercher.-page: "page où chercher (=A1+S01/2 ou 2), répétable"
 aide.rechercher.-ids: "écrire l'id de chaque résultat (pour remplacer --resultat)"
+aide.rechercher.-tri: "ordre de la liste : lieu (ordre du projet, par défaut), nom, champ, valeur, page ; « - » devant pour l'ordre inverse (--tri=-valeur)"
+aide.rechercher.-csv: "écrire la liste en CSV (« ; » : objet, propriété, valeur, page, raison s'il n'est pas modifiable)"
 aide.remplacer: "remplacer un texte dans le projet, comme « Ersetzen » d'EPLAN (une opération annulable ; objets refusés listés)"
 aide.remplacer.-terme: "texte cherché ; jokers * (plusieurs caractères) et ? (un caractère), [*] littéral"
 aide.remplacer.-casse: "respecter la casse"
@@ -2831,6 +2833,12 @@ refus.textes.valeur: 'textes du symbole : {nom} attend {liste}'
 refus.recherche.terme: 'rechercher : le terme cherché est vide'
 refus.recherche.categories: 'rechercher : catégories inconnues {inconnues} (attendu : {liste})'
 refus.recherche.resultat: 'remplacer : résultat inconnu {id}'
+refus.recherche.tri: 'rechercher : ordre inconnu {tri} (attendu : {liste}, « - » devant pour l''ordre inverse)'
+recherche.csv.nom: 'Objet'
+recherche.csv.champ: 'Propriété'
+recherche.csv.valeur: 'Valeur'
+recherche.csv.page: 'Page'
+recherche.csv.raison: 'Non modifiable'
 refus.commentaires.texte: "texte de commentaire : {n} caractères au plus"
 refus.commentaires.texte_vide: "commentaire sans texte : saisir un texte"
 refus.commentaires.statut: "état de relecture inconnu : {statut} ({liste})"

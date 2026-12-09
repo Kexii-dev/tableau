@@ -2698,6 +2698,8 @@ aide.rechercher.-mot_entier: "nur ganze Wörter"
 aide.rechercher.-categorie: "wo gesucht wird (wiederholbar; standardmässig alle): Betriebsmittelkennzeichen, Funktionstexte, Eigenschaften, SPS, freie Grafik, Verbindungsnummern, Potenziale, Seiten, Revisionen"
 aide.rechercher.-page: "Seite, in der gesucht wird (=A1+S01/2 oder 2), wiederholbar"
 aide.rechercher.-ids: "ID jedes Ergebnisses ausgeben (für remplacer --resultat)"
+aide.rechercher.-tri: "Reihenfolge der Liste: lieu (Projektreihenfolge, Standard), nom, champ, valeur, page; « - » davor für umgekehrte Reihenfolge (--tri=-valeur)"
+aide.rechercher.-csv: "Liste als CSV ausgeben (« ; »: Objekt, Eigenschaft, Wert, Seite, Grund, wenn nicht änderbar)"
 aide.remplacer: "Text im Projekt ersetzen, wie «Ersetzen» in EPLAN (ein rückgängig machbarer Vorgang; abgelehnte Objekte aufgelistet)"
 aide.remplacer.-terme: "gesuchter Text; Platzhalter * (mehrere Zeichen) und ? (ein Zeichen), [*] wörtlich"
 aide.remplacer.-casse: "Gross-/Kleinschreibung beachten"
@@ -2830,6 +2832,12 @@ refus.textes.valeur: 'Symboltexte: {nom} erwartet {liste}'
 refus.recherche.terme: 'Suchen: der Suchbegriff ist leer'
 refus.recherche.categories: 'Suchen: unbekannte Kategorien {inconnues} (erwartet: {liste})'
 refus.recherche.resultat: 'Ersetzen: unbekanntes Ergebnis {id}'
+refus.recherche.tri: 'Suchen: unbekannte Sortierung {tri} (erwartet: {liste}, « - » davor für umgekehrte Reihenfolge)'
+recherche.csv.nom: 'Objekt'
+recherche.csv.champ: 'Eigenschaft'
+recherche.csv.valeur: 'Wert'
+recherche.csv.page: 'Seite'
+recherche.csv.raison: 'Nicht änderbar'
 refus.commentaires.texte: "Kommentartext: höchstens {n} Zeichen"
 refus.commentaires.texte_vide: "Kommentar ohne Text: einen Text eingeben"
 refus.commentaires.statut: "Unbekannter Status: {statut} ({liste})"

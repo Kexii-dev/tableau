@@ -59,6 +59,12 @@ Jede Zeile der Liste nennt das Objekt (BMK oder Seite), die Eigenschaft, den gef
 öffnet die Seite und wählt das Objekt aus. Ein grau dargestellter Wert lässt sich nicht ersetzen: eine abgeschlossene
 Revision oder die Beschreibung einer Auswertungsseite.
 
+„Sortieren nach“ ordnet die Liste nach Projektreihenfolge (Seiten der Reihe nach, Objekte von oben nach unten), nach
+Objekt, Eigenschaft, Wert oder Seite; „Umgekehrte Reihenfolge“ dreht sie um. Nummern folgen ihrem Wert (`-K2` vor
+`-K10`). **Bearbeiten › Suchergebnisse exportieren (CSV)** (oder die Schaltfläche der Registerkarte) lädt die Liste in
+dieser Reihenfolge herunter: Objekt, Eigenschaft, Wert, Seite und bei einem grauen Wert der Grund; die Datei öffnet
+sich in Excel. In der Befehlszeile: `tableau rechercher demo P1 pompe --tri valeur --csv > resultats.csv`.
+
 **Bearbeiten › Ersetzen…** (<kbd>Strg+H</kbd>, oder die Schaltfläche der Registerkarte) fragt nach dem Begriff und dem
 Ersatztext und ersetzt dann in den angekreuzten Ergebnissen oder in allen. Nur der gefundene Begriff ändert sich, in
 der Sprache, in der er gefunden wurde: Übersetzungen bleiben unverändert. Das ist ein einziger Vorgang:
@@ -82,7 +88,10 @@ Maus über eine Schaltfläche: Der Tooltip nennt ihren Namen und ihre Taste.
 Fünf Registerkarten:
 
 - **Projekt**: der Seitenbaum, gegliedert nach Strukturkennzeichen, die Schaltfläche «+ Neue Seite» und die Ansichten
-  des Projekts (Schaltschrankaufbau, Auswertungen).
+  des Projekts (Schaltschrankaufbau, Auswertungen). «Liste» zeigt die Seiten als Tabelle, wie die Listenansicht des
+  Seitennavigators von EPLAN: eine Zeile pro Seite (Seite, Beschreibung, Typ; Struktur, Nummer, Formular, Massstab
+  wählbar unter «Spalten»), mit Klick auf eine Spaltenüberschrift sortiert und filterbar; ein Klick öffnet die Seite,
+  der Rechtsklick ihr Menü. «Baum» kehrt zum Seitenbaum zurück; die Wahl bleibt gespeichert.
 - **Navigatoren**: die Betriebsmittel (als Baum oder als Liste), je nach Seite der Aufbaunavigator, dann die
   Navigatoren für Kabel, Stecker, Busse und Potenziale.
 - **Makros**: ein Makro aus dem Profil einfügen und die bereits eingefügten Makros verfolgen.

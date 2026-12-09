@@ -56,6 +56,12 @@ Chaque ligne de la liste donne l'objet (repère ou page), la propriété, la val
 page et sélectionne l'objet. Une valeur grisée ne peut pas être remplacée : une révision figée, ou la description
 d'une page de rapport.
 
+« Trier par » range la liste par ordre du projet (pages dans l'ordre, objets de haut en bas), par objet, par
+propriété, par valeur ou par page ; « Ordre inverse » la retourne. Les numéros se suivent par valeur (`-K2` avant
+`-K10`). **Édition › Exporter les résultats (CSV)** (ou le bouton de l'onglet) télécharge la liste dans cet ordre :
+objet, propriété, valeur, page et, pour une valeur grisée, la raison ; le fichier s'ouvre dans Excel. En ligne de
+commande : `tableau rechercher demo P1 pompe --tri valeur --csv > resultats.csv`.
+
 **Édition › Remplacer…** (<kbd>Ctrl+H</kbd>, ou le bouton de l'onglet) demande le terme et le texte de remplacement,
 puis remplace dans les résultats cochés ou dans tous. Seul le terme trouvé change, dans la langue où il a été trouvé :
 les traductions ne bougent pas. C'est une seule opération : <kbd>Ctrl+Z</kbd> défait tout le remplacement. Un objet
@@ -77,7 +83,10 @@ son nom et sa touche.
 Cinq onglets :
 
 - **Projet** : l'arborescence des pages, rangées par repère de structure, le bouton « + Nouvelle page » et les vues du
-  projet (implantation de l'armoire, rapports).
+  projet (implantation de l'armoire, rapports). « Liste » montre les pages en tableau, comme la vue liste du
+  navigateur de pages d'EPLAN : une ligne par page (page, description, type ; structure, numéro, formulaire, échelle au
+  choix dans « Colonnes »), triée d'un clic sur un en-tête et filtrée ; un clic ouvre la page, le clic droit donne son
+  menu. « Arbre » revient à l'arborescence ; le choix est retenu.
 - **Navigateurs** : les appareils (en arbre ou en liste), et selon la page le navigateur d'implantation, puis les
   navigateurs de câbles, de fiches, de bus et des potentiels.
 - **Macros** : insérer une macro du profil et suivre les macros déjà insérées.

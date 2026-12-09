@@ -290,6 +290,8 @@ const T = {
     proprietes_du_standard: "Propriétés du standard", position_bloc: "Place du bloc", position_droite: "à droite du symbole",
     position_gauche: "à gauche du symbole", position_haut: "au-dessus", position_bas: "au-dessous", alignement_bloc: "Alignement des lignes",
     a_rechercher_projet: "Rechercher dans le projet…", a_remplacer_projet: "Remplacer…", op_remplacer: "Remplacer", onglet_resultats: "Résultats",
+    a_exporter_resultats: "Exporter les résultats (CSV)", resultats_tri: "Trier par", re_tri_lieu: "Ordre du projet", re_tri_nom: "Objet",
+    re_tri_champ: "Propriété", re_tri_valeur: "Valeur", re_tri_page: "Page", re_tri_envers: "Ordre inverse", r_sans_resultats: "Lancez d'abord une recherche",
     titre_resultats: "Résultats de recherche", recherche_terme: "Rechercher", recherche_casse: "Respecter la casse", recherche_mot_entier: "Mot entier",
     recherche_page_seule: "Page ouverte seulement", recherche_categories: "Chercher dans", recherche_jokers: "Jokers : * plusieurs caractères, ? un caractère",
     a_chercher: "Chercher", recherche_bilan: "{n} résultat(s)", recherche_tronquee: "{n} résultats (liste tronquée)", recherche_choisis: "{n} choisi(s)",
@@ -1045,6 +1047,8 @@ const T = {
     proprietes_du_standard: "Eigenschaften aus dem Standard", position_bloc: "Position des Blocks", position_droite: "rechts vom Symbol",
     position_gauche: "links vom Symbol", position_haut: "oberhalb", position_bas: "unterhalb", alignement_bloc: "Ausrichtung der Zeilen",
     a_rechercher_projet: "Im Projekt suchen…", a_remplacer_projet: "Ersetzen…", op_remplacer: "Ersetzen", onglet_resultats: "Suchergebnisse",
+    a_exporter_resultats: "Suchergebnisse exportieren (CSV)", resultats_tri: "Sortieren nach", re_tri_lieu: "Projektreihenfolge", re_tri_nom: "Objekt",
+    re_tri_champ: "Eigenschaft", re_tri_valeur: "Wert", re_tri_page: "Seite", re_tri_envers: "Umgekehrte Reihenfolge", r_sans_resultats: "Zuerst eine Suche starten",
     titre_resultats: "Suchergebnisse", recherche_terme: "Suchen nach", recherche_casse: "Gross-/Kleinschreibung beachten", recherche_mot_entier: "Nur ganze Wörter",
     recherche_page_seule: "Nur geöffnete Seite", recherche_categories: "Suchen in", recherche_jokers: "Platzhalter: * mehrere Zeichen, ? ein Zeichen",
     a_chercher: "Suchen", recherche_bilan: "{n} Ergebnis(se)", recherche_tronquee: "{n} Ergebnisse (Liste gekürzt)", recherche_choisis: "{n} ausgewählt",
@@ -1797,6 +1801,8 @@ const T = {
     proprietes_du_standard: "Properties from the standard", position_bloc: "Block position", position_droite: "right of the symbol",
     position_gauche: "left of the symbol", position_haut: "above", position_bas: "below", alignement_bloc: "Line alignment",
     a_rechercher_projet: "Find in project…", a_remplacer_projet: "Replace…", op_remplacer: "Replace", onglet_resultats: "Results",
+    a_exporter_resultats: "Export results (CSV)", resultats_tri: "Sort by", re_tri_lieu: "Project order", re_tri_nom: "Object",
+    re_tri_champ: "Property", re_tri_valeur: "Value", re_tri_page: "Page", re_tri_envers: "Reverse order", r_sans_resultats: "Run a search first",
     titre_resultats: "Search results", recherche_terme: "Find what", recherche_casse: "Match case", recherche_mot_entier: "Whole word",
     recherche_page_seule: "Open page only", recherche_categories: "Search in", recherche_jokers: "Placeholders: * several characters, ? one character",
     a_chercher: "Find", recherche_bilan: "{n} result(s)", recherche_tronquee: "{n} results (list cut)", recherche_choisis: "{n} selected",
@@ -2486,6 +2492,8 @@ const ACTIONS = {
   // « Suchen » et « Ersetzen » d'EPLAN : textes, repères, propriétés du projet → onglet Résultats (Suchergebnisse)
   rechercher_projet: { cle: "a_rechercher_projet", touche: "Ctrl+F", ...SANS_PROJET, faire: () => ouvrirResultats() },
   remplacer_projet: { cle: "a_remplacer_projet", touche: "Ctrl+H", ecriture: true, ...SANS_PROJET, faire: () => remplacerDansProjet() },
+  // Export de la liste des résultats (commande « Exportieren » de la liste des résultats d'EPLAN), dans l'ordre choisi
+  exporter_resultats: { cle: "a_exporter_resultats", ...SANS_PROJET, faire: () => exporterResultats() },
   // Affichage
   zoom_avant: { cle: "a_zoom_avant", icone: "zoom_avant", ...SANS_PAGE, faire: () => zoomer(1.25) },
   zoom_arriere: { cle: "a_zoom_arriere", icone: "zoom_arriere", ...SANS_PAGE, faire: () => zoomer(0.8) },
@@ -2906,7 +2914,7 @@ const MENUS = [
   { cle: "menu_edition", entrees: [
     "annuler", "retablir", "|", "couper", "copier", "coller", "dupliquer", "supprimer_selection", "mode_insertion", "|",
     "outil_selection", "tout_selectionner", "outil_supprimer", "|", { cle: "a_aligner", sous: ALIGNER.sous, ...IMPLANTATION }, "maj_dimensions", "decaler_textes", "|",
-    "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet"] },
+    "edition_masse", "rechercher", "rechercher_projet", "remplacer_projet", "exporter_resultats"] },
   { cle: "menu_affichage", entrees: [
     "zoom_avant", "zoom_arriere", "zoom_ajuster", "grille", { cle: "a_pas_grille", sous: () => entreesPasGrille(), ...SANS_PAGE }, "|", "nuages", "ancres_macro", "traces_page", "degagements", "densite_puissance", "vue_3d", "usinages", "|",
     "page_precedente", "page_suivante", "|", { cle: "a_langue", sous: ["langue_fr", "langue_de", "langue_en"] },
@@ -3588,11 +3596,24 @@ function optionsRecherche() {
            pages: $("#re-page").checked && etat.page ? [etat.page] : null };
 }
 
-async function chercherDansProjet(options = optionsRecherche(), refuses = [], relance = false) {
-  if (!etat.projet || !options.terme) return;
-  const q = new URLSearchParams({ terme: options.terme, casse: String(!!options.casse), mot_entier: String(!!options.mot_entier) });
+/** Ordre de la liste choisi dans l'onglet (`lieu`, `nom`, `champ`, `valeur`, `page` ; `-` devant : à l'envers). */
+function triResultats() {
+  const cle = $("#re-tri")?.value || "lieu";
+  return $("#re-envers")?.checked ? `-${cle}` : cle;
+}
+
+/** Paramètres de `GET /projets/{id}/rechercher` (et de son export CSV) pour les options d'une recherche. */
+function requeteRecherche(options) {
+  const q = new URLSearchParams({ terme: options.terme, casse: String(!!options.casse), mot_entier: String(!!options.mot_entier),
+                                  tri: triResultats() });
   if (options.categories) q.set("categories", options.categories.join(","));
   for (const p of options.pages || []) q.append("page", p);
+  return q;
+}
+
+async function chercherDansProjet(options = optionsRecherche(), refuses = [], relance = false) {
+  if (!etat.projet || !options.terme) return;
+  const q = requeteRecherche(options);
   try {
     const r = await api(`/projets/${etat.projet}/rechercher?${q}`);
     // Relance : les résultats cochés qui restent le restent.
@@ -3680,6 +3701,13 @@ async function allerResultat(r) {
   if (r.type === "revision") return executer("revisions");
   if (r.type === "projet") return executer("proprietes_projet");
   message(() => t("non_place"));
+}
+
+/** Liste des résultats en CSV (dans l'ordre affiché), téléchargée depuis `GET /projets/{id}/rechercher.csv`. */
+function exporterResultats() {
+  const o = resultats.options;
+  if (!etat.projet || !o?.terme) { message(() => t("r_sans_resultats"), true); return; }
+  window.location.href = `/projets/${etat.projet}/rechercher.csv?${requeteRecherche(o)}`;
 }
 
 async function remplacerDansProjet() {
@@ -13681,8 +13709,36 @@ function iconePage(p) {
     : p.type === "garde" ? "page_garde" : "page_schema";
 }
 
+/** Vue liste des pages (vue liste du « Seitennavigator » d'EPLAN) : une ligne par page, colonnes au choix, tri, filtre ;
+ *  sans tri choisi, l'ordre du projet ; clic : ouvrir la page (Ctrl ou Maj : choisir plusieurs lignes) ; double-clic ou
+ *  Entrée : l'ouvrir ; clic droit : le menu de la page. */
+function afficherListePages(hote, pages) {
+  const nom = (p) => p.nom || t(p.rapport ? "type_page_rapport" : `type_page_${p.type}`);
+  vueListe({
+    nav: "pages", hote, lignes: pages, id: (p) => p.id, vide: etat.schema ? "aucune_page" : "r_sans_projet",
+    classe: (p) => (p.id === etat.page ? "courante" : ""),
+    surClic: (p) => ouvrirPageOnglet(p.id, false),
+    ouvrir: (p) => ouvrirPageOnglet(p.id, false),
+    menu: (_, p) => ({ type: "page", objet: { type: "page", page: p, entete: { titre: p.nom_complet, sous: nom(p) } } }),
+    colonnes: [
+      colonne("page", t("page"), (p) => p.nom_complet, { classe: "mono" }),
+      colonne("structure", t("structure"), (p) => p.structure, { defaut: false }),
+      colonne("numero", t("col_numero"), (p) => p.numero, { defaut: false }),
+      colonne("description", t("description"), nom),
+      colonne("type", t("col_type"), (p) => t(p.rapport ? "type_page_rapport" : `type_page_${p.type}`)),
+      colonne("formulaire", t("formulaire"), (p) => p.formulaire, { defaut: false }),
+      colonne("echelle", t("echelle"), (p) => p.echelle, { defaut: false }),
+    ],
+  });
+}
+
 function afficherArbrePages() {
   const ul = $("#arbre-pages");
+  const liste = vueDe("pages") === "liste";
+  ul.hidden = liste;
+  $("#pages-liste").hidden = !liste;
+  if (liste) { ul.replaceChildren(); afficherListePages($("#pages-liste"), etat.schema?.pages || []); return; }
+  $("#pages-liste").replaceChildren();
   const focus = ul.contains(document.activeElement);
   ul.replaceChildren();
   ul.setAttribute("aria-label", t("pages_projet"));
@@ -15460,6 +15516,10 @@ $("#choix-page").onchange = () => choisirPage();
 // Boutons des barres et des panneaux : chacun appelle son action du registre (même logique que menus et touches).
 for (const b of document.querySelectorAll("[data-action]")) b.onclick = () => executer(b.dataset.action);
 $("#re-formulaire").addEventListener("submit", (ev) => { ev.preventDefault(); chercherDansProjet(); });
+// Changer l'ordre relance la recherche affichée (les cases cochées restent cochées).
+for (const id of ["#re-tri", "#re-envers"]) {
+  $(id).onchange = () => { if (resultats.options?.terme) chercherDansProjet(resultats.options, resultats.refuses, true); };
+}
 for (const [id, a] of Object.entries(ACTIONS)) if (a.bouton) $(a.bouton).onclick = () => executer(id);
 construireBarreMenus();
 $("#recherche").addEventListener("input", afficherRecherche);
@@ -15580,6 +15640,7 @@ for (const v of document.querySelectorAll(".vues")) {
       marquerVues();
       if (v.dataset.nav === "appareils") afficherAppareils();
       else if (v.dataset.nav === "connexions") afficherConnexions();
+      else if (v.dataset.nav === "pages") afficherArbrePages();
       else afficherImplantation();
     };
   }

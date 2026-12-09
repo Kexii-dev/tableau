@@ -285,7 +285,20 @@ def _remplacer(v: object, ancien: object, nouveau: object) -> str | None:
     return v.replace(ancien, nouveau)
 
 
+def _table(v: object, *paires: object) -> object:
+    """Table de remplacement (« Ersetzungstabelle » d'EPLAN) : `table(v, cle1, valeur1, cle2, valeur2…, [defaut])`.
+    La première clé égale à `v` (en nombre ou en texte : `1` et `"1"` se valent, `True` vaut `1`) donne sa valeur ;
+    sinon `defaut` s'il est donné (nombre impair d'arguments après `v`), sinon `v` tel quel. Sert aussi à écrire un
+    nombre ou un booléen en texte : `table(rempli, True, "oui", False, "non")`."""
+    cles, defaut = (paires[:-1], paires[-1]) if len(paires) % 2 else (paires, v)
+    for cle, valeur in zip(cles[::2], cles[1::2], strict=True):
+        if v == cle or (v is not None and cle is not None and chaine(v) == chaine(cle)):
+            return valeur
+    return defaut
+
+
 FONCTIONS_VALEUR: dict[str, Callable[..., object]] = {
+    "table": _table,
     "texte": _texte,
     "joindre": lambda sep, *parties: _joindre(".", sep, *parties),
     "remplacer": _remplacer,
