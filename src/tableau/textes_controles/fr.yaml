@@ -3099,6 +3099,9 @@ aide.implantation.thermique.-detail: "une ligne par appareil compté"
 cli.implantation.poids.champ: '{lieu} : armoire {armoire} : {poids} kg (appareils {appareils} kg, armoire, plaque et profilés {objets} kg)'
 cli.implantation.poids.sans_valeur: '  sans poids (attribut poids de l''article) : {liste}'
 cli.implantation.poids.ligne: '  {nom} {article} × {quantite} : {poids} kg'
+aide.implantation.poids: "poids total de chaque armoire (articles placés, armoire, plaque, profilés)"
+aide.implantation.poids.-lieu: "lieu de montage (+S01) : le seul montré"
+aide.implantation.poids.-detail: "une ligne par article compté"
 refus.import_appareils.entetes: 'ligne des noms de champs absente du fichier'
 refus.import_appareils.openpyxl: 'import d''un classeur : installer l''extra `tableur` (openpyxl)'
 refus.import_appareils.illisible: 'fichier {format} illisible'
