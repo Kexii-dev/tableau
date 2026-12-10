@@ -405,3 +405,31 @@ def test_aide_cli_traduite(capsys):
         with pytest.raises(SystemExit):
             main(["--langue", langue, "fourniture", "--help"])
         assert mot in capsys.readouterr().out
+
+
+# --- éditeur ---------------------------------------------------------------------------------------------------------
+
+
+def test_editeur_navigateur_de_nomenclature():
+    """Fenêtre › Navigateurs › Navigateur de nomenclature : section du volet, vues arbre et liste, actions du registre
+    (menu contextuel de la ligne : supprimer en dernier, seul dans son groupe), textes en trois langues."""
+    import re
+
+    js = (EDITEUR / "editeur.js").read_text(encoding="utf-8")
+    html = (EDITEUR / "index.html").read_text(encoding="utf-8")
+    assert '<details id="nav-nomenclature" class="navigateur">' in html
+    assert '<span class="vues" data-nav="nomenclature">' in html and 'id="nomenclature-arbre"' in html and 'id="nomenclature-liste"' in html
+    assert '"nav_appareils", "nav_implantation", "nav_nomenclature"' in js
+    assert '{ details: "#nav-nomenclature", charger: () => afficherNomenclature() }' in js
+    menu = re.search(r"ligne_nomenclature: \(\) => \[(.*?)\],\n", js, flags=re.S).group(1)
+    assert re.findall(r'"([^"]+)"', menu) == ["nomenclature_quantite", "nomenclature_article", "|", "nomenclature_aller",
+                                              "fourniture_ajouter", "|", "fourniture_supprimer"]
+    for chemin in ("/navigateur_nomenclature`", "/fournitures`", "`/fournitures/${l.id}`", "`/articles_fonction/${l.id}`"):
+        assert chemin in js, chemin
+    cles = ("navigateur_nomenclature", "nm_fourniture", "nm_sans_article", "a_nomenclature_quantite", "a_nomenclature_article",
+            "a_nomenclature_aller", "a_fourniture_ajouter", "a_fourniture_supprimer", "r_nomenclature_calculee",
+            "confirmer_supprimer_fourniture", "fourniture_ajoutee", "fourniture_supprimee")
+    for cle in cles:
+        assert len(re.findall(rf"\b{cle}: \"", js)) == 3, cle
+    assert 'navigateur_nomenclature: "Stücklisten-Navigator"' in js and 'nm_fourniture: "Projektartikel"' in js
+    assert 'a_fourniture_ajouter: "Add project part…"' in js

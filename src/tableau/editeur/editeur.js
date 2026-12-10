@@ -5894,6 +5894,9 @@ function boutonAjouterFourniture() {
   return b;
 }
 
+/** Articles dépliés de la vue arbre : gardés d'un rechargement à l'autre (une écriture ne referme pas l'arbre). */
+const nomenclatureDeplies = new Set();
+
 /** Vue arbre : par article, ses emplois dessous ; même filtre que la vue liste (article, désignation, repère). */
 function arbreNomenclature(d) {
   const hote = $("#nomenclature-arbre");
@@ -5909,13 +5912,14 @@ function arbreNomenclature(d) {
   ul.className = "arbre-connexions arbre-nomenclature";
   hote.replaceChildren(barre, ul);
   const lignes = new Map(d.lignes.map((l) => [l.cle, l]));
-  const noeud = (texte, ouvert, enfants, titre = "") => {
+  const noeud = (cle, texte, ouvert, enfants, titre = "") => {
     const li = document.createElement("li");
     const det = document.createElement("details");
-    det.open = ouvert;
+    det.open = ouvert || nomenclatureDeplies.has(cle);
+    det.ontoggle = () => { if (det.open) nomenclatureDeplies.add(cle); else nomenclatureDeplies.delete(cle); };
     const sm = document.createElement("summary");
     sm.textContent = texte;
-    sm.title = titre;
+    sm.title = [texte, titre].filter(Boolean).join("\n");
     const sous = document.createElement("ul");
     sous.append(...enfants);
     det.append(sm, sous);
@@ -5949,10 +5953,10 @@ function arbreNomenclature(d) {
         return li;
       });
       const titre = [a.fabricant_nom, a.abandonne ? t("nm_abandonne") + (a.remplacant ? ` → ${a.remplacant}` : "") : ""].filter(Boolean).join(" · ");
-      ul.append(noeud(`${a.article}  ${a.designation || ""}  (${total})`, !!f, emplois, titre));
+      ul.append(noeud(a.article, `${a.article}  (${total})  ${a.designation || ""}`, !!f, emplois, titre));
     }
     if (sans.length) {
-      ul.append(noeud(`${t("nm_sans_article")} (${sans.length})`, !!f, sans.map((x) => {
+      ul.append(noeud("", `${t("nm_sans_article")} (${sans.length})`, !!f, sans.map((x) => {
         const li = document.createElement("li");
         li.className = "cx";
         li.textContent = x.repere;
