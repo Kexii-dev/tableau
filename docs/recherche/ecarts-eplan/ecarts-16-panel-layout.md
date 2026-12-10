@@ -95,10 +95,10 @@ Priorités données aux seules lignes ◐ et ❌. A : rencontré chaque semaine 
 | E-16-162 | Liaisons par barre de phase | barre de phase convertie depuis les connexions | ✅ | B | lot jeux de barres (10/12) : `BarrePhase` (migration 0082, [`depot_barres.py`](../../../src/tableau/db/depot_barres.py)) : désignation `BP1`, article (peigne) et quantité, points de connexion réunis ; **Convertir en barre de phase…** depuis des appareils sélectionnés ou des connexions du navigateur ; les connexions portées prennent le genre `barre` : hors routage (armoire, topologie), hors câbles automatiques, hors numérotation et étiquettes de fil ; article en nomenclature ; contrôles `barre_phase.vide`, `barre_phase.article` ; API, CLI `barre-phase`, XML, annulation ; pas de dessin de la barre sur le schéma (les liaisons restent tracées) |
 | E-16-163 | Système de câblage à peignes | passage porté par le gabarit d'un peigne | ◐ | C | manque : peigne comme profilé |
 | E-16-164 | Ingénierie cuivre | absent | ❌ | C | aucun objet cuivre |
-| E-16-165 | Forme d'une barre cintrée | absent | ❌ | C | non fait au lot jeux de barres (10/12) : le jeu de barres (E-16-174) est droit ; une barre cintrée demande un objet 3D à sommets et rayons de cintrage, plus d'une journée |
-| E-16-166 | Poser une barre (cintrage) | absent | ❌ | C | voir E-16-165 |
+| E-16-165 | Forme d'une barre cintrée | absent | — | C | hors cible (décision du 10/12) : le jeu de barres (E-16-174) reste droit ; pas de barre cuivre cintrée |
+| E-16-166 | Poser une barre (cintrage) | absent | — | C | hors cible, voir E-16-165 |
 | E-16-167 | Faisceaux cuivre | absent | ❌ | C |  |
-| E-16-168 | Modifier une barre cuivre | absent | ❌ | C | voir E-16-165 ; la longueur, les pôles, l'entraxe et l'article d'un jeu de barres droit se modifient (E-16-174) |
+| E-16-168 | Modifier une barre cuivre | absent | — | C | hors cible, voir E-16-165 ; la longueur, les pôles, l'entraxe et l'article d'un jeu de barres droit se modifient (E-16-174) |
 | E-16-169 | Positions et table de cintrage | absent | ❌ | C |  |
 | E-16-170 | Hériter le perçage entre pièces cuivre | absent | ❌ | C |  |
 | E-16-172 | Liste de montage cuivre | absent | ❌ | C |  |
