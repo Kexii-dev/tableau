@@ -3532,8 +3532,16 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
         const garnir = (liste) => dl.replaceChildren(...liste.map((v) => Object.assign(document.createElement("option"),
           typeof v === "object" ? { value: v.valeur, textContent: v.libelle } : { value: v })));
         garnir(c.codes ? c.codes.map((o) => o.libelle) : c.suggestions || []);
-        // Article : recherche dans la bibliothèque du profil au fil de la frappe (comme « + Appareil »).
-        if (c.articles) e.addEventListener("input", () => rechercherArticles(e.value.trim(), garnir));
+        // Article : recherche dans la bibliothèque du profil au fil de la frappe (comme « + Appareil ») ; `articles`
+        // donné en catégorie (« mecanique/barre ») propose d'emblée les articles de cette catégorie.
+        if (c.articles) {
+          const categorie = typeof c.articles === "string" ? c.articles : null;
+          if (categorie) articlesCategorie(categorie, garnir);
+          e.addEventListener("input", () => {
+            if (categorie && e.value.trim().length < 2) articlesCategorie(categorie, garnir);
+            else rechercherArticles(e.value.trim(), garnir);
+          });
+        }
         e.setAttribute("list", dl.id);
         e.autocomplete = "off";
         l.append(dl);
@@ -3847,6 +3855,16 @@ async function rechercherArticles(q, garnir) {
     const liste = await api(`/profils/${etat.profil}/articles?q=${encodeURIComponent(q)}&limite=30`);
     if (n === rechercheSaisie) garnir(liste.map((a) => ({ valeur: a.cle, libelle: texteLangue(a.designation) })));
   } catch { /* recherche indisponible : saisie libre */ }
+}
+
+/** Articles d'une catégorie du profil (et de ses sous-catégories), pour la liste d'un champ Article. */
+async function articlesCategorie(categorie, garnir) {
+  const n = ++rechercheSaisie;
+  if (!etat.profil) return;
+  try {
+    const liste = await api(`/profils/${etat.profil}/articles?categorie=${encodeURIComponent(categorie)}&limite=100`);
+    if (n === rechercheSaisie) garnir(liste.map((a) => ({ valeur: a.cle, libelle: texteLangue(a.designation) })));
+  } catch { /* liste indisponible : saisie libre */ }
 }
 
 /** Désignations de points libres d'une boîte noire (séparées par des virgules) ; `null` si annulé. */
@@ -6635,7 +6653,8 @@ async function appui(ev) {
       const v = await saisir({ titre: t(outil), champs: [...champsPose(pose),
         ...(outil === "jeu_barres" ? [{ nom: "poles", libelle: t("jb_poles"), type: "nombre", requis: true,
                                         valeur: lireMemo("tableau.poles_jeu_barres") || "3" }] : []),
-        { nom: "article", libelle: t("article_objet"), valeur: lireMemo(`tableau.article_${outil}`) || "", articles: true },
+        { nom: "article", libelle: t("article_objet"), valeur: lireMemo(`tableau.article_${outil}`) || "",
+          articles: { jeu_barres: "mecanique/barre", rail: "mecanique/rail", goulotte: "mecanique/goulotte" }[outil] },
         { nom: "vertical", libelle: t("vertical"), type: "case", valeur: pose.vertical }] });
       if (v === null) return;
       ecrireMemo(`tableau.longueur_${outil}`, v.longueur);
@@ -7678,7 +7697,7 @@ async function reglerJeuBarres(id) {
     { nom: "poles", libelle: t("jb_poles"), type: "nombre", requis: true, valeur: String(o.poles ?? 3) },
     { nom: "entraxe", libelle: t("jb_entraxe"), type: "nombre", valeur: nombreSaisi(o.entraxe) },
     { nom: "supports", libelle: t("jb_supports"), type: "nombre", valeur: o.supports_auto ? "" : String(o.supports ?? "") },
-    { nom: "article_support", libelle: t("jb_article_support"), valeur: o.article_support || "", articles: true },
+    { nom: "article_support", libelle: t("jb_article_support"), valeur: o.article_support || "", articles: "mecanique/support_barres" },
     { nom: "courant", libelle: t("jb_courant"), type: "nombre", valeur: o.courant == null ? "" : nombreSaisi(o.courant) }] });
   if (v === null) return;
   await ecrire(`/objets_implantation/${id}`, "PATCH", { longueur: nombre(v.longueur), poles: nombre(v.poles), entraxe: v.entraxe || null,
@@ -7689,7 +7708,8 @@ async function reglerJeuBarres(id) {
 async function reglerAdaptateurBarres(o) {
   const actuel = o.el?.dataset.adaptateur || "";
   const v = await saisir({ titre: `${t("a_adaptateur_barres").replace("…", "")} ${o.el?.dataset.appareil || ""}`.trim(),
-                           champs: [{ nom: "article", libelle: t("adaptateur_barres"), valeur: actuel, articles: true }] });
+                           champs: [{ nom: "article", libelle: t("adaptateur_barres"), valeur: actuel,
+                                     articles: "mecanique/adaptateur_barres" }] });
   if (v === null || (v.article || "") === actuel) return;
   await ecrire(`/placements_implantation/${o.id}`, "PATCH", { adaptateur: v.article || "" });
 }
