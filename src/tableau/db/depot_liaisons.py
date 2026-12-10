@@ -294,7 +294,7 @@ def _numeroter(session: Session, projet: Projet, mode: str, pages_choisies) -> N
     numeros: dict[graphe.Connexion, str] = {c: c.numero for c in connexions if c.numero}
     par_groupe: list[list[graphe.Connexion]] = [[] for _ in formats]
     for c in connexions:
-        if c in numerotees or c.type in regle.exclure_types or (c.potentiel.role and c.potentiel.role in regle.exclure_roles) \
+        if c in numerotees or c.type == "barre" or c.type in regle.exclure_types or (c.potentiel.role and c.potentiel.role in regle.exclure_roles) \
                 or not choisie(c):
             continue
         k = next(k for k, g in enumerate(formats) if _dans_groupe(session, g, c, fonctions, est_terre))

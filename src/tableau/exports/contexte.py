@@ -100,7 +100,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     conducteurs (plan de câble, liste de câbles), fiches et broches (plan de fiche), cartes et points de
     connexion automate (liste des entrées-sorties, liste d'affectation), appareils placés ou à placer et objets
     d'implantation (liste d'implantation, longueurs de rail et de goulotte), légende d'armoire, bilan thermique (par
-    lieu de montage) et puissance dissipée (par appareil), fils routés (Pro Panel : longueur et chemin
+    lieu de montage) et puissance dissipée (par appareil et par jeu de barres), jeux de barres et barres de phase, fils routés (Pro Panel : longueur et chemin
     de chaque connexion routée, liste des fils routés), usinages des pièces (Pro Panel : plan de perçage)."""
     from tableau.db.depot_borniers import lire_bornier
     from tableau.db.depot_projets import lire_structure, moteur_projet
@@ -140,11 +140,13 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         base = {"rang": len(connexions) + 1, "numero": c.numero, "type_conducteur": c.type_conducteur, "potentiel": p.libelle,
                 "section_alternative": c.section_alternative,
                 "couleur": c.couleur, "couleur_libelle": couleur(c.couleur), "section": c.section, "tension": p.tension, "type": c.type,
-                "cable": c.cable, "conducteur": c.conducteur}
+                "cable": c.cable, "conducteur": c.conducteur, "barre": c.barre}
         connexions.append({**base, "de": c.a.designation, "vers": c.b.designation, "de_appareil": c.a.appareil,
                            "vers_appareil": c.b.appareil, "page_de": page_de(c.a), "page_vers": page_de(c.b),
                            "longueur": fil.get("longueur"), "chemin": fil.get("chemin"),
                            "routage": None if not fil else etat_fil(fil["perime"], fil["statut"], langue)})
+        if c.type == "barre":  # portée par une barre de phase : pas un fil, pas d'étiquette d'extrémité
+            continue
         # Une étiquette par extrémité : elle porte la désignation de l'autre bout (repère de destination).
         extremites.append({**base, "extremite": "A", "ici": c.a.designation, "texte": c.b.designation})
         extremites.append({**base, "extremite": "B", "ici": c.b.designation, "texte": c.a.designation})
@@ -202,7 +204,11 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
     from tableau.db.depot_topologie import lignes as lignes_topologie
 
     chemins_topologie, routes_topologie = lignes_topologie(session, projet, garde, sc)
+    from tableau.db.depot_barres import lignes_barres, lignes_jeux
+
     return {
+        "jeux_barres": [{"rang": i, **x} for i, x in enumerate(lignes_jeux(session, projet, filtre, langue, defaut), 1)],
+        "barres_phase": [{"rang": i, **x} for i, x in enumerate(lignes_barres(session, projet, garde, langue, defaut, sc), 1)],
         **_commun(projet, structure, None, options),
         "connexions": connexions, "extremites": extremites, "bornes": bornes, "rangee": rangee, "borniers": borniers, "appareils": appareils,
         "cables": cables, "conducteurs": conducteurs, "fiches": fiches, "broches": broches,

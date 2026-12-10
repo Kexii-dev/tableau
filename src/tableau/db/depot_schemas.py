@@ -1924,6 +1924,9 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
         sc.rang_page[page.id] = (i, len(liste))
 
     _liaisons(sc, moteur, ports_du_point, ou)
+    from tableau.db.depot_barres import appliquer as appliquer_barres_phase
+
+    appliquer_barres_phase(session, sc)  # connexions portées par une barre de phase : genre `barre`, hors câblage
     from tableau.db.depot_cables import calculer_cables
     from tableau.db.depot_fiches import indexer_broches
 
@@ -2330,6 +2333,9 @@ def controler_schema(session: Session, projet: Projet, filtrer: bool = True) -> 
 
     c += depot_topologie.controler_reseau(session, projet)  # topologie : chemin ou point de routage relié à rien
     c += depot_topologie.controler_routage(session, projet, sc)  # routage du réseau mémorisé (périmé, non routable)
+    from tableau.db.depot_barres import controler_barres
+
+    c += controler_barres(session, projet, sc)  # barres de phase : sans connexion, sans article
     from tableau.schemas.textes import constats_textes
 
     for page in sc.pages:

@@ -30,8 +30,12 @@ Comme EPLAN (« Gesamtverlustleistung berechnen ») :
   bilan donne les deux moitiés et la hauteur du centre de dissipation (mm depuis le bas de l'armoire).
 
 Écarts assumés (grille 16, E-16-187) : pas de lien avec un logiciel de climatisation (RiTherm, propriétaire), pas de
-flux d'air ni de zones climatisées (données étendues Rittal), pas de barres (pertes I²R) ni de fils routés dans le
-total. Comme EPLAN, ce sont des valeurs indicatives : le fabricant de l'armoire vérifie la solution de climatisation.
+flux d'air ni de zones climatisées (données étendues Rittal), pas de fils routés dans le total.
+
+**Jeux de barres** (E-16-189) : chaque jeu de barres d'une vue de face du champ dont le **courant d'emploi** est saisi
+ajoute ses pertes au total (`tableau.db.depot_barres.pertes_jeu_barres` : W par mètre de barre × longueur × pôles
+chargés, × facteur de simultanéité du champ) ; sans courant, il est listé dans `sans_valeur`. Il ne compte ni dans la
+densité de puissance ni dans la répartition haut / bas (elles portent sur les appareils placés). Comme EPLAN, ce sont des valeurs indicatives : le fabricant de l'armoire vérifie la solution de climatisation.
 """
 
 from __future__ import annotations
@@ -305,7 +309,22 @@ def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = Non
                     q = quantites.get(rang, 1)
                     appareils.append({"repere": f.repere, "appareil": ap.repere, "article": art.cle, "reference": art.reference,
                                       "p_unitaire": p, "quantite": q, "facteur": facteur, "facteur_propre": propre is not None,
-                                      "puissance": round(p * q * facteur, 2)})
+                                      "puissance": round(p * q * facteur, 2), "genre": "appareil"})
+        from tableau.db.depot_barres import pertes_jeu_barres
+
+        for o in sorted((o for pg in pages if vue(pg) == "face" for o in pg.objets_implantation if o.type == "jeu_barres"),
+                        key=lambda o: o.designation):
+            pertes = pertes_jeu_barres(o)  # pertes des barres : W par mètre × pôles chargés, au courant d'emploi
+            if pertes is None:
+                sans_valeur.append(o.designation)
+                continue
+            facteur = float(r["simultaneite"])
+            appareils.append({"repere": o.designation, "appareil": o.designation,
+                              "article": o.article.cle if o.article is not None else None,
+                              "reference": o.article.reference if o.article is not None else None,
+                              "p_unitaire": round(pertes["par_metre"] * pertes["poles_charges"], 3), "quantite": pertes["longueur_m"],
+                              "facteur": facteur, "facteur_propre": False, "puissance": round(pertes["puissance"] * facteur, 2),
+                              "genre": "jeu_barres"})
         total = round(sum(a["puissance"] for a in appareils), 2)
         d = (armoire.article.dimensions or {}) if armoire is not None and armoire.article is not None else {}
         largeur, hauteur, profondeur = (float(d[k]) if d.get(k) else None for k in ("largeur", "hauteur", "profondeur"))

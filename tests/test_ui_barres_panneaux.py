@@ -77,8 +77,9 @@ def test_barre_d_outils_par_type_de_page(registre):
     topologie = {i for i, x in a.items() if x["outil"] in ("topo_point", "topo_structure", "topo_chemin", "topo_cible")}
     assert len(topologie) == 4
     implantation = {i for i, x in a.items() if x["outil"] in (
-        "armoire", "plaque", "rail", "goulotte", "chemin", "porte", "decoupe", "zone_interdite", "entree_cable", "passage", "plage", "trace")}
-    assert len(implantation) == 12
+        "armoire", "plaque", "rail", "goulotte", "jeu_barres", "chemin", "porte", "decoupe", "zone_interdite", "entree_cable", "passage", "plage",
+        "trace")}
+    assert len(implantation) == 13
     for type_, barre in barres.items():
         ids = _ids_barre(barre)
         assert len(ids) == len(set(ids)), type_

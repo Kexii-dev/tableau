@@ -13,7 +13,7 @@ def test_charger(tmp_path, capsys):
     assert main(["--db", db, "db", "migrer"]) == 0
     assert main(["--db", db, "profil", "charger", str(PROFIL_DEMO), "--publier"]) == 2
     assert main(["--db", db, "--acteur", "cli", "profil", "charger", str(PROFIL_DEMO), "--publier"]) == 0
-    assert "article : 45 créé(s)" in capsys.readouterr().out
+    assert "article : 49 créé(s)" in capsys.readouterr().out
 
 
 def test_repere(capsys):

@@ -459,7 +459,7 @@ def test_bibliotheque_importee_se_charge_en_base(session, copie_demo, tmp_path):
     r = charger_bibliotheque(session, profil, lire_bibliotheque(copie_demo), MoteurStandard.depuis_profil(lu.profil),
                              ["fr", "de", "en"])
     session.commit()
-    assert r.compteurs[("article", "créé(s)")] == 49
+    assert r.compteurs[("article", "créé(s)")] == 53
     ls = article_par_cle(session, profil, "nordfabrik-elektro-gmbh:LS-C16-1")
     assert ls.categorie == "disjoncteur_modulaire" and ls.attributs["In"] == {"valeur": 16, "unite": "A"}
     assert article_par_cle(session, profil, "nordfabrik-elektro-gmbh:NF-KL-4").categorie == ""

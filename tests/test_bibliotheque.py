@@ -69,7 +69,7 @@ def test_article_forme():
 
 
 def test_lecture_demo(biblio):
-    assert len(biblio.articles) == 45
+    assert len(biblio.articles) == 49
     relais = biblio.article("volta:RL-24-1W")
     assert relais.attributs["U_bobine"].nature == "DC"
     assert [f.nom for f in relais.fonctions] == ["bobine", "contact"]

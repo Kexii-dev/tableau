@@ -97,6 +97,39 @@ Das Profil regelt ausserdem, wie EPLAN:
   Format muss das Kriterium enthalten (`{page}.{n}` für eine Rücksetzung pro Seite), sonst wiederholten sich die
   Nummern: Die Profilprüfung meldet es.
 
+## Phasenschienenverbindung {#liaison-par-barre-de-phase}
+
+Leitungsschutzschalter, die über eine Phasenschiene gespeist werden, werden nicht Draht für Draht verdrahtet. Wie die
+Phasenschienenverbindung von EPLAN trägt dann eine **Phasenschiene** die Verbindungen des Schaltplans: die gemeinsame
+Einspeisung wie gewohnt zeichnen, dann die Verbindungen umwandeln.
+
+- Die Betriebsmittel auswählen (<kbd>Umschalt</kbd>+Klick auf der Seite oder mehrere Zeilen im
+  Betriebsmittel-Navigator), Rechtsklick › **In Phasenschiene umwandeln…**: alle Verbindungen zwischen ihnen gehen auf
+  die Schiene.
+- Oder im Verbindungs-Navigator die Verbindungen wählen, Rechtsklick › **In Phasenschiene umwandeln…**.
+
+Der Dialog fragt nach dem Artikel der Phasenschiene und, falls gewünscht, nach ihrer Bezeichnung (`BP1` wird
+vorgeschlagen). Der Schaltplan ändert sich nicht. Die getragenen Verbindungen erhalten die Art `barre` (Spalte **Typ**
+des Verbindungs-Navigators; Spalte **Phasenschiene** einblendbar) und:
+
+- werden nicht mehr **geroutet** (weder im Schrank noch in der Topologie) und gehen nicht mehr in die automatischen
+  Kabel ein;
+- werden nicht mehr **nummeriert**; sie haben kein Drahtetikett mehr;
+- bleiben in der Verbindungsliste, mit ihrer Art (`type`: `barre`) und der Bezeichnung ihrer Schiene.
+
+Die Zuleitung zum ersten Schalter bleibt ein Draht. Der Artikel der Schiene wird einmal in der Stückliste gezählt
+(Menge einstellbar), unter dem Kennzeichen `=A1+S01 BP1`. Ein Anschlusspunkt gehört nur zu einer Schiene.
+
+Rechtsklick auf eine Verbindung der Art `barre`: **Phasenschiene…** (Bezeichnung, Artikel, Menge) und **Phasenschiene
+entfernen**: ihre Verbindungen werden wieder zu Drähten. <kbd>Strg+Z</kbd> macht jede dieser Aktionen rückgängig.
+
+Prüfungen: `barre_phase.vide` (Warnung): die Schiene trägt keine Verbindung mehr (Betriebsmittel gelöscht, Schaltplan
+geändert); `barre_phase.article` (Hinweis): Schiene ohne Artikel, nichts wird gezählt.
+
+Auf der Kommandozeile: `tableau barre-phase creer demo P1 --article volta:PK-3P-12 -- -F1 -F2 -F3`,
+`tableau barre-phase lister demo P1`, `tableau barre-phase modifier demo P1 BP1 --retirer=-F3`,
+`tableau barre-phase supprimer demo P1 BP1`.
+
 ## Einpoliger Schaltplan {#schema-unifilaire}
 
 Auf einer einpoligen Seite steht ein Symbol für mehrere Leiter (ein dreiphasiger Motorabgang, mit einem Strich

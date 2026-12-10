@@ -94,6 +94,37 @@ The profile also sets, as in EPLAN:
   must carry the criterion (`{page}.{n}` for a reset per page), otherwise numbers would repeat: the profile check
   reports it.
 
+## Phase busbar connection {#liaison-par-barre-de-phase}
+
+Circuit breakers fed by a phase busbar (comb) are not wired wire by wire. As with EPLAN's phase busbar connection, a
+**phase busbar** then carries the connections of the schematic: draw the common supply as usual, then convert the
+connections.
+
+- Select the devices (<kbd>Shift</kbd>+click on the page, or several rows of the device navigator), right-click ›
+  **Convert to phase busbar…**: all the connections between them move onto the busbar.
+- Or, in the connection navigator, choose the connections, right-click › **Convert to phase busbar…**.
+
+The dialog asks for the part of the phase busbar and, if you wish, its designation (`BP1` is suggested). The
+schematic does not change. The carried connections take the kind `barre` (column **Type** of the connection navigator;
+column **Phase busbar** can be shown) and:
+
+- are no longer **routed** (neither in the enclosure nor in the topology) and no longer enter the automatic cables;
+- are no longer **numbered**; they have no wire label;
+- stay in the connection list, with their kind (`type`: `barre`) and the designation of their busbar.
+
+The supply to the first breaker stays a wire. The part of the busbar is counted once in the bill of materials
+(adjustable quantity), under the tag `=A1+S01 BP1`. A connection point belongs to one busbar only.
+
+Right-click a connection of kind `barre`: **Phase busbar…** (designation, part, quantity) and **Remove the phase
+busbar**: its connections become wires again. <kbd>Ctrl+Z</kbd> undoes each of these operations.
+
+Checks: `barre_phase.vide` (warning): the busbar no longer carries any connection (devices deleted, schematic
+changed); `barre_phase.article` (information): busbar without a part, nothing is counted.
+
+On the command line: `tableau barre-phase creer demo P1 --article volta:PK-3P-12 -- -F1 -F2 -F3`,
+`tableau barre-phase lister demo P1`, `tableau barre-phase modifier demo P1 BP1 --retirer=-F3`,
+`tableau barre-phase supprimer demo P1 BP1`.
+
 ## Single-line diagram {#schema-unifilaire}
 
 On a single-line page, one symbol represents several conductors (a three-phase motor feeder drawn as a single line).

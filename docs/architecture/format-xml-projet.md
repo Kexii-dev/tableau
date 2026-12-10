@@ -80,7 +80,7 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
         <description><texte langue="fr">Départ moteur</texte></description>
       </bord-macro>
       <objet-implantation id="P7.3" type="rail" designation="R1" x="…" y="…" largeur="…" hauteur="…" article="acme:TS35-7.5"/>
-      <placement-implantation fonction="A1.F1" x="…" y="…" largeur="…" hauteur="…" rotation="90" rail="P7.3" rang-article="1">
+      <placement-implantation fonction="A1.F1" x="…" y="…" largeur="…" hauteur="…" rotation="90" rail="P7.3" rang-article="1" adaptateur="acme:SV-AD-63">
         <degagements>{"bas":30.0,"droite":0.0,"gauche":10.0,"haut":30.0}</degagements>  <!-- propres au placement -->
       </placement-implantation>
       <accessoire-implantation type="butee" designation="B1" x="…" y="…" largeur="…" hauteur="…" rail="P7.3" article="…"
@@ -104,6 +104,11 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
   <messages>
     <message regle="appareil.sans_article" objet="=A1+S01-K9" gravite="avertissement" schema="complet"><texte>…</texte><commentaire>…</commentaire></message>
   </messages>
+  <barres-phase>   <!-- liaisons par barre de phase : les points de connexion réunis par chaque barre -->
+    <barre-phase designation="BP1" article="volta:PK-3P-12" quantite="1">
+      <point ref="A4.F1.P1"/><point ref="A5.F1.P1"/>
+    </barre-phase>
+  </barres-phase>
   <traces-routage>   <!-- tracés imposés du routage (Pro Panel) -->
     <trace lieu="+S01" cle="-K1:A1|-X1:3" fige="true"><passages>{JSON}</passages> <points>{JSON}</points> <porteurs>{JSON}</porteurs></trace>
     <trace lieu="+S01" cle="cable:-W1" dessine="true">…</trace>
@@ -152,6 +157,8 @@ Ce qui **n'est pas** dans le fichier : la bibliothèque et le standard (le profi
 
 - Le projet est créé sous le code donné (défaut : celui du fichier), qui ne doit pas être pris dans le profil cible, sur la **version active** du standard du profil cible (défaut : le profil du fichier). Un autre profil ou une autre version du standard que celle de l'export est signalé (constat `import.profil` ou `import.standard`).
 - **Liaison de bus** (topologie de bus) : écrite avec l'appareil de son port A (`a`, `b` : les ports de bus, `cable` : le câble de bus, facultatif, et ses `<proprietes>`) ; le port A doit être une fonction de cet appareil. Les données de bus d'un port (système, sens, maître), les pôles d'un point multipolaire (ses `point`) et la carte CPU d'une station (`propriete nom="cpu"` de la boîte d'automate) suivent la fonction.
+- **Jeu de barres** : un `objet-implantation` de `type` `jeu_barres` ; ses réglages sont ses `<proprietes>` (`poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`, `article_support`, `courant`), `article` la barre. Un `placement-implantation` peut viser un jeu de barres par `rail` ; `adaptateur` : l'article de son adaptateur (absent du profil cible : constat, l'appareil reste sans adaptateur).
+- **Barres de phase** (`barres-phase/barre-phase`) : `designation`, `article`, `quantite`, un `<point ref>` par point de connexion réuni (identifiant du point dans le fichier) ; les connexions portées se recalculent.
 - **Réseau de topologie** (`objet-topologie`, sur une page de type `topologie` dont l'`echelle` est celle de la page) : `type` `point` (point de routage ; `structure` : point de routage de structure), `cible` (`appareil` : l'appareil placé) ou `chemin` (`depart`, `arrivee` : les points ou cibles de ses bouts ; `<sommet>` : son tracé en mm ; propriétés `type_chemin`, `section`, `genere`) ; `longueur` : longueur de routage saisie (m). Refus : deux points de structure pour une même structure, deux cibles pour un même appareil (`refus.xml.topologie_double`). À la fusion dans un projet existant, une désignation prise est renumérotée, une structure déjà représentée donne un point de routage simple et une cible en double n'est pas reprise. Le **routage mémorisé n'est pas échangé** : il se recalcule (Router).
 - **Article absent** du profil cible : non posé (la fonction, le pont ou l'objet d'implantation reste, sans cet article), constat `import.article_absent`.
 - **Refus, sans rien écrire** : fichier mal formé, DOCTYPE ou entité, version de format inconnue, code déjà pris, langue absente du profil, définition de fonction ou symbole absent du profil, identifiant en double, référence inconnue ou d'un autre type, structure non déclarée ou déclarée deux fois, aspect inconnu, page en double, type de page inconnu, élément inconnu dans une page, valeur énumérée inconnue (type de liaison, type ou usage d'un bord de macro, alignement, affichage des renvois, vue, type de représentation), rail d'une autre page, rotation d'une insertion hors de 0, 90, 180 et 270, révision sans date ou de numéro manquant ou en double, îlot de moins de trois sommets, nombre ou date illisible.
@@ -165,6 +172,7 @@ Comme l'insertion d'une macro de page d'EPLAN (`.emp`, du XML) ou la copie de pa
 - **Structures** : un repère de même aspect et code est celui du projet ; les autres sont créés.
 - **Appareils** : un appareil de même repère complet (structure et identifiant) est **le même appareil**, comme dans EPLAN où le repère fait l'appareil. Ses fonctions de même nom et désignation sont reprises (leurs points par marquage ; un point absent refuse la fusion), les autres lui sont ajoutées ; ses propriétés et ses articles restent ceux du projet (constat `import.fusion_appareil` si le fichier diffère). Ponts et liaisons de bus déjà présents ne sont pas doublés.
 - **Pages** : ajoutées après les pages du projet. Un nom de page déjà pris **refuse** la fusion (défaut, rien n'est écrit : EPLAN demande s'il faut écraser) ; avec `--pages-existantes ajouter`, la page prend le **numéro libre suivant** de son emplacement (après le plus grand numéro entier de sa structure, comme l'insertion d'une macro de page sans écraser) et le rapport le dit (`import.page_renumerotee`). Avec `--pages-existantes ecraser`, la page du projet est **remplacée** par celle du fichier, à sa place : son contenu est supprimé, ses appareils restent, non placés (constat `import.page_ecrasee`, avec le nombre d'objets supprimés) ; une page de rapport, verrouillée ou figée ne s'écrase pas (refus).
+- **Barres de phase** : une désignation déjà prise est renumérotée (`BP2`…) ; un point qui tient déjà à une barre du projet y reste (la barre du fichier vient sans lui, ou pas du tout si elle n'a plus de point).
 - **Tracés imposés** : un tracé de même fil ou câble dans le même lieu de montage est celui du projet (il reste) ; les autres sont ajoutés.
 - **Non repris** : les rapports et leurs pages (ils se génèrent dans le projet, « Actualiser »), les révisions du fichier (le projet garde son historique, constat `import.fusion_revisions`), les propriétés, la langue et les réglages du projet ; un message traité déjà présent n'est pas doublé.
 - Articles absents : constats, comme l'import ; fichier incohérent, référence inconnue, page en double : **refus sans rien écrire**. Droits, verrous (le projet doit être libre) et vérification en ligne de toute écriture : une fonction représentée deux fois en représentation principale après la fusion est refusée au commit, comme toute saisie.

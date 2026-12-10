@@ -93,6 +93,37 @@ Le profil règle aussi, comme EPLAN :
   source. Le format doit porter le critère (`{page}.{n}` pour une remise par page), sinon les numéros se répéteraient :
   le contrôle du profil le signale.
 
+## Liaison par barre de phase
+
+Des disjoncteurs alimentés par un peigne ne sont pas câblés fil à fil. Comme la « Phasenschienenverbindung » d'EPLAN,
+une **barre de phase** porte alors les connexions du schéma : dessinez l'alimentation commune comme d'habitude, puis
+convertissez les connexions.
+
+- Sélectionnez les appareils (<kbd>Maj</kbd>+clic sur la page, ou plusieurs lignes du navigateur des appareils), clic
+  droit › **Convertir en barre de phase…** : toutes les connexions qui les relient entre eux passent sur la barre.
+- Ou, dans le navigateur des connexions, choisissez les connexions, clic droit › **Convertir en barre de phase…**.
+
+Le dialogue demande l'article de la barre (le peigne) et, si vous voulez, sa désignation (`BP1` proposée). Le schéma
+ne change pas. Les connexions portées prennent le genre `barre` (colonne **Type** du navigateur des connexions ;
+colonne **Barre de phase** à afficher) et :
+
+- ne sont plus **routées** (ni dans l'armoire, ni dans la topologie) et n'entrent plus dans les câbles automatiques ;
+- ne sont plus **numérotées** ; elles n'ont plus d'étiquette de fil ;
+- restent dans la liste des liaisons, avec leur genre (`type` : `barre`) et la désignation de leur barre.
+
+L'arrivée sur le premier disjoncteur reste un fil. L'article de la barre est compté une fois dans la nomenclature
+(quantité réglable), sous le repère `=A1+S01 BP1`. Un point de connexion ne tient qu'à une barre.
+
+Clic droit sur une connexion de genre `barre` : **Barre de phase…** (désignation, article, quantité) et **Retirer la
+barre de phase** : ses connexions redeviennent des fils. <kbd>Ctrl+Z</kbd> annule chacune de ces opérations.
+
+Contrôles : `barre_phase.vide` (avertissement) : la barre ne porte plus aucune connexion (appareils supprimés, schéma
+modifié) ; `barre_phase.article` (information) : barre sans article, rien n'est compté.
+
+En ligne de commande : `tableau barre-phase creer demo P1 --article volta:PK-3P-12 -- -F1 -F2 -F3`,
+`tableau barre-phase lister demo P1`, `tableau barre-phase modifier demo P1 BP1 --retirer=-F3`,
+`tableau barre-phase supprimer demo P1 BP1`.
+
 ## Schéma unifilaire
 
 Sur une page unifilaire, un symbole représente plusieurs conducteurs (un départ moteur triphasé dessiné en un trait).

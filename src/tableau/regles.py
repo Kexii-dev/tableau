@@ -79,6 +79,7 @@ VERIFIABLES_EN_LIGNE = frozenset({
     # page d'implantation touchée : ce qui y est posé
     "implantation.chevauchement", "implantation.hors_plaque", "implantation.rail_plein", "implantation.dimensions",
     "implantation.vue", "implantation.depassement", "implantation.degagement", "implantation.zone_verrouillee",
+    "implantation.jeu_barres", "implantation.adaptateur",
     # lieu de montage d'une page d'implantation touchée : son modèle 3D (Pro Panel)
     "implantation.collision", "implantation.profondeur", "implantation.porte", "implantation.vue_cote",
     # réseau de routage du lieu de montage (Pro Panel, étape 2) ; le routage lui-même demande le schéma : hors ligne
@@ -392,6 +393,14 @@ _REGLES: tuple[RegleControle, ...] = (
        "minimum bending radius not met"),
     _r("implantation.plage", "implantation", A, "objet dans une plage de routage", "Objekt in einem Verlegebereich",
        "item in a routing range"),
+    # jeux de barres et liaisons par barre de phase
+    _r("implantation.jeu_barres", "implantation", A, "appareil qui dépasse du jeu de barres",
+       "Betriebsmittel ragt über das Sammelschienensystem hinaus", "device overhanging the busbar system"),
+    _r("implantation.adaptateur", "implantation", I, "appareil sur un jeu de barres sans adaptateur",
+       "Betriebsmittel auf Sammelschienensystem ohne Adapter", "device on a busbar system without adapter"),
+    _r("barre_phase.vide", "schema", A, "barre de phase sans connexion du schéma", "Phasenschiene ohne Verbindung im Schaltplan",
+       "phase busbar without schematic connection"),
+    _r("barre_phase.article", "schema", I, "barre de phase sans article", "Phasenschiene ohne Artikel", "phase busbar without part"),
     # Pro Panel, suite (formats machine, modèles STEP de fabricant)
     _r("implantation.usinage_outil", "implantation", E, "usinage sans outil sur la machine", "Bearbeitung ohne Werkzeug auf der Maschine",
        "machining without a tool on the machine"),

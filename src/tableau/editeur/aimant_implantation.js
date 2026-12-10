@@ -14,7 +14,7 @@
 
 export const RAYON_AIMANT = 8;  // px à l'écran
 export const PROFILES = ["rail", "goulotte"];
-export const PROFIL_DEFAUT = { rail: 35, goulotte: 40, chemin: 6 };
+export const PROFIL_DEFAUT = { rail: 35, goulotte: 40, chemin: 6, jeu_barres: 150 };
 const TOLERANCE = 0.05;
 const mm = (v) => Math.round(v * 10) / 10;
 

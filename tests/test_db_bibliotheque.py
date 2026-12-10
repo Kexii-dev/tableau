@@ -48,7 +48,7 @@ def _nb(session, modele):
 
 def test_chargement_idempotent(session, profil_demo, moteur):
     profil, r = _charger(session, PROFIL_DEMO, profil_demo, moteur)
-    assert r.action == "chargee" and r.compteurs[("article", "créé(s)")] == 45
+    assert r.action == "chargee" and r.compteurs[("article", "créé(s)")] == 49
     session.commit()
     relais = article_par_cle(session, profil, "volta:RL-24-1W")
     assert relais.version == 1
@@ -219,7 +219,7 @@ def test_cli_biblio(tmp_path, capsys):
     assert main(["--db", db, "db", "migrer"]) == 0
     assert main(["--db", db, "--acteur", "cli", "biblio", "charger", str(PROFIL_DEMO)]) == 1  # profil absent
     assert main(["--db", db, "--acteur", "cli", "profil", "charger", str(PROFIL_DEMO), "--publier"]) == 0
-    assert "article : 45 créé(s)" in capsys.readouterr().out
+    assert "article : 49 créé(s)" in capsys.readouterr().out
     assert main(["--db", db, "--acteur", "cli", "biblio", "charger", str(PROFIL_DEMO)]) == 0
     assert "inchangée" in capsys.readouterr().out
     assert main(["--db", db, "biblio", "chercher", "demo", "D-0001"]) == 0

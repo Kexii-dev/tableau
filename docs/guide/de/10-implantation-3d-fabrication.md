@@ -67,6 +67,54 @@ und Tür übernehmen seine Grösse, die linke obere Ecke bleibt. Wird der Artike
 ihren Artikel (zum Beispiel `TS35-7.5`), erscheinen ihre Gewindebohrungen in den Bearbeitungen, ohne sie neu zu
 setzen. Ein Pfad, ein Verlegebereich und eine Sperrfläche haben keinen Artikel.
 
+### Sammelschienensysteme {#jeux-de-barres}
+
+Ein **Sammelschienensystem** (wie in EPLAN Pro Panel) wird wie eine Tragschiene gesetzt: **Einfügen › Montageaufbau ›
+Sammelschienensystem**, ein Klick für den Anfang, dann Länge, Anzahl Pole (1 bis 5, Standard 3) und Artikel der
+Schiene. <kbd>R</kbd> stellt es senkrecht. Es lässt sich nur auf einer Frontansicht setzen. Es wird Pol für Pol
+gezeichnet (`L1`, `L2`, `L3`, `N`, `PE`), auf seinen Trägern, und trägt die Bezeichnung `JB1`, `JB2`…
+
+<kbd>D</kbd> auf dem ausgewählten Sammelschienensystem (oder die Schaltfläche **Abmessungen…** im Bereich
+Eigenschaften) öffnet seine Einstellungen:
+
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| Länge | Länge der Schienen (mm), variabel wie bei einer Tragschiene | die beim Setzen |
+| Pole | Anzahl Schienen, 1 bis 5 | 3 |
+| Mittenabstand | Abstand zwischen den Achsen zweier Schienen (mm) | 60 |
+| Träger | Anzahl Träger | automatisch: einer alle 500 mm, mindestens zwei |
+| Artikel der Träger | Artikel, einmal pro Träger gezählt | keiner |
+| Betriebsstrom | Strom (A) für die Berechnung der Verlustleistung | leer: Verlustleistung nicht gezählt |
+
+Der **Artikel** des Sammelschienensystems ist der der Schiene (**Artikel tauschen…**): seine Abmessungen `hauteur` und
+`profondeur` geben Höhe und Dicke einer Schiene; ohne Artikel 30 × 10 mm. Die Breite des Systems auf der Seite folgt
+der Polzahl und dem Mittenabstand; seine Achse bleibt.
+
+**Ein Betriebsmittel auf die Schienen setzen.** Ein Betriebsmittel wird auf ein Sammelschienensystem gesetzt wie auf
+eine Tragschiene: das Betriebsmittel im Montageaufbau-Navigator anklicken, dann die Schienen. Es wird quer zu den Polen
+zentriert, gleitet entlang der Schienen und folgt ihnen, wenn sie verschoben werden; **Lückenlos zum Schienenanfang /
+Schienenende aufreihen** gilt ebenfalls. Rechtsklick auf das Betriebsmittel › **Sammelschienenadapter…** gibt ihm den Artikel
+seines Adapters. In 3D steht das Betriebsmittel vor den Schienen, um die Tiefe des Adapters angehoben.
+
+**Stückliste.** Die Schiene wird in Metern gezählt: Pole × Länge (ein dreipoliges System von 600 mm: 1,8 m). Die Träger
+werden stückweise gezählt, jeder Adapter mit seinem Betriebsmittel, solange es auf den Schienen sitzt.
+
+**Verlustleistung.** Mit einem Betriebsstrom geht die Verlustleistung der Schienen in die thermische Auslegung des
+Schranks ein (Zeile «Sammelschienensystem» der Verlustleistung). Pro Meter Schiene: das Attribut `P_dissipee_m` des
+Artikels (W/m bei `I_admissible`), auf das Quadrat des Stroms umgerechnet; sonst `resistance_lineique` (mΩ/m) × I²;
+sonst der spezifische Widerstand von Kupfer bei 65 °C über den Querschnitt der Schiene. Höchstens drei Pole sind
+belastet (Neutralleiter und PE zählen nicht).
+
+**Prüfungen.** `implantation.jeu_barres` (Warnung): ein Betriebsmittel ragt über das Ende der Schienen hinaus;
+`implantation.adaptateur` (Hinweis): ein Betriebsmittel sitzt ohne Adapter auf den Schienen.
+
+Auf der Kommandozeile: `tableau implantation objet demo P1 31 jeu_barres 50 100 --longueur 600 --article acme:CU-30x10`,
+`tableau implantation jeu-barres demo P1 31 JB1 --poles 4 --entraxe 40 --courant 400`,
+`tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 -- -F1`,
+`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`.
+
+Eine gebogene Kupferschiene (freie Form, Biegung) gibt es nicht: das Sammelschienensystem ist gerade.
+
 ## Betriebsmittel platzieren {#placer-les-appareils}
 
 **Fenster › Navigatoren › Montageaufbau-Navigator** listet die Betriebsmittel des Schaltschranks, platzierte und nicht

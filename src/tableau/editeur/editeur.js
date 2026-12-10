@@ -262,6 +262,16 @@ const T = {
     confirmer_suppression_rapport: "Supprimer le rapport {r} et ses pages ?", page_rapport: "page de rapport : générée, non modifiable (actualiser le rapport)",
     topo_point: "Point de routage", topo_structure: "Point de routage de structure", topo_chemin: "Chemin de routage de topologie", topo_cible: "Cible (appareil de terrain)", aide_topo_point: "Cliquer pour poser un point de routage (sur un chemin : il le coupe) · Échap termine", aide_topo_structure: "Cliquer où poser le point qui représente une armoire ou un lieu, puis choisir la structure · Échap annule", aide_topo_chemin: "Cliquer les sommets du chemin · un point de routage ou une cible cliqué, un double-clic ou Entrée le termine · Échap annule", aide_topo_cible: "Cliquer où placer l'appareil de terrain (bout de route), puis choisir l'appareil · on peut aussi le glisser depuis le navigateur · Échap annule", a_topologie: "Topologie", r_topologie: "Sur une page de topologie seulement", a_router_topologie: "Router la topologie", navigateur_topologie: "Navigateur de topologie", a_proprietes_topologie: "Propriétés de l'objet de topologie…", sel_objet_topologie: "Objet de topologie", type_page_topologie: "topologie (plan de situation)", barre_topologie: "topologie", g_topologie: "Réseau de topologie", g_routage_topologie: "Routage", echelle_aide: "page d'implantation ou de topologie (topologie : 1:100 à défaut)", topo_designation: "Désignation", topo_longueur: "Longueur de routage (m)", topo_longueur_aide: "vide : automatique ({l} m : tracé × échelle)", topo_longueur_point_aide: "ajoutée à chaque route qui passe par ce point ; vide : aucune", topo_type_chemin: "Type de chemin", topo_types_chemin: "tube;goulotte;chemin de câbles;caniveau;aérien", topo_section: "Section utile (mm²)", topo_section_aide: "pour le taux de remplissage ; vide : pas de taux", topo_structure_champ: "Structure représentée", topo_point_simple: "(aucune : point de routage simple)", topo_appareil: "Appareil", topo_aucune_structure: "Chaque lieu de montage a déjà son point de routage de structure", topo_aucun_appareil: "Aucun appareil à placer : tous ont déjà leur cible", topo_etat_absent: "pas encore routé", topo_etat_a_jour: "routage à jour", topo_etat_perime: "routage périmé : relancer Router", topo_bilan: "{n} routé(s), {r} non routable(s), {m} m", topo_route_fait: "Topologie routée : {n} route(s), {r} non routable(s)", topo_aucun_objet: "aucun réseau de topologie", topo_aucune_route: "aucune route : lancer Router", topo_reseau: "Réseau", topo_routes: "Connexions et câbles routés", col_topo_nom: "Nom", col_topo_bouts: "Bouts", col_topo_chemins: "Chemins", col_topo_remplissage: "Remplissage", col_topo_route: "Connexion ou câble", col_topo_statut: "Statut", col_topo_mm: "Longueur (mm)", topo_statut_route: "routé", topo_statut_sans_bout: "sans bout dans le réseau ({m})", topo_statut_sans_chemin: "aucun chemin entre les bouts", topo_genere: "généré",
     navigateur_implantation: "Navigateur d'implantation", armoire: "Armoire", echelle: "Échelle", cotes: "Cotes", plaque: "Plaque", rail: "Rail",
+    jeu_barres: "Jeu de barres", aide_jeu_barres: "Cliquer le début du jeu de barres ({d}) : accroché au bord de la plaque ou au bout d'un profilé · R : horizontal / vertical · Alt : sans aimant",
+    jb_poles: "Nombre de pôles (1 à 5) :", jb_entraxe: "Entraxe des barres (mm ; vide : 60) :", jb_supports: "Nombre de supports (vide : automatique) :",
+    jb_article_support: "Article des supports :", jb_courant: "Courant d'emploi (A ; vide : pertes non comptées) :", jb_resume: "{p} pôles · {n} appareils",
+    prop_poles: "Pôles", prop_entraxe: "Entraxe", prop_supports: "Supports", prop_article_support: "Article des supports", prop_courant: "Courant d'emploi", prop_pertes: "Pertes",
+    prop_adaptateur: "Adaptateur", a_adaptateur_barres: "Adaptateur de jeu de barres…", adaptateur_barres: "Article de l'adaptateur (vide : aucun) :",
+    a_barre_phase: "Convertir en barre de phase…", a_barre_phase_proprietes: "Barre de phase…", a_barre_phase_retirer: "Retirer la barre de phase",
+    bp_article: "Article de la barre de phase (peigne) :", bp_designation: "Désignation (vide : proposée) :", bp_quantite: "Quantité :",
+    bp_creee: "Barre de phase {d} : {n} connexions portées, hors routage et hors liste des fils", bp_retiree: "Barre de phase {d} retirée : ses connexions redeviennent des fils",
+    r_pas_barre: "Cette connexion n'est pas portée par une barre de phase", r_deja_barre: "Choisir au moins deux appareils, ou des connexions qui ne sont pas déjà portées par une barre",
+    col_barre: "Barre de phase",
     goulotte: "Goulotte", type_page: "Type de page :", echelle_page: "Échelle (1:5, 1:10…) :",
     aide_implanter: "Cliquer sur la page pour placer {f} ({d} mm) : sur un rail, il s'y accroche · Échap annule",
     aide_rail: "Cliquer le début du rail ({d}) : accroché au bord de la plaque ou au bout d'un profilé, longueur jusqu'au bord opposé ou au profilé suivant · R : horizontal / vertical · Alt : sans aimant",
@@ -1025,6 +1035,16 @@ const T = {
     confirmer_suppression_rapport: "Auswertung {r} und ihre Seiten löschen?", page_rapport: "Auswertungsseite: erzeugt, nicht änderbar (Auswertung aktualisieren)",
     topo_point: "Routingpunkt", topo_structure: "Strukturroutingpunkt", topo_chemin: "Topologie-Routingstrecke", topo_cible: "Ziel (Feldgerät)", aide_topo_point: "Klicken, um einen Routingpunkt zu setzen (auf einer Strecke: teilt sie) · Esc beendet", aide_topo_structure: "Klicken, wo der Punkt für einen Schrank oder Einbauort liegen soll, dann die Struktur wählen · Esc bricht ab", aide_topo_chemin: "Eckpunkte der Strecke klicken · Klick auf einen Routingpunkt oder ein Ziel, Doppelklick oder Eingabe beendet · Esc bricht ab", aide_topo_cible: "Klicken, wo das Feldgerät (Routenende) liegen soll, dann das Betriebsmittel wählen · auch per Ziehen aus dem Navigator · Esc bricht ab", a_topologie: "Topologie", r_topologie: "Nur auf einer Topologieseite", a_router_topologie: "Topologie routen", navigateur_topologie: "Topologie-Navigator", a_proprietes_topologie: "Eigenschaften des Topologieobjekts…", sel_objet_topologie: "Topologieobjekt", type_page_topologie: "Topologie (Lageplan)", barre_topologie: "Topologie", g_topologie: "Topologienetz", g_routage_topologie: "Routing", echelle_aide: "Montageaufbau- oder Topologieseite (Topologie: sonst 1:100)", topo_designation: "Bezeichnung", topo_longueur: "Routinglänge (m)", topo_longueur_aide: "leer: automatisch ({l} m: Verlauf × Massstab)", topo_longueur_point_aide: "wird jeder Route durch diesen Punkt hinzugefügt; leer: keine", topo_type_chemin: "Streckentyp", topo_types_chemin: "Rohr;Kanal;Kabelpritsche;Kabelgraben;Freileitung", topo_section: "Nutzquerschnitt (mm²)", topo_section_aide: "für den Füllgrad; leer: kein Füllgrad", topo_structure_champ: "Dargestellte Struktur", topo_point_simple: "(keine: einfacher Routingpunkt)", topo_appareil: "Betriebsmittel", topo_aucune_structure: "Jeder Einbauort hat schon seinen Strukturroutingpunkt", topo_aucun_appareil: "Kein Betriebsmittel zu platzieren: alle haben schon ihr Ziel", topo_etat_absent: "noch nicht geroutet", topo_etat_a_jour: "Routing aktuell", topo_etat_perime: "Routing veraltet: erneut routen", topo_bilan: "{n} geroutet, {r} nicht routbar, {m} m", topo_route_fait: "Topologie geroutet: {n} Route(n), {r} nicht routbar", topo_aucun_objet: "kein Topologienetz", topo_aucune_route: "keine Route: Routen starten", topo_reseau: "Netz", topo_routes: "Geroutete Verbindungen und Kabel", col_topo_nom: "Name", col_topo_bouts: "Enden", col_topo_chemins: "Strecken", col_topo_remplissage: "Füllgrad", col_topo_route: "Verbindung oder Kabel", col_topo_statut: "Status", col_topo_mm: "Länge (mm)", topo_statut_route: "geroutet", topo_statut_sans_bout: "kein Ende im Netz ({m})", topo_statut_sans_chemin: "kein Weg zwischen den Enden", topo_genere: "generiert",
     navigateur_implantation: "Montageaufbau-Navigator", armoire: "Gehäuse", echelle: "Massstab", cotes: "Bemassung", plaque: "Montageplatte", rail: "Tragschiene",
+    jeu_barres: "Sammelschienensystem", aide_jeu_barres: "Anfang des Sammelschienensystems klicken ({d}): fängt am Plattenrand oder am Ende eines Profils · R: waagerecht / senkrecht · Alt: ohne Fang",
+    jb_poles: "Anzahl Pole (1 bis 5):", jb_entraxe: "Mittenabstand der Schienen (mm; leer: 60):", jb_supports: "Anzahl Träger (leer: automatisch):",
+    jb_article_support: "Artikel der Träger:", jb_courant: "Betriebsstrom (A; leer: Verlustleistung nicht gezählt):", jb_resume: "{p} Pole · {n} Betriebsmittel",
+    prop_poles: "Pole", prop_entraxe: "Mittenabstand", prop_supports: "Träger", prop_article_support: "Artikel der Träger", prop_courant: "Betriebsstrom", prop_pertes: "Verlustleistung",
+    prop_adaptateur: "Adapter", a_adaptateur_barres: "Sammelschienenadapter…", adaptateur_barres: "Artikel des Adapters (leer: keiner):",
+    a_barre_phase: "In Phasenschiene umwandeln…", a_barre_phase_proprietes: "Phasenschiene…", a_barre_phase_retirer: "Phasenschiene entfernen",
+    bp_article: "Artikel der Phasenschiene:", bp_designation: "Bezeichnung (leer: vorgeschlagen):", bp_quantite: "Menge:",
+    bp_creee: "Phasenschiene {d}: {n} Verbindungen getragen, ohne Routing und ohne Drahtliste", bp_retiree: "Phasenschiene {d} entfernt: ihre Verbindungen werden wieder zu Drähten",
+    r_pas_barre: "Diese Verbindung wird nicht von einer Phasenschiene getragen", r_deja_barre: "Mindestens zwei Betriebsmittel oder Verbindungen wählen, die noch nicht von einer Schiene getragen werden",
+    col_barre: "Phasenschiene",
     goulotte: "Kabelkanal", type_page: "Seitentyp:", echelle_page: "Massstab (1:5, 1:10…):",
     aide_implanter: "Auf die Seite klicken, um {f} zu platzieren ({d} mm): auf einer Tragschiene rastet es ein · Esc bricht ab",
     aide_rail: "Anfang der Tragschiene klicken ({d}): fängt am Plattenrand oder am Ende eines Profils, Länge bis zum Gegenrand oder zum nächsten Profil · R: waagerecht / senkrecht · Alt: ohne Fang",
@@ -1784,6 +1804,16 @@ const T = {
     confirmer_suppression_rapport: "Delete report {r} and its pages?", page_rapport: "report page: generated, not editable (update the report)",
     topo_point: "Routing point", topo_structure: "Structure routing point", topo_chemin: "Topology routing path", topo_cible: "Target (field device)", aide_topo_point: "Click to place a routing point (on a path: splits it) · Esc ends", aide_topo_structure: "Click where the point standing for an enclosure or location goes, then choose the structure · Esc cancels", aide_topo_chemin: "Click the vertices of the path · clicking a routing point or a target, a double-click or Enter ends it · Esc cancels", aide_topo_cible: "Click where the field device (route end) goes, then choose the device · it can also be dragged from the navigator · Esc cancels", a_topologie: "Topology", r_topologie: "On a topology page only", a_router_topologie: "Route the topology", navigateur_topologie: "Topology navigator", a_proprietes_topologie: "Topology object properties…", sel_objet_topologie: "Topology object", type_page_topologie: "topology (site plan)", barre_topologie: "topology", g_topologie: "Topology network", g_routage_topologie: "Routing", echelle_aide: "panel layout or topology page (topology: 1:100 by default)", topo_designation: "Designation", topo_longueur: "Routing length (m)", topo_longueur_aide: "empty: automatic ({l} m: drawn length × scale)", topo_longueur_point_aide: "added to every route through this point; empty: none", topo_type_chemin: "Path type", topo_types_chemin: "conduit;duct;cable tray;trench;overhead", topo_section: "Usable cross-section (mm²)", topo_section_aide: "for the fill rate; empty: no rate", topo_structure_champ: "Structure represented", topo_point_simple: "(none: plain routing point)", topo_appareil: "Device", topo_aucune_structure: "Every mounting location already has its structure routing point", topo_aucun_appareil: "No device to place: all already have their target", topo_etat_absent: "not routed yet", topo_etat_a_jour: "routing up to date", topo_etat_perime: "routing out of date: route again", topo_bilan: "{n} routed, {r} not routable, {m} m", topo_route_fait: "Topology routed: {n} route(s), {r} not routable", topo_aucun_objet: "no topology network", topo_aucune_route: "no route: run Route", topo_reseau: "Network", topo_routes: "Routed connections and cables", col_topo_nom: "Name", col_topo_bouts: "Ends", col_topo_chemins: "Paths", col_topo_remplissage: "Fill", col_topo_route: "Connection or cable", col_topo_statut: "Status", col_topo_mm: "Length (mm)", topo_statut_route: "routed", topo_statut_sans_bout: "no end in the network ({m})", topo_statut_sans_chemin: "no path between the ends", topo_genere: "generated",
     navigateur_implantation: "Panel layout navigator", armoire: "Enclosure", echelle: "Scale", cotes: "Dimensions", plaque: "Mounting panel", rail: "Rail",
+    jeu_barres: "Busbar system", aide_jeu_barres: "Click the start of the busbar system ({d}): snaps to the panel edge or the end of a profile · R: horizontal / vertical · Alt: no snapping",
+    jb_poles: "Number of poles (1 to 5):", jb_entraxe: "Centre distance of the bars (mm; empty: 60):", jb_supports: "Number of supports (empty: automatic):",
+    jb_article_support: "Part of the supports:", jb_courant: "Operating current (A; empty: losses not counted):", jb_resume: "{p} poles · {n} devices",
+    prop_poles: "Poles", prop_entraxe: "Centre distance", prop_supports: "Supports", prop_article_support: "Part of the supports", prop_courant: "Operating current", prop_pertes: "Losses",
+    prop_adaptateur: "Adapter", a_adaptateur_barres: "Busbar adapter…", adaptateur_barres: "Part of the adapter (empty: none):",
+    a_barre_phase: "Convert to phase busbar…", a_barre_phase_proprietes: "Phase busbar…", a_barre_phase_retirer: "Remove the phase busbar",
+    bp_article: "Part of the phase busbar:", bp_designation: "Designation (empty: suggested):", bp_quantite: "Quantity:",
+    bp_creee: "Phase busbar {d}: {n} connections carried, outside routing and wire lists", bp_retiree: "Phase busbar {d} removed: its connections become wires again",
+    r_pas_barre: "This connection is not carried by a phase busbar", r_deja_barre: "Choose at least two devices, or connections not already carried by a busbar",
+    col_barre: "Phase busbar",
     goulotte: "Wire duct", type_page: "Page type:", echelle_page: "Scale (1:5, 1:10…):",
     aide_implanter: "Click on the page to place {f} ({d} mm): on a rail, it snaps onto it · Esc cancels",
     aide_rail: "Click the start of the rail ({d}): snaps to the panel edge or the end of a profile, length up to the opposite edge or the next profile · R: horizontal / vertical · Alt: no snapping",
@@ -2365,12 +2395,14 @@ const OUTILS_TOPOLOGIE = ["topo_point", "topo_structure", "topo_chemin", "topo_c
 const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
 const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte", "texte_special",
                      "cable", "blindage", "reprise", "coller",
-                     "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN, ...OUTILS_TOPOLOGIE,
+                     "implanter", "rail", "goulotte", "chemin", "jeu_barres", "plaque", "bord_macro", ...OUTILS_DESSIN, ...OUTILS_TOPOLOGIE,
                      "commentaire", "commentaire_rectangle", "commentaire_polygone"];
-const OUTILS_IMPLANTATION = ["implanter", "rail", "goulotte", "chemin", "armoire", "plaque", "porte", "decoupe", "zone_interdite",
+const OUTILS_IMPLANTATION = ["implanter", "rail", "goulotte", "chemin", "jeu_barres", "armoire", "plaque", "porte", "decoupe", "zone_interdite",
                              "entree_cable", "passage", "plage", "trace"];
 /** Objets d'implantation qui pivotent (R, Tab) : horizontal ↔ vertical autour de leur début (`orienter` du serveur). */
-const LINEAIRES_IMPLANTATION = ["rail", "goulotte", "chemin"];
+const LINEAIRES_IMPLANTATION = ["rail", "goulotte", "chemin", "jeu_barres"];
+/** Porteurs d'appareils : rail, jeu de barres (les appareils s'y accrochent, le suivent, s'y serrent). */
+const PORTEURS_IMPLANTATION = ["rail", "jeu_barres"];
 /** Objets d'implantation sans article (comme à la pose) : chemin et plage de routage, zone interdite au perçage. */
 const SANS_ARTICLE_IMPLANTATION = ["chemin", "plage", "zone_interdite"];
 const OUTILS_FONCTION = ["placer", "boite_noire"];
@@ -2568,6 +2600,8 @@ const ACTIONS = {
   outil_plaque: outilImplantation("plaque"),
   outil_rail: outilImplantation("rail"),
   outil_goulotte: outilImplantation("goulotte"),
+  // Jeu de barres (Sammelschienensystem d'EPLAN Pro Panel) : barres par pôle sur supports, appareils posés par adaptateur.
+  outil_jeu_barres: outilImplantation("jeu_barres"),
   outil_chemin: outilImplantation("chemin"),
   outil_porte: outilImplantation("porte"),
   outil_decoupe: outilImplantation("decoupe"),
@@ -2770,6 +2804,15 @@ const ACTIONS = {
   article_objet: ctx("a_article_objet", { ecriture: "page",
                                           visible: (o) => o?.type === "objet_implantation" && !SANS_ARTICLE_IMPLANTATION.includes(o.objet),
                                           faire: (o) => changerArticleObjet(o.id, o.el?.dataset.article || "", o.el?.dataset.designation) }),
+  // Jeu de barres : adaptateur de l'appareil posé sur les barres (compté avec lui dans la nomenclature).
+  adaptateur_barres: ctx("a_adaptateur_barres", { ecriture: "page", visible: (o) => surJeuBarres(o), faire: (o) => reglerAdaptateurBarres(o) }),
+  // Liaison par barre de phase : depuis des appareils (navigateur, sélection de la page) ou des connexions (navigateur).
+  barre_phase: ctx("a_barre_phase", { ecriture: true, raison: "r_deja_barre",
+                                      visible: (o) => o?.type !== "connexion" || o.ligne?.type !== "barre",
+                                      actif: (o) => (o?.type === "connexion" ? o.connexions?.some((c) => c.type === "liaison") : o?.ids?.length >= 2),
+                                      faire: (o) => creerBarrePhase(o) }),
+  barre_phase_proprietes: ctx("a_barre_phase_proprietes", { ecriture: true, visible: (o) => o?.ligne?.type === "barre", faire: (o) => modifierBarrePhase(o) }),
+  barre_phase_retirer: ctx("a_barre_phase_retirer", { ecriture: true, danger: true, visible: (o) => o?.ligne?.type === "barre", faire: (o) => retirerBarrePhase(o) }),
   accessoire_rail: ctxTouche("a_accessoire_rail", "n", ["objet_implantation"], { visible: (o) => o?.type === "objet_implantation" && o.objet === "rail" }),
   // Implantation (Pro Panel) : plaque centrée dans son armoire ; aligner et répartir une sélection, en une opération.
   // Textes de propriétés (« Eigenschaftsanordnung » d'EPLAN) : replacer ceux qui se chevauchent, en une opération ;
@@ -2790,9 +2833,9 @@ const ACTIONS = {
   repartir_horizontal: alignement("horizontal", 3),
   repartir_vertical: alignement("vertical", 3),
   // « Lückenlos aufreihen » d'EPLAN : ce qui occupe un rail se serre vers son début ou sa fin (dégagements gardés).
-  serrer_debut: { cle: "a_serrer_debut", ecriture: "page", visible: (o) => o?.type !== "objet_implantation" || o.objet === "rail", actif: (o) => surImplantation() && !!railASerrer(o), raison: "r_serrer",
+  serrer_debut: { cle: "a_serrer_debut", ecriture: "page", visible: (o) => o?.type !== "objet_implantation" || PORTEURS_IMPLANTATION.includes(o.objet), actif: (o) => surImplantation() && !!railASerrer(o), raison: "r_serrer",
                                         faire: (o) => serrerRail(o, "debut") },
-  serrer_fin: { cle: "a_serrer_fin", ecriture: "page", visible: (o) => o?.type !== "objet_implantation" || o.objet === "rail", actif: (o) => surImplantation() && !!railASerrer(o), raison: "r_serrer",
+  serrer_fin: { cle: "a_serrer_fin", ecriture: "page", visible: (o) => o?.type !== "objet_implantation" || PORTEURS_IMPLANTATION.includes(o.objet), actif: (o) => surImplantation() && !!railASerrer(o), raison: "r_serrer",
                                     faire: (o) => serrerRail(o, "fin") },
   // « Artikelabmessungen aktualisieren » d'EPLAN : placements remis aux cotes actuelles de leur article.
   maj_dimensions: { cle: "a_maj_dimensions", titre: "a_maj_dimensions_titre", ecriture: "page", ...IMPLANTATION,
@@ -2961,7 +3004,7 @@ const MENUS = [
     "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
     "outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
     { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
-    { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
+    { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_jeu_barres", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
                                      "outil_trace"], ...IMPLANTATION },
     { cle: "a_topologie", sous: ["outil_topo_point", "outil_topo_structure", "outil_topo_chemin", "outil_topo_cible"], ...TOPOLOGIE }, "|",
@@ -3011,7 +3054,7 @@ const MENUS_CONTEXTUELS = {
   // Textes et dessin libre
   objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
-  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "simultaneite_appareil",
+  implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "adaptateur_barres", "simultaneite_appareil",
                        "maj_dimensions", "vue_3d", "|", "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
   objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "poids_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
@@ -3021,7 +3064,7 @@ const MENUS_CONTEXTUELS = {
                           "supprimer_selection"],
   topologie_nav: () => ["proprietes_topologie", "|", "router_topologie"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
-  selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "echanger_reperes", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
+  selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "echanger_reperes", "barre_phase", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
                              "supprimer_selection"],
   // Commentaire de relecture (page ou fenêtre des commentaires)
   commentaire: () => ["commentaire_proprietes", "commentaire_repondre", "commentaire_aller", "|",
@@ -3043,7 +3086,7 @@ const MENUS_CONTEXTUELS = {
                    { cle: "a_aller_au_symbole", sous: (o) => entreesAllerA(o) }, "|", "placer_page", "placer_implantation",
                    "nouvelle_fonction", "ajouter_bornes", "ajouter_broches", "ajouter_points", "|", "changer_article", "selection_appareils",
                    "numeroter_selection", "|", "supprimer_appareil"],
-  appareils: () => ["edition_masse_objets", "numeroter_selection", "echanger_reperes", "|", "supprimer_appareil"],
+  appareils: () => ["edition_masse_objets", "numeroter_selection", "echanger_reperes", "barre_phase", "|", "supprimer_appareil"],
   fonction: () => ["placer_fonction", "placer_boite_noire", "|", ALLER_A, "|", "representation_externe", "representation_graphique", "|", "supprimer_borne"],
   implantation_nav: () => ["choisir_implantation", "dimensions_pose", "simultaneite_appareil", "|", ALLER_A, "voir_schema", "|", "vue_3d"],
   cable: () => ["ouvrir_cable", "modifier_appareil", "|", ALLER_A, "|", "affecter_cable", "changer_article_cable", "reglages_cable", "|",
@@ -3056,7 +3099,7 @@ const MENUS_CONTEXTUELS = {
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
-                    "numeroter_liaisons"],
+                    "numeroter_liaisons", "|", "barre_phase", "barre_phase_proprietes", "|", "barre_phase_retirer"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
                 "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "trier_bornes", "decaler_bornes",
@@ -3093,7 +3136,7 @@ const BARRES_OUTILS = {
     { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE], principale: "exporter_pdf" },
   implantation: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_montage", ids: ["outil_armoire", "outil_plaque", "outil_porte", "outil_decoupe", "outil_zone_interdite"] },
-    { groupe: "g_cablage", ids: ["outil_rail", "outil_goulotte", "outil_chemin", "outil_passage", "outil_plage", "outil_entree_cable"] },
+    { groupe: "g_cablage", ids: ["outil_rail", "outil_goulotte", "outil_jeu_barres", "outil_chemin", "outil_passage", "outil_plage", "outil_entree_cable"] },
     { groupe: "g_fils", ids: ["outil_trace", "traces_page", "router_fils"] },
     GROUPE_DESSIN, { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE],
     secondaires: ["usinages"], principale: "vue_3d" },
@@ -3152,6 +3195,7 @@ const ICONES = {
   plage: '<rect x="3.5" y="5" width="17" height="14" rx="2" stroke-dasharray="3 2.4"/><path d="M7.5 10h9M7.5 14h6"/>',
   rail: '<path d="M3 9.5h3.5V7h11v2.5H21v5h-3.5V17h-11v-2.5H3z"/><path d="M9.5 12h1M13.5 12h1"/>',
   goulotte: '<path d="M3 7h18v10H3z"/><path d="M6.5 7v5M10 7v5M14 7v5M17.5 7v5"/>',
+  jeu_barres: '<path d="M2.5 7h19M2.5 12h19M2.5 17h19" stroke-width="2.4"/><path d="M6 4.5v15M18 4.5v15"/>',
   chemin: '<path d="M6.5 17.5c0-5.5 3-5.5 5.5-5.5s5.5 0 5.5-5.5" stroke-dasharray="2.4 2.6"/><circle cx="6.5" cy="19" r="1.6"/><circle cx="17.5" cy="5" r="1.6"/>',
   trace: `<path d="M4 19c3-.5 3-8 7-8s3.2 6 6.5 6c2.2 0 2.5-6.5 3-11"/><circle cx="4" cy="19" r="1.6" ${PLEIN}/>`,
   traces_page: '<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/>',
@@ -5786,6 +5830,7 @@ async function afficherConnexions() {
     colonne("section_alternative", t("col_section_alternative"), (c) => c.section_alternative, { defaut: false }),
     colonne("type_conducteur", t("col_type_conducteur"), (c) => c.type_conducteur, { defaut: false }),
     colonne("cable", t("col_cable"), (c) => [c.cable, c.conducteur].filter(Boolean).join(" "), { defaut: false }),
+    colonne("barre", t("col_barre"), (c) => c.barre, { defaut: false }),
     colonne("definitions", t("col_definitions"), (c) => c.definitions.length, { defaut: false }),
     colonne("pages", t("col_pages"), (c) => c.pages.map((x) => x.nom_page).join(" "), { rendu: cellulePages((c) => c.pages) }),
   ];
@@ -6130,7 +6175,7 @@ function aide() {
     : etat.outil === "ligne_liaison" ? t(etat.debutCable ? "aide_ligne_liaison_fin" : "aide_ligne_liaison")
     : etat.outil === "blindage" ? (etat.cable ? t(etat.debutCable ? "aide_blindage_fin" : "aide_blindage", { c: repereCable() }) : t("aide_cable_vide"))
     : etat.outil === "implanter" ? t(cleAideImplanter(etat.aPlacer?.fixation), { f: etat.aPlacer?.libelle, d: `${nombreSaisi(etat.aPlacer?.largeur)} × ${nombreSaisi(etat.aPlacer?.hauteur)}` })
-    : ["rail", "goulotte", "chemin"].includes(etat.outil) ? t(`aide_${etat.outil}`, { d: t(etat.rotation % 180 ? "vertical" : "horizontal") })
+    : LINEAIRES_IMPLANTATION.includes(etat.outil) ? t(`aide_${etat.outil}`, { d: t(etat.rotation % 180 ? "vertical" : "horizontal") })
     : etat.outil === "bord_macro" ? t(etat.dessin?.fin ? "aide_bord_macro_insertion" : "aide_bord_macro")
     : etat.outil === "reprise" && etat.reprise ? t("aide_reprise") + t("reprise_gardee", { s: etat.reprise.symbole })
     : t(`aide_${etat.outil}`, { d }) + (etat.outil === "selection" ? t("aide_selection_noeud") + t("aide_selection_bn") + t("aide_selection_dessin") + t("aide_selection_bord")
@@ -6580,6 +6625,7 @@ async function appui(ev) {
                       etat.aPlacer.saisie);
       return;
     }
+    case "jeu_barres":
     case "rail":
     case "goulotte": {
       // Début accroché (bord de la plaque, bout d'un profilé), longueur proposée jusqu'au bord opposé ou au premier
@@ -6587,14 +6633,18 @@ async function appui(ev) {
       const pose = calculerPose(ev);
       const outil = etat.outil;
       const v = await saisir({ titre: t(outil), champs: [...champsPose(pose),
+        ...(outil === "jeu_barres" ? [{ nom: "poles", libelle: t("jb_poles"), type: "nombre", requis: true,
+                                        valeur: lireMemo("tableau.poles_jeu_barres") || "3" }] : []),
         { nom: "article", libelle: t("article_objet"), valeur: lireMemo(`tableau.article_${outil}`) || "", articles: true },
         { nom: "vertical", libelle: t("vertical"), type: "case", valeur: pose.vertical }] });
       if (v === null) return;
       ecrireMemo(`tableau.longueur_${outil}`, v.longueur);
       ecrireMemo(`tableau.article_${outil}`, v.article);
+      if (outil === "jeu_barres") ecrireMemo("tableau.poles_jeu_barres", v.poles);
       const [x, y] = debutPose(pose, v);
       const r = await ecrire(`${p}/objets_implantation`, "POST", { type: outil, x, y,
-        longueur: nombre(v.longueur), vertical: v.vertical, article: v.article || null });
+        longueur: nombre(v.longueur), vertical: v.vertical, article: v.article || null,
+        ...(outil === "jeu_barres" ? { poles: nombre(v.poles) } : {}) });
       if (r) { etat.selection = { type: "objet_implantation", id: r.id }; retenirTaillePose(outil, r.id); }
       // Posé et sélectionné, l'outil se referme (comme un symbole posé) : R, Tab, D, N, Suppr visent l'objet posé, pas
       // le suivant ; l'outil armé gardait R pour lui et laissait Tab quitter la page.
@@ -7436,6 +7486,10 @@ async function toucheBoiteNoire(k, sel, el) {
       section_utile: v.section_utile || null });
     return true;
   }
+  if (sel.type === "objet_implantation" && k === "d" && el?.dataset.objet === "jeu_barres") {  // jeu de barres : réglages
+    await reglerJeuBarres(sel.id);
+    return true;
+  }
   if (sel.type === "objet_implantation" && k === "d" && el?.dataset.objet === "passage") {  // passage de câblage
     const o = etat.implantation?.objets.find((x) => x.id === sel.id) || {};
     const v = await saisir({ titre: `${t("passage")} ${o.designation || ""}`, champs: [
@@ -7613,6 +7667,77 @@ async function tournerSelection() {
     return;
   }
   if (etat.selection) await tournerObjet(etat.selection);
+}
+
+/** Réglages d'un jeu de barres (D, bouton des propriétés) : longueur, pôles, entraxe, supports, article des supports,
+ *  courant d'emploi (pertes des barres dans le bilan thermique). Vide : le défaut. */
+async function reglerJeuBarres(id) {
+  const o = etat.implantation?.objets.find((x) => x.id === id) || {};
+  const v = await saisir({ titre: `${t("jeu_barres")} ${o.designation || ""}`, champs: [
+    { nom: "longueur", libelle: t("longueur_mm"), type: "nombre", requis: true, valeur: nombreSaisi(o.longueur) },
+    { nom: "poles", libelle: t("jb_poles"), type: "nombre", requis: true, valeur: String(o.poles ?? 3) },
+    { nom: "entraxe", libelle: t("jb_entraxe"), type: "nombre", valeur: nombreSaisi(o.entraxe) },
+    { nom: "supports", libelle: t("jb_supports"), type: "nombre", valeur: o.supports_auto ? "" : String(o.supports ?? "") },
+    { nom: "article_support", libelle: t("jb_article_support"), valeur: o.article_support || "", articles: true },
+    { nom: "courant", libelle: t("jb_courant"), type: "nombre", valeur: o.courant == null ? "" : nombreSaisi(o.courant) }] });
+  if (v === null) return;
+  await ecrire(`/objets_implantation/${id}`, "PATCH", { longueur: nombre(v.longueur), poles: nombre(v.poles), entraxe: v.entraxe || null,
+    supports: v.supports || null, article_support: v.article_support || null, courant: v.courant || null });
+}
+
+/** Adaptateur de jeu de barres d'un appareil posé sur des barres (vide : aucun). */
+async function reglerAdaptateurBarres(o) {
+  const actuel = o.el?.dataset.adaptateur || "";
+  const v = await saisir({ titre: `${t("a_adaptateur_barres").replace("…", "")} ${o.el?.dataset.appareil || ""}`.trim(),
+                           champs: [{ nom: "article", libelle: t("adaptateur_barres"), valeur: actuel, articles: true }] });
+  if (v === null || (v.article || "") === actuel) return;
+  await ecrire(`/placements_implantation/${o.id}`, "PATCH", { adaptateur: v.article || "" });
+}
+
+/** L'appareil placé est-il posé sur un jeu de barres ? */
+function surJeuBarres(o) {
+  const rail = o?.type === "implantation" && o.el?.dataset.rail;
+  return !!rail && svg()?.querySelector(`[data-type="objet_implantation"][data-id="${rail}"]`)?.dataset.objet === "jeu_barres";
+}
+
+// Liaison par barre de phase (« Phasenschienenverbindung » d'EPLAN) : les connexions du schéma entre des appareils, ou
+// des connexions choisies dans le navigateur, sont portées par une barre (un peigne, avec son article) : plus de fil à
+// router, à numéroter ni à lister. Retirer la barre rend les fils ; le schéma ne change pas.
+async function creerBarrePhase(o) {
+  const connexions = (o.connexions || []).filter((c) => c.type === "liaison");
+  const v = await saisir({ titre: t("a_barre_phase").replace("…", ""), champs: [
+    { nom: "article", libelle: t("bp_article"), valeur: lireMemo("tableau.article_barre_phase") || "", articles: true },
+    { nom: "designation", libelle: t("bp_designation"), valeur: "" }] });
+  if (v === null) return;
+  ecrireMemo("tableau.article_barre_phase", v.article);
+  const r = await ecrire(`/projets/${etat.projet}/barres_phase`, "POST", {
+    ...(connexions.length ? { connexions: connexions.map((c) => ({ de: c.de, vers: c.vers })) } : { appareils: o.ids }),
+    article: v.article || null, designation: v.designation || null });
+  if (r) { message(() => t("bp_creee", { d: r.designation, n: r.connexions.length })); await afficherConnexions(); }
+}
+
+async function barrePhaseDe(o) {
+  const liste = await chargerListe(`/projets/${etat.projet}/barres_phase`);
+  return liste?.find((b) => b.designation === o?.ligne?.barre) || null;
+}
+
+async function modifierBarrePhase(o) {
+  const b = await barrePhaseDe(o);
+  if (!b) return;
+  const v = await saisir({ titre: `${t("a_barre_phase_proprietes").replace("…", "")} ${b.designation}`, champs: [
+    { nom: "designation", libelle: t("prop_designation_objet"), valeur: b.designation, requis: true },
+    { nom: "article", libelle: t("bp_article"), valeur: b.article || "", articles: true },
+    { nom: "quantite", libelle: t("bp_quantite"), type: "nombre", valeur: nombreSaisi(b.quantite), requis: true }] });
+  if (v === null) return;
+  const r = await ecrire(`/barres_phase/${b.id}`, "PATCH", { designation: v.designation, article: v.article || "", quantite: nombre(v.quantite) });
+  if (r) await afficherConnexions();
+}
+
+async function retirerBarrePhase(o) {
+  const b = await barrePhaseDe(o);
+  if (!b) return;
+  const r = await ecrire(`/barres_phase/${b.id}`, "DELETE");
+  if (r) { message(() => t("bp_retiree", { d: b.designation })); await afficherConnexions(); }
 }
 
 /** Objet que R tourne : symbole, nœud, interruption, appareil placé ; rail, goulotte, chemin de routage. */
@@ -8983,7 +9108,7 @@ function coordonneesReelles(ev) {
 // Pendant la pose et le déplacement, l'objet s'accroche aux bords et aux milieux des voisins (armoire, plaque,
 // profilés, appareils) dans un rayon de RAYON_AIMANT px ; une ligne pointillée montre l'alignement trouvé, une cote
 // l'écart au voisin ou au bord de la surface. Alt maintenu : sans aimant (grille seule). Calcul : aimant_implantation.js.
-const OUTILS_AIMANT = ["rail", "goulotte", "chemin", "armoire", "plaque", "porte", "decoupe", "zone_interdite", "entree_cable",
+const OUTILS_AIMANT = ["rail", "goulotte", "chemin", "jeu_barres", "armoire", "plaque", "porte", "decoupe", "zone_interdite", "entree_cable",
                        "passage", "plage", "implanter"];
 const poseAimantee = () => surImplantation() && OUTILS_AIMANT.includes(etat.outil) && (etat.outil !== "implanter" || !!etat.aPlacer);
 /** Taille de l'objet à poser, tant que l'article n'est pas choisi : celle du dernier posé (retenue), sinon un défaut. */
@@ -9053,7 +9178,7 @@ function dessinerReperes(guides, cotes = []) {
 
 /** Ce qui suit un objet déplacé : le contenu d'une armoire, d'une plaque ou d'une porte, les appareils d'un rail. */
 function suitDans(o, r) {
-  if (r.type === "rail") return o.rail === r.id;
+  if (PORTEURS_IMPLANTATION.includes(r.type)) return o.rail === r.id;
   return ["armoire", "plaque", "porte"].includes(r.type) && o.x >= r.x - 0.05 && o.y >= r.y - 0.05
     && o.x + o.l <= r.x + r.l + 0.05 && o.y + o.h <= r.y + r.h + 0.05;
 }
@@ -9344,7 +9469,7 @@ function railASerrer(o) {
     : !o?.type && selectionCourante().length === 1 ? etat.selection : null;
   const el = sel && svg()?.querySelector(`[data-type="${sel.type}"][data-id="${sel.id}"]`);
   if (!el) return null;
-  const id = sel.type === "objet_implantation" ? (el.dataset.objet === "rail" ? sel.id : null) : el.dataset.rail;
+  const id = sel.type === "objet_implantation" ? (PORTEURS_IMPLANTATION.includes(el.dataset.objet) ? sel.id : null) : el.dataset.rail;
   const rail = id && svg().querySelector(`[data-type="objet_implantation"][data-id="${id}"]`);
   return rail ? { id, designation: rail.dataset.designation } : null;
 }
@@ -9657,7 +9782,8 @@ function afficherImplantation() {
     const n = nombreSaisi;
     const taille = o.longueur ? `${n(o.longueur)} mm` : `${n(o.largeur)} × ${n(o.hauteur)} mm`;
     li.textContent = `${o.designation} ${t(o.type)} ${taille}`
-      + (o.type === "rail" ? ` · ${t("occupe", { n: o.appareils, o: n(o.occupe), l: n(o.longueur) })}` : "") + (o.reference ? ` · ${o.reference}` : "");
+      + (o.type === "rail" ? ` · ${t("occupe", { n: o.appareils, o: n(o.occupe), l: n(o.longueur) })}` : "")
+      + (o.type === "jeu_barres" ? ` · ${t("jb_resume", { p: o.poles, n: o.appareils })}` : "") + (o.reference ? ` · ${o.reference}` : "");
     li.dataset.id = o.id;
     li.classList.toggle("choisie3d", etat.vue3d?.choisi === o.id);
     li.onclick = () => { if (etat.vue3d) choisir3d(o.id); else selectionnerSurPage("objet_implantation", o.id); };
@@ -10044,7 +10170,7 @@ function commencerDessin() {
   afficherDessin(v.visionneuse.etatDessin());
 }
 
-const OBJETS_PLEINS = ["appareil", "borne", "appareil_porte", "accessoire", "rail"];
+const OBJETS_PLEINS = ["appareil", "borne", "appareil_porte", "accessoire", "rail", "barre", "support_barres"];
 
 /** Objets pleins que traverse la courbe dessinée (vérification de collision d'EPLAN Pro Panel ; même calcul que le
  * contrôle `implantation.trace_collision` du serveur, `courbe_trace.collisions`). */
@@ -14398,6 +14524,23 @@ function proprietesObjetImplantation(hote, s, p) {
   const article = el?.dataset.article || "";
   hote.append(lignesProprietes([["prop_type", t(objet)], ["prop_designation_objet", designation, true], ["prop_taille", taille, true],
                                 ["article", sansArticle ? null : article || t("prop_sans_article"), !!article]]));
+  if (objet === "jeu_barres") {  // jeu de barres : ses réglages, ses pertes au courant d'emploi
+    const o = etat.implantation?.objets.find((x) => x.id === s.id);
+    if (o) {
+      hote.append(lignesProprietes([["prop_poles", o.poles], ["prop_entraxe", `${nombreSaisi(o.entraxe)} mm`],
+                                    ["prop_supports", o.supports], ["prop_article_support", o.article_support, true],
+                                    ["prop_courant", o.courant == null ? null : `${nombreSaisi(o.courant)} A`],
+                                    ["prop_pertes", o.pertes == null ? null : `${nombreSaisi(o.pertes)} W`]]));
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "prop-voir";
+    b.id = "prop-jeu-barres";
+    b.textContent = `${t("a_dimensions_objet")} (D)`;
+    b.disabled = !etat.ecriture;
+    b.onclick = () => reglerJeuBarres(s.id);
+    hote.append(b);
+  }
   if (el && !sansArticle) {
     const b = document.createElement("button");
     b.type = "button";

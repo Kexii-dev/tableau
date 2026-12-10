@@ -64,6 +64,7 @@ in English, then the tableau term and where to find it.
 | Klemmleiste bearbeiten | Edit terminal strip | terminal strip window |
 | Kabel, Kabeldefinition, Ader, Schirm | Cable, Cable definition, Conductor, Shield | cable, cable definition, conductor, shield |
 | Topologie, Routingstrecke, Routingpunkt, Routen | Topology, Routing path, Routing point, Route | topology page, routing path, routing point, **Project › Route the topology** |
+| Sammelschienensystem, Sammelschienenadapter, Phasenschienenverbindung | Busbar system, Busbar adapter, Phase busbar connection | busbar system, busbar adapter, phase busbar connection (**Convert to phase busbar…**) |
 | Kabel bearbeiten | Edit cable | cable panel; "Change part" |
 | Stecker, Stift, Buchse | Plug, Pin, Socket | plug, male pin, female pin |
 

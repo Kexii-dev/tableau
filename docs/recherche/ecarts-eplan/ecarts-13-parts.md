@@ -46,7 +46,7 @@ Remarque de fond : EPLAN copie les données de base dans chaque projet et les re
 | E-13-044 | Données de rapport sur l'article (sous-formulaire, symboles de rapport) | non | ❌ | C | — |
 | E-13-045 | Documents externes | fiche technique + image | ◐ | C | `fiche_technique` (un seul document) et `image` |
 | E-13-049 | Prix et conditionnement | offres | ◐ | C | `Offre` (prix, devise, quantité minimale, validité) ; pas de quantité par emballage |
-| E-13-050 | Données techniques, barres | attributs libres | ◐ | C | `attributs` (`Grandeur`) ; pas de valeurs de barres cuivre (hors périmètre de l'armoire, restes § d) |
+| E-13-050 | Données techniques, barres | attributs de barre lus par le calcul | ✅ | C | lot jeux de barres (10/12) : attributs `section` (mm²), `I_admissible` (A), `P_dissipee_m` (W/m à I admissible), `resistance_lineique` (mΩ/m), `materiau` d'un article de barre ; dimensions `hauteur` × `profondeur` = hauteur × épaisseur d'une barre ; lus par `pertes_jeu_barres` et le bilan thermique ; exemple `acme:CU-30x10` ([`implantation.yaml`](../../../exemples/profil-demo/bibliotheque/articles/implantation.yaml)) ; pas d'onglet dédié dans l'atelier des articles (attributs libres) |
 | E-13-051 | Certification | non | ❌ | C | possible en attribut libre, sans champ dédié |
 | E-13-052 | Onglet de synthèse et schémas d'affichage | non | ❌ | C | — |
 | E-13-053 | Propriétés d'article définies par l'utilisateur, schémas | attributs libres | ◐ | C | pas de schéma de propriétés |

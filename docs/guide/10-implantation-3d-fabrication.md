@@ -62,6 +62,52 @@ gardé. Retirer l'article garde la taille. <kbd>Ctrl+Z</kbd> annule le changemen
 ne perce rien : lui donner son article (`TS35-7.5`, par exemple) fait paraître ses taraudages dans les usinages, sans
 le reposer. Un chemin, une plage de routage, une zone interdite n'ont pas d'article.
 
+### Jeux de barres
+
+Un **jeu de barres** (« Sammelschienensystem » d'EPLAN Pro Panel) se pose comme un rail : **Insertion › Implantation ›
+Jeu de barres**, un clic pour son début, puis sa longueur, son nombre de pôles (1 à 5, 3 par défaut) et l'article de
+la barre. <kbd>R</kbd> le met vertical. Il se pose sur une vue de face seulement. Il est dessiné pôle par pôle (`L1`,
+`L2`, `L3`, `N`, `PE`) sur ses supports, et porte la désignation `JB1`, `JB2`…
+
+<kbd>D</kbd> sur le jeu de barres sélectionné (ou le bouton **Dimensions…** du panneau Propriétés) ouvre ses réglages :
+
+| Réglage | Sens | Défaut |
+|---|---|---|
+| Longueur | longueur des barres (mm), variable comme celle d'un rail | celle de la pose |
+| Pôles | nombre de barres, 1 à 5 | 3 |
+| Entraxe | distance entre les axes de deux barres (mm) | 60 |
+| Supports | nombre de supports | automatique : un tous les 500 mm, deux au moins |
+| Article des supports | article compté une fois par support | aucun |
+| Courant d'emploi | courant (A) qui sert au calcul des pertes | vide : pertes non comptées |
+
+L'**article** du jeu de barres est celui de la barre (**Changer l'article…**) : ses dimensions `hauteur` et
+`profondeur` donnent la hauteur et l'épaisseur d'une barre ; sans article, 30 × 10 mm. La largeur du jeu de barres sur
+la page suit le nombre de pôles et l'entraxe ; son axe ne bouge pas.
+
+**Poser un appareil sur les barres.** Un appareil se pose sur un jeu de barres comme sur un rail : cliquez l'appareil
+du navigateur d'implantation, puis les barres. Il est centré en travers des pôles, glisse le long des barres et les suit
+quand elles se déplacent ; **Aligner sans écart vers le début / la fin du rail** vaut aussi. Clic droit sur l'appareil › **Adaptateur de
+jeu de barres…** lui donne l'article de son adaptateur. En 3D, l'appareil est devant les barres, rehaussé de la
+profondeur de l'adaptateur.
+
+**Nomenclature.** La barre est comptée en mètres : pôles × longueur (un jeu tripolaire de 600 mm : 1,8 m). Les supports
+sont comptés à la pièce, et chaque adaptateur avec son appareil, tant que l'appareil est sur les barres.
+
+**Pertes.** Avec un courant d'emploi, les pertes des barres entrent dans la conception thermique de l'armoire (ligne
+« jeu de barres » de la dissipation). Par mètre de barre : l'attribut `P_dissipee_m` de l'article (W/m à
+`I_admissible`), ramené au carré du courant ; sinon `resistance_lineique` (mΩ/m) × I² ; sinon la résistivité du cuivre
+à 65 °C sur la section de la barre. Trois pôles au plus sont chargés (le neutre et le PE ne comptent pas).
+
+**Contrôles.** `implantation.jeu_barres` (avertissement) : un appareil dépasse du bout des barres ;
+`implantation.adaptateur` (information) : un appareil est posé sur les barres sans adaptateur.
+
+En ligne de commande : `tableau implantation objet demo P1 31 jeu_barres 50 100 --longueur 600 --article acme:CU-30x10`,
+`tableau implantation jeu-barres demo P1 31 JB1 --poles 4 --entraxe 40 --courant 400`,
+`tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 -- -F1`,
+`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`.
+
+Une barre cuivre cintrée (forme libre, cintrage) n'existe pas : le jeu de barres est droit.
+
 ## Placer les appareils
 
 **Fenêtre › Navigateurs › Navigateur d'implantation** liste les appareils de l'armoire, placés ou non. Cliquez un

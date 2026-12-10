@@ -2014,6 +2014,110 @@ def cmd_implantation_plage(session, args) -> int:
     return 0
 
 
+def _ligne_jeu_barres(session, o) -> str:
+    from tableau.db import depot_barres as dba
+
+    d = dba.decrire_jeu_barres(o)
+    return (tr("cli.implantation.jeu_barres.jeu", designation=o.designation, poles=d["poles"], entraxe=Nombre(d["entraxe"]),
+               hauteur=Nombre(d["barre_hauteur"]), epaisseur=Nombre(d["barre_epaisseur"]), longueur=Nombre(o.longueur),
+               supports=d["supports"])
+            + (tr("cli.implantation.jeu_barres.barre", article=o.article.cle) if o.article is not None else "")
+            + (tr("cli.implantation.jeu_barres.support", article=d["article_support"]) if d["article_support"] else "")
+            + (tr("cli.implantation.jeu_barres.pertes", courant=Nombre(d["courant"]), puissance=Nombre(d["pertes"]))
+               if d["pertes"] is not None else ""))
+
+
+@_ecrire
+def cmd_implantation_jeu_barres(session, args) -> int:
+    """Jeu de barres (Sammelschienensystem) : pôles, entraxe, barre, supports, article des supports, courant d'emploi."""
+    from tableau.db import depot_barres as dba
+    from tableau.db.depot_implantation import INCHANGE, objet_par_designation
+
+    p, _pg = _page_implantation(session, args)
+    o = dba.verifier_jeu(objet_par_designation(session, p, args.designation))
+    valeurs = {k: getattr(args, k) for k in dba.REGLAGES_JEU if getattr(args, k) is not None}
+    if valeurs:
+        dba.regler_jeu_barres(session, o, **{k: valeurs.get(k, INCHANGE) for k in dba.REGLAGES_JEU})
+    print(_ligne_jeu_barres(session, o))
+    return 0
+
+
+@_ecrire
+def cmd_implantation_adaptateur(session, args) -> int:
+    """Adaptateur de jeu de barres d'un appareil posé sur des barres (sans article : l'adaptateur est retiré)."""
+    from tableau.db.depot_barres import regler_adaptateur
+    from tableau.db.depot_implantation import nom_occupant
+
+    p, pg = _page_implantation(session, args)
+    for q in _cible_implantation(session, p, pg, args.repere):
+        regler_adaptateur(session, q, args.article)
+        print(tr("cli.implantation.adaptateur.pose", nom=nom_occupant(q), article=q.adaptateur.cle) if q.adaptateur is not None
+              else tr("cli.implantation.adaptateur.aucun", nom=nom_occupant(q)))
+    return 0
+
+
+def _ligne_barre_phase(x) -> str:
+    return (tr("cli.barre_phase.ligne", designation=x["designation"], n=len(x["connexions"]), appareils=", ".join(x["appareils"]))
+            + (tr("cli.barre_phase.article", article=x["article"], quantite=Nombre(x["quantite"])) if x["article"] else ""))
+
+
+def _appareils_barre(projet, reperes) -> list:
+    from tableau.db.depot_projets import appareil_par_repere
+
+    return [appareil_par_repere(projet, r) for r in reperes or []]
+
+
+@_ecrire
+def cmd_barre_phase_creer(session, args) -> int:
+    """Convertit des connexions du schéma en une liaison par barre de phase (Phasenschienenverbindung)."""
+    from tableau.db import depot_barres as dba
+
+    p = _projet(session, args)
+    b = dba.creer_barre_phase(session, p, _appareils_barre(p, args.reperes), args.connexion or None, args.article,
+                              args.designation, args.quantite if args.quantite is not None else 1)
+    print(_ligne_barre_phase(next(x for x in dba.lire_barres(session, p) if x["id"] == str(b.id))))
+    return 0
+
+
+@_ecrire
+def cmd_barre_phase_lister(session, args) -> int:
+    from tableau.db import depot_barres as dba
+
+    barres = dba.lire_barres(session, _projet(session, args))
+    if not barres:
+        print(tr("cli.barre_phase.aucune"))
+    for x in barres:
+        print(_ligne_barre_phase(x))
+        for c in x["connexions"]:
+            print(f"  {c['de']} — {c['vers']}  {c['potentiel'] or ''}".rstrip())
+    return 0
+
+
+@_ecrire
+def cmd_barre_phase_modifier(session, args) -> int:
+    from tableau.db import depot_barres as dba
+    from tableau.db.depot_implantation import INCHANGE
+
+    p = _projet(session, args)
+    b = dba.barre_par_designation(session, p, args.nom)
+    dba.modifier_barre_phase(session, b, *(INCHANGE if getattr(args, k) is None else getattr(args, k)
+                                           for k in ("article", "designation", "quantite")),
+                             ajouter=_appareils_barre(p, args.ajouter), retirer=_appareils_barre(p, args.retirer))
+    print(_ligne_barre_phase(next(x for x in dba.lire_barres(session, p) if x["id"] == str(b.id))))
+    return 0
+
+
+@_ecrire
+def cmd_barre_phase_supprimer(session, args) -> int:
+    from tableau.db import depot_barres as dba
+
+    b = dba.barre_par_designation(session, _projet(session, args), args.nom)
+    designation = b.designation
+    dba.supprimer_barre_phase(session, b)
+    print(tr("cli.barre_phase.supprimee", designation=designation))
+    return 0
+
+
 @_ecrire
 def cmd_implantation_trace(session, args) -> int:
     """Tracé imposé d'une connexion ou d'un câble (Verlegestreckenvorgabe d'EPLAN) ; sans clé : les tracés du lieu."""
@@ -2443,11 +2547,18 @@ def cmd_implantation_placer(session, args) -> int:
     rail = objet_par_designation(session, p, args.rail) if args.rail else None
     poses = placer_appareil(session, pg, fonction_par_repere(p, args.repere), args.x, args.y, rail, args.rotation or 0, args.article,
                             args.largeur, args.hauteur)
+    if args.adaptateur:  # posé sur un jeu de barres par un adaptateur
+        from tableau.db.depot_barres import regler_adaptateur
+
+        for q in poses:
+            regler_adaptateur(session, q, args.adaptateur)
     for q in poses:
         print(tr("cli.implantation.placer.place", nom=nom_unite(q.fonction, q.rang_article or 0), x=Nombre(q.x), y=Nombre(q.y),
                  largeur=Nombre(q.largeur), hauteur=Nombre(q.hauteur))
               + (tr("cli.implantation.placer.tourne", rotation=q.rotation) if q.rotation else "")
-              + (tr("cli.implantation.sur_rail", rail=q.rail.designation) if q.rail else ""))
+              + (tr("cli.implantation.sur_barres" if q.rail.type == "jeu_barres" else "cli.implantation.sur_rail",
+                    rail=q.rail.designation) if q.rail else "")
+              + (tr("cli.implantation.avec_adaptateur", article=q.adaptateur.cle) if q.adaptateur is not None else ""))
     _accessoires_proposes(session, poses, args.accessoires)
     return 0
 
@@ -3379,7 +3490,7 @@ def cmd_liaisons_lister(session, args) -> int:
     for c in sorted(sc.connexions_listees(), key=lambda c: (c.a.ordre, c.b.ordre)):
         section = f"{nombre_texte(c.section)} mm²" if c.section else ""
         print(f"{c.numero or '—':<10} {c.a.designation:<20} {c.b.designation:<20} {c.potentiel.libelle:<20} "
-              f"{c.couleur or '':<5} {section:<9} {c.type_conducteur or ''} {tr('cli.liaisons.lister.pont') if c.type == 'pont' else ''}".rstrip())
+              f"{c.couleur or '':<5} {section:<9} {c.type_conducteur or ''} {tr('cli.liaisons.lister.pont') if c.type == 'pont' else tr('cli.liaisons.lister.barre', barre=c.barre) if c.type == 'barre' else ''}".rstrip())
     _afficher([c for c in sc.constats if c.regle.startswith("liaison.") or c.regle == "schema.definition_liaison"])
     return 0
 
@@ -5762,6 +5873,37 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--etat", action="store_true", help="afficher le réseau et le routage mémorisé sans router (lecture)")
     x.set_defaults(fn=cmd_topologie_router, ecrit=_router_ecrit)
 
+    bp = s.add_parser("barre-phase", help="liaisons par barre de phase (peigne) : connexions du schéma portées par une barre, "
+                                          "hors routage et hors liste des fils").add_subparsers(dest="action", required=True)
+    x = bp.add_parser("creer", help="convertir en barre de phase les connexions qui relient des appareils, ou des connexions choisies")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("reperes", nargs="*", help="appareils reliés par la barre (deux au moins), sans --connexion")
+    x.add_argument("--connexion", action="append", help="connexion « de|vers » à convertir (répétable)")
+    x.add_argument("--article", help="article de la barre de phase (peigne)")
+    x.add_argument("--designation", help="BP1… (proposée à défaut)")
+    x.add_argument("--quantite", help="quantité de l'article (défaut : 1)")
+    x.set_defaults(fn=cmd_barre_phase_creer, ecrit=True)
+    x = bp.add_parser("lister", help="barres de phase du projet et connexions qu'elles portent")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_barre_phase_lister)
+    x = bp.add_parser("modifier", help="article, désignation, quantité d'une barre de phase ; appareils ajoutés ou retirés")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("nom", help="désignation de la barre de phase (BP1)")
+    x.add_argument("--article", help="article de la barre de phase ; vide : aucun")
+    x.add_argument("--designation")
+    x.add_argument("--quantite", help="quantité de l'article")
+    x.add_argument("--ajouter", action="append", help="appareil dont les connexions avec ceux de la barre la rejoignent (répétable)")
+    x.add_argument("--retirer", action="append", help="appareil qui quitte la barre : ses connexions redeviennent des fils (répétable)")
+    x.set_defaults(fn=cmd_barre_phase_modifier, ecrit=True)
+    x = bp.add_parser("supprimer", help="retirer une barre de phase : ses connexions redeviennent des fils")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("nom", help="désignation de la barre de phase (BP1)")
+    x.set_defaults(fn=cmd_barre_phase_supprimer, ecrit=True)
+
     im = s.add_parser("implantation", help="implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
                       ).add_subparsers(dest="action", required=True)
     x = im.add_parser("regler", help="échelle et cotes d'une page d'implantation")
@@ -5818,6 +5960,20 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--z", help="mm devant la surface de montage (négatif : derrière ; vide : défaut)")
     x.add_argument("--z2", help="autre face du pavé, mm devant la surface (vide : défaut)")
     x.set_defaults(fn=cmd_implantation_plage, ecrit=True)
+    x = im.add_parser("jeu-barres", help="régler un jeu de barres (Sammelschienensystem) posé par « objet … jeu_barres » : "
+                                         "pôles, entraxe, barre, supports, courant")
+    for a in ("profil", "projet", "page", "designation"):
+        x.add_argument(a)
+    x.add_argument("--poles", help="nombre de pôles, 1 à 5 (vide : 3)")
+    x.add_argument("--entraxe", help="distance entre les axes de deux barres (mm ; vide : 60)")
+    x.add_argument("--barre-hauteur", help="hauteur d'une barre (mm ; vide : celle de l'article, sinon 30)")
+    x.add_argument("--barre-epaisseur", help="épaisseur d'une barre (mm ; vide : celle de l'article, sinon 10)")
+    x.add_argument("--supports", help="nombre de supports (vide : automatique, un tous les 500 mm)")
+    x.add_argument("--article-support", help="article des supports (vide : aucun)")
+    x.add_argument("--courant", help="courant d'emploi (A), pour les pertes des barres (vide : non compté)")
+    x.set_defaults(fn=cmd_implantation_jeu_barres, ecrit=lambda a: any(
+        getattr(a, k) is not None for k in ("poles", "entraxe", "barre_hauteur", "barre_epaisseur", "supports", "article_support",
+                                            "courant")))
     x = im.add_parser("zone", help="portée d'une zone interdite : perçage, placement (zone verrouillée) ou les deux")
     for a in ("profil", "projet", "page", "designation"):
         x.add_argument(a)
@@ -5880,7 +6036,13 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--accessoires", action="store_true", help="poser les accessoires de rail proposés par la liste des articles")
     x.add_argument("--largeur", type=float, help="article sans dimensions : largeur saisie (mm, avant rotation)")
     x.add_argument("--hauteur", type=float, help="article sans dimensions : hauteur saisie (mm, avant rotation)")
+    x.add_argument("--adaptateur", help="article de l'adaptateur qui pose l'appareil sur un jeu de barres (--rail JB1)")
     x.set_defaults(fn=cmd_implantation_placer, ecrit=True)
+    x = im.add_parser("adaptateur", help="adaptateur de jeu de barres d'un appareil posé sur des barres")
+    for a in ("profil", "projet", "page", "repere"):
+        x.add_argument(a)
+    x.add_argument("article", nargs="?", help="article de l'adaptateur ; absent : l'adaptateur est retiré")
+    x.set_defaults(fn=cmd_implantation_adaptateur, ecrit=True)
     x = im.add_parser("accessoires", help="accessoires de rail proposés par la liste d'accessoires d'un article (rail, appareil placé)")
     for a in ("profil", "projet", "page", "cible"):
         x.add_argument(a)

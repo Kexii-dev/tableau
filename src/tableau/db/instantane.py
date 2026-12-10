@@ -29,7 +29,7 @@ FORMAT = 6
 _VIEWBOX = re.compile(r'viewBox="([-\d.\se]+)"')
 
 
-def _appareil(a: Appareil) -> dict[str, Any]:
+def _appareil(a: Appareil, barres: dict[Any, list[str]] | None = None) -> dict[str, Any]:
     d = {
         "repere": a.repere,
         "libelle": a.libelle,
@@ -60,7 +60,21 @@ def _appareil(a: Appareil) -> dict[str, Any]:
                       for f in a.fonctions for l in f.liaisons_bus_a)
     if liaisons:  # liaisons de bus des ports de la carte (absent avant la topologie de bus : pas de faux écart)
         d["liaisons_bus"] = liaisons
+    if barres and barres.get(a.id):  # barres de phase qui tiennent à ses points (absent avant : pas de faux écart)
+        d["barres_phase"] = sorted(barres[a.id])
     return d
+
+
+def _barres_phase(session: Session, projet: Projet) -> dict[Any, list[str]]:
+    """Appareil → ses points tenus par une barre de phase (`BP1/1` et l'article de la barre)."""
+    from tableau.db.depot_barres import _points_vivants, barres_du_projet
+
+    sortie: dict[Any, list[str]] = {}
+    for b in barres_du_projet(session, projet):
+        for pt in _points_vivants(session, b):
+            sortie.setdefault(pt.fonction.appareil_id, []).append(
+                f"{b.designation}/{pt.marquage}" + (f"/{b.article.cle}" if b.article is not None else ""))
+    return sortie
 
 
 def _boite_symbole(geometrie: str) -> tuple[float, float, float, float]:
@@ -177,6 +191,7 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 + f"@{q.x:g},{q.y:g}/{q.largeur:g}x{q.hauteur:g}"
                 + (f"/{q.rotation:g}°" if q.rotation else "")  # absente des instantanés antérieurs : pas de faux écart
                 + (f"/{q.rail.designation}" if q.rail else "")
+                + (f"/ad {q.adaptateur.cle}" if q.adaptateur is not None else "")  # adaptateur de jeu de barres (absent avant)
                 # dégagements propres au placement (absents des instantanés antérieurs : pas de faux écart)
                 + ("/dg " + " ".join(f"{float(q.degagements.get(k) or 0):g}" for k in ("haut", "bas", "gauche", "droite"))
                    if q.degagements is not None else "")
@@ -266,13 +281,14 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
 
 def instantane(session: Session, projet: Projet) -> dict[str, Any]:
     v = projet.version_standard
+    barres = _barres_phase(session, projet)
     return {
         "format": FORMAT,
         "projet": {"code": projet.code, "titre": projet.titre, "langue": projet.langue, "proprietes": projet.proprietes,
                    **({"schema_controle": projet.schema_controle} if projet.schema_controle else {})},
         "standard": {"profil": projet.profil.code, "version": v.numero, "empreinte": v.empreinte},
         "structures": sorted(r.texte for r in projet.structures),
-        "appareils": sorted((_appareil(a) for a in projet.appareils), key=lambda x: x["repere"]),
+        "appareils": sorted((_appareil(a, barres) for a in projet.appareils), key=lambda x: x["repere"]),
         "pages": _pages(session, projet),
     }
 
@@ -425,6 +441,9 @@ def _profondeurs_chemin(o) -> str:
     if o.type == "passage" and o.proprietes:  # passage de câblage : profondeurs, capacité, longueur supplémentaire
         return "/" + ",".join(f"{k}={o.proprietes[k]:g}" for k in ("z", "z2", "capacite", "longueur_supplementaire")
                               if o.proprietes.get(k) is not None)
+    if o.type == "jeu_barres" and o.proprietes:  # jeu de barres : pôles, entraxe, barre, supports, courant
+        return "/" + ",".join(f"{k}={o.proprietes[k]}" for k in ("poles", "entraxe", "barre_hauteur", "barre_epaisseur", "supports",
+                                                                   "article_support", "courant") if o.proprietes.get(k) is not None)
     if o.type == "plage" and o.proprietes:  # plage de routage : profondeurs du pavé
         return "/" + ",".join(f"{k}={o.proprietes[k]:g}" for k in ("z", "z2") if o.proprietes.get(k) is not None)
     if o.type == "zone_interdite" and (o.proprietes or {}).get("portee"):  # zone verrouillée (absente avant : pas d'écart)
