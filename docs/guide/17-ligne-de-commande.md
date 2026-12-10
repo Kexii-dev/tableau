@@ -101,7 +101,8 @@ chaque option est dans `--help`.
 | `cable ajouter`, `regler`, `montrer` | créer un câble, ses réglages, ses conducteurs |
 | `cable generer`, `supprimer-automatiques` | générer les câbles automatiquement (« Kabel automatisch erzeugen »), retirer les câbles générés |
 | `topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router` | réseau de topologie entre armoires : points et chemins de routage, cibles, commande Router (`--etat` : sans écrire) |
-| `implantation jeu-barres`, `implantation adaptateur`, `barre-phase creer`, `lister`, `modifier`, `supprimer` | jeu de barres (pôles, entraxe, supports, courant), adaptateur d'un appareil posé sur les barres ; liaisons par barre de phase |
+| `implantation jeu-barres`, `implantation adaptateur` | jeu de barres (pôles, entraxe, supports, courant), adaptateur d'un appareil posé sur les barres |
+| `barre-phase creer`, `lister`, `modifier`, `supprimer` | liaisons par barre de phase (peigne) : connexions portées par une barre |
 | `cable poser`, `blindage` | tracer la définition de câble et le blindage sur la page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | affecter les conducteurs, les échanger, changer l'article, article confectionné |
 | `fiche ajouter`, `broches`, `montrer`, `apparier`, `enficher` | les fiches et leurs broches |
