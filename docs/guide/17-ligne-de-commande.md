@@ -138,6 +138,7 @@ chaque option est dans `--help`.
 | Commande | Pour |
 |---|---|
 | `nomenclature` | la nomenclature calculée |
+| `fourniture ajouter`, `lister`, `modifier`, `supprimer` | articles du projet sans appareil (voir [Fournitures](09-rapports-et-nomenclatures.md#fournitures)) |
 | `positions` | numéroter les positions de la nomenclature (voir [Numéroter les positions](09-rapports-et-nomenclatures.md#numeroter-les-positions)) |
 | `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | les rapports en pages (voir [Rapports](09-rapports-et-nomenclatures.md)) |
 | `exporter` | une liste d'après un gabarit d'export du profil |

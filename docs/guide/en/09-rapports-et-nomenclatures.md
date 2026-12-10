@@ -45,7 +45,8 @@ tableau --acteur DR rapport figer demo DEMO 2 --degeler
 ## Parts list {#nomenclature}
 
 The parts list groups the parts of the project's devices (device tags, quantity, designation, manufacturer, part
-number, supplier), accessories included. A function in **external representation** does not appear in it.
+number, supplier), accessories included, then the [project parts](#fournitures) (parts of the project without a
+device). A function in **external representation** does not appear in it.
 
 Each line carries an **item number** (EPLAN's "item number", column `numero_position` of the forms). As long as no
 numbering was run, it is calculated: 1, 2, 3… in the order of the parts list, **the same for the same part**, like
@@ -82,6 +83,48 @@ uv run tableau --acteur DR positions demo DEMO --depart 10 --pas 10 --numero "|v
 uv run tableau --acteur DR positions demo DEMO --reglage      # settings of the last numbering
 uv run tableau --acteur DR positions demo DEMO --effacer      # back to calculated numbers
 ```
+
+## Project parts {#fournitures}
+
+As in EPLAN, a **project part** is a part of the profile added to the project without belonging to a device: parts to
+be included with the delivery, general installation material (screws, labels, cable glands, cable bought by the
+metre). It carries a part and a quantity; it has neither a device tag nor a structure. A given part is a project part
+only once per project: you change its quantity.
+
+- **Add**: in the bill of materials navigator, "Add project part" (or right-click › **Add project part…**): the
+  part, chosen from the profile library, and the quantity (in metres for a cable part);
+- **Edit**: right-click the project part › **Quantity…** (or double-click); **Exchange part…** keeps the quantity;
+- **Delete**: right-click › **Delete project part…** (with confirmation).
+
+Project parts close the parts list of the whole project (empty device tag, column `fourniture` of the forms);
+in the grouped parts list they are added to the same parts carried by devices. A parts list filtered on
+a structure (`+S01`) does not count them: they belong to the project, not to an enclosure. The project check reports
+a project part whose part is discontinued. They follow the project in the XML exchange and in the revisions (the
+comparison tells what comes in, changes and goes out), and can be undone like any edit.
+
+```
+tableau --acteur DR fourniture ajouter demo DEMO acme:PG-M20 --quantite 12
+tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20
+tableau fourniture lister demo DEMO
+tableau --acteur DR fourniture supprimer demo DEMO acme:PG-M20
+```
+
+## Bill of materials navigator {#navigateur-de-nomenclature}
+
+**Window › Navigators › Bill of materials navigator** (EPLAN's "Stückliste-Navigator") shows the parts of the project
+as the parts list counts them, in two views:
+
+- **Tree**, by part: each part with its total quantity; unfolded, its uses — the devices that carry it, the panel
+  layout objects (rails, ducts, enclosure), the jumpers, the phase busbars and the project part. Last, the
+  **devices without a part**;
+- **List**, by device: one line per use (device tag, part, designation, quantity; structure, item, manufacturer,
+  supplier, price as chosen under "Columns"), sorted by a click on a header and filtered. A project part has an
+  empty device tag: the line says "Project part".
+
+A click on a device goes to its symbol (not placed: to the device navigator). The right-click offers **Quantity…**
+(also by double-click), **Exchange part…**, **Go to device**, **Add project part…** and, on a project part,
+**Delete project part…**. A computed line (jumper, rail, duct, cable counted in metres, component of an assembly,
+accessory) is changed where it lives (terminal strip, panel layout, cable length, part): its entries are greyed out.
 
 ## Lists for the spreadsheet {#listes-pour-le-tableur}
 

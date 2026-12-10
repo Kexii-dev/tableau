@@ -46,7 +46,8 @@ tableau --acteur DR rapport figer demo DEMO 2 --degeler
 ## Nomenclature
 
 La nomenclature regroupe les articles des appareils du projet (repères, quantité, désignation, fabricant, référence,
-fournisseur), accessoires compris. Une fonction en **représentation externe** n'y figure pas.
+fournisseur), accessoires compris, puis les [fournitures](#fournitures) (articles du projet sans appareil). Une
+fonction en **représentation externe** n'y figure pas.
 
 Chaque ligne porte un **numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position` des
 formulaires). Tant qu'on n'a pas numéroté, il est calculé : 1, 2, 3… dans l'ordre de la nomenclature, **le même pour
@@ -85,6 +86,51 @@ uv run tableau --acteur DR positions demo DEMO --depart 10 --pas 10 --numero "|v
 uv run tableau --acteur DR positions demo DEMO --reglage      # réglage de la dernière numérotation
 uv run tableau --acteur DR positions demo DEMO --effacer      # revenir aux numéros calculés
 ```
+
+## Fournitures
+
+Comme les « Projektartikel » d'EPLAN, une **fourniture** est un article du profil ajouté au projet sans appartenir à
+un appareil : pièces à fournir avec la livraison, petit matériel d'installation (vis, étiquettes, presse-étoupes,
+câble acheté au mètre). Elle porte un article et une quantité ; elle n'a ni repère ni structure. Un même article
+n'est fourniture qu'une fois par projet : on en change la quantité.
+
+- **Ajouter** : dans le navigateur de nomenclature, « Ajouter une fourniture » (ou clic droit ›
+  **Ajouter une fourniture…**) : l'article, choisi dans la bibliothèque du profil, et la quantité (en mètres pour un
+  article de câble) ;
+- **Modifier** : clic droit sur la fourniture › **Quantité…** (ou double-clic) ; **Échanger l'article…** garde la
+  quantité ;
+- **Supprimer** : clic droit › **Supprimer la fourniture…** (confirmation).
+
+Les fournitures ferment la nomenclature du projet entier (repère vide, colonne `fourniture` des formulaires) ; dans
+la nomenclature regroupée, elles s'additionnent aux mêmes articles portés par des appareils. Une nomenclature filtrée
+sur une structure (`+S01`) ne les compte pas : elles tiennent au projet, pas à une armoire. Le contrôle du projet
+signale une fourniture dont l'article est abandonné. Elles suivent le projet dans l'échange XML et dans les
+révisions (la comparaison dit ce qui entre, change et sort), et s'annulent comme toute écriture.
+
+```
+tableau --acteur DR fourniture ajouter demo DEMO acme:PG-M20 --quantite 12
+tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20
+tableau fourniture lister demo DEMO
+tableau --acteur DR fourniture supprimer demo DEMO acme:PG-M20
+```
+
+## Navigateur de nomenclature
+
+**Fenêtre › Navigateurs › Navigateur de nomenclature** (« Stückliste-Navigator » d'EPLAN) montre les articles du
+projet tels que la nomenclature les compte, sous deux vues :
+
+- **Arbre**, par article : chaque article avec sa quantité totale ; déplié, ses emplois — les appareils qui le
+  portent, les objets d'implantation (rails, goulottes, armoire), les ponts, les barres de phase et la fourniture. En
+  dernier, les **appareils sans article** ;
+- **Liste**, par appareil : une ligne par emploi (repère, article, désignation, quantité ; structure, position,
+  fabricant, fournisseur, prix au choix dans « Colonnes »), triée d'un clic sur un en-tête et filtrée. Une fourniture
+  a le repère vide : la ligne dit « Fourniture ».
+
+Un clic sur un appareil va à son symbole (non placé : au navigateur d'appareils). Le clic droit donne
+**Quantité…** (aussi par double-clic), **Échanger l'article…**, **Aller à l'appareil**, **Ajouter une fourniture…** et,
+sur une fourniture, **Supprimer la fourniture…**. Une ligne calculée (pont, rail, goulotte, câble compté en mètres,
+composant d'un ensemble, accessoire) se modifie là où elle vit (bornier, implantation, longueur du câble, article) :
+ses entrées sont grisées.
 
 ## Listes pour le tableur
 

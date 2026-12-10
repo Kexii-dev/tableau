@@ -93,7 +93,7 @@ Fünf Registerkarten:
   wählbar unter «Spalten»), mit Klick auf eine Spaltenüberschrift sortiert und filterbar; ein Klick öffnet die Seite,
   der Rechtsklick ihr Menü. «Baum» kehrt zum Seitenbaum zurück; die Wahl bleibt gespeichert.
 - **Navigatoren**: die Betriebsmittel (als Baum oder als Liste), je nach Seite der Aufbaunavigator, dann die
-  Navigatoren für Kabel, Stecker, Busse und Potenziale.
+  Navigatoren für die Stückliste (Artikel des Projekts und Projektartikel), Kabel, Stecker, Busse und Potenziale.
 - **Makros**: ein Makro aus dem Profil einfügen und die bereits eingefügten Makros verfolgen.
 - **Einfügen**: das Einfügezentrum (Symbole, Artikel, Makros, Favoriten); siehe [Zuerst das Symbol platzieren](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
 - **Suchergebnisse**: im Projekt suchen und ersetzen (siehe oben).

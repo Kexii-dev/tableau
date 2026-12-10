@@ -83,6 +83,8 @@ auf Englisch, dann das Wort von tableau und wo Sie es finden.
 |---|---|---|
 | Auswertungen, Formular | Reports, Form | Auswertungen, Formular; **Projekt › Auswertungen…** |
 | Stückliste | Bill of materials | Stückliste |
+| Stückliste-Navigator | Bill of materials navigator | Stücklisten-Navigator (**Fenster › Navigatoren**) |
+| Projektartikel | Project part | Projektartikel: Artikel des Projekts ohne Betriebsmittel (**Projektartikel hinzufügen…**) |
 | Verbindungsliste | Connection list | Verbindungsliste |
 | Klemmenplan, Kabelplan | Terminal diagram, Cable diagram | Klemmenplan, Kabelplan |
 | Prüfläufe, Prüflaufschema | Check runs, Check run scheme | Prüfungen, Prüfschema |

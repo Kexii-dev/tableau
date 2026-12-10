@@ -138,6 +138,7 @@ Optionen stehen in `--help`.
 | Befehl | Wozu |
 |---|---|
 | `nomenclature` | die berechnete Stückliste |
+| `fourniture ajouter`, `lister`, `modifier`, `supprimer` | Projektartikel: Artikel des Projekts ohne Betriebsmittel (siehe [Projektartikel](09-rapports-et-nomenclatures.md#fournitures)) |
 | `positions` | Positionen der Stückliste nummerieren (siehe [Positionen nummerieren](09-rapports-et-nomenclatures.md#numeroter-les-positions)) |
 | `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | die Auswertungen als Seiten (siehe [Auswertungen](09-rapports-et-nomenclatures.md)) |
 | `exporter` | eine Liste nach einer Exportvorlage des Profils |

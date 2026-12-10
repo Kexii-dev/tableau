@@ -46,7 +46,8 @@ tableau --acteur DR rapport figer demo DEMO 2 --degeler
 ## Stückliste {#nomenclature}
 
 Die Stückliste fasst die Artikel der Betriebsmittel des Projekts zusammen (BMK, Menge, Bezeichnung, Hersteller,
-Artikelnummer, Lieferant), Zubehör inbegriffen. Eine Funktion in **Darstellungsart extern** erscheint darin nicht.
+Artikelnummer, Lieferant), Zubehör inbegriffen, danach die [Projektartikel](#fournitures) (Artikel des Projekts ohne
+Betriebsmittel). Eine Funktion in **Darstellungsart extern** erscheint darin nicht.
 
 Jede Zeile trägt eine **Positionsnummer** (wie in EPLAN, Spalte `numero_position` der Formulare). Solange nicht
 nummeriert wurde, wird sie berechnet: 1, 2, 3… in der Reihenfolge der Stückliste, **dieselbe für denselben Artikel**,
@@ -85,6 +86,52 @@ uv run tableau --acteur DR positions demo DEMO --depart 10 --pas 10 --numero "|v
 uv run tableau --acteur DR positions demo DEMO --reglage      # Einstellungen der letzten Nummerierung
 uv run tableau --acteur DR positions demo DEMO --effacer      # zurück zu den berechneten Nummern
 ```
+
+## Projektartikel {#fournitures}
+
+Wie in EPLAN ist ein **Projektartikel** ein Artikel des Profils, der dem Projekt hinzugefügt wird, ohne zu einem
+Betriebsmittel zu gehören: Beistellteile, allgemeines Installationsmaterial (Schrauben, Etiketten,
+Kabelverschraubungen, Kabel als Meterware). Er trägt einen Artikel und eine Stückzahl; er hat weder BMK noch
+Struktur. Derselbe Artikel ist nur einmal pro Projekt Projektartikel: man ändert seine Stückzahl.
+
+- **Hinzufügen**: im Stücklisten-Navigator «Projektartikel hinzufügen» (oder Rechtsklick ›
+  **Projektartikel hinzufügen…**): der Artikel, aus der Bibliothek des Profils gewählt, und die Stückzahl (in Metern
+  bei einem Kabelartikel);
+- **Ändern**: Rechtsklick auf den Projektartikel › **Stückzahl…** (oder Doppelklick); **Artikel austauschen…**
+  behält die Stückzahl;
+- **Löschen**: Rechtsklick › **Projektartikel löschen…** (mit Rückfrage).
+
+Die Projektartikel stehen am Ende der Stückliste des ganzen Projekts (BMK leer, Spalte `fourniture` der Formulare);
+in der zusammengefassten Stückliste werden sie zu denselben Artikeln der Betriebsmittel addiert. Eine auf eine
+Struktur (`+S01`) gefilterte Stückliste zählt sie nicht: sie gehören zum Projekt, nicht zu einem Schrank. Der
+Prüflauf meldet einen Projektartikel, dessen Artikel ausgelaufen ist. Sie folgen dem Projekt im XML-Austausch und in
+den Revisionen (der Vergleich zeigt, was hinzukommt, sich ändert und wegfällt) und lassen sich wie jede Eingabe
+rückgängig machen.
+
+```
+tableau --acteur DR fourniture ajouter demo DEMO acme:PG-M20 --quantite 12
+tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20
+tableau fourniture lister demo DEMO
+tableau --acteur DR fourniture supprimer demo DEMO acme:PG-M20
+```
+
+## Stücklisten-Navigator {#navigateur-de-nomenclature}
+
+**Fenster › Navigatoren › Stücklisten-Navigator** (der «Stückliste-Navigator» von EPLAN) zeigt die Artikel des
+Projekts so, wie die Stückliste sie zählt, in zwei Ansichten:
+
+- **Baum**, artikelorientiert: jeder Artikel mit seiner Gesamtmenge; aufgeklappt seine Verwendungen — die
+  Betriebsmittel, die ihn tragen, die Objekte des Montageaufbaus (Schienen, Kanäle, Schrank), die Brücken, die
+  Phasenschienen und der Projektartikel. Zuletzt die **Betriebsmittel ohne Artikel**;
+- **Liste**, betriebsmittelorientiert: eine Zeile pro Verwendung (BMK, Artikel, Bezeichnung, Stückzahl; Struktur,
+  Position, Hersteller, Lieferant, Preis nach Wahl unter «Spalten»), per Klick auf eine Spaltenüberschrift sortiert
+  und gefiltert. Ein Projektartikel hat ein leeres BMK: die Zeile zeigt «Projektartikel».
+
+Ein Klick auf ein Betriebsmittel geht zu seinem Symbol (nicht platziert: zum Betriebsmittel-Navigator). Der
+Rechtsklick bietet **Stückzahl…** (auch per Doppelklick), **Artikel austauschen…**, **Gehe zu Betriebsmittel**,
+**Projektartikel hinzufügen…** und, auf einem Projektartikel, **Projektartikel löschen…**. Eine berechnete Zeile
+(Brücke, Schiene, Kanal, in Metern gezähltes Kabel, Bestandteil einer Baugruppe, Zubehör) wird dort geändert, wo sie
+entsteht (Klemmenleiste, Montageaufbau, Kabellänge, Artikel): ihre Einträge sind ausgegraut.
 
 ## Listen für die Tabellenkalkulation {#listes-pour-le-tableur}
 
