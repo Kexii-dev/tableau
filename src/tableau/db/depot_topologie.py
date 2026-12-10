@@ -901,6 +901,45 @@ def lire(session: Session, projet: Projet, sc=None) -> dict[str, Any]:
             "structures_libres": sorted(s.texte for s in projet.structures if s.id not in structures and s.aspect in ("+", "++"))}
 
 
+# --- rapports ------------------------------------------------------------------------------------------------------
+
+
+def lignes(session: Session, projet: Projet, garde=lambda repere: True, sc=None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Collections des rapports. `chemins_topologie` : un chemin de routage par ligne (longueur, type, remplissage du
+    routage mémorisé) ; `routes_topologie` : une connexion ou un câble du routage mémorisé par ligne (bouts, chemins
+    parcourus, longueur), ceux dont un appareil passe le filtre `garde`."""
+    from tableau.db.depot_schemas import nom_page
+
+    r, perime = etat(session, projet, sc)
+    taux = {x["id"]: x for x in (r.remplissage if r is not None else [])}
+    chemins = []
+    for page in pages_topologie(session, projet):
+        for o in sorted(page.objets_topologie, key=_ordre):
+            if o.type != "chemin":
+                continue
+            d, t = decrire(o), taux.get(str(o.id), {})
+            chemins.append({"rang": len(chemins) + 1, "page": nom_page(page), "designation": o.designation, "de": d["de"],
+                            "vers": d["vers"], "longueur_m": d["longueur_routage"], "saisie": o.longueur is not None,
+                            "genere": d["genere"], "type_chemin": d["type_chemin"], "section": d["section"],
+                            "connexions": t.get("connexions", 0), "cables": t.get("cables", 0),
+                            "section_occupee": t.get("section_occupee"), "taux": t.get("taux")})
+    routes = []
+    for x in ([*r.cables, *r.connexions] if r is not None else []):
+        cable = "repere" in x
+        if not cable and not (garde(x["appareil_de"]) or garde(x["appareil_vers"])):
+            continue
+        if cable and not garde(x["repere"]):
+            continue
+        routes.append({"rang": len(routes) + 1, "genre": "cable" if cable else "connexion", "cable": x["repere"] if cable else None,
+                       "de": x.get("de"), "vers": x.get("vers"), "numero": x.get("numero"), "couleur": x.get("couleur"),
+                       "section": x.get("section"), "conducteurs": x.get("conducteurs"), "diametre": x.get("diametre"),
+                       "bout_de": x["bout_de"], "bout_vers": x["bout_vers"], "chemin": ";".join(x["chemin"]) or None,
+                       "types_chemin": x["types_chemin"] or None, "longueur": x["longueur"],
+                       "longueur_m": round(x["longueur"] / 1000, 3) if x["longueur"] is not None else None,
+                       "route": x["statut"] == "route", "statut": x["statut"], "perime": perime})
+    return chemins, routes
+
+
 # --- contrôles -----------------------------------------------------------------------------------------------------
 
 

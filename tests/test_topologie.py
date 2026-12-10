@@ -388,3 +388,70 @@ def test_api_topologie(fabrique, url_base):
     assert chemin()["de"] is None
     assert c.post(f"/projets/{projet}/annuler").status_code == 200
     assert chemin()["de"] == "PR1" and len(c.get(f"/projets/{projet}/topologie").json()["pages"][0]["objets"]) == 3
+
+
+
+# --- ligne de commande -------------------------------------------------------------------------------------------------
+
+
+def test_cli_topologie(tmp_path, capsys):
+    from tableau.cli import main
+
+    from .conftest import PROFIL_DEMO
+
+    db = ["--db", f"sqlite:///{tmp_path / 'cli.db'}", "--acteur", "DR"]
+    assert main([*db, "db", "migrer"]) == 0
+    assert main([*db, "profil", "charger", str(PROFIL_DEMO), "--publier"]) == 0
+    assert main([*db, "projet", "creer", "demo", "P1", "Projet un"]) == 0
+    assert main([*db, "appareil", "ajouter", "demo", "P1", "--structure", "=A1+FELD", "--article", "acme:SNS-PNP-M18"]) == 0
+    assert main([*db, "page", "ajouter", "demo", "P1", "90", "--structure", "=A1", "--type", "topologie", "--echelle", "1:200"]) == 0
+    assert main([*db, "page", "ajouter", "demo", "P1", "1", "--structure", "=A1+S01"]) == 0
+    capsys.readouterr()
+    assert main([*db, "topologie", "point", "demo", "P1", "1", "50", "50"]) == 1  # pas une page de topologie
+    assert "pas une page de topologie" in capsys.readouterr().err
+    assert main([*db, "topologie", "point", "demo", "P1", "90", "50", "50", "--structure", "+S01"]) == 0
+    assert "point de routage PR1 posé en (50, 50) — représente +S01" in capsys.readouterr().out
+    assert main([*db, "topologie", "cible", "demo", "P1", "90", "=A1+FELD-B1", "250", "150"]) == 0
+    assert "cible =A1+FELD-B1 posée en (250, 150)" in capsys.readouterr().out
+    assert main([*db, "topologie", "chemin", "demo", "P1", "90", "50,50; 250,50; 250,150", "--type", "tube", "--section", "300"]) == 0
+    assert "chemin de routage CR1 : PR1 → =A1+FELD-B1, 60 m [tube], section utile 300 mm²" in capsys.readouterr().out
+    assert main([*db, "topologie", "modifier", "demo", "P1", "CR1", "--longueur", "75"]) == 0
+    assert "CR1 : PR1 → =A1+FELD-B1, 75 m (saisie) [tube]" in capsys.readouterr().out
+    assert main([*db, "topologie", "modifier", "demo", "P1", "PR1", "--x", "40", "--designation", "ARM"]) == 0
+    assert "ARM : en (40, 50) — représente +S01" in capsys.readouterr().out
+    assert main([*db, "topologie", "router", "demo", "P1"]) == 0
+    sortie = capsys.readouterr().out
+    assert "topologie : à jour — 0 routé(s), 0 non routable(s), 0.00 m" in sortie or "topologie : à jour" in sortie
+    assert "page =A1/90 (1:200)" in sortie and "CR1 : ARM → =A1+FELD-B1  75 m  [tube]" in sortie
+    # Lecture seule : sans acteur, en allemand.
+    assert main(["--db", db[1], "--langue", "de", "topologie", "router", "demo", "P1", "--etat"]) == 0
+    assert "Topologie: aktuell" in capsys.readouterr().out
+    assert main([*db, "topologie", "supprimer", "demo", "P1", "ARM"]) == 0
+    assert "ARM supprimé du réseau de topologie" in capsys.readouterr().out
+    assert main([*db, "topologie", "router", "demo", "P1", "--etat"]) == 0
+    sortie = capsys.readouterr()
+    assert "périmé (réseau ou schéma changés)" in sortie.out and "CR1" in sortie.out + sortie.err
+    assert main([*db, "topologie", "supprimer", "demo", "P1", "XX"]) == 1
+
+
+
+# --- rapports ---------------------------------------------------------------------------------------------------------
+
+
+def test_collections_des_rapports(scene, session):
+    from tableau.exports.contexte import contexte_schema
+
+    p = scene["projet"]
+    dt.modifier(session, scene["cr1"], type_chemin="goulotte", section=2000)
+    ctx = contexte_schema(session, p)
+    assert [(x["designation"], x["de"], x["vers"], x["longueur_m"], x["type_chemin"], x["connexions"]) for x in ctx["chemins_topologie"]] == [
+        ("CR1", "PR1", "PR2", 30, "goulotte", 0), ("CR2", "PR2", "=A1+FELD-B1", 20, None, 0)]
+    assert ctx["routes_topologie"] == []  # pas encore routé
+    dt.router(session, p)
+    ctx = contexte_schema(session, p)
+    assert [x["connexions"] for x in ctx["chemins_topologie"]] == [5, 5] and ctx["chemins_topologie"][0]["taux"] is not None
+    routes = ctx["routes_topologie"]
+    assert len(routes) == 5 and {(x["genre"], x["chemin"], x["bout_de"], x["bout_vers"], x["route"], x["perime"]) for x in routes} == {
+        ("connexion", "CR1;CR2", "PR1", "=A1+FELD-B1", True, False)}
+    assert routes[0]["longueur_m"] == routes[0]["longueur"] / 1000 and routes[0]["types_chemin"] == "goulotte"
+    assert contexte_schema(session, p, "=A9")["routes_topologie"] == []

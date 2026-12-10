@@ -36,7 +36,8 @@ declarer_source(
     "schema",
     {"projet", "structure", "revision"},
     {"connexions", "extremites", "bornes", "rangee", "borniers", "appareils", "potentiels", "cables", "conducteurs", "fiches", "broches", "automates",
-     "points_automate", "implantation", "objets_implantation", "legende", "thermique", "dissipation", "poids", "fils_routes", "usinages"},
+     "points_automate", "implantation", "objets_implantation", "legende", "thermique", "dissipation", "poids", "fils_routes", "usinages",
+     "chemins_topologie", "routes_topologie"},
     "connexions",
 )
 declarer_source("projet", {"projet", "structure", "revision", "comparaison"}, {"pages", "revisions", "revisions_pages", "differences"},
