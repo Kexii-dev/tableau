@@ -85,7 +85,10 @@ class Connexion:
     b: Borne
     potentiel: Potentiel
     type: str = "liaison"
-    """`liaison` (née du schéma) ou `pont` (pont câblé entre deux bornes d'un bornier)."""
+    """`liaison` (née du schéma), `pont` (pont câblé entre deux bornes d'un bornier) ou `barre` (liaison du schéma
+    portée par une barre de phase : ni fil ni conducteur, `tableau.db.depot_barres`)."""
+    barre: str | None = None
+    """Désignation de la barre de phase qui porte la connexion (`BP1`)."""
     numero: str | None = None
     type_conducteur: str | None = None
     section_alternative: str | None = None

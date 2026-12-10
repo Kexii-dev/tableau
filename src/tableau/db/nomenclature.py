@@ -200,6 +200,10 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
             for x in f.proprietes.get("accessoires") or []:
                 alignables[x["article"]] = alignables.get(x["article"], 0) + 1
             articles = [(af.article, af.quantite) for af in f.articles]
+            # Adaptateur de jeu de barres de chaque placement de la fonction posé sur des barres : avec l'appareil.
+            for q in f.implantations:
+                if q.adaptateur is not None and q.rail is not None and q.rail.type == "jeu_barres":
+                    articles.append((q.adaptateur, 1))
             for cle, n in alignables.items():
                 a = article(cle)
                 if a is None:
@@ -221,7 +225,30 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
             structure_page = "".join(r.texte for a, r in structure_de(page).items() if a != "&")
             repere = f"{structure_page} {o.designation}".strip()
             base = dict(structure=structure_page, repere=repere, libelle=f"{NOMS[o.type]} {o.designation}", proprietes={})
+            if o.type == "jeu_barres":  # une barre par pôle, à la longueur du jeu ; ses supports, à la pièce
+                from tableau.db.depot_barres import article_support, poles, supports
+
+                if o.article is not None:
+                    position(None, repere, [(o.article, poles(o))], base, round(o.longueur / 1000, 4))
+                support = article_support(session, o)
+                if support is not None:
+                    position(None, repere, [(support, supports(o))], base)
+                continue
             position(None, repere, [(o.article, 1)], base, round(o.longueur / 1000, 4) if o.type in ("rail", "goulotte") else None)
+        # Barres de phase portant un article (peigne de phase) : une position par barre, dans la structure de ses appareils.
+        from tableau.db.depot_barres import barres_du_projet, lire_barres
+
+        barres = [b for b in barres_du_projet(session, projet) if b.article is not None]
+        if barres:
+            decrites = {x["id"]: x for x in lire_barres(session, projet)}
+            for b in barres:
+                x = decrites[str(b.id)]
+                if filtre and x["appareils_ids"] and not any(dans_structure(a, filtre) for a in projet.appareils
+                                                              if str(a.id) in x["appareils_ids"]):
+                    continue
+                repere = f"{x['structure']} {b.designation}".strip()
+                base = dict(structure=x["structure"], repere=repere, libelle=f"barre de phase {b.designation}", proprietes={})
+                position(None, repere, [(b.article, b.quantite)], base)
     if projet.positions:  # numérotation enregistrée : avant le regroupement (la ligne regroupée garde le numéro de la première)
         attribuer_positions(lignes, ReglagePositions.lire(projet.positions), _numeros(projet.positions))
     if regrouper:

@@ -71,3 +71,38 @@ articles:
     dimensions: {largeur: 24, hauteur: 24, profondeur: 25}
     offres:
       - {fournisseur: grossiste, reference: "800 020 000", prix: 1.20, devise: CHF}
+  # Jeu de barres (Sammelschienensystem d'EPLAN) : la barre se décrit couchée comme un rail (`largeur` = longueur de la
+  # barre livrée, `hauteur` = hauteur vue de face, `profondeur` = épaisseur) ; elle est comptée pôles × longueur, en
+  # mètres. Données techniques d'une barre : `section`, `I_admissible`, `P_dissipee_m` (W par mètre au courant
+  # admissible : les pertes du jeu de barres suivent le carré du courant d'emploi), `resistance_lineique`, `materiau`.
+  - fabricant: acme
+    reference: CU-30x10
+    designation: {fr: "Barre cuivre 30 × 10 mm, barre de 2,4 m", de: "Kupferschiene 30 × 10 mm, 2,4 m", en: "Copper busbar 30 × 10 mm, 2.4 m"}
+    categorie: mecanique/barre
+    dimensions: {largeur: 2400, hauteur: 30, profondeur: 10}
+    attributs: {section: 300 mm², I_admissible: 630 A, P_dissipee_m: 27 W, resistance_lineique: 0.069 mΩ, materiau: Cu, poids: 6.4 kg}
+    offres:
+      - {fournisseur: grossiste, reference: "900 030 010", prix: 96.00, devise: CHF}
+  - fabricant: acme
+    reference: SV-TR-60-3P
+    designation: {fr: "Support de jeu de barres 3 pôles, entraxe 60 mm", de: "Sammelschienenträger 3-polig, Mittenabstand 60 mm", en: "Busbar support 3-pole, 60 mm centre distance"}
+    categorie: mecanique/support_barres
+    dimensions: {largeur: 20, hauteur: 190, profondeur: 50}
+    offres:
+      - {fournisseur: grossiste, reference: "900 060 003", prix: 14.50, devise: CHF}
+  - fabricant: acme
+    reference: SV-AD-63
+    designation: {fr: "Adaptateur de jeu de barres 63 A, entraxe 60 mm, 54 mm de large", de: "Sammelschienenadapter 63 A, Mittenabstand 60 mm, 54 mm breit", en: "Busbar adapter 63 A, 60 mm centre distance, 54 mm wide"}
+    categorie: mecanique/adaptateur_barres
+    dimensions: {largeur: 54, hauteur: 200, profondeur: 40}
+    attributs: {In: 63 A}
+    offres:
+      - {fournisseur: grossiste, reference: "900 063 054", prix: 38.00, devise: CHF}
+  # Peigne de phase (Phasenschiene) : l'article d'une liaison par barre de phase entre disjoncteurs.
+  - fabricant: volta
+    reference: PK-3P-12
+    designation: {fr: "Peigne de phase 3 pôles, 12 modules, 63 A", de: "Phasenschiene 3-polig, 12 Module, 63 A", en: "Phase busbar 3-pole, 12 modules, 63 A"}
+    categorie: accessoire/peigne_phase
+    attributs: {In: 63 A, nb_poles: 3}
+    offres:
+      - {fournisseur: grossiste, reference: "910 003 012", prix: 11.80, devise: CHF}

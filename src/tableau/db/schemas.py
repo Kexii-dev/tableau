@@ -642,7 +642,7 @@ class Commentaire(Trace, Base):
 
 
 TYPES_OBJET_IMPLANTATION = ("armoire", "plaque", "rail", "goulotte", "porte", "decoupe", "chemin", "zone_interdite", "entree_cable",
-                            "passage", "plage")
+                            "passage", "plage", "jeu_barres")
 """Objets d'implantation (vue de face d'EPLAN) : armoire ou coffret, plaque de montage, rail (Tragschiene),
 goulotte (Kabelkanal), porte (plaque de porte, vue de la porte), découpe (Ausbruch : perçage d'un appareil
 monté en porte ou en paroi) et chemin de routage (Routingpfad de Pro Panel : segment libre du réseau de routage des
@@ -651,7 +651,10 @@ fils, sans article ; `proprietes` : `z`, `z2`, `section_utile`, voir `tableau.db
 passage de câblage (Verdrahtungsdurchbruch de Pro Panel : ouverture de la plaque, d'un rail ou d'une goulotte par où
 passent les fils, nœud du réseau de routage et découpe de sa pièce ; `proprietes` : `z`, `z2`, `capacite`,
 `longueur_supplementaire`) et plage de routage (Verlegebereich de Pro Panel : pavé du réseau de routage où les fils
-vont au plus court de leur entrée à leur sortie, par exemple derrière la plaque ; `proprietes` : `z`, `z2`)."""
+vont au plus court de leur entrée à leur sortie, par exemple derrière la plaque ; `proprietes` : `z`, `z2`) et jeu de
+barres (Sammelschienensystem d'EPLAN : barres parallèles portées par des supports, de longueur variable ; `proprietes` :
+`poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`, `article_support`, `courant`, voir
+`tableau.db.depot_barres`)."""
 
 VUES_IMPLANTATION = ("face", "porte", "gauche", "droite")
 """Vues d'une page d'implantation (comme les vues d'une armoire dans EPLAN) : face (plaque de montage), porte
@@ -667,7 +670,7 @@ class ObjetImplantation(Trace, Base):
     __tablename__ = "objet_implantation"
     __table_args__ = (
         CheckConstraint("type IN ('armoire', 'plaque', 'rail', 'goulotte', 'porte', 'decoupe', 'chemin', 'zone_interdite', "
-                        "'entree_cable', 'passage', 'plage')",
+                        "'entree_cable', 'passage', 'plage', 'jeu_barres')",
                         name="ck_objet_implantation_type"),
         CheckConstraint("largeur > 0 AND hauteur > 0", name="ck_objet_implantation_taille"),
     )
@@ -685,7 +688,7 @@ class ObjetImplantation(Trace, Base):
     page: Mapped[Page] = relationship(back_populates="objets_implantation")
     article: Mapped[Article | None] = relationship()
     appareils: Mapped[list[PlacementImplantation]] = relationship(back_populates="rail")
-    """Appareils accrochés à un rail."""
+    """Appareils accrochés à un rail, ou posés sur un jeu de barres (par un adaptateur)."""
     accessoires: Mapped[list[AccessoireImplantation]] = relationship(back_populates="rail", cascade="all, delete-orphan",
                                                                      foreign_keys="AccessoireImplantation.rail_id")
     """Accessoires posés sur un rail : butées d'extrémité, plaques d'extrémité, séparateurs."""
@@ -735,9 +738,15 @@ class PlacementImplantation(Trace, Base):
     rotation**, comme ceux de l'article) : ils remplacent ceux de l'article (EPLAN : le dégagement est une propriété du
     placement, reprise de l'article). None : ceux de l'article (`tableau.db.depot_implantation.degagements_effectifs`)."""
 
+    adaptateur_article_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("article.id"))
+    """Adaptateur de jeu de barres (Sammelschienenadapter d'EPLAN) par lequel l'appareil est posé sur les barres
+    (`rail` est alors un jeu de barres) : compté avec l'appareil dans la nomenclature."""
+
     page: Mapped[Page] = relationship(back_populates="placements_implantation")
     fonction: Mapped[Fonction] = relationship(back_populates="implantations")
     rail: Mapped[ObjetImplantation | None] = relationship(back_populates="appareils")
+    """Porteur de l'appareil : rail, ou jeu de barres."""
+    adaptateur: Mapped[Article | None] = relationship()
 
 
 TYPES_ACCESSOIRE_IMPLANTATION = ("butee", "plaque_extremite", "separateur")
@@ -845,6 +854,30 @@ class TraceRoutage(Trace, Base):
 
     projet: Mapped[Projet] = relationship()
     lieu: Mapped[RepereStructure | None] = relationship()
+
+
+class BarrePhase(Trace, Base):
+    """Liaison par barre de phase (« Phasenschienenverbindung » d'EPLAN Pro Panel : peigne de phase entre disjoncteurs).
+
+    Elle réunit des **points de connexion** d'appareils (`points` : identifiants de `PointConnexion`) : toute connexion
+    du schéma dont les deux bouts sont des points de la même barre est une connexion de genre `barre` — elle n'est ni
+    routée ni comptée comme un fil (`tableau.db.depot_barres`). La barre porte son article (le peigne), compté dans la
+    nomenclature, et une désignation unique dans le projet (`BP1`)."""
+
+    __tablename__ = "barre_phase"
+    __table_args__ = (UniqueConstraint("projet_id", "designation", name="uq_barre_phase_designation"),
+                      Index("ix_barre_phase_projet_id", "projet_id"))
+
+    projet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projet.id", ondelete="CASCADE"))
+    designation: Mapped[str] = mapped_column(String(60))
+    article_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("article.id"))
+    quantite: Mapped[float] = mapped_column(Float, default=1)
+    points: Mapped[list] = mapped_column(default=list)
+    """Identifiants (texte) des points de connexion réunis par la barre."""
+    proprietes: Mapped[dict] = mapped_column(default=dict)
+
+    projet: Mapped[Projet] = relationship()
+    article: Mapped[Article | None] = relationship()
 
 
 TYPES_OBJET_TOPOLOGIE = ("point", "chemin", "cible")

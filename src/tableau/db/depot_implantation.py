@@ -107,11 +107,11 @@ from tableau.db.schemas import (
 )
 
 PREFIXES = {"armoire": "A", "plaque": "P", "rail": "R", "goulotte": "G", "porte": "T", "decoupe": "D", "chemin": "C",
-            "zone_interdite": "Z", "entree_cable": "EC", "passage": "PC", "plage": "PR", "butee": "B", "plaque_extremite": "E", "separateur": "S"}
+            "zone_interdite": "Z", "entree_cable": "EC", "passage": "PC", "plage": "PR", "jeu_barres": "JB", "butee": "B", "plaque_extremite": "E", "separateur": "S"}
 """Préfixe de la désignation des objets d'implantation et des accessoires dans le projet (`R1`, `G2`, `B1`)."""
 NOMS = {"armoire": "armoire", "plaque": "plaque de montage", "rail": "rail", "goulotte": "goulotte", "porte": "porte",
         "decoupe": "découpe", "chemin": "chemin de routage",
-        "zone_interdite": "zone interdite au perçage", "entree_cable": "entrée de câble", "passage": "passage de câblage", "plage": "plage de routage", "butee": "butée d'extrémité", "plaque_extremite": "plaque d'extrémité",
+        "zone_interdite": "zone interdite au perçage", "entree_cable": "entrée de câble", "passage": "passage de câblage", "plage": "plage de routage", "jeu_barres": "jeu de barres", "butee": "butée d'extrémité", "plaque_extremite": "plaque d'extrémité",
         "separateur": "séparateur"}
 NOMS_VUE = {"face": "face", "porte": "porte", "gauche": "côté gauche", "droite": "côté droit"}
 VUES_COTE = ("gauche", "droite")
@@ -122,8 +122,13 @@ DIAMETRE_ENTREE = 20.0
 PROFIL_DEFAUT = {"rail": 35.0, "goulotte": 40.0, "chemin": 6.0}
 """Largeur vue de face d'un rail (DIN 35), d'une goulotte sans article ni largeur donnée, ou du trait d'un chemin de
 routage (mm)."""
-LINEAIRES = ("rail", "goulotte", "chemin")
+LINEAIRES = ("rail", "goulotte", "chemin", "jeu_barres")
 """Objets qui ont une longueur (horizontaux ou verticaux)."""
+PORTEURS = ("rail", "jeu_barres")
+"""Objets qui portent des appareils placés (`PlacementImplantation.rail`) : rail, et jeu de barres (les appareils s'y
+posent par un adaptateur, `tableau.db.depot_barres`)."""
+JEU_BARRES_DEFAUT = {"poles": 3, "entraxe": 60.0, "barre_hauteur": 30.0, "barre_epaisseur": 10.0}
+"""Jeu de barres sans réglage : système tripolaire à entraxe de 60 mm, barres plates de 30 × 10 mm."""
 Z_CHEMIN = 30.0
 """Distance (mm) devant la surface de montage d'un chemin de routage sans `z` donné."""
 Z_ARRIERE = 30.0
@@ -346,8 +351,9 @@ def objet_par_designation(session: Session, projet: Projet, designation: str) ->
 
 
 def rail_par_designation(session: Session, projet: Projet, designation: str) -> ObjetImplantation:
+    """Porteur d'appareils du projet : rail (`R1`) ou jeu de barres (`JB1`)."""
     o = objet_par_designation(session, projet, designation)
-    if not isinstance(o, ObjetImplantation) or o.type != "rail":
+    if not isinstance(o, ObjetImplantation) or o.type not in PORTEURS:
         raise ErreurDepot(msg("refus.implantation.rail_par_designation", designation=designation))
     return o
 
@@ -399,8 +405,14 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
             raise ErreurDepot(msg("refus.implantation.plage.article"))
         if vue(page) != "face":
             raise ErreurDepot(msg("refus.implantation.plage.vue"))
+    if type_ == "jeu_barres" and vue(page) != "face":
+        raise ErreurDepot(msg("refus.implantation.jeu_barres.vue"))
     if type_ in LINEAIRES:
-        profil = largeur if largeur else (dims[1] if dims else PROFIL_DEFAUT[type_])
+        if type_ == "jeu_barres":  # enveloppe du système : (pôles − 1) × entraxe + hauteur d'une barre (celle de l'article)
+            d = JEU_BARRES_DEFAUT
+            profil = largeur if largeur else (d["poles"] - 1) * d["entraxe"] + (dims[1] if dims else d["barre_hauteur"])
+        else:
+            profil = largeur if largeur else (dims[1] if dims else PROFIL_DEFAUT[type_])
         if profil <= 0:
             raise ErreurDepot(msg("refus.implantation.ajouter_objet.8"))
         if longueur is None and longueur_auto:
@@ -559,7 +571,11 @@ def changer_article(session: Session, o: ObjetImplantation, article: str | None)
     if art is o.article:
         return
     o.article = art
-    if o.type in LINEAIRES:
+    if o.type == "jeu_barres":  # la barre change : sa hauteur et son épaisseur suivent l'article, l'enveloppe aussi
+        from tableau.db.depot_barres import recaler_jeu_barres
+
+        recaler_jeu_barres(o, article_change=True)
+    elif o.type in LINEAIRES:
         dims = dimensions(art)
         if dims and dims[1] > 0:
             profil = _mm(dims[1])
@@ -586,7 +602,7 @@ def orienter(session: Session, o: ObjetImplantation, vertical: bool) -> None:
         raise ErreurDepot(msg("refus.implantation.orienter", designation=o.designation))
     if bool(vertical) != o.horizontal:
         return  # déjà dans ce sens
-    le_long = [(q, (q.x - o.x) if o.horizontal else (q.y - o.y)) for q in occupants(o)] if o.type == "rail" else []
+    le_long = [(q, (q.x - o.x) if o.horizontal else (q.y - o.y)) for q in occupants(o)] if o.type in PORTEURS else []
     o.largeur, o.hauteur = o.hauteur, o.largeur
     quart = 90 if vertical else 270  # aller-retour : l'appareil revient à sa rotation
     for q, d in le_long:
@@ -967,8 +983,13 @@ def rail_sous(page: Page, x: float, y: float, largeur: float = 0, hauteur: float
                     and r.x - TOLERANCE <= x <= r.x + r.largeur + TOLERANCE)
         return abs(x - axe(r)) <= max(largeur, r.largeur) / 2 + TOLERANCE and r.y - TOLERANCE <= y <= r.y + r.hauteur + TOLERANCE
 
-    rails = [o for o in page.objets_implantation if o.type == "rail" and tombe(o)]
+    rails = [o for o in page.objets_implantation if o.type in PORTEURS and tombe(o)]
     return min(rails, key=lambda r: abs((y if r.horizontal else x) - axe(r)), default=None)
+
+
+def sur_jeu_barres(q: PlacementImplantation) -> bool:
+    """Appareil placé sur un jeu de barres (son adaptateur compte alors dans la nomenclature)."""
+    return q.rail is not None and q.rail.type == "jeu_barres"
 
 
 def occupants(rail: ObjetImplantation) -> list:
@@ -1006,7 +1027,7 @@ def _position(p: PlacementImplantation, page: Page, x: float | None, y: float | 
     if rail is not None:
         if rail.page_id != page.id and rail.page is not page:
             raise ErreurDepot(msg("refus.implantation.position.2", designation=rail.designation))
-        if rail.type != "rail":
+        if rail.type not in PORTEURS:
             raise ErreurDepot(msg("refus.implantation.position.3", designation=rail.designation))
         fin = 0.0
         if (x is None) if rail.horizontal else (y is None):
@@ -1221,7 +1242,7 @@ def _source_de(cible: ObjetImplantation | PlacementImplantation) -> tuple[Any, l
         raise ErreurDepot(msg("refus.implantation.source_de"))
     f, rang = cible.fonction, cible.rang_article or 0
     af = f.articles[rang] if rang < len(f.articles) else None
-    return f, ([(af.article, float(af.quantite or 1))] if af else []), cible.rail
+    return f, ([(af.article, float(af.quantite or 1))] if af else []), (cible.rail if cible.rail is not None and cible.rail.type == "rail" else None)
 
 
 def _cle_source(source) -> str:
@@ -1327,7 +1348,7 @@ def deplacer(session: Session, objet: ObjetImplantation | PlacementImplantation 
         return
     dx, dy = _mm(x) - objet.x, _mm(y) - objet.y
     suivants: list = []
-    if objet.type == "rail":
+    if objet.type in PORTEURS:
         suivants = occupants(objet)
     elif objet.type in ("plaque", "armoire", "porte"):
         suivants = [o for o in [*page.objets_implantation, *page.placements_implantation, *page.accessoires_implantation]
@@ -1344,7 +1365,7 @@ def deplacer(session: Session, objet: ObjetImplantation | PlacementImplantation 
 # (« Länge an Montagefläche anpassen »), et une sélection s'aligne ou se répartit (« Ausrichten »). L'éditeur fait le
 # même calcul pour l'aperçu (`editeur/aimant_implantation.js`, comparé par les tests).
 
-PROFILES = ("rail", "goulotte")
+PROFILES = ("rail", "goulotte", "jeu_barres")
 """Profilés qui arrêtent la longueur proposée d'un rail, d'une goulotte ou d'un chemin."""
 ALIGNEMENTS = ("gauche", "droite", "haut", "bas", "centre", "milieu")
 """Aligner : bords gauches, droits, hauts, bas ; `centre` : centres sur une même verticale ; `milieu` : sur une même
@@ -1428,7 +1449,7 @@ def _boite(o) -> tuple[float, float, float, float]:
 def _rang_deplacement(o) -> int:
     """Ordre des déplacements : contenants d'abord (une armoire, puis une plaque emmènent ce qui est dessus), pour
     que chaque objet de la sélection finisse à la place calculée pour lui."""
-    return {"armoire": 0, "porte": 1, "plaque": 2, "rail": 3}.get(getattr(o, "type", ""), 4)
+    return {"armoire": 0, "porte": 1, "plaque": 2, "rail": 3, "jeu_barres": 3}.get(getattr(o, "type", ""), 4)
 
 
 def _appliquer(session: Session, cibles: list[tuple[Any, float, float]]) -> None:
@@ -1506,7 +1527,7 @@ def serrer(session: Session, rail: ObjetImplantation, vers: str = "debut") -> li
     dégagements de montage restent (entre deux voisins, le plus grand des deux dégagements en regard, comme la pose
     après le dernier) ; le premier va au bout du rail. Un accessoire (butée, séparateur) suit sa place dans la rangée.
     Rend ce qui a bougé. Une zone verrouillée refuse le tout."""
-    if not isinstance(rail, ObjetImplantation) or rail.type != "rail":
+    if not isinstance(rail, ObjetImplantation) or rail.type not in PORTEURS:
         raise ErreurDepot(msg("refus.implantation.serrer.rail", designation=getattr(rail, "designation", "?")))
     if vers not in SENS_SERRAGE:
         raise ErreurDepot(msg("refus.implantation.serrer.sens", liste=", ".join(SENS_SERRAGE)))
@@ -1674,7 +1695,7 @@ def controler_page_implantation(page: Page) -> list[Constat]:
                                                                             nom_occupant=nom_occupant(a), designation=z.designation), ou))
     plaques = [o for o in objets if o.type == "plaque"]
     if plaques:
-        for a in [*qs, *accessoires, *(o for o in objets if o.type in ("rail", "goulotte"))]:
+        for a in [*qs, *accessoires, *(o for o in objets if o.type in ("rail", "goulotte", "jeu_barres"))]:
             if not any(_dedans(a, p) for p in plaques):
                 c.append(avertissement("implantation.hors_plaque", msg("implantation.hors_plaque", nom_occupant=nom_occupant(a)), ou))
     for r in (o for o in objets if o.type == "rail"):
@@ -1710,6 +1731,9 @@ def controler_page_implantation(page: Page) -> list[Constat]:
             if abs(l - a.largeur) > TOLERANCE or abs(h - a.hauteur) > TOLERANCE:
                 c.append(info("implantation.dimensions", msg("implantation.dimensions",
                                                              repere_place=repere_place(a), largeur=a.largeur, hauteur=a.hauteur, l=l, h=h), ou))
+    from tableau.db.depot_barres import controler_page_barres
+
+    c += controler_page_barres(page)  # jeux de barres : appareil qui dépasse, appareil sans adaptateur
     return c
 
 
@@ -1826,9 +1850,9 @@ def _objet(o: ObjetImplantation) -> dict[str, Any]:
             "longueur": o.longueur if o.type in LINEAIRES else None,
             "orientation": ("horizontale" if o.horizontal else "verticale") if o.type in LINEAIRES else None,
             "article": o.article.cle if o.article else None, "reference": o.article.reference if o.article else None,
-            "appareils": len(o.appareils) if o.type == "rail" else None,
+            "appareils": len(o.appareils) if o.type in PORTEURS else None,
             "accessoires": len(o.accessoires) if o.type == "rail" else None,
-            "rail": None, "occupe": occupation(o) if o.type == "rail" else None, "epaisseur": None, "source": None,
+            "rail": None, "occupe": occupation(o) if o.type in PORTEURS else None, "epaisseur": None, "source": None,
             "z": (o.proprietes or {}).get("z", Z_CHEMIN) if o.type == "chemin" else None,
             "z2": (o.proprietes or {}).get("z2") if o.type == "chemin" else None,
             "section_utile": (o.proprietes or {}).get("section_utile") if o.type == "chemin" else None,
@@ -1840,7 +1864,14 @@ def _objet(o: ObjetImplantation) -> dict[str, Any]:
             **({"legende": mode_legende(o), "legende_x": (o.proprietes or {}).get("legende_x"),
                 "legende_y": (o.proprietes or {}).get("legende_y")} if o.type in SURFACES_LEGENDE else {}),
             "forme": forme_decoupe(o) if o.type == "decoupe" else None,
-            "points": (o.proprietes or {}).get("points") if o.type == "decoupe" and forme_decoupe(o) == "contour" else None}
+            "points": (o.proprietes or {}).get("points") if o.type == "decoupe" and forme_decoupe(o) == "contour" else None,
+            **(_jeu_barres(o) if o.type == "jeu_barres" else {})}
+
+
+def _jeu_barres(o: ObjetImplantation) -> dict[str, Any]:
+    from tableau.db.depot_barres import decrire_jeu_barres
+
+    return decrire_jeu_barres(o)
 
 
 def _accessoire(a: AccessoireImplantation) -> dict[str, Any]:
@@ -1888,7 +1919,8 @@ def lire_page(session: Session, page: Page) -> dict[str, Any]:
                     "degagements": degagements_article(art) if v not in VUES_COTE else dict.fromkeys(COTES, 0.0),
                     "placements": [{"id": str(q.id), "page": str(q.page_id), "nom_page": nom_page(q.page), "x": q.x, "y": q.y,
                                     "largeur": q.largeur, "hauteur": q.hauteur, "rotation": q.rotation or 0, "vue": vue(q.page),
-                                    "rail": q.rail.designation if q.rail else None, **_degagements_place(q)}
+                                    "rail": q.rail.designation if q.rail else None,
+                                    "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None, **_degagements_place(q)}
                                    for q in _ordre(placements_article(f, rang, famille))],
                 })
         appareils.append({"id": str(ap.id), "repere": ap.repere, "libelle": texte_langue(ap.libelle, langue) or "",
@@ -1925,11 +1957,13 @@ def lignes(session: Session, projet: Projet, garde: Callable[[str], bool], filtr
             places = placements_article(f, rang)
             if not placements_article(f, rang, "montage"):
                 appareils.append({**base, "place": False, "page": None, "vue": None, "x": None, "y": None, "rotation": 0,
-                                  "largeur": d[0] if d else None, "hauteur": d[1] if d else None, "rail": None})
+                                  "largeur": d[0] if d else None, "hauteur": d[1] if d else None, "rail": None,
+                                  "adaptateur": None})
             for q in _ordre(places):
                 appareils.append({**base, "place": True, "page": nom_page(q.page), "vue": vue(q.page), "x": q.x, "y": q.y,
                                   "largeur": q.largeur, "hauteur": q.hauteur, "rotation": q.rotation or 0,
-                                  "rail": q.rail.designation if q.rail else None})
+                                  "rail": q.rail.designation if q.rail else None,
+                                  "adaptateur": q.adaptateur.cle if q.adaptateur is not None and sur_jeu_barres(q) else None})
     objets: list[dict] = []
     for page in pages_implantation(session, projet):
         if not dans_structure(page, filtre):
@@ -1941,7 +1975,7 @@ def lignes(session: Session, projet: Projet, garde: Callable[[str], bool], filtr
             x = _accessoire(o) if accessoire else _objet(o)
             art = o.article
             objets.append({**x, "structure": texte_structure(page), "page": x["nom_page"], "vue": vue(page),
-                           "longueur_m": None if accessoire or o.type not in ("rail", "goulotte") else round(o.longueur / 1000, 4),
+                           "longueur_m": None if accessoire or o.type not in ("rail", "goulotte", "jeu_barres") else round(o.longueur / 1000, 4),
                            "libelle_article": texte_langue(art.designation, langue, defaut) if art else None})
     return appareils, objets
 
@@ -1966,6 +2000,10 @@ def positions_nomenclature(session: Session, projet: Projet, filtre: dict[str, s
         if dans_structure(page, filtre):
             for o in [*sorted(page.objets_implantation, key=lambda o: o.designation),
                       *sorted(page.accessoires_implantation, key=lambda a: a.designation)]:
+                if getattr(o, "type", None) == "jeu_barres":  # barres et supports : l'un ou l'autre article suffit
+                    if o.article is not None or (o.proprietes or {}).get("article_support"):
+                        yield page, o
+                    continue
                 if o.article is None or getattr(o, "source", None) is not None:
                     continue
                 if getattr(o, "type", None) == "armoire" and (vue(page) != "face" or appareil_de_l_armoire(projet, page, o)):
@@ -1979,5 +2017,5 @@ __all__ = [
     "lignes", "lire_echelle", "lire_page", "lire_rotation", "lire_vue", "nom_occupant", "nom_unite", "objet_par_designation",
     "occupants", "occupation", "origine", "pages_implantation", "placements_article", "placer_appareil", "placer_fonction",
     "poser_propositions", "positions_nomenclature", "propositions", "rail_par_designation", "rail_sous", "redimensionner",
-    "regler_chemin", "regler_decoupe", "regler_page", "supprimer", "texte_echelle", "tourner", "unites", "vue",
+    "regler_chemin", "regler_decoupe", "sur_jeu_barres", "PORTEURS", "JEU_BARRES_DEFAUT", "regler_page", "supprimer", "texte_echelle", "tourner", "unites", "vue",
 ]
