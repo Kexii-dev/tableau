@@ -132,7 +132,7 @@ export async function creerVisionneuse(hote, { surSelection = () => {} } = {}) {
 
   function pave(e, parent, decalage = [0, 0]) {
     const g = new THREE.BoxGeometry(Math.max(e.largeur, 0.2), Math.max(e.hauteur, 0.2), Math.max(e.profondeur, 0.2));
-    const m = new THREE.MeshStandardMaterial({ color: e.couleur, roughness: 0.7, metalness: ["rail", "plaque", "porte"].includes(e.type) ? 0.2 : 0 });
+    const m = new THREE.MeshStandardMaterial({ color: e.couleur, roughness: 0.7, metalness: e.type === "barre" ? 0.6 : ["rail", "plaque", "porte"].includes(e.type) ? 0.2 : 0 });
     if (e.type === "porte") { m.transparent = true; m.opacity = 0.35; m.depthWrite = false; }
     if (e.type === "goulotte" && donnees.fils?.length) { m.transparent = true; m.opacity = 0.3; m.depthWrite = false; }
     const mesh = new THREE.Mesh(g, m);

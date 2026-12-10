@@ -1980,7 +1980,8 @@ def _appareil_place(q: PlacementImplantation, e: float, trait: float, repere: st
     rotation = q.rotation or 0
     morceaux = [f'<g data-type="implantation" data-id="{q.id}"{_pos(q)} data-echelle="{e:g}" data-largeur="{w:g}" '
                 f'data-hauteur="{h:g}" data-rotation="{rotation:d}" data-fonction="{f.id}" data-appareil="{escape(f.appareil.repere)}"'
-                + (f' data-rail="{q.rail_id}"' if q.rail_id else "") + (f' data-position="{position}"' if position is not None else "")
+                + (f' data-rail="{q.rail_id}"' if q.rail_id else "")
+                + (f' data-adaptateur="{escape(q.adaptateur.cle)}"' if q.adaptateur is not None else "") + (f' data-position="{position}"' if position is not None else "")
                 + (_attributs_degagements(q) if editeur else "") + ">",
                 f'<rect class="appareil" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{trait:g}"/>']
     if rotation:  # trait sur le côté qui était le haut de l'article : l'appareil se lit tourné
