@@ -1451,7 +1451,7 @@ def _topologie(page: Page, editeur: bool) -> str:
             mx, my = (ax + bx) / 2, (ay + by) / 2
             vertical = abs(by - ay) > abs(bx - ax)
             type_chemin = (o.proprietes or {}).get("type_chemin")
-            libelle = f"{o.designation} {longueur_routage(o):g} m" + (f" {type_chemin}" if type_chemin else "")
+            libelle = f"{o.designation} {round(longueur_routage(o), 2):g} m" + (f" {type_chemin}" if type_chemin else "")
             out.append(f'{tete} data-points="{pts}"' + (' data-genere="1"' if genere else "") + ">"
                        + (f'<polyline class="topo-prise" points="{pts}"/>' if editeur else "")
                        + f'<polyline class="topo-chemin{" genere" if genere else ""}" points="{pts}"/>'
