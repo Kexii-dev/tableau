@@ -81,7 +81,8 @@ _CALQUE_TYPE = {
     "objet_topologie": "TOPOLOGIE",
 }
 _CALQUE_CLASSE = {"impl": "IMPLANTATION", "topo": "TOPOLOGIE", "rapport": "RAPPORT", "garde": "GARDE", "nuage": "REVISION",
-                  "cart": "CARTOUCHE", "fil": "LIAISONS", "noeud": "LIAISONS", "cible-noeud": "LIAISONS"}
+                  "cart": "CARTOUCHE", "fil": "LIAISONS", "noeud": "LIAISONS", "cible-noeud": "LIAISONS",
+                  "nom-barre-phase": "LIAISONS"}
 _CALQUES_TEXTES = ("SYMBOLES", "LIAISONS", "CABLES")
 """Calques dont les textes (calculés) vont sur `TEXTES`."""
 

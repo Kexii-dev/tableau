@@ -5,6 +5,8 @@ connexions du schéma (hors routage, hors numérotation, hors étiquettes), cont
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tableau.db import depot_barres as db
@@ -111,14 +113,15 @@ def test_appareils_sur_les_barres_et_nomenclature(scene, session):
     p, face, jb = scene["projet"], scene["face"], scene["jb"]
     changer_article(session, jb, "acme:CU-30x10")
     db.regler_jeu_barres(session, jb, article_support="acme:SV-TR-60-3P")
-    # Posé sur le jeu de barres : centré en travers des pôles, à la suite le long ; il glisse et suit les barres.
+    # Posé sur le jeu de barres : un disjoncteur 1P (nb_poles 1) se centre sur L1, à la suite le long ; il glisse et
+    # suit les barres.
     q1, = placer_appareil(session, face, _appareil(p, "-F1"), rail=jb)
     q2, = placer_appareil(session, face, _appareil(p, "-F2"), 300, 150)  # son centre tombe sur les barres : accroché
-    assert (q1.rail, q1.x, q1.y + q1.hauteur / 2) == (jb, 50, 175) and (q2.rail, q2.y) == (jb, q1.y)
+    assert (q1.rail, q1.x, q1.y + q1.hauteur / 2) == (jb, 50, 115) and (q2.rail, q2.y) == (jb, q1.y)
     deplacer(session, jb, 60, 200)
-    assert (q1.x, q1.y + q1.hauteur / 2, q2.x) == (60, 275, 310)
-    db.regler_jeu_barres(session, jb, poles=4)  # l'enveloppe change : les appareils restent centrés
-    assert q1.y + q1.hauteur / 2 == jb.y + jb.hauteur / 2
+    assert (q1.x, q1.y + q1.hauteur / 2, q2.x) == (60, 215, 310)
+    db.regler_jeu_barres(session, jb, poles=4)  # l'enveloppe change : les appareils restent sur leur pôle
+    assert q1.y + q1.hauteur / 2 == jb.y + 15
     db.regler_jeu_barres(session, jb, poles=3)
     # Adaptateur : sur un jeu de barres seulement ; sans lui, le contrôle le dit.
     assert _regles(controler_schema(session, p), "implantation.adaptateur", "implantation.jeu_barres") == [
@@ -146,6 +149,116 @@ def test_appareils_sur_les_barres_et_nomenclature(scene, session):
     # L'appareil quitte les barres : son adaptateur n'est plus compté.
     deplacer(session, q2, 100, 650)
     assert q2.rail is None and [l.repere for l in calculer(session, p).lignes if l.article == "acme:SV-AD-63"] == ["=A1+S01-F1"]
+
+
+def test_poles_pris_par_un_appareil(scene, session):
+    """Comme l'adaptateur de Pro Panel posé sur les barres qu'il raccorde : l'appareil prend des pôles consécutifs du
+    jeu (1P sur L1, 2P sur L2-L3, 3P sur L1-L3) et se centre en travers sur eux. Barres de JB1 : axes 115, 175, 235."""
+    p, face, jb = scene["projet"], scene["face"], scene["jb"]
+    ajouter_appareil(session, p, identifiant="-Q1", structure=S01, article="volta:MCB-C16-3P")
+    milieu = lambda q: q.y + q.hauteur / 2  # noqa: E731
+    # Lecture des pôles saisis.
+    assert [db.lire_poles(v) for v in ("L1", "l2-l3", "2-3", "L1,L2,L3", "3", "N", "L3-PE", "", None, "auto")] == [
+        (1, 1), (2, 2), (2, 2), (1, 3), (3, 1), (4, 1), (3, 3), None, None, None]
+    assert [db.texte_poles(*x) for x in ((1, 1), (2, 2), (1, 3), (4, 2))] == ["L1", "L2-L3", "L1-L3", "N-PE"]
+    for faux in ("L4", "L1,L3", "0", "6", "X"):
+        with pytest.raises(ErreurDepot, match="illisible"):
+            db.lire_poles(faux)
+    # Par défaut : le nombre de pôles de l'appareil depuis L1 (1P sur L1), centré si inconnu (-K1) ou égal au jeu (3P).
+    q1, = placer_appareil(session, face, _appareil(p, "-F1"), 60, None, rail=jb)
+    k1, = placer_appareil(session, face, _appareil(p, "-K1"), 200, None, rail=jb)
+    qq, = placer_appareil(session, face, _appareil(p, "-Q1"), 300, None, rail=jb)
+    assert (milieu(q1), milieu(k1), milieu(qq)) == (115, 175, 175)
+    assert db.decrire_poles(q1) == {"poles_barres": None, "poles_pris": "L1"}
+    assert db.decrire_poles(k1) == {"poles_barres": None, "poles_pris": "L1-L3"}
+    # Choisis : l'appareil se recentre sur eux ; il les garde quand il glisse, quand le jeu bouge ou change de pôles.
+    db.regler_poles(session, q1, "L3")
+    assert (milieu(q1), q1.pole_debut, q1.pole_nombre) == (235, 3, 1)
+    db.regler_poles(session, k1, "L2-L3")
+    assert milieu(k1) == 205 and db.decrire_poles(k1)["poles_barres"] == "L2-L3"
+    deplacer(session, q1, 120, q1.y)  # glisse le long : reste sur L3
+    assert (q1.x, milieu(q1)) == (120, 235)
+    deplacer(session, jb, 50, 200)
+    assert (milieu(q1), milieu(k1), milieu(qq)) == (335, 305, 275)
+    db.regler_jeu_barres(session, jb, poles=4)  # le jeu grandit vers le bas : L1 ne bouge pas, -Q1 (3P) passe sur L1-L3
+    assert (jb.y, milieu(q1), milieu(qq)) == (170, 305, 245) and db.decrire_poles(qq)["poles_pris"] == "L1-L3"
+    db.regler_jeu_barres(session, jb, poles=3)
+    deplacer(session, jb, 50, 100)
+    # Vertical : les pôles vont de gauche à droite.
+    orienter(session, jb, True)
+    assert q1.x + q1.largeur / 2 == jb.x + 135 and qq.x + qq.largeur / 2 == jb.x + 75
+    orienter(session, jb, False)
+    assert milieu(q1) == 235
+    # Refus : au-delà des pôles du jeu, hors d'un jeu de barres.
+    with pytest.raises(ErreurDepot, match="n'a que 3 pôles"):
+        db.regler_poles(session, q1, "L3-N")
+    libre, = placer_appareil(session, face, _appareil(p, "-F2"), 100, 600)
+    with pytest.raises(ErreurDepot, match="pas de pôles à choisir"):
+        db.regler_poles(session, libre, "L1")
+    db.regler_poles(session, libre, "")  # rien à défaire : accepté
+    # Retour au défaut.
+    db.regler_poles(session, q1, "auto")
+    assert (q1.pole_debut, milieu(q1)) == (None, 115)
+    # Contrôles : pôles au-delà du jeu (le jeu a rétréci), appareil qui prend moins de pôles qu'il n'en a.
+    def poles_controle():
+        return sorted(str(c.message) for c in controler_schema(session, p) if c.regle == "implantation.jeu_barres_poles")
+
+    assert poles_controle() == []
+    db.regler_poles(session, q1, "L3")
+    db.regler_poles(session, qq, "L2")
+    db.regler_jeu_barres(session, jb, poles=2)
+    assert poles_controle() == ["-F1 prend les pôles L3 : le jeu de barres JB1 n'a que 2 pôles",
+                                "-K1 prend les pôles L2-L3 : le jeu de barres JB1 n'a que 2 pôles",
+                                "-Q1 a 3 pôles mais ne prend que L2 du jeu de barres JB1"]
+    for q in (q1, k1, qq):
+        db.regler_poles(session, q, "")
+    assert poles_controle() == ["-Q1 a 3 pôles mais ne prend que L1-L2 du jeu de barres JB1"]
+    db.regler_jeu_barres(session, jb, poles=3)
+    assert poles_controle() == []
+    # Lecture de la page et rendu : les pôles pris et choisis.
+    db.regler_poles(session, k1, "L2-L3")
+    page = lire_page(session, face)
+    k = next(f["placements"][0] for a in page["appareils"] if a["repere"] == "=A1+S01-K1" for f in a["fonctions"])
+    assert (k["poles_barres"], k["poles_pris"]) == ("L2-L3", "L2-L3")
+    from tableau.schemas.rendu import rendre_page
+
+    svg = rendre_page(face, calculer_schema(session, p), editeur=True)
+    assert 'data-poles-pris="L2-L3" data-poles-barres="L2-L3" data-poles-jeu="3"' in svg
+    assert 'data-poles-pris="L1" data-poles-barres="" data-poles-jeu="3"' in svg
+
+
+def test_poles_3d_xml_macro(scene, session):
+    """Les pôles choisis suivent l'appareil en 3D (position recalculée), dans le XML d'échange (aller-retour), dans
+    l'instantané et dans la copie de page (macro)."""
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_3d import construire
+    from tableau.db.depot_pages import copier_pages
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.depot_xml import importer_xml
+    from tableau.db.instantane import instantane
+    from tableau.exports.xml_projet import exporter_xml
+
+    p, face, jb = scene["projet"], scene["face"], scene["jb"]
+    q1, q2 = _pose_complete(scene, session)
+    m = construire(session, face)
+    f1 = next(e for e in m.elements if e.type == "appareil" and e.nom.endswith("-F1"))
+    y_avant = f1.y
+    db.regler_poles(session, q1, "L3")
+    f1 = next(e for e in construire(session, face).elements if e.type == "appareil" and e.nom.endswith("-F1"))
+    assert y_avant - f1.y == 120  # y vers le haut en 3D : deux entraxes plus bas
+    xml = exporter_xml(session, p)
+    assert xml.count(b'poles="L3"') == 1 and b'poles="L1"' not in xml  # le défaut ne s'écrit pas
+    assert any("/pl 3+1" in x for x in instantane(session, p)["pages"]["=A1+S01/31"]["implantation"])
+    importer_xml(session, xml, "COPIE")
+    copie = projet_par_code(session, profil_par_code(session, "demo"), "COPIE")
+    assert exporter_xml(session, copie).replace(b'code="COPIE"', b'code="P1"', 1) == xml
+    r = copier_pages(session, p, [face], numero="41")
+    nouveau = r.pages[0][1]
+    poses = sorted(nouveau.placements_implantation, key=lambda q: q.x)
+    assert [(q.pole_debut, q.pole_nombre, q.rail.designation) for q in poses] == [(3, 1, "JB2"), (None, None, "JB2")]
+    assert poses[0].y - poses[0].rail.y == q1.y - jb.y
+    with pytest.raises(Exception):  # noqa: B017  (refusé à l'import : pôles illisibles)
+        importer_xml(session, xml.replace(b'poles="L3"', b'poles="L9"'), "FAUX")
 
 
 def test_pertes_des_barres_et_bilan_thermique(scene, session):
@@ -245,6 +358,37 @@ def test_barre_de_phase_hors_cablage(scene, session):
     assert _connexions(session, p)[(F11, F31)] == ("barre", "BP1")
     supprimer_appareil(session, _appareil(p, "-F3"))
     assert ("barre_phase.vide", "BP1") in _regles(controler_schema(session, p), "barre_phase.")
+
+
+def test_barre_de_phase_dessinee_sur_le_schema(scene, session):
+    """Les connexions portées par une barre de phase se dessinent en trait de barre (épais) avec la désignation de la
+    barre, dans l'éditeur, le PDF (même rendu) et le DXF ; un segment partagé avec un fil reste un fil."""
+    from tableau.exports.dxf import page_en_dxf
+    from tableau.schemas.rendu import rendre_page
+
+    p, page = scene["projet"], scene["page"]
+    svg = rendre_page(page, calculer_schema(session, p))
+    assert "barre-phase" not in svg.split("</style>")[1]
+    db.creer_barre_phase(session, p, [_appareil(p, f"-F{n}") for n in (1, 2, 3)])
+    sc = calculer_schema(session, p)
+    for editeur in (False, True):
+        svg = rendre_page(page, sc, editeur=editeur).split("</style>")[1]
+        traits = re.findall(r'<line class="fil barre-phase" data-barre="BP1" x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"', svg)
+        # De -F1 à -F3 en haut (y 65) et les descentes vers -F2 et -F3 ; ni l'arrivée depuis -G1, ni la descente vers -F1
+        # (elle porte aussi le fil -G1:+ → -F1:1).
+        assert traits and all(float(y1) >= 65 and (float(x1), float(x2)) != (35, 35) for x1, y1, x2, _y2 in traits)
+        assert {float(x) for t in traits for x in (t[0], t[2])} >= {35, 55, 75}
+        assert '<line class="fil" x1="35" y1="65" x2="35" y2="80"' in svg or '<line class="fil" x1="35" y1="80" x2="35" y2="65"' in svg
+        assert svg.count('class="nom-barre-phase"') == 1 and ">BP1</text>" in svg
+    # DXF : traits épais sur le calque des liaisons, la désignation sur celui des textes.
+    doc = page_en_dxf(page, sc)
+    epais = [e for e in doc.modelspace().query("LINE") if e.dxf.layer == "LIAISONS" and e.dxf.lineweight >= 70]
+    assert len(epais) == len(traits)
+    assert [e.dxf.text for e in doc.modelspace().query("TEXT") if e.dxf.text == "BP1"] and all(
+        e.dxf.layer == "TEXTES" for e in doc.modelspace().query("TEXT") if e.dxf.text == "BP1")
+    # La barre supprimée : des fils ordinaires.
+    db.supprimer_barre_phase(session, db.barres_du_projet(session, p)[0])
+    assert "barre-phase" not in rendre_page(page, calculer_schema(session, p)).split("</style>")[1]
 
 
 # --- rendu, 3D, échange, macros ------------------------------------------------------------------------------------
@@ -364,6 +508,20 @@ def test_api_et_annulation(fabrique, url_base):
     assert (placement()["rail"], placement()["adaptateur"]) == ("JB1", "acme:SV-AD-63")
     assert c.patch(f"/placements_implantation/{q1}", json={"adaptateur": ""}).status_code == 200 and placement()["adaptateur"] is None
     assert c.patch(f"/placements_implantation/{q1}", json={"adaptateur": "acme:INCONNU"}).status_code == 422
+    # Pôles pris : par défaut L1 (disjoncteur 1P) ; choisis, l'appareil se recentre ; annulés, il revient.
+    assert (placement()["poles_barres"], placement()["poles_pris"], placement()["y"] + placement()["hauteur"] / 2) == (None, "L1", 115)
+    assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L3"}).status_code == 200
+    assert (placement()["poles_barres"], placement()["poles_pris"], placement()["y"] + placement()["hauteur"] / 2) == ("L3", "L3", 235)
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert (placement()["poles_barres"], placement()["y"] + placement()["hauteur"] / 2) == (None, 115)
+    assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L3-PE"}).status_code == 422
+    assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L7"}).status_code == 422
+    r = c.post(f"/pages/{face}/implantation", json={"appareil": f2, "rail": "JB1", "x": 300, "poles": "L2-L3"})
+    q2, = r.json()["ids"]
+    f2_place = next(f["placements"][0] for a in c.get(f"/pages/{face}/implantation").json()["appareils"]
+                    if a["repere"] == "=A1+S01-F2" for f in a["fonctions"])
+    assert (f2_place["poles_pris"], f2_place["y"] + f2_place["hauteur"] / 2) == ("L2-L3", 205)
+    assert c.delete(f"/placements_implantation/{q2}").status_code == 200
     assert [e["type"] for e in c.get(f"/pages/{face}/3d").json()["elements"]].count("barre") == 7
     # Barre de phase : créée depuis les appareils, lue, modifiée, annulée, supprimée.
     r = c.post(f"/projets/{projet}/barres_phase", json={"appareils": [f1, "=A1+S01-F2", f3], "article": "volta:PK-3P-12"})
@@ -405,7 +563,15 @@ def test_cli(fabrique, url_base, capsys):
     assert main([*base, "implantation", "jeu-barres", "demo", "P1", "31", "P1"]) == 1
     capsys.readouterr()
     assert main([*base, "implantation", "placer", "demo", "P1", "31", "--rail", "JB1", "--adaptateur", "acme:SV-AD-63", "--", "-F1"]) == 0
-    assert "sur le jeu de barres JB1, adaptateur acme:SV-AD-63" in capsys.readouterr().out
+    assert "sur le jeu de barres JB1, adaptateur acme:SV-AD-63, pôles L1 (défaut)" in capsys.readouterr().out
+    assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1", "L2-L3"]) == 0
+    assert capsys.readouterr().out.strip() == "-F1, pôles L2-L3"
+    assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1", "L3-PE"]) == 1
+    assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1"]) == 0
+    assert capsys.readouterr().out.strip().endswith("-F1, pôles L1 (défaut)")
+    assert main([*base, "implantation", "placer", "demo", "P1", "31", "--rail", "JB1", "--poles", "L3", "--", "-F2"]) == 0
+    assert "pôles L3" in capsys.readouterr().out
+    assert main([*base, "--langue", "de", "implantation", "poles", "demo", "P1", "31", "--", "-F2", "PE"]) == 1
     assert main([*base, "implantation", "adaptateur", "demo", "P1", "31", "--", "-F1"]) == 0
     assert "sans adaptateur" in capsys.readouterr().out
     assert main([*base, "implantation", "adaptateur", "demo", "P1", "31", "--", "-F1", "acme:SV-AD-63"]) == 0
