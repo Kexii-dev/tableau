@@ -103,9 +103,11 @@ convertissez les connexions.
   droit › **Convertir en barre de phase…** : toutes les connexions qui les relient entre eux passent sur la barre.
 - Ou, dans le navigateur des connexions, choisissez les connexions, clic droit › **Convertir en barre de phase…**.
 
-Le dialogue demande l'article de la barre (le peigne) et, si vous voulez, sa désignation (`BP1` proposée). Le schéma
-ne change pas. Les connexions portées prennent le genre `barre` (colonne **Type** du navigateur des connexions ;
-colonne **Barre de phase** à afficher) et :
+Le dialogue demande l'article de la barre (le peigne) et, si vous voulez, sa désignation (`BP1` proposée). Sur le
+schéma, les liaisons portées par la barre se dessinent en **trait de barre** (épais), avec la désignation de la barre
+une fois par page, dans l'éditeur comme au PDF et au DXF ; un trait qui porte aussi un fil (l'arrivée sur le premier
+disjoncteur) reste un fil. Les connexions portées prennent le genre `barre` (colonne **Type** du navigateur des
+connexions ; colonne **Barre de phase** à afficher) et :
 
 - ne sont plus **routées** (ni dans l'armoire, ni dans la topologie) et n'entrent plus dans les câbles automatiques ;
 - ne sont plus **numérotées** ; elles n'ont plus d'étiquette de fil ;

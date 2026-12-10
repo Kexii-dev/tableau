@@ -85,9 +85,16 @@ give the height and thickness of a bar; without a part, 30 × 10 mm. The width o
 number of poles and the centre distance; its axis does not move.
 
 **Placing a device on the bars.** A device is placed on a busbar system as on a rail: click the device in the panel
-layout navigator, then the bars. It is centred across the poles, slides along the bars and follows them when they
-move; **Line up without gaps to the rail start / end** applies as well. Right-click the device › **Busbar adapter…** gives it the part of
-its adapter. In 3D the device stands in front of the bars, raised by the depth of the adapter.
+layout navigator, then the bars. It slides along the bars and follows them when they move; **Line up without gaps to
+the rail start / end** applies as well. Right-click the device › **Busbar adapter and poles…** gives it the part of its
+adapter and the **poles it takes**. In 3D the device stands in front of the bars, raised by the depth of the adapter.
+
+**Poles taken.** Like the Pro Panel adapter, placed on the bars it connects, a device takes consecutive poles of the
+system: a 1P circuit breaker on `L1`, a 2P on `L2-L3`, a 3P on `L1-L3`. It is centred across them, on the page, in 3D,
+in PDF and DXF. By default (“Default” in the dialog) it takes its own number of poles (attribute `nb_poles` of its
+part, otherwise of its adapter) from `L1`; if that is unknown, or equals the system's, the device is centred on the
+whole system. Poles are named `L1`, `L2`, `L3`, `N`, `PE`, top to bottom on a horizontal system, left to right on a
+vertical one. The chosen poles stay when the device slides, when the system moves, turns or changes its number of poles.
 
 **Bill of materials.** The bar is counted in metres: poles × length (a three-pole system of 600 mm: 1.8 m). The
 supports are counted per piece, and each adapter with its device as long as the device sits on the bars.
@@ -99,12 +106,13 @@ resistivity of copper at 65 °C over the cross-section of the bar. At most three
 not count).
 
 **Checks.** `implantation.jeu_barres` (warning): a device overhangs the end of the bars; `implantation.adaptateur`
-(information): a device sits on the bars without an adapter.
+(information): a device sits on the bars without an adapter; `implantation.jeu_barres_poles` (warning): a device
+takes poles the system does not have (it lost poles), or fewer poles than it has itself.
 
 On the command line: `tableau implantation objet demo P1 31 jeu_barres 50 100 --longueur 600 --article acme:CU-30x10`,
 `tableau implantation jeu-barres demo P1 31 JB1 --poles 4 --entraxe 40 --courant 400`,
 `tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 -- -F1`,
-`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`.
+`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`, `tableau implantation poles demo P1 31 -- -F1 L3` (without poles: back to the default).
 
 A bent copper bar (free shape, bending) does not exist: the busbar system is straight.
 

@@ -91,10 +91,18 @@ Der **Artikel** des Sammelschienensystems ist der der Schiene (**Artikel tausche
 der Polzahl und dem Mittenabstand; seine Achse bleibt.
 
 **Ein Betriebsmittel auf die Schienen setzen.** Ein Betriebsmittel wird auf ein Sammelschienensystem gesetzt wie auf
-eine Tragschiene: das Betriebsmittel im Montageaufbau-Navigator anklicken, dann die Schienen. Es wird quer zu den Polen
-zentriert, gleitet entlang der Schienen und folgt ihnen, wenn sie verschoben werden; **Lückenlos zum Schienenanfang /
-Schienenende aufreihen** gilt ebenfalls. Rechtsklick auf das Betriebsmittel › **Sammelschienenadapter…** gibt ihm den Artikel
-seines Adapters. In 3D steht das Betriebsmittel vor den Schienen, um die Tiefe des Adapters angehoben.
+eine Tragschiene: das Betriebsmittel im Montageaufbau-Navigator anklicken, dann die Schienen. Es gleitet entlang der
+Schienen und folgt ihnen, wenn sie verschoben werden; **Lückenlos zum Schienenanfang / Schienenende aufreihen** gilt
+ebenfalls. Rechtsklick auf das Betriebsmittel › **Sammelschienenadapter und Pole…** gibt ihm den Artikel seines Adapters
+und die **belegten Pole**. In 3D steht das Betriebsmittel vor den Schienen, um die Tiefe des Adapters angehoben.
+
+**Belegte Pole.** Wie der Adapter in Pro Panel, der auf den Schienen sitzt, die er anschliesst, belegt ein Betriebsmittel
+aufeinanderfolgende Pole des Systems: ein 1-poliger Leitungsschutzschalter `L1`, ein 2-poliger `L2-L3`, ein 3-poliger
+`L1-L3`. Es wird quer auf ihnen zentriert, auf der Seite, in 3D, im PDF und im DXF. Vorgabe («Vorgabe» im Dialog): seine
+eigene Polzahl (Attribut `nb_poles` seines Artikels, sonst seines Adapters) ab `L1`; ist sie unbekannt oder gleich der
+des Systems, wird das Betriebsmittel auf dem ganzen System zentriert. Die Pole heissen `L1`, `L2`, `L3`, `N`, `PE`, von
+oben nach unten bei einem waagrechten, von links nach rechts bei einem senkrechten System. Die gewählten Pole bleiben,
+wenn das Betriebsmittel gleitet und wenn das System verschoben, gedreht oder in der Polzahl geändert wird.
 
 **Stückliste.** Die Schiene wird in Metern gezählt: Pole × Länge (ein dreipoliges System von 600 mm: 1,8 m). Die Träger
 werden stückweise gezählt, jeder Adapter mit seinem Betriebsmittel, solange es auf den Schienen sitzt.
@@ -106,12 +114,14 @@ sonst der spezifische Widerstand von Kupfer bei 65 °C über den Querschnitt der
 belastet (Neutralleiter und PE zählen nicht).
 
 **Prüfungen.** `implantation.jeu_barres` (Warnung): ein Betriebsmittel ragt über das Ende der Schienen hinaus;
-`implantation.adaptateur` (Hinweis): ein Betriebsmittel sitzt ohne Adapter auf den Schienen.
+`implantation.adaptateur` (Hinweis): ein Betriebsmittel sitzt ohne Adapter auf den Schienen;
+`implantation.jeu_barres_poles` (Warnung): ein Betriebsmittel belegt Pole, die das System nicht hat (es hat Pole
+verloren), oder weniger Pole, als es selbst hat.
 
 Auf der Kommandozeile: `tableau implantation objet demo P1 31 jeu_barres 50 100 --longueur 600 --article acme:CU-30x10`,
 `tableau implantation jeu-barres demo P1 31 JB1 --poles 4 --entraxe 40 --courant 400`,
 `tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 -- -F1`,
-`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`.
+`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`, `tableau implantation poles demo P1 31 -- -F1 L3` (ohne Pole: zurück zur Vorgabe).
 
 Eine gebogene Kupferschiene (freie Form, Biegung) gibt es nicht: das Sammelschienensystem ist gerade.
 

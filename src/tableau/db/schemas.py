@@ -719,6 +719,8 @@ class PlacementImplantation(Trace, Base):
     __table_args__ = (
         CheckConstraint("largeur > 0 AND hauteur > 0", name="ck_placement_implantation_taille"),
         CheckConstraint("rotation IN (0, 90, 180, 270)", name="ck_placement_implantation_rotation"),
+        CheckConstraint("(pole_debut IS NULL AND pole_nombre IS NULL) OR (pole_debut >= 1 AND pole_nombre >= 1 "
+                        "AND pole_debut + pole_nombre <= 6)", name="ck_placement_implantation_poles"),
     )
 
     page_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("page.id"))
@@ -741,6 +743,12 @@ class PlacementImplantation(Trace, Base):
     adaptateur_article_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("article.id"))
     """Adaptateur de jeu de barres (Sammelschienenadapter d'EPLAN) par lequel l'appareil est posé sur les barres
     (`rail` est alors un jeu de barres) : compté avec l'appareil dans la nomenclature."""
+    pole_debut: Mapped[int | None] = mapped_column(Integer)
+    """Premier pôle du jeu de barres pris par l'appareil posé dessus (1 : L1… 5 : PE) ; avec `pole_nombre`, les pôles
+    choisis (`L2-L3`), sur lesquels l'appareil se centre en travers des barres. None : par défaut (le nombre de pôles de
+    l'appareil depuis L1, sinon centré sur le jeu ; `tableau.db.depot_barres.poles_effectifs`)."""
+    pole_nombre: Mapped[int | None] = mapped_column(Integer)
+    """Nombre de pôles consécutifs pris à partir de `pole_debut`."""
 
     page: Mapped[Page] = relationship(back_populates="placements_implantation")
     fonction: Mapped[Fonction] = relationship(back_populates="implantations")

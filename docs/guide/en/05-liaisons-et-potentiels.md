@@ -105,7 +105,9 @@ connections.
 - Or, in the connection navigator, choose the connections, right-click › **Convert to phase busbar…**.
 
 The dialog asks for the part of the phase busbar and, if you wish, its designation (`BP1` is suggested). The
-schematic does not change. The carried connections take the kind `barre` (column **Type** of the connection navigator;
+schematic draws the connections carried by the busbar as a **busbar line** (thick), with the designation of the
+busbar once per page, in the editor as in PDF and DXF; a line that also carries a wire (the supply to the first circuit
+breaker) stays a wire. The carried connections take the kind `barre` (column **Type** of the connection navigator;
 column **Phase busbar** can be shown) and:
 
 - are no longer **routed** (neither in the enclosure nor in the topology) and no longer enter the automatic cables;

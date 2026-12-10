@@ -74,8 +74,8 @@ montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'art
 `POST /objets_implantation/{id}/serrer` : aligner sans écart, `POST /pages/{id}/implantation/dimensions` : mettre à jour les
 dimensions des placements),
 jeux de barres (`type: jeu_barres` : `poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`, `article_support`,
-`courant`, à la pose et en `PATCH /objets_implantation/{id}` ; `adaptateur` d'un appareil posé sur des barres, à la pose et
-en `PATCH /placements_implantation/{id}`) ; liaisons par barre de phase : `GET|POST /projets/{id}/barres_phase`,
+`courant`, à la pose et en `PATCH /objets_implantation/{id}` ; `adaptateur` et `poles` — pôles pris, `L1`, `L2-L3`,
+vide : par défaut — d'un appareil posé sur des barres, à la pose et en `PATCH /placements_implantation/{id}`) ; liaisons par barre de phase : `GET|POST /projets/{id}/barres_phase`,
 `PATCH|DELETE /barres_phase/{id}` ;
 `PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun),
 `portee` d'une zone interdite (`percage`, `placement` : zone verrouillée, `tout`), `legende` d'une plaque ou d'une porte
@@ -2835,7 +2835,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         d'accessoires des articles) ; `largeur`, `hauteur` : dimensions saisies d'un article qui n'en a pas (avant
         rotation, comme le dialogue des dimensions d'EPLAN). Une zone verrouillée refuse la pose (422). Réponse : `ids`,
         `propositions` (accessoires proposés, non posés). `rail` peut être un jeu de barres ; `adaptateur` : article de
-        l'adaptateur qui pose alors l'appareil sur les barres."""
+        l'adaptateur qui pose alors l'appareil sur les barres ; `poles` : pôles du jeu qu'il prend (`L1`, `L2-L3` ;
+        absent : le nombre de pôles de l'appareil depuis L1, sinon centré)."""
         pg = objet(s, Page, ident)
         if corps.get("fonction"):
             cible = objet(s, Fonction, str(corps["fonction"]))
@@ -2847,11 +2848,14 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         poses = di.placer_appareil(s, pg, cible, nombre_facultatif(corps, "x"), nombre_facultatif(corps, "y"),
                                    rail_du_corps(s, pg, corps), corps.get("rotation", 0) or 0,
                                    None if rang in (None, "") else int(rang), corps.get("largeur"), corps.get("hauteur"))
-        if corps.get("adaptateur"):  # adaptateur de jeu de barres de chaque appareil posé sur des barres
-            from tableau.db.depot_barres import regler_adaptateur
+        if corps.get("adaptateur") or corps.get("poles"):  # adaptateur et pôles de chaque appareil posé sur des barres
+            from tableau.db.depot_barres import regler_adaptateur, regler_poles
 
             for q in poses:
-                regler_adaptateur(s, q, corps["adaptateur"])
+                if corps.get("adaptateur"):
+                    regler_adaptateur(s, q, corps["adaptateur"])
+                if corps.get("poles"):
+                    regler_poles(s, q, corps["poles"])
         return {"ids": [str(q.id) for q in poses]} | accessoires_proposes(s, poses, corps)
 
     @app.post("/pages/{ident}/objets_implantation")
@@ -4123,6 +4127,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if isinstance(o, PlacementImplantation) and "adaptateur" in corps:
             # adaptateur de jeu de barres de l'appareil posé sur des barres (clé d'article ; vide : aucun)
             dba.regler_adaptateur(s, o, corps["adaptateur"])
+        if isinstance(o, PlacementImplantation) and "poles" in corps:
+            # pôles du jeu de barres pris par l'appareil (L1, L2-L3… ; vide : par défaut), il se recentre sur eux
+            dba.regler_poles(s, o, corps["poles"])
         if isinstance(o, ObjetImplantation) and any(k in corps for k in ("legende", "legende_x", "legende_y")):
             # légende d'armoire d'une plaque ou d'une porte : fenetre, page, vide (aucune) ; position de la légende de fenêtre
             di.regler_legende(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("legende", "legende_x", "legende_y")))

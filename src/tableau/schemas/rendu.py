@@ -86,6 +86,8 @@ STYLE = """
 .sym{fill:none;stroke:#000;stroke-width:.35;stroke-linecap:round}
 .sym text{stroke:none;fill:#000;font-family:sans-serif}
 .fil{fill:none;stroke:#000;stroke-width:.35}
+.fil.barre-phase{stroke-width:.8;stroke-linecap:square}
+.nom-barre-phase{font:bold 2.5px sans-serif;fill:#000}
 .pont{fill:none;stroke:#000;stroke-width:.6;stroke-linecap:round}
 .cible-noeud{font:1.6px sans-serif;fill:#00488c}
 .bout-libre{fill:#c92a2a;stroke:none}
@@ -454,19 +456,30 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
     if page.objets_topologie:
         out.append(_topologie(page, editeur))
 
-    # Liaisons (autoconnecting) et points de définition.
+    # Liaisons (autoconnecting) et points de définition. Un segment dont toutes les connexions sont portées par une
+    # même barre de phase se dessine en trait de barre (épais), la désignation de la barre une fois par page.
     potentiel_ligne = {}
+    barre_ligne: dict[Any, str] = {}
+    traits_barre: dict[str, list[Any]] = {}
     for k, s in enumerate(sc.segments.get(page.id, [])):
         p = sc.potentiel_segment.get((page.id, k))
+        barre = barre_du_segment(sc, page.id, k)
+        if barre is not None:
+            traits_barre.setdefault(barre, []).append(s)
         if s.ligne is not None:  # ligne de liaison dessinée : tracée avec son objet, plus bas
             potentiel_ligne[s.ligne] = p
+            if barre is not None:
+                barre_ligne[s.ligne] = barre
             continue
         titre = f"<title>{escape(p.libelle)}</title>" if p else ""
         # Éditeur : le potentiel du segment (menu contextuel « Liaison / potentiel » : propriétés, surligner).
         pot = f' data-potentiel="{p.numero}"' if editeur and p is not None else ""
-        out.append(f'<line class="fil" x1="{s.x1:g}" y1="{s.y1:g}" x2="{s.x2:g}" y2="{s.y2:g}"{pot}>{titre}</line>')
+        classe = "fil" if barre is None else f'fil barre-phase" data-barre="{escape(barre)}'
+        out.append(f'<line class="{classe}" x1="{s.x1:g}" y1="{s.y1:g}" x2="{s.x2:g}" y2="{s.y2:g}"{pot}>{titre}</line>')
     for li in page.lignes_liaison:
-        out.append(_ligne_liaison(li, potentiel_ligne, editeur))
+        out.append(_ligne_liaison(li, potentiel_ligne, editeur, barre_ligne.get(li.id)))
+    for barre, traits in traits_barre.items():
+        out.append(_nom_barre_phase(barre, traits))
     noeuds = _representation_noeuds(page)
     for s in page.liaisons:
         dirs = directions_liaison(s)
@@ -858,22 +871,43 @@ def _noeud_en_t(s, dirs: list[str]) -> str:
     return f'<path class="noeud-t" d="{d}"/>'
 
 
-def _ligne_liaison(li, potentiels, editeur: bool) -> str:
+def barre_du_segment(sc: SchemaCalcule, page_id: Any, k: int) -> str | None:
+    """Désignation de la barre de phase (`BP1`) qui porte toutes les connexions passant par le segment `k` de la page ;
+    None si une connexion au moins est un fil (segment partagé avec un fil : il reste un fil) ou s'il n'en passe aucune."""
+    connexions = sc.connexions_segment.get((page_id, k)) or []
+    barres = {getattr(c, "barre", None) if c.type == "barre" else None for c in connexions}
+    return next(iter(barres)) if len(barres) == 1 and None not in barres else None
+
+
+def _nom_barre_phase(barre: str, traits: list[Any]) -> str:
+    """Désignation de la barre de phase, une fois par page : sous le milieu de son plus long trait horizontal (le dessus
+    porte déjà les textes de potentiel et de liaison) ; à gauche du plus long trait vertical s'il n'y en a pas."""
+    horizontaux = [s for s in traits if abs(s.y1 - s.y2) < 1e-6]
+    s = max(horizontaux or traits, key=lambda s: abs(s.x2 - s.x1) + abs(s.y2 - s.y1))
+    mx, my = (s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2
+    if horizontaux:
+        return _texte(mx, my + 3.0, barre, "nom-barre-phase", "middle", **{"data-barre": barre})
+    return _texte(mx - 1.2, my + 0.9, barre, "nom-barre-phase", "end", **{"data-barre": barre})
+
+
+def _ligne_liaison(li, potentiels, editeur: bool, barre: str | None = None) -> str:
     """Ligne de liaison dessinée : un trait (oblique s'il le faut) ; dans l'éditeur, une prise plus large et,
-    à un bout posé sur aucun point de connexion, un rond rouge (la ligne ne relie rien)."""
+    à un bout posé sur aucun point de connexion, un rond rouge (la ligne ne relie rien). `barre` : désignation de la
+    barre de phase qui porte ses connexions (trait de barre)."""
     p = potentiels.get(li.id)
     libre = li.id not in potentiels
     titre = f"<title>{escape(p.libelle)}</title>" if p else ""
     attrs = f' data-x2="{li.x2:g}" data-y2="{li.y2:g}"' + (' data-libre="true"' if libre else "") \
         + (f' data-potentiel="{p.numero}"' if editeur and p is not None else "")
+    classe = "fil" if barre is None else f'fil barre-phase" data-barre="{escape(barre)}'
     if li.points:  # ligne coudée : une polyligne de ses sommets
         sommets = " ".join(f"{x:g},{y:g}" for x, y in li.sommets)
         attrs += f' data-points="{" ".join(f"{x:g},{y:g}" for x, y in li.sommets[1:-1])}"'
-        trace = f'<polyline class="fil" points="{sommets}">{titre}</polyline>'
+        trace = f'<polyline class="{classe}" points="{sommets}">{titre}</polyline>'
         prise = f'<polyline points="{sommets}" fill="none" stroke="transparent" stroke-width="1.5"/>' if editeur else ""
     else:
         trait = f'x1="{li.x1:g}" y1="{li.y1:g}" x2="{li.x2:g}" y2="{li.y2:g}"'
-        trace = f'<line class="fil" {trait}>{titre}</line>'
+        trace = f'<line class="{classe}" {trait}>{titre}</line>'
         prise = f'<line {trait} stroke="transparent" stroke-width="1.5"/>' if editeur else ""
     bouts = "".join(f'<circle class="bout-libre" cx="{x:g}" cy="{y:g}" r=".8"/>' for x, y in ((li.x1, li.y1), (li.x2, li.y2))) \
         if editeur and libre else ""
@@ -1971,6 +2005,18 @@ def _accessoire_implantation(a, e: float, trait: float, noms: dict[str, str]) ->
             f'<line x1="{x:g}" y1="{y + h:g}" x2="{x + w:g}" y2="{y:g}" stroke="#000" stroke-width="{trait / 2:g}"/></g>')
 
 
+def _attributs_poles(q: PlacementImplantation) -> str:
+    """Appareil posé sur un jeu de barres : pôles pris (`data-poles-pris`, `L2-L3`), choisis (`data-poles-barres`, vide :
+    par défaut) et pôles du jeu (`data-poles-jeu`), pour le dialogue de l'éditeur."""
+    if q.rail is None or q.rail.type != "jeu_barres":
+        return ""
+    from tableau.db.depot_barres import decrire_poles, poles
+
+    d = decrire_poles(q)
+    return (f' data-poles-pris="{d["poles_pris"]}" data-poles-barres="{d["poles_barres"] or ""}"'
+            f' data-poles-jeu="{poles(q.rail)}"')
+
+
 def _appareil_place(q: PlacementImplantation, e: float, trait: float, repere: str, editeur: bool, position: int | None = None) -> str:
     """Appareil placé : rectangle aux dimensions de l'article (échangées à 90 et 270), repère au centre
     (vertical si l'appareil est étroit) ou, si sa plaque a une légende d'armoire, son numéro de position ; un appareil
@@ -1981,7 +2027,8 @@ def _appareil_place(q: PlacementImplantation, e: float, trait: float, repere: st
     morceaux = [f'<g data-type="implantation" data-id="{q.id}"{_pos(q)} data-echelle="{e:g}" data-largeur="{w:g}" '
                 f'data-hauteur="{h:g}" data-rotation="{rotation:d}" data-fonction="{f.id}" data-appareil="{escape(f.appareil.repere)}"'
                 + (f' data-rail="{q.rail_id}"' if q.rail_id else "")
-                + (f' data-adaptateur="{escape(q.adaptateur.cle)}"' if q.adaptateur is not None else "") + (f' data-position="{position}"' if position is not None else "")
+                + (f' data-adaptateur="{escape(q.adaptateur.cle)}"' if q.adaptateur is not None else "") + _attributs_poles(q)
+                + (f' data-position="{position}"' if position is not None else "")
                 + (_attributs_degagements(q) if editeur else "") + ">",
                 f'<rect class="appareil" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{trait:g}"/>']
     if rotation:  # trait sur le côté qui était le haut de l'article : l'appareil se lit tourné

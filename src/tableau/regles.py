@@ -79,7 +79,7 @@ VERIFIABLES_EN_LIGNE = frozenset({
     # page d'implantation touchée : ce qui y est posé
     "implantation.chevauchement", "implantation.hors_plaque", "implantation.rail_plein", "implantation.dimensions",
     "implantation.vue", "implantation.depassement", "implantation.degagement", "implantation.zone_verrouillee",
-    "implantation.jeu_barres", "implantation.adaptateur",
+    "implantation.jeu_barres", "implantation.jeu_barres_poles", "implantation.adaptateur",
     # lieu de montage d'une page d'implantation touchée : son modèle 3D (Pro Panel)
     "implantation.collision", "implantation.profondeur", "implantation.porte", "implantation.vue_cote",
     # réseau de routage du lieu de montage (Pro Panel, étape 2) ; le routage lui-même demande le schéma : hors ligne
@@ -396,6 +396,9 @@ _REGLES: tuple[RegleControle, ...] = (
     # jeux de barres et liaisons par barre de phase
     _r("implantation.jeu_barres", "implantation", A, "appareil qui dépasse du jeu de barres",
        "Betriebsmittel ragt über das Sammelschienensystem hinaus", "device overhanging the busbar system"),
+    _r("implantation.jeu_barres_poles", "implantation", A, "pôles pris hors du jeu de barres, ou moins que ceux de l'appareil",
+       "Belegte Pole ausserhalb des Sammelschienensystems oder weniger als die des Betriebsmittels",
+       "poles taken outside the busbar system, or fewer than the device's"),
     _r("implantation.adaptateur", "implantation", I, "appareil sur un jeu de barres sans adaptateur",
        "Betriebsmittel auf Sammelschienensystem ohne Adapter", "device on a busbar system without adapter"),
     _r("barre_phase.vide", "schema", A, "barre de phase sans connexion du schéma", "Phasenschiene ohne Verbindung im Schaltplan",

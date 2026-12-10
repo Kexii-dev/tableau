@@ -192,6 +192,7 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 + (f"/{q.rotation:g}°" if q.rotation else "")  # absente des instantanés antérieurs : pas de faux écart
                 + (f"/{q.rail.designation}" if q.rail else "")
                 + (f"/ad {q.adaptateur.cle}" if q.adaptateur is not None else "")  # adaptateur de jeu de barres (absent avant)
+                + (f"/pl {q.pole_debut}+{q.pole_nombre}" if q.pole_debut else "")  # pôles choisis du jeu de barres (absents avant)
                 # dégagements propres au placement (absents des instantanés antérieurs : pas de faux écart)
                 + ("/dg " + " ".join(f"{float(q.degagements.get(k) or 0):g}" for k in ("haut", "bas", "gauche", "droite"))
                    if q.degagements is not None else "")

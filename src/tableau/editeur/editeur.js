@@ -266,7 +266,8 @@ const T = {
     jb_poles: "Nombre de pôles (1 à 5) :", jb_entraxe: "Entraxe des barres (mm ; vide : 60) :", jb_supports: "Nombre de supports (vide : automatique) :",
     jb_article_support: "Article des supports :", jb_courant: "Courant d'emploi (A ; vide : pertes non comptées) :", jb_resume: "{p} pôles · {n} appareils",
     prop_poles: "Pôles", prop_entraxe: "Entraxe", prop_supports: "Supports", prop_article_support: "Article des supports", prop_courant: "Courant d'emploi", prop_pertes: "Pertes",
-    prop_adaptateur: "Adaptateur", a_adaptateur_barres: "Adaptateur de jeu de barres…", adaptateur_barres: "Article de l'adaptateur (vide : aucun) :",
+    prop_adaptateur: "Adaptateur", a_adaptateur_barres: "Adaptateur et pôles de jeu de barres…", adaptateur_barres: "Article de l'adaptateur (vide : aucun) :",
+    poles_barres: "Pôles du jeu de barres pris", poles_barres_auto: "Par défaut",
     a_barre_phase: "Convertir en barre de phase…", a_barre_phase_proprietes: "Barre de phase…", a_barre_phase_retirer: "Retirer la barre de phase",
     bp_article: "Article de la barre de phase (peigne) :", bp_designation: "Désignation (vide : proposée) :", bp_quantite: "Quantité :",
     bp_creee: "Barre de phase {d} : {n} connexions portées, hors routage et hors liste des fils", bp_retiree: "Barre de phase {d} retirée : ses connexions redeviennent des fils",
@@ -1039,7 +1040,8 @@ const T = {
     jb_poles: "Anzahl Pole (1 bis 5):", jb_entraxe: "Mittenabstand der Schienen (mm; leer: 60):", jb_supports: "Anzahl Träger (leer: automatisch):",
     jb_article_support: "Artikel der Träger:", jb_courant: "Betriebsstrom (A; leer: Verlustleistung nicht gezählt):", jb_resume: "{p} Pole · {n} Betriebsmittel",
     prop_poles: "Pole", prop_entraxe: "Mittenabstand", prop_supports: "Träger", prop_article_support: "Artikel der Träger", prop_courant: "Betriebsstrom", prop_pertes: "Verlustleistung",
-    prop_adaptateur: "Adapter", a_adaptateur_barres: "Sammelschienenadapter…", adaptateur_barres: "Artikel des Adapters (leer: keiner):",
+    prop_adaptateur: "Adapter", a_adaptateur_barres: "Sammelschienenadapter und Pole…", adaptateur_barres: "Artikel des Adapters (leer: keiner):",
+    poles_barres: "Belegte Pole des Sammelschienensystems", poles_barres_auto: "Vorgabe",
     a_barre_phase: "In Phasenschiene umwandeln…", a_barre_phase_proprietes: "Phasenschiene…", a_barre_phase_retirer: "Phasenschiene entfernen",
     bp_article: "Artikel der Phasenschiene:", bp_designation: "Bezeichnung (leer: vorgeschlagen):", bp_quantite: "Menge:",
     bp_creee: "Phasenschiene {d}: {n} Verbindungen getragen, ohne Routing und ohne Drahtliste", bp_retiree: "Phasenschiene {d} entfernt: ihre Verbindungen werden wieder zu Drähten",
@@ -1808,7 +1810,8 @@ const T = {
     jb_poles: "Number of poles (1 to 5):", jb_entraxe: "Centre distance of the bars (mm; empty: 60):", jb_supports: "Number of supports (empty: automatic):",
     jb_article_support: "Part of the supports:", jb_courant: "Operating current (A; empty: losses not counted):", jb_resume: "{p} poles · {n} devices",
     prop_poles: "Poles", prop_entraxe: "Centre distance", prop_supports: "Supports", prop_article_support: "Part of the supports", prop_courant: "Operating current", prop_pertes: "Losses",
-    prop_adaptateur: "Adapter", a_adaptateur_barres: "Busbar adapter…", adaptateur_barres: "Part of the adapter (empty: none):",
+    prop_adaptateur: "Adapter", a_adaptateur_barres: "Busbar adapter and poles…", adaptateur_barres: "Part of the adapter (empty: none):",
+    poles_barres: "Busbar poles taken", poles_barres_auto: "Default",
     a_barre_phase: "Convert to phase busbar…", a_barre_phase_proprietes: "Phase busbar…", a_barre_phase_retirer: "Remove the phase busbar",
     bp_article: "Part of the phase busbar:", bp_designation: "Designation (empty: suggested):", bp_quantite: "Quantity:",
     bp_creee: "Phase busbar {d}: {n} connections carried, outside routing and wire lists", bp_retiree: "Phase busbar {d} removed: its connections become wires again",
@@ -7704,14 +7707,34 @@ async function reglerJeuBarres(id) {
     supports: v.supports || null, article_support: v.article_support || null, courant: v.courant || null });
 }
 
-/** Adaptateur de jeu de barres d'un appareil posé sur des barres (vide : aucun). */
+const NOMS_POLES = ["L1", "L2", "L3", "N", "PE"];
+
+/** `L1`, `L2-L3` : pôles consécutifs d'un jeu de barres, de `debut` à `fin` (1 : L1). */
+function textePoles(debut, fin) {
+  return debut === fin ? NOMS_POLES[debut - 1] : `${NOMS_POLES[debut - 1]}-${NOMS_POLES[fin - 1]}`;
+}
+
+/** Adaptateur de jeu de barres d'un appareil posé sur des barres (vide : aucun) et pôles du jeu qu'il prend (comme
+ *  l'adaptateur de Pro Panel posé sur les barres qu'il raccorde ; par défaut : ceux de l'appareil depuis L1). */
 async function reglerAdaptateurBarres(o) {
-  const actuel = o.el?.dataset.adaptateur || "";
-  const v = await saisir({ titre: `${t("a_adaptateur_barres").replace("…", "")} ${o.el?.dataset.appareil || ""}`.trim(),
+  const d = o.el?.dataset || {};
+  const actuel = d.adaptateur || "", poles = d.polesBarres || "";
+  const n = Math.max(1, Math.min(NOMS_POLES.length, Number(d.polesJeu) || 3));
+  const options = [{ valeur: "", libelle: `${t("poles_barres_auto")}${d.polesPris ? ` (${d.polesPris})` : ""}` }];
+  for (let debut = 1; debut <= n; debut++) {
+    for (let fin = debut; fin <= n; fin++) options.push({ valeur: textePoles(debut, fin), libelle: textePoles(debut, fin) });
+  }
+  if (poles && !options.some((x) => x.valeur === poles)) options.push({ valeur: poles, libelle: poles });
+  const v = await saisir({ titre: `${t("a_adaptateur_barres").replace("…", "")} ${d.appareil || ""}`.trim(),
                            champs: [{ nom: "article", libelle: t("adaptateur_barres"), valeur: actuel,
-                                     articles: "mecanique/adaptateur_barres" }] });
-  if (v === null || (v.article || "") === actuel) return;
-  await ecrire(`/placements_implantation/${o.id}`, "PATCH", { adaptateur: v.article || "" });
+                                      articles: "mecanique/adaptateur_barres" },
+                                    { nom: "poles", libelle: t("poles_barres"), type: "liste", valeur: poles, options }] });
+  if (v === null) return;
+  const corps = {};
+  if ((v.article || "") !== actuel) corps.adaptateur = v.article || "";
+  if ((v.poles || "") !== poles) corps.poles = v.poles || "";
+  if (!Object.keys(corps).length) return;
+  await ecrire(`/placements_implantation/${o.id}`, "PATCH", corps);
 }
 
 /** L'appareil placé est-il posé sur un jeu de barres ? */

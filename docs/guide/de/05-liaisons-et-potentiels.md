@@ -109,7 +109,9 @@ Einspeisung wie gewohnt zeichnen, dann die Verbindungen umwandeln.
 - Oder im Verbindungs-Navigator die Verbindungen wählen, Rechtsklick › **In Phasenschiene umwandeln…**.
 
 Der Dialog fragt nach dem Artikel der Phasenschiene und, falls gewünscht, nach ihrer Bezeichnung (`BP1` wird
-vorgeschlagen). Der Schaltplan ändert sich nicht. Die getragenen Verbindungen erhalten die Art `barre` (Spalte **Typ**
+vorgeschlagen). Im Schaltplan werden die von der Phasenschiene getragenen Verbindungen als **Schienenlinie** (dick)
+gezeichnet, mit der Bezeichnung der Phasenschiene einmal pro Seite, im Editor wie im PDF und im DXF; eine Linie, die
+auch einen Draht trägt (die Einspeisung des ersten Leitungsschutzschalters), bleibt ein Draht. Die getragenen Verbindungen erhalten die Art `barre` (Spalte **Typ**
 des Verbindungs-Navigators; Spalte **Phasenschiene** einblendbar) und:
 
 - werden nicht mehr **geroutet** (weder im Schrank noch in der Topologie) und gehen nicht mehr in die automatischen

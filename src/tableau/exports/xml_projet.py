@@ -326,6 +326,13 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
     return objets
 
 
+def _poles_barres(q) -> str | None:
+    """Pôles du jeu de barres choisis pour l'appareil placé (`L2-L3`) ; None : par défaut."""
+    from tableau.db.depot_barres import texte_poles
+
+    return texte_poles(q.pole_debut, q.pole_nombre) if q.pole_debut and q.pole_nombre else None
+
+
 def _implantation_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
     """Appareils et accessoires placés : ils visent un rail (objet d'implantation), identifié avant eux."""
     objets: list[tuple[str, Any, dict[str, Any]]] = []
@@ -333,7 +340,7 @@ def _implantation_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]
         objets.append(("placement-implantation", q, dict(fonction=ids(q.fonction), x=q.x, y=q.y, largeur=q.largeur,
                                                          hauteur=q.hauteur, rotation=q.rotation or None, rail=ids(q.rail),
                                                          adaptateur=q.adaptateur.cle if q.adaptateur is not None else None,
-                                                         **{"rang-article": q.rang_article or None})))
+                                                         poles=_poles_barres(q), **{"rang-article": q.rang_article or None})))
     for a in page.accessoires_implantation:
         objets.append(("accessoire-implantation", a, dict(type=a.type, designation=a.designation, x=a.x, y=a.y,
                                                           largeur=a.largeur, hauteur=a.hauteur, rail=ids(a.rail),
