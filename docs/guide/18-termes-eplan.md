@@ -83,6 +83,8 @@ allemand et en anglais, puis le mot de tableau et où le trouver.
 |---|---|---|
 | Auswertungen, Formular | Reports, Form | rapports, formulaire ; **Projet › Rapports…** |
 | Stückliste | Bill of materials | nomenclature |
+| Stückliste-Navigator | Bill of materials navigator | navigateur de nomenclature (**Fenêtre › Navigateurs**) |
+| Projektartikel | Project part | fourniture : article du projet sans appareil (**Ajouter une fourniture…**) |
 | Verbindungsliste | Connection list | liste de liaisons |
 | Klemmenplan, Kabelplan | Terminal diagram, Cable diagram | plan de bornes, plan de câbles |
 | Prüfläufe, Prüflaufschema | Check runs, Check run scheme | contrôles, schéma de vérification |

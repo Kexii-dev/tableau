@@ -283,7 +283,11 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
 def instantane(session: Session, projet: Projet) -> dict[str, Any]:
     v = projet.version_standard
     barres = _barres_phase(session, projet)
+    from tableau.db.depot_fournitures import fournitures_du_projet
+
+    fournitures = {f.article.cle: {"quantite": f.quantite} for f in fournitures_du_projet(session, projet)}
     return {
+        **({"fournitures": fournitures} if fournitures else {}),  # absent sans fourniture : pas de faux écart
         "format": FORMAT,
         "projet": {"code": projet.code, "titre": projet.titre, "langue": projet.langue, "proprietes": projet.proprietes,
                    **({"schema_controle": projet.schema_controle} if projet.schema_controle else {})},
@@ -330,6 +334,7 @@ def comparer(avant: dict[str, Any] | None, apres: dict[str, Any]) -> dict[str, A
     _comparer_collection(diff, {a["repere"]: a for a in avant["appareils"]}, {a["repere"]: a for a in apres["appareils"]}, "",
                          communes)
     _comparer_collection(diff, avant.get("pages", {}), apres.get("pages", {}), "page ", communes)
+    _comparer_collection(diff, avant.get("fournitures", {}), apres.get("fournitures", {}), "fourniture ", communes)
     for cle in ("ajoutes", "supprimes"):
         diff[cle].sort(key=lambda d: d["objet"])
     return diff
@@ -342,6 +347,8 @@ _FAMILLES = {"projet": "projet", "standard": "standard"}
 def _famille(objet: str) -> str:
     if objet in _FAMILLES:
         return _FAMILLES[objet]
+    if objet.startswith("fourniture "):
+        return "fourniture"
     return "page" if objet.startswith("page ") else "appareil"
 
 

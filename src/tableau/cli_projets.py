@@ -2079,6 +2079,57 @@ def cmd_implantation_poles(session, args) -> int:
     return 0
 
 
+def _ligne_fourniture(x) -> str:
+    return (tr("cli.fourniture.ligne", article=x["article"], quantite=Nombre(x["quantite"]), unite=f" {x['unite']}" if x["unite"] else "",
+               designation=x["designation"] or "")
+            + (tr("cli.nomenclature.abandonne", remplacant=x["remplacant"] or "—") if x["abandonne"] else "")).rstrip()
+
+
+@_ecrire
+def cmd_fourniture_ajouter(session, args) -> int:
+    """Ajoute au projet des articles sans appareil (« Projektartikel hinzufügen » d'EPLAN)."""
+    from tableau.db import depot_fournitures as dfo
+
+    p = _projet(session, args)
+    for f in dfo.ajouter_fournitures(session, p, [{"article": a, "quantite": args.quantite} for a in args.articles]):
+        print(_ligne_fourniture(dfo.decrire(f)))
+    return 0
+
+
+@_ecrire
+def cmd_fourniture_lister(session, args) -> int:
+    from tableau.db import depot_fournitures as dfo
+
+    fournitures = dfo.lire_fournitures(session, _projet(session, args))
+    if not fournitures:
+        print(tr("cli.fourniture.aucune"))
+    for x in fournitures:
+        print(_ligne_fourniture(x))
+    return 0
+
+
+@_ecrire
+def cmd_fourniture_modifier(session, args) -> int:
+    from tableau.db import depot_fournitures as dfo
+
+    f = dfo.fourniture_par_article(session, _projet(session, args), args.article)
+    dfo.modifier_fourniture(session, f, dfo.INCHANGE if args.nouvel_article is None else args.nouvel_article,
+                            dfo.INCHANGE if args.quantite is None else args.quantite)
+    print(_ligne_fourniture(dfo.decrire(f)))
+    return 0
+
+
+@_ecrire
+def cmd_fourniture_supprimer(session, args) -> int:
+    from tableau.db import depot_fournitures as dfo
+
+    f = dfo.fourniture_par_article(session, _projet(session, args), args.article)
+    cle = f.article.cle
+    dfo.supprimer_fourniture(session, f)
+    print(tr("cli.fourniture.supprimee", article=cle))
+    return 0
+
+
 def _ligne_barre_phase(x) -> str:
     return (tr("cli.barre_phase.ligne", designation=x["designation"], n=len(x["connexions"]), appareils=", ".join(x["appareils"]))
             + (tr("cli.barre_phase.article", article=x["article"], quantite=Nombre(x["quantite"])) if x["article"] else ""))
@@ -3671,6 +3722,8 @@ def cmd_nomenclature(session, args) -> int:
     n = calculer(session, _projet(session, args), structure=args.structure, regrouper=args.regrouper)
     for l in n.lignes:
         reperes = ", ".join(l.reperes) if args.regrouper else l.repere
+        if l.fourniture and not reperes:  # article du projet sans appareil : pas de repère
+            reperes = tr("cli.nomenclature.fourniture")
         quantite = nombre_texte(l.quantite) + (f" {l.unite}" if l.unite else "")
         print(f"{l.numero_position:>3}  {reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}"
               + (tr("cli.nomenclature.abandonne", remplacant=l.remplacant or "—") if l.abandonne else ""))
@@ -5930,6 +5983,31 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a)
     x.add_argument("nom", help="désignation de la barre de phase (BP1)")
     x.set_defaults(fn=cmd_barre_phase_supprimer, ecrit=True)
+
+    fo = s.add_parser("fourniture", help="articles du projet sans appareil (fournitures : vis, étiquettes, petit matériel), "
+                                         "comptés dans la nomenclature").add_subparsers(dest="action", required=True)
+    x = fo.add_parser("ajouter", help="ajouter au projet un ou plusieurs articles sans appareil")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("articles", nargs="+", help="article (fabricant:reference, ou la référence seule si elle est unique)")
+    x.add_argument("--quantite", help="quantité de chaque article (défaut : 1 ; en mètres pour un câble)")
+    x.set_defaults(fn=cmd_fourniture_ajouter, ecrit=True)
+    x = fo.add_parser("lister", help="fournitures du projet : article, quantité, désignation")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_fourniture_lister)
+    x = fo.add_parser("modifier", help="quantité d'une fourniture, ou échange de son article (la quantité reste)")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("article", help="article de la fourniture")
+    x.add_argument("--quantite", help="nouvelle quantité")
+    x.add_argument("--article", dest="nouvel_article", help="article qui remplace celui de la fourniture")
+    x.set_defaults(fn=cmd_fourniture_modifier, ecrit=True)
+    x = fo.add_parser("supprimer", help="retirer une fourniture du projet")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("article", help="article de la fourniture")
+    x.set_defaults(fn=cmd_fourniture_supprimer, ecrit=True)
 
     im = s.add_parser("implantation", help="implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
                       ).add_subparsers(dest="action", required=True)

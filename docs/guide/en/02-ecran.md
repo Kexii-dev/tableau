@@ -87,7 +87,7 @@ Five tabs:
   column header and filtered; a click opens the page, a right click gives its menu. "Tree" goes back to the page
   tree; the choice is kept.
 - **Navigators**: the devices (as a tree or a list), and depending on the page the panel layout navigator, then the
-  cable, plug, bus and potential navigators.
+  bill of materials (parts of the project and project parts), cable, plug, bus and potential navigators.
 - **Macros**: insert a macro from the profile and keep track of the macros already inserted.
 - **Insert**: the insert center (symbols, parts, macros, favorites); see [Placing the symbol first](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
 - **Results**: find and replace in the project (see above).

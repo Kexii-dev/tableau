@@ -1347,3 +1347,5 @@ table.liste tbody tr.seule td:first-child { text-decoration: underline wavy var(
 .arbre-connexions li.cx { cursor: pointer; padding: 1px 4px; font-family: ui-monospace, monospace; font-size: var(--t-xs); white-space: nowrap; }
 .arbre-connexions li.cx:hover, .arbre-connexions li.cx:focus, .arbre-connexions summary:focus { background: var(--survol); }
 .arbre-connexions li.vide { color: var(--texte-2); }
+/* Navigateur de nomenclature : un article par ligne (référence, quantité, désignation coupée ; le tout en bulle). */
+.arbre-nomenclature summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

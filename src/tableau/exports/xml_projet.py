@@ -490,6 +490,14 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
                 _sous(e, "point", ref=ident)
             _dict(e, "proprietes", "propriete", "nom", b.proprietes)
 
+    from tableau.db.depot_fournitures import fournitures_du_projet
+
+    fournitures = fournitures_du_projet(session, projet)
+    if fournitures:  # articles du projet sans appareil (« Projektartikel » d'EPLAN)
+        ef = ET.SubElement(racine, "fournitures")
+        for f in fournitures:
+            _sous(ef, "fourniture", article=f.article.cle, quantite=f.quantite)
+
     from tableau.db.schemas import RoutageLieu
 
     routages = sorted(session.scalars(select(RoutageLieu).where(RoutageLieu.projet_id == projet.id)),

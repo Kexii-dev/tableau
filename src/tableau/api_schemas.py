@@ -76,7 +76,9 @@ dimensions des placements),
 jeux de barres (`type: jeu_barres` : `poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`, `article_support`,
 `courant`, à la pose et en `PATCH /objets_implantation/{id}` ; `adaptateur` et `poles` — pôles pris, `L1`, `L2-L3`,
 `L1+N` (non consécutifs), vide : par défaut — d'un appareil posé sur des barres, à la pose et en `PATCH /placements_implantation/{id}`) ; liaisons par barre de phase : `GET|POST /projets/{id}/barres_phase`,
-`PATCH|DELETE /barres_phase/{id}` ;
+`PATCH|DELETE /barres_phase/{id}` ; articles du projet sans appareil (fournitures) : `GET|POST /projets/{id}/fournitures`,
+`PATCH|DELETE /fournitures/{id}` ; navigateur de nomenclature : `GET /projets/{id}/navigateur_nomenclature`,
+`PATCH /articles_fonction/{id}` (quantité) ;
 `PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun),
 `portee` d'une zone interdite (`percage`, `placement` : zone verrouillée, `tout`), `legende` d'une plaque ou d'une porte
 (`fenetre`, `page`, vide : aucune ; `legende_x`, `legende_y` : position de la légende de fenêtre) ; `vue` de la page : face, porte, gauche, droite ;
@@ -185,9 +187,10 @@ from tableau.constats import LANGUE, dans_les_langues, msg, texte_erreur
 from tableau.db.base import horodatage, ouvrir_session
 from tableau.db.depot import ErreurDepot
 from tableau.db.en_ligne import ErreurEnLigne, constats_signales
-from tableau.db.projets import ASPECTS, Appareil, Fonction, Pont, Projet, texte_structure
+from tableau.db.projets import ASPECTS, Appareil, ArticleFonction, Fonction, Pont, Projet, texte_structure
 from tableau.db.revisions_pages import verification_page
 from tableau.db import depot_barres as dba
+from tableau.db import depot_fournitures as dfo
 from tableau.db.schemas import (
     STYLES_TRAIT,
     TYPES_PAGE,
@@ -199,6 +202,7 @@ from tableau.db.schemas import (
     DefinitionCable,
     DefinitionLiaison,
     DefinitionPotentiel,
+    Fourniture,
     InsertionMacro,
     Interruption,
     LigneLiaison,
@@ -2659,6 +2663,60 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         b = objet(s, BarrePhase, ident)
         dba.supprimer_barre_phase(s, b)
         return {"supprime": True}
+
+    # --- articles du projet sans appareil (fournitures) et navigateur de nomenclature -------------------------------
+
+    @app.get("/projets/{ident}/fournitures")
+    def fournitures(ident: str, s: L) -> list[dict[str, Any]]:
+        """Articles du projet sans appareil (« Projektartikel » d'EPLAN) : `id`, `article`, `fabricant`, `reference`,
+        `designation`, `categorie`, `quantite`, `unite` (`m` pour un câble), `abandonne`, `remplacant`."""
+        return dfo.lire_fournitures(s, objet(s, Projet, ident))
+
+    @app.post("/projets/{ident}/fournitures")
+    def ajouter_fournitures(ident: str, s: E, corps: B) -> list[dict[str, Any]]:
+        """Ajoute des articles sans appareil au projet (« Projektartikel hinzufügen »). Corps : `article` (clé
+        `fabricant:reference`) et `quantite` (défaut 1), ou `articles` : liste de clés ou de `{article, quantite}`
+        (tout ou rien). Un article déjà fourniture du projet est refusé : on en change la quantité."""
+        p = objet(s, Projet, ident)
+        demandes = corps.get("articles")
+        if demandes is None:
+            demandes = [{"article": corps.get("article"), "quantite": corps.get("quantite")}]
+        if not isinstance(demandes, list):
+            raise refus_http(422, "refus.fournitures.article")
+        return [dfo.decrire(f) for f in dfo.ajouter_fournitures(s, p, demandes)]
+
+    @app.patch("/fournitures/{ident}")
+    def modifier_fourniture(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Corps : `quantite`, `article` (échange : la quantité reste)."""
+        f = objet(s, Fourniture, ident)
+        dfo.modifier_fourniture(s, f, corps["article"] if "article" in corps else dfo.INCHANGE,
+                                corps["quantite"] if "quantite" in corps else dfo.INCHANGE)
+        return dfo.decrire(f)
+
+    @app.delete("/fournitures/{ident}")
+    def supprimer_fourniture(ident: str, s: E) -> dict[str, Any]:
+        f = objet(s, Fourniture, ident)
+        dfo.supprimer_fourniture(s, f)
+        return {"supprime": True}
+
+    @app.get("/projets/{ident}/navigateur_nomenclature")
+    def navigateur_nomenclature(ident: str, s: L) -> dict[str, Any]:
+        """Navigateur de nomenclature (« Stückliste-Navigator » d'EPLAN) : `lignes` (vue liste, par appareil : une par
+        emploi d'un article — `repere` vide et `fourniture` vrai pour un article du projet sans appareil ; `genre` :
+        `appareil` (article d'une fonction, `id` de l'article de fonction : quantité modifiable par
+        `PATCH /articles_fonction/{id}`), `fourniture` (`id` de la fourniture) ou `calcule` (lecture seule) ; `appareil` :
+        id de l'appareil), `articles` (vue arbre, par article : `quantites` par unité, `emplois` : `cle` de ses lignes),
+        `sans_article` (appareils sans article), `constats`."""
+        d = dfo.lire_navigateur(s, objet(s, Projet, ident))
+        return {**d, "constats": [_constat(c) for c in d["constats"]]}
+
+    @app.patch("/articles_fonction/{ident}")
+    def modifier_article_fonction(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Quantité d'un article d'une fonction (« Artikel bearbeiten », champ « Stückzahl », du navigateur de
+        nomenclature d'EPLAN). Corps : `quantite`."""
+        af = objet(s, ArticleFonction, ident)
+        dfo.regler_quantite_article(s, af, corps["quantite"])
+        return {"id": str(af.id), "article": af.article.cle, "quantite": af.quantite, "repere": af.fonction.repere}
 
     @app.put("/pages/{ident}/routage/traces")
     def imposer_trace_routage(ident: str, s: E, corps: B) -> dict[str, Any]:

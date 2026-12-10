@@ -138,6 +138,7 @@ option are in `--help`.
 | Command | For |
 |---|---|
 | `nomenclature` | the computed bill of materials |
+| `fourniture ajouter`, `lister`, `modifier`, `supprimer` | project parts: parts of the project without a device (see [Project parts](09-rapports-et-nomenclatures.md#fournitures)) |
 | `positions` | number the items of the bill of materials (see [Numbering items](09-rapports-et-nomenclatures.md#numeroter-les-positions)) |
 | `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | reports as pages (see [Reports](09-rapports-et-nomenclatures.md)) |
 | `exporter` | a list based on an export template of the profile |

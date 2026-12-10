@@ -2336,6 +2336,9 @@ def controler_schema(session: Session, projet: Projet, filtrer: bool = True) -> 
     from tableau.db.depot_barres import controler_barres
 
     c += controler_barres(session, projet, sc)  # barres de phase : sans connexion, sans article
+    from tableau.db.depot_fournitures import controler_fournitures
+
+    c += controler_fournitures(session, projet)  # articles du projet sans appareil : article abandonné
     from tableau.schemas.textes import constats_textes
 
     for page in sc.pages:

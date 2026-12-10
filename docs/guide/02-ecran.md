@@ -88,7 +88,7 @@ Cinq onglets :
   choix dans « Colonnes »), triée d'un clic sur un en-tête et filtrée ; un clic ouvre la page, le clic droit donne son
   menu. « Arbre » revient à l'arborescence ; le choix est retenu.
 - **Navigateurs** : les appareils (en arbre ou en liste), et selon la page le navigateur d'implantation, puis les
-  navigateurs de câbles, de fiches, de bus et des potentiels.
+  navigateurs de nomenclature (articles du projet et fournitures), de câbles, de fiches, de bus et des potentiels.
 - **Macros** : insérer une macro du profil et suivre les macros déjà insérées.
 - **Insertion** : le centre d'insertion (symboles, articles, macros, favoris) ; voir [Poser un symbole d'abord](04-symboles-et-appareils.md#poser-un-symbole-d-abord).
 - **Résultats** : rechercher et remplacer dans le projet (voir ci-dessus).

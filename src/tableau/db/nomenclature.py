@@ -9,7 +9,10 @@ confectionné** (longueur fixe, fiches comprises) se compte à la pièce, et ses
 (EPLAN : les fiches du module « In Stückliste unterdrücken »). Les objets
 d'implantation portant un article (pages d'implantation) sont aussi des positions, repérées par la structure
 de leur page et leur désignation (`=A1+S01 R1`) : un rail ou une goulotte en mètres (sa longueur), une
-plaque de montage ou une armoire à la pièce. `regrouper` additionne les quantités par article (liste d'articles récapitulative).
+plaque de montage ou une armoire à la pièce. Les **fournitures** (articles du projet sans appareil, « Projektartikel »
+d'EPLAN, `tableau.db.depot_fournitures`) ferment la nomenclature du projet entier : une position par fourniture, sans
+repère ni structure (`fourniture` vrai), à la pièce, ou en mètres pour un article de câble ; la nomenclature d'une
+structure (`+S01`) ne les compte pas. `regrouper` additionne les quantités par article (liste d'articles récapitulative).
 
 **Numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position`) : sans numérotation enregistrée,
 1, 2, 3… dans l'ordre de la nomenclature, le même numéro pour un même article (« gleiche Nummer für gleiche Geräte »
@@ -85,6 +88,8 @@ class LigneNomenclature:
     rang: int = 1
     """Rang de la ligne dans sa position (1 = première)."""
     nb_lignes_position: int = 1
+    fourniture: bool = False
+    """Article du projet sans appareil (colonne « Projektartikel » d'EPLAN) : pas de repère."""
     reperes: list[str] = field(default_factory=list)
 
     @property
@@ -172,7 +177,7 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
             ligne = _ligne(base, art, quantite, "article", langue, defaut)
             if metres is not None:  # rail, goulotte : compté en mètres (longueur posée)
                 ligne.quantite, ligne.unite = round(metres * quantite, 4), "m"
-            elif article_est_cable(art) and not article_est_confectionne(art):  # câble : compté en mètres (longueur du câble)
+            elif ap is not None and article_est_cable(art) and not article_est_confectionne(art):  # câble : compté en mètres (longueur du câble)
                 longueur = lire_longueur(ap.proprietes.get("longueur"))
                 if longueur is None:
                     constats.append(avertissement("nomenclature.longueur", msg("nomenclature.longueur"), repere))
@@ -188,7 +193,7 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
                     position.append(_ligne(base, a, quantite * float(x.get("quantite", 1)), type_, langue, defaut))
         for rang, l in enumerate(position, 1):
             l.rang, l.nb_lignes_position = rang, len(position)
-            l.reperes = [l.repere]
+            l.reperes = [l.repere] if l.repere else []
         lignes.extend(position)
 
     for ap in choisis:
@@ -249,6 +254,12 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
                 repere = f"{x['structure']} {b.designation}".strip()
                 base = dict(structure=x["structure"], repere=repere, libelle=f"barre de phase {b.designation}", proprietes={})
                 position(None, repere, [(b.article, b.quantite)], base)
+        if not filtre:  # fournitures (articles du projet sans appareil) : au projet entier, sans repère ni structure
+            from tableau.db.depot_fournitures import fournitures_du_projet, unite_fourniture
+
+            for f in fournitures_du_projet(session, projet):
+                base = dict(structure="", repere="", libelle=None, proprietes={}, fourniture=True)
+                position(None, "", [(f.article, f.quantite)], base, 1.0 if unite_fourniture(f.article) else None)
     if projet.positions:  # numérotation enregistrée : avant le regroupement (la ligne regroupée garde le numéro de la première)
         attribuer_positions(lignes, ReglagePositions.lire(projet.positions), _numeros(projet.positions))
     if regrouper:
@@ -430,5 +441,6 @@ def _regrouper(lignes: list[LigneNomenclature]) -> list[LigneNomenclature]:
             g.rang = g.nb_lignes_position = 1
         else:
             g.quantite += l.quantite
+            g.fourniture = g.fourniture and l.fourniture
             g.reperes += [r for r in l.reperes if r not in g.reperes]
     return sorted(groupes.values(), key=lambda l: (l.fabricant or "", l.reference or "", l.unite or ""))
