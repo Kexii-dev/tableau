@@ -6064,12 +6064,12 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--largeur", type=float, help="article sans dimensions : largeur saisie (mm, avant rotation)")
     x.add_argument("--hauteur", type=float, help="article sans dimensions : hauteur saisie (mm, avant rotation)")
     x.add_argument("--adaptateur", help="article de l'adaptateur qui pose l'appareil sur un jeu de barres (--rail JB1)")
-    x.add_argument("--poles", help="pôles du jeu de barres pris par l'appareil : L1, L2-L3, L1-L3 (défaut : ceux de l'appareil depuis L1)")
+    x.add_argument("--poles", help="pôles du jeu de barres pris par l'appareil : L1, L2-L3, L1-L3, L1+N (défaut : ceux de l'appareil depuis L1)")
     x.set_defaults(fn=cmd_implantation_placer, ecrit=True)
     x = im.add_parser("poles", help="pôles du jeu de barres pris par un appareil posé sur des barres")
     for a in ("profil", "projet", "page", "repere"):
         x.add_argument(a)
-    x.add_argument("poles", nargs="?", help="L1, L2-L3, L1-L3, 2-3 ; absent ou « auto » : par défaut")
+    x.add_argument("poles", nargs="?", help="L1, L2-L3, L1-L3, L1+N, L1+L3+N ; absent ou « auto » : par défaut")
     x.set_defaults(fn=cmd_implantation_poles, ecrit=True)
     x = im.add_parser("adaptateur", help="adaptateur de jeu de barres d'un appareil posé sur des barres")
     for a in ("profil", "projet", "page", "repere"):

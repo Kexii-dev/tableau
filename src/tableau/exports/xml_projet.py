@@ -327,10 +327,11 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
 
 
 def _poles_barres(q) -> str | None:
-    """Pôles du jeu de barres choisis pour l'appareil placé (`L2-L3`) ; None : par défaut."""
-    from tableau.db.depot_barres import texte_poles
+    """Pôles du jeu de barres choisis pour l'appareil placé (`L2-L3`, `L1+N`) ; None : par défaut."""
+    from tableau.db.depot_barres import poles_choisis, texte_poles
 
-    return texte_poles(q.pole_debut, q.pole_nombre) if q.pole_debut and q.pole_nombre else None
+    choix = poles_choisis(q)
+    return texte_poles(choix) if choix else None
 
 
 def _implantation_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
