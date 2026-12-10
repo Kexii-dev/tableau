@@ -69,10 +69,13 @@ def _ids_barre(barre: dict) -> list[str]:
 
 
 def test_barre_d_outils_par_type_de_page(registre):
-    """Schéma, implantation, garde, rapport : chaque bouton est une action du registre ; les outils d'implantation ne
-    viennent que sur l'implantation, ceux du schéma pas sur le rapport ; une action principale à droite."""
+    """Schéma, implantation, topologie, garde, rapport : chaque bouton est une action du registre ; les outils
+    d'implantation ne viennent que sur l'implantation, ceux de topologie que sur la topologie, ceux du schéma pas sur le
+    rapport ; une action principale à droite."""
     a, barres = registre["actions"], registre["BARRES_OUTILS"]
-    assert set(barres) == {"schema", "implantation", "garde", "rapport"}
+    assert set(barres) == {"schema", "implantation", "topologie", "garde", "rapport"}
+    topologie = {i for i, x in a.items() if x["outil"] in ("topo_point", "topo_structure", "topo_chemin", "topo_cible")}
+    assert len(topologie) == 4
     implantation = {i for i, x in a.items() if x["outil"] in (
         "armoire", "plaque", "rail", "goulotte", "chemin", "porte", "decoupe", "zone_interdite", "entree_cable", "passage", "plage", "trace")}
     assert len(implantation) == 12
@@ -85,11 +88,15 @@ def test_barre_d_outils_par_type_de_page(registre):
         assert (implantation <= set(ids)) == (type_ == "implantation"), type_
         if type_ != "implantation":
             assert not implantation & set(ids), type_
+        assert (topologie <= set(ids)) == (type_ == "topologie"), type_
+        if type_ != "topologie":
+            assert not topologie & set(ids), type_
+    assert "router_topologie" in _ids_barre(barres["topologie"]) and barres["topologie"]["principale"] == "exporter_pdf"
     assert barres["schema"]["principale"] == barres["rapport"]["principale"] == "exporter_pdf"
     assert barres["implantation"]["principale"] == "vue_3d"
     schema = set(_ids_barre(barres["schema"]))
     for i, x in a.items():  # tous les outils du schéma (Insertion) sont dans sa barre
-        if x["outil"] and i not in implantation:
+        if x["outil"] and i not in implantation and i not in topologie:
             assert i in schema, i
     assert not {"outil_angle", "outil_texte", "outil_supprimer"} & set(_ids_barre(barres["rapport"]))
 

@@ -152,6 +152,7 @@ STYLE = """
 .topo .topo-chemin{fill:none;stroke:#7a1f1f;stroke-width:.6;stroke-linecap:round;stroke-linejoin:round}
 .topo .topo-chemin.genere{stroke:#c8641e;stroke-dasharray:2 1.2;stroke-width:.4}
 .topo .topo-prise{fill:none;stroke:transparent;stroke-width:3}
+.topo .topo-prise-point{fill:transparent;stroke:none}
 .topo .topo-point{fill:#7a1f1f;stroke:none}
 .topo .topo-structure{fill:#fff;stroke:#7a1f1f;stroke-width:.4}
 .topo .topo-cible{fill:#fff;stroke:#1f4e9c;stroke-width:.4}
@@ -1462,7 +1463,8 @@ def _topologie(page: Page, editeur: bool) -> str:
                        + _texte(o.x + 3.5, o.y - 1, o.structure.texte, "topo-txt", font_weight="bold")
                        + _texte(o.x + 3.5, o.y + 2.2, o.designation, "topo-txt") + "</g>")
         elif o.type == "point":
-            out.append(f'{tete}><circle class="topo-point" cx="{o.x:g}" cy="{o.y:g}" r="1.1"/>'
+            out.append(f'{tete}>' + (f'<circle class="topo-prise-point" cx="{o.x:g}" cy="{o.y:g}" r="3"/>' if editeur else "")
+                       + f'<circle class="topo-point" cx="{o.x:g}" cy="{o.y:g}" r="1.4"/>'
                        + _texte(o.x + 1.8, o.y - 1.4, o.designation, "topo-txt") + "</g>")
         else:
             losange = f"{o.x:g},{o.y - 2.5:g} {o.x + 2.5:g},{o.y:g} {o.x:g},{o.y + 2.5:g} {o.x - 2.5:g},{o.y:g}"

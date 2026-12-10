@@ -455,3 +455,27 @@ def test_collections_des_rapports(scene, session):
         ("connexion", "CR1;CR2", "PR1", "=A1+FELD-B1", True, False)}
     assert routes[0]["longueur_m"] == routes[0]["longueur"] / 1000 and routes[0]["types_chemin"] == "goulotte"
     assert contexte_schema(session, p, "=A9")["routes_topologie"] == []
+
+
+
+# --- éditeur ----------------------------------------------------------------------------------------------------------
+
+
+def test_editeur_topologie():
+    """Outils de topologie, commande Router, navigateur : au registre d'actions, dans les menus, traduits (fr, de, en)."""
+    from pathlib import Path
+
+    d = Path(__file__).parent.parent / "src" / "tableau" / "editeur"
+    js, html = (d / "editeur.js").read_text(encoding="utf-8"), (d / "index.html").read_text(encoding="utf-8")
+    assert 'const OUTILS_TOPOLOGIE = ["topo_point", "topo_structure", "topo_chemin", "topo_cible"];' in js
+    for action in ("outil_topo_point", "outil_topo_structure", "outil_topo_chemin", "outil_topo_cible", "router_topologie",
+                   "nav_topologie", "proprietes_topologie"):
+        assert f"  {action}: " in js, action
+    assert '{ cle: "a_topologie", sous: ["outil_topo_point", "outil_topo_structure", "outil_topo_chemin", "outil_topo_cible"]' in js
+    assert '"router_fils", "router_topologie"' in js and '"nav_cables", "nav_topologie"' in js
+    assert 'objet_topologie: "objets_topologie"' in js and "/topologie/router" in js
+    assert 'id="nav-topologie"' in html and 'data-action="router_topologie"' in html
+    for cle in ("topo_chemin", "aide_topo_chemin", "a_router_topologie", "navigateur_topologie", "topo_etat_perime", "type_page_topologie"):
+        assert js.count(f" {cle}: ") + js.count(f"    {cle}: ") >= 3, cle  # fr, de, en
+    de = js[js.index("\n  de: {"):js.index("\n  en: {")]
+    assert "ß" not in de[de.index("topo_point:"):de.index("navigateur_implantation:", de.index("topo_point:"))]

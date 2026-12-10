@@ -260,6 +260,7 @@ const T = {
     rapport_fige: "figé", rapport_fige_regenerer: "Rapport figé : le dégeler pour le régénérer",
     article_abandonne_remplacant: "{a} est abandonné : son remplacement {r} est proposé.", article_abandonne_seul: "{a} est abandonné (plus livré).",
     confirmer_suppression_rapport: "Supprimer le rapport {r} et ses pages ?", page_rapport: "page de rapport : générée, non modifiable (actualiser le rapport)",
+    topo_point: "Point de routage", topo_structure: "Point de routage de structure", topo_chemin: "Chemin de routage de topologie", topo_cible: "Cible (appareil de terrain)", aide_topo_point: "Cliquer pour poser un point de routage (sur un chemin : il le coupe) · Échap termine", aide_topo_structure: "Cliquer où poser le point qui représente une armoire ou un lieu, puis choisir la structure · Échap annule", aide_topo_chemin: "Cliquer les sommets du chemin · un point de routage ou une cible cliqué, un double-clic ou Entrée le termine · Échap annule", aide_topo_cible: "Cliquer où placer l'appareil de terrain (bout de route), puis choisir l'appareil · on peut aussi le glisser depuis le navigateur · Échap annule", a_topologie: "Topologie", r_topologie: "Sur une page de topologie seulement", a_router_topologie: "Router la topologie", navigateur_topologie: "Navigateur de topologie", a_proprietes_topologie: "Propriétés de l'objet de topologie…", sel_objet_topologie: "Objet de topologie", type_page_topologie: "topologie (plan de situation)", barre_topologie: "topologie", g_topologie: "Réseau de topologie", g_routage_topologie: "Routage", echelle_aide: "page d'implantation ou de topologie (topologie : 1:100 à défaut)", topo_designation: "Désignation", topo_longueur: "Longueur de routage (m)", topo_longueur_aide: "vide : automatique ({l} m : tracé × échelle)", topo_longueur_point_aide: "ajoutée à chaque route qui passe par ce point ; vide : aucune", topo_type_chemin: "Type de chemin", topo_types_chemin: "tube;goulotte;chemin de câbles;caniveau;aérien", topo_section: "Section utile (mm²)", topo_section_aide: "pour le taux de remplissage ; vide : pas de taux", topo_structure_champ: "Structure représentée", topo_point_simple: "(aucune : point de routage simple)", topo_appareil: "Appareil", topo_aucune_structure: "Chaque lieu de montage a déjà son point de routage de structure", topo_aucun_appareil: "Aucun appareil à placer : tous ont déjà leur cible", topo_etat_absent: "pas encore routé", topo_etat_a_jour: "routage à jour", topo_etat_perime: "routage périmé : relancer Router", topo_bilan: "{n} routé(s), {r} non routable(s), {m} m", topo_route_fait: "Topologie routée : {n} route(s), {r} non routable(s)", topo_aucun_objet: "aucun réseau de topologie", topo_aucune_route: "aucune route : lancer Router", topo_reseau: "Réseau", topo_routes: "Connexions et câbles routés", col_topo_nom: "Nom", col_topo_bouts: "Bouts", col_topo_chemins: "Chemins", col_topo_remplissage: "Remplissage", col_topo_route: "Connexion ou câble", col_topo_statut: "Statut", col_topo_mm: "Longueur (mm)", topo_statut_route: "routé", topo_statut_sans_bout: "sans bout dans le réseau ({m})", topo_statut_sans_chemin: "aucun chemin entre les bouts", topo_genere: "généré",
     navigateur_implantation: "Navigateur d'implantation", armoire: "Armoire", echelle: "Échelle", cotes: "Cotes", plaque: "Plaque", rail: "Rail",
     goulotte: "Goulotte", type_page: "Type de page :", echelle_page: "Échelle (1:5, 1:10…) :",
     aide_implanter: "Cliquer sur la page pour placer {f} ({d} mm) : sur un rail, il s'y accroche · Échap annule",
@@ -1022,6 +1023,7 @@ const T = {
     rapport_fige: "eingefroren", rapport_fige_regenerer: "Auswertung eingefroren: zum Neuerzeugen zuerst auftauen",
     article_abandonne_remplacant: "{a} ist ausgelaufen: der Ersatzartikel {r} wird vorgeschlagen.", article_abandonne_seul: "{a} ist ausgelaufen (nicht mehr lieferbar).",
     confirmer_suppression_rapport: "Auswertung {r} und ihre Seiten löschen?", page_rapport: "Auswertungsseite: erzeugt, nicht änderbar (Auswertung aktualisieren)",
+    topo_point: "Routingpunkt", topo_structure: "Strukturroutingpunkt", topo_chemin: "Topologie-Routingstrecke", topo_cible: "Ziel (Feldgerät)", aide_topo_point: "Klicken, um einen Routingpunkt zu setzen (auf einer Strecke: teilt sie) · Esc beendet", aide_topo_structure: "Klicken, wo der Punkt für einen Schrank oder Einbauort liegen soll, dann die Struktur wählen · Esc bricht ab", aide_topo_chemin: "Eckpunkte der Strecke klicken · Klick auf einen Routingpunkt oder ein Ziel, Doppelklick oder Enter beendet · Esc bricht ab", aide_topo_cible: "Klicken, wo das Feldgerät (Routenende) liegen soll, dann das Betriebsmittel wählen · auch per Ziehen aus dem Navigator · Esc bricht ab", a_topologie: "Topologie", r_topologie: "Nur auf einer Topologieseite", a_router_topologie: "Topologie routen", navigateur_topologie: "Topologie-Navigator", a_proprietes_topologie: "Eigenschaften des Topologieobjekts…", sel_objet_topologie: "Topologieobjekt", type_page_topologie: "Topologie (Lageplan)", barre_topologie: "Topologie", g_topologie: "Topologienetz", g_routage_topologie: "Routing", echelle_aide: "Montageaufbau- oder Topologieseite (Topologie: sonst 1:100)", topo_designation: "Bezeichnung", topo_longueur: "Routinglänge (m)", topo_longueur_aide: "leer: automatisch ({l} m: Verlauf × Massstab)", topo_longueur_point_aide: "wird jeder Route durch diesen Punkt hinzugefügt; leer: keine", topo_type_chemin: "Streckentyp", topo_types_chemin: "Rohr;Kanal;Kabelpritsche;Kabelgraben;Freileitung", topo_section: "Nutzquerschnitt (mm²)", topo_section_aide: "für den Füllgrad; leer: kein Füllgrad", topo_structure_champ: "Dargestellte Struktur", topo_point_simple: "(keine: einfacher Routingpunkt)", topo_appareil: "Betriebsmittel", topo_aucune_structure: "Jeder Einbauort hat schon seinen Strukturroutingpunkt", topo_aucun_appareil: "Kein Betriebsmittel zu platzieren: alle haben schon ihr Ziel", topo_etat_absent: "noch nicht geroutet", topo_etat_a_jour: "Routing aktuell", topo_etat_perime: "Routing veraltet: erneut routen", topo_bilan: "{n} geroutet, {r} nicht routbar, {m} m", topo_route_fait: "Topologie geroutet: {n} Route(n), {r} nicht routbar", topo_aucun_objet: "kein Topologienetz", topo_aucune_route: "keine Route: Routen starten", topo_reseau: "Netz", topo_routes: "Geroutete Verbindungen und Kabel", col_topo_nom: "Name", col_topo_bouts: "Enden", col_topo_chemins: "Strecken", col_topo_remplissage: "Füllgrad", col_topo_route: "Verbindung oder Kabel", col_topo_statut: "Status", col_topo_mm: "Länge (mm)", topo_statut_route: "geroutet", topo_statut_sans_bout: "kein Ende im Netz ({m})", topo_statut_sans_chemin: "kein Weg zwischen den Enden", topo_genere: "generiert",
     navigateur_implantation: "Montageaufbau-Navigator", armoire: "Gehäuse", echelle: "Massstab", cotes: "Bemassung", plaque: "Montageplatte", rail: "Tragschiene",
     goulotte: "Kabelkanal", type_page: "Seitentyp:", echelle_page: "Massstab (1:5, 1:10…):",
     aide_implanter: "Auf die Seite klicken, um {f} zu platzieren ({d} mm): auf einer Tragschiene rastet es ein · Esc bricht ab",
@@ -1780,6 +1782,7 @@ const T = {
     rapport_fige: "frozen", rapport_fige_regenerer: "Frozen report: unfreeze it to regenerate it",
     article_abandonne_remplacant: "{a} is discontinued: its replacement {r} is offered.", article_abandonne_seul: "{a} is discontinued (no longer supplied).",
     confirmer_suppression_rapport: "Delete report {r} and its pages?", page_rapport: "report page: generated, not editable (update the report)",
+    topo_point: "Routing point", topo_structure: "Structure routing point", topo_chemin: "Topology routing path", topo_cible: "Target (field device)", aide_topo_point: "Click to place a routing point (on a path: splits it) · Esc ends", aide_topo_structure: "Click where the point standing for an enclosure or location goes, then choose the structure · Esc cancels", aide_topo_chemin: "Click the vertices of the path · clicking a routing point or a target, a double-click or Enter ends it · Esc cancels", aide_topo_cible: "Click where the field device (route end) goes, then choose the device · it can also be dragged from the navigator · Esc cancels", a_topologie: "Topology", r_topologie: "On a topology page only", a_router_topologie: "Route the topology", navigateur_topologie: "Topology navigator", a_proprietes_topologie: "Topology object properties…", sel_objet_topologie: "Topology object", type_page_topologie: "topology (site plan)", barre_topologie: "topology", g_topologie: "Topology network", g_routage_topologie: "Routing", echelle_aide: "panel layout or topology page (topology: 1:100 by default)", topo_designation: "Designation", topo_longueur: "Routing length (m)", topo_longueur_aide: "empty: automatic ({l} m: drawn length × scale)", topo_longueur_point_aide: "added to every route through this point; empty: none", topo_type_chemin: "Path type", topo_types_chemin: "conduit;duct;cable tray;trench;overhead", topo_section: "Usable cross-section (mm²)", topo_section_aide: "for the fill rate; empty: no rate", topo_structure_champ: "Structure represented", topo_point_simple: "(none: plain routing point)", topo_appareil: "Device", topo_aucune_structure: "Every mounting location already has its structure routing point", topo_aucun_appareil: "No device to place: all already have their target", topo_etat_absent: "not routed yet", topo_etat_a_jour: "routing up to date", topo_etat_perime: "routing out of date: route again", topo_bilan: "{n} routed, {r} not routable, {m} m", topo_route_fait: "Topology routed: {n} route(s), {r} not routable", topo_aucun_objet: "no topology network", topo_aucune_route: "no route: run Route", topo_reseau: "Network", topo_routes: "Routed connections and cables", col_topo_nom: "Name", col_topo_bouts: "Ends", col_topo_chemins: "Paths", col_topo_remplissage: "Fill", col_topo_route: "Connection or cable", col_topo_statut: "Status", col_topo_mm: "Length (mm)", topo_statut_route: "routed", topo_statut_sans_bout: "no end in the network ({m})", topo_statut_sans_chemin: "no path between the ends", topo_genere: "generated",
     navigateur_implantation: "Panel layout navigator", armoire: "Enclosure", echelle: "Scale", cotes: "Dimensions", plaque: "Mounting panel", rail: "Rail",
     goulotte: "Wire duct", type_page: "Page type:", echelle_page: "Scale (1:5, 1:10…):",
     aide_implanter: "Click on the page to place {f} ({d} mm): on a rail, it snaps onto it · Esc cancels",
@@ -2354,11 +2357,15 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
                   definition_liaison: "definitions_liaison", objet: "objets", boite_noire: "boites_noires",
                   point_appareil: "points_appareil", definition_cable: "definitions_cable", blindage: "blindages",
                   implantation: "placements_implantation", objet_implantation: "objets_implantation",
-                  accessoire_implantation: "accessoires_implantation", bord_macro: "bords_macro" };
+                  accessoire_implantation: "accessoires_implantation", bord_macro: "bords_macro",
+                  objet_topologie: "objets_topologie" };
+/** Outils d'une page de topologie (module Topology d'EPLAN) : point de routage, point de routage de structure, chemin
+ *  de routage, cible (appareil de terrain). */
+const OUTILS_TOPOLOGIE = ["topo_point", "topo_structure", "topo_chemin", "topo_cible"];
 const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
 const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte", "texte_special",
                      "cable", "blindage", "reprise", "coller",
-                     "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN,
+                     "implanter", "rail", "goulotte", "chemin", "plaque", "bord_macro", ...OUTILS_DESSIN, ...OUTILS_TOPOLOGIE,
                      "commentaire", "commentaire_rectangle", "commentaire_polygone"];
 const OUTILS_IMPLANTATION = ["implanter", "rail", "goulotte", "chemin", "armoire", "plaque", "porte", "decoupe", "zone_interdite",
                              "entree_cable", "passage", "plage", "trace"];
@@ -2403,9 +2410,12 @@ const peutCreerImplantation = () => !!etat.schema && etatAction(ACTIONS.nouvelle
 const SANS_PROJET = { actif: projetOuvert, raison: "r_sans_projet" };
 const SANS_PAGE = { actif: pageOuverte, raison: "r_sans_page", page: true };
 const IMPLANTATION = { actif: surImplantation, raison: "r_implantation" };
+const surTopologie = () => pageCourante()?.type === "topologie";
+const TOPOLOGIE = { actif: surTopologie, raison: "r_topologie" };
 const outil = (nom, touche = null, plus = {}) => ({ cle: nom, touche, outil: nom, groupe: "outil", ecriture: "page", icone: nom,
   coche: () => etat.outil === nom, faire: () => choisirOutil(nom), ...plus });
 const outilImplantation = (nom, plus = {}) => outil(nom, null, { ...IMPLANTATION, ...plus });
+const outilTopologie = (nom) => outil(nom, null, TOPOLOGIE);
 /** Action d'un bouton d'un dialogue ou d'un volet du panneau gauche : active si le bouton est montré (un volet d'onglet
  *  masqué ou un dialogue fermé ne grise pas l'action : la recherche la trouve). Bouton d'un dialogue fermé : l'action
  *  ouvre le dialogue sur ce bouton au lieu d'agir (revue du 21/11 b, n° 24) — signer une révision, créer un appareil
@@ -2566,6 +2576,14 @@ const ACTIONS = {
   outil_passage: outilImplantation("passage"),
   outil_plage: outilImplantation("plage"),
   outil_trace: outilImplantation("trace", { cle: "dessiner_trace" }),
+  // Topologie entre armoires (module Topology d'EPLAN) : réseau dessiné sur une page de topologie, commande Router.
+  outil_topo_point: outilTopologie("topo_point"),
+  outil_topo_structure: outilTopologie("topo_structure"),
+  outil_topo_chemin: outilTopologie("topo_chemin"),
+  outil_topo_cible: outilTopologie("topo_cible"),
+  router_topologie: { cle: "a_router_topologie", ecriture: true, icone: "router_topologie", ...SANS_PROJET, faire: () => routerTopologie() },
+  proprietes_topologie: ctx("a_proprietes_topologie", { ecriture: true, visible: deType("objet_topologie", "topologie_nav"),
+                                                        faire: (o) => modifierObjetTopologie(o.id) }),
   nouvel_appareil: { cle: "a_nouvel_appareil", ecriture: true, icone: "nouvel_appareil", ...SANS_PROJET,
                      faire: () => ouvrirDialogue("#nouvel-appareil", "#na-article") },
   macro: { cle: "a_macro", ecriture: true, icone: "macro", ...SANS_PROJET, faire: () => montrerOnglet("macros", "#ma-macro") },
@@ -2633,6 +2651,7 @@ const ACTIONS = {
   nav_appareils: { cle: "a_nav_appareils", faire: () => ouvrirNavigateur("#nav-appareils", $("#filtre").hidden ? "#appareils-liste" : "#filtre") },
   nav_implantation: { cle: "navigateur_implantation", ...IMPLANTATION, faire: () => ouvrirNavigateur("#implantation") },
   nav_cables: { cle: "navigateur_cables", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-cables") },
+  nav_topologie: { cle: "navigateur_topologie", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-topologie") },
   nav_fiches: { cle: "navigateur_fiches", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-fiches") },
   nav_bus: { cle: "navigateur_bus", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-bus") },
   nav_automates: { cle: "navigateur_automates", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-automates") },
@@ -2944,16 +2963,17 @@ const MENUS = [
     { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
-                                     "outil_trace"], ...IMPLANTATION }, "|",
+                                     "outil_trace"], ...IMPLANTATION },
+    { cle: "a_topologie", sous: ["outil_topo_point", "outil_topo_structure", "outil_topo_chemin", "outil_topo_cible"], ...TOPOLOGIE }, "|",
     "inserer_symbole", "centre_insertion", "nouvel_appareil", "macro"] },
   { cle: "menu_projet", entrees: [
     "structures", "revisions", "rapports", "|", "numeroter_pages", "numeroter_reperes", "numeroter_liaisons", "numeroter_positions", "|", "generer_cables", "supprimer_cables_auto", "|",
-    "router_fils", "bilan_thermique", "poids_armoires", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
+    "router_fils", "router_topologie", "bilan_thermique", "poids_armoires", "|", { cle: "a_automates", sous: ["nav_automates", "mnemoniques_auto", "|", "importer_affectation", "exporter_affectation"] }, "|",
     "proprietes_projet", "statistiques_projet", "renommer_projet", "passer_standard", "creer_projet_base", "|", "supprimer_projet"] },
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "test_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "editeur_symboles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
-    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
+    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_topologie", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
                                    "nav_connexions", "nav_interruptions"] }, "|",
     "onglet_suivant", "onglet_precedent", "fermer_onglet", "fermer_autres_onglets", "|",
     "reinitialiser_disposition"] },
@@ -2996,6 +3016,10 @@ const MENUS_CONTEXTUELS = {
   objet_implantation: () => ["dimensions_objet", "article_objet", "legende_armoire", "thermique_armoire", "poids_armoire", "accessoire_rail", "accessoires_proposes", "centrer_armoire", "|", "vue_3d", "|", "couper", "copier", "dupliquer", "|",
                              "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
   accessoire_implantation: () => ["vue_3d", "|", "supprimer_selection"],
+  // Topologie : point de routage, chemin de routage, cible (page) ; ligne du navigateur de topologie
+  objet_topologie: () => ["proprietes_topologie", "|", "router_topologie", "nav_topologie", "|", "couper", "copier", "dupliquer", "|",
+                          "supprimer_selection"],
+  topologie_nav: () => ["proprietes_topologie", "|", "router_topologie"],
   // Plusieurs objets de la page (Maj+clic) : les actions communes
   selection_multiple: () => ["edition_masse_objets", "rattacher_macro", "echanger_reperes", "|", "couper", "copier", "dupliquer", "|", ALIGNER, "pivoter", "decaler_textes", "|",
                              "supprimer_selection"],
@@ -3073,6 +3097,10 @@ const BARRES_OUTILS = {
     { groupe: "g_fils", ids: ["outil_trace", "traces_page", "router_fils"] },
     GROUPE_DESSIN, { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE],
     secondaires: ["usinages"], principale: "vue_3d" },
+  topologie: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
+    { groupe: "g_topologie", ids: ["outil_topo_point", "outil_topo_structure", "outil_topo_chemin", "outil_topo_cible"] },
+    { groupe: "g_routage_topologie", ids: ["router_topologie"] },
+    GROUPE_DESSIN, { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE], principale: "exporter_pdf" },
   garde: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] }, GROUPE_DESSIN,
     { groupe: "g_effacer", ids: ["outil_supprimer"] }, GROUPE_VUE], principale: "exporter_pdf" },
   rapport: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] }, GROUPE_VUE],
@@ -3127,6 +3155,11 @@ const ICONES = {
   chemin: '<path d="M6.5 17.5c0-5.5 3-5.5 5.5-5.5s5.5 0 5.5-5.5" stroke-dasharray="2.4 2.6"/><circle cx="6.5" cy="19" r="1.6"/><circle cx="17.5" cy="5" r="1.6"/>',
   trace: `<path d="M4 19c3-.5 3-8 7-8s3.2 6 6.5 6c2.2 0 2.5-6.5 3-11"/><circle cx="4" cy="19" r="1.6" ${PLEIN}/>`,
   traces_page: '<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/>',
+  topo_point: `<circle cx="12" cy="12" r="2.6" ${PLEIN}/><path d="M3 12h5.5M15.5 12H21"/>`,
+  topo_structure: '<rect x="8" y="8" width="8" height="8" rx="1"/><path d="M3 12h5M16 12h5"/>',
+  topo_chemin: `<path d="M4.5 18.5L10 8h6l3.5-3"/><circle cx="4.5" cy="18.5" r="1.7" ${PLEIN}/><circle cx="19.5" cy="5" r="1.7" ${PLEIN}/>`,
+  topo_cible: '<path d="M12 4.5l7.5 7.5-7.5 7.5L4.5 12z"/><path d="M12 9.5v5M9.5 12h5"/>',
+  router_topologie: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h5V6h5"/><path d="M4 6h4M6 4v4"/>',
   router_fils: '<circle cx="5.5" cy="5.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/><path d="M7.5 5.5h6a3 3 0 0 1 0 6h-3a3 3 0 0 0 0 6h6"/>',
   vue_3d: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   usinages: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
@@ -4461,6 +4494,7 @@ async function choisirPage(id) {
   document.body.classList.toggle("page-garde", p?.type === "garde");
   document.body.classList.toggle("page-implantation", p?.type === "implantation");
   if (p?.type !== "implantation" && OUTILS_IMPLANTATION.includes(etat.outil)) choisirOutil("selection");
+  if (p?.type !== "topologie" && OUTILS_TOPOLOGIE.includes(etat.outil)) choisirOutil("selection");
   afficherRevisionPage();
   rafraichirBarres();
   afficherArbrePages();
@@ -5081,6 +5115,7 @@ async function retirerTraduction() {
 
 const NAVIGATEURS = [
   { details: "#nav-cables", charger: () => afficherCables() },
+  { details: "#nav-topologie", charger: () => afficherTopologie() },
   { details: "#nav-fiches", charger: () => afficherFiches() },
   { details: "#nav-bus", charger: () => afficherBus() },
   { details: "#nav-automates", charger: () => afficherAutomates() },
@@ -6425,6 +6460,11 @@ function fantome(ev) {
     s.append(g);
     return;
   }
+  if (etat.outil === "topo_chemin" && etat.dessin) {  // chemin de routage en cours : ses sommets, puis le pointeur
+    g.innerHTML = `<polyline points="${[...etat.dessin.points, [x, y]].map(([px, py]) => `${px},${py}`).join(" ")}"/>`;
+    s.append(g);
+    return;
+  }
   if (OUTILS_DESSIN.includes(etat.outil) && etat.dessin) {
     const [x1, y1] = etat.dessin.debut;
     g.innerHTML = etat.outil === "rectangle" || etat.outil === "cadre_structure"
@@ -6785,6 +6825,11 @@ async function appui(ev) {
     case "polyligne":
     case "cadre_structure":
       return await poserDessin(x, y, ev);
+    case "topo_point":
+    case "topo_structure":
+    case "topo_chemin":
+    case "topo_cible":
+      return await poserTopologie(x, y, ev);
     case "supprimer":
       if (CHEMINS[c.type]) await ecrire(`/${CHEMINS[c.type]}/${c.id}`, "DELETE");
       return;
@@ -7018,6 +7063,159 @@ async function ecrireDansProfil(chemin, corps) {
   $("#macro-creee").close();
   message(() => t(r.remplace ? "profil_remplace" : "profil_ecrit", { f: r.fichier }));
   await chargerMacros();  // la macro écrite est tout de suite proposée à l'insertion
+}
+
+// --- topologie entre armoires (module Topology d'EPLAN) ---------------------------------------------------------------
+// Page de topologie : réseau de points de routage, de chemins de routage et de cibles (appareils de terrain), dessiné
+// en mm sur la page (longueur d'un chemin = tracé × échelle de la page, ou la longueur saisie). La commande Router
+// (Projet › Router la topologie) fait prendre à chaque connexion et à chaque câble le plus court trajet ; le navigateur
+// de topologie montre le réseau, les routes, leur longueur et le remplissage des chemins.
+
+/** Clic d'un outil de topologie. Le point et le chemin gardent l'outil armé (pose en série, Échap termine). */
+async function poserTopologie(x, y, ev) {
+  const url = `/pages/${etat.page}/objets_topologie`;
+  const choisir = (r) => { if (r) etat.selection = { type: "objet_topologie", id: r.id }; marquerSelection(); };
+  if (etat.outil === "topo_chemin") {
+    // Un point de routage ou une cible cliqué : le chemin s'y accroche (sa position exacte) ; après le départ, il s'y termine.
+    const noeud = noeudTopologie(ev);
+    const pt = noeud ? [+noeud.dataset.x, +noeud.dataset.y] : [x, y];
+    etat.dessin ??= { debut: pt, points: [] };
+    const dernier = etat.dessin.points.at(-1);
+    if (!dernier || dernier[0] !== pt[0] || dernier[1] !== pt[1]) etat.dessin.points.push(pt);
+    if (noeud && etat.dessin.points.length > 1) return terminerCheminTopologie();
+    aide();
+    return;
+  }
+  if (etat.outil === "topo_point") return choisir(await ecrire(url, "POST", { type: "point", x, y }));
+  let reseau;
+  try { reseau = await api(`/projets/${etat.projet}/topologie`); } catch (e) { message(e.message, true); return; }
+  if (etat.outil === "topo_structure") {
+    if (!reseau.structures_libres.length) { message(() => t("topo_aucune_structure"), true); choisirOutil("selection"); return; }
+    const v = await saisir({ titre: t("topo_structure"), champs: [
+      { nom: "structure", libelle: t("topo_structure_champ"), type: "liste", valeur: reseau.structures_libres[0],
+        options: reseau.structures_libres.map((x) => ({ valeur: x, libelle: x })) }] });
+    if (v === null) return;
+    const r = await ecrire(url, "POST", { type: "point", x, y, structure: v.structure });
+    choisirOutil("selection");
+    return choisir(r);
+  }
+  if (!reseau.appareils_libres.length) { message(() => t("topo_aucun_appareil"), true); choisirOutil("selection"); return; }
+  const v = await saisir({ titre: t("topo_cible"), champs: [
+    { nom: "appareil", libelle: t("topo_appareil"), requis: true, suggestions: reseau.appareils_libres }] });
+  if (v === null) return;
+  const r = await ecrire(url, "POST", { type: "cible", appareil: v.appareil, x, y });
+  choisirOutil("selection");
+  choisir(r);
+}
+
+/** Point de routage ou cible sous le pointeur, à quelques pixels près (au moins un pas de grille) : le plus proche. */
+function noeudTopologie(ev) {
+  if (!ev || ev.clientX === undefined) return null;
+  const [x, y] = coordonneesPage(ev);
+  const tol = Math.max(2.5, 8 / Math.max(etat.zoom, 0.01));
+  let proche = null, distance = tol;
+  for (const el of svg()?.querySelectorAll('[data-type="objet_topologie"]:not([data-objet="chemin"])') || []) {
+    const d = Math.hypot(+el.dataset.x - x, +el.dataset.y - y);
+    if (d <= distance) [proche, distance] = [el, d];
+  }
+  return proche;
+}
+
+/** Termine le chemin de routage en cours (double-clic, Entrée, clic sur un point ou une cible) : au moins deux sommets. */
+async function terminerCheminTopologie() {
+  const points = etat.dessin?.points || [];
+  etat.dessin = null;
+  effacerFantome();
+  if (points.length < 2) { aide(); return; }
+  const r = await ecrire(`/pages/${etat.page}/objets_topologie`, "POST", { type: "chemin", points });
+  if (r) etat.selection = { type: "objet_topologie", id: r.id };
+  marquerSelection();
+  aide();
+}
+
+/** Commande Router de la topologie : plus court trajet de chaque connexion et de chaque câble, longueurs mémorisées. */
+async function routerTopologie() {
+  const r = await ecrire(`/projets/${etat.projet}/topologie/router`, "POST", {});
+  if (!r) return;
+  message(() => t("topo_route_fait", { n: r.routes, r: r.non_routes }));
+  ouvrirNavigateur("#nav-topologie");
+  await afficherTopologie();
+}
+
+/** Propriétés d'un objet du réseau (double-clic, menu contextuel) : désignation, longueur de routage saisie, type et
+ *  section utile d'un chemin, structure représentée par un point, appareil d'une cible. */
+async function modifierObjetTopologie(id) {
+  let reseau;
+  try { reseau = await api(`/projets/${etat.projet}/topologie`); } catch (e) { message(e.message, true); return; }
+  const o = reseau.pages.flatMap((p) => p.objets).find((x) => x.id === id);
+  if (!o) return;
+  const texte = (v) => (v === null || v === undefined ? "" : nombreSaisi(v));
+  const champs = o.type === "chemin" ? [
+    { nom: "designation", libelle: t("topo_designation"), valeur: o.designation, requis: true },
+    { nom: "longueur", libelle: t("topo_longueur"), valeur: texte(o.longueur), motif: /^\d*([.,]\d+)?$/,
+      aide: t("topo_longueur_aide", { l: nombreSaisi(o.longueur_auto) }) },
+    { nom: "type_chemin", libelle: t("topo_type_chemin"), valeur: o.type_chemin || "", suggestions: t("topo_types_chemin").split(";") },
+    { nom: "section", libelle: t("topo_section"), valeur: texte(o.section), motif: /^\d*([.,]\d+)?$/, aide: t("topo_section_aide") },
+  ] : o.type === "point" ? [
+    { nom: "designation", libelle: t("topo_designation"), valeur: o.designation, requis: true },
+    { nom: "structure", libelle: t("topo_structure_champ"), type: "liste", valeur: o.structure || "",
+      options: [{ valeur: "", libelle: t("topo_point_simple") },
+                ...[...new Set([o.structure, ...reseau.structures_libres].filter(Boolean))].map((x) => ({ valeur: x, libelle: x }))] },
+    { nom: "longueur", libelle: t("topo_longueur"), valeur: texte(o.longueur), motif: /^\d*([.,]\d+)?$/, aide: t("topo_longueur_point_aide") },
+  ] : [
+    { nom: "appareil", libelle: t("topo_appareil"), valeur: o.appareil, requis: true, suggestions: [o.appareil, ...reseau.appareils_libres] },
+  ];
+  const avant = Object.fromEntries(champs.map((c) => [c.nom, c.valeur ?? ""]));
+  const v = await saisir({ titre: `${t(`topo_${o.type === "point" && o.structure ? "structure" : o.type}`)} ${o.nom}`, champs });
+  if (v === null) return;
+  const corps = Object.fromEntries(Object.entries(v).filter(([k, val]) => val !== avant[k]));
+  if (!Object.keys(corps).length) return;
+  await ecrire(`/objets_topologie/${id}`, "PATCH", corps);
+}
+
+/** Navigateur de topologie (« Topologie-Navigator » d'EPLAN) : le réseau (points, chemins, cibles : page, bouts,
+ *  longueur, remplissage) et le routage mémorisé (câbles et connexions : bouts, chemins parcourus, longueur). */
+async function afficherTopologie() {
+  const r = await chargerListe(`/projets/${etat.projet}/topologie`);
+  if (!r) { $("#topologie-liste").replaceChildren(); $("#topologie-routes").replaceChildren(); $("#topologie-etat").textContent = ""; return; }
+  $("#topologie-etat").textContent = t(`topo_etat_${r.etat}`) + (r.etat === "absent" ? ""
+    : ` — ${t("topo_bilan", { n: r.routes, r: r.non_routes, m: nombreSaisi(Math.round(r.longueur_totale / 100) / 10) })}`);
+  $("#topologie-etat").classList.toggle("perime", r.etat === "perime");
+  const objets = r.pages.flatMap((pg) => pg.objets.map((o) => ({ ...o, nom_page: pg.nom })));
+  const genre = (o) => t(`topo_${o.type === "point" && o.structure ? "structure" : o.type}`);
+  const taux = (o) => (o.remplissage?.taux != null ? `${nombreSaisi(o.remplissage.taux)} %`
+    : o.remplissage && (o.remplissage.connexions || o.remplissage.cables) ? `${nombreSaisi(o.remplissage.section_occupee)} mm²` : "");
+  const aller = (o) => allerRepresentation({ page: o.page, id: o.id, type: "objet_topologie" });
+  vueListe({
+    nav: "topologie", hote: $("#topologie-liste"), lignes: objets, id: (o) => o.id, vide: "topo_aucun_objet", surClic: aller,
+    ouvrir: (o) => etat.ecriture && modifierObjetTopologie(o.id),
+    menu: (choisis, o) => ({ type: "topologie_nav", objet: { type: "topologie_nav", id: o.id,
+                             entete: { titre: o.nom, mono: true, sous: [genre(o), o.nom_page].join(" · ") } } }),
+    colonnes: [
+      colonne("nom", t("col_topo_nom"), (o) => o.nom),
+      colonne("type", t("col_type"), genre),
+      colonne("structure", t("topo_structure_champ"), (o) => o.structure, { defaut: false }),
+      colonne("bouts", t("col_topo_bouts"), (o) => (o.type === "chemin" ? `${o.de || "?"} → ${o.vers || "?"}` : "")),
+      colonne("longueur", t("col_longueur"), (o) => (o.type === "cible" || (o.type === "point" && o.longueur == null) ? null : nombreSaisi(o.longueur_routage))),
+      colonne("type_chemin", t("topo_type_chemin"), (o) => (o.genere ? t("topo_genere") : o.type_chemin), { defaut: false }),
+      colonne("remplissage", t("col_topo_remplissage"), taux),
+      colonne("pages", t("col_pages"), (o) => o.nom_page, { rendu: cellulePages((o) => [{ id: o.page, nom_page: o.nom_page }]), defaut: false }),
+    ],
+  });
+  const statut = (x) => (x.statut === "route" ? t("topo_statut_route")
+    : x.statut === "sans_bout" ? t("topo_statut_sans_bout", { m: x.manque || "?" }) : t("topo_statut_sans_chemin"));
+  vueListe({
+    nav: "topologie_routes", hote: $("#topologie-routes"), lignes: [...r.cables, ...r.connexions], id: (x) => x.cle, vide: "topo_aucune_route",
+    classe: (x) => (x.statut === "route" ? "" : "seule"),
+    colonnes: [
+      colonne("route", t("col_topo_route"), (x) => x.repere || `${x.de} → ${x.vers}`),
+      colonne("bouts", t("col_topo_bouts"), (x) => `${x.bout_de || "?"} → ${x.bout_vers || "?"}`, { defaut: false }),
+      colonne("chemins", t("col_topo_chemins"), (x) => x.chemin.join(" ")),
+      colonne("type_chemin", t("topo_type_chemin"), (x) => x.types_chemin, { defaut: false }),
+      colonne("longueur", t("col_topo_mm"), (x) => x.longueur),
+      colonne("statut", t("col_topo_statut"), statut),
+    ],
+  });
 }
 
 async function terminerPolyligne() {
@@ -7535,6 +7733,7 @@ async function clavier(ev) {
     return;
   }
   if (ev.key === "Enter" && etat.outil === "polyligne") { ev.preventDefault(); return terminerPolyligne(); }
+  if (ev.key === "Enter" && etat.outil === "topo_chemin") { ev.preventDefault(); return terminerCheminTopologie(); }
   if (ev.key === "Enter" && etat.outil === "commentaire_polygone" && etat.dessin) { ev.preventDefault(); return terminerCommentairePolygone(); }
   if (ev.key === "Enter" && etat.outil === "ligne_liaison" && etat.debutCable) { ev.preventDefault(); return terminerLigneLiaison(); }
   if (ev.key === "PageUp") { ev.preventDefault(); return changerPage(-1); }
@@ -8185,7 +8384,7 @@ async function nouvellePage({ reference = null, sens = 1, type = null } = {}) {
     { nom: "type", libelle: t("type_page"), type: "liste",
       valeur: type && types.includes(type) ? type : courante?.type && types.includes(courante.type) ? courante.type : types[0],
       options: types.map((x) => ({ valeur: x, libelle: t(`type_page_${x}`) })) },
-    { nom: "echelle", libelle: t("echelle_page"), valeur: courante?.echelle || "1:5", aide: t("seulement_implantation"),
+    { nom: "echelle", libelle: t("echelle_page"), valeur: courante?.echelle || "1:5", aide: t("echelle_aide"),
       motif: /^\d+([.,]\d+)?(\s*:\s*\d+([.,]\d+)?)?$/ },
     { nom: "vue", libelle: t("vue"), type: "liste", valeur: "face", aide: t("seulement_implantation"),
       options: ["face", "porte", "gauche", "droite"].map((x) => ({ valeur: x, libelle: t(`vue_${x}`) })) },
@@ -8195,8 +8394,11 @@ async function nouvellePage({ reference = null, sens = 1, type = null } = {}) {
     ? t("page_existe", { p: `${x.structure}/${x.numero}` }) : null) });
   if (v === null) return;
   const impl = v.type === "implantation";
+  // Page de topologie : l'échelle saisie ; laissée à la valeur proposée pour une implantation, celle par défaut (1:100).
+  const echelleTopo = v.type === "topologie" && v.echelle && (v.echelle !== (courante?.echelle || "1:5") || courante?.type === "topologie")
+    ? v.echelle : null;
   const r = await ecrire(`/projets/${etat.projet}/pages`, "POST", { numero: v.numero, nom: v.nom, structure: v.structure || null,
-    type: v.type, echelle: impl ? v.echelle || null : null, vue: impl ? v.vue : null,
+    type: v.type, echelle: impl ? v.echelle || null : echelleTopo, vue: impl ? v.vue : null,
     formulaire: v.type === "garde" ? v.formulaire || null : null });
   if (r) await choisirPage(r.id);
 }
@@ -10745,6 +10947,14 @@ async function deposerSurPage(ev) {
     }
     return;
   }
+  if (pageCourante()?.type === "topologie") {  // appareil déposé sur une page de topologie : sa cible (bout de route)
+    const ap = etat.schema.appareils.find((a) => a.id === charge.id || a.fonctions.some((f) => f.id === charge.id));
+    if (!ap) return;
+    const [x, y] = coordonnees(ev);
+    const r = await ecrire(`${p}/objets_topologie`, "POST", { type: "cible", appareil: ap.id, x, y });
+    if (r) { etat.selection = { type: "objet_topologie", id: r.id }; marquerSelection(); }
+    return;
+  }
   if (pageCourante()?.type === "implantation") {
     const fonctions = etat.implantation?.appareils.flatMap((a) => a.fonctions) || [];
     const f = charge.genre === "implantation" ? charge
@@ -13239,7 +13449,7 @@ function etatVide(nomIcone, titre, aide = "", balise = "div", classe = "") {
 function typeBarre(p = pageCourante()) {
   if (!p) return "schema";
   if (p.rapport || p.type === "rapport") return "rapport";
-  return ["implantation", "garde"].includes(p.type) ? p.type : "schema";
+  return ["implantation", "garde", "topologie"].includes(p.type) ? p.type : "schema";
 }
 
 /** Libellé, touche et raison d'une action posés sur un élément : son nom accessible et son info-bulle. */
@@ -14042,6 +14252,10 @@ function afficherProprietes() {
     proprietesObjetImplantation(hote, s, p);
     return;
   }
+  if (!trouve && s.type === "objet_topologie") {
+    proprietesObjetTopologie(hote, s, p);
+    return;
+  }
   if (!trouve) {
     hote.append(enteteProprietes(icone("selection", 18), t(`sel_${s.type}`), p ? p.nom_complet : "", false));
     const aide = document.createElement("p");
@@ -14151,6 +14365,25 @@ function afficherProprietes() {
     b.onclick = () => allerRepresentation(autre);
     hote.append(b);
   }
+}
+
+/** Propriétés d'un objet de topologie (point de routage, chemin, cible) : type, désignation, structure représentée,
+ *  et le dialogue de ses propriétés (longueur de routage, type de chemin, section utile…). */
+function proprietesObjetTopologie(hote, s, p) {
+  const el = svg()?.querySelector(`[data-type="objet_topologie"][data-id="${s.id}"]`);
+  const genre = t(`topo_${el?.dataset.objet === "point" && el.dataset.structure ? "structure" : el?.dataset.objet || "point"}`);
+  const designation = el?.dataset.designation || t("sel_objet_topologie");
+  hote.append(enteteProprietes(icone("selection", 18), designation, [genre, p?.nom_complet].filter(Boolean).join(" · ")));
+  hote.append(lignesProprietes([["prop_type", genre], ["prop_designation_objet", designation, true],
+                                ["topo_structure_champ", el?.dataset.structure || null, true]]));
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "prop-voir";
+  b.id = "prop-topologie";
+  b.textContent = t("a_proprietes_topologie");
+  b.disabled = !etat.ecriture;
+  b.onclick = () => modifierObjetTopologie(s.id);
+  hote.append(b);
 }
 
 /** Propriétés d'un objet d'implantation (rail, goulotte, plaque…) : type, désignation, taille, article, et le
@@ -14489,6 +14722,7 @@ function finAppuiLong(ev) {
 
 /** Double-clic sur un objet de la page : son action principale (la première entrée active de son menu). */
 function doubleClicPage(ev) {
+  if (etat.outil === "topo_chemin" && ev.button === 0) return terminerCheminTopologie();  // double-clic : fin du chemin
   if (etat.outil !== "selection" || ev.button !== 0) return;
   const el = ev.target.closest?.("[data-type]");
   if (!el || !CHEMINS[el.dataset.type] || !el.dataset.id) return;
@@ -14576,8 +14810,9 @@ function entreesInsertion(o) {
   const insertion = MENUS.find((m) => m.cle === "menu_insertion").entrees;
   const implantation = insertion.find((e) => e.cle === "a_implantation")?.sous || [];
   if (o?.typePage === "implantation") return [...implantation, "|", ...GROUPE_DESSIN.ids, "|", "macro"];
+  if (o?.typePage === "topologie") return [...insertion.find((e) => e.cle === "a_topologie").sous, "|", ...GROUPE_DESSIN.ids];
   if (o?.typePage === "garde") return [...GROUPE_DESSIN.ids];
-  return insertion.filter((e) => typeof e === "string" || e.cle !== "a_implantation");
+  return insertion.filter((e) => typeof e === "string" || !["a_implantation", "a_topologie"].includes(e.cle));
 }
 
 /** Pages où passe un potentiel (navigateur des potentiels). */
@@ -14890,7 +15125,7 @@ async function modifierProprietesPage(p) {
       options: (projet.cartouches || []).map((x) => ({ valeur: x, libelle: x })) },
     ...(gardes.length ? [{ nom: "formulaire", libelle: t("formulaire_garde"), type: "liste", aide: t("seulement_garde"),
                            valeur: p.formulaire || gardes[0].code, options: gardes.map((g) => ({ valeur: g.code, libelle: g.libelle })) }] : []),
-    { nom: "echelle", libelle: t("echelle_page"), valeur: p.echelle || "1:1", aide: t("seulement_implantation"),
+    { nom: "echelle", libelle: t("echelle_page"), valeur: p.echelle || "1:1", aide: t("echelle_aide"),
       motif: /^\d+([.,]\d+)?(\s*:\s*\d+([.,]\d+)?)?$/ },
     { nom: "vue", libelle: t("vue"), type: "liste", valeur: p.vue || "face", aide: t("seulement_implantation"),
       options: ["face", "porte", "gauche", "droite"].map((x) => ({ valeur: x, libelle: t(`vue_${x}`) })) },
@@ -14908,7 +15143,7 @@ async function modifierProprietesPage(p) {
     if (impl(x)) {
       if (x.echelle !== (p.echelle || "1:1")) corps.echelle = x.echelle;
       if (x.vue !== (p.vue || "face")) corps.vue = x.vue;
-    }
+    } else if (x.type === "topologie" && p.type === "topologie" && x.echelle !== (p.echelle || "1:1")) corps.echelle = x.echelle;
     const avant = p.proprietes || {}, apres = lireProprietesLibres(x.proprietes);
     const definies = (k) => defs.some((d) => d.nom === k);
     const props = { ...Object.fromEntries(Object.keys(avant).filter((k) => !(k in apres) && !definies(k)).map((k) => [k, ""])), ...apres };
