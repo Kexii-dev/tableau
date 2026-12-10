@@ -62,6 +62,7 @@ from tableau.db.schemas import (
     LigneLiaison,
     ObjetGraphique,
     ObjetImplantation,
+    ObjetTopologie,
     Page,
     PlacementImplantation,
     PlacementSymbole,
@@ -171,7 +172,7 @@ def creer_page(session: Session, projet: Projet, numero: str, nom: Mapping[str, 
     nom_complet = "".join(f"{a}{valeurs[a]}" for a in ASPECTS if a in valeurs) + f"/{numero}"
     if any(nom_page(x) == nom_complet for x in pages(session, projet)):
         raise ErreurDepot(msg("refus.schemas.creer_page.4", nom_complet=nom_complet))
-    if echelle not in (None, "") and type_ != "implantation":
+    if echelle not in (None, "") and type_ not in ("implantation", "topologie"):
         raise ErreurDepot(msg("refus.schemas.creer_page.5"))
     if vue not in (None, "", "face") and type_ != "implantation":
         raise ErreurDepot(msg("refus.schemas.creer_page.6"))
@@ -183,6 +184,10 @@ def creer_page(session: Session, projet: Projet, numero: str, nom: Mapping[str, 
         p.echelle = lire_echelle(echelle)
         if p.echelle == 1:
             p.echelle = None
+    elif type_ == "topologie":  # plan de situation : 1:100 par défaut (une des échelles de topologie d'EPLAN)
+        from tableau.db.depot_topologie import ECHELLE_DEFAUT
+
+        p.echelle = ECHELLE_DEFAUT
     if vue not in (None, ""):
         from tableau.db.depot_implantation import lire_vue
 
@@ -1145,6 +1150,11 @@ def deplacer(session: Session, objet, x: float, y: float) -> None:
     """Déplace un objet de la page ; un point de définition reste sur une liaison, comme à la création ;
     un point de connexion d'appareil va sur le bord le plus proche de sa boîte noire. Les lignes de liaison
     dessinées accrochées aux points de connexion de l'objet suivent."""
+    if isinstance(objet, ObjetTopologie):  # réseau de topologie : les chemins accrochés suivent
+        from tableau.db.depot_topologie import deplacer as deplacer_topologie
+
+        deplacer_topologie(session, objet, x, y)
+        return
     if isinstance(objet, (LigneLiaison, AccessoireImplantation, ObjetImplantation, PlacementImplantation, ObjetGraphique,
                           DefinitionPotentiel, DefinitionLiaison, BordMacro, PointAppareil)):
         _deplacer(session, objet, x, y)  # un point d'appareil fait suivre ses lignes lui-même
@@ -1279,7 +1289,7 @@ def supprimer(session: Session, objet, contenu: bool = False) -> None:
 
 CONTENUS_PAGE = ("bords_macro", "boites_noires", "placements", "liaisons", "lignes_liaison", "interruptions", "definitions",
                  "definitions_liaison", "objets", "definitions_cable", "blindages", "accessoires_implantation",
-                 "placements_implantation", "objets_implantation")
+                 "placements_implantation", "objets_implantation", "objets_topologie")
 """Collections d'objets d'une page (une boîte noire d'abord : ses textes et graphiques partent avec elle)."""
 
 
@@ -1312,6 +1322,11 @@ def _supprimer(session: Session, objet) -> None:
         from tableau.db.depot_implantation import supprimer as supprimer_implantation
 
         supprimer_implantation(session, objet)
+        return
+    if isinstance(objet, ObjetTopologie):
+        from tableau.db.depot_topologie import supprimer as supprimer_topologie
+
+        supprimer_topologie(session, objet)
         return
     representation = isinstance(objet, (PlacementSymbole, BoiteNoire))
     if representation and objet.principal:
@@ -2311,6 +2326,10 @@ def controler_schema(session: Session, projet: Projet, filtrer: bool = True) -> 
     from tableau.db.depot_routage import controler_routage
 
     c += controler_routage(session, projet, sc)  # Pro Panel : routage des fils mémorisé (périmé, non routable, remplissage)
+    from tableau.db import depot_topologie
+
+    c += depot_topologie.controler_reseau(session, projet)  # topologie : chemin ou point de routage relié à rien
+    c += depot_topologie.controler_routage(session, projet, sc)  # routage du réseau mémorisé (périmé, non routable)
     from tableau.schemas.textes import constats_textes
 
     for page in sc.pages:

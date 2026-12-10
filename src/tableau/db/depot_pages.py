@@ -206,8 +206,13 @@ def _changer_type(session: Session, page: Page, type_: str, formulaire: Any) -> 
             raise ErreurDepot(msg("refus.schemas.creer_page.3"))
         page.formulaire = None
     if type_ != "implantation":
-        page.echelle = None
         page.vue = None
+        if type_ != "topologie":
+            page.echelle = None
+        elif not page.echelle:  # page devenue plan de topologie : 1:100 par défaut
+            from tableau.db.depot_topologie import ECHELLE_DEFAUT
+
+            page.echelle = ECHELLE_DEFAUT
 
 
 def modifier_page(session: Session, page: Page, *, numero: Any = INCHANGE, structure: Any = INCHANGE, nom: Any = INCHANGE,
@@ -237,7 +242,7 @@ def modifier_page(session: Session, page: Page, *, numero: Any = INCHANGE, struc
         code_cartouche = page.cartouche
     nouveau_type = page.type if type_ in (INCHANGE, None, "") else str(type_)
     if nouveau_type != "implantation":
-        if echelle not in (INCHANGE, None, ""):
+        if echelle not in (INCHANGE, None, "") and nouveau_type != "topologie":
             raise ErreurDepot(msg("refus.schemas.creer_page.5"))
         if vue not in (INCHANGE, None, "", "face"):
             raise ErreurDepot(msg("refus.schemas.creer_page.6"))
@@ -256,6 +261,11 @@ def modifier_page(session: Session, page: Page, *, numero: Any = INCHANGE, struc
                 page.echelle = None if e == 1 else e
             if vue is not INCHANGE:
                 page.vue = lire_vue(vue) if vue not in (None, "") else None
+        if nouveau_type == "topologie" and echelle is not INCHANGE:  # échelle du plan : longueur automatique des chemins
+            from tableau.db.depot_implantation import lire_echelle
+
+            e = lire_echelle(echelle) if echelle not in (None, "") else None
+            page.echelle = None if e == 1 else e
         page.numero = nouveau_numero
         if valeurs != avant[page.id]:
             appliquer_structure(session, page, projet, valeurs, aspects=ASPECTS)

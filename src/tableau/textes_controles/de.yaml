@@ -1086,7 +1086,7 @@ refus.schemas.creer_page: Seitennummer leer
 refus.schemas.creer_page.2: 'unbekannter Seitentyp: {type_!r} ({liste})'
 refus.schemas.creer_page.3: nur ein Deckblatt trägt ein Formular
 refus.schemas.creer_page.4: Seite {nom_complet} bereits vorhanden
-refus.schemas.creer_page.5: nur eine Montageaufbau-Seite hat einen Massstab
+refus.schemas.creer_page.5: nur eine Montageaufbau- oder Topologieseite hat einen Massstab
 refus.schemas.creer_page.6: nur eine Montageaufbau-Seite hat eine Ansicht
 refus.schemas.renommer_page: die Auswertungsseite {nom_complet} erhält ihren Namen von ihrer Auswertung
 refus.schemas.definir_liaison: Farbe {couleur!r} im Standard unbekannt
@@ -3301,3 +3301,29 @@ refus.symboles.existe: 'Symbol {code} bereits in {fichier}: bestätigen, um es z
 refus.symboles.inconnu: 'Symbol {code} in der Bibliothek des Profils unbekannt'
 refus.symboles.autre_fichier: 'Symbol {code} ist in {fichier} definiert, das der Symboleditor nie überschreibt: dort entfernen'
 refus.symboles.employe: 'Symbol {code} ist in {n} Projekt(en) platziert ({projets}): bestätigen; es bleibt für diese Projekte erhalten'
+refus.topologie.page: "{nom_page}: Seite vom Typ {type}, keine Topologieseite"
+refus.topologie.nombre: "{quoi}: Zahl erwartet (mm), erhalten {valeur!r}"
+refus.topologie.longueur: "Routinglänge: Zahl grösser oder gleich null erwartet (m), erhalten {valeur!r}"
+refus.topologie.section: "Querschnitt der Routingstrecke: positive Zahl erwartet (mm²), erhalten {valeur!r}"
+refus.topologie.points: "Routingstrecke: mindestens zwei Punkte erwartet (x,y; x,y; …)"
+refus.topologie.designation: "Bezeichnung {voulue} im Topologienetz des Projekts bereits vergeben (oder zu lang)"
+refus.topologie.inconnu: "Unbekanntes Topologieobjekt: {nom}"
+refus.topologie.structure: "Struktur-Routingpunkt: genau ein Strukturkennzeichen erwartet (+S01), erhalten {valeur!r}"
+refus.topologie.structure_inconnue: "Struktur {valeur} im Projekt unbekannt"
+refus.topologie.structure_prise: "Die Struktur {structure} hat im Projekt bereits einen Struktur-Routingpunkt"
+refus.topologie.occupe: "An dieser Stelle liegt bereits ein Routingpunkt oder ein Ziel"
+refus.topologie.cible_cable: "{repere} ist ein Kabel: Es wird geroutet und ist kein Ziel"
+refus.topologie.cible_prise: "{repere} hat im Topologienetz bereits ein Ziel (nur eines je Betriebsmittel)"
+refus.topologie.bout: "{nom} kann nicht das Ende einer Routingstrecke sein: Routingpunkt oder Ziel derselben Seite erwartet"
+refus.topologie.boucle: "Routingstrecke: Anfang und Ende dürfen nicht an derselben Stelle liegen"
+refus.topologie.designation_cible: "Ein Ziel trägt das Betriebsmittelkennzeichen seines Betriebsmittels: keine Bezeichnung"
+refus.topologie.longueur_cible: "Ein Ziel hat keine Routinglänge"
+refus.topologie.chemin_seulement: "Typ, Querschnitt und Punkte: nur für Routingstrecken"
+refus.topologie.point_seulement: "Struktur: nur für Routingpunkte"
+refus.topologie.cible_seulement: "Betriebsmittel: nur für Ziele"
+refus.topologie.router: "Kein Topologienetz im Projekt: zuerst Routingpunkte und Routingstrecken auf einer Topologieseite zeichnen"
+topologie.chemin: "Routingstrecke {designation}: Ein Ende ist mit keinem Routingpunkt und keinem Ziel verbunden"
+topologie.chemin.point: "Routingpunkt {designation} mit keiner Routingstrecke verbunden"
+topologie.routage_perime: "Topologie-Routing veraltet: Netz oder Schaltplan haben sich geändert, erneut routen"
+topologie.non_routable.sans_bout: "{quoi} in der Topologie nicht routbar: {manque} hat weder Ziel noch Struktur-Routingpunkt"
+topologie.non_routable.sans_chemin: "{quoi} in der Topologie nicht routbar: keine Strecke von {de} nach {vers}"

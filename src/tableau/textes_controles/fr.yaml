@@ -1087,7 +1087,7 @@ refus.schemas.creer_page: numéro de page vide
 refus.schemas.creer_page.2: 'type de page inconnu : {type_!r} ({liste})'
 refus.schemas.creer_page.3: seule une page de garde porte un formulaire
 refus.schemas.creer_page.4: page {nom_complet} déjà présente
-refus.schemas.creer_page.5: seule une page d'implantation a une échelle
+refus.schemas.creer_page.5: seule une page d'implantation ou de topologie a une échelle
 refus.schemas.creer_page.6: seule une page d'implantation a une vue
 refus.schemas.renommer_page: la page de rapport {nom_complet} est nommée par son rapport
 refus.schemas.definir_liaison: couleur {couleur!r} inconnue du standard
@@ -3302,3 +3302,29 @@ refus.symboles.existe: 'symbole {code} déjà dans {fichier} : confirmer pour le
 refus.symboles.inconnu: 'symbole {code} inconnu de la bibliothèque du profil'
 refus.symboles.autre_fichier: 'symbole {code} défini dans {fichier}, jamais réécrit par l''éditeur de symboles : le retirer dans ce fichier'
 refus.symboles.employe: 'symbole {code} posé dans {n} projet(s) ({projets}) : confirmer ; il reste en base pour ces projets'
+refus.topologie.page: "{nom_page} : page de type {type}, pas une page de topologie"
+refus.topologie.nombre: "{quoi} : nombre attendu (mm), reçu {valeur!r}"
+refus.topologie.longueur: "longueur de routage : nombre positif ou nul attendu (m), reçu {valeur!r}"
+refus.topologie.section: "section utile du chemin : nombre positif attendu (mm²), reçu {valeur!r}"
+refus.topologie.points: "chemin de routage : deux sommets au moins attendus (x,y; x,y; …)"
+refus.topologie.designation: "désignation {voulue} déjà prise dans le réseau de topologie du projet (ou trop longue)"
+refus.topologie.inconnu: "objet de topologie inconnu : {nom}"
+refus.topologie.structure: "point de routage de structure : un seul repère de structure attendu (+S01), reçu {valeur!r}"
+refus.topologie.structure_inconnue: "structure {valeur} inconnue du projet"
+refus.topologie.structure_prise: "la structure {structure} a déjà un point de routage de structure dans le projet"
+refus.topologie.occupe: "il y a déjà un point de routage ou une cible à cet endroit"
+refus.topologie.cible_cable: "{repere} est un câble : il se route, il n'est pas un bout de route"
+refus.topologie.cible_prise: "{repere} a déjà une cible dans le réseau de topologie (une seule par appareil)"
+refus.topologie.bout: "{nom} ne peut pas être le bout d'un chemin : point de routage ou cible de la même page attendu"
+refus.topologie.boucle: "chemin de routage : ses deux bouts ne peuvent pas être au même endroit"
+refus.topologie.designation_cible: "une cible porte le repère de son appareil : pas de désignation"
+refus.topologie.longueur_cible: "une cible n'a pas de longueur de routage"
+refus.topologie.chemin_seulement: "type, section et sommets : chemin de routage seulement"
+refus.topologie.point_seulement: "structure : point de routage seulement"
+refus.topologie.cible_seulement: "appareil : cible seulement"
+refus.topologie.router: "aucun réseau de topologie dans le projet : dessiner d'abord des points et des chemins de routage sur une page de topologie"
+topologie.chemin: "chemin de routage {designation} : un bout n'est relié à aucun point de routage ni à aucune cible"
+topologie.chemin.point: "point de routage {designation} relié à aucun chemin de routage"
+topologie.routage_perime: "routage de la topologie périmé : le réseau ou le schéma ont changé, router à nouveau"
+topologie.non_routable.sans_bout: "{quoi} non routable dans la topologie : {manque} n'a ni cible ni point de routage de structure"
+topologie.non_routable.sans_chemin: "{quoi} non routable dans la topologie : aucun chemin de {de} à {vers}"

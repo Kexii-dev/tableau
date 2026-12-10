@@ -27,19 +27,20 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from tableau.db.base import Base, Trace
 from tableau.db.bibliotheque import Article, Symbole
-from tableau.db.projets import Fonction, PointConnexion, Projet, RepereStructure, _Structure
+from tableau.db.projets import Appareil, Fonction, PointConnexion, Projet, RepereStructure, _Structure
 
-TYPES_PAGE = ("multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation", "garde", "rapport")
+TYPES_PAGE = ("multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation", "topologie", "garde", "rapport")
 
-TYPES_PAGE_SCHEMA = ("multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation")
-"""Types de page qui portent un schéma (symboles, liaisons, objets d'implantation) : une page de garde
-porte son formulaire, une page de rapport son contenu généré."""
+TYPES_PAGE_SCHEMA = ("multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation", "topologie")
+"""Types de page qui portent un schéma (symboles, liaisons, objets d'implantation, réseau de topologie) : une page
+de garde porte son formulaire, une page de rapport son contenu généré."""
 
 TYPES_REPRESENTATION = ("principale", "paire", "vue_ensemble")
 
@@ -84,7 +85,8 @@ class Page(_Structure, Trace, Base):
     contenu: Mapped[dict | None] = mapped_column()
     """Page de rapport : en-tête et lignes calculées à la génération (figées jusqu'à la prochaine)."""
     echelle: Mapped[float | None] = mapped_column(Float)
-    """Page d'implantation : dénominateur de l'échelle (5 pour 1:5) ; vide : 1:1."""
+    """Page d'implantation : dénominateur de l'échelle (5 pour 1:5) ; vide : 1:1. Page de topologie : échelle du plan
+    (100 pour 1:100), dont se tire la longueur automatique des chemins de routage ; vide : 1:1."""
     cotes: Mapped[bool | None] = mapped_column(Boolean, default=False)
     """Page d'implantation : cotes des plaques, rails et goulottes dessinées."""
     vue: Mapped[str | None] = mapped_column(String(10))
@@ -128,6 +130,8 @@ class Page(_Structure, Trace, Base):
     """Macros insérées rattachées à la page (lien vers la macro du profil)."""
     bords_macro: Mapped[list[BordMacro]] = relationship(back_populates="page", cascade="all, delete-orphan")
     """Bords de macro (Makrokasten d'EPLAN) : zones d'où se créent les macros, avec leur point d'insertion."""
+    objets_topologie: Mapped[list[ObjetTopologie]] = relationship(back_populates="page", cascade="all, delete-orphan")
+    """Réseau de topologie (module Topology d'EPLAN) : points de routage, chemins de routage et cibles."""
 
 
 class Rapport(Trace, Base):
@@ -841,6 +845,80 @@ class TraceRoutage(Trace, Base):
 
     projet: Mapped[Projet] = relationship()
     lieu: Mapped[RepereStructure | None] = relationship()
+
+
+TYPES_OBJET_TOPOLOGIE = ("point", "chemin", "cible")
+"""Objets d'un réseau de topologie (module Topology d'EPLAN) : point de routage (Routingpunkt : coude, jonction,
+ouverture ; avec une structure, **point de routage de structure** qui représente un lieu de montage et tous ses
+appareils), chemin de routage (Routingstrecke : polyligne entre deux points ou cibles) et cible (Topologiefunktion :
+l'appareil de terrain au bout d'une route)."""
+
+
+class ObjetTopologie(Trace, Base):
+    """Objet du réseau de topologie d'une page (`tableau.db.depot_topologie`), en mm sur la page (comme le dessin libre).
+
+    - `point` : point de routage en (`x`, `y`) ; `structure` renseignée : point de routage de structure
+      (« Topologie-Struktur-Routingpunkt » d'EPLAN) qui tient lieu de bout de route à tous les appareils de cette
+      structure (une armoire `+S01`) ; `longueur` : longueur de routage du point (m), ajoutée quand on y passe.
+    - `chemin` : polyligne `points` (deux sommets au moins) de `depart` à `arrivee` (point ou cible ; un bout libre
+      n'est relié à rien) ; `longueur` : longueur de routage saisie (m), sinon la longueur dessinée à l'échelle de la
+      page ; `proprietes` : `type_chemin` (tube, goulotte, chemin de câbles…), `section` (mm², pour le taux de
+      remplissage), `genere` (chemin créé par le routage vers le point le plus proche).
+    - `cible` : fonction de topologie d'un `appareil` (une seule par appareil dans le projet), en (`x`, `y`)."""
+
+    __tablename__ = "objet_topologie"
+    __table_args__ = (
+        CheckConstraint("type IN ('point', 'chemin', 'cible')", name="ck_objet_topologie_type"),
+        CheckConstraint("longueur IS NULL OR longueur >= 0", name="ck_objet_topologie_longueur"),
+        Index("ix_objet_topologie_page_id", "page_id"),
+    )
+
+    page_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("page.id"))
+    type: Mapped[str] = mapped_column(String(10))
+    designation: Mapped[str] = mapped_column(String(60))
+    """`PR1` (point), `CR1` (chemin), unique dans le projet ; cible : vide (elle porte le repère de son appareil)."""
+    x: Mapped[float] = mapped_column(Float)
+    y: Mapped[float] = mapped_column(Float)
+    points: Mapped[list | None] = mapped_column(default=None)
+    """Chemin : sommets `[[x, y], …]` de la polyligne, du départ à l'arrivée."""
+    depart_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("objet_topologie.id", ondelete="SET NULL"))
+    arrivee_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("objet_topologie.id", ondelete="SET NULL"))
+    structure_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("repere_structure.id", ondelete="SET NULL"))
+    """Point de routage de structure : le repère de structure représenté (`+S01`)."""
+    appareil_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("appareil.id", ondelete="CASCADE"))
+    """Cible : l'appareil représenté."""
+    longueur: Mapped[float | None] = mapped_column(Float)
+    """Longueur de routage saisie (m) ; vide : automatique (chemin : longueur dessinée × échelle ; point : 0)."""
+    proprietes: Mapped[dict] = mapped_column(default=dict)
+
+    page: Mapped[Page] = relationship(back_populates="objets_topologie")
+    depart: Mapped[ObjetTopologie | None] = relationship(remote_side="ObjetTopologie.id", foreign_keys=[depart_id])
+    arrivee: Mapped[ObjetTopologie | None] = relationship(remote_side="ObjetTopologie.id", foreign_keys=[arrivee_id])
+    structure: Mapped[RepereStructure | None] = relationship()
+    appareil: Mapped[Appareil | None] = relationship()
+
+
+class RoutageTopologie(Trace, Base):
+    """Routage du réseau de topologie du projet (commande « Router » du module Topology d'EPLAN) : **résultat
+    mémorisé** du dernier calcul (`tableau.db.depot_topologie`), comme `RoutageLieu` pour une armoire. `empreinte`
+    résume ce dont le calcul est parti (réseau, bouts, connexions, réglages) : le routage est **périmé** quand elle ne
+    correspond plus."""
+
+    __tablename__ = "routage_topologie"
+    __table_args__ = (UniqueConstraint("projet_id", name="uq_routage_topologie_projet"),)
+    __journal_exclus__ = frozenset({"connexions", "cables", "remplissage"})
+
+    projet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projet.id", ondelete="CASCADE"))
+    empreinte: Mapped[str] = mapped_column(String(64))
+    parametres: Mapped[dict] = mapped_column(default=dict)
+    connexions: Mapped[list] = mapped_column(default=list)
+    """Une ligne par connexion (hors câble) dont les bouts sont à deux endroits du réseau : statut, tracé, longueur."""
+    cables: Mapped[list] = mapped_column(default=list)
+    """Une ligne par câble : chemin commun de ses connexions, longueur dans le réseau."""
+    remplissage: Mapped[list] = mapped_column(default=list)
+    """Une ligne par chemin de routage parcouru : connexions, câbles, section occupée, taux de remplissage."""
+
+    projet: Mapped[Projet] = relationship()
 
 
 class InsertionMacro(Trace, Base):
