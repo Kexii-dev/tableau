@@ -85,10 +85,18 @@ L'**article** du jeu de barres est celui de la barre (**Changer l'article…**) 
 la page suit le nombre de pôles et l'entraxe ; son axe ne bouge pas.
 
 **Poser un appareil sur les barres.** Un appareil se pose sur un jeu de barres comme sur un rail : cliquez l'appareil
-du navigateur d'implantation, puis les barres. Il est centré en travers des pôles, glisse le long des barres et les suit
-quand elles se déplacent ; **Aligner sans écart vers le début / la fin du rail** vaut aussi. Clic droit sur l'appareil › **Adaptateur de
-jeu de barres…** lui donne l'article de son adaptateur. En 3D, l'appareil est devant les barres, rehaussé de la
-profondeur de l'adaptateur.
+du navigateur d'implantation, puis les barres. Il glisse le long des barres et les suit quand elles se déplacent ;
+**Aligner sans écart vers le début / la fin du rail** vaut aussi. Clic droit sur l'appareil › **Adaptateur et pôles de
+jeu de barres…** lui donne l'article de son adaptateur et les **pôles qu'il prend**. En 3D, l'appareil est devant les
+barres, rehaussé de la profondeur de l'adaptateur.
+
+**Pôles pris.** Comme l'adaptateur de Pro Panel, posé sur les barres qu'il raccorde, un appareil prend des pôles
+consécutifs du jeu : un disjoncteur 1P sur `L1`, un 2P sur `L2-L3`, un 3P sur `L1-L3`. Il se centre en travers sur
+eux, dans la page, en 3D, au PDF et au DXF. Par défaut (« Par défaut » dans le dialogue), il prend son nombre de pôles
+(attribut `nb_poles` de son article, sinon de son adaptateur) à partir de `L1` ; s'il n'est pas connu, ou s'il égale
+celui du jeu, l'appareil est centré sur tout le jeu. Les pôles se nomment `L1`, `L2`, `L3`, `N`, `PE`, de haut en bas
+d'un jeu horizontal, de gauche à droite d'un jeu vertical. Les pôles choisis restent quand l'appareil glisse, quand le
+jeu bouge, tourne ou change de nombre de pôles.
 
 **Nomenclature.** La barre est comptée en mètres : pôles × longueur (un jeu tripolaire de 600 mm : 1,8 m). Les supports
 sont comptés à la pièce, et chaque adaptateur avec son appareil, tant que l'appareil est sur les barres.
@@ -99,12 +107,15 @@ sont comptés à la pièce, et chaque adaptateur avec son appareil, tant que l'a
 à 65 °C sur la section de la barre. Trois pôles au plus sont chargés (le neutre et le PE ne comptent pas).
 
 **Contrôles.** `implantation.jeu_barres` (avertissement) : un appareil dépasse du bout des barres ;
-`implantation.adaptateur` (information) : un appareil est posé sur les barres sans adaptateur.
+`implantation.jeu_barres_poles` (avertissement) : un appareil prend des pôles que le jeu n'a pas (le jeu a perdu des
+pôles), ou moins de pôles qu'il n'en a lui-même ; `implantation.adaptateur` (information) : un appareil est posé sur
+les barres sans adaptateur.
 
 En ligne de commande : `tableau implantation objet demo P1 31 jeu_barres 50 100 --longueur 600 --article acme:CU-30x10`,
 `tableau implantation jeu-barres demo P1 31 JB1 --poles 4 --entraxe 40 --courant 400`,
-`tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 -- -F1`,
-`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`.
+`tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 --poles L2 -- -F1`,
+`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`, `tableau implantation poles demo P1 31 -- -F1 L3`
+(sans pôles : retour au défaut).
 
 Une barre cuivre cintrée (forme libre, cintrage) n'existe pas : le jeu de barres est droit.
 
