@@ -880,13 +880,13 @@ def barre_du_segment(sc: SchemaCalcule, page_id: Any, k: int) -> str | None:
 
 
 def _nom_barre_phase(barre: str, traits: list[Any]) -> str:
-    """Désignation de la barre de phase, une fois par page : au-dessus du milieu de son plus long trait horizontal (à
-    gauche du plus long trait vertical s'il n'y en a pas)."""
+    """Désignation de la barre de phase, une fois par page : sous le milieu de son plus long trait horizontal (le dessus
+    porte déjà les textes de potentiel et de liaison) ; à gauche du plus long trait vertical s'il n'y en a pas."""
     horizontaux = [s for s in traits if abs(s.y1 - s.y2) < 1e-6]
     s = max(horizontaux or traits, key=lambda s: abs(s.x2 - s.x1) + abs(s.y2 - s.y1))
     mx, my = (s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2
     if horizontaux:
-        return _texte(mx, my - 1.2, barre, "nom-barre-phase", "middle", **{"data-barre": barre})
+        return _texte(mx, my + 3.0, barre, "nom-barre-phase", "middle", **{"data-barre": barre})
     return _texte(mx - 1.2, my + 0.9, barre, "nom-barre-phase", "end", **{"data-barre": barre})
 
 
