@@ -100,7 +100,7 @@ Optionen stehen in `--help`.
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke, Potenzialtyp einer Etage |
 | `cable ajouter`, `regler`, `montrer` | ein Kabel anlegen, seine Einstellungen, seine Adern |
 | `topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router` | Topologienetz zwischen Schränken: Routingpunkte und -strecken, Ziele, Befehl Routen (`--etat`: ohne zu schreiben) |
-| `implantation jeu-barres`, `implantation adaptateur`, `implantation poles` | Sammelschienensystem (Pole, Mittenabstand, Träger, Strom), Adapter eines auf die Schienen gesetzten Betriebsmittels, belegte Pole (`L1`, `L2-L3`; auch `placer --poles`) |
+| `implantation jeu-barres`, `implantation adaptateur`, `implantation poles` | Sammelschienensystem (Pole, Mittenabstand, Träger, Strom), Adapter eines auf die Schienen gesetzten Betriebsmittels, belegte Pole (`L1`, `L2-L3`, `L1+N`; auch `placer --poles`) |
 | `barre-phase creer`, `lister`, `modifier`, `supprimer` | Phasenschienenverbindungen: von einer Schiene getragene Verbindungen |
 | `cable generer`, `supprimer-automatiques` | Kabel automatisch erzeugen, automatisch erzeugte Kabel löschen |
 | `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |

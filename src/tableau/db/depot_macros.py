@@ -1669,16 +1669,18 @@ def _representations(ap: Appareil) -> list[dict[str, Any]]:
             desc.append({"quoi": "implantation", "f": cle, "page": str(q.page_id), "x": q.x, "y": q.y,
                          "rotation": q.rotation or 0, "rail": str(q.rail_id) if q.rail_id else None,
                          "rang": q.rang_article or 0, "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None,
-                         "poles": [q.pole_debut, q.pole_nombre] if q.pole_debut else None})
+                         "poles": q.poles_masque or None})
     return desc
 
 
 def _poles_macro(q, objets_impl) -> str | None:
-    """Pôles choisis d'un appareil posé sur un jeu de barres de la macro (`L2-L3`) ; None : par défaut, ou hors jeu."""
-    from tableau.db.depot_barres import texte_poles
+    """Pôles choisis d'un appareil posé sur un jeu de barres de la macro (`L2-L3`, `L1+N`) ; None : par défaut, ou hors
+    jeu."""
+    from tableau.db.depot_barres import poles_choisis, texte_poles
 
-    if q.pole_debut and q.pole_nombre and q.rail is not None and q.rail in objets_impl and q.rail.type == "jeu_barres":
-        return texte_poles(q.pole_debut, q.pole_nombre)
+    choix = poles_choisis(q)
+    if choix and q.rail is not None and q.rail in objets_impl and q.rail.type == "jeu_barres":
+        return texte_poles(choix)
     return None
 
 
@@ -1729,7 +1731,7 @@ def _reposer(session: Session, ap: Appareil, desc: list[dict[str, Any]], rapport
                 if d.get("poles") and di.sur_jeu_barres(pose):  # pôles du jeu de barres gardés
                     from tableau.db.depot_barres import recentrer
 
-                    pose.pole_debut, pose.pole_nombre = d["poles"]
+                    pose.poles_masque = int(d["poles"])
                     recentrer(pose, pose.rail)
         except ErreurDepot:
             rapport.non_replacees.append(f"{ap.repere} ({d['quoi']})")

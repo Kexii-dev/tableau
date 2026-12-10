@@ -100,7 +100,7 @@ option are in `--help`.
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | swap internal / external, alignable accessories, switching jumper, potential type of a level |
 | `cable ajouter`, `regler`, `montrer` | create a cable, its settings, its conductors |
 | `topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router` | topology network between enclosures: routing points and paths, targets, Route command (`--etat`: without writing) |
-| `implantation jeu-barres`, `implantation adaptateur`, `implantation poles` | busbar system (poles, centre distance, supports, current), adapter of a device placed on the bars, poles it takes (`L1`, `L2-L3`; also `placer --poles`) |
+| `implantation jeu-barres`, `implantation adaptateur`, `implantation poles` | busbar system (poles, centre distance, supports, current), adapter of a device placed on the bars, poles it takes (`L1`, `L2-L3`, `L1+N`; also `placer --poles`) |
 | `barre-phase creer`, `lister`, `modifier`, `supprimer` | phase busbar connections: connections carried by a busbar |
 | `cable generer`, `supprimer-automatiques` | generate cables automatically, delete the generated cables |
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |

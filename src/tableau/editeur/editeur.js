@@ -268,6 +268,8 @@ const T = {
     prop_poles: "Pôles", prop_entraxe: "Entraxe", prop_supports: "Supports", prop_article_support: "Article des supports", prop_courant: "Courant d'emploi", prop_pertes: "Pertes",
     prop_adaptateur: "Adaptateur", a_adaptateur_barres: "Adaptateur et pôles de jeu de barres…", adaptateur_barres: "Article de l'adaptateur (vide : aucun) :",
     poles_barres: "Pôles du jeu de barres pris", poles_barres_auto: "Par défaut",
+    poles_barres_aide: "L2-L3 : pôles consécutifs ; L1+N : pôles non consécutifs ; vide : par défaut.",
+    poles_barres_invalide: "Pôles illisibles, répétés ou au-delà des {n} pôles du jeu (ex. L2-L3, L1+N)",
     a_barre_phase: "Convertir en barre de phase…", a_barre_phase_proprietes: "Barre de phase…", a_barre_phase_retirer: "Retirer la barre de phase",
     bp_article: "Article de la barre de phase (peigne) :", bp_designation: "Désignation (vide : proposée) :", bp_quantite: "Quantité :",
     bp_creee: "Barre de phase {d} : {n} connexions portées, hors routage et hors liste des fils", bp_retiree: "Barre de phase {d} retirée : ses connexions redeviennent des fils",
@@ -1042,6 +1044,8 @@ const T = {
     prop_poles: "Pole", prop_entraxe: "Mittenabstand", prop_supports: "Träger", prop_article_support: "Artikel der Träger", prop_courant: "Betriebsstrom", prop_pertes: "Verlustleistung",
     prop_adaptateur: "Adapter", a_adaptateur_barres: "Sammelschienenadapter und Pole…", adaptateur_barres: "Artikel des Adapters (leer: keiner):",
     poles_barres: "Belegte Pole des Sammelschienensystems", poles_barres_auto: "Vorgabe",
+    poles_barres_aide: "L2-L3: aufeinanderfolgende Pole; L1+N: nicht aufeinanderfolgende Pole; leer: Vorgabe.",
+    poles_barres_invalide: "Pole unlesbar, doppelt oder über die {n} Pole des Systems hinaus (z. B. L2-L3, L1+N)",
     a_barre_phase: "In Phasenschiene umwandeln…", a_barre_phase_proprietes: "Phasenschiene…", a_barre_phase_retirer: "Phasenschiene entfernen",
     bp_article: "Artikel der Phasenschiene:", bp_designation: "Bezeichnung (leer: vorgeschlagen):", bp_quantite: "Menge:",
     bp_creee: "Phasenschiene {d}: {n} Verbindungen getragen, ohne Routing und ohne Drahtliste", bp_retiree: "Phasenschiene {d} entfernt: ihre Verbindungen werden wieder zu Drähten",
@@ -1812,6 +1816,8 @@ const T = {
     prop_poles: "Poles", prop_entraxe: "Centre distance", prop_supports: "Supports", prop_article_support: "Part of the supports", prop_courant: "Operating current", prop_pertes: "Losses",
     prop_adaptateur: "Adapter", a_adaptateur_barres: "Busbar adapter and poles…", adaptateur_barres: "Part of the adapter (empty: none):",
     poles_barres: "Busbar poles taken", poles_barres_auto: "Default",
+    poles_barres_aide: "L2-L3: consecutive poles; L1+N: non-consecutive poles; empty: default.",
+    poles_barres_invalide: "Poles unreadable, repeated or beyond the {n} poles of the system (e.g. L2-L3, L1+N)",
     a_barre_phase: "Convert to phase busbar…", a_barre_phase_proprietes: "Phase busbar…", a_barre_phase_retirer: "Remove the phase busbar",
     bp_article: "Part of the phase busbar:", bp_designation: "Designation (empty: suggested):", bp_quantite: "Quantity:",
     bp_creee: "Phase busbar {d}: {n} connections carried, outside routing and wire lists", bp_retiree: "Phase busbar {d} removed: its connections become wires again",
@@ -7709,30 +7715,68 @@ async function reglerJeuBarres(id) {
 
 const NOMS_POLES = ["L1", "L2", "L3", "N", "PE"];
 
-/** `L1`, `L2-L3` : pôles consécutifs d'un jeu de barres, de `debut` à `fin` (1 : L1). */
-function textePoles(debut, fin) {
-  return debut === fin ? NOMS_POLES[debut - 1] : `${NOMS_POLES[debut - 1]}-${NOMS_POLES[fin - 1]}`;
+/** Écriture d'un ensemble de pôles d'un jeu de barres (numéros croissants, 1 : L1) : `L1`, une plage consécutive
+ *  `L2-L3`, sinon les pôles joints par `+` (`L1+N`), comme le serveur (`tableau.db.depot_barres.texte_poles`). */
+function textePoles(numeros) {
+  const n = [...numeros].sort((a, b) => a - b);
+  if (n.length === 1) return NOMS_POLES[n[0] - 1];
+  if (n[n.length - 1] - n[0] === n.length - 1) return `${NOMS_POLES[n[0] - 1]}-${NOMS_POLES[n[n.length - 1] - 1]}`;
+  return n.map((k) => NOMS_POLES[k - 1]).join("+");
+}
+
+/** Pôles saisis (`L2-L3`, `L1+N`, `L1-L2+N`, `2-3`) → numéros croissants ; [] : vide ou `auto` (par défaut) ; null :
+ *  illisible ou pôle répété (le serveur refuse de même, `lire_poles`). */
+function lirePoles(texte) {
+  const brut = String(texte || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!brut || brut === "AUTO") return [];
+  const numero = (m) => { const k = NOMS_POLES.includes(m) ? NOMS_POLES.indexOf(m) + 1 : /^\d+$/.test(m) ? Number(m) : 0;
+                          return k >= 1 && k <= NOMS_POLES.length ? k : null; };
+  const numeros = [];
+  for (const element of brut.replace(/[+/;]/g, ",").replace(/–/g, "-").split(",")) {
+    const bornes = element.split("-").map(numero);
+    if (bornes.length > 2 || bornes.includes(null) || bornes[0] > bornes[bornes.length - 1]) return null;
+    for (let k = bornes[0]; k <= bornes[bornes.length - 1]; k++) numeros.push(k);
+  }
+  return new Set(numeros).size === numeros.length ? numeros.sort((a, b) => a - b) : null;
+}
+
+/** Pôles proposés pour un jeu de `n` pôles : les plages consécutives (L1, L2-L3, L1-L3…), puis les ensembles non
+ *  consécutifs (L1+N, L1+L3, L1+L3+N…), du plus petit au plus grand. Champ libre : la liste n'est qu'une aide. */
+function propositionsPoles(n) {
+  const plages = [], autres = [];
+  for (let masque = 1; masque < 1 << n; masque++) {
+    const numeros = [];
+    for (let k = 1; k <= n; k++) if (masque & (1 << (k - 1))) numeros.push(k);
+    (numeros[numeros.length - 1] - numeros[0] === numeros.length - 1 ? plages : autres).push(numeros);
+  }
+  const ordre = (a, b) => a.length - b.length || a.join().localeCompare(b.join());
+  return [...plages.sort((a, b) => a[0] - b[0] || a.length - b.length), ...autres.sort(ordre)].map(textePoles);
 }
 
 /** Adaptateur de jeu de barres d'un appareil posé sur des barres (vide : aucun) et pôles du jeu qu'il prend (comme
- *  l'adaptateur de Pro Panel posé sur les barres qu'il raccorde ; par défaut : ceux de l'appareil depuis L1). */
+ *  l'adaptateur de Pro Panel posé sur les barres qu'il raccorde ; par défaut : ceux de l'appareil depuis L1). Les pôles
+ *  se saisissent librement, avec la liste des plages et des ensembles non consécutifs proposée sous le champ ; une
+ *  écriture illisible, un pôle répété ou au-delà du jeu est refusé dans le dialogue. */
 async function reglerAdaptateurBarres(o) {
   const d = o.el?.dataset || {};
   const actuel = d.adaptateur || "", poles = d.polesBarres || "";
   const n = Math.max(1, Math.min(NOMS_POLES.length, Number(d.polesJeu) || 3));
-  const options = [{ valeur: "", libelle: `${t("poles_barres_auto")}${d.polesPris ? ` (${d.polesPris})` : ""}` }];
-  for (let debut = 1; debut <= n; debut++) {
-    for (let fin = debut; fin <= n; fin++) options.push({ valeur: textePoles(debut, fin), libelle: textePoles(debut, fin) });
-  }
-  if (poles && !options.some((x) => x.valeur === poles)) options.push({ valeur: poles, libelle: poles });
   const v = await saisir({ titre: `${t("a_adaptateur_barres").replace("…", "")} ${d.appareil || ""}`.trim(),
                            champs: [{ nom: "article", libelle: t("adaptateur_barres"), valeur: actuel,
                                       articles: "mecanique/adaptateur_barres" },
-                                    { nom: "poles", libelle: t("poles_barres"), type: "liste", valeur: poles, options }] });
+                                    { nom: "poles", libelle: t("poles_barres"), valeur: poles, suggestions: propositionsPoles(n),
+                                      indication: `${t("poles_barres_auto")}${d.polesPris ? ` (${d.polesPris})` : ""}`,
+                                      aide: t("poles_barres_aide") }],
+                           valider: (x) => {
+                             const numeros = lirePoles(x.poles);
+                             return numeros === null || numeros.some((k) => k > n) ? t("poles_barres_invalide", { n }) : null;
+                           } });
   if (v === null) return;
+  const lus = lirePoles(v.poles);
+  const nouveau = lus && lus.length ? textePoles(lus) : "";
   const corps = {};
   if ((v.article || "") !== actuel) corps.adaptateur = v.article || "";
-  if ((v.poles || "") !== poles) corps.poles = v.poles || "";
+  if (nouveau !== poles) corps.poles = nouveau;
   if (!Object.keys(corps).length) return;
   await ecrire(`/placements_implantation/${o.id}`, "PATCH", corps);
 }

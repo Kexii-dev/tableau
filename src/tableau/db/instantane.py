@@ -192,7 +192,7 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 + (f"/{q.rotation:g}°" if q.rotation else "")  # absente des instantanés antérieurs : pas de faux écart
                 + (f"/{q.rail.designation}" if q.rail else "")
                 + (f"/ad {q.adaptateur.cle}" if q.adaptateur is not None else "")  # adaptateur de jeu de barres (absent avant)
-                + (f"/pl {q.pole_debut}+{q.pole_nombre}" if q.pole_debut else "")  # pôles choisis du jeu de barres (absents avant)
+                + _poles_instantane(q)  # pôles choisis du jeu de barres (absents avant)
                 # dégagements propres au placement (absents des instantanés antérieurs : pas de faux écart)
                 + ("/dg " + " ".join(f"{float(q.degagements.get(k) or 0):g}" for k in ("haut", "bas", "gauche", "droite"))
                    if q.degagements is not None else "")
@@ -430,6 +430,19 @@ def resume_diff(diff: dict[str, Any] | None) -> str:
         return msg("cli.revision.diff.premiere")
     return msg("cli.revision.diff.resume", ajouts=len(diff["ajoutes"]), modifications=len(diff["modifies"]),
                suppressions=len(diff["supprimes"]))
+
+
+def _poles_instantane(q) -> str:
+    """Pôles choisis du jeu de barres : une plage consécutive s'écrit comme avant le masque (`/pl 3+1` : premier pôle
+    et nombre, pas de faux écart avec les instantanés antérieurs), un ensemble non consécutif par ses noms (`/pl L1+N`)."""
+    from tableau.db.depot_barres import poles_choisis, texte_poles
+
+    choix = poles_choisis(q)
+    if not choix:
+        return ""
+    if list(choix) == list(range(choix[0], choix[-1] + 1)):
+        return f"/pl {choix[0]}+{len(choix)}"
+    return f"/pl {texte_poles(choix)}"
 
 
 def _profondeurs_chemin(o) -> str:

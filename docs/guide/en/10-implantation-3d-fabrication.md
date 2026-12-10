@@ -89,9 +89,14 @@ layout navigator, then the bars. It slides along the bars and follows them when 
 the rail start / end** applies as well. Right-click the device › **Busbar adapter and poles…** gives it the part of its
 adapter and the **poles it takes**. In 3D the device stands in front of the bars, raised by the depth of the adapter.
 
-**Poles taken.** Like the Pro Panel adapter, placed on the bars it connects, a device takes consecutive poles of the
-system: a 1P circuit breaker on `L1`, a 2P on `L2-L3`, a 3P on `L1-L3`. It is centred across them, on the page, in 3D,
-in PDF and DXF. By default (“Default” in the dialog) it takes its own number of poles (attribute `nb_poles` of its
+**Poles taken.** Like the Pro Panel adapter, placed on the bars it connects, a device takes poles of the system: a
+1P circuit breaker on `L1`, a 2P on `L2-L3`, a 3P on `L1-L3`. The poles need not be consecutive: a phase + neutral
+circuit breaker takes `L1+N` on an L1-L2-L3-N system, another one `L1+L3+N`. A consecutive range is written with a dash
+(`L2-L3`), non-consecutive poles with `+` (`L1+N`); both can be combined when typing (`L1-L2+N`, rewritten `L1+L2+N`).
+A repeated pole (`L1+L1`) or one beyond the system is refused. The device is centred across the **span** of its poles,
+from the first to the last (`L1+N`: between L1 and N, like its adapter covering these bars), on the page, in 3D, in
+PDF and DXF. In the dialog the poles field is free text and lists the ranges, then the non-consecutive sets of the
+system below it; empty: default. By default (“Default” in the dialog) it takes its own number of poles (attribute `nb_poles` of its
 part, otherwise of its adapter) from `L1`; if that is unknown, or equals the system's, the device is centred on the
 whole system. Poles are named `L1`, `L2`, `L3`, `N`, `PE`, top to bottom on a horizontal system, left to right on a
 vertical one. The chosen poles stay when the device slides, when the system moves, turns or changes its number of poles.

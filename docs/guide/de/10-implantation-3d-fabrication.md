@@ -97,8 +97,14 @@ ebenfalls. Rechtsklick auf das Betriebsmittel › **Sammelschienenadapter und Po
 und die **belegten Pole**. In 3D steht das Betriebsmittel vor den Schienen, um die Tiefe des Adapters angehoben.
 
 **Belegte Pole.** Wie der Adapter in Pro Panel, der auf den Schienen sitzt, die er anschliesst, belegt ein Betriebsmittel
-aufeinanderfolgende Pole des Systems: ein 1-poliger Leitungsschutzschalter `L1`, ein 2-poliger `L2-L3`, ein 3-poliger
-`L1-L3`. Es wird quer auf ihnen zentriert, auf der Seite, in 3D, im PDF und im DXF. Vorgabe («Vorgabe» im Dialog): seine
+Pole des Systems: ein 1-poliger Leitungsschutzschalter `L1`, ein 2-poliger `L2-L3`, ein 3-poliger `L1-L3`. Die Pole
+müssen nicht aufeinanderfolgen: ein Leitungsschutzschalter Phase + Neutralleiter belegt `L1+N` auf einem System
+L1-L2-L3-N, ein anderer `L1+L3+N`. Ein zusammenhängender Bereich wird mit Bindestrich geschrieben (`L2-L3`), nicht
+aufeinanderfolgende Pole mit `+` (`L1+N`); bei der Eingabe lassen sich beide verbinden (`L1-L2+N`, umgeschrieben zu
+`L1+L2+N`). Ein doppelter Pol (`L1+L1`) oder einer ausserhalb des Systems wird abgewiesen. Das Betriebsmittel wird quer
+auf dem **Bereich** seiner Pole zentriert, vom ersten bis zum letzten (`L1+N`: zwischen L1 und N, wie sein Adapter, der
+diese Schienen überdeckt), auf der Seite, in 3D, im PDF und im DXF. Im Dialog ist das Feld der Pole frei und schlägt
+darunter die Bereiche und danach die nicht aufeinanderfolgenden Kombinationen des Systems vor; leer: Vorgabe. Vorgabe («Vorgabe» im Dialog): seine
 eigene Polzahl (Attribut `nb_poles` seines Artikels, sonst seines Adapters) ab `L1`; ist sie unbekannt oder gleich der
 des Systems, wird das Betriebsmittel auf dem ganzen System zentriert. Die Pole heissen `L1`, `L2`, `L3`, `N`, `PE`, von
 oben nach unten bei einem waagrechten, von links nach rechts bei einem senkrechten System. Die gewählten Pole bleiben,

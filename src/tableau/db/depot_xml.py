@@ -286,14 +286,14 @@ def _json(e: ET.Element, tag: str, defaut: Any = None) -> Any:
 
 
 def _poles_xml(e: ET.Element) -> dict[str, int | None]:
-    """Pôles du jeu de barres pris par un appareil placé (`poles="L2-L3"` ; absent : par défaut)."""
-    from tableau.db.depot_barres import lire_poles
+    """Pôles du jeu de barres pris par un appareil placé (`poles="L2-L3"`, `poles="L1+N"` ; absent : par défaut)."""
+    from tableau.db.depot_barres import lire_poles, masque_poles
 
     try:
         choix = lire_poles(e.get("poles"))
     except ErreurDepot as err:
         raise _Refus(err.args[0]) from None
-    return {"pole_debut": choix[0], "pole_nombre": choix[1]} if choix else {}
+    return {"poles_masque": masque_poles(choix)} if choix else {}
 
 
 def _degagements_xml(e: ET.Element) -> dict[str, float] | None:

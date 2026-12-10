@@ -75,7 +75,7 @@ montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'art
 dimensions des placements),
 jeux de barres (`type: jeu_barres` : `poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`, `article_support`,
 `courant`, à la pose et en `PATCH /objets_implantation/{id}` ; `adaptateur` et `poles` — pôles pris, `L1`, `L2-L3`,
-vide : par défaut — d'un appareil posé sur des barres, à la pose et en `PATCH /placements_implantation/{id}`) ; liaisons par barre de phase : `GET|POST /projets/{id}/barres_phase`,
+`L1+N` (non consécutifs), vide : par défaut — d'un appareil posé sur des barres, à la pose et en `PATCH /placements_implantation/{id}`) ; liaisons par barre de phase : `GET|POST /projets/{id}/barres_phase`,
 `PATCH|DELETE /barres_phase/{id}` ;
 `PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun),
 `portee` d'une zone interdite (`percage`, `placement` : zone verrouillée, `tout`), `legende` d'une plaque ou d'une porte
@@ -2835,8 +2835,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         d'accessoires des articles) ; `largeur`, `hauteur` : dimensions saisies d'un article qui n'en a pas (avant
         rotation, comme le dialogue des dimensions d'EPLAN). Une zone verrouillée refuse la pose (422). Réponse : `ids`,
         `propositions` (accessoires proposés, non posés). `rail` peut être un jeu de barres ; `adaptateur` : article de
-        l'adaptateur qui pose alors l'appareil sur les barres ; `poles` : pôles du jeu qu'il prend (`L1`, `L2-L3` ;
-        absent : le nombre de pôles de l'appareil depuis L1, sinon centré)."""
+        l'adaptateur qui pose alors l'appareil sur les barres ; `poles` : pôles du jeu qu'il prend (`L1`, `L2-L3`,
+        `L1+N` ; absent : le nombre de pôles de l'appareil depuis L1, sinon centré)."""
         pg = objet(s, Page, ident)
         if corps.get("fonction"):
             cible = objet(s, Fonction, str(corps["fonction"]))
@@ -4128,7 +4128,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             # adaptateur de jeu de barres de l'appareil posé sur des barres (clé d'article ; vide : aucun)
             dba.regler_adaptateur(s, o, corps["adaptateur"])
         if isinstance(o, PlacementImplantation) and "poles" in corps:
-            # pôles du jeu de barres pris par l'appareil (L1, L2-L3… ; vide : par défaut), il se recentre sur eux
+            # pôles du jeu de barres pris par l'appareil (L1, L2-L3, L1+N… ; vide : par défaut), il se recentre sur leur étendue
             dba.regler_poles(s, o, corps["poles"])
         if isinstance(o, ObjetImplantation) and any(k in corps for k in ("legende", "legende_x", "legende_y")):
             # légende d'armoire d'une plaque ou d'une porte : fenetre, page, vide (aucune) ; position de la légende de fenêtre

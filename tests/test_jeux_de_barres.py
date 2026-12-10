@@ -159,9 +159,9 @@ def test_poles_pris_par_un_appareil(scene, session):
     milieu = lambda q: q.y + q.hauteur / 2  # noqa: E731
     # Lecture des pôles saisis.
     assert [db.lire_poles(v) for v in ("L1", "l2-l3", "2-3", "L1,L2,L3", "3", "N", "L3-PE", "", None, "auto")] == [
-        (1, 1), (2, 2), (2, 2), (1, 3), (3, 1), (4, 1), (3, 3), None, None, None]
-    assert [db.texte_poles(*x) for x in ((1, 1), (2, 2), (1, 3), (4, 2))] == ["L1", "L2-L3", "L1-L3", "N-PE"]
-    for faux in ("L4", "L1,L3", "0", "6", "X"):
+        (1,), (2, 3), (2, 3), (1, 2, 3), (3,), (4,), (3, 4, 5), None, None, None]
+    assert [db.texte_poles(x) for x in ((1,), (2, 3), (1, 2, 3), (4, 5))] == ["L1", "L2-L3", "L1-L3", "N-PE"]
+    for faux in ("L4", "L3-L1", "0", "6", "X"):
         with pytest.raises(ErreurDepot, match="illisible"):
             db.lire_poles(faux)
     # Par défaut : le nombre de pôles de l'appareil depuis L1 (1P sur L1), centré si inconnu (-K1) ou égal au jeu (3P).
@@ -173,7 +173,7 @@ def test_poles_pris_par_un_appareil(scene, session):
     assert db.decrire_poles(k1) == {"poles_barres": None, "poles_pris": "L1-L3"}
     # Choisis : l'appareil se recentre sur eux ; il les garde quand il glisse, quand le jeu bouge ou change de pôles.
     db.regler_poles(session, q1, "L3")
-    assert (milieu(q1), q1.pole_debut, q1.pole_nombre) == (235, 3, 1)
+    assert (milieu(q1), q1.poles_masque) == (235, 0b100)
     db.regler_poles(session, k1, "L2-L3")
     assert milieu(k1) == 205 and db.decrire_poles(k1)["poles_barres"] == "L2-L3"
     deplacer(session, q1, 120, q1.y)  # glisse le long : reste sur L3
@@ -198,7 +198,7 @@ def test_poles_pris_par_un_appareil(scene, session):
     db.regler_poles(session, libre, "")  # rien à défaire : accepté
     # Retour au défaut.
     db.regler_poles(session, q1, "auto")
-    assert (q1.pole_debut, milieu(q1)) == (None, 115)
+    assert (q1.poles_masque, milieu(q1)) == (None, 115)
     # Contrôles : pôles au-delà du jeu (le jeu a rétréci), appareil qui prend moins de pôles qu'il n'en a.
     def poles_controle():
         return sorted(str(c.message) for c in controler_schema(session, p) if c.regle == "implantation.jeu_barres_poles")
@@ -255,10 +255,127 @@ def test_poles_3d_xml_macro(scene, session):
     r = copier_pages(session, p, [face], numero="41")
     nouveau = r.pages[0][1]
     poses = sorted(nouveau.placements_implantation, key=lambda q: q.x)
-    assert [(q.pole_debut, q.pole_nombre, q.rail.designation) for q in poses] == [(3, 1, "JB2"), (None, None, "JB2")]
+    assert [(q.poles_masque, q.rail.designation) for q in poses] == [(0b100, "JB2"), (None, "JB2")]
     assert poses[0].y - poses[0].rail.y == q1.y - jb.y
     with pytest.raises(Exception):  # noqa: B017  (refusé à l'import : pôles illisibles)
         importer_xml(session, xml.replace(b'poles="L3"', b'poles="L9"'), "FAUX")
+
+
+def test_poles_non_consecutifs(scene, session):
+    """Décision du 10/12 : un appareil peut prendre des pôles non consécutifs (disjoncteur phase + neutre L1+N, L1+L3+N).
+    Ils s'écrivent avec `+` (une plage consécutive garde `L2-L3`), se stockent en masque (un bit par pôle) ; l'appareil
+    se centre sur leur étendue, du premier au dernier, comme l'adaptateur qui couvre ces barres. Jeu de 4 pôles : axes
+    à 15 (L1), 75, 135 et 195 mm (N) du bord du jeu."""
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_implantation import lignes as lignes_implantation
+    from tableau.db.depot_pages import copier_pages
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.depot_xml import importer_xml
+    from tableau.db.instantane import instantane
+    from tableau.exports.xml_projet import exporter_xml
+    from tableau.schemas.rendu import rendre_page
+
+    p, face, jb = scene["projet"], scene["face"], scene["jb"]
+    ajouter_appareil(session, p, identifiant="-Q1", structure=S01, article="volta:MCB-C16-3P")
+    milieu = lambda q: q.y + q.hauteur / 2 - jb.y  # noqa: E731  (depuis le bord du jeu)
+    # Lecture et écriture : `+` pour les pôles non consécutifs, combinable avec une plage ; ordre de saisie libre.
+    assert [db.lire_poles(v) for v in ("L1+N", "n+l1", "L1-L2+N", "1+3+4", "L1;N", "L1+L2")] == [
+        (1, 4), (1, 4), (1, 2, 4), (1, 3, 4), (1, 4), (1, 2)]
+    assert [db.texte_poles(x) for x in ((1, 4), (1, 3, 4), (1, 2, 4), (1, 2), (1, 2, 3, 4), (1, 5))] == [
+        "L1+N", "L1+L3+N", "L1+L2+N", "L1-L2", "L1-N", "L1+PE"]
+    assert (db.masque_poles((1, 4)), db.numeros_poles(9), db.numeros_poles(None)) == (9, (1, 4), None)
+    for faux in ("L1+L1", "L1-L3+L2", "N+4"):  # pôle répété : refusé à la saisie
+        with pytest.raises(ErreurDepot, match="deux fois le même pôle"):
+            db.lire_poles(faux)
+    with pytest.raises(ErreurDepot, match="illisible"):
+        db.lire_poles("L1+")
+    # Sur un jeu de 3 pôles, N n'existe pas : refusé.
+    q1, = placer_appareil(session, face, _appareil(p, "-F1"), 60, None, rail=jb)
+    with pytest.raises(ErreurDepot, match="n'a que 3 pôles"):
+        db.regler_poles(session, q1, "L1+N")
+    db.regler_jeu_barres(session, jb, poles=4)
+    db.regler_poles(session, q1, "L1+N")
+    assert (q1.poles_masque, milieu(q1)) == (0b1001, 105)  # étendue L1 à N : centré entre 15 et 195
+    assert db.decrire_poles(q1) == {"poles_barres": "L1+N", "poles_pris": "L1+N"}
+    qq, = placer_appareil(session, face, _appareil(p, "-Q1"), 300, None, rail=jb)
+    db.regler_poles(session, qq, "L1+L3+N")
+    assert (qq.poles_masque, milieu(qq)) == (0b1101, 105)
+    deplacer(session, qq, 320, qq.y)  # glisse le long : garde ses pôles
+    assert (qq.x, milieu(qq), db.decrire_poles(qq)["poles_pris"]) == (320, 105, "L1+L3+N")
+
+    def poles_controle():
+        return sorted(str(c.message) for c in controler_schema(session, p) if c.regle == "implantation.jeu_barres_poles")
+
+    # Contrôle : un 3P sur L1+N prend moins de pôles qu'il n'en a ; le jeu rétréci laisse N hors du jeu.
+    assert poles_controle() == []
+    db.regler_poles(session, qq, "L1+N")
+    assert poles_controle() == ["-Q1 a 3 pôles mais ne prend que L1+N du jeu de barres JB1"]
+    db.regler_jeu_barres(session, jb, poles=3)
+    assert poles_controle() == ["-F1 prend les pôles L1+N : le jeu de barres JB1 n'a que 3 pôles",
+                                "-Q1 prend les pôles L1+N : le jeu de barres JB1 n'a que 3 pôles"]
+    db.regler_jeu_barres(session, jb, poles=4)
+    db.regler_poles(session, qq, "L1+L3+N")
+    assert poles_controle() == []
+    # Rendu (dialogue de l'éditeur) et rapport d'implantation.
+    svg = rendre_page(face, calculer_schema(session, p), editeur=True)
+    assert 'data-poles-pris="L1+N" data-poles-barres="L1+N" data-poles-jeu="4"' in svg
+    appareils, _objets = lignes_implantation(session, p, lambda _r: True, {}, "fr", "fr")
+    assert {a["appareil"]: a["poles_barres"] for a in appareils if a["rail"] == "JB1"} == {
+        "=A1+S01-F1": "L1+N", "=A1+S01-Q1": "L1+L3+N"}
+    # XML d'échange : aller-retour, et refus d'un pôle répété ; instantané ; copie de page.
+    xml = exporter_xml(session, p)
+    assert xml.count(b'poles="L1+N"') == 1 and xml.count(b'poles="L1+L3+N"') == 1
+    importer_xml(session, xml, "COPIE")
+    copie = projet_par_code(session, profil_par_code(session, "demo"), "COPIE")
+    assert exporter_xml(session, copie).replace(b'code="COPIE"', b'code="P1"', 1) == xml
+    with pytest.raises(Exception):  # noqa: B017
+        importer_xml(session, xml.replace(b'poles="L1+N"', b'poles="L1+L1"'), "FAUX")
+    lignes = instantane(session, p)["pages"]["=A1+S01/31"]["implantation"]
+    assert any("/pl L1+N" in x for x in lignes) and any("/pl L1+L3+N" in x for x in lignes)
+    nouveau = copier_pages(session, p, [face], numero="41").pages[0][1]
+    poses = sorted(nouveau.placements_implantation, key=lambda q: q.x)
+    assert [(q.poles_masque, q.y + q.hauteur / 2 - q.rail.y) for q in poses] == [(0b1001, 105), (0b1101, 105)]
+    # Retour au défaut : le 1P revient sur L1.
+    db.regler_poles(session, q1, "")
+    assert (q1.poles_masque, milieu(q1)) == (None, 15)
+
+
+def test_migration_des_poles_choisis(tmp_path):
+    """Révision 0084 : les plages choisies (`pole_debut`, `pole_nombre`) deviennent le masque des pôles ; la descente
+    rend la plage qui couvre un ensemble non consécutif (L1+N → L1-N)."""
+    from alembic import command
+    from sqlalchemy import text
+
+    from tableau.db.base import creer_moteur, fabrique_sessions, ouvrir_session
+    from tableau.db.migrer import config_alembic
+
+    from .conftest import migrer_modele
+
+    url = f"sqlite:///{tmp_path / 'migration.db'}"  # SQLite seul : descente et remontée sur une base à part
+    migrer_modele(url)
+    with ouvrir_session(fabrique_sessions(creer_moteur(url)), "test") as s:
+        sc = _scene(s)
+        db.regler_jeu_barres(s, sc["jb"], poles=4)
+        q1, = placer_appareil(s, sc["face"], _appareil(sc["projet"], "-F1"), 60, None, rail=sc["jb"])
+        q2, = placer_appareil(s, sc["face"], _appareil(sc["projet"], "-F2"), 200, None, rail=sc["jb"])
+        q3, = placer_appareil(s, sc["face"], _appareil(sc["projet"], "-F3"), 340, None, rail=sc["jb"])
+        db.regler_poles(s, q1, "L2-L3")
+        db.regler_poles(s, q2, "L1+N")
+        ids = [str(q.id).replace("-", "") for q in (q1, q2, q3)]
+        s.commit()
+
+    def lire(colonnes):
+        moteur = creer_moteur(url)
+        with moteur.begin() as cx:
+            lu = {str(r[0]).replace("-", ""): tuple(r[1:]) for r in cx.execute(
+                text(f"SELECT id, {colonnes} FROM placement_implantation"))}
+        moteur.dispose()
+        return [lu[i] for i in ids]
+
+    command.downgrade(config_alembic(url), "0083")
+    assert lire("pole_debut, pole_nombre") == [(2, 2), (1, 4), (None, None)]
+    command.upgrade(config_alembic(url), "0084")
+    assert lire("poles_masque") == [(0b110,), (0b1111,), (None,)]  # L2-L3 repris ; L1+N était devenu L1-N
 
 
 def test_pertes_des_barres_et_bilan_thermique(scene, session):
@@ -516,6 +633,16 @@ def test_api_et_annulation(fabrique, url_base):
     assert (placement()["poles_barres"], placement()["y"] + placement()["hauteur"] / 2) == (None, 115)
     assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L3-PE"}).status_code == 422
     assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L7"}).status_code == 422
+    # Pôles non consécutifs (jeu de 4 pôles) : L1+N centre le 1P entre L1 et N ; l'annulation le rend ; L1+L1 refusé.
+    assert c.patch(f"/objets_implantation/{jb}", json={"poles": 4}).status_code == 200
+    assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L1+N"}).status_code == 200
+    assert (placement()["poles_barres"], placement()["poles_pris"], placement()["y"] + placement()["hauteur"] / 2) == (
+        "L1+N", "L1+N", 175)  # le jeu a grandi des deux côtés : L1 à 85, N à 265
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert (placement()["poles_barres"], placement()["y"] + placement()["hauteur"] / 2) == (None, 85)
+    assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L1+L1"}).status_code == 422
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert (objet("JB1")["poles"], placement()["y"] + placement()["hauteur"] / 2) == (3, 115)
     r = c.post(f"/pages/{face}/implantation", json={"appareil": f2, "rail": "JB1", "x": 300, "poles": "L2-L3"})
     q2, = r.json()["ids"]
     f2_place = next(f["placements"][0] for a in c.get(f"/pages/{face}/implantation").json()["appareils"]
@@ -567,10 +694,14 @@ def test_cli(fabrique, url_base, capsys):
     assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1", "L2-L3"]) == 0
     assert capsys.readouterr().out.strip() == "-F1, pôles L2-L3"
     assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1", "L3-PE"]) == 1
+    assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1", "L1+N"]) == 0
+    assert capsys.readouterr().out.strip() == "-F1, pôles L1+N"
+    assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1", "N+L1+L1"]) == 1
+    assert "deux fois le même pôle" in capsys.readouterr().err
     assert main([*base, "implantation", "poles", "demo", "P1", "31", "--", "-F1"]) == 0
     assert capsys.readouterr().out.strip().endswith("-F1, pôles L1 (défaut)")
-    assert main([*base, "implantation", "placer", "demo", "P1", "31", "--rail", "JB1", "--poles", "L3", "--", "-F2"]) == 0
-    assert "pôles L3" in capsys.readouterr().out
+    assert main([*base, "implantation", "placer", "demo", "P1", "31", "--rail", "JB1", "--poles", "L2+N", "--", "-F2"]) == 0
+    assert "pôles L2+N" in capsys.readouterr().out
     assert main([*base, "--langue", "de", "implantation", "poles", "demo", "P1", "31", "--", "-F2", "PE"]) == 1
     assert main([*base, "implantation", "adaptateur", "demo", "P1", "31", "--", "-F1"]) == 0
     assert "sans adaptateur" in capsys.readouterr().out
