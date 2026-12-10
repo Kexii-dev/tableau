@@ -340,13 +340,15 @@ def poles_effectifs(q: PlacementImplantation, o: ObjetImplantation | None = None
 
 def axe_travers(o: ObjetImplantation, q: PlacementImplantation, article: Any = None) -> float:
     """Position en travers du jeu de barres (y d'un jeu horizontal, x d'un vertical) du centre de l'appareil : milieu
-    de l'étendue des pôles qu'il prend, du premier au dernier (son adaptateur couvre ces barres : L1+N se centre entre
-    L1 et N, comme L2-L3), milieu du jeu sans pôles."""
+    des pôles qu'il prend s'ils se suivent (`L2-L3`) ; sur son premier pôle s'ils ne se suivent pas (`L1+N` : aligné sur
+    L1, comme l'adaptateur réel, décision du 10/12) ; milieu du jeu sans pôles."""
     choix = poles_effectifs(q, o, article)
     if choix is None:
         return o.y + o.hauteur / 2 if o.horizontal else o.x + o.largeur / 2
     p = _props(o)
-    milieu = float(p["barre_hauteur"]) / 2 + ((choix[0] + choix[-1]) / 2 - 1) * float(p["entraxe"])
+    premier, dernier = min(choix), max(choix)
+    centre = (premier + dernier) / 2 if dernier - premier + 1 == len(choix) else premier
+    milieu = float(p["barre_hauteur"]) / 2 + (centre - 1) * float(p["entraxe"])
     return (o.y if o.horizontal else o.x) + milieu
 
 
@@ -364,7 +366,7 @@ def recentrer(q: Any, o: ObjetImplantation) -> None:
 
 def regler_poles(session: Session, q: PlacementImplantation, valeur: Any) -> None:
     """Pôles du jeu de barres pris par l'appareil posé dessus (`L2-L3`, `2-3`, `L1`, `L1+N` ; vide ou `auto` : par
-    défaut) ; l'appareil se recentre sur leur étendue. Refusé hors d'un jeu de barres, au-delà de ses pôles, ou écriture
+    défaut) ; l'appareil se recentre sur eux (`axe_travers`). Refusé hors d'un jeu de barres, au-delà de ses pôles, ou écriture
     invalide (pôle répété)."""
     verifier_implantation(q.page)
     choix = lire_poles(valeur)

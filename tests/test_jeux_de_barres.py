@@ -295,13 +295,13 @@ def test_poles_non_consecutifs(scene, session):
         db.regler_poles(session, q1, "L1+N")
     db.regler_jeu_barres(session, jb, poles=4)
     db.regler_poles(session, q1, "L1+N")
-    assert (q1.poles_masque, milieu(q1)) == (0b1001, 105)  # étendue L1 à N : centré entre 15 et 195
+    assert (q1.poles_masque, milieu(q1)) == (0b1001, 15)  # non consécutifs : aligné sur L1 (décision du 10/12)
     assert db.decrire_poles(q1) == {"poles_barres": "L1+N", "poles_pris": "L1+N"}
     qq, = placer_appareil(session, face, _appareil(p, "-Q1"), 300, None, rail=jb)
     db.regler_poles(session, qq, "L1+L3+N")
-    assert (qq.poles_masque, milieu(qq)) == (0b1101, 105)
+    assert (qq.poles_masque, milieu(qq)) == (0b1101, 15)
     deplacer(session, qq, 320, qq.y)  # glisse le long : garde ses pôles
-    assert (qq.x, milieu(qq), db.decrire_poles(qq)["poles_pris"]) == (320, 105, "L1+L3+N")
+    assert (qq.x, milieu(qq), db.decrire_poles(qq)["poles_pris"]) == (320, 15, "L1+L3+N")
 
     def poles_controle():
         return sorted(str(c.message) for c in controler_schema(session, p) if c.regle == "implantation.jeu_barres_poles")
@@ -334,7 +334,7 @@ def test_poles_non_consecutifs(scene, session):
     assert any("/pl L1+N" in x for x in lignes) and any("/pl L1+L3+N" in x for x in lignes)
     nouveau = copier_pages(session, p, [face], numero="41").pages[0][1]
     poses = sorted(nouveau.placements_implantation, key=lambda q: q.x)
-    assert [(q.poles_masque, q.y + q.hauteur / 2 - q.rail.y) for q in poses] == [(0b1001, 105), (0b1101, 105)]
+    assert [(q.poles_masque, q.y + q.hauteur / 2 - q.rail.y) for q in poses] == [(0b1001, 15), (0b1101, 15)]
     # Retour au défaut : le 1P revient sur L1.
     db.regler_poles(session, q1, "")
     assert (q1.poles_masque, milieu(q1)) == (None, 15)
@@ -633,11 +633,11 @@ def test_api_et_annulation(fabrique, url_base):
     assert (placement()["poles_barres"], placement()["y"] + placement()["hauteur"] / 2) == (None, 115)
     assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L3-PE"}).status_code == 422
     assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L7"}).status_code == 422
-    # Pôles non consécutifs (jeu de 4 pôles) : L1+N centre le 1P entre L1 et N ; l'annulation le rend ; L1+L1 refusé.
+    # Pôles non consécutifs (jeu de 4 pôles) : L1+N aligne le 1P sur L1 ; l'annulation le rend ; L1+L1 refusé.
     assert c.patch(f"/objets_implantation/{jb}", json={"poles": 4}).status_code == 200
     assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L1+N"}).status_code == 200
     assert (placement()["poles_barres"], placement()["poles_pris"], placement()["y"] + placement()["hauteur"] / 2) == (
-        "L1+N", "L1+N", 175)  # le jeu a grandi des deux côtés : L1 à 85, N à 265
+        "L1+N", "L1+N", 85)  # aligné sur L1 (85), pas entre L1 et N
     assert c.post(f"/projets/{projet}/annuler").status_code == 200
     assert (placement()["poles_barres"], placement()["y"] + placement()["hauteur"] / 2) == (None, 85)
     assert c.patch(f"/placements_implantation/{q1}", json={"poles": "L1+L1"}).status_code == 422

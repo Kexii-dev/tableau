@@ -95,8 +95,8 @@ du jeu : un disjoncteur 1P sur `L1`, un 2P sur `L2-L3`, un 3P sur `L1-L3`. Les p
 un disjoncteur phase + neutre prend `L1+N` sur un jeu L1-L2-L3-N, un autre `L1+L3+N`. Une plage consécutive s'écrit
 avec un tiret (`L2-L3`), des pôles non consécutifs avec `+` (`L1+N`) ; les deux se combinent à la saisie (`L1-L2+N`,
 réécrit `L1+L2+N`). Un pôle répété (`L1+L1`) ou au-delà du jeu est refusé. L'appareil se centre en travers sur
-l'**étendue** de ses pôles, du premier au dernier (`L1+N` : entre L1 et N, comme son adaptateur qui couvre ces
-barres), dans la page, en 3D, au PDF et au DXF. Dans le dialogue, le champ des pôles est libre et propose sous lui les
+ses pôles s'ils se suivent (`L2-L3` : entre L2 et L3) ; s'ils ne se suivent pas, il s'aligne sur le **premier**
+(`L1+N` : sur L1, comme l'adaptateur réel), dans la page, en 3D, au PDF et au DXF. Dans le dialogue, le champ des pôles est libre et propose sous lui les
 plages puis les ensembles non consécutifs du jeu ; vide : par défaut. Par défaut (« Par défaut » dans le dialogue), il prend son nombre de pôles
 (attribut `nb_poles` de son article, sinon de son adaptateur) à partir de `L1` ; s'il n'est pas connu, ou s'il égale
 celui du jeu, l'appareil est centré sur tout le jeu. Les pôles se nomment `L1`, `L2`, `L3`, `N`, `PE`, de haut en bas

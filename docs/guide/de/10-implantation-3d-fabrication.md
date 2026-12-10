@@ -102,8 +102,8 @@ müssen nicht aufeinanderfolgen: ein Leitungsschutzschalter Phase + Neutralleite
 L1-L2-L3-N, ein anderer `L1+L3+N`. Ein zusammenhängender Bereich wird mit Bindestrich geschrieben (`L2-L3`), nicht
 aufeinanderfolgende Pole mit `+` (`L1+N`); bei der Eingabe lassen sich beide verbinden (`L1-L2+N`, umgeschrieben zu
 `L1+L2+N`). Ein doppelter Pol (`L1+L1`) oder einer ausserhalb des Systems wird abgewiesen. Das Betriebsmittel wird quer
-auf dem **Bereich** seiner Pole zentriert, vom ersten bis zum letzten (`L1+N`: zwischen L1 und N, wie sein Adapter, der
-diese Schienen überdeckt), auf der Seite, in 3D, im PDF und im DXF. Im Dialog ist das Feld der Pole frei und schlägt
+auf seinen Polen zentriert, wenn sie aufeinanderfolgen (`L2-L3`: zwischen L2 und L3); sonst wird es auf den **ersten**
+ausgerichtet (`L1+N`: auf L1, wie der reale Adapter), auf der Seite, in 3D, im PDF und im DXF. Im Dialog ist das Feld der Pole frei und schlägt
 darunter die Bereiche und danach die nicht aufeinanderfolgenden Kombinationen des Systems vor; leer: Vorgabe. Vorgabe («Vorgabe» im Dialog): seine
 eigene Polzahl (Attribut `nb_poles` seines Artikels, sonst seines Adapters) ab `L1`; ist sie unbekannt oder gleich der
 des Systems, wird das Betriebsmittel auf dem ganzen System zentriert. Die Pole heissen `L1`, `L2`, `L3`, `N`, `PE`, von
