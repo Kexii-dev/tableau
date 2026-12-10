@@ -37,11 +37,12 @@ from tableau.schemas.geometrie import aligner
 FORMAT = "tableau/presse-papiers"
 VERSION = 1
 COPIABLES = ("placements", "boites_noires", "liaisons", "lignes_liaison", "interruptions", "definitions",
-             "definitions_liaison", "objets", "definitions_cable", "blindages", "objets_implantation", "placements_implantation")
+             "definitions_liaison", "objets", "definitions_cable", "blindages", "objets_implantation", "placements_implantation",
+             "objets_topologie")
 """Collections de la page que le presse-papiers emporte (celles d'une macro de fenêtre)."""
 AUTRES = ("bords_macro", "accessoires_implantation")
 CONTENUS = ("placements", "boites_noires", "liaisons", "lignes_liaison", "interruptions", "potentiels", "definitions_liaison",
-            "objets", "traits_cable", "blindages", "objets_implantation", "appareils_implantation")
+            "objets", "traits_cable", "blindages", "objets_implantation", "appareils_implantation", "objets_topologie")
 """Listes d'une variante de macro : les objets de l'extrait."""
 
 

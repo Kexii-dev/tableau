@@ -230,6 +230,10 @@ def transformer_variante(v: VarianteMacro, rotation: int = 0, miroir: bool = Fal
         x["x"], x["y"] = _r(x["x"], x["y"], r, m)
     for o in d["objets"]:
         _objet(o, r, m)
+    for o in d.get("objets_topologie") or []:  # réseau de topologie : positions et sommets
+        o["x"], o["y"] = _r(o["x"], o["y"], r, m)
+        if o.get("points"):
+            o["points"] = [list(_r(px, py, r, m)) for px, py in o["points"]]
     for t in [*d["traits_cable"], *d["blindages"]]:
         t["x1"], t["y1"] = _r(t["x1"], t["y1"], r, m)
         t["x2"], t["y2"] = _r(t["x2"], t["y2"], r, m)

@@ -72,11 +72,11 @@ SIGNETS = ("structure", "type", "plat")
 de page, ou à plat."""
 NOMS_TYPES_PAGE = {
     "fr": {"multipolaire": "Schéma multipolaire", "unifilaire": "Schéma unifilaire", "vue_ensemble": "Vue d'ensemble",
-           "graphique": "Graphique", "implantation": "Implantation", "garde": "Page de garde", "rapport": "Rapport"},
+           "graphique": "Graphique", "implantation": "Implantation", "topologie": "Topologie", "garde": "Page de garde", "rapport": "Rapport"},
     "de": {"multipolaire": "Schaltplan mehrpolig", "unifilaire": "Schaltplan einpolig", "vue_ensemble": "Übersicht",
-           "graphique": "Grafik", "implantation": "Montageaufbau", "garde": "Titelblatt / Deckblatt", "rapport": "Auswertung"},
+           "graphique": "Grafik", "implantation": "Montageaufbau", "topologie": "Topologie", "garde": "Titelblatt / Deckblatt", "rapport": "Auswertung"},
     "en": {"multipolaire": "Schematic multi-line", "unifilaire": "Schematic single-line", "vue_ensemble": "Overview",
-           "graphique": "Graphics", "implantation": "Panel layout", "garde": "Title page / cover sheet", "rapport": "Report"},
+           "graphique": "Graphics", "implantation": "Panel layout", "topologie": "Topology", "garde": "Title page / cover sheet", "rapport": "Report"},
 }
 """Noms des types de page dans les signets, dans la langue du projet (noms d'EPLAN en allemand et en anglais)."""
 _VIEWBOX = re.compile(r'viewBox="([-\d.\s]+)"')

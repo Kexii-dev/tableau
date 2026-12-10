@@ -96,6 +96,7 @@ from tableau.db.schemas import (
     LigneLiaison,
     ObjetGraphique,
     ObjetImplantation,
+    ObjetTopologie,
     Page,
     PlacementImplantation,
     PlacementSymbole,
@@ -390,6 +391,7 @@ def _contenu(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: fl
             cible = conducteur_par_designation(w, bl.conducteur) if bl.conducteur else w
             note(poser_blindage(session, page, cible, bl.x1 + dx, bl.y1 + dy, bl.x2 + dx, bl.y2 + dy, bl.raccord, bl.direction))
     n += _implantation(session, page, c, dx, dy, appareil, rapport, note, rotation)
+    n += _topologie(session, page, c, dx, dy, rapport, note)
     return (n + len(c.liaisons) + len(c.lignes_liaison) + len(c.interruptions) + len(c.potentiels) + len(c.definitions_liaison) + len(c.objets)
             + len(c.traits_cable) + len(c.blindages))
 
@@ -489,6 +491,63 @@ def _lier_fiches(session: Session, appareils: list[sb.AppareilMacro], par_id: Ma
                     raise ErreurDepot(msg("refus.macros.lier_fiches.6", identifiant=a.identifiant, port=lb.port, cable=lb.cable))
             relier_ports(session, pa, pb, cable)
     session.flush()
+
+
+def _topologie(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: float, rapport: RapportMacro | None,
+               note=lambda o: o) -> int:
+    """Réseau de topologie d'une macro : points et cibles d'abord, puis les chemins, accrochés par leur rang. Une
+    désignation prise dans le projet est renumérotée ; une structure inconnue ou qui a déjà son point de routage de
+    structure donne un point simple ; une cible dont l'appareil est absent du projet ou y a déjà sa cible devient un
+    point de routage (le réseau reste relié)."""
+    if not c.objets_topologie:
+        return 0
+    from tableau.db import depot_topologie as dt
+
+    projet = page.projet
+    existants = dt.objets_du_projet(session, projet)
+    pris = {o.designation for o in existants}
+    structures = {o.structure.texte for o in existants if o.structure is not None}
+    cibles = {o.appareil_id for o in existants if o.appareil_id}
+    poses: dict[int, Any] = {}
+
+    def designation(o) -> str | None:
+        return o.designation if o.designation and o.designation not in pris else None
+
+    def renumerote(o, x) -> None:
+        pris.add(x.designation)
+        if o.designation and x.designation != o.designation and rapport is not None:
+            rapport.renumerotations.append((o.designation, x.designation))
+
+    for k, o in enumerate(c.objets_topologie):
+        if o.type == "chemin":
+            continue
+        x = None
+        if o.type == "cible":
+            ap = next((a for a in projet.appareils if a.repere == o.appareil), None)
+            if ap is not None and ap.id not in cibles:
+                x = dt.ajouter_cible(session, page, ap, o.x + dx, o.y + dy)
+                cibles.add(ap.id)
+        if x is None:
+            structure = None
+            if o.type == "point" and o.structure and o.structure not in structures and any(s.texte == o.structure for s in projet.structures):
+                structure = o.structure
+                structures.add(structure)
+            x = dt.ajouter_point(session, page, o.x + dx, o.y + dy, designation(o) if o.type == "point" else None, structure,
+                                 o.longueur if o.type == "point" else None, couper=False)
+            renumerote(o if o.type == "point" else sb.ObjetTopologieMacro(type="point", x=0, y=0), x)
+        poses[k] = note(x)
+    for o in c.objets_topologie:
+        if o.type != "chemin":
+            continue
+        if any(b is not None and b not in poses for b in (o.depart, o.arrivee)):
+            raise ErreurDepot(msg("refus.macros.topologie"))
+        x = dt.ajouter_chemin(session, page, [[px + dx, py + dy] for px, py in o.points or []],
+                              poses.get(o.depart) if o.depart is not None else None,
+                              poses.get(o.arrivee) if o.arrivee is not None else None, designation(o), o.longueur, o.type_chemin,
+                              o.section, points_auto=False)
+        renumerote(o, x)
+        note(x)
+    return len(c.objets_topologie)
 
 
 def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: float, appareil,
@@ -943,7 +1002,7 @@ ETATS = ("a_jour", "perimee", "introuvable")
 
 _OBJETS = {c.__tablename__: c for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
                                         DefinitionLiaison, ObjetGraphique, DefinitionCable, Blindage, ObjetImplantation,
-                                        PlacementImplantation, AccessoireImplantation, BordMacro)}
+                                        PlacementImplantation, AccessoireImplantation, ObjetTopologie, BordMacro)}
 
 
 @dataclass
@@ -1739,7 +1798,8 @@ def objets_associes(session: Session, ins: InsertionMacro) -> list[tuple[str, st
 
 _ORDRE_OBJETS = [c.__tablename__ for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption,
                                            DefinitionPotentiel, DefinitionLiaison, ObjetGraphique, DefinitionCable, Blindage,
-                                           ObjetImplantation, PlacementImplantation, AccessoireImplantation, BordMacro)]
+                                           ObjetImplantation, PlacementImplantation, AccessoireImplantation, ObjetTopologie,
+                                           BordMacro)]
 """Ordre des objets d'une insertion, celui de la pose (les appareils placés après leur rail, le bord en dernier)."""
 _TOLERANCE = 0.6
 """Écart (mm) admis entre une représentation de la macro et celle du projet qu'elle retrouve."""
@@ -2094,6 +2154,7 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
         blindages = [d for d in page.blindages if pris(d, (d.x1, d.y1), (d.x2, d.y2))]
         objets_impl = [o for o in page.objets_implantation if pris(o, (o.x, o.y), (o.x + o.largeur, o.y + o.hauteur))]
         places_impl = [q for q in page.placements_implantation if pris(q, (q.x, q.y), (q.x + q.largeur, q.y + q.hauteur))]
+    objets_topo = [] if boite is not None else _topologie_macro([o for o in page.objets_topologie if pris(o, *o.sommets)], x0, y0)
     representees = {r.fonction_id for r in [*placements, *boites, *places_impl]} | set(representees_en_plus)
     appareils = sorted({r.fonction.appareil for r in [*placements, *boites, *traits, *blindages, *places_impl]}, key=lambda a: a.repere)
     doublons = {a.identifiant for a in appareils if sum(b.identifiant == a.identifiant for b in appareils) > 1}
@@ -2163,6 +2224,7 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
                    for d in sorted(blindages, key=lambda d: (d.y1, d.x1))],
         objets_implantation=[_objet_implantation(o, x0, y0, {a.identifiant for a in appareils})
                              for o in sorted(objets_impl, key=lambda o: (o.y, o.x))],
+        objets_topologie=objets_topo,
         appareils_implantation=[sb.AppareilImplantationMacro(
             appareil=q.fonction.appareil.identifiant, x=r(q.x, x0), y=r(q.y, y0), rotation=q.rotation or 0,
             designation=q.fonction.designation if len(fonctions_placables(q.fonction.appareil)) > 1 else None,
@@ -2186,7 +2248,7 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
         v = sb.VarianteMacro(code=variante, affectations=affectations,
                              pages=[sb.PageMacro(numero=1, type=page.type, nom=dict(page.nom), cartouche=page.cartouche,
                                                  structure=f"&{document}" if document else None,
-                                                 echelle=page.echelle if page.type == "implantation" else None,
+                                                 echelle=page.echelle if page.type in ("implantation", "topologie") else None,
                                                  vue=page.vue if page.type == "implantation" else None,
                                                  formulaire=page.formulaire if page.type == "garde" else None, **champs)])
     code = code or f"page-{page.numero}".replace(".", "-")
@@ -2225,6 +2287,25 @@ def _objet_macro(o: ObjetGraphique, x0: float, y0: float) -> sb.ObjetMacro:
                          epaisseur=o.epaisseur, style=o.style, ferme=o.ferme, lien=o.lien, taille_texte=o.taille_texte,
                          angle=o.angle, rempli=o.rempli, alignement=o.alignement, fleches=o.fleches,
                          ilots=[[(r(px, x0), r(py, y0)) for px, py in c] for c in o.ilots] if o.ilots else None)
+
+
+def _topologie_macro(objets: list, x0: float, y0: float) -> list[sb.ObjetTopologieMacro]:
+    """Objets du réseau de topologie pris dans une macro : points et cibles d'abord (les chemins les visent par leur
+    rang) ; un chemin dont un bout n'est pas pris le garde libre."""
+    ordre = {"point": 0, "cible": 1, "chemin": 2}
+    objets = sorted(objets, key=lambda o: (ordre[o.type], o.y, o.x, o.designation))
+    rang = {o.id: k for k, o in enumerate(objets)}
+    sortie = []
+    for o in objets:
+        pr = o.proprietes or {}
+        sortie.append(sb.ObjetTopologieMacro(
+            type=o.type, designation=o.designation or None, x=round(o.x - x0, 4), y=round(o.y - y0, 4),
+            points=[(round(px - x0, 4), round(py - y0, 4)) for px, py in o.points or []] if o.type == "chemin" else None,
+            depart=rang.get(o.depart_id), arrivee=rang.get(o.arrivee_id),
+            structure=o.structure.texte if o.structure is not None else None,
+            appareil=o.appareil.repere if o.appareil is not None else None, longueur=o.longueur,
+            type_chemin=pr.get("type_chemin") or None, section=pr.get("section")))
+    return sortie
 
 
 def _objet_implantation(o, x0: float, y0: float, identifiants: set[str] = frozenset()) -> sb.ObjetImplantationMacro:
@@ -2401,7 +2482,7 @@ def modifier_bord_macro(session: Session, bord: BordMacro, *, nom: str | None = 
 
 OBJETS_BORD = {c.__tablename__: c for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
                                             DefinitionLiaison, ObjetGraphique, DefinitionCable, Blindage, ObjetImplantation,
-                                            PlacementImplantation)}
+                                            PlacementImplantation, ObjetTopologie)}
 """Objets qu'on peut affecter à la main à un bord de macro (ceux qu'une macro emporte)."""
 
 MODES_AFFECTATION = ("ajouter", "retirer", "remplacer")
@@ -2424,7 +2505,8 @@ def _objets_zone(page: Page, x1: float, y1: float, x2: float, y2: float) -> list
             + [d for d in page.definitions_cable if dedans(d.x1, d.y1) and dedans(d.x2, d.y2)]
             + [d for d in page.blindages if dedans(d.x1, d.y1) and dedans(d.x2, d.y2)]
             + [o for o in page.objets_implantation if dedans(o.x, o.y) and dedans(o.x + o.largeur, o.y + o.hauteur)]
-            + [q for q in page.placements_implantation if dedans(q.x, q.y) and dedans(q.x + q.largeur, q.y + q.hauteur)])
+            + [q for q in page.placements_implantation if dedans(q.x, q.y) and dedans(q.x + q.largeur, q.y + q.hauteur)]
+            + [o for o in page.objets_topologie if all(dedans(px, py) for px, py in o.sommets)])
 
 
 def objets_affectes(session: Session, bord: BordMacro) -> list:

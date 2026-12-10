@@ -313,6 +313,15 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
     for o in page.objets_implantation:
         objets.append(("objet-implantation", o, dict(type=o.type, designation=o.designation, x=o.x, y=o.y, largeur=o.largeur,
                                                      hauteur=o.hauteur, article=o.article.cle if o.article else None)))
+    # Réseau de topologie : points et cibles d'abord, les chemins les visent (`depart`, `arrivee`).
+    ordre = {"point": 0, "cible": 1, "chemin": 2}
+    for o in sorted(page.objets_topologie, key=lambda o: (ordre[o.type], o.designation, o.x, o.y)):
+        objets.append(("objet-topologie", o, dict(
+            type=o.type, designation=o.designation or None, x=o.x, y=o.y, longueur=o.longueur,
+            structure=o.structure.texte if o.structure is not None else None,
+            appareil=ids.de_uuid(o.appareil_id) if o.appareil_id else None,
+            depart=ids.de_uuid(o.depart_id) if o.depart_id else None,
+            arrivee=ids.de_uuid(o.arrivee_id) if o.arrivee_id else None)))
 
     return objets
 
@@ -375,6 +384,10 @@ def _pages(racine: ET.Element, session: Session, projet: Projet, ids: _Ids, rapp
                         _sous(ilot, "sommet", x=float(px), y=float(py))
             elif balise in ("objet-implantation", "accessoire-implantation"):
                 _dict(eo, "proprietes", "propriete", "nom", o.proprietes)
+            elif balise == "objet-topologie":
+                _dict(eo, "proprietes", "propriete", "nom", o.proprietes)
+                for px, py in o.points or []:  # sommets d'un chemin de routage
+                    _sous(eo, "sommet", x=float(px), y=float(py))
             elif balise == "placement-implantation":  # dégagements de montage propres au placement (sinon l'article)
                 _json(eo, "degagements", o.degagements)
             elif balise == "bord-macro":

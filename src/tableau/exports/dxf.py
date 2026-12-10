@@ -59,7 +59,7 @@ VERSION_DXF = "R2000"
 
 CALQUES = {
     "CADRE": 7, "CARTOUCHE": 7, "SYMBOLES": 7, "LIAISONS": 7, "CABLES": 7, "TEXTES": 7, "DESSIN": 7,
-    "IMPLANTATION": 7, "RAPPORT": 7, "GARDE": 7, "REVISION": 1,
+    "IMPLANTATION": 7, "TOPOLOGIE": 7, "RAPPORT": 7, "GARDE": 7, "REVISION": 1,
 }
 """Calques du fichier et leur couleur (index AutoCAD : 7 noir sur fond clair, blanc sur fond sombre ; 1 rouge)."""
 
@@ -78,8 +78,9 @@ _CALQUE_TYPE = {
     "liaison": "LIAISONS", "ligne_liaison": "LIAISONS", "pont": "LIAISONS", "definition": "LIAISONS", "definition_liaison": "LIAISONS", "interruption": "LIAISONS",
     "definition_cable": "CABLES", "blindage": "CABLES", "objet": "DESSIN", "nuage": "REVISION", "rapport": "RAPPORT", "garde": "GARDE",
     "objet_implantation": "IMPLANTATION", "accessoire_implantation": "IMPLANTATION", "implantation": "IMPLANTATION",
+    "objet_topologie": "TOPOLOGIE",
 }
-_CALQUE_CLASSE = {"impl": "IMPLANTATION", "rapport": "RAPPORT", "garde": "GARDE", "nuage": "REVISION",
+_CALQUE_CLASSE = {"impl": "IMPLANTATION", "topo": "TOPOLOGIE", "rapport": "RAPPORT", "garde": "GARDE", "nuage": "REVISION",
                   "cart": "CARTOUCHE", "fil": "LIAISONS", "noeud": "LIAISONS", "cible-noeud": "LIAISONS"}
 _CALQUES_TEXTES = ("SYMBOLES", "LIAISONS", "CABLES")
 """Calques dont les textes (calculés) vont sur `TEXTES`."""

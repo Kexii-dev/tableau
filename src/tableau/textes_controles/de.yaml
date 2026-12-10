@@ -3327,3 +3327,7 @@ topologie.chemin.point: "Routingpunkt {designation} mit keiner Routingstrecke ve
 topologie.routage_perime: "Topologie-Routing veraltet: Netz oder Schaltplan haben sich geändert, erneut routen"
 topologie.non_routable.sans_bout: "{quoi} in der Topologie nicht routbar: {manque} hat weder Ziel noch Struktur-Routingpunkt"
 topologie.non_routable.sans_chemin: "{quoi} in der Topologie nicht routbar: keine Strecke von {de} nach {vers}"
+refus.xml.topologie_double: "{nom}: Topologieobjekt {designation} im Projekt doppelt"
+annulation.type.objet_topologie: "Topologieobjekt"
+refus.macros.topologie: "Makro: ein Routingweg verweist auf einen Punkt, der im Makro fehlt"
+refus.topologie.type: "Topologieobjekt: Typ point, chemin oder cible erwartet, erhalten {valeur!r}"

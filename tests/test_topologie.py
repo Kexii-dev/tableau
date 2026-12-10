@@ -7,6 +7,7 @@ et taux de remplissage ; contrôles, API, ligne de commande, échange XML, insta
 from __future__ import annotations
 
 import math
+import re
 
 import pytest
 
@@ -250,3 +251,140 @@ def test_longueur_composee_armoire_et_reseau(pr, session):  # noqa: F811
     assert w1.proprietes["longueur"] == round(longueur_m(x["longueur"]) + 7, 3)
     router(session, pr["face"])
     assert w1.proprietes["longueur"] == round(longueur_m(x["longueur"]) + 7, 3)
+
+
+
+
+# --- échange XML, instantané, copie, rendu ----------------------------------------------------------------------------
+
+
+def _reseau(session, projet):
+    return sorted((o.type, dt.nom(o), o.structure.texte if o.structure else None, o.longueur,
+                   dt.nom(o.depart) if o.depart else None, dt.nom(o.arrivee) if o.arrivee else None,
+                   [list(pt) for pt in o.points or []], dict(o.proprietes or {}))
+                  for o in dt.objets_du_projet(session, projet))
+
+
+def test_xml_instantane_et_copie_de_page(scene, session):
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_pages import copier_pages
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.depot_schemas import pages
+    from tableau.db.depot_xml import fusionner_xml, importer_xml
+    from tableau.db.instantane import comparer, instantane
+    from tableau.exports.xml_projet import exporter_xml
+
+    p, topo = scene["projet"], scene["topo"]
+    dt.modifier(session, scene["cr1"], longueur=30, type_chemin="goulotte", section=2000)
+    xml = exporter_xml(session, p)
+    assert xml.count(b"<objet-topologie ") == 5 and b'structure="+S01"' in xml and exporter_xml(session, p) == xml
+    r = importer_xml(session, xml, "COPIE")
+    assert r["ecrit"] and r["comptes"]["objet-topologie"] == 5
+    copie = projet_par_code(session, profil_par_code(session, "demo"), "COPIE")
+    assert _reseau(session, copie) == _reseau(session, p)
+    assert next(pg for pg in pages(session, copie) if pg.type == "topologie").echelle == 100
+    assert exporter_xml(session, copie).replace(b'code="COPIE"', b'code="P1"', 1) == xml
+    # Instantané de révision : le réseau y est ; un point déplacé est un écart de la page.
+    avant = instantane(session, p)
+    assert avant["pages"]["=A1/90"]["objets_topologie"][0] == "chemin/CR1@50,50 350,50/30 m/section 2000.0/type_chemin goulotte"
+    assert instantane(session, copie)["pages"] == avant["pages"]
+    dt.deplacer(session, scene["pr2"], 360, 50)
+    ecart = comparer(avant, instantane(session, p))
+    assert "=A1/90" in str(ecart) and "=A1+S01/1" not in str(ecart.get("pages", ""))
+    # Fusion dans le projet d'origine (pages ajoutées) : désignations renumérotées, structure et cible déjà prises.
+    r = fusionner_xml(session, p, xml, pages_existantes="ajouter")
+    assert r["ecrit"]
+    noms = sorted(dt.nom(o) for o in dt.objets_du_projet(session, p))
+    assert noms == ["=A1+FELD-B1", "CR1", "CR2", "CR3", "CR4", "PR1", "PR2", "PR3", "PR4"]
+    assert sum(1 for o in dt.objets_du_projet(session, p) if o.structure is not None) == 1
+    # Copie de page : le réseau suit, la cible (un seul bout par appareil) devient un point de routage.
+    copier_pages(session, p, [topo], numero="95")
+    nouvelle = next(pg for pg in pages(session, p) if pg.numero == "95")
+    assert sorted(o.type for o in nouvelle.objets_topologie) == ["chemin", "chemin", "point", "point", "point"]
+    assert all(c.depart is not None and c.arrivee is not None for c in nouvelle.objets_topologie if c.type == "chemin")
+    assert nouvelle.echelle == 100
+
+
+def test_xml_refus(scene, session):
+    from tableau.db.depot_xml import importer_xml
+    from tableau.exports.xml_projet import exporter_xml
+
+    xml = exporter_xml(session, scene["projet"]).decode()
+    with pytest.raises(ErreurDepot, match="en double"):
+        importer_xml(session, xml.replace('designation="CR2"', 'designation="CR1"'), "C2")
+    sans, n = re.subn(r'<sommet x="350(\.0)?" y="250(\.0)?" ?/>', "", xml, count=1)
+    assert n == 1
+    with pytest.raises(ErreurDepot, match="deux sommets"):
+        importer_xml(session, sans, "C3")
+
+
+def test_rendu(scene, session):
+    from tableau.db.depot_schemas import calculer_schema
+    from tableau.schemas.rendu import rendre_page
+
+    p, topo = scene["projet"], scene["topo"]
+    dt.modifier(session, scene["cr1"], longueur=30, type_chemin="goulotte")
+    sc = calculer_schema(session, p)
+    svg = rendre_page(topo, sc, editeur=True)
+    assert svg.count('data-type="objet_topologie"') == 5
+    assert (f'data-id="{scene["cr1"].id}" data-objet="chemin" data-x="50" data-y="50" data-designation="CR1" '
+            'data-points="50,50 350,50"') in svg
+    assert ">CR1 30 m goulotte<" in svg and ">CR2 20 m<" in svg and ">+S01<" in svg and ">=A1+FELD-B1<" in svg
+    assert "topo-prise" in svg and 'class="topo-prise"' not in rendre_page(topo, sc)
+    assert ">1:100<" in svg  # échelle au cartouche
+
+
+# --- API -------------------------------------------------------------------------------------------------------------
+
+
+def test_api_topologie(fabrique, url_base):
+    from fastapi.testclient import TestClient
+
+    from tableau.api import creer_app
+    from tableau.db.base import ouvrir_session
+
+    with ouvrir_session(fabrique, "test") as s:
+        sc = _scene(s)
+        s.commit()
+        projet, b1 = str(sc["projet"].id), str(sc["b1"].id)
+    assert TestClient(creer_app(url_base)).post(f"/projets/{projet}/topologie/router").status_code == 403
+    c = TestClient(creer_app(url_base, acteur="DR", ecriture=True))
+    c.headers.update({"X-Tableau-Annulable": "1", "X-Tableau-Client": "onglet-1"})
+    page = c.post(f"/projets/{projet}/pages", json={"numero": "90", "structure": "=A1", "type": "topologie",
+                                                    "echelle": "1:50"}).json()["id"]
+    pg = next(x for x in c.get(f"/projets/{projet}/schema").json()["pages"] if x["id"] == page)
+    assert (pg["type"], pg["echelle"]) == ("topologie", "1:50")
+    assert c.post(f"/projets/{projet}/topologie/router").status_code == 422  # aucun réseau
+    url = f"/pages/{page}/objets_topologie"
+    pr1 = c.post(url, json={"type": "point", "x": 50, "y": 50, "structure": "+S01"}).json()
+    assert (pr1["designation"], pr1["structure"]) == ("PR1", "+S01")
+    cible = c.post(url, json={"type": "cible", "appareil": b1, "x": 250, "y": 50}).json()
+    assert cible["appareil"] == "=A1+FELD-B1"
+    assert c.post(url, json={"type": "cible", "appareil": "=A1+FELD-B1", "x": 10, "y": 10}).status_code == 422  # déjà placé
+    assert c.post(url, json={"type": "tube", "x": 1, "y": 1}).status_code == 422
+    cr1 = c.post(url, json={"type": "chemin", "points": [[50, 50], [250, 50]]}).json()
+    assert (cr1["designation"], cr1["de"], cr1["vers"], cr1["longueur_routage"]) == ("CR1", "PR1", "=A1+FELD-B1", 10)
+    r = c.post(f"/projets/{projet}/topologie/router").json()
+    assert r["etat"] == "a_jour" and r["routes"] == 5 and r["non_routes"] == 0
+    assert len(r["pages"][0]["objets"]) == 3 and r["pages"][0]["echelle"] == 50
+
+    def chemin():
+        return next(o for o in c.get(f"/projets/{projet}/topologie").json()["pages"][0]["objets"] if o["id"] == cr1["id"])
+
+    # Longueur saisie : le routage est périmé ; Ctrl+Z défait la saisie.
+    r = c.patch(f"/objets_topologie/{cr1['id']}", json={"longueur": 42, "type_chemin": "tube", "section": 500})
+    assert r.status_code == 200 and r.json()["longueur_routage"] == 42 and chemin()["type_chemin"] == "tube"
+    assert c.get(f"/projets/{projet}/topologie").json()["etat"] == "perime"
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert chemin()["longueur"] is None and chemin()["type_chemin"] is None
+    # Déplacer un point : les chemins suivent ; le rendu de l'éditeur porte les objets.
+    assert c.patch(f"/objets_topologie/{pr1['id']}", json={"x": 60, "y": 50}).status_code == 200
+    svg = c.get(f"/pages/{page}.svg", params={"editeur": True}).text
+    assert 'data-points="60,50 250,50"' in svg and svg.count('data-type="objet_topologie"') == 3
+    assert c.get(f"/projets/{projet}/pdf").status_code == 200
+    # Supprimer : une page non vide est refusée ; les chemins d'un point supprimé gardent un bout libre.
+    assert c.delete(f"/pages/{page}").status_code == 422
+    assert c.delete(f"/objets_topologie/{pr1['id']}").status_code == 200
+    assert chemin()["de"] is None
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert chemin()["de"] == "PR1" and len(c.get(f"/projets/{projet}/topologie").json()["pages"][0]["objets"]) == 3

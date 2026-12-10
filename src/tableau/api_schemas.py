@@ -90,6 +90,9 @@ des articles et découpes posées à la main, `forme` `ronde` ou `rectangulaire`
 `GET /pages/{id}/usinages.nc?machine=` (post-processeur du standard : G-code ISO 6983, gabarit de lignes, CSV, DXF),
 gabarit de perçage PDF 1:1 `GET /pages/{id}/usinages.pdf` (`?piece=`) ; confection des fils : machines de fils du
 standard `GET /projets/{id}/machines_fils`, fichier d'une machine `GET /projets/{id}/fils_machine?machine=` ;
+topologie entre armoires (module Topology d'EPLAN) : page de type `topologie` (échelle), réseau
+`POST /pages/{id}/objets_topologie` (`type` point, chemin, cible), `PATCH|DELETE /objets_topologie/{id}`, réseau et routage
+mémorisé `GET /projets/{id}/topologie`, commande Router `POST /projets/{id}/topologie/router` ;
 types de page : schéma unifilaire (`POST /pages/{id}/placements` avec `conducteurs`, `PATCH /placements/{id}`),
 page de garde (`POST /projets/{id}/pages` avec `type: garde` et `formulaire`) et dessin libre
 (`POST /pages/{id}/objets` : texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne ;
@@ -195,6 +198,7 @@ from tableau.db.schemas import (
     LigneLiaison,
     ObjetGraphique,
     ObjetImplantation,
+    ObjetTopologie,
     Page,
     PlacementImplantation,
     PlacementSymbole,
@@ -224,7 +228,7 @@ TYPES = {"placements": PlacementSymbole, "liaisons": SymboleLiaison, "lignes_lia
          "definitions_liaison": DefinitionLiaison, "objets": ObjetGraphique, "boites_noires": BoiteNoire,
          "points_appareil": PointAppareil, "definitions_cable": DefinitionCable, "blindages": Blindage, "pages": Page,
          "objets_implantation": ObjetImplantation, "placements_implantation": PlacementImplantation,
-         "accessoires_implantation": AccessoireImplantation, "bords_macro": BordMacro}
+         "accessoires_implantation": AccessoireImplantation, "bords_macro": BordMacro, "objets_topologie": ObjetTopologie}
 
 
 def _ecrit_profil(r) -> dict[str, Any]:
@@ -818,7 +822,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                            for r in sorted(p.structures, key=lambda r: (ASPECTS.index(r.aspect), r.ordre, r.code))],
             "pages": [{"id": str(x.id), "nom_complet": ds.nom_page(x), "numero": x.numero, "nom": _texte(x.nom, langue) if x.nom else "",
                        "type": x.type, "structure": texte_structure(x), "rang": sc.rang_page.get(x.id),
-                       "echelle": di.texte_echelle(x) if x.type == "implantation" else None,
+                       "echelle": di.texte_echelle(x) if x.type in ("implantation", "topologie") else None,
                        "vue": di.vue(x) if x.type == "implantation" else None, "formulaire": x.formulaire,
                        "cartouche": x.cartouche, "proprietes": x.proprietes or {},
                        "rapport": str(x.rapport_id) if x.rapport_id else None,
@@ -2517,6 +2521,55 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
         return scene(s, objet(s, Page, ident))
 
+    @app.post("/pages/{ident}/objets_topologie")
+    def nouvel_objet_topologie(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Objet du réseau de topologie d'une page de topologie (mm sur la page). Corps : `type` ; `point` (point de
+        routage) : `x`, `y`, facultatifs `designation`, `structure` (`+S01` : point de routage de structure, il
+        représente l'armoire), `longueur` (m) ; `cible` (appareil de terrain, bout de route) : `appareil` (id ou repère),
+        `x`, `y` ; `chemin` (chemin de routage) : `points` (`[[x, y], …]`, au moins deux), facultatifs `depart`,
+        `arrivee` (id ou désignation d'un point ou d'une cible ; sinon le point au bout, créé s'il manque),
+        `designation`, `longueur` (m ; sinon tracé × échelle), `type_chemin`, `section` (mm²). Réponse : l'objet."""
+        from tableau.db import depot_topologie as dt
+
+        pg = objet(s, Page, ident)
+        type_ = str(corps.get("type") or "")
+        if type_ == "point":
+            o = dt.ajouter_point(s, pg, nombre(corps, "x"), nombre(corps, "y"), corps.get("designation") or None,
+                                 corps.get("structure") or None, corps.get("longueur"))
+        elif type_ == "cible":
+            ref = str(corps.get("appareil") or "")
+            try:
+                ap = s.get(Appareil, uuid.UUID(ref))
+            except ValueError:
+                ap = None
+            o = dt.ajouter_cible(s, pg, ap if ap is not None else ref, nombre(corps, "x"), nombre(corps, "y"))
+        elif type_ == "chemin":
+            o = dt.ajouter_chemin(s, pg, corps.get("points"), corps.get("depart") or None, corps.get("arrivee") or None,
+                                  corps.get("designation") or None, corps.get("longueur"), corps.get("type_chemin") or None,
+                                  corps.get("section"))
+        else:
+            raise ErreurDepot(msg("refus.topologie.type", valeur=type_))
+        return dt.decrire(o)
+
+    @app.get("/projets/{ident}/topologie")
+    def topologie(ident: str, s: L) -> dict[str, Any]:
+        """Réseau de topologie du projet et son routage mémorisé (navigateur de topologie) : `etat` (absent, a_jour,
+        perime), `pages` (objets du réseau, longueurs, remplissage), `connexions`, `cables` (bouts, chemins, longueur,
+        statut `route`, `sans_bout`, `sans_chemin`), `appareils_libres`, `structures_libres`."""
+        from tableau.db import depot_topologie as dt
+
+        return dt.lire(s, objet(s, Projet, ident))
+
+    @app.post("/projets/{ident}/topologie/router")
+    def router_topologie(ident: str, s: E) -> dict[str, Any]:
+        """Commande Router de la topologie : chaque connexion et chaque câble entre deux bouts du réseau prend le plus
+        court trajet ; longueurs, chemins et remplissage mémorisés. Réponse : comme `GET /projets/{id}/topologie`."""
+        from tableau.db import depot_topologie as dt
+
+        p = objet(s, Projet, ident)
+        dt.router(s, p)
+        return dt.lire(s, p)
+
     @app.get("/pages/{ident}/routage")
     def routage(ident: str, s: L) -> dict[str, Any]:
         """Routage des fils mémorisé du lieu de montage de la page (Pro Panel, étape 2) : `etat` (absent, a_jour,
@@ -3965,6 +4018,18 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             ds.deplacer_ligne_liaison(s, o, *(nombre_facultatif(corps, k) for k in ("x1", "y1", "x2", "y2")),
                                       **({"points": corps["points"] or []} if "points" in corps else {}))
             return ok(o)
+        if isinstance(o, ObjetTopologie):
+            # désignation, longueur saisie (m ; vide : automatique), type et section d'un chemin, sommets (`points`),
+            # structure d'un point (vide : point simple), appareil d'une cible ; `x`, `y` : déplacement
+            from tableau.db import depot_topologie as dt
+
+            champs = {k: corps[k] for k in ("designation", "longueur", "type_chemin", "section", "structure", "points", "appareil")
+                      if k in corps}
+            if champs:
+                dt.modifier(s, o, **champs)
+            if "x" in corps or "y" in corps:
+                dt.deplacer(s, o, corps.get("x", o.x), corps.get("y", o.y))
+            return dt.decrire(o)
         if isinstance(o, ObjetImplantation) and ("forme" in corps or "points" in corps):  # avant la taille : une découpe ronde reste ronde
             di.regler_decoupe(s, o, corps["forme"] if "forme" in corps else di.INCHANGE,
                               corps["points"] if corps.get("points") else di.INCHANGE)
@@ -4089,7 +4154,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         elif isinstance(o, Page):
             if (o.placements or o.boites_noires or o.liaisons or o.lignes_liaison or o.interruptions or o.definitions or o.definitions_liaison or o.objets
                     or o.definitions_cable or o.blindages or o.objets_implantation or o.placements_implantation or o.accessoires_implantation
-                    or o.bords_macro):
+                    or o.bords_macro or o.objets_topologie):
                 raise ErreurDepot(msg("refus.api_schemas.effacer"))
             s.delete(o)
             s.flush()

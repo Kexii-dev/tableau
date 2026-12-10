@@ -897,6 +897,11 @@ class ObjetTopologie(Trace, Base):
     structure: Mapped[RepereStructure | None] = relationship()
     appareil: Mapped[Appareil | None] = relationship()
 
+    @property
+    def sommets(self) -> list[tuple[float, float]]:
+        """Sommets d'un chemin (ses points, du départ à l'arrivée) ; point ou cible : sa position."""
+        return [(float(px), float(py)) for px, py in self.points or []] or [(self.x, self.y)]
+
 
 class RoutageTopologie(Trace, Base):
     """Routage du réseau de topologie du projet (commande « Router » du module Topology d'EPLAN) : **résultat

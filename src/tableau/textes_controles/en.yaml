@@ -3327,3 +3327,7 @@ topologie.chemin.point: "routing point {designation} connected to no routing pat
 topologie.routage_perime: "topology routing out of date: the network or the schematic changed, route again"
 topologie.non_routable.sans_bout: "{quoi} cannot be routed in the topology: {manque} has neither a target nor a structure routing point"
 topologie.non_routable.sans_chemin: "{quoi} cannot be routed in the topology: no path from {de} to {vers}"
+refus.xml.topologie_double: "{nom}: topology object {designation} duplicated in the project"
+annulation.type.objet_topologie: "Topology object"
+refus.macros.topologie: "macro: a routing path refers to a point missing from the macro"
+refus.topologie.type: "topology object: type point, chemin or cible expected, got {valeur!r}"

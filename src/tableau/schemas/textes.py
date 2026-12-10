@@ -30,7 +30,7 @@ TYPES_PAGE = ("multipolaire", "unifilaire", "vue_ensemble")
 """Types de page vérifiés (les autres n'ont pas de schéma : rapport, garde, implantation)."""
 
 _NS = "{http://www.w3.org/2000/svg}"
-_IGNORES = {"cadre", "grille", "cart", "rapport", "garde", "impl", "implantation", "nuage", "trame", "bord-macro",
+_IGNORES = {"cadre", "grille", "cart", "rapport", "garde", "impl", "implantation", "topo", "nuage", "trame", "bord-macro",
             "insertion-macro", "bord-macro-nom", "zone", "port", "poignee"}
 """Classes dont le contenu n'est ni texte ni trait du schéma."""
 MARGE = 0.1

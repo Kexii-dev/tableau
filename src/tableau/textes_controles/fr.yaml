@@ -3328,3 +3328,7 @@ topologie.chemin.point: "point de routage {designation} relié à aucun chemin d
 topologie.routage_perime: "routage de la topologie périmé : le réseau ou le schéma ont changé, router à nouveau"
 topologie.non_routable.sans_bout: "{quoi} non routable dans la topologie : {manque} n'a ni cible ni point de routage de structure"
 topologie.non_routable.sans_chemin: "{quoi} non routable dans la topologie : aucun chemin de {de} à {vers}"
+refus.xml.topologie_double: "{nom} : objet de topologie {designation} en double dans le projet"
+annulation.type.objet_topologie: "Objet de topologie"
+refus.macros.topologie: "macro : un chemin de routage vise un point absent de la macro"
+refus.topologie.type: "objet de topologie : type point, chemin ou cible attendu, reçu {valeur!r}"
