@@ -99,6 +99,7 @@ option are in `--help`.
 | `bornier article`, `modifier` | bulk editing of terminals |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | swap internal / external, alignable accessories, switching jumper, potential type of a level |
 | `cable ajouter`, `regler`, `montrer` | create a cable, its settings, its conductors |
+| `topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router` | topology network between enclosures: routing points and paths, targets, Route command (`--etat`: without writing) |
 | `cable generer`, `supprimer-automatiques` | generate cables automatically, delete the generated cables |
 | `cable poser`, `blindage` | draw the cable definition and the shield on the page |
 | `cable affecter`, `echanger`, `changer-article`, `article` | assign the conductors, exchange them, change the part, assembled cable part |

@@ -199,6 +199,9 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
 
     implantation, objets_implantation = lignes_implantation(session, projet, garde, filtre, langue, defaut)
     thermique, dissipation = lignes_thermique(session, projet, filtre)
+    from tableau.db.depot_topologie import lignes as lignes_topologie
+
+    chemins_topologie, routes_topologie = lignes_topologie(session, projet, garde, sc)
     return {
         **_commun(projet, structure, None, options),
         "connexions": connexions, "extremites": extremites, "bornes": bornes, "rangee": rangee, "borniers": borniers, "appareils": appareils,
@@ -209,6 +212,7 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         "thermique": thermique, "dissipation": dissipation, "poids": lignes_poids(session, projet, filtre),
         "fils_routes": lignes_fils(session, projet, garde, langue, defaut, couleur, sc),
         "usinages": lignes_usinages(session, projet, filtre, langue),
+        "chemins_topologie": chemins_topologie, "routes_topologie": routes_topologie,
         "potentiels": [{"numero": p.numero, "nom": p.libelle, "tension": p.tension, "couleur": p.couleur,
                         "bornes": ", ".join(p.designations)} for p in sc.resultat.potentiels],
     }

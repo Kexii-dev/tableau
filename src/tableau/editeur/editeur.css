@@ -592,6 +592,10 @@ table.liste tbody tr { outline: none; }
 /* Navigateurs (câbles, fiches, potentiels) : même présentation que le panneau des appareils. */
 .navigateur > ul > li { margin: 6px 0; font-size: var(--t-s); }
 .navigateur .repere { font-weight: 600; cursor: pointer; }
+.navigateur .etat-topologie { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); margin: var(--e1) 0;
+  font-size: var(--t-s); color: var(--texte-2); }
+.navigateur .etat-topologie .perime { color: var(--avert); }
+.navigateur > h3 { margin: var(--e2) 0 var(--e1); font-size: var(--t-s); font-weight: 600; color: var(--texte-2); }
 .navigateur .lib { color: var(--texte-2); }
 .navigateur .fn { padding: 1px var(--e1) 1px var(--e3); color: var(--texte-2); }
 .navigateur .fn.pages { display: flex; gap: 6px; flex-wrap: wrap; }

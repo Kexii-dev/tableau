@@ -2067,6 +2067,128 @@ def cmd_implantation_chemin(session, args) -> int:
     return 0
 
 
+# --- topologie entre armoires (module Topology d'EPLAN) ---------------------------------------------------------------
+
+
+@_ecrire
+def cmd_topologie_point(session, args) -> int:
+    from tableau.db import depot_topologie as dt
+
+    _, pg = _page_implantation(session, args)
+    o = dt.ajouter_point(session, pg, args.x, args.y, args.designation, args.structure, args.longueur)
+    print(tr("cli.topologie.point", designation=o.designation, x=Nombre(o.x), y=Nombre(o.y))
+          + (tr("cli.topologie.represente", structure=o.structure.texte) if o.structure is not None else ""))
+    return 0
+
+
+@_ecrire
+def cmd_topologie_cible(session, args) -> int:
+    from tableau.db import depot_topologie as dt
+
+    _, pg = _page_implantation(session, args)
+    o = dt.ajouter_cible(session, pg, args.appareil, args.x, args.y)
+    print(tr("cli.topologie.cible", repere=dt.nom(o), x=Nombre(o.x), y=Nombre(o.y)))
+    return 0
+
+
+def _ligne_chemin(o) -> str:
+    from tableau.db import depot_topologie as dt
+
+    d = dt.decrire(o)
+    return (tr("cli.topologie.chemin", designation=o.designation, de=d["de"] or tr("cli.topologie.libre"),
+               vers=d["vers"] or tr("cli.topologie.libre"), longueur=Nombre(d["longueur_routage"]))
+            + (tr("cli.topologie.saisie") if o.longueur is not None else "")
+            + (f" [{d['type_chemin']}]" if d["type_chemin"] else "")
+            + (tr("cli.topologie.section", section=Nombre(d["section"])) if d["section"] else ""))
+
+
+@_ecrire
+def cmd_topologie_chemin(session, args) -> int:
+    from tableau.db import depot_topologie as dt
+
+    _, pg = _page_implantation(session, args)
+    o = dt.ajouter_chemin(session, pg, args.points, args.depart, args.arrivee, args.designation, args.longueur,
+                          args.type, args.section)
+    print(_ligne_chemin(o))
+    return 0
+
+
+@_ecrire
+def cmd_topologie_modifier(session, args) -> int:
+    from tableau.db import depot_topologie as dt
+
+    o = dt.objet_par_nom(session, _projet(session, args), args.nom)
+    champs = {k: getattr(args, a) for k, a in (("designation", "designation"), ("longueur", "longueur"), ("type_chemin", "type"),
+                                               ("section", "section"), ("structure", "structure"), ("points", "points"))
+              if getattr(args, a) is not None}
+    if champs:
+        dt.modifier(session, o, **champs)
+    if args.x is not None or args.y is not None:
+        dt.deplacer(session, o, o.x if args.x is None else args.x, o.y if args.y is None else args.y)
+    if o.type == "chemin":
+        print(_ligne_chemin(o))
+    else:
+        print(tr("cli.topologie.modifie", nom=dt.nom(o), x=Nombre(o.x), y=Nombre(o.y))
+              + (tr("cli.topologie.represente", structure=o.structure.texte) if o.structure is not None else "")
+              + (tr("cli.topologie.longueur_point", longueur=Nombre(o.longueur)) if o.longueur is not None else ""))
+    return 0
+
+
+@_ecrire
+def cmd_topologie_supprimer(session, args) -> int:
+    from tableau.db import depot_topologie as dt
+
+    o = dt.objet_par_nom(session, _projet(session, args), args.nom)
+    nom = dt.nom(o)
+    dt.supprimer(session, o)
+    print(tr("cli.topologie.supprime", nom=nom))
+    return 0
+
+
+def _statut_topologie(x) -> str:
+    if x["statut"] == "sans_bout":
+        return tr("cli.topologie.router.sans_bout", manque=x.get("manque") or "?")
+    if x["statut"] == "sans_chemin":
+        return tr("cli.topologie.router.sans_chemin", de=x["bout_de"], vers=x["bout_vers"])
+    return f"{x['longueur']} mm  {' '.join(x['chemin'])}" + (f"  [{x['types_chemin']}]" if x["types_chemin"] else "")
+
+
+@_ecrire
+def cmd_topologie_router(session, args) -> int:
+    """Commande Router de la topologie (ou, avec `--etat`, le réseau et le routage mémorisé sans rien écrire)."""
+    from tableau.cli import _afficher
+    from tableau.db import depot_topologie as dt
+
+    p = _projet(session, args)
+    if not args.etat:
+        dt.router(session, p)
+    r = dt.lire(session, p)
+    print(tr("cli.topologie.router.entete", etat=tr(f"cli.implantation.router.etat.{r['etat']}") if r["etat"] != "perime"
+             else tr("cli.topologie.router.perime"))
+          + (tr("cli.topologie.router.bilan", routes=r["routes"], non_routes=r["non_routes"], m=r["longueur_totale"] / 1000)
+             if r["etat"] != "absent" else ""))
+    for pg in r["pages"]:
+        print(tr("cli.topologie.router.page", page=pg["nom"], echelle=Nombre(pg["echelle"])))
+        for o in pg["objets"]:
+            if o["type"] == "chemin":
+                print("    " + o["designation"] + deux_points() + f"{o['de'] or '?'} → {o['vers'] or '?'}  {Nombre(o['longueur_routage'])} m"
+                      + (f"  [{o['type_chemin']}]" if o["type_chemin"] else ""))
+            else:
+                print("    " + o["nom"] + (f" ({o['structure']})" if o.get("structure") else ""))
+    for x in r["connexions"]:
+        print(f"  {x['de']} → {x['vers']}  " + _statut_topologie(x))
+    for x in r["cables"]:
+        print(tr("cli.topologie.router.cable", repere=x["repere"], n=x["conducteurs"]) + _statut_topologie(x)
+              + (f"  [{tr('cli.implantation.router.longueur.' + x['longueur_proposee'])}]" if x.get("longueur_proposee") else ""))
+    for x in r["remplissage"]:
+        if x["connexions"] or x["cables"]:
+            print(tr("cli.topologie.router.remplissage", designation=x["designation"], connexions=x["connexions"], cables=x["cables"],
+                     occupee=Nombre(x["section_occupee"]))
+                  + (tr("cli.topologie.router.taux", utile=Nombre(x["section"]), taux=Nombre(x["taux"])) if x["taux"] is not None else ""))
+    _afficher([*dt.controler_reseau(session, p), *dt.controler_routage(session, p)])
+    return 0
+
+
 def _router_ecrit(args) -> bool:
     """`implantation router --etat` ne fait que lire : ni `--acteur` ni droit d'écriture, rien n'est écrit."""
     return not args.etat
@@ -5587,6 +5709,58 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--calque", action="append", help="calque du DXF à importer (répétable) ; défaut : tous")
     x.add_argument("--simuler", action="store_true", help="rapport seulement, rien n'est écrit")
     x.set_defaults(fn=cmd_page_importer_dxf, ecrit=True, annulable="importer")
+
+    tp = s.add_parser("topologie", help="topologie entre armoires : points et chemins de routage, cibles, routage, longueurs"
+                      ).add_subparsers(dest="action", required=True)
+    x = tp.add_parser("point", help="poser un point de routage sur une page de topologie (mm sur la page)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("--designation")
+    x.add_argument("--structure", help="point de routage de structure : la structure représentée (+S01)")
+    x.add_argument("--longueur", help="longueur de routage du point (m)")
+    x.set_defaults(fn=cmd_topologie_point, ecrit=True)
+    x = tp.add_parser("cible", help="placer un appareil comme bout de route (appareil de terrain)")
+    for a in ("profil", "projet", "page", "appareil"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.set_defaults(fn=cmd_topologie_cible, ecrit=True)
+    x = tp.add_parser("chemin", help="dessiner un chemin de routage entre deux points ou cibles")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    x.add_argument("points", help="sommets « x,y; x,y; … » (mm sur la page) ; un bout sans point en reçoit un")
+    x.add_argument("--depart", help="point ou cible du départ (désignation ou repère), s'il n'est pas au premier sommet")
+    x.add_argument("--arrivee", help="point ou cible de l'arrivée, s'il n'est pas au dernier sommet")
+    x.add_argument("--designation")
+    x.add_argument("--longueur", help="longueur de routage saisie (m) ; défaut : tracé × échelle de la page")
+    x.add_argument("--type", help="type de chemin (tube, goulotte, chemin de câbles…)")
+    x.add_argument("--section", help="section utile (mm²), pour le taux de remplissage")
+    x.set_defaults(fn=cmd_topologie_chemin, ecrit=True)
+    x = tp.add_parser("modifier", help="modifier ou déplacer un point, un chemin ou une cible du réseau")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("nom", help="désignation (PR1, CR1) ou repère de l'appareil d'une cible")
+    x.add_argument("--designation")
+    x.add_argument("--longueur", help="longueur de routage saisie (m) ; vide : automatique")
+    x.add_argument("--type", help="chemin : type ; vide : aucun")
+    x.add_argument("--section", help="chemin : section utile (mm²) ; vide : aucune")
+    x.add_argument("--structure", help="point : structure représentée ; vide : point de routage simple")
+    x.add_argument("--points", help="chemin : nouveaux sommets « x,y; x,y; … »")
+    x.add_argument("--x", type=float)
+    x.add_argument("--y", type=float)
+    x.set_defaults(fn=cmd_topologie_modifier, ecrit=True)
+    x = tp.add_parser("supprimer", help="supprimer un point, un chemin ou une cible du réseau")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("nom", help="désignation (PR1, CR1) ou repère de l'appareil d'une cible")
+    x.set_defaults(fn=cmd_topologie_supprimer, ecrit=True)
+    x = tp.add_parser("router", help="router connexions et câbles dans le réseau par le plus court chemin : longueurs, remplissage")
+    for a in ("profil", "projet"):
+        x.add_argument(a)
+    x.add_argument("--etat", action="store_true", help="afficher le réseau et le routage mémorisé sans router (lecture)")
+    x.set_defaults(fn=cmd_topologie_router, ecrit=_router_ecrit)
 
     im = s.add_parser("implantation", help="implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
                       ).add_subparsers(dest="action", required=True)

@@ -138,6 +138,47 @@ conducteurs compris) pour relancer la génération autrement ; un câble dont on
 ses réglages devient manuel et reste. Tout s'annule d'un coup (<kbd>Ctrl+Z</kbd>). En ligne de commande :
 `tableau cable generer` et `tableau cable supprimer-automatiques`.
 
+## Topologie entre armoires
+
+Comme le module Topologie d'EPLAN, une **page de topologie** (type « topologie (plan de situation) », à l'échelle :
+1:100 à défaut) porte le **réseau** par où passent les câbles et les fils entre les armoires et le terrain. La longueur
+des câbles en sort toute seule.
+
+1. Créez la page (**+ Page**, type topologie). Un plan de fond s'importe en DXF (**Fichier › Importer › DXF dans la page…**).
+2. **Insertion › Topologie** (ou la barre d'outils de la page) :
+   - **Point de routage de structure** : cliquez l'endroit d'une armoire ou d'un lieu, puis choisissez la structure
+     (`+S01`). Il vaut pour tous les appareils de cette structure (le plus précis l'emporte : `+S01.R1` avant `+S01`) ;
+   - **Cible (appareil de terrain)** : cliquez l'endroit, puis donnez l'appareil ; ou glissez l'appareil depuis le
+     navigateur. La cible passe avant le point de structure de son lieu ;
+   - **Point de routage** : un nœud du réseau (croisement, coude) ; posé sur un chemin, il le coupe en deux ;
+   - **Chemin de routage de topologie** : cliquez ses sommets ; un clic sur un point ou une cible, un double-clic ou
+     <kbd>Entrée</kbd> le termine. Un bout laissé dans le vide reçoit un point de routage.
+3. Double-clic sur un objet (ou clic droit › **Propriétés de l'objet de topologie…**) : désignation (`PR1`, `CR1`…),
+   **longueur de routage** saisie en mètres (vide : longueur dessinée × échelle), **type de chemin** (tube, goulotte,
+   chemin de câbles…) et **section utile** du chemin (mm², pour le taux de remplissage).
+4. **Projet › Router la topologie** : chaque connexion du schéma dont les deux bouts tombent à deux endroits du réseau
+   prend le **plus court trajet**. Une cible reliée à aucun chemin reçoit un chemin généré (en tirets) vers le point de
+   routage le plus proche.
+
+**Longueurs.** La longueur d'une connexion est celle des chemins et des points traversés, plus la longueur
+supplémentaire du standard (`routage.longueur_supplementaire`) pour un fil hors câble. Un **câble** suit le trajet
+commun de ses conducteurs ; sa longueur proposée est : partie routée dans l'armoire de départ + réseau + partie routée
+dans l'armoire d'arrivée, arrondie au décimètre supérieur. Elle est écrite dans la longueur du câble, sauf si vous en
+avez saisi une à la main. La **longueur hors de l'armoire** saisie dans les réglages du câble reste possible : elle
+remplace alors celle du réseau.
+
+**Fenêtre › Navigateurs › Navigateur de topologie** montre l'état du routage (à jour, périmé : relancer Router), le
+réseau (bouts, longueur et remplissage de chaque chemin) et les câbles et connexions routés (chemins parcourus,
+longueur ; « sans bout dans le réseau » : il manque une cible ou un point de structure ; « aucun chemin entre les
+bouts »). Un clic va à l'objet sur la page. Les contrôles signalent un chemin dont un bout n'est relié à rien
+(`topologie.chemin`) et un routage périmé (`topologie.routage_perime`). Le taux de remplissage est affiché, pas
+contrôlé.
+
+Rapports : collections `chemins_topologie` et `routes_topologie`. Le réseau suit l'export et l'import XML, les macros,
+la copie de page et l'annulation ; le routage, lui, se recalcule (Router). Deux pages de topologie ne sont pas reliées
+entre elles. Ligne de commande : `tableau topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router`
+(`--etat` : voir sans écrire).
+
 ## Fiches (connecteurs)
 
 Une fiche est un appareil (`-X3`) dont les fonctions sont des **broches** : mâle, femelle, ou paire mâle-femelle

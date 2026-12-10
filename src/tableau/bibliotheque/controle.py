@@ -748,7 +748,7 @@ def verifier_macro(m: Macro, b: Bibliotheque, moteur: MoteurStandard | None = No
     for v in m.variantes:
         ov = f"{objet} variante {v.code}"
         direct = any((v.placements, v.boites_noires, v.liaisons, v.lignes_liaison, v.interruptions, v.potentiels, v.definitions_liaison, v.objets,
-                      v.traits_cable, v.blindages, v.objets_implantation, v.appareils_implantation))
+                      v.traits_cable, v.blindages, v.objets_implantation, v.appareils_implantation, v.objets_topologie))
         if m.type == "page" and v.cadre is not None:
             c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_page"), ov))
         if m.type in ("fenetre", "symbole") and v.pages:
@@ -757,7 +757,7 @@ def verifier_macro(m: Macro, b: Bibliotheque, moteur: MoteurStandard | None = No
             if len(v.placements) + len(v.boites_noires) != 1:
                 c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_symbole"), ov))
             if any((v.liaisons, v.lignes_liaison, v.interruptions, v.potentiels, v.definitions_liaison, v.traits_cable, v.blindages,
-                    v.objets_implantation, v.appareils_implantation)):
+                    v.objets_implantation, v.appareils_implantation, v.objets_topologie)):
                 c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_symbole_sa"), ov))
         if m.type == "page" and (not v.pages or direct):
             c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_page_decrit"), ov))

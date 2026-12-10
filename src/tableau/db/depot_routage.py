@@ -1513,13 +1513,27 @@ def longueur_m(mm: float) -> float:
     return math.ceil(round(mm / 100, 6)) / 10
 
 
-def longueur_proposee(c: dict[str, Any], parties: list[dict[str, Any]] | None = None) -> float:
+def longueur_proposee(c: dict[str, Any], parties: list[dict[str, Any]] | None = None, reseau: float | None = None) -> float:
     """Longueur proposée d'un câble routé (m) : sa longueur routée ; pour un câble vers le terrain, la longueur
     intérieure routée jusqu'à l'entrée dans l'armoire plus la longueur extérieure saisie ; pour un câble qui passe
     par plusieurs lieux de montage, la somme de ses `parties` intérieures routées (une par lieu) plus la longueur
-    extérieure, comme la longueur d'EPLAN est la somme des tronçons du parcours."""
+    extérieure, comme la longueur d'EPLAN est la somme des tronçons du parcours. `reseau` : longueur (mm) du câble
+    dans le réseau de topologie entre les armoires (`tableau.db.depot_topologie`), qui tient lieu de longueur
+    extérieure tant qu'aucune n'est saisie (saisie > réseau) ; le tout est alors arrondi au décimètre supérieur."""
     interieure = sum(x["longueur"] for x in parties) if parties else c["longueur"]
+    if reseau and not c.get("longueur_exterieure"):
+        return longueur_m(interieure + reseau)
     return round(longueur_m(interieure) + (c.get("longueur_exterieure") or 0), 3)
+
+
+def longueur_reseau(session: Session, projet: Projet, c: dict[str, Any]) -> float | None:
+    """Longueur (mm) d'un câble vers le terrain dans le réseau de topologie (routage mémorisé), None sans réseau. Un
+    câble tout entier dans le lieu de montage (sans entrée) ne sort pas de l'armoire : None."""
+    if not c.get("entree"):
+        return None
+    from tableau.db.depot_topologie import longueur_reseau_cable
+
+    return longueur_reseau_cable(session, projet, c["appareil"])
 
 
 def entrees_utilisees(c: dict[str, Any]) -> int:
@@ -1571,7 +1585,7 @@ def proposer_longueur(session: Session, c: dict[str, Any], lieu_id=None) -> str 
         parties, complet = parties_du_cable(session, ap.projet, c, lieu_id)
         if not complet:
             return "partiel"
-    proposee = longueur_proposee(c, parties)
+    proposee = longueur_proposee(c, parties, longueur_reseau(session, ap.projet, c))
     actuelle = lire_longueur(ap.proprietes.get("longueur"))
     if actuelle is not None and not ap.proprietes.get("longueur_routee"):
         return "saisie"
@@ -1902,7 +1916,7 @@ def _ecart_longueur(session: Session, projet: Projet, x: dict[str, Any], lieu_id
         parties, complet = parties_du_cable(session, projet, x, lieu_id)
         if not complet:
             return []
-    routee = longueur_proposee(x, parties)
+    routee = longueur_proposee(x, parties, longueur_reseau(session, projet, x))
     if abs(saisie - routee) < 0.1 - 1e-9:
         return []
     if saisie < routee:

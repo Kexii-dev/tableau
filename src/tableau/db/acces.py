@@ -578,6 +578,8 @@ def _options_vue(vue: VueLecture) -> list:
     for modele in (sc.BordMacro, sc.DefinitionLiaison, sc.DefinitionPotentiel, sc.Interruption, sc.LigneLiaison,
                    sc.ObjetImplantation, sc.SymboleLiaison, sc.Commentaire):
         critere(modele, _hors(modele.page_id, hp))
+    # Réseau de topologie : la cible d'un appareil caché l'est aussi.
+    critere(sc.ObjetTopologie, and_(_hors(sc.ObjetTopologie.page_id, hp), _hors(sc.ObjetTopologie.appareil_id, ha)))
     critere(sc.AccessoireImplantation, and_(_hors(sc.AccessoireImplantation.page_id, hp),
                                             _hors(sc.AccessoireImplantation.source_fonction_id, fonctions_cachees)))
     critere(sc.ObjetGraphique, and_(_hors(sc.ObjetGraphique.page_id, hp),
@@ -593,7 +595,7 @@ def _options_vue(vue: VueLecture) -> list:
                              _hors(LiaisonBus.cable_id, ha)))
     # Objets d'un projet lu en partie qui n'ont pas de page lisible, ou qui résument tout un lieu : cachés.
     critere(sc.InsertionMacro, sc.InsertionMacro.id.not_in(sorted(vue.insertions_cachees)))
-    for modele in (sc.RoutageLieu, sc.TraceRoutage):
+    for modele in (sc.RoutageLieu, sc.TraceRoutage, sc.RoutageTopologie):
         critere(modele, modele.projet_id.not_in(partiels))
     trv = Revision.__table__
     critere(RevisionPage, or_(RevisionPage.revision_id.not_in(select(trv.c.id).where(trv.c.projet_id.in_(partiels))),

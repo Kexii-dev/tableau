@@ -141,6 +141,47 @@ Linien und Adern), um die Erzeugung anders neu zu starten; ein Kabel, bei dem ma
 erzeugt» abwählt, wird manuell und bleibt. Alles wird in einem Schritt rückgängig gemacht (<kbd>Strg+Z</kbd>).
 Befehlszeile: `tableau cable generer` und `tableau cable supprimer-automatiques`.
 
+## Topologie zwischen Schränken {#topologie-entre-armoires}
+
+Wie das Modul Topologie von EPLAN trägt eine **Topologieseite** (Seitentyp «Topologie (Lageplan)», massstäblich:
+ohne Angabe 1:100) das **Netz**, durch das Kabel und Drähte zwischen den Schränken und dem Feld laufen. Die Kabellänge
+ergibt sich daraus von selbst.
+
+1. Legen Sie die Seite an (**+ Seite**, Typ Topologie). Ein Hintergrundplan wird als DXF importiert
+   (**Datei › Importieren › DXF in die Seite…**).
+2. **Einfügen › Topologie** (oder die Werkzeugleiste der Seite):
+   - **Strukturroutingpunkt**: klicken Sie den Ort eines Schranks oder Einbauorts und wählen Sie die Struktur (`+S01`).
+     Er gilt für alle Betriebsmittel dieser Struktur (der genaueste gewinnt: `+S01.R1` vor `+S01`);
+   - **Ziel (Feldgerät)**: klicken Sie den Ort und geben Sie das Betriebsmittel an; oder ziehen Sie es aus dem
+     Navigator. Das Ziel geht dem Strukturpunkt seines Ortes vor;
+   - **Routingpunkt**: ein Knoten des Netzes (Kreuzung, Knick); auf eine Strecke gesetzt, teilt er sie;
+   - **Topologie-Routingstrecke**: klicken Sie ihre Eckpunkte; ein Klick auf einen Punkt oder ein Ziel, ein Doppelklick
+     oder <kbd>Eingabe</kbd> beendet sie. Ein freies Ende erhält einen Routingpunkt.
+3. Doppelklick auf ein Objekt (oder Rechtsklick › **Eigenschaften des Topologieobjekts…**): Bezeichnung (`PR1`,
+   `CR1`…), eingegebene **Routinglänge** in Metern (leer: gezeichnete Länge × Massstab), **Streckentyp** (Rohr, Kanal,
+   Kabelpritsche…) und **Nutzquerschnitt** der Strecke (mm², für den Füllgrad).
+4. **Projekt › Topologie routen**: jede Verbindung des Schaltplans, deren beide Enden an zwei Stellen des Netzes
+   liegen, nimmt den **kürzesten Weg**. Ein Ziel ohne Strecke erhält eine generierte Strecke (gestrichelt) zum nächsten
+   Routingpunkt.
+
+**Längen.** Die Länge einer Verbindung ist die der durchlaufenen Strecken und Punkte, dazu die Zusatzlänge des
+Standards (`routage.longueur_supplementaire`) für einen Draht ausserhalb eines Kabels. Ein **Kabel** folgt dem
+gemeinsamen Weg seiner Adern; seine vorgeschlagene Länge ist: im Abgangsschrank gerouteter Teil + Netz + im
+Ankunftsschrank gerouteter Teil, auf den nächsten Dezimeter aufgerundet. Sie wird in die Kabellänge geschrieben,
+ausser Sie haben eine von Hand eingegeben. Die in den Kabeleinstellungen eingegebene **Länge ausserhalb des Schranks**
+bleibt möglich: sie ersetzt dann die des Netzes.
+
+**Fenster › Navigatoren › Topologie-Navigator** zeigt den Stand des Routings (aktuell, veraltet: erneut routen), das
+Netz (Enden, Länge und Füllgrad jeder Strecke) und die gerouteten Kabel und Verbindungen (durchlaufene Strecken, Länge;
+«kein Ende im Netz»: es fehlt ein Ziel oder ein Strukturpunkt; «kein Weg zwischen den Enden»). Ein Klick springt zum
+Objekt auf der Seite. Die Prüfungen melden eine Strecke mit einem unverbundenen Ende (`topologie.chemin`) und ein
+veraltetes Routing (`topologie.routage_perime`). Der Füllgrad wird angezeigt, nicht geprüft.
+
+Auswertungen: Sammlungen `chemins_topologie` und `routes_topologie`. Das Netz folgt dem XML-Export und -Import, den
+Makros, der Seitenkopie und dem Rückgängig; das Routing wird neu berechnet (Routen). Zwei Topologieseiten sind nicht
+miteinander verbunden. Befehlszeile: `tableau topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router`
+(`--etat`: ansehen, ohne zu schreiben).
+
 ## Stecker (Steckverbinder) {#fiches-connecteurs}
 
 Ein Stecker ist ein Betriebsmittel (`-X3`), dessen Funktionen **Pins** sind: Stift, Buchse oder durchgehendes Paar

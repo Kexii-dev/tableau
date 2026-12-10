@@ -365,6 +365,13 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("implantation.non_routable", "implantation", A, "connexion non routable", "Verbindung nicht routbar", "connection cannot be routed"),
     _r("implantation.remplissage", "implantation", A, "goulotte trop remplie", "Kabelkanal überfüllt", "wire duct overfilled"),
     _r("implantation.routage_perime", "implantation", I, "routage des fils périmé", "Drahtrouting veraltet", "wire routing out of date"),
+    # Topologie entre armoires (module Topology d'EPLAN) : réseau de chemins de routage et son routage mémorisé
+    _r("topologie.chemin", "cable", A, "chemin ou point de routage de la topologie relié à rien",
+       "Routingstrecke oder Routingpunkt der Topologie ohne Verbindung", "topology routing path or point connected to nothing"),
+    _r("topologie.non_routable", "cable", A, "connexion ou câble non routable dans la topologie",
+       "Verbindung oder Kabel in der Topologie nicht routbar", "connection or cable cannot be routed in the topology"),
+    _r("topologie.routage_perime", "cable", I, "routage de la topologie périmé", "Topologie-Routing veraltet",
+       "topology routing out of date"),
     # Pro Panel, étape 3 (usinages des pièces : plaque, porte, parois)
     _r("implantation.usinage_hors_piece", "implantation", A, "usinage hors de sa pièce", "Bearbeitung ausserhalb des Bauteils", "machining outside its part"),
     _r("implantation.usinage_chevauchement", "implantation", A, "usinages qui se chevauchent", "Bearbeitungen überschneiden sich", "overlapping machinings"),

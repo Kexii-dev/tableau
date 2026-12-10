@@ -135,6 +135,45 @@ included) to run the generation again differently; a cable whose "Automatically 
 settings becomes manual and stays. Everything is undone in one step (<kbd>Ctrl+Z</kbd>). Command line:
 `tableau cable generer` and `tableau cable supprimer-automatiques`.
 
+## Topology between enclosures {#topologie-entre-armoires}
+
+Like the EPLAN Topology module, a **topology page** (page type "topology (site plan)", to scale: 1:100 by default)
+carries the **network** through which cables and wires run between the enclosures and the field. Cable lengths follow
+from it.
+
+1. Create the page (**+ Page**, type topology). A background plan can be imported as DXF (**File › Import › DXF into the page…**).
+2. **Insert › Topology** (or the toolbar of the page):
+   - **Structure routing point**: click the place of an enclosure or location, then choose the structure (`+S01`). It
+     stands for all the devices of that structure (the most specific wins: `+S01.R1` before `+S01`);
+   - **Target (field device)**: click the place, then give the device; or drag the device from the navigator. The
+     target comes before the structure point of its location;
+   - **Routing point**: a node of the network (crossing, bend); placed on a path, it splits it;
+   - **Topology routing path**: click its vertices; a click on a point or a target, a double-click or <kbd>Enter</kbd>
+     ends it. An end left free gets a routing point.
+3. Double-click an object (or right-click › **Topology object properties…**): designation (`PR1`, `CR1`…), entered
+   **routing length** in metres (empty: drawn length × scale), **path type** (conduit, duct, cable tray…) and **usable
+   cross-section** of the path (mm², for the fill rate).
+4. **Project › Route the topology**: every connection of the schematic whose two ends fall at two places of the
+   network takes the **shortest route**. A target attached to no path gets a generated path (dashed) to the nearest
+   routing point.
+
+**Lengths.** The length of a connection is that of the paths and points it runs through, plus the additional length of
+the standard (`routage.longueur_supplementaire`) for a wire outside a cable. A **cable** follows the common route of
+its conductors; its proposed length is: part routed in the departure enclosure + network + part routed in the arrival
+enclosure, rounded up to the decimetre. It is written to the cable length unless you entered one by hand. The **length
+outside the enclosure** entered in the cable settings remains possible: it then replaces that of the network.
+
+**Window › Navigators › Topology navigator** shows the state of the routing (up to date, out of date: route again),
+the network (ends, length and fill of each path) and the routed cables and connections (paths run through, length;
+"no end in the network": a target or a structure point is missing; "no path between the ends"). A click goes to the
+object on the page. The checks report a path with an unattached end (`topologie.chemin`) and an out-of-date routing
+(`topologie.routage_perime`). The fill rate is displayed, not checked.
+
+Reports: collections `chemins_topologie` and `routes_topologie`. The network follows XML export and import, macros,
+page copy and undo; the routing itself is recomputed (Route). Two topology pages are not linked to each other. Command
+line: `tableau topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router` (`--etat`: look without
+writing).
+
 ## Plugs (connectors) {#fiches-connecteurs}
 
 A plug is a device (`-X3`) whose functions are **pins**: male, female, or a feed-through male-female

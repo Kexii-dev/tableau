@@ -135,6 +135,10 @@ def _zones(page) -> list[str]:
               q.x, q.y, q.x + q.largeur, q.y + q.hauteur, reel=True)
     for a in page.accessoires_implantation:
         poser(f"accessoire_implantation|{a.designation}", a.x, a.y, a.x + a.largeur, a.y + a.hauteur, reel=True)
+    for o in page.objets_topologie:  # réseau de topologie, en mm sur la page
+        xs, ys = [x for x, _ in o.sommets], [y for _, y in o.sommets]
+        nom = o.designation or (o.appareil.repere if o.appareil is not None else "")
+        poser(f"objet_topologie|{nom}", min(xs) - 2, min(ys) - 2, max(xs) + 2, max(ys) + 2)
     return sorted(zones)
 
 
@@ -183,6 +187,14 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 + (f"/{a.article.cle}" if a.article else "")
                 + (f"<{a.source.designation if a.source_objet else a.source.repere}" if a.source is not None else "")
                 for a in p.accessoires_implantation)
+        if p.objets_topologie:  # réseau de topologie ; absent des instantanés antérieurs : pas de faux écart
+            page["objets_topologie"] = sorted(
+                f"{o.type}/{o.designation or (o.appareil.repere if o.appareil is not None else '')}@"
+                + (" ".join(f"{px:g},{py:g}" for px, py in o.sommets))
+                + (f"/{o.structure.texte}" if o.structure is not None else "")
+                + (f"/{o.longueur:g} m" if o.longueur is not None else "")
+                + "".join(f"/{k} {v}" for k, v in sorted((o.proprietes or {}).items()) if v not in (None, "", False))
+                for o in p.objets_topologie)
         if p.formulaire:  # page de garde ; absente des instantanés antérieurs : pas de faux écart
             page["formulaire"] = p.formulaire
         if p.objets:  # dessin libre

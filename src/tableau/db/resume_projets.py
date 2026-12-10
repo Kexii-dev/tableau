@@ -25,6 +25,7 @@ from tableau.db.schemas import (
     LigneLiaison,
     ObjetGraphique,
     ObjetImplantation,
+    ObjetTopologie,
     Page,
     PlacementImplantation,
     PlacementSymbole,
@@ -32,7 +33,7 @@ from tableau.db.schemas import (
 )
 
 OBJETS_DE_PAGE = (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
-                  DefinitionLiaison, DefinitionCable, ObjetGraphique, ObjetImplantation, PlacementImplantation)
+                  DefinitionLiaison, DefinitionCable, ObjetGraphique, ObjetImplantation, PlacementImplantation, ObjetTopologie)
 """Objets posés sur une page dont la modification compte comme une modification du projet."""
 
 TYPES_SANS_APERCU = ("garde", "implantation")

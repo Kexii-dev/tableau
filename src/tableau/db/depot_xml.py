@@ -600,6 +600,13 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                              structure=x.get("structure"), numero=_requis(x, "numero"), ordre=_int(x.get("ordre"), "ordre"),
                              genere_le=_date(x.get("genere-le"), "genere-le")))
     existantes = list(imp.session.scalars(select(Page).where(Page.projet_id == projet.id))) if imp.fusion else []
+    # Réseau de topologie déjà dans le projet (fusion) : désignations, structures et appareils pris.
+    topologie: dict[str, set] = {"designations": set(), "structures": set(), "appareils": set()}
+    for page in existantes:
+        for ot in page.objets_topologie:
+            topologie["designations"].add(ot.designation)
+            topologie["structures"].add(ot.structure_id)
+            topologie["appareils"].add(ot.appareil_id)
     noms: set[str] = {nom_page(x) for x in existantes}
     par_nom = {nom_page(x): x for x in existantes}  # fusion qui écrase : pages du projet que le fichier remplace
     ordre0 = max((x.ordre or 0 for x in existantes), default=0) + 1 if imp.fusion else 0
@@ -773,8 +780,75 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                                     source_fonction=imp.ref(x.get("source-fonction"), Fonction, f"<{x.tag}> source-fonction",
                                                                             obligatoire=False),
                                                     proprietes=_dict(x, "proprietes", "nom")))
+            elif t == "objet-topologie":
+                _objet_topologie(imp, x, p, nom, topologie)
             elif t not in ("nom", "proprietes", "contenu"):
                 raise _Refus(msg("refus.xml.element", nom=nom, balise=t))
+
+
+def _objet_topologie(imp: _Import, x: ET.Element, page, nom: str, pris: dict[str, set]) -> None:
+    """Objet du réseau de topologie d'une page (point de routage, cible, chemin). Fusion : une désignation déjà prise
+    est renumérotée, une structure qui a déjà son point de routage de structure donne un point simple, un appareil
+    qui a déjà sa cible n'en reçoit pas une seconde (les chemins qui la visaient gardent un bout libre)."""
+    from tableau.db.depot_topologie import PREFIXES
+    from tableau.db.schemas import TYPES_OBJET_TOPOLOGIE, ObjetTopologie
+
+    type_ = _parmi(_requis(x, "type"), TYPES_OBJET_TOPOLOGIE, f"<{x.tag}> type")
+    designation = x.get("designation") or ""
+    if type_ != "cible":
+        if not designation:
+            raise _Refus(msg("refus.xml.attribut", balise=x.tag, attribut="designation"))
+        if designation in pris["designations"]:
+            if not imp.fusion:
+                raise _Refus(msg("refus.xml.topologie_double", nom=nom, designation=designation))
+            k = 1
+            while f"{PREFIXES[type_]}{k}" in pris["designations"]:
+                k += 1
+            designation = f"{PREFIXES[type_]}{k}"
+        pris["designations"].add(designation)
+    structure = None
+    if x.get("structure") and type_ == "point":
+        valeurs = lire_structure(x.get("structure"))
+        if len(valeurs) != 1:
+            raise _Refus(msg("refus.xml.aspect_admis", texte=x.get("structure"), aspect=""))
+        (aspect, code), = valeurs.items()
+        structure = imp.structures.get((aspect, code))
+        if structure is None:
+            raise _Refus(msg("refus.xml.structure_non_declaree", structure=f"{aspect}{code}"))
+        if structure.id in pris["structures"]:
+            if not imp.fusion:
+                raise _Refus(msg("refus.xml.topologie_double", nom=nom, designation=structure.texte))
+            structure = None
+        else:
+            pris["structures"].add(structure.id)
+    appareil = None
+    if type_ == "cible":
+        appareil = imp.ref(x.get("appareil"), Appareil, f"<{x.tag}> appareil")
+        if appareil.id in pris["appareils"]:
+            if not imp.fusion:
+                raise _Refus(msg("refus.xml.topologie_double", nom=nom, designation=appareil.identifiant))
+            imp.sautes.add(x.get("id"))
+            return
+        pris["appareils"].add(appareil.id)
+    sommets = [[_float(s.get("x"), "sommet x", obligatoire=True), _float(s.get("y"), "sommet y", obligatoire=True)]
+               for s in x.findall("sommet")]
+    if type_ == "chemin" and len(sommets) < 2:
+        raise _Refus(msg("refus.topologie.points"))
+    longueur = _float(x.get("longueur"), f"{x.tag} longueur")
+    if longueur is not None and longueur < 0:
+        raise _Refus(msg("refus.topologie.longueur", valeur=x.get("longueur")))
+    bouts = {}
+    for k in ("depart", "arrivee"):
+        o = imp.ref(x.get(k), ObjetTopologie, f"<{x.tag}> {k}", obligatoire=False) if type_ == "chemin" else None
+        if o is not None and (o.page is not page or o.type == "chemin"):
+            raise _Refus(msg("refus.xml.reference.2", quoi=f"<{x.tag}> {k}", ident=x.get(k)))
+        bouts[k] = o
+    proprietes = _dict(x, "proprietes", "nom")
+    imp.poser(x, ObjetTopologie(page=page, type=type_, designation=designation,
+                                x=_float(x.get("x"), f"{x.tag} x", obligatoire=True),
+                                y=_float(x.get("y"), f"{x.tag} y", obligatoire=True),
+                                points=sommets if type_ == "chemin" else None, depart=bouts["depart"], arrivee=bouts["arrivee"],
+                                structure=structure, appareil=appareil, longueur=longueur, proprietes=proprietes))
 
 
 def _remettre(imp: _Import, v: Any) -> Any:

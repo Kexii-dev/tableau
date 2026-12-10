@@ -106,7 +106,7 @@ def test_statistiques_du_projet(session):
     session.flush()
     st = statistiques_projet(session, p)
     par_type = {x["type"]: x for x in st["types"]}
-    assert list(par_type) == ["multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation", "garde", "rapport"]
+    assert list(par_type) == ["multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation", "topologie", "garde", "rapport"]
     assert par_type["implantation"]["pages"] == 2 and par_type["implantation"]["modifie_le"]
     assert par_type["garde"] == {"type": "garde", "pages": 0, "modifie_le": None, "figees": 0}
     assert par_type["rapport"]["pages"] == len(generees) and par_type["rapport"]["figees"] == len(generees)

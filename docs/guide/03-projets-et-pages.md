@@ -102,6 +102,7 @@ l'arborescence (« Nouvelle page avant… », « Nouvelle page après… »). La
 | vue d'ensemble | vue d'ensemble d'un appareil, d'un automate |
 | graphique (dessin libre) | dessin sans valeur électrique |
 | implantation | armoire, plaque, rails, à l'échelle (voir [Implantation](10-implantation-3d-fabrication.md)) |
+| topologie (plan de situation) | réseau des chemins de câbles entre les armoires, à l'échelle (voir [Topologie](06-bornes-cables-fiches.md#topologie-entre-armoires)) |
 | page de garde | la page de titre, d'après un formulaire du profil |
 
 Une page d'implantation demande en plus son **échelle** (1:5 par exemple) et sa **vue** (face, porte, côté gauche,

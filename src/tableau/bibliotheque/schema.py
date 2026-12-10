@@ -1126,6 +1126,32 @@ class ObjetImplantationMacro(Modele):
     """Armoire : réglages de conception thermique propres (`installation`, `t_ext`, `t_int_max`, `simultaneite`)."""
 
 
+class ObjetTopologieMacro(Modele):
+    """Objet d'un réseau de topologie (page de topologie, mm sur la page) : point de routage, chemin de routage, cible."""
+
+    type: Literal["point", "chemin", "cible"]
+    designation: str | None = None
+    """Désignation dans la macro (`PR1`, `CR1`) ; à l'insertion, une désignation prise dans le projet est renumérotée."""
+    x: float
+    y: float
+    points: list[tuple[float, float]] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Chemin : ses sommets, du départ à l'arrivée."""
+    depart: int | None = Field(default=None, ge=0, exclude_if=lambda v: v is None)
+    arrivee: int | None = Field(default=None, ge=0, exclude_if=lambda v: v is None)
+    """Chemin : rang (depuis 0) dans `objets_topologie` du point ou de la cible où il commence et où il finit."""
+    structure: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Point de routage de structure : la structure représentée (`+S01`), si le projet d'arrivée l'a et qu'elle n'y a
+    pas déjà son point ; sinon un point de routage simple."""
+    appareil: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Cible : repère complet de l'appareil représenté ; absent du projet d'arrivée, ou déjà représenté par une cible :
+    la cible devient un point de routage."""
+    longueur: float | None = Field(default=None, ge=0, exclude_if=lambda v: v is None)
+    """Longueur de routage saisie (m)."""
+    type_chemin: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    section: float | None = Field(default=None, gt=0, exclude_if=lambda v: v is None)
+    """Chemin : type (tube, goulotte, chemin de câbles) et section utile (mm²)."""
+
+
 class AppareilImplantationMacro(Modele):
     """Appareil placé en implantation (coin haut gauche, mm réels), accroché au rail `rail` de la macro."""
 
@@ -1162,6 +1188,8 @@ class ContenuMacro(Modele):
     """Page d'implantation : armoire, plaque, rails et goulottes (coordonnées en mm réels)."""
     appareils_implantation: list[AppareilImplantationMacro] = []
     """Page d'implantation : appareils placés (coordonnées en mm réels)."""
+    objets_topologie: list[ObjetTopologieMacro] = Field(default=[], exclude_if=lambda v: not v)
+    """Page de topologie : points de routage, chemins de routage et cibles du réseau."""
 
 
 class PageMacro(ContenuMacro):
@@ -1195,7 +1223,7 @@ class VarianteMacro(ContenuMacro):
 
     code: str = Field(default="A", pattern=r"^[A-P]$")
     nom: Textes = {}
-    representation: Literal["multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation"] | None = Field(
+    representation: Literal["multipolaire", "unifilaire", "vue_ensemble", "graphique", "implantation", "topologie"] | None = Field(
         default=None, exclude_if=lambda v: v is None)
     """Type de page de la représentation (EPLAN : une macro porte des variantes par type de représentation, par exemple
     la représentation multipolaire et l'implantation du même ensemble) ; vide : toute page de schéma. Insérer une

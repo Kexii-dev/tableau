@@ -106,6 +106,7 @@ Baum («Neue Seite davor…», «Neue Seite danach…»). Das Fenster fragt nach
 | Übersicht | Übersichtsdarstellung eines Betriebsmittels, einer SPS |
 | Grafik (freies Zeichnen) | Zeichnung ohne elektrische Bedeutung |
 | Montageaufbau | Schaltschrank, Montageplatte, Tragschienen, massstäblich (siehe [Aufbau](10-implantation-3d-fabrication.md)) |
+| Topologie (Lageplan) | Netz der Kabelwege zwischen den Schränken, massstäblich (siehe [Topologie](06-bornes-cables-fiches.md#topologie-entre-armoires)) |
 | Deckblatt | die Titelseite, nach einem Formular des Profils |
 
 Eine Montageaufbau-Seite verlangt zusätzlich ihren **Massstab** (zum Beispiel 1:5) und ihre **Ansicht** (vorne, Tür,

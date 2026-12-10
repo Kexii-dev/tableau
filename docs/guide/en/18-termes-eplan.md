@@ -63,6 +63,7 @@ in English, then the tableau term and where to find it.
 | Brücke, Reserveklemme | Jumper, Spare terminal | jumper, spare terminal |
 | Klemmleiste bearbeiten | Edit terminal strip | terminal strip window |
 | Kabel, Kabeldefinition, Ader, Schirm | Cable, Cable definition, Conductor, Shield | cable, cable definition, conductor, shield |
+| Topologie, Routingstrecke, Routingpunkt, Routen | Topology, Routing path, Routing point, Route | topology page, routing path, routing point, **Project › Route the topology** |
 | Kabel bearbeiten | Edit cable | cable panel; "Change part" |
 | Stecker, Stift, Buchse | Plug, Pin, Socket | plug, male pin, female pin |
 

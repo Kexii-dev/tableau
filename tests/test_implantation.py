@@ -96,7 +96,7 @@ def test_page_d_implantation_et_echelle(scene, session):
     assert page.echelle == 10 and page.cotes
     regler_page(session, page, "")  # 1:1, comme EPLAN par défaut
     assert page.echelle is None and texte_echelle(page) == "1:1"
-    with pytest.raises(ErreurDepot, match="seule une page d'implantation a une échelle"):
+    with pytest.raises(ErreurDepot, match="seule une page d'implantation ou de topologie a une échelle"):
         creer_page(session, p, "1", "Schéma", S01, echelle="1:5")
     schema = creer_page(session, p, "1", "Schéma", S01)
     with pytest.raises(ErreurDepot, match="pas une page d'implantation"):

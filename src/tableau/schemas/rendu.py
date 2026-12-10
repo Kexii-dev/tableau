@@ -148,6 +148,15 @@ STYLE = """
 .impl text.cote-txt{fill:#00488c}
 .impl .legende-armoire{pointer-events:none}
 .impl text.legende-entete{font-weight:bold}
+.topo text{font:2.5px sans-serif;fill:#7a1f1f}
+.topo .topo-chemin{fill:none;stroke:#7a1f1f;stroke-width:.6;stroke-linecap:round;stroke-linejoin:round}
+.topo .topo-chemin.genere{stroke:#c8641e;stroke-dasharray:2 1.2;stroke-width:.4}
+.topo .topo-prise{fill:none;stroke:transparent;stroke-width:3}
+.topo .topo-prise-point{fill:transparent;stroke:none}
+.topo .topo-point{fill:#7a1f1f;stroke:none}
+.topo .topo-structure{fill:#fff;stroke:#7a1f1f;stroke-width:.4}
+.topo .topo-cible{fill:#fff;stroke:#1f4e9c;stroke-width:.4}
+.topo text.topo-cible-txt{fill:#1f4e9c}
 .unifilaire{fill:none;stroke:#000;stroke-linecap:round}
 .unifilaire text{stroke:none;fill:#000}
 .conducteurs{font:2.5px sans-serif;fill:#000}
@@ -307,7 +316,7 @@ def valeurs_cartouche(page: Page, sc: SchemaCalcule) -> dict[str, str]:
         "page.numero": page.numero, "page.nom": dans_les_langues(page.nom, langue),
         "page.nom_complet": nom_page(page), "page.page_x_sur_n": f"{rang}/{total}", "page.nombre": str(total),
         "page.type": page.type, "structure.texte": texte_structure(page),
-        "page.echelle": _texte_echelle(page) if page.type == "implantation" else None,
+        "page.echelle": _texte_echelle(page) if page.type in ("implantation", "topologie") else None,
         "revision.indice": (derniere.indice or f"({derniere.base_indice or '-'})") if derniere else None,
         "revision.date": derniere.date_revision.isoformat() if derniere else None,
         "revision.historique": "; ".join(f"{r.indice} {r.description}" for r in revisions if r.indice) or None,
@@ -436,6 +445,10 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
     # Implantation : vue de face à l'échelle.
     if page.type == "implantation" or page.objets_implantation or page.placements_implantation:
         out.append(_implantation(page, c, editeur))
+
+    # Topologie : réseau de chemins de routage entre armoires et appareils de terrain.
+    if page.objets_topologie:
+        out.append(_topologie(page, editeur))
 
     # Liaisons (autoconnecting) et points de définition.
     potentiel_ligne = {}
@@ -1414,6 +1427,62 @@ def _barre_conducteurs(p: PlacementSymbole) -> str:
     return (f'<g class="unifilaire" data-conducteurs="{n:d}" stroke-width=".35">'
             f'<line x1="{cx - bx:g}" y1="{cy - by:g}" x2="{cx + bx:g}" y2="{cy + by:g}"/>'
             f'{_texte(tx, ty + 0.9, str(n), "conducteurs", "middle")}</g>')
+
+
+# --- topologie ---------------------------------------------------------------------------------------
+
+
+def _topologie(page: Page, editeur: bool) -> str:
+    """Réseau de topologie de la page (mm sur la page) dans un groupe `g.topo` : chemins de routage (trait, désignation
+    et longueur de routage en m ; un chemin généré en tirets), points de routage (disque ; point de routage de
+    structure : carré avec sa structure), cibles (losange avec le repère de l'appareil). Chaque objet :
+    `data-type="objet_topologie"`, `data-objet` (point, chemin, cible), `data-x`, `data-y`, chemin : `data-points`."""
+    from tableau.db.depot_topologie import longueur_routage, nom
+
+    ordre = {"chemin": 0, "point": 1, "cible": 2}
+    out = ['<g class="topo">']
+    for o in sorted(page.objets_topologie, key=lambda o: (ordre[o.type], o.designation, o.x, o.y)):
+        tete = (f'<g data-type="objet_topologie" data-id="{o.id}" data-objet="{o.type}" data-x="{o.x:g}" data-y="{o.y:g}"'
+                f' data-designation="{escape(nom(o))}"')
+        if o.type == "chemin":
+            pts = " ".join(f"{px:g},{py:g}" for px, py in o.sommets)
+            genere = bool((o.proprietes or {}).get("genere"))
+            (ax, ay), (bx, by) = _milieu(o.sommets)
+            mx, my = (ax + bx) / 2, (ay + by) / 2
+            vertical = abs(by - ay) > abs(bx - ax)
+            type_chemin = (o.proprietes or {}).get("type_chemin")
+            libelle = f"{o.designation} {round(longueur_routage(o), 2):g} m" + (f" {type_chemin}" if type_chemin else "")
+            out.append(f'{tete} data-points="{pts}"' + (' data-genere="1"' if genere else "") + ">"
+                       + (f'<polyline class="topo-prise" points="{pts}"/>' if editeur else "")
+                       + f'<polyline class="topo-chemin{" genere" if genere else ""}" points="{pts}"/>'
+                       + _texte(mx + (1.5 if vertical else 0), my - (0 if vertical else 1.2), libelle, "topo-txt",
+                                "start" if vertical else "middle") + "</g>")
+        elif o.type == "point" and o.structure is not None:
+            out.append(f'{tete} data-structure="{escape(o.structure.texte)}">'
+                       f'<rect class="topo-structure" x="{o.x - 2.5:g}" y="{o.y - 2.5:g}" width="5" height="5"/>'
+                       + _texte(o.x + 3.5, o.y - 1, o.structure.texte, "topo-txt", font_weight="bold")
+                       + _texte(o.x + 3.5, o.y + 2.2, o.designation, "topo-txt") + "</g>")
+        elif o.type == "point":
+            out.append(f'{tete}>' + (f'<circle class="topo-prise-point" cx="{o.x:g}" cy="{o.y:g}" r="3"/>' if editeur else "")
+                       + f'<circle class="topo-point" cx="{o.x:g}" cy="{o.y:g}" r="1.4"/>'
+                       + _texte(o.x + 1.8, o.y - 1.4, o.designation, "topo-txt") + "</g>")
+        else:
+            losange = f"{o.x:g},{o.y - 2.5:g} {o.x + 2.5:g},{o.y:g} {o.x:g},{o.y + 2.5:g} {o.x - 2.5:g},{o.y:g}"
+            out.append(f'{tete}><polygon class="topo-cible" points="{losange}"/>'
+                       + _texte(o.x + 3.5, o.y + 0.9, nom(o), "topo-cible-txt") + "</g>")
+    out.append("</g>")
+    return "".join(out)
+
+
+def _milieu(sommets: list[tuple[float, float]]) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Segment d'une polyligne qui porte son milieu (pour y écrire son libellé)."""
+    longueurs = [math.dist(a, b) for a, b in zip(sommets, sommets[1:], strict=False)]
+    moitie, cumul = sum(longueurs) / 2, 0.0
+    for (a, b), d in zip(zip(sommets, sommets[1:], strict=False), longueurs, strict=False):
+        cumul += d
+        if cumul >= moitie:
+            return a, b
+    return sommets[0], sommets[-1]
 
 
 # --- implantation ------------------------------------------------------------------------------------
