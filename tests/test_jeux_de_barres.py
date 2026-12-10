@@ -319,3 +319,111 @@ def test_xml_instantane_et_copie(scene, session):
     jb2 = next(o for o in r.pages[0][1].objets_implantation if o.type == "jeu_barres")
     assert (jb2.designation, jb2.article.cle, jb2.largeur, jb2.hauteur) == ("JB2", "acme:CU-30x10", 600, 150)
     assert (jb2.proprietes["article_support"], jb2.proprietes["courant"]) == ("acme:SV-TR-60-3P", 400)
+
+
+# --- API, annulation, ligne de commande ------------------------------------------------------------------------------
+
+
+def test_api_et_annulation(fabrique, url_base):
+    from fastapi.testclient import TestClient
+
+    from tableau.api import creer_app
+    from tableau.db.base import ouvrir_session
+
+    with ouvrir_session(fabrique, "test") as s:
+        sc = _scene(s)
+        s.commit()
+        projet, face, jb = (str(sc[k].id) for k in ("projet", "face", "jb"))
+        f1, f2, f3 = (str(_appareil(sc["projet"], f"-F{n}").id) for n in (1, 2, 3))
+    c = TestClient(creer_app(url_base, acteur="DR", ecriture=True))
+    c.headers.update({"X-Tableau-Annulable": "1"})
+
+    def objet(designation):
+        return next(o for o in c.get(f"/pages/{face}/implantation").json()["objets"] if o["designation"] == designation)
+
+    # Jeu de barres posé avec ses réglages, puis réglé.
+    r = c.post(f"/pages/{face}/objets_implantation", json={"type": "jeu_barres", "x": 50, "y": 400, "longueur": 400, "poles": 4,
+                                                            "entraxe": 40, "article": "acme:CU-30x10", "courant": 250})
+    assert r.status_code == 200 and r.json()["designation"] == "JB2"
+    assert (objet("JB2")["poles"], objet("JB2")["hauteur"], objet("JB2")["courant"], objet("JB2")["pertes"] > 0) == (4, 150, 250, True)
+    assert c.patch(f"/objets_implantation/{jb}", json={"poles": 2, "article_support": "acme:SV-TR-60-3P", "supports": 4}).status_code == 200
+    assert (objet("JB1")["poles"], objet("JB1")["supports"], objet("JB1")["hauteur"]) == (2, 4, 90)
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert (objet("JB1")["poles"], objet("JB1")["supports"]) == (3, 3)
+    assert c.patch(f"/objets_implantation/{jb}", json={"poles": 9}).status_code == 422
+    assert 'data-objet="jeu_barres"' in c.get(f"/pages/{face}.svg").text
+    # Appareil posé sur les barres avec son adaptateur ; l'adaptateur se change et se retire.
+    r = c.post(f"/pages/{face}/implantation", json={"appareil": f1, "rail": "JB1", "adaptateur": "acme:SV-AD-63"})
+    assert r.status_code == 200
+    q1, = r.json()["ids"]
+
+    def placement():
+        return next(f["placements"][0] for a in c.get(f"/pages/{face}/implantation").json()["appareils"]
+                    if a["repere"] == "=A1+S01-F1" for f in a["fonctions"])
+
+    assert (placement()["rail"], placement()["adaptateur"]) == ("JB1", "acme:SV-AD-63")
+    assert c.patch(f"/placements_implantation/{q1}", json={"adaptateur": ""}).status_code == 200 and placement()["adaptateur"] is None
+    assert c.patch(f"/placements_implantation/{q1}", json={"adaptateur": "acme:INCONNU"}).status_code == 422
+    assert [e["type"] for e in c.get(f"/pages/{face}/3d").json()["elements"]].count("barre") == 7
+    # Barre de phase : créée depuis les appareils, lue, modifiée, annulée, supprimée.
+    r = c.post(f"/projets/{projet}/barres_phase", json={"appareils": [f1, "=A1+S01-F2", f3], "article": "volta:PK-3P-12"})
+    assert r.status_code == 200 and (r.json()["designation"], len(r.json()["connexions"]), r.json()["poles"]) == ("BP1", 2, 1)
+    barre = r.json()["id"]
+    genres = {(x["de"], x["vers"]): (x["type"], x["barre"]) for x in c.get(f"/projets/{projet}/connexions").json()}
+    assert genres == {(G1P, F11): ("liaison", None), (F11, F21): ("barre", "BP1"), (F21, F31): ("barre", "BP1")}
+    assert c.post(f"/projets/{projet}/barres_phase", json={"appareils": [f1, f2]}).status_code == 422
+    r = c.patch(f"/barres_phase/{barre}", json={"retirer": [f3], "quantite": 2, "designation": "PS1"})
+    assert r.status_code == 200 and (r.json()["designation"], r.json()["quantite"], r.json()["appareils"]) == (
+        "PS1", 2, ["=A1+S01-F1", "=A1+S01-F2"])
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert c.get(f"/projets/{projet}/barres_phase").json()[0]["designation"] == "BP1"
+    assert c.delete(f"/barres_phase/{barre}").status_code == 200 and c.get(f"/projets/{projet}/barres_phase").json() == []
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    assert len(c.get(f"/projets/{projet}/barres_phase").json()[0]["connexions"]) == 2
+    lecture = TestClient(creer_app(url_base))
+    assert lecture.get(f"/projets/{projet}/barres_phase").status_code == 200
+    assert lecture.delete(f"/barres_phase/{barre}").status_code == 403
+
+
+def test_cli(fabrique, url_base, capsys):
+    from tableau.cli import main
+    from tableau.db.base import ouvrir_session
+
+    with ouvrir_session(fabrique, "test") as s:
+        _scene(s)
+        s.commit()
+    base = ["--db", url_base, "--acteur", "DR"]
+    capsys.readouterr()
+    assert main([*base, "implantation", "objet", "demo", "P1", "31", "jeu_barres", "50", "400", "--longueur", "400"]) == 0
+    assert "jeu de barres JB2" in capsys.readouterr().out
+    assert main([*base, "implantation", "jeu-barres", "demo", "P1", "31", "JB1", "--poles", "4", "--entraxe", "40", "--courant", "400",
+                 "--article-support", "acme:SV-TR-60-3P"]) == 0
+    assert capsys.readouterr().out.strip() == (
+        "jeu de barres JB1 : 4 pôles, entraxe 40 mm, barres 30 × 10 mm, 600 mm, 3 supports ; supports acme:SV-TR-60-3P"
+        " ; 400 A : 19,78 W dissipés")
+    assert main([*base, "implantation", "jeu-barres", "demo", "P1", "31", "JB1", "--poles", "7"]) == 1
+    assert main([*base, "implantation", "jeu-barres", "demo", "P1", "31", "P1"]) == 1
+    capsys.readouterr()
+    assert main([*base, "implantation", "placer", "demo", "P1", "31", "--rail", "JB1", "--adaptateur", "acme:SV-AD-63", "--", "-F1"]) == 0
+    assert "sur le jeu de barres JB1, adaptateur acme:SV-AD-63" in capsys.readouterr().out
+    assert main([*base, "implantation", "adaptateur", "demo", "P1", "31", "--", "-F1"]) == 0
+    assert "sans adaptateur" in capsys.readouterr().out
+    assert main([*base, "implantation", "adaptateur", "demo", "P1", "31", "--", "-F1", "acme:SV-AD-63"]) == 0
+    assert "adaptateur acme:SV-AD-63" in capsys.readouterr().out
+    # Barres de phase.
+    assert main([*base, "barre-phase", "lister", "demo", "P1"]) == 0
+    assert "aucune barre de phase" in capsys.readouterr().out
+    assert main([*base, "barre-phase", "creer", "demo", "P1", "--article", "volta:PK-3P-12", "--", "-F1", "-F2", "-F3"]) == 0
+    assert capsys.readouterr().out.strip() == (
+        "BP1 : 2 connexions portées ; =A1+S01-F1, =A1+S01-F2, =A1+S01-F3 ; article volta:PK-3P-12 × 1")
+    assert main([*base, "barre-phase", "modifier", "demo", "P1", "BP1", "--retirer=-F3", "--quantite", "2"]) == 0
+    assert "BP1 : 1 connexions portées ; =A1+S01-F1, =A1+S01-F2 ; article volta:PK-3P-12 × 2" in capsys.readouterr().out
+    assert main([*base, "barre-phase", "creer", "demo", "P1", "--connexion", f"{F21}|{F31}", "--designation", "BP1"]) == 1
+    assert main([*base, "barre-phase", "lister", "demo", "P1"]) == 0
+    assert f"  {F11} — {F21}" in capsys.readouterr().out
+    assert main([*base, "liaisons", "lister", "demo", "P1"]) == 0
+    assert "(barre BP1)" in capsys.readouterr().out
+    assert main([*base, "barre-phase", "supprimer", "demo", "P1", "BP1"]) == 0
+    assert "redeviennent des fils" in capsys.readouterr().out
+    assert main([*base, "--langue", "de", "barre-phase", "lister", "demo", "P1"]) == 0
+    assert "keine Phasenschiene" in capsys.readouterr().out

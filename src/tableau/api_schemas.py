@@ -73,6 +73,10 @@ montage propres au placement `{haut, bas, gauche, droite}`, null : ceux de l'art
 `POST /objets_implantation/{id}/centrer`, `GET /pages/{id}/implantation/longueur_libre`, `POST /pages/{id}/implantation/aligner`,
 `POST /objets_implantation/{id}/serrer` : aligner sans écart, `POST /pages/{id}/implantation/dimensions` : mettre à jour les
 dimensions des placements),
+jeux de barres (`type: jeu_barres` : `poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`, `article_support`,
+`courant`, à la pose et en `PATCH /objets_implantation/{id}` ; `adaptateur` d'un appareil posé sur des barres, à la pose et
+en `PATCH /placements_implantation/{id}`) ; liaisons par barre de phase : `GET|POST /projets/{id}/barres_phase`,
+`PATCH|DELETE /barres_phase/{id}` ;
 `PATCH|DELETE /objets_implantation/{id}` : position, longueur, taille, `article` (changer l'article, vide : aucun),
 `portee` d'une zone interdite (`percage`, `placement` : zone verrouillée, `tout`), `legende` d'une plaque ou d'une porte
 (`fenetre`, `page`, vide : aucune ; `legende_x`, `legende_y` : position de la légende de fenêtre) ; `vue` de la page : face, porte, gauche, droite ;
@@ -183,10 +187,12 @@ from tableau.db.depot import ErreurDepot
 from tableau.db.en_ligne import ErreurEnLigne, constats_signales
 from tableau.db.projets import ASPECTS, Appareil, Fonction, Pont, Projet, texte_structure
 from tableau.db.revisions_pages import verification_page
+from tableau.db import depot_barres as dba
 from tableau.db.schemas import (
     STYLES_TRAIT,
     TYPES_PAGE,
     AccessoireImplantation,
+    BarrePhase,
     Blindage,
     BoiteNoire,
     BordMacro,
@@ -1262,6 +1268,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                            "vers": c.b.designation, "vers_appareil": c.b.appareil, "couleur": c.couleur, "section": c.section, "type_conducteur": c.type_conducteur,
                            "section_alternative": c.section_alternative, "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
                            "routage": None if not f else "perime" if f["perime"] else f["statut"],
+                           "barre": c.barre,  # liaison par barre de phase (type `barre`) : sa désignation
                            **place_connexion(sc, c, definitions)})
         return sortie
 
@@ -2600,6 +2607,59 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
         return lire_traces(s, objet(s, Page, ident))
 
+    def appareils_du_corps(s: Session, p: Projet, valeurs: Any) -> list[Appareil]:
+        """Appareils donnés par leur id ou leur repère (liste, ou repères séparés par des virgules)."""
+        from tableau.db.depot_projets import appareil_par_repere
+
+        if isinstance(valeurs, str):
+            valeurs = [v.strip() for v in valeurs.split(",") if v.strip()]
+        sortie = []
+        for v in valeurs or []:
+            try:
+                uuid.UUID(str(v))
+            except ValueError:
+                sortie.append(appareil_par_repere(p, str(v)))
+            else:
+                a = objet(s, Appareil, str(v))
+                if a.projet_id != p.id:
+                    raise refus_http(404, "api.objet_inconnu", type="appareil", ident=str(v))
+                sortie.append(a)
+        return sortie
+
+    @app.get("/projets/{ident}/barres_phase")
+    def barres_phase(ident: str, s: L) -> list[dict[str, Any]]:
+        """Liaisons par barre de phase du projet (« Phasenschienenverbindung » d'EPLAN) : `designation`, `article`,
+        `quantite`, `points` et `appareils` réunis, `connexions` portées (hors routage, hors liste des fils), `poles`."""
+        return dba.lire_barres(s, objet(s, Projet, ident))
+
+    @app.post("/projets/{ident}/barres_phase")
+    def creer_barre_phase(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Convertit des connexions du schéma en une liaison par barre de phase. Corps : `appareils` (ids ou repères,
+        deux au moins : toutes les connexions qui les relient entre eux) ou `connexions` (liste de `"de|vers"` ou de
+        `{de, vers}`) ; facultatifs : `article` (le peigne), `designation` (sinon `BP1`…), `quantite`."""
+        p = objet(s, Projet, ident)
+        b = dba.creer_barre_phase(s, p, appareils_du_corps(s, p, corps.get("appareils")), corps.get("connexions") or None,
+                                  corps.get("article") or None, corps.get("designation") or None,
+                                  corps["quantite"] if corps.get("quantite") not in (None, "") else 1)
+        return next(x for x in dba.lire_barres(s, p) if x["id"] == str(b.id))
+
+    @app.patch("/barres_phase/{ident}")
+    def modifier_barre_phase(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Corps : `article` (vide : aucun), `designation`, `quantite`, `ajouter`, `retirer` (appareils : ids ou
+        repères ; ceux retirés retrouvent des fils)."""
+        b = objet(s, BarrePhase, ident)
+        dba.modifier_barre_phase(s, b, **{k: corps[k] for k in ("article", "designation", "quantite") if k in corps},
+                                 ajouter=appareils_du_corps(s, b.projet, corps.get("ajouter")),
+                                 retirer=appareils_du_corps(s, b.projet, corps.get("retirer")))
+        return next(x for x in dba.lire_barres(s, b.projet) if x["id"] == str(b.id))
+
+    @app.delete("/barres_phase/{ident}")
+    def supprimer_barre_phase(ident: str, s: E) -> dict[str, Any]:
+        """Retire la barre de phase : ses connexions redeviennent des fils (le schéma ne change pas)."""
+        b = objet(s, BarrePhase, ident)
+        dba.supprimer_barre_phase(s, b)
+        return {"supprime": True}
+
     @app.put("/pages/{ident}/routage/traces")
     def imposer_trace_routage(ident: str, s: E, corps: B) -> dict[str, Any]:
         """Impose le tracé d'une connexion ou d'un câble. Corps : `cle`, `passages` (liste ou `G1;C2`), `fige` (vrai :
@@ -2774,7 +2834,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         l'appareil s'y accroche) ; `accessoires` (vrai : poser les accessoires de rail proposés par la liste
         d'accessoires des articles) ; `largeur`, `hauteur` : dimensions saisies d'un article qui n'en a pas (avant
         rotation, comme le dialogue des dimensions d'EPLAN). Une zone verrouillée refuse la pose (422). Réponse : `ids`,
-        `propositions` (accessoires proposés, non posés)."""
+        `propositions` (accessoires proposés, non posés). `rail` peut être un jeu de barres ; `adaptateur` : article de
+        l'adaptateur qui pose alors l'appareil sur les barres."""
         pg = objet(s, Page, ident)
         if corps.get("fonction"):
             cible = objet(s, Fonction, str(corps["fonction"]))
@@ -2786,6 +2847,11 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         poses = di.placer_appareil(s, pg, cible, nombre_facultatif(corps, "x"), nombre_facultatif(corps, "y"),
                                    rail_du_corps(s, pg, corps), corps.get("rotation", 0) or 0,
                                    None if rang in (None, "") else int(rang), corps.get("largeur"), corps.get("hauteur"))
+        if corps.get("adaptateur"):  # adaptateur de jeu de barres de chaque appareil posé sur des barres
+            from tableau.db.depot_barres import regler_adaptateur
+
+            for q in poses:
+                regler_adaptateur(s, q, corps["adaptateur"])
         return {"ids": [str(q.id) for q in poses]} | accessoires_proposes(s, poses, corps)
 
     @app.post("/pages/{ident}/objets_implantation")
@@ -2801,7 +2867,9 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         depuis `x`, `y`, y vers le bas) ; zone interdite : `largeur`, `hauteur`, `portee` (`percage`, défaut, `placement` :
         zone verrouillée, `tout`) ; plaque, porte : `legende` (`fenetre`, `page`), `legende_x`, `legende_y`. Pose assistée : `centrer`
         (vrai : plaque… centrée dans l'armoire cliquée en `x`, `y`), `longueur` `"auto"` (ou `longueur_auto`) : jusqu'au
-        bord opposé de la surface de montage ou au premier profilé rencontré. Réponse :
+        bord opposé de la surface de montage ou au premier profilé rencontré. Jeu de barres (`jeu_barres`, vue de face) :
+        `longueur`, `vertical`, `article` (la barre), `poles` (1 à 5), `entraxe`, `barre_hauteur`, `barre_epaisseur`,
+        `supports` (vide : automatique), `article_support`, `courant` (A, pour les pertes). Réponse :
         `id`, `designation`, `propositions` (rail : accessoires proposés, non posés)."""
         o = di.ajouter_objet(s, objet(s, Page, ident), str(corps.get("type") or ""), nombre(corps, "x"), nombre(corps, "y"),
                              None if corps.get("longueur") == "auto" else nombre_facultatif(corps, "longueur"), nombre_facultatif(corps, "largeur"), nombre_facultatif(corps, "hauteur"),
@@ -2814,6 +2882,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             di.regler_passage(s, o, **{k: corps[k] for k in di.REGLAGES_PASSAGE if k in corps})
         if o.type == "plage" and any(k in corps for k in di.REGLAGES_PLAGE):
             di.regler_plage(s, o, **{k: corps[k] for k in di.REGLAGES_PLAGE if k in corps})
+        if o.type == "jeu_barres" and any(k in corps for k in dba.REGLAGES_JEU):
+            dba.regler_jeu_barres(s, o, **{k: corps[k] for k in dba.REGLAGES_JEU if k in corps})
         if "portee" in corps:  # zone interdite : percage, placement (zone verrouillée), tout
             di.regler_zone(s, o, corps["portee"])
         if any(k in corps for k in ("legende", "legende_x", "legende_y")):
@@ -4047,6 +4117,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             di.regler_chemin(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("z", "z2", "section_utile")))
         if isinstance(o, ObjetImplantation) and "portee" in corps:  # zone interdite : perçage, placement, tout
             di.regler_zone(s, o, corps["portee"])
+        if isinstance(o, ObjetImplantation) and o.type == "jeu_barres" and any(k in corps for k in dba.REGLAGES_JEU):
+            # jeu de barres : poles, entraxe, barre_hauteur, barre_epaisseur, supports, article_support, courant (vide : défaut)
+            dba.regler_jeu_barres(s, o, **{k: corps[k] for k in dba.REGLAGES_JEU if k in corps})
+        if isinstance(o, PlacementImplantation) and "adaptateur" in corps:
+            # adaptateur de jeu de barres de l'appareil posé sur des barres (clé d'article ; vide : aucun)
+            dba.regler_adaptateur(s, o, corps["adaptateur"])
         if isinstance(o, ObjetImplantation) and any(k in corps for k in ("legende", "legende_x", "legende_y")):
             # légende d'armoire d'une plaque ou d'une porte : fenetre, page, vide (aucune) ; position de la légende de fenêtre
             di.regler_legende(s, o, *(corps[k] if k in corps else di.INCHANGE for k in ("legende", "legende_x", "legende_y")))
