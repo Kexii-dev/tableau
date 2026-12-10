@@ -279,8 +279,9 @@ class RegleNumerotationLiaisons(FormatLiaisons):
     ecraser_bornes: bool = False
     ecraser_interruptions: bool = False
     extension_reseau: list[str] = []
-    exclure_types: list[Literal["liaison", "pont"]] = ["pont"]
-    """Types de connexion non numérotés (un pont câblé n'a pas de représentation où poser le numéro)."""
+    exclure_types: list[Literal["liaison", "pont", "barre"]] = ["pont"]
+    """Types de connexion non numérotés (un pont câblé n'a pas de représentation où poser le numéro) ; une connexion
+    portée par une barre de phase (`barre`) ne l'est jamais."""
     exclure_roles: list[str] = []
     """Rôles de potentiel non numérotés (par exemple `PE`)."""
     points: PointsParConnexion = "connexion"

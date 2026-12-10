@@ -3099,7 +3099,7 @@ const MENUS_CONTEXTUELS = {
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
-                    "numeroter_liaisons", "|", "barre_phase", "barre_phase_proprietes", "barre_phase_retirer"],
+                    "numeroter_liaisons", "|", "barre_phase", "barre_phase_proprietes", "|", "barre_phase_retirer"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
                 "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "trier_bornes", "decaler_bornes",

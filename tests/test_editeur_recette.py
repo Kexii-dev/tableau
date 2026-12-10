@@ -257,7 +257,7 @@ def test_editeur_touches_sur_un_objet_d_implantation():
     clavier = clavier[:clavier.index("\n}\n")]
     assert 'k === "tab" && ["implantation", "objet_implantation"].includes(sel.type) && tournable(sel)' in clavier
     assert 't("miroir_implantation")' in clavier
-    assert 'const LINEAIRES_IMPLANTATION = ["rail", "goulotte", "chemin"];' in js
+    assert 'const LINEAIRES_IMPLANTATION = ["rail", "goulotte", "chemin", "jeu_barres"];' in js
     menu = next(l for l in js.splitlines() if l.lstrip().startswith("objet_implantation: () => ["))
     suite = js[js.index(menu):js.index("accessoire_implantation: () =>", js.index(menu))]
     assert '"pivoter"' in suite

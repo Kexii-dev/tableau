@@ -62,6 +62,52 @@ the size. <kbd>Ctrl+Z</kbd> undoes the change. A rail placed without a part dril
 (`TS35-7.5`, for example) makes its tapped holes appear in the machining, without placing it again. A routing path,
 a routing range, a restricted area have no part.
 
+### Busbar systems {#jeux-de-barres}
+
+A **busbar system** (as in EPLAN Pro Panel) is placed like a rail: **Insert › Panel layout › Busbar system**, one
+click for its start, then its length, its number of poles (1 to 5, 3 by default) and the part of the bar. <kbd>R</kbd>
+makes it vertical. It can only be placed on a front view. It is drawn pole by pole (`L1`, `L2`, `L3`, `N`, `PE`) on
+its supports and carries the designation `JB1`, `JB2`…
+
+<kbd>D</kbd> on the selected busbar system (or the **Size…** button of the Properties panel) opens its settings:
+
+| Setting | Meaning | Default |
+|---|---|---|
+| Length | length of the bars (mm), variable like that of a rail | the one given when placing |
+| Poles | number of bars, 1 to 5 | 3 |
+| Centre distance | distance between the axes of two bars (mm) | 60 |
+| Supports | number of supports | automatic: one every 500 mm, at least two |
+| Part of the supports | part counted once per support | none |
+| Operating current | current (A) used to compute the losses | empty: losses not counted |
+
+The **part** of the busbar system is that of the bar (**Change part…**): its dimensions `hauteur` and `profondeur`
+give the height and thickness of a bar; without a part, 30 × 10 mm. The width of the system on the page follows the
+number of poles and the centre distance; its axis does not move.
+
+**Placing a device on the bars.** A device is placed on a busbar system as on a rail: click the device in the panel
+layout navigator, then the bars. It is centred across the poles, slides along the bars and follows them when they
+move; **Line up without gaps to the rail start / end** applies as well. Right-click the device › **Busbar adapter…** gives it the part of
+its adapter. In 3D the device stands in front of the bars, raised by the depth of the adapter.
+
+**Bill of materials.** The bar is counted in metres: poles × length (a three-pole system of 600 mm: 1.8 m). The
+supports are counted per piece, and each adapter with its device as long as the device sits on the bars.
+
+**Losses.** With an operating current, the losses of the bars enter the thermal design of the enclosure (line
+“busbar system” of the dissipation). Per metre of bar: the attribute `P_dissipee_m` of the part (W/m at
+`I_admissible`), scaled by the square of the current; otherwise `resistance_lineique` (mΩ/m) × I²; otherwise the
+resistivity of copper at 65 °C over the cross-section of the bar. At most three poles are loaded (neutral and PE do
+not count).
+
+**Checks.** `implantation.jeu_barres` (warning): a device overhangs the end of the bars; `implantation.adaptateur`
+(information): a device sits on the bars without an adapter.
+
+On the command line: `tableau implantation objet demo P1 31 jeu_barres 50 100 --longueur 600 --article acme:CU-30x10`,
+`tableau implantation jeu-barres demo P1 31 JB1 --poles 4 --entraxe 40 --courant 400`,
+`tableau implantation placer demo P1 31 --rail JB1 --adaptateur acme:SV-AD-63 -- -F1`,
+`tableau implantation adaptateur demo P1 31 -- -F1 acme:SV-AD-63`.
+
+A bent copper bar (free shape, bending) does not exist: the busbar system is straight.
+
 ## Placing the devices {#placer-les-appareils}
 
 **Window › Navigators › Panel layout navigator** lists the devices of the enclosure, placed or not. Click a device that

@@ -22,7 +22,7 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 | E-06-005 | Source et cible selon l'ordre de tri des repères | ordre de lecture | ◐ | C | le départ est le premier bout dans l'ordre de lecture (`depot_liaisons.py`, en-tête) ; pas de règle par tri des repères |
 | E-06-007 | Source / cible imposée par la logique du point | non | ❌ | C | |
 | E-06-008 | Échanger source et cible | non | ❌ | B | seul l'ordre des cibles d'un T se choisit (touche O) ; pas de commande sur une connexion ; reportée (lot B10) : il faut garder le sens sur la connexion (propriété du point de définition, migration) et le reporter sur tout ce qui dépend d'un bout (fils routés et leur clé, affectation des conducteurs de câble, liste de liaisons, XML) : plus d'une demi-journée |
-| E-06-009 | Genre de connexion (câble, fil, pont, pont de selle, barre) | liaison, pont, conducteur de câble | ◐ | C | `exclure_types: liaison, pont` ; pas de pont de selle ni de barre |
+| E-06-009 | Genre de connexion (câble, fil, pont, pont de selle, barre) | liaison, pont, barre, conducteur de câble | ◐ | C | `exclure_types: liaison, pont, barre` ; genre `barre` : connexion portée par une barre de phase (lot jeux de barres, 10/12 : `Connexion.type`, `barre`, hors routage, numérotation et étiquettes) ; reste : pas de pont de selle |
 | E-06-010 | Type de gestion (placée, non placée, réseau, pont…) | placée seulement | ◐ | C | cf. E-06-018, E-06-067 |
 | E-06-011 | Réglages généraux des connexions | partiel | ◐ | C | `liaisons` du standard (numérotation, représentation des nœuds) ; pas les sept options d'EPLAN |
 | E-06-098 | Définir une connexion du général au précis | graphique seulement | ◐ | C | pas de connexion logique sans dessin |
@@ -46,7 +46,7 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 | E-06-037 | Type de représentation d'une connexion | externe seulement | ◐ | C | `DefinitionLiaison.externe` |
 | E-06-042 | Symbole de pont (pontage par symbole de liaison) | ponts de bornier | ◐ | C | ponts entre bornes (`tableau bornier pont`) ; pas de symbole de pont posé sur le dessin |
 | E-06-046 | Symboles dynamiques (diagonale…) | lignes obliques | ◐ | C | lignes de liaison obliques et coudées (`tableau liaisons dessiner`) ; pas les autres sortes |
-| E-06-047 | Points de connexion de barre | non | ❌ | C | |
+| E-06-047 | Points de connexion de barre | points d'un même point logique reliés en interne | ◐ | C | le moteur relie en interne les points d'une fonction qui partagent un point logique (`depot_schemas.py`, groupes par `point_logique`) : une barre se décrit ainsi ; manque : la définition de fonction « point de connexion de barre », son symbole et un exemple au profil de démonstration (non livrés au lot jeux de barres, 10/12) ; les barres de phase (E-16-162) réunissent, elles, des points d'appareils existants |
 | E-06-048 | Épissures et connecteurs de ligne | non | ❌ | C | |
 | E-06-049 | Transformateur de courant à traversée | modélisable | ◐ | C | deux points d'un même point logique sont reliés dans l'appareil ; pas de type de point « traversée » |
 | E-06-052 | Renvois d'interruption en étoile ou par paires | chaîne, étoile | ✅ | B | lot B9, voir [ecarts-07](ecarts-07-cross-references.md) E-07-017 (étoile) et E-07-018 (chaîne) ; le navigateur des interruptions (lot B10, E-06-054) montre ces renvois |
