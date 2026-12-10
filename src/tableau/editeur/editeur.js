@@ -36,6 +36,9 @@
 // bus : ports, maître, ordre des stations, liaisons et câbles de bus) et « Navigateur des
 // potentiels » (bornes du potentiel) ; un clic sur une page saute à cette page, un clic sur le repère
 // ouvre la fenêtre du câble, de la fiche ou de la carte. Chaque navigateur ne demande ses données qu'une fois ouvert.
+// Navigateur de nomenclature (« Stückliste-Navigator » d'EPLAN) : les articles du projet, en arbre par article (ses
+// emplois : appareils, objets d'implantation, fournitures) ou en liste par appareil ; quantité et article modifiables
+// sur place, aller à l'appareil, fournitures (articles du projet sans appareil) ajoutées et supprimées.
 // Vue liste des navigateurs (comme EPLAN) : appareils, implantation, câbles, fiches, potentiels et bornier se montrent en
 // tableau, colonnes choisies parmi les propriétés disponibles, tri par un clic sur l'en-tête, filtre texte ; réglages
 // retenus par utilisateur et par navigateur. Sélection multiple (Ctrl, Maj) : « Modifier… » écrit une valeur commune
@@ -159,6 +162,8 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
+    navigateur_nomenclature: "Navigateur de nomenclature", aucun_article_projet: "aucun article dans le projet", nm_fourniture: "Fourniture", nm_sans_article: "Appareils sans article", nm_quantite: "Quantité", nm_designation: "Désignation", nm_fabricant: "Fabricant", nm_fournisseur: "Fournisseur", nm_position: "Position", nm_prix: "Prix", nm_montant: "Montant", nm_emploi: "Emploi", nm_type_article: "article", nm_type_composant: "composant", nm_type_accessoire: "accessoire", nm_genre_appareil: "appareil", nm_genre_fourniture: "fourniture", nm_genre_calcule: "calculé", nm_quantite_de: "Quantité de {a} ({r}) :", nm_ajouter_fourniture: "Ajouter une fourniture", nm_ajouter_fourniture_titre: "Ajouter au projet un article sans appareil (vis, étiquettes, petit matériel)", nm_abandonne: "abandonné",
+    a_nomenclature_quantite: "Quantité…", a_nomenclature_article: "Échanger l'article…", a_nomenclature_aller: "Aller à l'appareil", a_fourniture_ajouter: "Ajouter une fourniture…", a_fourniture_supprimer: "Supprimer la fourniture…", r_nomenclature_calculee: "Ligne calculée : elle se modifie là où elle vit (bornier, implantation, câble, article d'ensemble)", fourniture_ajoutee: "Fourniture {a} ajoutée au projet", fourniture_supprimee: "Fourniture {a} retirée du projet", confirmer_supprimer_fourniture: "Supprimer la fourniture {a} du projet ?", fourniture_article_titre: "Échanger l'article de la fourniture {a}",
     navigateur_connexions: "Navigateur des connexions", sans_structure: "(sans structure)", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_section_alternative: "Section alternative", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
@@ -935,6 +940,8 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
+    navigateur_nomenclature: "Stücklisten-Navigator", aucun_article_projet: "kein Artikel im Projekt", nm_fourniture: "Projektartikel", nm_sans_article: "Betriebsmittel ohne Artikel", nm_quantite: "Stückzahl", nm_designation: "Bezeichnung", nm_fabricant: "Hersteller", nm_fournisseur: "Lieferant", nm_position: "Position", nm_prix: "Preis", nm_montant: "Betrag", nm_emploi: "Verwendung", nm_type_article: "Artikel", nm_type_composant: "Bestandteil", nm_type_accessoire: "Zubehör", nm_genre_appareil: "Betriebsmittel", nm_genre_fourniture: "Projektartikel", nm_genre_calcule: "berechnet", nm_quantite_de: "Stückzahl von {a} ({r}):", nm_ajouter_fourniture: "Projektartikel hinzufügen", nm_ajouter_fourniture_titre: "Dem Projekt einen Artikel ohne Betriebsmittel hinzufügen (Schrauben, Etiketten, Kleinmaterial)", nm_abandonne: "ausgelaufen",
+    a_nomenclature_quantite: "Stückzahl…", a_nomenclature_article: "Artikel austauschen…", a_nomenclature_aller: "Gehe zu Betriebsmittel", a_fourniture_ajouter: "Projektartikel hinzufügen…", a_fourniture_supprimer: "Projektartikel löschen…", r_nomenclature_calculee: "Berechnete Zeile: sie wird dort geändert, wo sie entsteht (Klemmenleiste, Montageaufbau, Kabel, Baugruppenartikel)", fourniture_ajoutee: "Projektartikel {a} dem Projekt hinzugefügt", fourniture_supprimee: "Projektartikel {a} aus dem Projekt entfernt", confirmer_supprimer_fourniture: "Projektartikel {a} aus dem Projekt löschen?", fourniture_article_titre: "Artikel des Projektartikels {a} austauschen",
     navigateur_connexions: "Verbindungs-Navigator", sans_structure: "(ohne Struktur)", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_section_alternative: "Alternativer Querschnitt", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
@@ -1707,6 +1714,8 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
+    navigateur_nomenclature: "Bill of materials navigator", aucun_article_projet: "no part in the project", nm_fourniture: "Project part", nm_sans_article: "Devices without a part", nm_quantite: "Quantity", nm_designation: "Designation", nm_fabricant: "Manufacturer", nm_fournisseur: "Supplier", nm_position: "Item", nm_prix: "Price", nm_montant: "Amount", nm_emploi: "Use", nm_type_article: "part", nm_type_composant: "component", nm_type_accessoire: "accessory", nm_genre_appareil: "device", nm_genre_fourniture: "project part", nm_genre_calcule: "computed", nm_quantite_de: "Quantity of {a} ({r}):", nm_ajouter_fourniture: "Add project part", nm_ajouter_fourniture_titre: "Add a part without a device to the project (screws, labels, small material)", nm_abandonne: "discontinued",
+    a_nomenclature_quantite: "Quantity…", a_nomenclature_article: "Exchange part…", a_nomenclature_aller: "Go to device", a_fourniture_ajouter: "Add project part…", a_fourniture_supprimer: "Delete project part…", r_nomenclature_calculee: "Computed line: it is changed where it lives (terminal strip, panel layout, cable, assembly part)", fourniture_ajoutee: "Project part {a} added to the project", fourniture_supprimee: "Project part {a} removed from the project", confirmer_supprimer_fourniture: "Delete project part {a} from the project?", fourniture_article_titre: "Exchange the part of project part {a}",
     navigateur_connexions: "Connection navigator", sans_structure: "(no structure)", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_section_alternative: "Alternative cross-section", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
@@ -2693,6 +2702,7 @@ const ACTIONS = {
   panneau_droit: { cle: "a_panneau_droit", icone: "panneau_droit", coche: () => !$("#droite").hidden, faire: () => montrerPanneau("droite", $("#droite").hidden) },
   nav_appareils: { cle: "a_nav_appareils", faire: () => ouvrirNavigateur("#nav-appareils", $("#filtre").hidden ? "#appareils-liste" : "#filtre") },
   nav_implantation: { cle: "navigateur_implantation", ...IMPLANTATION, faire: () => ouvrirNavigateur("#implantation") },
+  nav_nomenclature: { cle: "navigateur_nomenclature", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-nomenclature") },
   nav_cables: { cle: "navigateur_cables", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-cables") },
   nav_topologie: { cle: "navigateur_topologie", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-topologie") },
   nav_fiches: { cle: "navigateur_fiches", ...SANS_PROJET, faire: () => ouvrirNavigateur("#nav-fiches") },
@@ -2822,6 +2832,17 @@ const ACTIONS = {
                                       faire: (o) => creerBarrePhase(o) }),
   barre_phase_proprietes: ctx("a_barre_phase_proprietes", { ecriture: true, visible: (o) => o?.ligne?.type === "barre", faire: (o) => modifierBarrePhase(o) }),
   barre_phase_retirer: ctx("a_barre_phase_retirer", { ecriture: true, danger: true, visible: (o) => o?.ligne?.type === "barre", faire: (o) => retirerBarrePhase(o) }),
+  // Navigateur de nomenclature (« Stückliste-Navigator » d'EPLAN) : quantité et article d'une ligne, aller à l'appareil,
+  // fournitures (« Projektartikel hinzufügen », « Löschen »). Une ligne calculée (pont, objet d'implantation, câble en
+  // mètres, composant d'un ensemble) se modifie là où elle vit : grisée, avec sa raison.
+  nomenclature_quantite: ctx("a_nomenclature_quantite", { ecriture: true, actif: (o) => ligneNomenclatureModifiable(o?.ligne),
+                                                          raison: "r_nomenclature_calculee", faire: (o) => saisirQuantiteNomenclature(o.ligne) }),
+  nomenclature_article: ctx("a_nomenclature_article", { ecriture: true, actif: (o) => articleNomenclatureEchangeable(o),
+                                                        raison: "r_nomenclature_calculee", faire: (o) => echangerArticleNomenclature(o) }),
+  nomenclature_aller: ctx("a_nomenclature_aller", { visible: (o) => !!o?.ap, faire: (o) => allerAppareilNomenclature(o.ap) }),
+  fourniture_ajouter: ctx("a_fourniture_ajouter", { ecriture: true, faire: () => ajouterFourniture() }),
+  fourniture_supprimer: ctx("a_fourniture_supprimer", { ecriture: true, danger: true, visible: (o) => o?.ligne?.genre === "fourniture",
+                                                        faire: (o) => supprimerFourniture(o.ligne) }),
   accessoire_rail: ctxTouche("a_accessoire_rail", "n", ["objet_implantation"], { visible: (o) => o?.type === "objet_implantation" && o.objet === "rail" }),
   // Implantation (Pro Panel) : plaque centrée dans son armoire ; aligner et répartir une sélection, en une opération.
   // Textes de propriétés (« Eigenschaftsanordnung » d'EPLAN) : replacer ceux qui se chevauchent, en une opération ;
@@ -3025,7 +3046,7 @@ const MENUS = [
   { cle: "menu_outils", entrees: ["controles", "traduire", "traduction_saisie", "test_saisie", "retirer_traduction", "comparer_revisions", "|", { cle: "a_commentaires_menu", sous: ["commentaires", "importer_commentaires", "supprimer_commentaires"] }, "|", "atelier_articles", "editeur_symboles", "|", "administration"] },
   { cle: "menu_fenetre", entrees: [
     "panneau_gauche", "panneau_droit", "|",
-    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_cables", "nav_topologie", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
+    { cle: "a_navigateurs", sous: ["nav_appareils", "nav_implantation", "nav_nomenclature", "nav_cables", "nav_topologie", "nav_fiches", "nav_bus", "nav_automates", "nav_potentiels",
                                    "nav_connexions", "nav_interruptions"] }, "|",
     "onglet_suivant", "onglet_precedent", "fermer_onglet", "fermer_autres_onglets", "|",
     "reinitialiser_disposition"] },
@@ -3110,6 +3131,9 @@ const MENUS_CONTEXTUELS = {
   connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons", "|", "barre_phase", "barre_phase_proprietes", "|", "barre_phase_retirer"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
+  // Ligne du navigateur de nomenclature : un emploi d'un article (appareil, fourniture, ligne calculée)
+  ligne_nomenclature: () => ["nomenclature_quantite", "nomenclature_article", "|", "nomenclature_aller", "fourniture_ajouter", "|",
+                             "fourniture_supprimer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
                 "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "trier_bornes", "decaler_bornes",
                 "proprietes_bornes", "|", "supprimer_borne"],
@@ -5185,6 +5209,7 @@ async function retirerTraduction() {
 // Chaque navigateur ne demande ses données que s'il est ouvert.
 
 const NAVIGATEURS = [
+  { details: "#nav-nomenclature", charger: () => afficherNomenclature() },
   { details: "#nav-cables", charger: () => afficherCables() },
   { details: "#nav-topologie", charger: () => afficherTopologie() },
   { details: "#nav-fiches", charger: () => afficherFiches() },
@@ -5831,6 +5856,193 @@ async function modifierPotentiel(p) {
   for (const [champ, x] of Object.entries(v)) if (x !== String(actuels[champ] ?? "")) valeurs[champ] = x;
   if (!Object.keys(valeurs).length) return;
   if (await ecrire(`/projets/${etat.projet}/potentiels/${p.numero}`, "PATCH", valeurs)) await afficherPotentiels();
+}
+
+// --- navigateur de nomenclature (« Stückliste-Navigator » d'EPLAN) : articles du projet et fournitures ---------------
+// Vue arbre, par article (celle d'EPLAN) : chaque article, sa quantité totale, puis ses emplois — appareils, ponts,
+// objets d'implantation, barres de phase et fournitures (articles du projet sans appareil, les « Projektartikel ») ;
+// en dernier, les appareils sans article. Vue liste, par appareil : une ligne par emploi, repère vide pour une
+// fourniture. Clic : aller à l'appareil ; double-clic ou « Quantité… » : la quantité ; « Échanger l'article… » ;
+// « Ajouter une fourniture… », « Supprimer la fourniture… ». Les lignes sont celles de la nomenclature calculée.
+
+const quantiteNomenclature = (q, unite) => `${nombreSaisi(q)}${unite ? ` ${unite}` : ""}`;
+const ligneNomenclatureModifiable = (l) => !!l && (l.genre === "appareil" || l.genre === "fourniture");
+const appareilNomenclature = (l) => (l?.appareil ? (etat.schema?.appareils || []).find((a) => a.id === l.appareil) || null : null);
+/** Article échangeable depuis la ligne : une fourniture, ou l'article d'un appareil (pas un composant ni un accessoire). */
+const articleNomenclatureEchangeable = (o) => !!o?.ligne && (o.ligne.genre === "fourniture"
+  || (o.ligne.type === "article" && !o.ligne.fourniture && !!o.ap && !o.ap.fiche));
+
+function contexteNomenclature(l) {
+  const ap = appareilNomenclature(l);
+  return { type: "ligne_nomenclature", objet: { type: "ligne_nomenclature", ligne: l, ap, page: pageCourante(),
+           entete: { titre: l.repere || t("nm_fourniture"), mono: !!l.repere,
+                     sous: [l.article, quantiteNomenclature(l.quantite, l.unite)].filter(Boolean).join(" · ") } } };
+}
+
+async function afficherNomenclature() {
+  const d = await chargerListe(`/projets/${etat.projet}/navigateur_nomenclature`);
+  const arbre = vueDe("nomenclature") === "arbre";
+  $("#nomenclature-liste").hidden = arbre;
+  $("#nomenclature-arbre").hidden = !arbre;
+  if (!d) { $("#nomenclature-liste").replaceChildren(); $("#nomenclature-arbre").replaceChildren(); return; }
+  if (arbre) arbreNomenclature(d); else listeNomenclature(d);
+}
+
+function boutonAjouterFourniture() {
+  const b = bouton(t("nm_ajouter_fourniture"), () => ajouterFourniture(), t("nm_ajouter_fourniture_titre"));
+  b.classList.add("ecriture");
+  return b;
+}
+
+/** Vue arbre : par article, ses emplois dessous ; même filtre que la vue liste (article, désignation, repère). */
+function arbreNomenclature(d) {
+  const hote = $("#nomenclature-arbre");
+  const barre = document.createElement("div");
+  barre.className = "barre-liste";
+  const filtre = document.createElement("input");
+  filtre.type = "search";
+  filtre.className = "filtre-liste";
+  filtre.placeholder = t("filtrer");
+  filtre.value = lireReglages("nomenclature").filtre || "";
+  barre.append(filtre, boutonAjouterFourniture());
+  const ul = document.createElement("ul");
+  ul.className = "arbre-connexions arbre-nomenclature";
+  hote.replaceChildren(barre, ul);
+  const lignes = new Map(d.lignes.map((l) => [l.cle, l]));
+  const noeud = (texte, ouvert, enfants, titre = "") => {
+    const li = document.createElement("li");
+    const det = document.createElement("details");
+    det.open = ouvert;
+    const sm = document.createElement("summary");
+    sm.textContent = texte;
+    sm.title = titre;
+    const sous = document.createElement("ul");
+    sous.append(...enfants);
+    det.append(sm, sous);
+    li.append(det);
+    return li;
+  };
+  function rendre() {
+    const f = filtre.value.trim().toLowerCase();
+    const contient = (...valeurs) => valeurs.some((v) => String(v ?? "").toLowerCase().includes(f));
+    const articles = d.articles.filter((a) => !f || contient(a.article, a.designation, a.fabricant_nom,
+                                                             ...a.emplois.map((c) => lignes.get(c)?.repere)));
+    const sans = d.sans_article.filter((x) => !f || contient(x.repere));
+    ul.replaceChildren();
+    if (!articles.length && !sans.length) {
+      const li = document.createElement("li");
+      li.className = "vide";
+      li.textContent = t(d.articles.length || d.sans_article.length ? "aucun_resultat" : "aucun_article_projet");
+      ul.append(li);
+    }
+    for (const a of articles) {
+      const total = Object.entries(a.quantites).map(([u, q]) => quantiteNomenclature(q, u)).join(" + ");
+      const emplois = a.emplois.map((c) => lignes.get(c)).filter(Boolean).map((l) => {
+        const li = document.createElement("li");
+        li.className = "cx";
+        const quoi = l.repere || t("nm_fourniture");
+        li.textContent = `${quoi}  × ${quantiteNomenclature(l.quantite, l.unite)}${l.type === "article" ? "" : `  (${t(`nm_type_${l.type}`)})`}`;
+        li.title = [l.libelle, t(`nm_genre_${l.genre}`)].filter(Boolean).join(" · ");
+        li.onclick = () => { const ap = appareilNomenclature(l); if (ap) allerAppareilNomenclature(ap); };
+        if (etat.ecriture && ligneNomenclatureModifiable(l)) li.ondblclick = () => saisirQuantiteNomenclature(l);
+        li._contexte = () => contexteNomenclature(l);
+        return li;
+      });
+      const titre = [a.fabricant_nom, a.abandonne ? t("nm_abandonne") + (a.remplacant ? ` → ${a.remplacant}` : "") : ""].filter(Boolean).join(" · ");
+      ul.append(noeud(`${a.article}  ${a.designation || ""}  (${total})`, !!f, emplois, titre));
+    }
+    if (sans.length) {
+      ul.append(noeud(`${t("nm_sans_article")} (${sans.length})`, !!f, sans.map((x) => {
+        const li = document.createElement("li");
+        li.className = "cx";
+        li.textContent = x.repere;
+        const ap = () => (etat.schema?.appareils || []).find((a) => a.id === x.appareil);
+        li.onclick = () => { if (ap()) allerAppareilNomenclature(ap()); };
+        li._contexte = () => (ap() ? contexteAppareil(ap()) : null);
+        return li;
+      })));
+    }
+    listeAuClavier(ul, "summary, li.cx");
+  }
+  filtre.oninput = () => { ecrireReglages("nomenclature", { filtre: filtre.value }); rendre(); };
+  rendre();
+}
+
+/** Vue liste : par appareil, une ligne par emploi d'un article (repère vide : fourniture). */
+function listeNomenclature(d) {
+  const hote = $("#nomenclature-liste");
+  const repere = (l, td) => {
+    const s = document.createElement("span");
+    s.className = l.repere ? "repere" : "vide";
+    s.textContent = l.repere || t("nm_fourniture");
+    if (l.appareil) s.onclick = () => { const ap = appareilNomenclature(l); if (ap) allerAppareilNomenclature(ap); };
+    td.append(s);
+  };
+  vueListe({
+    nav: "nomenclature", hote, lignes: d.lignes, id: (l) => l.cle, vide: "aucun_article_projet",
+    ouvrir: (l) => etat.ecriture && ligneNomenclatureModifiable(l) && saisirQuantiteNomenclature(l),
+    menu: (_choisis, l) => contexteNomenclature(l),
+    colonnes: [
+      colonne("repere", t("col_repere"), (l) => l.repere, { rendu: repere }),
+      colonne("structure", t("structure"), (l) => l.structure, { defaut: false }),
+      colonne("libelle", t("libelle"), (l) => l.libelle, { defaut: false }),
+      colonne("article", t("article"), (l) => l.article),
+      colonne("designation", t("nm_designation"), (l) => l.designation),
+      colonne("quantite", t("nm_quantite"), (l) => l.quantite, { rendu: (l, td) => { td.textContent = quantiteNomenclature(l.quantite, l.unite); } }),
+      colonne("type", t("col_type"), (l) => t(`nm_type_${l.type}`), { defaut: false }),
+      colonne("emploi", t("nm_emploi"), (l) => t(`nm_genre_${l.genre}`), { defaut: false }),
+      colonne("position", t("nm_position"), (l) => l.numero_position, { defaut: false }),
+      colonne("fabricant", t("nm_fabricant"), (l) => l.fabricant_nom, { defaut: false }),
+      colonne("fournisseur", t("nm_fournisseur"), (l) => l.fournisseur, { defaut: false }),
+      colonne("prix", t("nm_prix"), (l) => l.prix, { defaut: false }),
+      colonne("montant", t("nm_montant"), (l) => l.montant, { defaut: false }),
+    ],
+  });
+  hote.querySelector(".barre-liste")?.append(boutonAjouterFourniture());
+}
+
+/** Aller à l'appareil d'une ligne : sa première représentation posée (schéma d'abord), sinon le navigateur d'appareils. */
+function allerAppareilNomenclature(ap) {
+  const poses = (ap.fonctions || []).flatMap((f) => f.placements || []);
+  const pl = poses.find((x) => x.type !== "implantation") || poses[0];
+  return pl ? allerRepresentation(pl) : filtrerAppareils(ap.repere);
+}
+
+async function saisirQuantiteNomenclature(l) {
+  if (!ligneNomenclatureModifiable(l)) return;
+  const v = await saisir({ titre: t("a_nomenclature_quantite"), champs: [
+    { nom: "quantite", libelle: t("nm_quantite_de", { a: l.article, r: l.repere || t("nm_fourniture") }), type: "nombre",
+      valeur: nombreSaisi(l.quantite), requis: true }] });
+  if (v === null || nombre(v.quantite) === l.quantite) return;
+  const chemin = l.genre === "fourniture" ? `/fournitures/${l.id}` : `/articles_fonction/${l.id}`;
+  if (await ecrire(chemin, "PATCH", { quantite: v.quantite })) await afficherNomenclature();
+}
+
+async function echangerArticleNomenclature(o) {
+  const l = o.ligne;
+  if (l.genre !== "fourniture") { await changerArticleAppareil(o.ap); return afficherNomenclature(); }
+  const v = await saisir({ titre: t("fourniture_article_titre", { a: l.article }), champs: [
+    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: l.remplacant || l.article }] });
+  if (v === null || !v.article || v.article === l.article) return;
+  if (await ecrire(`/fournitures/${l.id}`, "PATCH", { article: v.article })) await afficherNomenclature();
+}
+
+/** « Projektartikel hinzufügen » d'EPLAN : un article du profil et sa quantité, sans appareil. */
+async function ajouterFourniture() {
+  const v = await saisir({ titre: t("a_fourniture_ajouter"), texte: t("nm_ajouter_fourniture_titre"), champs: [
+    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: "" },
+    { nom: "quantite", libelle: t("bp_quantite"), type: "nombre", valeur: "1", requis: true }] });
+  if (v === null || !v.article) return;
+  const r = await ecrire(`/projets/${etat.projet}/fournitures`, "POST", { article: v.article, quantite: v.quantite });
+  if (!r) return;
+  message(() => t("fourniture_ajoutee", { a: r[0].article }));
+  ouvrirNavigateur("#nav-nomenclature");
+  await afficherNomenclature();
+}
+
+async function supprimerFourniture(l) {
+  if (!await confirmer(t("confirmer_supprimer_fourniture", { a: l.article }), t("supprimer"))) return;
+  if (await ecrire(`/fournitures/${l.id}`, "DELETE")) { message(() => t("fourniture_supprimee", { a: l.article })); await afficherNomenclature(); }
 }
 
 // --- navigateur des connexions (« Verbindungen » d'EPLAN) : liste, aller au graphique, propriétés ----------------
@@ -16191,6 +16403,7 @@ for (const v of document.querySelectorAll(".vues")) {
       marquerVues();
       if (v.dataset.nav === "appareils") afficherAppareils();
       else if (v.dataset.nav === "connexions") afficherConnexions();
+      else if (v.dataset.nav === "nomenclature") afficherNomenclature();
       else if (v.dataset.nav === "pages") afficherArbrePages();
       else afficherImplantation();
     };
