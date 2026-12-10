@@ -285,6 +285,17 @@ def _json(e: ET.Element, tag: str, defaut: Any = None) -> Any:
         raise _Refus(msg("refus.xml.json.2", balise=tag)) from None
 
 
+def _poles_xml(e: ET.Element) -> dict[str, int | None]:
+    """Pôles du jeu de barres pris par un appareil placé (`poles="L2-L3"` ; absent : par défaut)."""
+    from tableau.db.depot_barres import lire_poles
+
+    try:
+        choix = lire_poles(e.get("poles"))
+    except ErreurDepot as err:
+        raise _Refus(err.args[0]) from None
+    return {"pole_debut": choix[0], "pole_nombre": choix[1]} if choix else {}
+
+
 def _degagements_xml(e: ET.Element) -> dict[str, float] | None:
     """Dégagements de montage propres à un appareil placé (`<degagements>` JSON : haut, bas, gauche, droite)."""
     from tableau.db.depot_implantation import lire_degagements
@@ -765,7 +776,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                                    rotation=_rotation(x.get("rotation"), f"<{x.tag}> rotation"), rail=rail,
                                                    rang_article=_int(x.get("rang-article"), "rang-article"),
                                                    adaptateur=imp.article(x.get("adaptateur"), f"{nom} adaptateur"),
-                                                   degagements=_degagements_xml(x)))
+                                                   **_poles_xml(x), degagements=_degagements_xml(x)))
             elif t == "accessoire-implantation":
                 rail = imp.ref(x.get("rail"), ObjetImplantation, f"<{x.tag}> rail")
                 if rail.page is not p:

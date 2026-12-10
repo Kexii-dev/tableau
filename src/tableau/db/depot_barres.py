@@ -11,14 +11,20 @@ portées par des **supports** (« Sammelschienenträger » : leur nombre saisi, 
   (`proprietes.article_support`, compté à la pièce) et, par appareil posé, son **adaptateur** (« Sammelschienenadapter »,
   `PlacementImplantation.adaptateur`, compté avec l'appareil).
 - **Appareils posés sur les barres** : un appareil placé dont le centre tombe sur le jeu de barres s'y accroche comme à
-  un rail (`PlacementImplantation.rail`) : centré en travers des pôles, il glisse le long ; déplacer ou tourner le jeu
-  de barres l'emmène. Son adaptateur se choisit à la pose ou après (`regler_adaptateur`).
+  un rail (`PlacementImplantation.rail`) et glisse le long ; déplacer ou tourner le jeu de barres l'emmène. Son
+  adaptateur se choisit à la pose ou après (`regler_adaptateur`).
+- **Pôles pris** (comme l'adaptateur de Pro Panel, posé sur les barres qu'il raccorde) : un appareil prend des pôles
+  consécutifs du jeu (`PlacementImplantation.pole_debut`, `pole_nombre` ; `L1`, `L2-L3`, `L1-L3`) et se centre en
+  travers sur eux (`axe_travers`). Sans choix (`poles_effectifs`) : le nombre de pôles de l'appareil (attribut
+  `nb_poles` de son article, sinon de son adaptateur) à partir de L1 s'il est plus petit que celui du jeu, sinon
+  centré sur tout le jeu. Choix à la pose ou après (`regler_poles`).
 - **Pertes** (conception thermique, E-16-189) : `pertes_jeu_barres` — courant d'emploi `courant` (A) ; par mètre de
   barre, `P_dissipee_m` de l'article ramenée au carré du rapport des courants (`I_admissible`), sinon `R' · I²` avec la
   résistance linéique de l'article (`resistance_lineique`, mΩ/m) ou celle du cuivre pour la section de la barre ;
   comptées sur les pôles chargés (trois au plus : le neutre et le PE ne portent pas le courant d'emploi).
-- **Contrôles** : `implantation.jeu_barres` (appareil qui dépasse des barres), `implantation.adaptateur` (appareil
-  posé sur les barres sans adaptateur : information).
+- **Contrôles** : `implantation.jeu_barres` (appareil qui dépasse des barres), `implantation.jeu_barres_poles`
+  (pôles choisis au-delà de ceux du jeu, ou moins de pôles pris que l'appareil n'en a), `implantation.adaptateur`
+  (appareil posé sur les barres sans adaptateur : information).
 
 **Liaison par barre de phase** (« Phasenschienenverbindung » : peigne de phase entre disjoncteurs) : `BarrePhase`
 (désignation `BP1`) réunit des points de connexion. Elle se **convertit depuis les connexions du schéma** : on donne
@@ -154,10 +160,7 @@ def recaler_jeu_barres(o: ObjetImplantation, article_change: bool = False) -> No
     else:
         o.x, o.largeur = _mm(o.x + (o.largeur - profil) / 2), profil
     for q in occupants(o):
-        if o.horizontal:
-            q.y = _mm(o.y + o.hauteur / 2 - q.hauteur / 2)
-        else:
-            q.x = _mm(o.x + o.largeur / 2 - q.largeur / 2)
+        recentrer(q, o)
 
 
 def regler_jeu_barres(session: Session, o: ObjetImplantation, **valeurs: Any) -> None:
@@ -241,6 +244,124 @@ def decrire_jeu_barres(o: ObjetImplantation) -> dict[str, Any]:
             "courant": (o.proprietes or {}).get("courant"), "section_barre": round(section_barre(o), 2),
             "longueur_barres_m": round(o.longueur / 1000 * int(p["poles"]), 4),
             "pertes": pertes["puissance"] if pertes else None}
+
+
+# --- pôles pris par un appareil posé sur les barres -------------------------------------------------------------------
+
+NOMS_POLES = ("L1", "L2", "L3", "N", "PE")
+"""Nom de chaque pôle d'un jeu de barres, dans l'ordre (de haut en bas d'un jeu horizontal, de gauche à droite d'un jeu
+vertical)."""
+
+
+def texte_poles(debut: int, nombre: int) -> str:
+    """`L1`, `L2-L3`, `L1-L3`, `L3-N` : pôles consécutifs de `debut` (1 : L1) sur `nombre`."""
+    fin = debut + nombre - 1
+    nom = lambda k: NOMS_POLES[k - 1] if 1 <= k <= POLES_MAX else str(k)  # noqa: E731
+    return nom(debut) if nombre == 1 else f"{nom(debut)}-{nom(fin)}"
+
+
+def lire_poles(valeur: Any) -> tuple[int, int] | None:
+    """Pôles saisis : `L2-L3`, `2-3`, `L1`, `3`, `L1,L2,L3` (consécutifs) ; vide ou `auto` : None (par défaut)."""
+    texte = str(valeur if valeur is not None else "").strip().upper().replace(" ", "")
+    if texte in ("", "AUTO"):
+        return None
+    refus = ErreurDepot(msg("refus.barres.poles", valeur=str(valeur), liste=", ".join(NOMS_POLES)))
+
+    def numero(morceau: str) -> int:
+        k = NOMS_POLES.index(morceau) + 1 if morceau in NOMS_POLES else (int(morceau) if morceau.isdigit() else 0)
+        if not 1 <= k <= POLES_MAX:
+            raise refus
+        return k
+
+    for sep in ("+", "/", ";"):
+        texte = texte.replace(sep, ",")
+    numeros: list[int] = []
+    for element in texte.replace("–", "-").replace("..", "-").split(","):  # liste de pôles, ou d'étendues « L1-L3 »
+        bornes = [numero(m) for m in element.split("-")]
+        if len(bornes) > 2 or bornes[0] > bornes[-1]:
+            raise refus
+        numeros += range(bornes[0], bornes[-1] + 1)
+    debut, fin = min(numeros), max(numeros)
+    if sorted(numeros) != list(range(debut, fin + 1)):  # L1,L3 : pas consécutifs (ni deux fois le même)
+        raise refus
+    return debut, fin - debut + 1
+
+
+def poles_appareil(q: PlacementImplantation, article: Any = None) -> int | None:
+    """Nombre de pôles de l'appareil placé : attribut `nb_poles` de son article (celui donné, sinon celui du placement),
+    sinon de son adaptateur ; None s'il n'est pas connu."""
+    from tableau.db.depot_implantation import article_de
+
+    if article is None and getattr(q, "fonction", None) is not None:
+        article = article_de(q.fonction, q.rang_article or 0)
+    for a in (article, getattr(q, "adaptateur", None)):
+        n = _grandeur(a, "nb_poles")
+        if n and n >= 1:
+            return int(n)
+    return None
+
+
+def poles_effectifs(q: PlacementImplantation, o: ObjetImplantation | None = None, article: Any = None) -> tuple[int, int] | None:
+    """Pôles pris par l'appareil posé sur le jeu de barres `o` (son porteur par défaut) : ceux choisis ; sans choix, les
+    `n` premiers si l'appareil a `n` pôles connus, moins que le jeu ; None : centré sur tout le jeu."""
+    o = o if o is not None else q.rail
+    if q.pole_debut and q.pole_nombre:
+        return int(q.pole_debut), int(q.pole_nombre)
+    n = poles_appareil(q, article)
+    return (1, n) if n and o is not None and n < poles(o) else None
+
+
+def axe_travers(o: ObjetImplantation, q: PlacementImplantation, article: Any = None) -> float:
+    """Position en travers du jeu de barres (y d'un jeu horizontal, x d'un vertical) du centre de l'appareil : milieu
+    des pôles qu'il prend, milieu du jeu sans pôles."""
+    choix = poles_effectifs(q, o, article)
+    if choix is None:
+        return o.y + o.hauteur / 2 if o.horizontal else o.x + o.largeur / 2
+    debut, nombre = choix
+    p = _props(o)
+    milieu = float(p["barre_hauteur"]) / 2 + (debut - 1 + (nombre - 1) / 2) * float(p["entraxe"])
+    return (o.y if o.horizontal else o.x) + milieu
+
+
+def recentrer(q: Any, o: ObjetImplantation) -> None:
+    """Recentre en travers du jeu de barres ce qui est posé dessus : un appareil sur ses pôles, le reste au milieu."""
+    if isinstance(q, PlacementImplantation):
+        axe = axe_travers(o, q)
+    else:
+        axe = o.y + o.hauteur / 2 if o.horizontal else o.x + o.largeur / 2
+    if o.horizontal:
+        q.y = _mm(axe - q.hauteur / 2)
+    else:
+        q.x = _mm(axe - q.largeur / 2)
+
+
+def regler_poles(session: Session, q: PlacementImplantation, valeur: Any) -> None:
+    """Pôles du jeu de barres pris par l'appareil posé dessus (`L2-L3`, `2-3`, `L1` ; vide ou `auto` : par défaut) ;
+    l'appareil se recentre sur eux. Refusé hors d'un jeu de barres ou au-delà de ses pôles."""
+    verifier_implantation(q.page)
+    choix = lire_poles(valeur)
+    if not sur_jeu_barres(q):
+        if choix is None:
+            q.pole_debut = q.pole_nombre = None
+            session.flush()
+            return
+        raise ErreurDepot(msg("refus.barres.poles_hors_jeu", nom=nom_occupant(q)))
+    if choix is not None and choix[0] + choix[1] - 1 > poles(q.rail):
+        raise ErreurDepot(msg("refus.barres.poles_depasse", poles=texte_poles(*choix), designation=q.rail.designation,
+                              n=poles(q.rail)))
+    q.pole_debut, q.pole_nombre = choix if choix is not None else (None, None)
+    recentrer(q, q.rail)
+    session.flush()
+
+
+def decrire_poles(q: PlacementImplantation) -> dict[str, Any]:
+    """Pôles d'un appareil placé pour l'API : choisis (`poles_barres`, None : par défaut), pris (`poles_pris`, None :
+    centré sur tout le jeu, ou hors jeu de barres)."""
+    if not sur_jeu_barres(q):
+        return {"poles_barres": None, "poles_pris": None}
+    choix = poles_effectifs(q)
+    return {"poles_barres": texte_poles(q.pole_debut, q.pole_nombre) if q.pole_debut and q.pole_nombre else None,
+            "poles_pris": texte_poles(*choix) if choix else texte_poles(1, poles(q.rail))}
 
 
 def regler_adaptateur(session: Session, q: PlacementImplantation, article: Any) -> None:
@@ -504,7 +625,8 @@ def lignes_barres(session: Session, projet: Projet, garde, langue: str, defaut: 
 
 
 def controler_page_barres(page) -> list[Constat]:
-    """Vérifiables en ligne : `implantation.jeu_barres` (appareil qui dépasse du jeu de barres) et
+    """Vérifiables en ligne : `implantation.jeu_barres` (appareil qui dépasse du jeu de barres),
+    `implantation.jeu_barres_poles` (pôles pris au-delà de ceux du jeu, ou moins que ceux de l'appareil) et
     `implantation.adaptateur` (appareil posé sur les barres sans adaptateur : information)."""
     from tableau.db.depot_schemas import nom_page
 
@@ -517,6 +639,15 @@ def controler_page_barres(page) -> list[Constat]:
             if debut < rd - TOLERANCE or fin > rf + TOLERANCE:
                 c.append(avertissement("implantation.jeu_barres", msg("implantation.jeu_barres", nom=nom_occupant(q),
                                                                       designation=o.designation), ou))
+            choix, n_app = poles_effectifs(q, o), poles_appareil(q)
+            if choix is not None and choix[0] + choix[1] - 1 > poles(o):
+                c.append(avertissement("implantation.jeu_barres_poles", msg(
+                    "implantation.jeu_barres_poles", nom=nom_occupant(q), poles=texte_poles(*choix), designation=o.designation,
+                    n=poles(o)), ou))
+            elif n_app and n_app > (choix[1] if choix is not None else poles(o)):
+                c.append(avertissement("implantation.jeu_barres_poles", msg(
+                    "implantation.jeu_barres_poles.appareil", nom=nom_occupant(q), n=n_app,
+                    poles=texte_poles(*choix) if choix is not None else texte_poles(1, poles(o)), designation=o.designation), ou))
             if q.adaptateur is None:
                 c.append(info("implantation.adaptateur", msg("implantation.adaptateur", nom=nom_occupant(q),
                                                              designation=o.designation), ou))
@@ -535,7 +666,8 @@ def controler_barres(session: Session, projet: Projet, sc=None) -> list[Constat]
     return c
 
 
-__all__ = ["ECART_SUPPORTS", "POLES_MAX", "REGLAGES_JEU", "appliquer", "article_support", "barre_par_designation",
+__all__ = ["ECART_SUPPORTS", "NOMS_POLES", "POLES_MAX", "axe_travers", "decrire_poles", "lire_poles", "poles_appareil",
+           "poles_effectifs", "recentrer", "regler_poles", "texte_poles", "REGLAGES_JEU", "appliquer", "article_support", "barre_par_designation",
            "barres_du_projet", "controler_barres", "controler_page_barres", "creer_barre_phase", "decrire_jeu_barres",
            "jeux_du_projet", "lignes_barres", "lignes_jeux", "lire_barres", "modifier_barre_phase", "pertes_jeu_barres",
            "poles", "recaler_jeu_barres", "rectangles_barres", "rectangles_supports", "regler_adaptateur",

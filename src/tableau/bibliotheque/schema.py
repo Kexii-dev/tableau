@@ -1172,6 +1172,8 @@ class AppareilImplantationMacro(Modele):
     """Dégagements de montage propres au placement (vus de face avant rotation) ; absent : ceux de l'article."""
     adaptateur: str | None = Field(default=None, exclude_if=lambda v: v is None)
     """Article de l'adaptateur qui pose l'appareil sur un jeu de barres (`rail` est alors un jeu de barres)."""
+    poles: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Pôles du jeu de barres pris par l'appareil (`L1`, `L2-L3`) ; absent : par défaut (ceux de l'appareil depuis L1)."""
 
 
 class ContenuMacro(Modele):

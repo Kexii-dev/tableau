@@ -2056,6 +2056,29 @@ def cmd_implantation_adaptateur(session, args) -> int:
     return 0
 
 
+def _texte_poles(q) -> str:
+    """« , pôles L2-L3 » d'un appareil posé sur un jeu de barres (« (défaut) » sans choix)."""
+    from tableau.db.depot_barres import decrire_poles
+
+    d = decrire_poles(q)
+    if d["poles_pris"] is None:
+        return ""
+    return tr("cli.implantation.poles", poles=d["poles_pris"]) + ("" if d["poles_barres"] else tr("cli.implantation.poles.defaut"))
+
+
+@_ecrire
+def cmd_implantation_poles(session, args) -> int:
+    """Pôles du jeu de barres pris par un appareil posé dessus (absents : par défaut)."""
+    from tableau.db.depot_barres import regler_poles
+    from tableau.db.depot_implantation import nom_occupant
+
+    p, pg = _page_implantation(session, args)
+    for q in _cible_implantation(session, p, pg, args.repere):
+        regler_poles(session, q, args.poles or "")
+        print(nom_occupant(q) + (_texte_poles(q) or tr("cli.implantation.poles.hors_jeu")))
+    return 0
+
+
 def _ligne_barre_phase(x) -> str:
     return (tr("cli.barre_phase.ligne", designation=x["designation"], n=len(x["connexions"]), appareils=", ".join(x["appareils"]))
             + (tr("cli.barre_phase.article", article=x["article"], quantite=Nombre(x["quantite"])) if x["article"] else ""))
@@ -2547,18 +2570,22 @@ def cmd_implantation_placer(session, args) -> int:
     rail = objet_par_designation(session, p, args.rail) if args.rail else None
     poses = placer_appareil(session, pg, fonction_par_repere(p, args.repere), args.x, args.y, rail, args.rotation or 0, args.article,
                             args.largeur, args.hauteur)
-    if args.adaptateur:  # posé sur un jeu de barres par un adaptateur
-        from tableau.db.depot_barres import regler_adaptateur
+    if args.adaptateur or args.poles:  # posé sur un jeu de barres par un adaptateur, sur les pôles choisis
+        from tableau.db.depot_barres import regler_adaptateur, regler_poles
 
         for q in poses:
-            regler_adaptateur(session, q, args.adaptateur)
+            if args.adaptateur:
+                regler_adaptateur(session, q, args.adaptateur)
+            if args.poles:
+                regler_poles(session, q, args.poles)
     for q in poses:
         print(tr("cli.implantation.placer.place", nom=nom_unite(q.fonction, q.rang_article or 0), x=Nombre(q.x), y=Nombre(q.y),
                  largeur=Nombre(q.largeur), hauteur=Nombre(q.hauteur))
               + (tr("cli.implantation.placer.tourne", rotation=q.rotation) if q.rotation else "")
               + (tr("cli.implantation.sur_barres" if q.rail.type == "jeu_barres" else "cli.implantation.sur_rail",
                     rail=q.rail.designation) if q.rail else "")
-              + (tr("cli.implantation.avec_adaptateur", article=q.adaptateur.cle) if q.adaptateur is not None else ""))
+              + (tr("cli.implantation.avec_adaptateur", article=q.adaptateur.cle) if q.adaptateur is not None else "")
+              + _texte_poles(q))
     _accessoires_proposes(session, poses, args.accessoires)
     return 0
 
@@ -6037,7 +6064,13 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--largeur", type=float, help="article sans dimensions : largeur saisie (mm, avant rotation)")
     x.add_argument("--hauteur", type=float, help="article sans dimensions : hauteur saisie (mm, avant rotation)")
     x.add_argument("--adaptateur", help="article de l'adaptateur qui pose l'appareil sur un jeu de barres (--rail JB1)")
+    x.add_argument("--poles", help="pôles du jeu de barres pris par l'appareil : L1, L2-L3, L1-L3 (défaut : ceux de l'appareil depuis L1)")
     x.set_defaults(fn=cmd_implantation_placer, ecrit=True)
+    x = im.add_parser("poles", help="pôles du jeu de barres pris par un appareil posé sur des barres")
+    for a in ("profil", "projet", "page", "repere"):
+        x.add_argument(a)
+    x.add_argument("poles", nargs="?", help="L1, L2-L3, L1-L3, 2-3 ; absent ou « auto » : par défaut")
+    x.set_defaults(fn=cmd_implantation_poles, ecrit=True)
     x = im.add_parser("adaptateur", help="adaptateur de jeu de barres d'un appareil posé sur des barres")
     for a in ("profil", "projet", "page", "repere"):
         x.add_argument(a)

@@ -619,6 +619,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
             from tableau.db.depot_barres import regler_adaptateur
 
             regler_adaptateur(session, pose, q.adaptateur)
+        if q.poles and di.sur_jeu_barres(pose):  # pôles du jeu de barres pris par l'appareil
+            from tableau.db.depot_barres import regler_poles
+
+            regler_poles(session, pose, q.poles)
         note(pose)
     if rotation:
         _tourner_implantation(session, poses, rotation, dx, dy)
@@ -1664,8 +1668,18 @@ def _representations(ap: Appareil) -> list[dict[str, Any]]:
         for q in f.implantations:
             desc.append({"quoi": "implantation", "f": cle, "page": str(q.page_id), "x": q.x, "y": q.y,
                          "rotation": q.rotation or 0, "rail": str(q.rail_id) if q.rail_id else None,
-                         "rang": q.rang_article or 0, "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None})
+                         "rang": q.rang_article or 0, "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None,
+                         "poles": [q.pole_debut, q.pole_nombre] if q.pole_debut else None})
     return desc
+
+
+def _poles_macro(q, objets_impl) -> str | None:
+    """Pôles choisis d'un appareil posé sur un jeu de barres de la macro (`L2-L3`) ; None : par défaut, ou hors jeu."""
+    from tableau.db.depot_barres import texte_poles
+
+    if q.pole_debut and q.pole_nombre and q.rail is not None and q.rail in objets_impl and q.rail.type == "jeu_barres":
+        return texte_poles(q.pole_debut, q.pole_nombre)
+    return None
 
 
 def _type_repose(d: Mapping[str, Any], page: Page) -> str | None:
@@ -1712,6 +1726,11 @@ def _reposer(session: Session, ap: Appareil, desc: list[dict[str, Any]], rapport
                     from tableau.db.depot_bibliotheque import article_par_cle
 
                     pose.adaptateur = article_par_cle(session, pg.projet.profil, d["adaptateur"])
+                if d.get("poles") and di.sur_jeu_barres(pose):  # pôles du jeu de barres gardés
+                    from tableau.db.depot_barres import recentrer
+
+                    pose.pole_debut, pose.pole_nombre = d["poles"]
+                    recentrer(pose, pose.rail)
         except ErreurDepot:
             rapport.non_replacees.append(f"{ap.repere} ({d['quoi']})")
     session.flush()
@@ -2242,7 +2261,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
             designation=q.fonction.designation if len(fonctions_placables(q.fonction.appareil)) > 1 else None,
             rail=q.rail.designation if q.rail is not None and q.rail in objets_impl else None, article=q.rang_article or 0,
             degagements=sb.Degagements(**q.degagements) if q.degagements is not None else None,
-            adaptateur=q.adaptateur.cle if q.adaptateur is not None and q.rail is not None and q.rail in objets_impl else None)
+            adaptateur=q.adaptateur.cle if q.adaptateur is not None and q.rail is not None and q.rail in objets_impl else None,
+            poles=_poles_macro(q, objets_impl))
             for q in sorted(places_impl, key=lambda q: (q.y, q.x))],
     )
     if type_ == "symbole" and len(contenu.placements) + len(contenu.boites_noires) != 1:

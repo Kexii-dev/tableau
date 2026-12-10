@@ -1018,10 +1018,22 @@ def _fin_du_rail(rail: ObjetImplantation, sauf: Any = None, avant: float = 0.0) 
     return max((q.y + q.hauteur + max(degagements_effectifs(q)[cote], avant) for q in autres), default=rail.y)
 
 
+def _axe(rail: ObjetImplantation, p: PlacementImplantation, article: Any = None) -> float:
+    """Position en travers du porteur du centre de l'appareil : l'axe d'un rail ; sur un jeu de barres, le milieu des
+    pôles que l'appareil prend (`tableau.db.depot_barres.axe_travers`). `article` : celui d'un appareil qu'on pose."""
+    if rail.type == "jeu_barres":
+        from tableau.db.depot_barres import axe_travers
+
+        return axe_travers(rail, p, article)
+    return rail.y + rail.hauteur / 2 if rail.horizontal else rail.x + rail.largeur / 2
+
+
 def _position(p: PlacementImplantation, page: Page, x: float | None, y: float | None,
-              rail: ObjetImplantation | None, dg: dict[str, float] | None = None) -> tuple[float, float, ObjetImplantation | None]:
+              rail: ObjetImplantation | None, dg: dict[str, float] | None = None,
+              article: Any = None) -> tuple[float, float, ObjetImplantation | None]:
     """Position de l'appareil (largeur et hauteur de `p`) : sur le rail donné, ou sur le rail sous son centre,
-    sinon libre en (x, y). `dg` : dégagements effectifs de `p` (sinon les siens), pour la pose après le dernier."""
+    sinon libre en (x, y). `dg` : dégagements effectifs de `p` (sinon les siens), pour la pose après le dernier ;
+    `article` : celui de l'appareil qu'on pose (pôles pris sur un jeu de barres)."""
     if rail is None and x is not None and y is not None:
         rail = rail_sous(page, x + p.largeur / 2, y + p.hauteur / 2, p.largeur, p.hauteur)
     if rail is not None:
@@ -1033,9 +1045,10 @@ def _position(p: PlacementImplantation, page: Page, x: float | None, y: float | 
         if (x is None) if rail.horizontal else (y is None):
             dg = dg if dg is not None else degagements_effectifs(p)
             fin = _fin_du_rail(rail, p, dg["gauche" if rail.horizontal else "haut"])
-        if rail.horizontal:  # centré sur le rail, glisse en x
-            return _mm(x if x is not None else fin), _mm(rail.y + rail.hauteur / 2 - p.hauteur / 2), rail
-        return _mm(rail.x + rail.largeur / 2 - p.largeur / 2), _mm(y if y is not None else fin), rail
+        axe = _axe(rail, p, article)
+        if rail.horizontal:  # centré sur le rail (sur ses pôles pour un jeu de barres), glisse en x
+            return _mm(x if x is not None else fin), _mm(axe - p.hauteur / 2), rail
+        return _mm(axe - p.largeur / 2), _mm(y if y is not None else fin), rail
     if x is None or y is None:
         raise ErreurDepot(msg("refus.implantation.position"))
     return _mm(x), _mm(y), None
@@ -1106,7 +1119,7 @@ def placer_fonction(session: Session, page: Page, f: Fonction, x: float | None =
     r = lire_rotation(rotation)
     l, h = encombrement(dims, r)
     p = PlacementImplantation(largeur=l, hauteur=h, rotation=r, rang_article=rang)
-    p.x, p.y, rail = _position(p, page, x, y, rail, degagements_unite(f, rang, r, vue(page)))
+    p.x, p.y, rail = _position(p, page, x, y, rail, degagements_unite(f, rang, r, vue(page)), article=art)
     _refuser_zone(page, p.x, p.y, l, h, nom_unite(f, rang))
     session.add(p)
     p.page, p.fonction, p.rail = page, f, rail
@@ -1920,7 +1933,8 @@ def lire_page(session: Session, page: Page) -> dict[str, Any]:
                     "placements": [{"id": str(q.id), "page": str(q.page_id), "nom_page": nom_page(q.page), "x": q.x, "y": q.y,
                                     "largeur": q.largeur, "hauteur": q.hauteur, "rotation": q.rotation or 0, "vue": vue(q.page),
                                     "rail": q.rail.designation if q.rail else None,
-                                    "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None, **_degagements_place(q)}
+                                    "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None,
+                                    **_poles_place(q), **_degagements_place(q)}
                                    for q in _ordre(placements_article(f, rang, famille))],
                 })
         appareils.append({"id": str(ap.id), "repere": ap.repere, "libelle": texte_langue(ap.libelle, langue) or "",
@@ -1932,6 +1946,13 @@ def lire_page(session: Session, page: Page) -> dict[str, Any]:
             "objets": [_objet(o) for o in sorted(page.objets_implantation, key=lambda o: o.designation)],
             "accessoires": [_accessoire(a) for a in sorted(page.accessoires_implantation, key=lambda a: a.designation)],
             "appareils": appareils}
+
+
+def _poles_place(q: PlacementImplantation) -> dict[str, Any]:
+    """Pôles du jeu de barres pris par l'appareil placé (`poles_barres` : choisis ; `poles_pris` : effectifs)."""
+    from tableau.db.depot_barres import decrire_poles
+
+    return decrire_poles(q)
 
 
 def lignes(session: Session, projet: Projet, garde: Callable[[str], bool], filtre: dict[str, str], langue: str,
@@ -1958,12 +1979,13 @@ def lignes(session: Session, projet: Projet, garde: Callable[[str], bool], filtr
             if not placements_article(f, rang, "montage"):
                 appareils.append({**base, "place": False, "page": None, "vue": None, "x": None, "y": None, "rotation": 0,
                                   "largeur": d[0] if d else None, "hauteur": d[1] if d else None, "rail": None,
-                                  "adaptateur": None})
+                                  "adaptateur": None, "poles_barres": None})
             for q in _ordre(places):
                 appareils.append({**base, "place": True, "page": nom_page(q.page), "vue": vue(q.page), "x": q.x, "y": q.y,
                                   "largeur": q.largeur, "hauteur": q.hauteur, "rotation": q.rotation or 0,
                                   "rail": q.rail.designation if q.rail else None,
-                                  "adaptateur": q.adaptateur.cle if q.adaptateur is not None and sur_jeu_barres(q) else None})
+                                  "adaptateur": q.adaptateur.cle if q.adaptateur is not None and sur_jeu_barres(q) else None,
+                                  "poles_barres": _poles_place(q)["poles_pris"]})
     objets: list[dict] = []
     for page in pages_implantation(session, projet):
         if not dans_structure(page, filtre):
