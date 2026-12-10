@@ -397,7 +397,7 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("implantation.jeu_barres", "implantation", A, "appareil qui dépasse du jeu de barres",
        "Betriebsmittel ragt über das Sammelschienensystem hinaus", "device overhanging the busbar system"),
     _r("implantation.jeu_barres_poles", "implantation", A, "pôles pris hors du jeu de barres, ou moins que ceux de l'appareil",
-       "Belegte Pole außerhalb des Sammelschienensystems oder weniger als die des Betriebsmittels",
+       "Belegte Pole ausserhalb des Sammelschienensystems oder weniger als die des Betriebsmittels",
        "poles taken outside the busbar system, or fewer than the device's"),
     _r("implantation.adaptateur", "implantation", I, "appareil sur un jeu de barres sans adaptateur",
        "Betriebsmittel auf Sammelschienensystem ohne Adapter", "device on a busbar system without adapter"),
