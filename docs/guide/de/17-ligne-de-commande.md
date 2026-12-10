@@ -99,6 +99,7 @@ Optionen stehen in `--help`.
 | `bornier article`, `modifier` | Massenbearbeitung der Klemmen |
 | `bornier permuter`, `accessoire`, `retirer-accessoire`, `commuter`, `type-potentiel` | innen / aussen vertauschen, aneinanderreihbares Zubehör, Schaltbrücke, Potenzialtyp einer Etage |
 | `cable ajouter`, `regler`, `montrer` | ein Kabel anlegen, seine Einstellungen, seine Adern |
+| `topologie point`, `cible`, `chemin`, `modifier`, `supprimer`, `router` | Topologienetz zwischen Schränken: Routingpunkte und -strecken, Ziele, Befehl Routen (`--etat`: ohne zu schreiben) |
 | `cable generer`, `supprimer-automatiques` | Kabel automatisch erzeugen, automatisch erzeugte Kabel löschen |
 | `cable poser`, `blindage` | die Kabeldefinition und den Schirm auf der Seite zeichnen |
 | `cable affecter`, `echanger`, `changer-article`, `article` | die Adern zuordnen, tauschen, den Artikel tauschen, konfektionierter Artikel |

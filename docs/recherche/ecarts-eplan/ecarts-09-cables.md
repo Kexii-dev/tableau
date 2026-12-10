@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : câbles, blindages, faisceaux et topologie
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B6 (câbles automatiques, section alternative) le 2026-12-09 ; lot V5-1 : E-09-011 passée à ✅ (point de définition de liaison).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B6 (câbles automatiques, section alternative) le 2026-12-09 ; lot V5-1 : E-09-011 passée à ✅ (point de définition de liaison) ; lot topologie entre armoires le 2026-12-10 : E-09-058, 060 à 066, 069, 071, 072, 078, 079 et 105 passées à ✅.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 34 | 25 | 31 | 22 | 1 | 0 | 6 | 50 | 113 |
+| 48 | 20 | 22 | 22 | 1 | 0 | 1 | 41 | 113 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -36,29 +36,18 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-09-052 | Symboles des points de définition, couleur de ligne | partiel | ◐ | C | symboles du profil ; pas de choix par onglet |
 | E-09-056 | Générer les schémas d'affectation de câbles | absent | ❌ | C | dépend de E-09-013 |
 | E-09-057 | Texte de gravure tiré des bouts du câble | partiel | ◐ | C | étiquettes par gabarit (collection `extremites` des liaisons) ; rien de propre aux câbles |
-| E-09-058 | Réseau de chemins sur une page de topologie | absent | ❌ | B | absent ; restes.md « Réseau de topologie entre les armoires », 5 j et plus ; **reportée (lot B6)** : plus d'une demi-journée (5 j et plus), à faire comme lot à part |
-| E-09-059 | Image de fond sous le réseau | partiel | ◐ | C | import DXF sur toute page (inventaire-eplan.md § 9) |
-| E-09-060 à E-09-063 | Chemins, points de routage, chemin vers le point le plus proche, points de structure | absent | ❌ | C | dépend de E-09-058 |
-| E-09-064 | Fonctions de topologie (bouts de route) | absent | ❌ | C | dépend de E-09-058 |
-| E-09-065 | Insérer des fonctions de topologie | absent | ❌ | C | dépend de E-09-058 |
-| E-09-105 | Insérer points et chemins de routage | absent | ❌ | C | dépend de E-09-058 |
-| E-09-066 | Navigateur de topologie | absent | ❌ | C | dépend de E-09-058 |
+| E-09-059 | Image de fond sous le réseau | partiel | ◐ | C | import DXF sur la page de topologie comme sur toute page (inventaire-eplan.md § 9) ; pas d'image bitmap |
 | E-09-067 | Motifs de points de connexion pour le routage | absent | ❌ | C | aucun |
 | E-09-068 | Dénivelé entre réseaux | absent | ❌ | C | aucun |
-| E-09-069 | Type de chemin (tube, goulotte, chemin de câbles) | partiel | ◐ | C | goulottes et porteurs dans l'armoire (db/depot_routage.py) |
 | E-09-070 | Épissures dans la topologie | absent | ❌ | C | aucune |
-| E-09-071 | Connexions routées | partiel | ◐ | B | routage 3D des fils et câbles dans l'armoire (db/depot_routage.py `router`) ; pas de réseau entre armoires ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
-| E-09-072 | Commande « Router » | partiel | ◐ | B | `router`, `router_de_nouveau` dans l'armoire ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
-| E-09-073 | Démarches schéma d'abord / topologie d'abord | absent | ❌ | C | dépend de E-09-058 |
+| E-09-073 | Démarches schéma d'abord / topologie d'abord | partiel | ◐ | C | schéma d'abord : appareils du schéma placés comme cibles, puis Router ; topologie d'abord (câbles préplanifiés dans le réseau avant le schéma) : non |
 | E-09-074 | Routage protégé | partiel | ◐ | C | tracé imposé ou figé (`imposer_trace`, db/depot_routage.py) |
 | E-09-075 | Réglages de routage du projet | partiel | ◐ | C | `standard/routage.yaml` |
 | E-09-076 | Filtre de connexions sur un chemin | absent | ❌ | C | aucun |
 | E-09-077 | Changer une route à la main | partiel | ◐ | C | `imposer_trace` |
-| E-09-078 | Longueur de connexion tirée du réseau | partiel | ◐ | B | longueurs dans l'armoire (`longueur_m`, `longueur_proposee`) ; longueur extérieure saisie (restes.md) ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
-| E-09-079 | Longueur de câble et chemin commun | partiel | ◐ | B | `proposer_longueur` dans l'armoire ; **reportée (lot B6)** : dépend du réseau de topologie entre armoires (E-09-058, restes.md, 5 j et plus) |
 | E-09-080 | Longueur de commande du matériel de chemin | absent | ❌ | C | aucune |
-| E-09-081 | Taux de remplissage | partiel | ◐ | C | goulottes de l'armoire (`implantation.remplissage`, regles.py) ; pas de chemins de topologie |
-| E-09-082 | Rapports de topologie | partiel | ◐ | C | collection `fils_routes` (exports/contexte.py) |
+| E-09-081 | Taux de remplissage | partiel | ◐ | C | goulottes de l'armoire (`implantation.remplissage`, regles.py) ; chemins de topologie : section occupée et taux calculés et montrés (navigateur, collection `chemins_topologie`), sans contrôle au dépassement (EPLAN ne donne pas de limite) |
+| E-09-082 | Rapports de topologie | partiel | ◐ | C | collections `fils_routes`, `chemins_topologie`, `routes_topologie` (exports/contexte.py) ; pas de gabarit de rapport livré |
 | E-09-084 à E-09-088 | Faisceaux et unités de câble (définitions, articles, navigateur, onglets) | absent | ❌ | C | aucune occurrence (le mot faisceau ne désigne que le routage des câbles dans l'armoire) |
 
 ## Présents (✅)
@@ -97,6 +86,17 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 - E-09-053 : Totaliser les longueurs de câble (nomenclature en mètres (db/nomenclature.py))
 - E-09-054 : Câbles dans la nomenclature (db/nomenclature.py)
 - E-09-055 : Plan de câble et liste de câbles (formulaire `plan-cable`, gabarit `liste-de-cables`)
+- E-09-058 : Réseau de chemins sur une page de topologie (page de type `topologie`, à l'échelle ; `ObjetTopologie`, migration 0081, db/depot_topologie.py ; guide 06)
+- E-09-060 à E-09-063 : Chemins, points de routage, chemin vers le point le plus proche, points de structure (chemin de routage par ses sommets, point de routage qui coupe un chemin, chemin généré d'une cible vers le point le plus proche au routage, point de routage de structure)
+- E-09-064 : Fonctions de topologie (bouts de route) (cible : appareil placé sur la page de topologie ; elle passe avant le point de structure)
+- E-09-065 : Insérer des fonctions de topologie (outil Cible, glisser un appareil du navigateur, `tableau topologie cible`)
+- E-09-105 : Insérer points et chemins de routage (Insertion › Topologie, barre d'outils de la page, `tableau topologie point`, `chemin`)
+- E-09-066 : Navigateur de topologie (Fenêtre › Navigateurs › Navigateur de topologie : réseau, routes, longueurs, remplissage)
+- E-09-069 : Type de chemin (tube, goulotte, chemin de câbles) (propriété `type_chemin` du chemin, reportée sur les connexions et câbles routés ; dans l'armoire : goulottes et porteurs)
+- E-09-071 : Connexions routées (routage mémorisé `RoutageTopologie` : bouts, chemins parcourus, longueur, statut ; périmé quand le réseau ou le schéma change)
+- E-09-072 : Commande « Router » (Projet › Router la topologie, `tableau topologie router`, `POST /projets/{id}/topologie/router` : plus court trajet)
+- E-09-078 : Longueur de connexion tirée du réseau (chemins et points traversés, longueur saisie d'un chemin avant le tracé × échelle, plus `routage.longueur_supplementaire`)
+- E-09-079 : Longueur de câble et chemin commun (trajet commun des conducteurs ; longueur proposée = armoire de départ + réseau + armoire d'arrivée ; la longueur extérieure saisie l'emporte)
 
 ## Hors cible (—)
 

@@ -85,6 +85,13 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       </placement-implantation>
       <accessoire-implantation type="butee" designation="B1" x="…" y="…" largeur="…" hauteur="…" rail="P7.3" article="…"
                                source-objet="P7.3" source-fonction="A9.F1"/>
+      <!-- page de topologie : points de routage et cibles, puis les chemins qui les visent -->
+      <objet-topologie id="P9.1" type="point" designation="PR1" x="…" y="…" structure="+S01" longueur="…"/>
+      <objet-topologie id="P9.2" type="cible" x="…" y="…" appareil="A12"/>
+      <objet-topologie id="P9.3" type="chemin" designation="CR1" x="…" y="…" longueur="30" depart="P9.1" arrivee="P9.2">
+        <proprietes><propriete nom="type_chemin">goulotte</propriete><propriete nom="section">2000</propriete></proprietes>
+        <sommet x="…" y="…"/><sommet x="…" y="…"/>
+      </objet-topologie>
     </page>
   </pages>
   <insertions>
@@ -145,6 +152,7 @@ Ce qui **n'est pas** dans le fichier : la bibliothèque et le standard (le profi
 
 - Le projet est créé sous le code donné (défaut : celui du fichier), qui ne doit pas être pris dans le profil cible, sur la **version active** du standard du profil cible (défaut : le profil du fichier). Un autre profil ou une autre version du standard que celle de l'export est signalé (constat `import.profil` ou `import.standard`).
 - **Liaison de bus** (topologie de bus) : écrite avec l'appareil de son port A (`a`, `b` : les ports de bus, `cable` : le câble de bus, facultatif, et ses `<proprietes>`) ; le port A doit être une fonction de cet appareil. Les données de bus d'un port (système, sens, maître), les pôles d'un point multipolaire (ses `point`) et la carte CPU d'une station (`propriete nom="cpu"` de la boîte d'automate) suivent la fonction.
+- **Réseau de topologie** (`objet-topologie`, sur une page de type `topologie` dont l'`echelle` est celle de la page) : `type` `point` (point de routage ; `structure` : point de routage de structure), `cible` (`appareil` : l'appareil placé) ou `chemin` (`depart`, `arrivee` : les points ou cibles de ses bouts ; `<sommet>` : son tracé en mm ; propriétés `type_chemin`, `section`, `genere`) ; `longueur` : longueur de routage saisie (m). Refus : deux points de structure pour une même structure, deux cibles pour un même appareil (`refus.xml.topologie_double`). À la fusion dans un projet existant, une désignation prise est renumérotée, une structure déjà représentée donne un point de routage simple et une cible en double n'est pas reprise. Le **routage mémorisé n'est pas échangé** : il se recalcule (Router).
 - **Article absent** du profil cible : non posé (la fonction, le pont ou l'objet d'implantation reste, sans cet article), constat `import.article_absent`.
 - **Refus, sans rien écrire** : fichier mal formé, DOCTYPE ou entité, version de format inconnue, code déjà pris, langue absente du profil, définition de fonction ou symbole absent du profil, identifiant en double, référence inconnue ou d'un autre type, structure non déclarée ou déclarée deux fois, aspect inconnu, page en double, type de page inconnu, élément inconnu dans une page, valeur énumérée inconnue (type de liaison, type ou usage d'un bord de macro, alignement, affichage des renvois, vue, type de représentation), rail d'une autre page, rotation d'une insertion hors de 0, 90, 180 et 270, révision sans date ou de numéro manquant ou en double, îlot de moins de trois sommets, nombre ou date illisible.
 - Droits et verrous de toute écriture (créer un projet demande `projet.creer`), vérification en ligne au commit comprise. `--simuler` joue l'import puis l'annule et donne le même rapport.

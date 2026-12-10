@@ -102,6 +102,7 @@ tree ("New page before…", "New page after…"). The window asks for:
 | overview | overview of a device, of a PLC |
 | graphics (free drawing) | drawing without electrical meaning |
 | panel layout | enclosure, mounting panel, rails, to scale (see [Panel layout](10-implantation-3d-fabrication.md)) |
+| topology (site plan) | network of cable routes between the enclosures, to scale (see [Topology](06-bornes-cables-fiches.md#topologie-entre-armoires)) |
 | title page | the title page, based on a form from the profile |
 
 A panel layout page also asks for its **scale** (1:5 for example) and its **view** (front, door, left side,

@@ -63,6 +63,7 @@ allemand et en anglais, puis le mot de tableau et où le trouver.
 | Brücke, Reserveklemme | Jumper, Spare terminal | pont, borne de réserve |
 | Klemmleiste bearbeiten | Edit terminal strip | fenêtre du bornier |
 | Kabel, Kabeldefinition, Ader, Schirm | Cable, Cable definition, Conductor, Shield | câble, définition de câble, conducteur, blindage |
+| Topologie, Routingstrecke, Routingpunkt, Routen | Topology, Routing path, Routing point, Route | page de topologie, chemin de routage, point de routage, **Projet › Router la topologie** |
 | Kabel bearbeiten | Edit cable | panneau du câble ; « Changer l'article » |
 | Stecker, Stift, Buchse | Plug, Pin, Socket | fiche, broche mâle, broche femelle |
 
