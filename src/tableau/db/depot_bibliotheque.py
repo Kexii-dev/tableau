@@ -500,10 +500,10 @@ def charger_bibliotheque(
 
 
 def projets_employant(session: Session, article: Article, limite: int | None = None) -> list[str]:
-    """Codes des projets qui emploient l'article (fonction, pont de bornier, objet ou accessoire d'implantation),
-    triés : ce que la gestion des articles signale avant de masquer ou supprimer, comme EPLAN."""
+    """Codes des projets qui emploient l'article (fonction, pont de bornier, objet ou accessoire d'implantation, barre de
+    phase, fourniture), triés : ce que la gestion des articles signale avant de masquer ou supprimer, comme EPLAN."""
     from tableau.db.projets import Appareil, ArticleFonction, Fonction, Pont, Projet
-    from tableau.db.schemas import AccessoireImplantation, ObjetImplantation, Page
+    from tableau.db.schemas import AccessoireImplantation, BarrePhase, Fourniture, ObjetImplantation, Page
 
     ids = (
         select(Appareil.projet_id).join(Fonction, Fonction.appareil_id == Appareil.id)
@@ -512,7 +512,9 @@ def projets_employant(session: Session, article: Article, limite: int | None = N
                select(Page.projet_id).join(ObjetImplantation, ObjetImplantation.page_id == Page.id)
                .where(ObjetImplantation.article_id == article.id),
                select(Page.projet_id).join(AccessoireImplantation, AccessoireImplantation.page_id == Page.id)
-               .where(AccessoireImplantation.article_id == article.id))
+               .where(AccessoireImplantation.article_id == article.id),
+               select(BarrePhase.projet_id).where(BarrePhase.article_id == article.id),
+               select(Fourniture.projet_id).where(Fourniture.article_id == article.id))
     ).subquery()
     requete = select(Projet.code).where(Projet.id.in_(select(ids.c[0]))).order_by(Projet.code)
     if limite:

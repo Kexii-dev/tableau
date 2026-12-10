@@ -941,6 +941,17 @@ def _reste(imp: _Import, racine: ET.Element, projet: Projet) -> None:
         imp.poser(x, BarrePhase(projet=projet, designation=designation[:60], points=points,
                                 article=imp.article(x.get("article"), f"barre de phase {designation}"),
                                 quantite=quantite if quantite and quantite > 0 else 1, proprietes=_dict(x, "proprietes", "nom")))
+    from tableau.db.schemas import Fourniture
+
+    deja_fournis = {y.article_id for y in imp.session.scalars(select(Fourniture).where(Fourniture.projet_id == projet.id))} \
+        if imp.fusion else set()
+    for x in racine.findall("fournitures/fourniture"):  # articles du projet sans appareil
+        art = imp.article(_requis(x, "article"), "fourniture")
+        if art is None or art.id in deja_fournis:
+            continue  # article absent du profil cible : signalé, non posé ; fusion ou doublon : la première reste
+        deja_fournis.add(art.id)
+        quantite = _float(x.get("quantite"), "<fourniture> quantite")
+        imp.poser(x, Fourniture(projet=projet, article=art, quantite=quantite if quantite and quantite > 0 else 1))
     from tableau.db.schemas import RoutageLieu
 
     lieux = {y.lieu_id for y in imp.session.scalars(select(RoutageLieu).where(RoutageLieu.projet_id == projet.id))} \

@@ -887,6 +887,28 @@ class BarrePhase(Trace, Base):
     article: Mapped[Article | None] = relationship()
 
 
+class Fourniture(Trace, Base):
+    """Article du projet sans appareil (« Projektartikel » d'EPLAN : pièces à fournir avec la livraison, petit matériel
+    d'installation — vis, étiquettes, câble acheté au mètre).
+
+    Il tient au projet, à aucun appareil : pas de repère, pas de structure (comme dans EPLAN, où sa colonne
+    « Betriebsmittelkennzeichen » reste vide). Un même article n'est fourniture qu'une fois par projet : on en change
+    la quantité. Il sort dans la nomenclature du projet entier (`tableau.db.nomenclature`) et se gère dans le navigateur
+    de nomenclature (`tableau.db.depot_fournitures`)."""
+
+    __tablename__ = "fourniture"
+    __table_args__ = (UniqueConstraint("projet_id", "article_id", name="uq_fourniture_article"),
+                      Index("ix_fourniture_projet_id", "projet_id"))
+
+    projet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projet.id", ondelete="CASCADE"))
+    article_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("article.id"))
+    quantite: Mapped[float] = mapped_column(Float, default=1)
+    """Pièces ; mètres pour un article de câble (non confectionné)."""
+
+    projet: Mapped[Projet] = relationship()
+    article: Mapped[Article] = relationship()
+
+
 TYPES_OBJET_TOPOLOGIE = ("point", "chemin", "cible")
 """Objets d'un réseau de topologie (module Topology d'EPLAN) : point de routage (Routingpunkt : coude, jonction,
 ouverture ; avec une structure, **point de routage de structure** qui représente un lieu de montage et tous ses

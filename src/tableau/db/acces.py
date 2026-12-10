@@ -556,7 +556,7 @@ def _options_vue(vue: VueLecture) -> list:
     if vue.projets_lisibles is not None:
         critere(Projet, Projet.id.in_(vue.projets_lisibles))
         for modele in (Appareil, sc.Page, RepereStructure, Revision, sc.Rapport, sc.InsertionMacro, sc.RoutageLieu,
-                       sc.TraceRoutage, sc.BarrePhase, Verrou, LiaisonBus):
+                       sc.TraceRoutage, sc.BarrePhase, sc.Fourniture, Verrou, LiaisonBus):
             critere(modele, modele.projet_id.in_(vue.projets_lisibles))
         tpg = sc.Page.__table__
         critere(sc.Commentaire, sc.Commentaire.page_id.in_(select(tpg.c.id).where(tpg.c.projet_id.in_(vue.projets_lisibles))))
@@ -595,7 +595,7 @@ def _options_vue(vue: VueLecture) -> list:
                              _hors(LiaisonBus.cable_id, ha)))
     # Objets d'un projet lu en partie qui n'ont pas de page lisible, ou qui résument tout un lieu : cachés.
     critere(sc.InsertionMacro, sc.InsertionMacro.id.not_in(sorted(vue.insertions_cachees)))
-    for modele in (sc.RoutageLieu, sc.TraceRoutage, sc.RoutageTopologie, sc.BarrePhase):
+    for modele in (sc.RoutageLieu, sc.TraceRoutage, sc.RoutageTopologie, sc.BarrePhase, sc.Fourniture):
         critere(modele, modele.projet_id.not_in(partiels))
     trv = Revision.__table__
     critere(RevisionPage, or_(RevisionPage.revision_id.not_in(select(trv.c.id).where(trv.c.projet_id.in_(partiels))),

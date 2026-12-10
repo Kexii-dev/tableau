@@ -404,6 +404,9 @@ _REGLES: tuple[RegleControle, ...] = (
     _r("barre_phase.vide", "schema", A, "barre de phase sans connexion du schéma", "Phasenschiene ohne Verbindung im Schaltplan",
        "phase busbar without schematic connection"),
     _r("barre_phase.article", "schema", I, "barre de phase sans article", "Phasenschiene ohne Artikel", "phase busbar without part"),
+    # articles du projet sans appareil (fournitures)
+    _r("fourniture.article_abandonne", "appareil", A, "fourniture dont l'article est abandonné", "Projektartikel ist ein Auslaufartikel",
+       "project part is discontinued"),
     # Pro Panel, suite (formats machine, modèles STEP de fabricant)
     _r("implantation.usinage_outil", "implantation", E, "usinage sans outil sur la machine", "Bearbeitung ohne Werkzeug auf der Maschine",
        "machining without a tool on the machine"),
