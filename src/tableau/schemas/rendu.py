@@ -124,6 +124,10 @@ STYLE = """
 .impl .plaque{fill:#f3f3f1;stroke:#000}
 .impl .rail{fill:#d9dadc;stroke:#000}
 .impl .goulotte{fill:#ececec;stroke:#000}
+.impl .jeu_barres{fill:#b87333;fill-opacity:.06;stroke:#8a5a2b}
+.impl .barre{fill:#d98e4a;stroke:#000}
+.impl .support-barres{fill:#e9e9e6;stroke:#000}
+.impl text.pole-txt{fill:#5a3a1a}
 .impl .appareil{fill:#fff;stroke:#000}
 .impl .accessoire{fill:#cfd3d6;stroke:#000}
 .impl .porte{fill:#f7f6f2;stroke:#000}
@@ -1507,7 +1511,7 @@ def _implantation(page: Page, c, editeur: bool) -> str:
            f'transform="translate({ox:g} {oy:g}) scale({1 / e:g})"' + (f' data-vue="{v}"' if v != "face" else "") + ">"]
     if v != "face":  # vue de porte ou de côté : nommée en haut à gauche de la zone de dessin
         out.append(_texte(0, -1.5 * e, traduit(msg("implantation.titre_vue", vue=msg(f"implantation.nom_vue.{v}")), page.projet.langue_sortie), "irep", font_size=f"{3 * e:g}"))
-    ordre = {"armoire": 0, "porte": 1, "plaque": 2, "plage": 2.5, "zone_interdite": 3, "decoupe": 4, "goulotte": 5, "rail": 6, "chemin": 7,
+    ordre = {"armoire": 0, "porte": 1, "plaque": 2, "plage": 2.5, "zone_interdite": 3, "decoupe": 4, "goulotte": 5, "rail": 6, "jeu_barres": 6, "chemin": 7,
              "entree_cable": 8, "passage": 9}
     if any(o.type == "zone_interdite" for o in page.objets_implantation) or any(_a_zones(q) for q in page.placements_implantation):
         out.append(f'<defs><pattern id="hachure-zone-interdite" width="{3 * e:g}" height="{3 * e:g}" patternUnits="userSpaceOnUse" '
@@ -1748,6 +1752,10 @@ def _usinages_implantation(page: Page, e: float, trait: float) -> str:
     return f'<g class="usinages" data-usinages="{len(morceaux)}">' + "".join(morceaux) + "</g>"
 
 
+POLES_BARRES = ("L1", "L2", "L3", "N", "PE")
+"""Nom des barres d'un jeu de barres, dans l'ordre des pôles."""
+
+
 def _objet_implantation(o: ObjetImplantation, e: float, trait: float, cotes: bool | None, noms: dict[str, str]) -> str:
     x, y, w, h = o.x, o.y, o.largeur, o.hauteur
     t = 2.5 * e
@@ -1764,6 +1772,20 @@ def _objet_implantation(o: ObjetImplantation, e: float, trait: float, cotes: boo
             else:
                 xx = x + w * k
                 morceaux.append(f'<line x1="{xx:g}" y1="{y:g}" x2="{xx:g}" y2="{y + h:g}" stroke="#000" stroke-width="{trait / 2:g}"/>')
+    elif o.type == "jeu_barres":  # jeu de barres (Sammelschienensystem) : supports, puis une barre par pôle, nommée
+        from tableau.db.depot_barres import rectangles_barres, rectangles_supports
+
+        for sx, sy, sw, sh in rectangles_supports(o):
+            morceaux.append(f'<rect class="support-barres" x="{sx:g}" y="{sy:g}" width="{sw:g}" height="{sh:g}" stroke-width="{trait / 2:g}"/>')
+        barres = rectangles_barres(o)
+        for k, (bx, by, bw, bh) in enumerate(barres):
+            morceaux.append(f'<rect class="barre" data-pole="{k + 1}" x="{bx:g}" y="{by:g}" width="{bw:g}" height="{bh:g}" stroke-width="{trait / 2:g}"/>')
+            nom = POLES_BARRES[k] if len(barres) > 1 else ""
+            tp = min(t, 0.8 * min(bw, bh))
+            if nom and o.horizontal:
+                morceaux.append(_texte(bx + bw - 1.5 * e, by + bh / 2 + tp * 0.35, nom, "pole-txt", "end", font_size=f"{tp:g}"))
+            elif nom:
+                morceaux.append(_texte(bx + bw / 2, by + bh - 1.5 * e, nom, "pole-txt", "middle", font_size=f"{tp:g}"))
     elif o.type == "decoupe" and (o.proprietes or {}).get("forme") == "ronde":  # croix d'axes du perçage
         r = w / 2
         morceaux.append(f'<path class="decoupe-croix" d="M{x - 0.2 * r:g} {y + r:g}H{x + w + 0.2 * r:g}M{x + r:g} {y - 0.2 * r:g}V{y + h + 0.2 * r:g}" '
@@ -1799,6 +1821,12 @@ def _objet_implantation(o: ObjetImplantation, e: float, trait: float, cotes: boo
     if o.type == "chemin":  # désignation à côté du trait, au début
         tx, ty = (x + 1.5 * e, y - 0.8 * e) if o.horizontal else (x + w + 0.8 * e, y + t)
         morceaux.append(_texte(tx, ty, o.designation, "chemin-txt", font_size=f"{0.8 * t:g}"))
+    elif o.type == "jeu_barres":  # jeu de barres : désignation au-dessus de son début (à gauche s'il est vertical)
+        if o.horizontal:
+            morceaux.append(_texte(x, y - 0.8 * e, o.designation, "irep", font_size=f"{0.8 * t:g}"))
+        else:
+            tx, ty = x - 0.8 * e, y
+            morceaux.append(_texte(tx, ty, o.designation, "irep", "end", font_size=f"{0.8 * t:g}", transform=f"rotate(-90 {tx:g} {ty:g})"))
     elif o.type in ("rail", "goulotte") and not o.horizontal:
         tx, ty = x + w / 2 + taille * 0.35, y + 1.5 * e
         morceaux.append(_texte(tx, ty, o.designation, "irep", "end", font_size=f"{taille:g}", transform=f"rotate(-90 {tx:g} {ty:g})"))
@@ -1841,6 +1869,9 @@ def _forme_objet(o: ObjetImplantation, largeur_trait: float) -> str:
     if o.type == "passage":
         return (f'<rect class="passage" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{largeur_trait:g}" '
                 f'stroke-dasharray="{3 * largeur_trait:g} {1.5 * largeur_trait:g}"/>')
+    if o.type == "jeu_barres":  # enveloppe du jeu de barres : teintée, bord fin tireté (les barres se dessinent dessus)
+        return (f'<rect class="jeu_barres" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{largeur_trait / 2:g}" '
+                f'stroke-dasharray="{4 * largeur_trait:g} {2 * largeur_trait:g}"/>')
     if o.type == "plage":  # plage de routage (Verlegebereich) : teintée, bord en trait mixte
         return (f'<rect class="plage" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" stroke-width="{largeur_trait:g}" '
                 f'stroke-dasharray="{6 * largeur_trait:g} {2 * largeur_trait:g} {1 * largeur_trait:g} {2 * largeur_trait:g}"/>')

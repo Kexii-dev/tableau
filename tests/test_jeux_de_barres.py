@@ -245,3 +245,77 @@ def test_barre_de_phase_hors_cablage(scene, session):
     assert _connexions(session, p)[(F11, F31)] == ("barre", "BP1")
     supprimer_appareil(session, _appareil(p, "-F3"))
     assert ("barre_phase.vide", "BP1") in _regles(controler_schema(session, p), "barre_phase.")
+
+
+# --- rendu, 3D, échange, macros ------------------------------------------------------------------------------------
+
+
+def _pose_complete(scene, session):
+    """JB1 avec ses articles, -F1 et -F2 posés dessus par un adaptateur, barre de phase BP1 sur -F1 à -F3."""
+    p, face, jb = scene["projet"], scene["face"], scene["jb"]
+    changer_article(session, jb, "acme:CU-30x10")
+    db.regler_jeu_barres(session, jb, article_support="acme:SV-TR-60-3P", courant=400)
+    q1, = placer_appareil(session, face, _appareil(p, "-F1"), rail=jb)
+    q2, = placer_appareil(session, face, _appareil(p, "-F2"), rail=jb)
+    db.regler_adaptateur(session, q1, "acme:SV-AD-63")
+    db.regler_adaptateur(session, q2, "acme:SV-AD-63")
+    db.creer_barre_phase(session, p, [_appareil(p, f"-F{n}") for n in (1, 2, 3)], article="volta:PK-3P-12")
+    session.flush()
+    return q1, q2
+
+
+def test_rendu_2d_et_modele_3d(scene, session):
+    from tableau.db.depot_3d import construire, controler_lieu
+    from tableau.schemas.rendu import rendre_page
+
+    p, face, jb = scene["projet"], scene["face"], scene["jb"]
+    q1, _ = _pose_complete(scene, session)
+    svg = rendre_page(face, calculer_schema(session, p), editeur=True)
+    assert 'data-objet="jeu_barres"' in svg and 'data-designation="JB1"' in svg
+    assert svg.count('class="barre"') == 3 and svg.count('class="support-barres"') == 3
+    assert all(f">{nom}<" in svg for nom in ("L1", "L2", "L3", "JB1")) and f'data-rail="{jb.id}"' in svg
+    # 3D : trois barres et trois supports ; l'appareil est posé devant les barres, rehaussé de son adaptateur.
+    m = construire(session, face)
+    barres = [e for e in m.elements if e.type == "barre"]
+    supports = [e for e in m.elements if e.type == "support_barres"]
+    assert len(barres) == 3 and len(supports) == 3 and {e.nom for e in barres} == {"JB1", "JB1 L2", "JB1 L3"}
+    assert {(e.largeur, e.hauteur, e.profondeur) for e in barres} == {(600, 30, 10)}
+    face_barres = barres[0].z + barres[0].profondeur
+    f1 = next(e for e in m.elements if e.type == "appareil" and e.nom.endswith("-F1"))
+    assert f1.z > face_barres and f1.rail == "JB1"
+    assert [c for c in controler_lieu(session, face) if c.regle == "implantation.collision"] == []
+
+
+def test_xml_instantane_et_copie(scene, session):
+    from tableau.db.depot_pages import copier_pages
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.depot_xml import importer_xml
+    from tableau.db.instantane import comparer, instantane
+    from tableau.exports.xml_projet import exporter_xml
+
+    p, face, jb = scene["projet"], scene["face"], scene["jb"]
+    _pose_complete(scene, session)
+    xml = exporter_xml(session, p)
+    assert b'type="jeu_barres"' in xml and xml.count(b'adaptateur="acme:SV-AD-63"') == 2
+    assert b'<barre-phase designation="BP1" article="volta:PK-3P-12"' in xml and exporter_xml(session, p) == xml
+    importer_xml(session, xml, "COPIE")
+    copie = projet_par_code(session, profil_par_code(session, "demo"), "COPIE")
+    assert exporter_xml(session, copie).replace(b'code="COPIE"', b'code="P1"', 1) == xml
+    avant = instantane(session, p)
+    apres = instantane(session, copie)
+    assert apres["pages"] == avant["pages"] and apres["appareils"] == avant["appareils"]
+    assert _connexions(session, copie)[(F11, F21)] == ("barre", "BP1")
+    f1 = next(a for a in avant["appareils"] if a["repere"] == "=A1+S01-F1")
+    assert f1["barres_phase"] == ["BP1/1/volta:PK-3P-12"]
+    assert any("JB1/jeu_barres@" in o and "poles=" not in o and "courant=400" in o for o in avant["pages"]["=A1+S01/31"]["objets_implantation"])
+    # Un réglage et un adaptateur changés se voient dans la comparaison.
+    db.regler_jeu_barres(session, jb, poles=4)
+    ecart = comparer(avant, instantane(session, p))
+    assert [m["objet"] for m in ecart["modifies"]] == ["page =A1+S01/31"]
+    db.regler_jeu_barres(session, jb, poles="")
+    # Copie de la page : le jeu de barres garde ses réglages et son article, renuméroté.
+    r = copier_pages(session, p, [face], numero="41")
+    jb2 = next(o for o in r.pages[0][1].objets_implantation if o.type == "jeu_barres")
+    assert (jb2.designation, jb2.article.cle, jb2.largeur, jb2.hauteur) == ("JB2", "acme:CU-30x10", 600, 150)
+    assert (jb2.proprietes["article_support"], jb2.proprietes["courant"]) == ("acme:SV-TR-60-3P", 400)

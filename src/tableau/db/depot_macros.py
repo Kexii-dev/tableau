@@ -576,6 +576,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
         pris.add(x.designation)
         if o.type == "chemin" and (o.z is not None or o.z2 is not None):
             di.regler_chemin(session, x, o.z if o.z is not None else di.INCHANGE, o.z2 if o.z2 is not None else di.INCHANGE)
+        if o.type == "jeu_barres" and o.barres:
+            from tableau.db.depot_barres import REGLAGES_JEU, regler_jeu_barres
+
+            regler_jeu_barres(session, x, **{k: v for k, v in o.barres.items() if k in REGLAGES_JEU})
         if o.type == "passage":
             di.regler_passage(session, x, **{k: getattr(o, k) for k in di.REGLAGES_PASSAGE if getattr(o, k) is not None})
         if o.type == "plage" and (o.z is not None or o.z2 is not None):
@@ -611,6 +615,10 @@ def _implantation(session: Session, page: Page, c: sb.ContenuMacro, dx: float, d
         pose = di.placer_fonction(session, page, f, q.x + dx, q.y + dy, objets[q.rail] if q.rail else None, q.rotation, q.article)
         if q.degagements is not None:  # dégagements propres au placement copié
             pose.degagements = q.degagements.model_dump(mode="json")
+        if q.adaptateur is not None and di.sur_jeu_barres(pose):  # adaptateur de jeu de barres
+            from tableau.db.depot_barres import regler_adaptateur
+
+            regler_adaptateur(session, pose, q.adaptateur)
         note(pose)
     if rotation:
         _tourner_implantation(session, poses, rotation, dx, dy)
@@ -1656,7 +1664,7 @@ def _representations(ap: Appareil) -> list[dict[str, Any]]:
         for q in f.implantations:
             desc.append({"quoi": "implantation", "f": cle, "page": str(q.page_id), "x": q.x, "y": q.y,
                          "rotation": q.rotation or 0, "rail": str(q.rail_id) if q.rail_id else None,
-                         "rang": q.rang_article or 0})
+                         "rang": q.rang_article or 0, "adaptateur": q.adaptateur.cle if q.adaptateur is not None else None})
     return desc
 
 
@@ -1699,7 +1707,11 @@ def _reposer(session: Session, ap: Appareil, desc: list[dict[str, Any]], rapport
                 poser_blindage(session, pg, f, d["x1"], d["y1"], d["x2"], d["y2"], d["raccord"], d["direction"])
             else:
                 rail = session.get(ObjetImplantation, uuid.UUID(d["rail"])) if d["rail"] else None
-                di.placer_fonction(session, pg, f, d["x"], d["y"], rail, d.get("rotation", 0), d.get("rang", 0))
+                pose = di.placer_fonction(session, pg, f, d["x"], d["y"], rail, d.get("rotation", 0), d.get("rang", 0))
+                if d.get("adaptateur") and di.sur_jeu_barres(pose):  # adaptateur de jeu de barres gardé
+                    from tableau.db.depot_bibliotheque import article_par_cle
+
+                    pose.adaptateur = article_par_cle(session, pg.projet.profil, d["adaptateur"])
         except ErreurDepot:
             rapport.non_replacees.append(f"{ap.repere} ({d['quoi']})")
     session.flush()
@@ -2229,7 +2241,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
             appareil=q.fonction.appareil.identifiant, x=r(q.x, x0), y=r(q.y, y0), rotation=q.rotation or 0,
             designation=q.fonction.designation if len(fonctions_placables(q.fonction.appareil)) > 1 else None,
             rail=q.rail.designation if q.rail is not None and q.rail in objets_impl else None, article=q.rang_article or 0,
-            degagements=sb.Degagements(**q.degagements) if q.degagements is not None else None)
+            degagements=sb.Degagements(**q.degagements) if q.degagements is not None else None,
+            adaptateur=q.adaptateur.cle if q.adaptateur is not None and q.rail is not None and q.rail in objets_impl else None)
             for q in sorted(places_impl, key=lambda q: (q.y, q.x))],
     )
     if type_ == "symbole" and len(contenu.placements) + len(contenu.boites_noires) != 1:
@@ -2313,6 +2326,13 @@ def _objet_implantation(o, x0: float, y0: float, identifiants: set[str] = frozen
 
     article = o.article.cle if o.article is not None else None
     x, y = round(o.x - x0, 4), round(o.y - y0, 4)
+    if o.type == "jeu_barres":  # jeu de barres : longueur et réglages (le profil se déduit des pôles et de l'entraxe)
+        from tableau.db.depot_barres import REGLAGES_JEU
+
+        props = {k: v for k, v in (o.proprietes or {}).items() if k in REGLAGES_JEU and v is not None}
+        return sb.ObjetImplantationMacro(type=o.type, designation=o.designation, x=x, y=y, article=article,
+                                         longueur=o.largeur if o.horizontal else o.hauteur, vertical=not o.horizontal,
+                                         barres=props or None)
     if o.type in ("rail", "goulotte", "chemin"):
         longueur, profil = (o.largeur, o.hauteur) if o.horizontal else (o.hauteur, o.largeur)
         accessoires = [sb.AccessoireRailMacro(type=a.type, designation=a.designation,

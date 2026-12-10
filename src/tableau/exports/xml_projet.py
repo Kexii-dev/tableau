@@ -332,6 +332,7 @@ def _implantation_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]
     for q in page.placements_implantation:
         objets.append(("placement-implantation", q, dict(fonction=ids(q.fonction), x=q.x, y=q.y, largeur=q.largeur,
                                                          hauteur=q.hauteur, rotation=q.rotation or None, rail=ids(q.rail),
+                                                         adaptateur=q.adaptateur.cle if q.adaptateur is not None else None,
                                                          **{"rang-article": q.rang_article or None})))
     for a in page.accessoires_implantation:
         objets.append(("accessoire-implantation", a, dict(type=a.type, designation=a.designation, x=a.x, y=a.y,
@@ -468,6 +469,18 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
             if t.fige or dessine:
                 _json(e, "points", t.points or [])
                 _json(e, "porteurs", t.porteurs or [])
+
+    from tableau.db.depot_barres import barres_du_projet
+
+    barres = barres_du_projet(session, projet)
+    if barres:  # liaisons par barre de phase : les points de connexion réunis par chaque barre
+        eb = ET.SubElement(racine, "barres-phase")
+        for b in barres:
+            e = _sous(eb, "barre-phase", designation=b.designation, article=b.article.cle if b.article is not None else None,
+                      quantite=b.quantite)
+            for ident in sorted(i for i in (ids.de_uuid(v) for v in b.points or []) if i is not None):
+                _sous(e, "point", ref=ident)
+            _dict(e, "proprietes", "propriete", "nom", b.proprietes)
 
     from tableau.db.schemas import RoutageLieu
 

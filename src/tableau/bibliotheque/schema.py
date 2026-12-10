@@ -1093,7 +1093,7 @@ class ObjetImplantationMacro(Modele):
     zone interdite au perçage."""
 
     type: Literal["armoire", "plaque", "rail", "goulotte", "porte", "decoupe", "chemin", "zone_interdite", "entree_cable",
-                  "passage", "plage"]
+                  "passage", "plage", "jeu_barres"]
     designation: str | None = None
     """Désignation dans la macro (`R1`) ; à l'insertion, une désignation prise dans le projet est renumérotée."""
     x: Coordonnee
@@ -1124,6 +1124,9 @@ class ObjetImplantationMacro(Modele):
     """Plaque, porte : légende d'armoire (numéros de position ; `fenetre` : légende dessinée sur la page)."""
     thermique: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     """Armoire : réglages de conception thermique propres (`installation`, `t_ext`, `t_int_max`, `simultaneite`)."""
+    barres: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Jeu de barres : ses réglages (`poles`, `entraxe`, `barre_hauteur`, `barre_epaisseur`, `supports`,
+    `article_support`, `courant`) ; absents : les défauts."""
 
 
 class ObjetTopologieMacro(Modele):
@@ -1167,6 +1170,8 @@ class AppareilImplantationMacro(Modele):
     """Rang de l'article placé (0 : l'article principal ; 1, 2… : articles supplémentaires de la fonction)."""
     degagements: Degagements | None = Field(default=None, exclude_if=lambda v: v is None)
     """Dégagements de montage propres au placement (vus de face avant rotation) ; absent : ceux de l'article."""
+    adaptateur: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    """Article de l'adaptateur qui pose l'appareil sur un jeu de barres (`rail` est alors un jeu de barres)."""
 
 
 class ContenuMacro(Modele):

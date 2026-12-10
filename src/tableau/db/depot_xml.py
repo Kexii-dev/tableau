@@ -764,6 +764,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                                    largeur=d(x, "largeur"), hauteur=d(x, "hauteur"),
                                                    rotation=_rotation(x.get("rotation"), f"<{x.tag}> rotation"), rail=rail,
                                                    rang_article=_int(x.get("rang-article"), "rang-article"),
+                                                   adaptateur=imp.article(x.get("adaptateur"), f"{nom} adaptateur"),
                                                    degagements=_degagements_xml(x)))
             elif t == "accessoire-implantation":
                 rail = imp.ref(x.get("rail"), ObjetImplantation, f"<{x.tag}> rail")
@@ -909,6 +910,26 @@ def _reste(imp: _Import, racine: ET.Element, projet: Projet) -> None:
             t.points, t.porteurs = _json(x, "points", []), _json(x, "porteurs", [])
         t.projet = projet
         imp.session.add(t)
+    from tableau.db.schemas import BarrePhase
+
+    barres = list(imp.session.scalars(select(BarrePhase).where(BarrePhase.projet_id == projet.id))) if imp.fusion else []
+    designations = {b.designation for b in barres}
+    pris = {str(i) for b in barres for i in b.points or []}
+    for x in racine.findall("barres-phase/barre-phase"):  # liaisons par barre de phase
+        designation = _requis(x, "designation")
+        points = [str(imp.ref(y.get("ref"), PointConnexion, "<point> ref").id) for y in x.findall("point")]
+        points = [i for i in dict.fromkeys(points) if i not in pris]  # fusion : un point ne tient qu'à une barre
+        if not points:
+            continue
+        n = 1
+        while designation in designations:  # fusion : désignation déjà prise, renumérotée
+            designation, n = f"BP{n}", n + 1
+        designations.add(designation)
+        pris.update(points)
+        quantite = _float(x.get("quantite"), "<barre-phase> quantite")
+        imp.poser(x, BarrePhase(projet=projet, designation=designation[:60], points=points,
+                                article=imp.article(x.get("article"), f"barre de phase {designation}"),
+                                quantite=quantite if quantite and quantite > 0 else 1, proprietes=_dict(x, "proprietes", "nom")))
     from tableau.db.schemas import RoutageLieu
 
     lieux = {y.lieu_id for y in imp.session.scalars(select(RoutageLieu).where(RoutageLieu.projet_id == projet.id))} \

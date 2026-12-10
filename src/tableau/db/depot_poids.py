@@ -92,6 +92,11 @@ def bilans(session: Session, projet: Projet, filtre: dict[str, str] | None = Non
                 if o.type in PROFILES and getattr(o, "longueur", None) and barre > 0:
                     longueur = float(o.longueur)
                     facteur = longueur / barre
+                elif o.type == "jeu_barres" and barre > 0:  # une barre par pôle, au prorata de la longueur du jeu
+                    from tableau.db.depot_barres import poles
+
+                    longueur = float(o.longueur)
+                    facteur = longueur / barre * poles(o)
                 objets.append({"designation": o.designation, "type": o.type, "page": nom_page(page), "article": art.cle,
                                "reference": art.reference, "poids_unitaire": p, "longueur": longueur,
                                "poids": _kg(p * facteur)})

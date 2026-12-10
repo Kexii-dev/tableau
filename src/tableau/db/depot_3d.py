@@ -76,6 +76,7 @@ from tableau.constats import Constat, Nombre, avertissement, msg
 from tableau.db.bibliotheque import Article
 from tableau.db.depot import ErreurDepot
 from tableau.db.depot_implantation import (
+    JEU_BARRES_DEFAUT,
     VUES_COTE,
     Z_ARRIERE,
     Z_CHEMIN,
@@ -98,7 +99,7 @@ EPAISSEUR_PLAQUE = 3.0
 """Plaque de montage sans article (ou dont l'article n'a pas de profondeur plausible pour une plaque)."""
 PROFONDEUR_ARMOIRE = 400.0
 """Armoire dont ni l'article ni une vue de côté ne donnent la profondeur."""
-PROFONDEUR_DEFAUT = {"rail": 7.5, "goulotte": 60.0, "accessoire": 30.0, "appareil": 50.0}
+PROFONDEUR_DEFAUT = {"rail": 7.5, "goulotte": 60.0, "accessoire": 30.0, "appareil": 50.0, "support_barres": 50.0}
 """Profondeur (mm) d'un objet sans article ou dont l'article n'a pas de profondeur."""
 OUVERTURE_PORTE = 110.0
 """Angle d'ouverture de la porte (degrés), pour la visionneuse et l'export porte ouverte."""
@@ -109,7 +110,7 @@ TOLERANCE_COTE = 1.0
 COULEURS = {
     "armoire": "#c9cdc8", "porte": "#c9cdc8", "plaque": "#d9d3be", "rail": "#a5aaae", "goulotte": "#878d93",
     "accessoire": "#4b5057", "appareil": "#3c7cc8", "borne": "#e2a23a", "appareil_porte": "#2e9c5e", "chemin": "#7d3cc8",
-    "passage": "#d07a1c", "plage": "#2f8f9d",
+    "passage": "#d07a1c", "plage": "#2f8f9d", "barre": "#c8752d", "support_barres": "#e3e1da",
 }
 """Couleur par type d'objet (sRGB), partagée par la visionneuse et l'export glTF ; l'armoire est translucide."""
 CONTENANTS = ("armoire", "porte", "plaque")
@@ -359,6 +360,26 @@ def construire(session: Session, page: Page) -> Modele3D:
                 e = pave(o, o.type, surface(o), prof, article=o.article.cle if o.article else None, supposee=sup)
                 m.elements.append(e)
                 rails[e.id] = e
+            elif o.type == "jeu_barres":
+                # Jeu de barres : ses supports sur la surface de montage, une barre par pôle affleurant leur face avant ;
+                # les appareils se posent sur les barres (plus la profondeur de leur adaptateur).
+                from tableau.db.depot_barres import article_support, rectangles_barres, rectangles_supports
+                from tableau.schemas.rendu import POLES_BARRES
+
+                base = surface(o)
+                support = article_support(session, o)
+                prof_s = float(_dims(support).get("profondeur") or PROFONDEUR_DEFAUT["support_barres"])
+                ep = float((o.proprietes or {}).get("barre_epaisseur") or JEU_BARRES_DEFAUT["barre_epaisseur"])
+                cle = o.article.cle if o.article else None
+                for k, (bx, by, bw, bh) in enumerate(rectangles_barres(o)):
+                    e = Element(str(o.id) if k == 0 else f"{o.id}:p{k + 1}", "barre", o.designation if k == 0 else f"{o.designation} {POLES_BARRES[k]}",
+                                p, _r(bx - cx), _r(cy - by - bh), _r(base + max(prof_s - ep, 0.0)), bw, bh, _r(ep), objet=o, article=cle)
+                    m.elements.append(e)
+                    rails.setdefault(str(o.id), e)
+                for k, (sx, sy, sw, sh) in enumerate(rectangles_supports(o)):
+                    m.elements.append(Element(f"{o.id}:s{k + 1}", "support_barres", f"{o.designation} S{k + 1}", p, _r(sx - cx),
+                                              _r(cy - sy - sh), _r(base), sw, sh, _r(prof_s), objet=o,
+                                              article=support.cle if support is not None else None, supposee=support is None))
         for o in sorted(p.objets_implantation, key=lambda o: o.designation):
             if o.type == "chemin":
                 props = o.proprietes or {}
@@ -411,6 +432,8 @@ def construire(session: Session, page: Page) -> Modele3D:
             enfonce = float(_dims(art).get("profondeur_montage") or 0)
             r = rails.get(str(q.rail_id)) if q.rail_id else None
             base = r.z1 if r is not None else surface(q)
+            if r is not None and r.type == "barre" and q.adaptateur is not None:  # sur son adaptateur de jeu de barres
+                base += float(_dims(q.adaptateur).get("profondeur") or 0)
             m.elements.append(pave(q, "borne" if q.fonction.type == "borne" else "appareil", base - enfonce, prof,
                                    nom=repere_place(q), fonction=str(q.fonction_id), rang=q.rang_article or 0,
                                    article=art.cle if art else None, rail=r.nom if r else None, supposee=sup,
@@ -479,6 +502,8 @@ def _vu_en_2d(a: Element, b: Element) -> bool:
     goulottes (raccord d'angle ou en T : elles se croisent sur le dessin, comme dans EPLAN)."""
     if a.type == b.type == "goulotte":
         return True
+    if a.objet is not None and a.objet is b.objet:  # barres et supports d'un même jeu de barres
+        return True
     if a.page is b.page and a.page is not None:
         poses = isinstance(a.objet, _POSES_2D), isinstance(b.objet, _POSES_2D)
         if all(poses):
@@ -487,7 +512,7 @@ def _vu_en_2d(a: Element, b: Element) -> bool:
         if goulotte and any(poses):
             return True
     for e, r in ((a, b), (b, a)):
-        if r.type == "rail" and e.rail == r.nom and e.page is r.page:
+        if r.type in ("rail", "barre") and e.rail == r.nom and e.page is r.page:
             return True
     return False
 

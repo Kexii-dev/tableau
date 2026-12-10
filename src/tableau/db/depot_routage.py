@@ -176,7 +176,7 @@ GABARITS_DESSIN = {"hors_porteur": "implantation.trace_impose.hors_porteur", "pl
 """Tracé dessiné impossible : raison → texte du contrôle `implantation.trace_impose`."""
 POINTS_DESSIN_MAX = 200
 """Nombre de points de passage d'un tracé dessiné au plus."""
-OBJETS_PLEINS = ("appareil", "borne", "appareil_porte", "accessoire", "rail")
+OBJETS_PLEINS = ("appareil", "borne", "appareil_porte", "accessoire", "rail", "barre", "support_barres")
 """Pavés où un point libre d'un tracé dessiné ne peut pas être (un fil passe autour, pas au travers)."""
 _V = tuple[float, float, float]
 
@@ -475,7 +475,7 @@ def jonctions(ps: list[Porteur], tolerance: float) -> list[tuple[int, int, float
     return j
 
 
-TYPES_HORS_PLAGE = ("appareil", "borne", "appareil_porte", "accessoire", "rail")
+TYPES_HORS_PLAGE = ("appareil", "borne", "appareil_porte", "accessoire", "rail", "barre", "support_barres")
 """Objets qui ne doivent pas être dans une plage de routage ni y dépasser : le routage les ignore (contrôle P026036
 d'EPLAN). Une goulotte qui touche la plage s'y relie : elle n'est pas contrôlée."""
 GABARITS_RESEAU = {"chemin": "implantation.chemin", "passage": "implantation.chemin.passage", "plage": "implantation.chemin.plage"}
