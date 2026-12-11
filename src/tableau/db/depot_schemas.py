@@ -908,6 +908,14 @@ def modifier_texte(session: Session, objet: ObjetGraphique, contenu: str | None 
             objet.contenu = lire_source_speciale(contenu)
         session.flush()
         return objet
+    if objet.type == "rapport":  # rapport intégré : son formulaire, pas un texte (il se recalcule)
+        if textes:
+            raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
+        if contenu is not None:
+            from tableau.db.depot_rapports import regler_rapport_integre
+
+            regler_rapport_integre(session, objet, contenu)
+        return objet
     if objet.type not in TYPES_TEXTE and (contenu or textes):
         raise ErreurDepot(msg("refus.schemas.modifier_texte", type=objet.type))
     multilingue = dict(objet.textes or {})
@@ -1069,8 +1077,12 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
                   ferme: bool = False, boite: BoiteNoire | None = None, textes: dict[str, str] | None = None,
                   lien: str | None = None, taille_texte: float | None = None, angle: float | None = None,
                   rempli: bool = False, alignement: str | None = None, ilots=None,
-                  fleches: str | None = None) -> ObjetGraphique:
+                  fleches: str | None = None, filtre: str | None = None) -> ObjetGraphique:
     """Dessin libre : texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne.
+
+    Type `rapport` : **rapport intégré** (« eingebettete Auswertung » d'EPLAN) — `contenu` le code d'un formulaire de
+    rapport du standard, `filtre` le filtre de structure des données (`+S01`), `largeur` et `hauteur` le cadre
+    (180 × 60 mm par défaut) ; son contenu est calculé tout de suite (`depot_rapports.actualiser_integre`).
 
     `fleches` : flèche au début, à la fin ou aux deux bouts d'une ligne ou d'une polyligne ouverte (`lire_fleches`).
 
@@ -1116,6 +1128,16 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
         contenu = lire_structure_cadre(session, page.projet, contenu)
     if type_ == "special":  # texte spécial : la source d'une propriété, écrite à jour au rendu
         contenu = lire_source_speciale(contenu)
+    if type_ == "rapport":  # rapport intégré : un formulaire du standard et un filtre de structure
+        from tableau.db.depot_rapports import TAILLE_RAPPORT_INTEGRE, lire_rapport_integre
+
+        contenu, filtre = lire_rapport_integre(page.projet, contenu, filtre)
+        largeur = largeur if largeur is not None else TAILLE_RAPPORT_INTEGRE[0]
+        hauteur = hauteur if hauteur is not None else TAILLE_RAPPORT_INTEGRE[1]
+        if largeur <= 0 or hauteur <= 0:
+            raise ErreurDepot(msg("refus.schemas.ajouter_objet.11", type_=type_))
+    elif filtre:
+        raise ErreurDepot(msg("refus.rapports.integre.type", type=type_))
     if type_ == "ligne":
         if x2 is None or y2 is None:
             raise ErreurDepot(msg("refus.schemas.ajouter_objet.9"))
@@ -1140,9 +1162,13 @@ def ajouter_objet(session: Session, page: Page, type_: str, x: float, y: float, 
     o = ObjetGraphique(page=page, type=type_, x=x, y=y, contenu=contenu, textes=textes or None, largeur=largeur, hauteur=hauteur, x2=x2, y2=y2,
                        points=sommets or None, epaisseur=epaisseur, style=style, ferme=ferme,
                        boite=boite, lien=lien, taille_texte=taille_texte, angle=angle, rempli=rempli,
-                       alignement=alignement, ilots=ilots, fleches=fleches)
+                       alignement=alignement, ilots=ilots, fleches=fleches, filtre=filtre)
     session.add(o)
     session.flush()
+    if type_ == "rapport":
+        from tableau.db.depot_rapports import actualiser_integre
+
+        actualiser_integre(session, o)
     return o
 
 
@@ -1577,6 +1603,8 @@ class SchemaCalcule:
     rapports_sortie: dict[uuid.UUID, dict] = field(default_factory=dict)
     """Page de rapport → son contenu recalculé dans la langue de sortie d'un PDF (`exporter_pdf`, `langue`), sans être
     écrit ; vide hors d'une telle sortie (le contenu généré de la page)."""
+    integres_sortie: dict[uuid.UUID, dict] = field(default_factory=dict)
+    """Rapport intégré (objet graphique) → son contenu recalculé dans la langue de sortie d'un PDF, de même."""
     constats: list[Constat] = field(default_factory=list)
     rang_page: dict[uuid.UUID, tuple[int, int]] = field(default_factory=dict)
     """Page → (rang, nombre de pages du projet)."""
@@ -2339,6 +2367,10 @@ def controler_schema(session: Session, projet: Projet, filtrer: bool = True) -> 
     from tableau.db.depot_fournitures import controler_fournitures
 
     c += controler_fournitures(session, projet)  # articles du projet sans appareil : article abandonné
+    from tableau.db.depot_rapports import controler_decoupage, controler_rapports_integres
+
+    c += controler_decoupage(session, projet)  # rapport découpé : appareils sans le repère, dans aucun bloc
+    c += controler_rapports_integres(session, projet)  # rapports intégrés : cadre trop petit, formulaire absent
     from tableau.schemas.textes import constats_textes
 
     for page in sc.pages:

@@ -285,6 +285,45 @@ def _json(e: ET.Element, tag: str, defaut: Any = None) -> Any:
         raise _Refus(msg("refus.xml.json.2", balise=tag)) from None
 
 
+def _filtre_integre(x: ET.Element, nom: str) -> str | None:
+    """Filtre de structure d'un rapport intégré (`<objet type="rapport" filtre="+S01">`) ; refusé ailleurs."""
+    from tableau.db.depot_projets import lire_structure
+
+    filtre = (x.get("filtre") or "").strip() or None
+    if filtre is None:
+        return None
+    if x.get("type") != "rapport" or len(filtre) > 200:
+        raise _Refus(msg("refus.xml.rapport_integre", nom=nom))
+    try:
+        lire_structure(filtre)
+    except ErreurDepot:
+        raise _Refus(msg("refus.xml.rapport_integre", nom=nom)) from None
+    return filtre
+
+
+def _donnees_integre(x: ET.Element, nom: str) -> dict | None:
+    """Contenu calculé d'un rapport intégré (`<donnees>` JSON) : gardé s'il a la forme attendue (le rendu le lit),
+    sinon laissé vide (« à actualiser »), plutôt que de refuser tout le fichier ; refusé hors d'un rapport intégré."""
+    d = _json(x, "donnees")
+    if d is None:
+        return None
+    if x.get("type") != "rapport":
+        raise _Refus(msg("refus.xml.rapport_integre", nom=nom))
+    try:
+        correct = (isinstance(d, dict) and isinstance(d["titre"], str) and float(d["hauteur_ligne"]) > 0
+                   and float(d["taille_texte"]) > 0
+                   and all(isinstance(e, list) and len(e) == 2 and all(isinstance(v, str) for v in e) for e in d["entete"])
+                   and all(isinstance(c, dict) and isinstance(c["entete"], str) and float(c["largeur"]) >= 0
+                           and c["alignement"] in ("gauche", "centre", "droite") for c in d["colonnes"])
+                   and all(isinstance(l, list) and len(l) == len(d["colonnes"]) and all(isinstance(v, str) for v in l)
+                           for l in d["lignes"])
+                   and all(isinstance(x, list) and len(x) == 2 and isinstance(x[0], int) and isinstance(x[1], str)
+                           for x in d.get("sections") or []))
+    except (KeyError, TypeError, ValueError):
+        correct = False
+    return d if correct else None
+
+
 def _poles_xml(e: ET.Element) -> dict[str, int | None]:
     """Pôles du jeu de barres pris par un appareil placé (`poles="L2-L3"`, `poles="L1+N"` ; absent : par défaut)."""
     from tableau.db.depot_barres import lire_poles, masque_poles
@@ -603,13 +642,24 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
         SymboleLiaison,
     )
 
+    from tableau.db.depot_rapports import RACINE_MODELES, lire_decoupage, lire_modeles
+    from tableau.db.schemas import ModeleRapport
+
+    # modèles de rapports : ceux du fichier, sauf (fusion) ceux dont le nom est déjà pris dans le projet cible
+    modeles_poses = {m.nom: m for m in imp.session.scalars(
+        select(ModeleRapport).where(ModeleRapport.projet_id == projet.id))} if imp.fusion else {}
+    em = racine.find(RACINE_MODELES)
+    for k, lu in enumerate(lire_modeles(em) if em is not None else [], len(modeles_poses) + 1):
+        if lu["nom"] not in modeles_poses:
+            modeles_poses[lu["nom"]] = imp.poser(em, ModeleRapport(projet=projet, ordre=k, **lu))
     for x in racine.findall("rapports/rapport"):
         if imp.fusion:  # fusion : les rapports se génèrent dans le projet cible (« Actualiser »), pas recopiés
             imp.sautes.add(x.get("id"))
             continue
         imp.poser(x, Rapport(projet=projet, formulaire=_requis(x, "formulaire"), filtre=x.get("filtre"),
                              structure=x.get("structure"), numero=_requis(x, "numero"), ordre=_int(x.get("ordre"), "ordre"),
-                             genere_le=_date(x.get("genere-le"), "genere-le")))
+                             decoupage=lire_decoupage(x.get("decoupage")), modele=modeles_poses.get(x.get("modele")),
+                             fige=x.get("fige") == "true", genere_le=_date(x.get("genere-le"), "genere-le")))
     existantes = list(imp.session.scalars(select(Page).where(Page.projet_id == projet.id))) if imp.fusion else []
     # Réseau de topologie déjà dans le projet (fusion) : désignations, structures et appareils pris.
     topologie: dict[str, set] = {"designations": set(), "structures": set(), "appareils": set()}
@@ -749,6 +799,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                             rempli=bool(_bool(x.get("rempli"))),
                                             alignement=_alignement(x, nom), ilots=ilots or None,
                                             fleches=x.get("fleches") if x.get("fleches") in FLECHES else None,
+                                            filtre=_filtre_integre(x, nom), donnees=_donnees_integre(x, nom),
                                             boite=imp.ref(x.get("boite"), BoiteNoire, "<objet> boite", obligatoire=False)))
             elif t == "bord-macro":
                 if (x.get("type") or "fenetre") not in TYPES_BORD_MACRO:

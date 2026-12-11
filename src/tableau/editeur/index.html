@@ -34,6 +34,7 @@
 <div id="barre-outils" role="toolbar" aria-orientation="horizontal"></div>
 <input id="fichier-dxf" type="file" accept=".dxf" hidden>
 <input id="fichier-commentaires" type="file" accept=".pdf,application/pdf" hidden>
+<input id="fichier-modeles-rapports" type="file" accept=".xml" hidden>
 <input id="fichier-xml" type="file" accept=".xml" hidden>
 <input id="fichier-appareils" type="file" accept=".csv,.txt,.asc,.xlsx,.xlsm" hidden>
 <input id="fichier-affectation" type="file" accept=".sdf,.seq,.asc,.csv,.xlsx,.txt" hidden>
@@ -431,13 +432,27 @@
       <h3 data-t="rapports_projet"></h3>
       <ul id="rapports-liste"></ul>
     </section>
+    <section class="dialogue-section">
+      <h3 data-t="rapports_integres"></h3>
+      <ul id="rapports-integres-liste"></ul>
+    </section>
     <section class="dialogue-section champs ecriture">
       <h3 data-t="nouveau_rapport"></h3>
       <label><span data-t="formulaire"></span><select id="ra-formulaire"></select></label>
       <label><span data-t="premiere_page"></span><input id="ra-numero" placeholder="1"></label>
       <label><span data-t="structure_pages"></span><input id="ra-structure" placeholder="=A1&amp;RAP"></label>
       <label><span data-t="filtre_donnees"></span><input id="ra-filtre" placeholder="+S01"></label>
+      <label><span data-t="decoupage"></span><select id="ra-decoupage"></select></label>
       <p class="boutons"><button id="ra-ajouter" class="principal" data-t="ajouter_rapport"></button></p>
+    </section>
+    <section class="dialogue-section">
+      <h3 data-t="modeles_rapports"></h3>
+      <p class="aide" data-t="modeles_rapports_aide"></p>
+      <ul id="rapports-modeles-liste"></ul>
+      <p class="boutons"><button id="rm-generer" class="principal ecriture" data-t="generer_modeles_rapports"></button>
+        <button id="rm-nouveau" class="ecriture" data-t="nouveau_modele_rapport"></button>
+        <button id="rm-exporter" data-t="exporter_modeles_rapports"></button>
+        <button id="rm-importer" class="ecriture" data-t="importer_modeles_rapports"></button></p>
     </section>
   </div>
   <footer><button id="ra-actualiser" data-t="actualiser" class="ecriture"></button><span class="ressort"></span><button type="button" data-fermer data-t="fermer"></button></footer>

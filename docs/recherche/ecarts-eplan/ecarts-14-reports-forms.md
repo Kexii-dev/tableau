@@ -1,6 +1,6 @@
 # Écarts EPLAN : rapports, formulaires, étiquetage (14-reports-forms)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot B12 (articles et rapports) le même jour : E-14-036 passée à ✅, 6 lignes B reportées (raison dans la ligne).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test lancé). Lot B12 (articles et rapports) le même jour : E-14-036 passée à ✅, 6 lignes B reportées (raison dans la ligne). Lot « rapports intégrés, découpage, modèles » du 2026-12-11 : E-14-001, E-14-010, E-14-025 et E-14-032 passées à ✅ (et avec elles E-14-026 et E-14-028), tests à l'appui (`tests/test_rapports_integres.py`, `tests/test_rapports_decoupage_modeles.py`).
 
 Remarque de fond : dans tableau, un **formulaire** est une description YAML du standard (`standard/schema.py` `Formulaire` : source, filtre, tri, groupe, en-tête, colonnes en expressions) et un **rapport** du projet en est l'instance (`db/schemas.py` `Rapport` : formulaire, filtre de structure, structure et numéro des pages). Les données viennent de sources ouvertes (`exports/sources.py`), pas d'une liste fixe de types de rapport. Il n'y a pas d'éditeur graphique de formulaires.
 
@@ -8,26 +8,26 @@ Remarque de fond : dans tableau, un **formulaire** est une description YAML du s
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 30 | 35 | 29 | 9 | 0 | 103 |
+| 36 | 30 | 28 | 9 | 0 | 103 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 6 | 58 |
+| 0 | 2 | 56 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-14-001 | Rapport en pages, en rapport intégré ou en fichier | pages ✅, fichiers ✅ | ◐ | B | rapports en pages (`db/depot_rapports.py`) et gabarits d'export ; pas de rapport intégré dans une page de schéma (E-14-032) ; **reportée (lot B12)** : avec E-14-032 |
-| E-14-010 | Tri des pages par repère de structure (un bloc par lieu, par fonction) | une structure par rapport | ◐ | B | `Rapport.structure` unique ; pour un plan de bornes par armoire, il faut créer un rapport par filtre `+S01`, `+S02`… à la main ; **reportée (lot B12)** : un bloc par repère de structure change la numérotation et le rangement des pages générées ; plus d'une demi-journée |
-| E-14-025 | Modèles de rapports | rapports du projet | ◐ | B | un rapport mémorise formulaire, filtre, structure, numéro ; pas de modèle réutilisable entre projets hors projet de base ; **reportée (lot B12)** : où ranger les modèles (profil ou projet de base) est une décision métier |
-| E-14-032 | Rapports intégrés (posés dans une page) | non | ❌ | B | aucune trace dans `db/depot_rapports.py` ni l'éditeur ; **reportée (lot B12)** : nouvel objet de page (cadre de rapport posé, rendu, PDF), plusieurs jours |
+| E-14-001 | Rapport en pages, en rapport intégré ou en fichier | oui | ✅ | B | rapports en pages (`db/depot_rapports.py`), gabarits d'export, et rapport intégré dans une page de schéma (E-14-032) |
+| E-14-010 | Tri des pages par repère de structure (un bloc par lieu, par fonction) | découpage du rapport | ✅ | B | `Rapport.decoupage` (migration 0088 : aucun, `installation`, `lieu`, `installation_lieu`) : un bloc de pages par repère principal, sous la structure du rapport complétée du repère, numéroté depuis la première page (`depot_rapports.blocs`) ; fenêtre des rapports (liste à l'ajout, ▤ sur un rapport), `tableau rapport ajouter --decoupage`, `rapport decouper`, `PATCH /rapports/{id}` ; défaut : aucun, rapports existants inchangés. Choix : aspects `=` et `+` seulement ; profondeur = repère principal (`+S01.R1` avec `+S01`) ; ce qui n'a pas le repère n'est dans aucun bloc, signalé par `rapport.decoupage_sans_repere` (EPLAN les range dans un bloc sans repère) Décidé par David le 2026-12-11 : pas de bloc « sans lieu » (avertissement seulement) ; chaque bloc repart de la même première page. |
+| E-14-025 | Modèles de rapports | modèles du projet | ✅ | B | `ModeleRapport` (migration 0089) : réglages nommés (formulaire, filtre, structure, première page, découpage) rangés dans le projet, créés de zéro ou depuis un rapport (☆) ; fichier d'échange du projet, donc repris d'un projet de base ; fenêtre des rapports (section « Modèles de rapports »), `tableau rapport modele …`, `/projets/{id}/modeles-rapports`. Choix : le tri reste celui du formulaire (un rapport n'a pas de tri propre) Décidé par David le 2026-12-11 : « Générer depuis les modèles » remet le rapport aux réglages du modèle. |
+| E-14-032 | Rapports intégrés (posés dans une page) | objet de page « rapport » | ✅ | B | `ObjetGraphique` de type `rapport` (migration 0087 : `filtre`, `donnees`) : Insertion › Rapport intégré, cadre, formulaire et filtre (touche E), sélection, déplacement, copier-coller, annuler ; rendu écran, PDF (langue de sortie comprise), DXF ; actualisé avec « Actualiser tout » ou seul ; XML, macros, instantané ; `tableau rapport integrer`, `integres`, `retirer-integre`. Choix (EPLAN ne décrit pas le débordement) : les lignes hors du cadre ne sont pas dessinées, une dernière ligne dit combien il en manque, contrôle `rapport.integre_tronque` ; d'un seul tenant (rapport d'ensemble), un titre par groupe ; jamais figé, comme EPLAN. Non fait : l'option « page courante seulement » Décidé par David le 2026-12-11 : contenu trop long coupé, « … n ligne(s) non affichée(s) ». |
 | E-14-036 | Figer des pages de rapport | rapport figé | ✅ | B | lot B12 : `Rapport.fige` (migration 0071), `depot_rapports.figer_rapport` ; figé, le rapport garde ses pages, « actualiser » le passe, le régénérer est refusé ; ❄ dans la fenêtre des rapports, `POST /rapports/{id}/figer`, `tableau rapport figer [--degeler]`. Écart voulu : EPLAN supprime le bloc et garde les pages, tableau garde le rapport marqué figé (dégel sans supprimer de pages) ; pas de filtre « page de rapport figée » dans le navigateur de pages |
 | E-14-041 | Contenu d'un formulaire : éléments fixes et textes de remplacement | expressions ✅, graphisme fixe limité | ◐ | B | colonnes et en-tête en expressions ; seul graphisme : logo de page de garde et plan de perçage (`dessin`) ; **reportée (lot B12)** : éléments graphiques fixes de formulaire, avec l'éditeur de formulaires (E-14-042) |
 | E-14-042 | Créer, contrôler, documenter un formulaire | YAML + `tableau profil verifier` | ◐ | B | pas d'éditeur graphique de formulaires ; doc dans `docs/architecture/format-profil.md` ; **reportée (lot B12)** : éditeur graphique de formulaires, plusieurs jours |
 | E-14-006 | Rapport graphique (diagramme de séquence) | non | ❌ | C | — |
 | E-14-007 | Appareils complexes (énergie) dans la liste d'appareils | non | ❌ | C | — |
-| E-14-011 | Page de départ et numérotation par bloc | numéro de la première page | ◐ | C | `Rapport.numero` ; pas d'entrée par repère de structure (suit E-14-010) |
+| E-14-011 | Page de départ et numérotation par bloc | numéro de la première page | ◐ | C | `Rapport.numero` ; chaque bloc d'un rapport découpé (E-14-010) repart de ce numéro dans sa structure ; pas de numéro de départ propre à chaque repère |
 | E-14-014 | Formulaire de la fonction principale prioritaire | non | ❌ | C | un câble ou un bornier ne porte pas son propre formulaire |
 | E-14-017 | Choix manuel des appareils | filtre en expression | ◐ | C | `Formulaire.filtre` ; pas de liste à cocher |
 | E-14-018 | Plan de raccordement pour une plaque de montage | non | ❌ | C | — |
@@ -35,12 +35,12 @@ Remarque de fond : dans tableau, un **formulaire** est une description YAML du s
 | E-14-020 | Masquer les parties de repère identiques à la structure de la page | non | ❌ | C | rien trouvé dans `depot_rapports.py`, `exports/contexte.py` |
 | E-14-021 | Groupe de sortie, décalage de page de départ | non | ❌ | C | — |
 | E-14-022 | Plusieurs fonctions combinées sur une page | non | ❌ | C | `groupe` ouvre toujours une nouvelle page |
-| E-14-080 | Dialogue de tri des pages | partiel | ◐ | C | voir E-14-010 |
+| E-14-080 | Dialogue de tri des pages | partiel | ◐ | C | découpage par installation, lieu ou les deux (E-14-010) ; pas de choix de profondeur ni d'autres aspects |
 | E-14-081 | Sous-pages dans les noms de pages de rapport | non | ❌ | C | `numero_suivant` incrémente le nombre final seulement |
 | E-14-083 | Propriétés des rapports et modèles | liste des rapports | ◐ | C | formulaire, filtre, pages, date de génération (`tableau rapport lister`) ; pas de tableau de propriétés |
-| E-14-026 | Générer depuis un modèle | non | ◐ | C | « Actualiser tout » régénère les rapports existants ; pas de modèle (E-14-025) |
+| E-14-026 | Générer depuis un modèle | oui | ✅ | C | « Générer depuis les modèles » (`depot_rapports.generer_depuis_modeles`, `tableau rapport modele generer [NOM…]`) : crée le rapport du modèle ou remet le sien à ses réglages, puis génère ; EPLAN supprime l'ancien rapport et en refait un, tableau garde le même rapport |
 | E-14-027 | Modèles conditionnels selon un filtre de projet | non | ❌ | C | — |
-| E-14-028 | Export et import des modèles | formulaires du profil | ◐ | C | formulaires versionnés avec le profil ; pas de modèle de rapport à exporter |
+| E-14-028 | Export et import des modèles | fichier XML | ✅ | C | `exporter_modeles` / `importer_modeles` (« Exporter… », « Importer… », `tableau rapport modele exporter`, `importer [--remplacer]`) ; nom déjà pris : laissé ou remplacé ; formulaire absent du standard du projet : non repris |
 | E-14-030 | Projet source et projet de rapports | non | ❌ | C | — |
 | E-14-034 | Actualisation à l'ouverture | non | ❌ | C | actualisation à la demande seulement (`docs/guide/09-rapports-et-nomenclatures.md`) |
 | E-14-035 | Filtre des pages modifiées | non | ❌ | C | — |

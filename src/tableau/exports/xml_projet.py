@@ -304,6 +304,7 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
         objets.append(("objet", o, dict(type=o.type, x=o.x, y=o.y, largeur=o.largeur, hauteur=o.hauteur, x2=o.x2, y2=o.y2,
                                         epaisseur=o.epaisseur, style=o.style, ferme=o.ferme or None, lien=o.lien,
                                         taille_texte=o.taille_texte, angle=o.angle, alignement=o.alignement, rempli=o.rempli or None, fleches=o.fleches,
+                                        filtre=o.filtre,  # rapport intégré : filtre de structure des données
                                         boite=ids.de_uuid(o.boite_id) if o.boite_id else None)))  # boîte posée avant
     for b in page.bords_macro:
         objets.append(("bord-macro", b, dict(nom=b.nom, variante=b.variante, type=b.type, x=b.x, y=b.y, largeur=b.largeur,
@@ -385,6 +386,7 @@ def _pages(racine: ET.Element, session: Session, projet: Projet, ids: _Ids, rapp
             elif balise == "objet":
                 _texte(eo, "contenu", o.contenu)
                 _dict(eo, "textes", "texte", "langue", o.textes)
+                _json(eo, "donnees", o.donnees)  # rapport intégré : contenu calculé, gardé jusqu'à « actualiser »
                 for px, py in o.points or []:
                     _sous(eo, "sommet", x=float(px), y=float(py))
                 for contour in o.ilots or []:  # îlots d'une polyligne fermée (contours intérieurs)
@@ -433,12 +435,18 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
 
     rapports = sorted(session.scalars(select(Rapport).where(Rapport.projet_id == projet.id)),
                       key=lambda r: (r.ordre, r.numero, r.formulaire, r.structure or "", r.filtre or ""))
+    from tableau.db.depot_rapports import element_modeles, modeles
+
+    if liste_modeles := modeles(session, projet):  # modèles de rapports du projet (« Auswertungsvorlagen » d'EPLAN)
+        racine.append(element_modeles(liste_modeles))
+    noms_modeles = {m.id: m.nom for m in liste_modeles}
     noms_rapports = {}
     er = ET.SubElement(racine, "rapports")
     for i, r in enumerate(rapports, 1):
         noms_rapports[r.id] = ids.poser(r, f"R{i}")
         _sous(er, "rapport", id=noms_rapports[r.id], formulaire=r.formulaire, filtre=r.filtre, structure=r.structure,
-              numero=r.numero, ordre=r.ordre, genere_le=_iso(r.genere_le))
+              decoupage=r.decoupage, modele=noms_modeles.get(r.modele_id), numero=r.numero, ordre=r.ordre,
+              fige=True if r.fige else None, genere_le=_iso(r.genere_le))
 
     _pages(racine, session, projet, ids, noms_rapports)
 

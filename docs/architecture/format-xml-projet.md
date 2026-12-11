@@ -48,8 +48,12 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       <liaison-bus a="A4.F9" b="A6.F4" cable="A12"><proprietes/></liaison-bus>  <!-- liaison de bus du port A de cet appareil -->
     </appareil>
   </appareils>
+  <modeles-rapports>    <!-- modèles de rapports du projet (facultatif) ; même élément que le fichier de modèles seul -->
+    <modele nom="Borniers" formulaire="plan-bornier" numero="300" filtre="+S01" structure="=A1&amp;RAP" decoupage="lieu"/>
+  </modeles-rapports>
   <rapports>
-    <rapport id="R1" formulaire="sommaire" structure="=A1&amp;RAP" filtre="+S01" numero="1" ordre="0" genere-le="…"/>
+    <!-- decoupage (facultatif) : installation, lieu, installation_lieu ; modele (facultatif) : nom du modèle dont il est tiré -->
+    <rapport id="R1" formulaire="sommaire" structure="=A1&amp;RAP" filtre="+S01" numero="1" ordre="0" genere-le="…"/>  <!-- fige="true" : rapport figé (E-14-036) -->
   </rapports>
   <pages>
     <page id="P1" numero="1" structure="=A1+S01" type="multipolaire" cartouche="A3" ordre="0"
@@ -76,6 +80,9 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       <objet type="texte" x="…" y="…" boite="P1.2"><contenu>texte libre de la boîte noire P1.2</contenu></objet>
       <objet type="texte" x="…" y="…" taille-texte="5" angle="90"><contenu>texte de 5 mm, écrit de bas en haut</contenu></objet>
       <objet type="rectangle" x="…" y="…" largeur="…" hauteur="…" rempli="true"/>
+      <!-- rapport intégré : formulaire dans <contenu>, filtre de structure, lignes de la dernière actualisation
+           (JSON, facultatif : absent ou illisible, le rapport se recalcule à la prochaine actualisation) -->
+      <objet type="rapport" x="…" y="…" largeur="180" hauteur="60" filtre="+S01"><contenu>plan-bornier</contenu><donnees>{JSON}</donnees></objet>
       <bord-macro nom="depart-moteur" variante="B" type="fenetre" usage="referencant" x="…" y="…" largeur="…" hauteur="…" insertion-x="…" insertion-y="…">
         <description><texte langue="fr">Départ moteur</texte></description>
       </bord-macro>

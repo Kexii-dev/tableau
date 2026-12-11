@@ -499,6 +499,12 @@ rapports, API.
                                         régénérées ; « generer » sans RANG le passe)
     tableau rapport lignes PROFIL PROJET REPERE                         (lignes des pages de rapport qui portent l'appareil,
                                         nomenclatures d'abord : aller à la ligne de nomenclature)
+    tableau rapport integrer PROFIL PROJET PAGE FORMULAIRE X Y [--largeur L] [--hauteur H] [--filtre +S01]
+                                        (rapport intégré : le tableau du formulaire posé dans une page de schéma,
+                                         comme le « placement manuel » d'EPLAN ; cadre de 180 × 60 mm par défaut)
+    tableau rapport integres PROFIL PROJET                              (rapports intégrés du projet : page, formulaire,
+                                        filtre, lignes, lignes que le cadre ne montre pas)
+    tableau rapport retirer-integre PROFIL PROJET RANG                  (retirer un rapport intégré de sa page)
     tableau pdf PROFIL PROJET [--structure +S01] [--page NOM]… [--sortie FICHIER|DOSSIER] [--sans-liens] [--sans-nuages]
                                         [--signets structure|type|plat] [--zoom [MM]]
                                         [--couleur couleur|noir_blanc|gris]
@@ -4930,7 +4936,8 @@ def _rapport(session, args):
 def cmd_rapport_ajouter(session, args) -> int:
     from tableau.db.depot_rapports import ajouter_rapport
 
-    r = ajouter_rapport(session, _projet(session, args), args.formulaire, args.numero, args.structure, args.filtre)
+    r = ajouter_rapport(session, _projet(session, args), args.formulaire, args.numero, args.structure, args.filtre,
+                        args.decoupage)
     print(tr("cli.rapport.ajouter.ajoute", formulaire=r.formulaire, pages=f"{r.structure or ''}/{r.numero}"))
     return 0
 
@@ -4946,7 +4953,17 @@ def cmd_rapport_lister(session, args) -> int:
                    else (nom_page(pages[0]) if pages else tr("cli.rapport.lister.aucune_page")))
         quand = r.genere_le.strftime("%d.%m.%Y %H:%M") if r.genere_le else tr("cli.rapport.lister.jamais")
         print(f"{i:>3}  {r.formulaire:<18} " + tr("cli.rapport.lister.ligne", filtre=f"{r.filtre or '-':<10}", n=len(pages), etendue=etendue,
-                                                  quand=quand) + (tr("cli.rapport.lister.fige") if r.fige else ""))
+                                                  quand=quand) + (tr("cli.rapport.lister.fige") if r.fige else "")
+              + (tr("cli.rapport.lister.decoupage", decoupage=r.decoupage) if r.decoupage else ""))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_decouper(session, args) -> int:
+    from tableau.db.depot_rapports import regler_decoupage
+
+    r = regler_decoupage(session, _rapport(session, args), args.decoupage)
+    print(tr("cli.rapport.decouper.fait", formulaire=r.formulaire, decoupage=r.decoupage or tr("cli.rapport.decoupage.aucun")))
     return 0
 
 
@@ -4991,6 +5008,146 @@ def cmd_rapport_supprimer(session, args) -> int:
     n = len(r.pages)
     supprimer_rapport(session, r)
     print(tr("cli.rapport.supprimer.supprime", formulaire=r.formulaire, n=n))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_integrer(session, args) -> int:
+    """Rapport intégré (« eingebettete Auswertung » d'EPLAN) : le tableau d'un formulaire posé dans une page."""
+    from tableau.db.depot_rapports import lignes_visibles
+    from tableau.db.depot_schemas import ajouter_objet, nom_page, page_par_nom
+
+    pg = page_par_nom(session, _projet(session, args), args.page)
+    o = ajouter_objet(session, pg, "rapport", args.x, args.y, args.formulaire, args.largeur, args.hauteur, filtre=args.filtre)
+    montrees, total = lignes_visibles(o.donnees, o.hauteur)
+    print(tr("cli.rapport.integrer.pose", formulaire=o.contenu, page=nom_page(pg), x=Nombre(o.x), y=Nombre(o.y), n=total)
+          + (tr("cli.rapport.integres.manquantes", n=total - montrees) if montrees < total else ""))
+    return 0
+
+
+def _rapport_integres(session, args) -> int:
+    from tableau.db.depot_rapports import lignes_visibles, rapports_integres
+    from tableau.db.depot_schemas import nom_page
+
+    liste = rapports_integres(session, _projet(session, args))
+    for i, o in enumerate(liste, 1):
+        montrees, total = lignes_visibles(o.donnees, o.hauteur)
+        print(f"{i:>3}  {o.contenu or '':<18} " + tr("cli.rapport.integres.ligne", page=nom_page(o.page), filtre=f"{o.filtre or '-':<10}",
+                                                     x=Nombre(o.x), y=Nombre(o.y), n=total)
+              + (tr("cli.rapport.integres.manquantes", n=total - montrees) if montrees < total else ""))
+    if not liste:
+        print(tr("cli.rapport.integres.aucun"))
+    return 0
+
+
+cmd_rapport_integres = _ecrire(_rapport_integres)
+
+
+@_ecrire
+def cmd_rapport_retirer_integre(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_rapports import rapports_integres
+    from tableau.db.depot_schemas import nom_page, supprimer
+
+    liste = rapports_integres(session, _projet(session, args))
+    if not 1 <= args.rang <= len(liste):
+        raise ErreurDepot(msg("refus.cli_projets.rapport_integre", rang=args.rang, n=len(liste)))
+    o = liste[args.rang - 1]
+    texte = tr("cli.rapport.retirer_integre.retire", formulaire=o.contenu or "", page=nom_page(o.page))
+    supprimer(session, o)
+    print(texte)
+    return 0
+
+
+_ETATS_MODELE = {"ajoute": "rapports.modele.etat.ajoute", "existe": "rapports.modele.etat.existe",
+                 "remplace": "rapports.modele.etat.remplace", "formulaire_absent": "rapports.modele.etat.formulaire_absent",
+                 "cree": "rapports.modele.etat.cree", "actualise": "rapports.modele.etat.actualise",
+                 "fige": "rapports.modele.etat.fige"}
+"""État d'un modèle après un import ou une génération → texte traduit."""
+
+
+def _pages_modele(m) -> str:
+    return f"{m.structure or ''}/{m.numero}"
+
+
+@_ecrire
+def cmd_rapport_modele_ajouter(session, args) -> int:
+    from tableau.db.depot_rapports import creer_modele
+
+    m = creer_modele(session, _projet(session, args), args.nom, args.formulaire, args.numero, args.structure, args.filtre,
+                     args.decoupage)
+    print(tr("cli.rapport.modele.ajoute", nom=m.nom, formulaire=m.formulaire, pages=_pages_modele(m)))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_modele_depuis(session, args) -> int:
+    from tableau.db.depot_rapports import modele_depuis_rapport
+
+    m = modele_depuis_rapport(session, _rapport(session, args), args.nom)
+    print(tr("cli.rapport.modele.ajoute", nom=m.nom, formulaire=m.formulaire, pages=_pages_modele(m)))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_modele_lister(session, args) -> int:
+    from tableau.db.depot_rapports import modeles, rapport_du_modele
+
+    liste = modeles(session, _projet(session, args))
+    if not liste:
+        print(tr("cli.rapport.modele.aucun"))
+    for m in liste:
+        r = rapport_du_modele(session, m)
+        suite = tr("cli.rapport.modele.avec_rapport", n=len(r.pages)) if r else tr("cli.rapport.modele.sans_rapport")
+        print(tr("cli.rapport.modele.ligne", nom=f"{m.nom:<12}", formulaire=f"{m.formulaire:<18}", pages=_pages_modele(m),
+                 filtre=m.filtre or "-", decoupage=m.decoupage or tr("cli.rapport.decoupage.aucun"), rapport=suite))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_modele_supprimer(session, args) -> int:
+    from tableau.db.depot_rapports import modele_par_nom, supprimer_modele
+
+    m = modele_par_nom(session, _projet(session, args), args.nom)
+    supprimer_modele(session, m)
+    print(tr("cli.rapport.modele.supprime", nom=args.nom))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_modele_exporter(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_rapports import exporter_modeles, modeles
+
+    p = _projet(session, args)
+    Path(args.fichier).write_bytes(exporter_modeles(session, p))
+    print(tr("cli.rapport.modele.exporte", n=len(modeles(session, p)), fichier=args.fichier))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_modele_importer(session, args) -> int:
+    from pathlib import Path
+
+    from tableau.db.depot_rapports import importer_modeles
+
+    for x in importer_modeles(session, _projet(session, args), Path(args.fichier).read_bytes(), args.remplacer):
+        print(tr("cli.rapport.modele.importe", nom=x["nom"], etat=tr(_ETATS_MODELE[x["etat"]])))
+    return 0
+
+
+@_ecrire
+def cmd_rapport_modele_generer(session, args) -> int:
+    from tableau.db.depot_rapports import generer_depuis_modeles, modele_par_nom
+
+    p = _projet(session, args)
+    choisis = [modele_par_nom(session, p, n) for n in args.noms] if args.noms else None
+    faits = generer_depuis_modeles(session, p, choisis)
+    if not faits:
+        print(tr("cli.rapport.modele.aucun"))
+    for x in faits:
+        print(tr("cli.rapport.modele.genere", nom=x["modele"].nom, etat=tr(_ETATS_MODELE[x["etat"]]), n=x["pages"]))
     return 0
 
 
@@ -7046,7 +7203,15 @@ def ajouter_commandes(s) -> None:
         x.add_argument(a)
     x.add_argument("--structure", help="structure des pages générées (=A1&ELI)")
     x.add_argument("--filtre", help="filtre de structure des données (+S01)")
+    x.add_argument("--decoupage", choices=["aucun", "installation", "lieu", "installation_lieu"],
+                   help="un bloc de pages par repère de structure")
     x.set_defaults(fn=cmd_rapport_ajouter, ecrit=True)
+    x = ra.add_parser("decouper", help="découper un rapport en blocs de pages par repère de structure")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.add_argument("decoupage", choices=["aucun", "installation", "lieu", "installation_lieu"])
+    x.set_defaults(fn=cmd_rapport_decouper, ecrit=True)
     x = ra.add_parser("lister", help="rapports en pages du projet")
     x.add_argument("profil")
     x.add_argument("projet")
@@ -7066,12 +7231,69 @@ def ajouter_commandes(s) -> None:
     x.add_argument("projet")
     x.add_argument("rang", type=int)
     x.set_defaults(fn=cmd_rapport_supprimer, ecrit=True)
+    x = ra.add_parser("integrer", help="poser un rapport intégré dans une page de schéma (tableau d'un formulaire, comme EPLAN)")
+    for a in ("profil", "projet", "page", "formulaire"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("--largeur", type=float, help="largeur du cadre (mm ; défaut : 180)")
+    x.add_argument("--hauteur", type=float, help="hauteur du cadre (mm ; défaut : 60) : les lignes qui n'y tiennent pas sont signalées")
+    x.add_argument("--filtre", help="filtre de structure des données (+S01)")
+    x.set_defaults(fn=cmd_rapport_integrer, ecrit=True)
+    x = ra.add_parser("integres", help="rapports intégrés du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_rapport_integres)
+    x = ra.add_parser("retirer-integre", help="retirer un rapport intégré de sa page")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.set_defaults(fn=cmd_rapport_retirer_integre, ecrit=True)
     x = ra.add_parser("figer", help="figer un rapport : ses pages gardent leur contenu, « generer » le passe")
     x.add_argument("profil")
     x.add_argument("projet")
     x.add_argument("rang", type=int)
     x.add_argument("--degeler", action="store_true", help="dégeler : le rapport se régénère de nouveau")
     x.set_defaults(fn=cmd_rapport_figer, ecrit=True)
+    rm = ra.add_parser("modele", help="modèles de rapports du projet (réglages nommés, « Auswertungsvorlagen » d'EPLAN)"
+                       ).add_subparsers(dest="quoi", required=True)
+    x = rm.add_parser("ajouter", help="ajouter un modèle de rapport au projet")
+    for a in ("profil", "projet", "formulaire", "numero"):
+        x.add_argument(a)
+    x.add_argument("--nom", help="nom du modèle (défaut : 0001, 0002…)")
+    x.add_argument("--structure", help="structure des pages générées (=A1&ELI)")
+    x.add_argument("--filtre", help="filtre de structure des données (+S01)")
+    x.add_argument("--decoupage", choices=["aucun", "installation", "lieu", "installation_lieu"],
+                   help="un bloc de pages par repère de structure")
+    x.set_defaults(fn=cmd_rapport_modele_ajouter, ecrit=True)
+    x = rm.add_parser("depuis", help="faire un modèle d'un rapport du projet (rang donné par « rapport lister »)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.add_argument("--nom", help="nom du modèle (défaut : 0001, 0002…)")
+    x.set_defaults(fn=cmd_rapport_modele_depuis, ecrit=True)
+    x = rm.add_parser("lister", help="modèles de rapports du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_rapport_modele_lister)
+    x = rm.add_parser("supprimer", help="supprimer un modèle (son rapport reste)")
+    for a in ("profil", "projet", "nom"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_rapport_modele_supprimer, ecrit=True)
+    x = rm.add_parser("exporter", help="écrire les modèles du projet dans un fichier XML")
+    for a in ("profil", "projet", "fichier"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_rapport_modele_exporter)
+    x = rm.add_parser("importer", help="reprendre les modèles d'un fichier XML dans le projet")
+    for a in ("profil", "projet", "fichier"):
+        x.add_argument(a)
+    x.add_argument("--remplacer", action="store_true", help="remettre les modèles de même nom aux réglages du fichier")
+    x.set_defaults(fn=cmd_rapport_modele_importer, ecrit=True)
+    x = rm.add_parser("generer", help="créer ou actualiser en un coup les rapports des modèles (tous, ou ceux nommés)")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("noms", nargs="*")
+    x.set_defaults(fn=cmd_rapport_modele_generer, ecrit=True)
 
     for nom, fn, aide in (("annuler", cmd_annuler, "annuler la dernière opération de l'acteur dans le projet (ligne de "
                            "commande ou éditeur, comme Ctrl+Z)"),

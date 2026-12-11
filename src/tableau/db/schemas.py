@@ -134,6 +134,30 @@ class Page(_Structure, Trace, Base):
     """Réseau de topologie (module Topology d'EPLAN) : points de routage, chemins de routage et cibles."""
 
 
+class ModeleRapport(Trace, Base):
+    """Modèle de rapport du projet (« Auswertungsvorlage » d'EPLAN, E-14-025, migration 0089) : un jeu de réglages
+    nommé — formulaire, filtre des données, structure et premier numéro des pages, découpage par repère — rangé dans
+    le projet. « Générer depuis les modèles » crée le rapport de chaque modèle, ou remet le sien à ses réglages, puis
+    génère ses pages. Les modèles suivent le projet dans son fichier d'échange (donc dans un projet de base) et
+    s'exportent seuls dans un fichier (`depot_rapports.exporter_modeles`). Le tri est celui du formulaire."""
+
+    __tablename__ = "modele_rapport"
+    __table_args__ = (UniqueConstraint("projet_id", "nom", name="uq_modele_rapport_nom"),
+                      Index("ix_modele_rapport_projet_id", "projet_id"))
+
+    projet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projet.id", ondelete="CASCADE"))
+    nom: Mapped[str] = mapped_column(String(60))
+    """Nom du modèle, unique dans le projet (EPLAN les numérote `0001`, `0002`… : le défaut ici aussi)."""
+    formulaire: Mapped[str] = mapped_column(String(60))
+    filtre: Mapped[str | None] = mapped_column(String(200))
+    structure: Mapped[str | None] = mapped_column(String(200))
+    numero: Mapped[str] = mapped_column(String(20))
+    decoupage: Mapped[str | None] = mapped_column(String(20))
+    ordre: Mapped[int] = mapped_column(Integer, default=0)
+
+    projet: Mapped[Projet] = relationship()
+
+
 class Rapport(Trace, Base):
     """Rapport du projet (bloc de rapport d'EPLAN) : un formulaire du standard, un filtre de structure sur les
     données, la structure et le premier numéro des pages générées. Les pages se régénèrent à la demande
@@ -149,6 +173,13 @@ class Rapport(Trace, Base):
     """Structure des pages générées (`=A1&ELI`)."""
     numero: Mapped[str] = mapped_column(String(20))
     """Numéro de la première page générée ; les suivantes en découlent (1, 2… ou 10, 11…)."""
+    decoupage: Mapped[str | None] = mapped_column(String(20))
+    """Un bloc de pages par repère de structure (E-14-010, migration 0088) : vide (aucun : toutes les pages sous
+    `structure`), `installation`, `lieu` ou `installation_lieu`. Chaque bloc ne garde que les données de son repère
+    principal (`+S01`, avec `+S01.R1`) et range ses pages sous `structure` complétée de ce repère, numérotées depuis
+    `numero`."""
+    modele_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("modele_rapport.id", ondelete="SET NULL"))
+    """Modèle dont le rapport est tiré (`ModeleRapport`) : « générer depuis les modèles » le remet à ses réglages."""
     ordre: Mapped[int] = mapped_column(Integer, default=0)
     genere_le: Mapped[datetime | None] = mapped_column()
     fige: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
@@ -156,6 +187,7 @@ class Rapport(Trace, Base):
     plus le projet ; « actualiser » le passe, le générer est refusé tant qu'il n'est pas dégelé."""
 
     projet: Mapped[Projet] = relationship()
+    modele: Mapped[ModeleRapport | None] = relationship()
     pages: Mapped[list[Page]] = relationship(back_populates="rapport", cascade="all, delete-orphan", passive_deletes=True)
 
 
@@ -496,7 +528,8 @@ class Blindage(Trace, Base):
         return None
 
 
-TYPES_OBJET_GRAPHIQUE = ("texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special")
+TYPES_OBJET_GRAPHIQUE = ("texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special",
+                         "rapport")
 """Dessin libre, comme le graphique d'EPLAN : il se pose sur **toute** page (une page de type `graphique`
 n'est qu'une page qui n'a que du dessin). `texte` et `note` portent un texte ; `cadre` est le rectangle en
 trait mixte d'un emplacement ; `structure` est le **cadre de structure** (« Strukturkasten » d'EPLAN) : un
@@ -504,7 +537,10 @@ rectangle en trait mixte qui porte une structure (`contenu` : `=A2+S02`), donné
 place de celle de la page, aspect par aspect (`depot_pose.structure_page`) ; `special` est le **texte spécial**
 (« Sondertext » d'EPLAN) : `contenu` est la source d'une propriété du projet, de la page, de la structure ou de la
 révision (`page.page_x_sur_n`, `projet.titre`… : les sources des champs du cartouche), écrite à jour au rendu, hors
-cartouche ; les autres sont des formes."""
+cartouche ; `rapport` est le **rapport intégré** (« eingebettete Auswertung » d'EPLAN, sortie « placement manuel ») :
+un cadre posé dans la page qui montre le tableau d'un formulaire du standard (`contenu` : son code ; `filtre` : filtre
+de structure des données), calculé à la pose puis par « actualiser les rapports » (`donnees`) ; les autres sont des
+formes."""
 
 STYLES_TRAIT = ("continu", "tirets", "mixte", "pointille")
 """Styles de trait d'un objet graphique (EPLAN : type de ligne)."""
@@ -530,6 +566,7 @@ class ObjetGraphique(Trace, Base):
     les translate ensemble."""
 
     __tablename__ = "objet_graphique"
+    __journal_exclus__ = frozenset({"donnees"})
     __table_args__ = (CheckConstraint("epaisseur IS NULL OR epaisseur > 0", name="ck_objet_graphique_epaisseur"),
                       CheckConstraint("taille_texte IS NULL OR taille_texte > 0", name="ck_objet_graphique_taille_texte"),
                       CheckConstraint("alignement IS NULL OR alignement IN ('centre', 'droite')",
@@ -582,6 +619,13 @@ class ObjetGraphique(Trace, Base):
     lien: Mapped[str | None] = mapped_column(String(500))
     """Hyperlien d'un texte, d'une note ou d'un cadre (« Hyperlink » d'EPLAN) : site (`https://…`), courriel
     (`mailto:…`) ou document (chemin d'un fichier) ; Ctrl+clic dans l'éditeur, lien du PDF."""
+    filtre: Mapped[str | None] = mapped_column(String(200))
+    """Rapport intégré (type `rapport`, migration 0087) : filtre de structure des données (`+S01`) ; vide : tout le
+    projet. Le formulaire du standard est dans `contenu` (son code), le cadre dans `largeur` et `hauteur`."""
+    donnees: Mapped[dict | None] = mapped_column()
+    """Rapport intégré : titre, en-tête, colonnes et **toutes** les lignes calculés à la pose puis à chaque
+    « actualiser les rapports » (`depot_rapports.actualiser_integre`), gardés tels quels entre deux, comme le contenu
+    d'une page de rapport. Le rendu n'en montre que ce qui tient dans le cadre (le reste est signalé)."""
 
     page: Mapped[Page] = relationship(back_populates="objets")
     boite: Mapped[BoiteNoire | None] = relationship(back_populates="objets")

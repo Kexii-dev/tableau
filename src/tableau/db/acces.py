@@ -555,7 +555,7 @@ def _options_vue(vue: VueLecture) -> list:
 
     if vue.projets_lisibles is not None:
         critere(Projet, Projet.id.in_(vue.projets_lisibles))
-        for modele in (Appareil, sc.Page, RepereStructure, Revision, sc.Rapport, sc.InsertionMacro, sc.RoutageLieu,
+        for modele in (Appareil, sc.Page, RepereStructure, Revision, sc.Rapport, sc.ModeleRapport, sc.InsertionMacro, sc.RoutageLieu,
                        sc.TraceRoutage, sc.BarrePhase, sc.Fourniture, Verrou, LiaisonBus):
             critere(modele, modele.projet_id.in_(vue.projets_lisibles))
         tpg = sc.Page.__table__

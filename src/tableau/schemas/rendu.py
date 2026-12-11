@@ -121,6 +121,8 @@ STYLE = """
 .rapport .ent{font-weight:bold}
 .rapport line{stroke:#000;stroke-width:.2}
 .rapport .fin{stroke-width:.1;stroke:#888}
+.rapport .suite{font-style:italic;fill:#555}
+.cadre-rapport{fill:none;stroke:none;pointer-events:all}
 .impl text{font-family:sans-serif;fill:#000}
 .impl .armoire{fill:none;stroke:#000}
 .impl .plaque{fill:#f3f3f1;stroke:#000}
@@ -446,7 +448,7 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
 
     # Dessin libre (graphique), sur toute page.
     for o in page.objets:
-        out.append(_objet_graphique(o, valeurs, editeur))
+        out.append(_objet_graphique(o, valeurs, editeur, sc.integres_sortie.get(o.id)))
 
     # Implantation : vue de face à l'échelle.
     if page.type == "implantation" or page.objets_implantation or page.placements_implantation:
@@ -632,7 +634,7 @@ def _nuages(nuage: dict, c) -> str:
     return "".join(morceaux)
 
 
-def _objet_graphique(o, valeurs: dict[str, str] | None = None, editeur: bool = False) -> str:
+def _objet_graphique(o, valeurs: dict[str, str] | None = None, editeur: bool = False, donnees: dict | None = None) -> str:
     """Dessin libre : texte, note, cadre (trait mixte), ligne, rectangle, cercle, ellipse, polyligne, texte spécial.
 
     Un texte spécial (« Sondertext » d'EPLAN, `data-objet="special"`, `data-special` : sa source) écrit la valeur à
@@ -642,6 +644,8 @@ def _objet_graphique(o, valeurs: dict[str, str] | None = None, editeur: bool = F
     `data-points`, `data-largeur` / `data-hauteur` : l'éditeur les reprend tels quels."""
     from tableau.db.schemas import EPAISSEUR_TRAIT, TIRETS
 
+    if o.type == "rapport":  # rapport intégré : le tableau de son formulaire, dans son cadre
+        return _rapport_integre(o, editeur, donnees)
     trait = o.epaisseur or EPAISSEUR_TRAIT
     tirets = TIRETS.get(o.style or "continu")
     style = f' stroke-width="{trait:g}"' + (f' stroke-dasharray="{tirets}"' if tirets else "")
@@ -805,6 +809,21 @@ def _rapport(contenu: dict, c, langue: str = "fr") -> str:
         out.append("</g>")
         out.append(_dessin_rapport(contenu["dessin"], x0, y, x1 - x0, c.y_cartouche - MARGE_INTERIEURE - y))
         return "".join(out)
+    out.append(_tableau_rapport(contenu, x0, x1, y, contenu["lignes"]))
+    out.append("</g>")
+    return "".join(out)
+
+
+def _tableau_rapport(contenu: dict, x0: float, x1: float, y: float, lignes: list, suite: str | None = None,
+                     sections: dict[int, str] | None = None) -> str:
+    """Tableau d'un rapport entre `x0` et `x1` à partir de `y` : titres de colonnes, puis `lignes` (colonnes de
+    largeurs relatives) ; `suite` : dernière ligne, écrite sur toute la largeur (rapport intégré tronqué : ce qui
+    manque) ; `sections` : rang d'une ligne → titre écrit sur toute la largeur juste avant elle (rapport intégré à
+    plusieurs groupes : le titre de chaque groupe). Partagé par la page de rapport et le rapport intégré."""
+    pleines: list[float] = []
+    """Hauts des lignes écrites sur toute la largeur : les traits verticaux des colonnes ne les traversent pas."""
+    hl, t = contenu["hauteur_ligne"], contenu["taille_texte"]
+    out: list[str] = []
     colonnes = contenu["colonnes"]
     total = sum(col["largeur"] for col in colonnes) or 1
     bords = [x0]
@@ -826,7 +845,12 @@ def _rapport(contenu: dict, c, langue: str = "fr") -> str:
     y += hl
     out.append(f'<line x1="{x0:g}" y1="{y:g}" x2="{x1:g}" y2="{y:g}"/>')
     haut = y
-    for i, valeurs in enumerate(contenu["lignes"]):
+    for i, valeurs in enumerate(lignes):
+        if sections and i in sections:  # titre du groupe qui commence ici
+            out.append(_texte(x0 + 1, y + hl * 0.7, _couper(sections[i], x1 - x0 - 2, t), "ent section", font_size=f"{t:g}"))
+            pleines.append(y)
+            y += hl
+            out.append(f'<line class="fin" x1="{x0:g}" y1="{y:g}" x2="{x1:g}" y2="{y:g}"/>')
         # Une ligne : un groupe repérable (`data-ligne`), son fond sert à la mettre en évidence dans l'éditeur.
         out.append(f'<g class="ligne-rapport" data-ligne="{i}"><rect class="fond-ligne" fill="none" stroke="none" x="{x0:g}" y="{y:g}" '
                    f'width="{x1 - x0:g}" height="{hl:g}"/>')
@@ -834,9 +858,61 @@ def _rapport(contenu: dict, c, langue: str = "fr") -> str:
         out.append("</g>")
         y += hl
         out.append(f'<line class="fin" x1="{x0:g}" y1="{y:g}" x2="{x1:g}" y2="{y:g}"/>')
-    out += [f'<line class="fin" x1="{b:g}" y1="{haut - hl:g}" x2="{b:g}" y2="{y:g}"/>' for b in bords]
-    out.append("</g>")
+    if suite:
+        out.append(_texte(x0 + 1, y + hl * 0.7, _couper(suite, x1 - x0 - 2, t), "suite", font_size=f"{t:g}"))
+        y += hl
+        out.append(f'<line class="fin" x1="{x0:g}" y1="{y:g}" x2="{x1:g}" y2="{y:g}"/>')
+        out += [f'<line class="fin" x1="{b:g}" y1="{y - hl:g}" x2="{b:g}" y2="{y:g}"/>' for b in (x0, x1)]
+        y -= hl
+    for k, b in enumerate(bords):  # traits des colonnes, interrompus par les lignes écrites sur toute la largeur
+        debut = haut - hl
+        for plein in (pleines if 0 < k < len(bords) - 1 else []):
+            if plein > debut:
+                out.append(f'<line class="fin" x1="{b:g}" y1="{debut:g}" x2="{b:g}" y2="{plein:g}"/>')
+            debut = plein + hl
+        if y > debut:
+            out.append(f'<line class="fin" x1="{b:g}" y1="{debut:g}" x2="{b:g}" y2="{y:g}"/>')
     return "".join(out)
+
+
+def _rapport_integre(o, editeur: bool = False, donnees: dict | None = None) -> str:
+    """Rapport intégré (« eingebettete Auswertung » d'EPLAN) : le tableau de son formulaire dans son cadre (`o.x`,
+    `o.y`, `o.largeur`, `o.hauteur`), d'après son contenu calculé (`o.donnees`). Seules les lignes qui tiennent sont
+    écrites ; quand il en manque, la dernière le dit (`data-manquantes` : combien). Le cadre lui-même n'est pas tracé
+    (EPLAN ne dessine que le formulaire) : un rectangle sans trait reçoit le pointeur dans l'éditeur, qui le montre en
+    pointillé. Jamais calculé (objet importé sans contenu) : son formulaire, « à actualiser ». `donnees` : contenu
+    recalculé dans la langue de sortie d'un PDF, à la place du contenu gardé."""
+    from tableau.constats import rendre
+    from tableau.db.depot_rapports import TAILLE_RAPPORT_INTEGRE, hauteur_titre_integre, lignes_visibles
+
+    langue = o.page.projet.langue_sortie
+    w, h = o.largeur or TAILLE_RAPPORT_INTEGRE[0], o.hauteur or TAILLE_RAPPORT_INTEGRE[1]
+    d = donnees or o.donnees
+    montrees, total = lignes_visibles(d, h)
+    extra = (f' data-objet="rapport" data-largeur="{w:g}" data-hauteur="{h:g}" data-formulaire="{escape(o.contenu or "")}"'
+             + (f' data-filtre="{escape(o.filtre)}"' if o.filtre else "")
+             + f' data-lignes="{total}"' + (f' data-manquantes="{total - montrees}"' if montrees < total else ""))
+    out = [f'<g data-type="objet" data-id="{o.id}"{_pos(o)}{extra}>',
+           f'<rect class="cadre-rapport" x="{o.x:g}" y="{o.y:g}" width="{w:g}" height="{h:g}"/>',
+           '<g class="rapport rapport-integre">']
+    if not d:
+        out.append(_texte(o.x + 1, o.y + 4, rendre("rapports.integre.a_actualiser", {"formulaire": o.contenu or ""}, langue), "titre",
+                          font_size="2.5"))
+        return "".join(out) + "</g></g>"
+    hl, t = d["hauteur_ligne"], d["taille_texte"]
+    x0, x1, y = o.x, o.x + w, o.y
+    out.append(_texte(x0, y + hl * 0.8, _couper(d["titre"], w, t * 1.3), "titre", font_size=f"{t * 1.3:g}"))
+    y += hauteur_titre_integre(d)
+    for libelle, valeur in d["entete"]:
+        out.append(_texte(x0, y + hl * 0.7, f"{libelle}{deux_points(langue).rstrip()}", "lib", font_size=f"{t:g}"))
+        out.append(_texte_propriete(x0 + min(40.0, w / 3), y + hl * 0.7, valeur, "val", taille=t, font_size=f"{t:g}"))
+        y += hl
+    if d["entete"]:
+        y += 1
+    suite = rendre("rapports.integre.suite", {"n": total - montrees}, langue) if montrees < total else None
+    sections = {int(rang): titre for rang, titre in d.get("sections") or []}
+    out.append(_tableau_rapport(d, x0, x1, y, d["lignes"][:montrees], suite, sections))
+    return "".join(out) + "</g></g>"
 
 
 def _pont(pd) -> str:

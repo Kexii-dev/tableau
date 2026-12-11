@@ -158,7 +158,8 @@ def _rapports_dans_la_langue(session: Session, projet: Projet, sc, choisies: set
     """Contenu des pages de rapport exportées, recalculé dans la langue de sortie (EPLAN sort les rapports dans la
     langue de sortie du PDF) sans rien écrire : `sc.rapports_sortie`. Un rapport figé garde son contenu (il ne suit
     plus le projet), comme un rapport dont le recalcul ne donne plus le même nombre de pages (le projet a changé
-    depuis la génération : à actualiser) ou échoue."""
+    depuis la génération : à actualiser) ou échoue. Les rapports intégrés des pages exportées sont recalculés de même
+    (`sc.integres_sortie`)."""
     from tableau.db.depot_rapports import calculer, rapports
 
     for rapport in rapports(session, projet):
@@ -171,6 +172,14 @@ def _rapports_dans_la_langue(session: Session, projet: Projet, sc, choisies: set
             continue
         if len(contenus) == len(pages):
             sc.rapports_sortie.update((p.id, c) for p, c in zip(pages, contenus, strict=True))
+    from tableau.db.depot_rapports import calculer_integre, rapports_integres
+
+    for o in rapports_integres(session, projet):  # rapports intégrés des pages exportées, de même
+        if o.page_id in choisies:
+            try:
+                sc.integres_sortie[o.id] = calculer_integre(session, projet, o.contenu or "", o.filtre)
+            except ErreurDepot:
+                continue
 
 
 def _exporter_pdf(session, projet, structure, noms, liens, nuages, signets, zoom, appareils, documents, pdfa,

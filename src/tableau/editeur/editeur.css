@@ -501,7 +501,7 @@ dialog:not(.dialogue) header .aide-fenetre { margin-left: auto; }
 .ligne-champs button { min-height: 32px; }
 #rev-etat, #rev-page, #rev-verification-page { margin: var(--e1) 0; font-size: var(--t-s); color: var(--texte-2); }
 #rev-liste li, #rev-page-liste li { padding: var(--e1) 0; font-size: var(--t-s); border-bottom: 1px solid var(--sep-menu); }
-#rapports-liste li a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+#rapports-liste li a:focus-visible, #rapports-integres-liste li a:focus-visible, #rapports-modeles-liste li a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* --- Navigateur des appareils (arbre) ------------------------------------------------------------------------ */
 #appareils > li { margin-bottom: 6px; }
@@ -645,7 +645,6 @@ svg .selection .sym, svg .selection polyline, svg g.liaison.selection line { str
 svg .selection text { fill: var(--selection); }
 svg [data-type="definition"].selection circle { fill: var(--selection); }
 svg .selection rect.zone, svg rect.selection { stroke: var(--selection); stroke-width: .3; stroke-dasharray: 1 .6; }
-/* objets affectés à la main au bord de macro en cours d'affectation (touche O) */
 svg .affecte .sym, svg .affecte polyline, svg .affecte line, svg .affecte rect, svg .affecte path, svg .affecte circle { stroke: var(--affecte); }
 svg .affecte text { fill: var(--affecte); }
 svg .fantome { pointer-events: none; opacity: .6; }
@@ -704,10 +703,10 @@ svg .selection > .poignee { display: inline; }
 #cable button { margin: 2px 2px 2px 0; }
 #appareils .ouvrir-cable { font-size: var(--t-xs); padding: 0 var(--e1); margin-left: var(--e1); }
 svg [data-type="definition_cable"].selection line.cable { stroke: var(--selection); }
-#rapports-liste { list-style: none; margin: var(--e1) 0; padding: 0; font-size: var(--t-s); }
-#rapports-liste li { display: flex; gap: var(--e1); align-items: center; min-height: 30px; padding: 2px 0; border-bottom: 1px solid var(--sep-menu); }
-#rapports-liste li a { flex: 1; cursor: pointer; color: var(--lien); }
-#rapports-liste li button { min-height: 24px; padding: 0 6px; }
+#rapports-liste, #rapports-integres-liste, #rapports-modeles-liste { list-style: none; margin: var(--e1) 0; padding: 0; font-size: var(--t-s); }
+#rapports-liste li, #rapports-integres-liste li, #rapports-modeles-liste li { display: flex; gap: var(--e1); align-items: center; min-height: 30px; padding: 2px 0; border-bottom: 1px solid var(--sep-menu); }
+#rapports-liste li a, #rapports-integres-liste li a, #rapports-modeles-liste li a { flex: 1; cursor: pointer; color: var(--lien); }
+#rapports-liste li button, #rapports-integres-liste li button, #rapports-modeles-liste li button { min-height: 24px; padding: 0 6px; }
 #macros h3 { margin: 10px 0 2px; font-size: var(--t-s); color: var(--texte-2); font-weight: 600; }
 #ma-insertions { list-style: none; margin: var(--e1) 0; padding: 0; font-size: var(--t-s); }
 #ma-insertions li { display: flex; gap: var(--e1); align-items: center; padding: 2px 0; }
@@ -773,6 +772,12 @@ svg g.impl [data-type="accessoire_implantation"].selection > rect { stroke: var(
 #macro-creee { max-width: 90vw; }
 #macro-creee #macro-creee-telecharger { margin-left: auto; }
 #macro-creee pre { margin: 0; padding: var(--e3) var(--e4); font: var(--t-xs)/1.5 var(--mono); white-space: pre; overflow: auto; background: var(--surface-2); }
+/* Rapport intégré : son cadre en pointillé dans l'éditeur (ni le PDF ni le DXF ne le tracent), en couleur de sélection
+   quand il est choisi. */
+svg rect.cadre-rapport { stroke: var(--bord-champ); stroke-width: .15; stroke-dasharray: 1.5 1; }
+svg [data-objet="rapport"][data-manquantes] rect.cadre-rapport { stroke: var(--avert); }
+svg [data-objet="rapport"].selection rect.cadre-rapport { stroke: var(--selection); stroke-width: .3; }
+/* objets affectés à la main au bord de macro en cours d'affectation (touche O) */
 [data-type="bord_macro"].selection rect.bord-macro { stroke: var(--selection); stroke-width: .5; }
 /* Lignes de liaison dessinées (Verbindung zeichnen d'EPLAN) et ordre au nœud */
 svg [data-type="ligne_liaison"].selection line.fil { stroke: var(--selection); stroke-width: .5; }
