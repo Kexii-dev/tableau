@@ -62,7 +62,9 @@ Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
   avant), cochez **Garder un fil (pas de pont)** dans le menu contextuel du fil, de la ligne de liaison ou du point de
   définition de liaison, ou d'une connexion du navigateur des connexions (entrée présente seulement pour une connexion
   entre deux bornes d'un même bornier ; Ctrl+Z annule). Le choix est gardé sur un point de définition de liaison posé
-  sur un tronçon propre à la connexion, créé au besoin ; décocher le retire s'il ne porte plus rien. Ligne de
+  sur un tronçon propre à la connexion, créé au besoin, et marqué **≠** à l'écran (infobulle « Garder un fil (pas de
+  pont) » ; rien à l'impression ni dans le DXF) ; décocher le retire s'il ne porte plus rien. Refusé quand tout le
+  tracé de la connexion est partagé avec d'autres connexions d'une dérivation (aucun tronçon propre). Ligne de
   commande : `tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS`.
 - **Adresse automate** : la colonne « Adresse API » montre l'adresse du point d'automate raccordé derrière la borne
   (côté intérieur d'abord). Une adresse saisie dans « Propriétés des bornes cochées » l'emporte (`-` : la recherche

@@ -62,7 +62,9 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   **Keep a wire (no jumper)** in the context menu of the wire, the connection line or the connection definition point,
   or of a connection in the connection navigator (the entry only appears for a connection between two terminals of
   the same terminal strip; Ctrl+Z undoes it). The choice is kept on a connection definition point placed on a segment
-  of the connection's own, created if needed; unchecking removes it when it carries nothing else. Command line:
+  of the connection's own, created if needed, and marked **≠** on screen (tooltip "Keep a wire (no jumper)"; nothing
+  in print or in the DXF); unchecking removes it when it carries nothing else. Refused when the whole path of the
+  connection is shared with other connections of a branch (no segment of its own). Command line:
   `tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS`.
 - **PLC address**: the "PLC address" column shows the address of the PLC connection point behind the terminal
   (internal side first). An address entered in "Properties of the checked terminals" wins (`-`: determined again).
