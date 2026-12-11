@@ -106,7 +106,8 @@ page de garde (`POST /projets/{id}/pages` avec `type: garde` et `formulaire`) et
 `angle` et `alignement` (gauche, centre, droite) d'un texte, `rempli` d'une forme fermée, `fleches` (debut, fin, deux)
 d'une ligne ou d'une polyligne ouverte) ;
 rapports en pages (`GET|POST /projets/{id}/rapports`, `POST /projets/{id}/rapports/actualiser`,
-`POST /rapports/{id}/generer`, `POST /rapports/{id}/figer`, `DELETE /rapports/{id}`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
+`POST /rapports/{id}/generer`, `POST /rapports/{id}/figer`, `DELETE /rapports/{id}`), rapports intégrés posés dans une
+page (`POST /pages/{id}/objets` avec `type: rapport`, `GET /projets/{id}/rapports/integres`, `POST /objets/{id}/actualiser`) et PDF du projet (`GET /projets/{id}/pdf?structure=+S01`).
 
 projet et structure, comme EPLAN : création d'un projet `POST /profils/{code}/projets` (droit `projet.creer`),
 code du projet `PATCH /projets/{id}` (`code`), suppression `GET /projets/{id}/suppression` (bilan) puis
@@ -290,6 +291,18 @@ def _rapport(r) -> dict[str, Any]:
     return {"id": str(r.id), "formulaire": r.formulaire, "numero": r.numero, "structure": r.structure, "filtre": r.filtre,
             "genere_le": horodatage(r.genere_le), "fige": bool(r.fige),
             "pages": [{"id": str(p.id), "nom_complet": nom_page(p)} for p in pages]}
+
+
+def _rapport_integre(o) -> dict[str, Any]:
+    """Rapport intégré (objet graphique de type `rapport`) : sa page, son formulaire, son filtre, ses lignes (en tout,
+    et celles que son cadre ne montre pas)."""
+    from tableau.db.depot_rapports import lignes_visibles
+    from tableau.db.depot_schemas import nom_page
+
+    montrees, total = lignes_visibles(o.donnees, o.hauteur)
+    return {"id": str(o.id), "page": str(o.page_id), "nom_complet": nom_page(o.page), "formulaire": o.contenu, "filtre": o.filtre,
+            "x": o.x, "y": o.y, "largeur": o.largeur, "hauteur": o.hauteur, "lignes": total, "manquantes": total - montrees,
+            "genere_le": (o.donnees or {}).get("genere_le")}
 
 
 def _representation(r) -> dict[str, str]:
@@ -841,6 +854,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             "verrou_projet": tenu("projet", p.id),
             "historique": _historique(s, p.id, qui(s)),
             "rapports": [_rapport(r) for r in dr.rapports(s, p)],
+            "rapports_integres": [_rapport_integre(o) for o in dr.rapports_integres(s, p)],
             "insertions": (lambda cache: [_insertion(s, i, cache) for i in dm.insertions(s, p)])({}),
             "appareils": [{"id": str(ap.id), "repere": ap.repere, "libelle": _texte(ap.libelle, langue) if ap.libelle else "",
                            "identifiant": ap.identifiant, "structure": texte_structure(ap), "manuel": ap.repere_manuel,
@@ -1605,7 +1619,19 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     def liste_rapports(ident: str, s: L) -> list[dict[str, Any]]:
         return [_rapport(r) for r in dr.rapports(s, objet(s, Projet, ident))]
 
+    @app.get("/projets/{ident}/rapports/integres")
+    def liste_rapports_integres(ident: str, s: L) -> list[dict[str, Any]]:
+        """Rapports intégrés du projet (posés dans une page de schéma, « eingebettete Auswertungen » d'EPLAN), dans
+        l'ordre des pages : `id` (celui de l'objet : `PATCH|DELETE /objets/{id}`), `page`, `nom_complet`, `formulaire`,
+        `filtre`, cadre, `lignes` (en tout), `manquantes` (que le cadre ne montre pas), `genere_le`."""
+        return [_rapport_integre(o) for o in dr.rapports_integres(s, objet(s, Projet, ident))]
+
     # --- écriture : rapports ------------------------------------------------------------
+
+    @app.post("/objets/{ident}/actualiser")
+    def actualiser_rapport_integre(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Recalcule un rapport intégré, lui seul (EPLAN : actualiser le rapport intégré sélectionné)."""
+        return _rapport_integre(dr.actualiser_integre(s, objet(s, ObjetGraphique, ident)))
 
     @app.post("/projets/{ident}/rapports")
     def nouveau_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -3807,7 +3833,11 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         point ; `rempli` : surface remplie d'une forme fermée (« Fläche füllen ») ; `ilots` (`[[[x, y], …], …]`) :
         contours intérieurs d'une polyligne fermée, surface trouée remplie en pair-impair ; `fleches` (debut, fin,
         deux) : flèches d'une ligne ou d'une polyligne ouverte. Texte spécial
-        (« Sondertext » d'EPLAN) : `type` `special`, `contenu` sa source (`GET /pages/{id}/sources_texte`)."""
+        (« Sondertext » d'EPLAN) : `type` `special`, `contenu` sa source (`GET /pages/{id}/sources_texte`).
+        Rapport intégré (« eingebettete Auswertung » d'EPLAN) : `type` `rapport`, `contenu` le code d'un formulaire de
+        rapport du standard, `filtre` (filtre de structure des données, `+S01`), `largeur` et `hauteur` du cadre
+        (180 × 60 mm par défaut) ; il est calculé à la pose, puis par `POST /objets/{id}/actualiser` ou avec les
+        rapports du projet (`POST /projets/{id}/rapports/actualiser`)."""
         boite = objet(s, BoiteNoire, str(corps["boite"])) if corps.get("boite") else None
         return ok(ds.ajouter_objet(s, objet(s, Page, ident), corps.get("type", "texte"), nombre(corps, "x"), nombre(corps, "y"),
                                    corps.get("contenu"), nombre_facultatif(corps, "largeur"),
@@ -3816,7 +3846,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                                    corps.get("style") or None, bool(corps.get("ferme", False)), boite,
                                    corps.get("textes") or None, corps.get("lien") or None, corps.get("taille_texte"),
                                    corps.get("angle"), bool(corps.get("rempli", False)), corps.get("alignement") or None,
-                                   corps.get("ilots") or None, corps.get("fleches") or None))
+                                   corps.get("ilots") or None, corps.get("fleches") or None, corps.get("filtre") or None))
 
     # --- Édition : annuler / rétablir, presse-papiers (comme EPLAN) ---------------------------------
 
@@ -4247,6 +4277,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                 ds.regler_format(s, o, corps.get("taille_texte", ds.INCHANGE_FORMAT), corps.get("angle", ds.INCHANGE_FORMAT),
                                  corps.get("rempli", ds.INCHANGE_FORMAT), ds.INCHANGE_FORMAT,
                                  corps.get("alignement", ds.INCHANGE_FORMAT))
+            if "filtre" in corps:  # rapport intégré : filtre de structure des données (vide : tout le projet), recalculé
+                dr.regler_rapport_integre(s, o, None, corps["filtre"], garder_filtre=False)
             if "fleches" in corps:  # flèches d'une ligne ou d'une polyligne ouverte (vide : aucune)
                 ds.regler_fleches(s, o, corps["fleches"] or None)
             if "style" in corps:

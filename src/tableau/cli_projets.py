@@ -499,6 +499,12 @@ rapports, API.
                                         régénérées ; « generer » sans RANG le passe)
     tableau rapport lignes PROFIL PROJET REPERE                         (lignes des pages de rapport qui portent l'appareil,
                                         nomenclatures d'abord : aller à la ligne de nomenclature)
+    tableau rapport integrer PROFIL PROJET PAGE FORMULAIRE X Y [--largeur L] [--hauteur H] [--filtre +S01]
+                                        (rapport intégré : le tableau du formulaire posé dans une page de schéma,
+                                         comme le « placement manuel » d'EPLAN ; cadre de 180 × 60 mm par défaut)
+    tableau rapport integres PROFIL PROJET                              (rapports intégrés du projet : page, formulaire,
+                                        filtre, lignes, lignes que le cadre ne montre pas)
+    tableau rapport retirer-integre PROFIL PROJET RANG                  (retirer un rapport intégré de sa page)
     tableau pdf PROFIL PROJET [--structure +S01] [--page NOM]… [--sortie FICHIER|DOSSIER] [--sans-liens] [--sans-nuages]
                                         [--signets structure|type|plat] [--zoom [MM]]
                                         [--couleur couleur|noir_blanc|gris]
@@ -4995,6 +5001,54 @@ def cmd_rapport_supprimer(session, args) -> int:
 
 
 @_ecrire
+def cmd_rapport_integrer(session, args) -> int:
+    """Rapport intégré (« eingebettete Auswertung » d'EPLAN) : le tableau d'un formulaire posé dans une page."""
+    from tableau.db.depot_rapports import lignes_visibles
+    from tableau.db.depot_schemas import ajouter_objet, nom_page, page_par_nom
+
+    pg = page_par_nom(session, _projet(session, args), args.page)
+    o = ajouter_objet(session, pg, "rapport", args.x, args.y, args.formulaire, args.largeur, args.hauteur, filtre=args.filtre)
+    montrees, total = lignes_visibles(o.donnees, o.hauteur)
+    print(tr("cli.rapport.integrer.pose", formulaire=o.contenu, page=nom_page(pg), x=Nombre(o.x), y=Nombre(o.y), n=total)
+          + (tr("cli.rapport.integres.manquantes", n=total - montrees) if montrees < total else ""))
+    return 0
+
+
+def _rapport_integres(session, args) -> int:
+    from tableau.db.depot_rapports import lignes_visibles, rapports_integres
+    from tableau.db.depot_schemas import nom_page
+
+    liste = rapports_integres(session, _projet(session, args))
+    for i, o in enumerate(liste, 1):
+        montrees, total = lignes_visibles(o.donnees, o.hauteur)
+        print(f"{i:>3}  {o.contenu or '':<18} " + tr("cli.rapport.integres.ligne", page=nom_page(o.page), filtre=f"{o.filtre or '-':<10}",
+                                                     x=Nombre(o.x), y=Nombre(o.y), n=total)
+              + (tr("cli.rapport.integres.manquantes", n=total - montrees) if montrees < total else ""))
+    if not liste:
+        print(tr("cli.rapport.integres.aucun"))
+    return 0
+
+
+cmd_rapport_integres = _ecrire(_rapport_integres)
+
+
+@_ecrire
+def cmd_rapport_retirer_integre(session, args) -> int:
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_rapports import rapports_integres
+    from tableau.db.depot_schemas import nom_page, supprimer
+
+    liste = rapports_integres(session, _projet(session, args))
+    if not 1 <= args.rang <= len(liste):
+        raise ErreurDepot(msg("refus.cli_projets.rapport_integre", rang=args.rang, n=len(liste)))
+    o = liste[args.rang - 1]
+    texte = tr("cli.rapport.retirer_integre.retire", formulaire=o.contenu or "", page=nom_page(o.page))
+    supprimer(session, o)
+    print(texte)
+    return 0
+
+
+@_ecrire
 def cmd_rapport_figer(session, args) -> int:
     from tableau.db.depot_rapports import figer_rapport
 
@@ -7066,6 +7120,24 @@ def ajouter_commandes(s) -> None:
     x.add_argument("projet")
     x.add_argument("rang", type=int)
     x.set_defaults(fn=cmd_rapport_supprimer, ecrit=True)
+    x = ra.add_parser("integrer", help="poser un rapport intégré dans une page de schéma (tableau d'un formulaire, comme EPLAN)")
+    for a in ("profil", "projet", "page", "formulaire"):
+        x.add_argument(a)
+    x.add_argument("x", type=float)
+    x.add_argument("y", type=float)
+    x.add_argument("--largeur", type=float, help="largeur du cadre (mm ; défaut : 180)")
+    x.add_argument("--hauteur", type=float, help="hauteur du cadre (mm ; défaut : 60) : les lignes qui n'y tiennent pas sont signalées")
+    x.add_argument("--filtre", help="filtre de structure des données (+S01)")
+    x.set_defaults(fn=cmd_rapport_integrer, ecrit=True)
+    x = ra.add_parser("integres", help="rapports intégrés du projet")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.set_defaults(fn=cmd_rapport_integres)
+    x = ra.add_parser("retirer-integre", help="retirer un rapport intégré de sa page")
+    x.add_argument("profil")
+    x.add_argument("projet")
+    x.add_argument("rang", type=int)
+    x.set_defaults(fn=cmd_rapport_retirer_integre, ecrit=True)
     x = ra.add_parser("figer", help="figer un rapport : ses pages gardent leur contenu, « generer » le passe")
     x.add_argument("profil")
     x.add_argument("projet")
