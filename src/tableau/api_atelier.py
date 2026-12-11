@@ -77,29 +77,53 @@ def _bibliotheque_disque(p):
 def _definitions(s, p) -> list[dict[str, Any]]:
     from tableau.db.bibliotheque import DefinitionFonction
 
+    def champ(x: Any, k: str) -> Any:
+        return x.get(k) if isinstance(x, dict) else getattr(x, k, x if k == "nom" else None)
+
     return [{"code": d.code, "type": d.type, "libelle": d.libelle or {}, "role": d.role,
-             "points": [x.get("nom") if isinstance(x, dict) else getattr(x, "nom", x) for x in (d.points_logiques or [])]}
+             "points": [champ(x, "nom") for x in (d.points_logiques or [])],
+             "conducteurs": [champ(x, "conducteur") for x in (d.points_logiques or [])]}
             for d in s.scalars(select(DefinitionFonction).where(DefinitionFonction.profil_id == p.id).order_by(DefinitionFonction.code))]
 
 
 def rapprocher_fonctions(proposees: list[dict[str, Any]], definitions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Modèle de fonctions proposé par un gabarit (par type de définition) → forme YAML avec les définitions du profil
-    (la première de ce type) ; une fonction dont le profil n'a pas la définition est laissée de côté."""
-    par_type: dict[str, dict[str, Any]] = {}
+    (la première de ce type) ; une fonction dont le profil n'a pas la définition est laissée de côté. Des points
+    décrits (`description` : `L`, `PE`, `+`) prennent la définition de ce type qui en reçoit le plus, et le point
+    logique de même nom ou de même rôle de conducteur (comme l'import EDZ) ; un point décrit qu'elle n'a pas est
+    laissé de côté."""
+    from tableau.bibliotheque.catalogues import point_decrit
+
+    par_type: dict[str, list[dict[str, Any]]] = {}
     for d in definitions:
-        par_type.setdefault(str(d["type"]), d)
+        if d["points"]:
+            par_type.setdefault(str(d["type"]), []).append(d)
+
+    def logiques(d: dict[str, Any]) -> list[tuple[str, str | None]]:
+        roles = d.get("conducteurs") or []
+        return [(p, roles[i] if i < len(roles) else None) for i, p in enumerate(d["points"])]
+
     sortie = []
     for f in proposees:
-        d = par_type.get(f["type"])
-        if d is None or not d["points"]:
+        candidates = par_type.get(f["type"]) or []
+        if not candidates:
             continue
+        decrits = [pt for pt in f["points"] if pt.get("description")]
+        d = max(candidates, key=lambda c: sum(1 for pt in decrits if point_decrit(pt["description"], logiques(c)))) \
+            if decrits else candidates[0]
         x: dict[str, Any] = {"definition": d["code"], "nom": f["nom"]}
         if f.get("principale"):
             x["principale"] = True
         if f.get("niveau"):
             x["niveau"] = f["niveau"]
-        x["points"] = [{"marquage": pt["marquage"], "point": d["points"][min(pt["rang"], len(d["points"]) - 1)]}
-                       for pt in f["points"]]
+        points = []
+        for pt in f["points"]:
+            if pt.get("description"):
+                if (nom := point_decrit(pt["description"], logiques(d))) is not None:
+                    points.append({"marquage": pt["marquage"], "point": nom})
+            else:
+                points.append({"marquage": pt["marquage"], "point": d["points"][min(pt["rang"], len(d["points"]) - 1)]})
+        x["points"] = points
         sortie.append(x)
     if sortie and not any(x.get("principale") for x in sortie):
         sortie[0]["principale"] = True

@@ -705,8 +705,11 @@ def _alimentation(v: dict[str, Any]) -> Resultat:
             cylindre(vis, "z", x, y0 + hb / 2, min(2.6, L / len(marques) * 0.3), -0.6, 0.0, 20)
             rac[m] = _rac(x, y0 + hb / 2, 0)
     pave(c.piece("verrou", "noir"), L * 0.3, 0.0, -P, L * 0.7, 1.2, -P + 6)
+    # Points décrits (`description`) : l'appelant prend la définition d'alimentation du profil qui en reçoit le plus
+    # (entrée L, N, PE et sortie plus, moins : `alimentation_ac_dc` du profil de démonstration) ; un point qu'elle n'a
+    # pas est laissé de côté (alimentation `+` / `-` seule).
     fonctions = [{"type": "alimentation", "nom": "alimentation", "principale": True,
-                  "points": [{"marquage": "+", "rang": 0}, {"marquage": "-", "rang": 1}]}]
+                  "points": [{"marquage": m, "rang": k, "description": m} for k, m in enumerate(("L", "N", "PE", "+", "-"))]}]
     attributs = {"Us": f"{v['tension']:g} V DC", "Is": f"{v['courant']:g} A"}
     return Resultat(c, L, H, P, rac, "rail_din_35", "alimentation", None, fonctions, attributs, -P, yc)
 
