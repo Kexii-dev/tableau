@@ -356,6 +356,7 @@ implantation.vue_cote: "{repere_place}: on the {vue} view at {mm} mm from the ba
 lettres.categorie: "category linked to {vues!r} and to {lettre!r}"
 liaison.contradiction: "{champ} contradictory: {liste}"
 liaison.doublon: "connection number {numero} carried by {n} connections"
+liaison.coupure_orpheline: "break point at ({x}, {y}) on page {page}: on no autoconnect connection (symbol moved or deleted?); move or delete it"
 liaisons.gabarit.jetons_inconnus: "unknown tokens {liste} (allowed: {liste2})"
 liaisons.gabarit.numerotation_depart: "numbering \"depart_arrivee\" without {{depart}} and {{arrivee}} (nor {{n}}): duplicate numbers"
 liaisons.gabarit.numerotation_jeton: "numbering \"{type}\" without token {{n}} (outside the optional part): duplicate numbers"

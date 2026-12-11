@@ -356,6 +356,7 @@ implantation.vue_cote: "{repere_place}: in der Ansicht {vue} bei {mm} mm ab der 
 lettres.categorie: "Kategorie mit {vues!r} und mit {lettre!r} verknüpft"
 liaison.contradiction: "{champ} widersprüchlich: {liste}"
 liaison.doublon: "Verbindungsnummer {numero} von {n} Verbindungen belegt"
+liaison.coupure_orpheline: "Verbindungsunterbrechung bei ({x}, {y}) auf Seite {page}: auf keiner Autoconnecting-Verbindung (Symbol verschoben oder gelöscht?); verschieben oder löschen"
 liaisons.gabarit.jetons_inconnus: "Unbekannte Platzhalter {liste} (zulässig: {liste2})"
 liaisons.gabarit.numerotation_depart: "Nummerierung »depart_arrivee« ohne {{depart}} und {{arrivee}} (noch {{n}}): doppelte Nummern"
 liaisons.gabarit.numerotation_jeton: "Nummerierung »{type}« ohne Platzhalter {{n}} (ausserhalb des optionalen Teils): doppelte Nummern"

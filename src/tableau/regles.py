@@ -238,6 +238,8 @@ _REGLES: tuple[RegleControle, ...] = (
        "terminal potential type does not match the potential"),
     _r("liaison.contradiction", "schema", E, "liaisons contradictoires", "Widersprüchliche Verbindungen", "contradictory connections"),
     _r("liaison.doublon", "schema", A, "liaison en double", "Doppelte Verbindung", "duplicate connection"),
+    _r("liaison.coupure_orpheline", "schema", A, "point de coupure sur aucune liaison de l'autoconnecting",
+       "Verbindungsunterbrechung auf keiner Autoconnecting-Verbindung", "break point on no autoconnect connection"),
     _r("unifilaire.doublon", "schema", E, "fonction représentée deux fois en unifilaire", "Funktion doppelt einpolig dargestellt", "function shown twice in single-line"),
     _r("schema.representation_doublon", "schema", E, "fonction à deux représentations principales",
        "Funktion mit zwei Hauptdarstellungen", "function with two main representations"),

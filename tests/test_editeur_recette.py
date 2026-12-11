@@ -344,7 +344,10 @@ def test_editeur_reperes_d_alignement_du_schema():
     assert "const [x, y] = pose ? [pose.x, pose.y] : coordonnees(ev);" in appui
     assert "!poseAimantee() && !poseSchemaAimantee())) return panoramique(ev);" in appui
     pose = _fonction(js, "function poseSchema(")
-    assert "const libre = !!ev.altKey;" in pose and "seuilAimantSchema()" in pose and "reperesSchema(points, fixes)" in pose
+    assert "const libre = !!ev.altKey;" in pose and "seuilAimantSchema()" in pose and "reperesSchema(points, fixes, coupuresSchema())" in pose
+    # points de coupure de la page (E-06-003) : une liaison coupée n'est pas annoncée en vert ; ceux de la sélection la suivent
+    assert "reperesSchema(points, fixes, toutes)" in _fonction(js, "function aimantSchema(")
+    assert '[data-type="coupure"]' in _fonction(js, "function coupuresSchema(")
     assert "pasGrille() / 2" in _fonction(js, "function seuilAimantSchema(")
     # points du symbole ou de la macro à poser : demandés au serveur, gardés par orientation
     assert "`/pages/${etat.page}/points_pose`" in _fonction(js, "function pointsAPoser(")
