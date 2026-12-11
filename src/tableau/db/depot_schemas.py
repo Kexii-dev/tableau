@@ -643,6 +643,23 @@ def couper_liaison(session: Session, page: Page, x: float, y: float) -> PointCou
     return c
 
 
+def controler_coupures(page: Page) -> list[Constat]:
+    """`liaison.coupure_orpheline` : point de coupure qui ne se trouve plus sur aucune liaison de l'autoconnecting
+    (symbole déplacé ou supprimé après la pose) ; il ne coupe plus rien, mais couperait la prochaine liaison tirée là.
+    Rien n'est supprimé : on le déplace ou on l'efface à la main. Liaisons calculées sans les coupures : deux points
+    de coupure sur la même liaison ne sont pas orphelins."""
+    if not page.coupures:
+        return []
+    segments = relier(points_graphiques(page))
+    c = []
+    for p in sorted(page.coupures, key=lambda p: (p.y, p.x)):
+        if not any(coupe(s, [(p.x, p.y)]) for s in segments):
+            c.append(avertissement("liaison.coupure_orpheline",
+                                   msg("liaison.coupure_orpheline", page=nom_page(page), x=f"{p.x:g}", y=f"{p.y:g}"),
+                                   nom_page(page)))
+    return c
+
+
 def _verifier_potentiel(projet: Projet, nature: str | None, role: str | None, couleur: str | None, section) -> None:
     moteur = moteur_projet(projet)
     if nature is not None and nature not in ("AC", "DC"):
@@ -2408,6 +2425,7 @@ def controler_schema(session: Session, projet: Projet, filtrer: bool = True) -> 
 
     for page in sc.pages:
         c += controler_bords_macro(page)
+        c += controler_coupures(page)  # point de coupure resté sans liaison (symbole déplacé ou supprimé)
         c += constats_textes(page, sc)  # textes qui se chevauchent ou qu'un trait traverse
     if filtrer:
         from tableau.db.controles import controles_du_projet

@@ -185,3 +185,44 @@ def test_cli(tmp_path, capsys):
     assert main([*db, "liaisons", "couper", "demo", "P1", "=A1+S01&EFS/30", "150", "65", "--retirer"]) == 1
     assert main([*db, "liaisons", "lister", "demo", "P1"]) == 0
     assert f"{X3}" in capsys.readouterr().out
+
+
+def _orphelines(session, projet):
+    from tableau.db.depot_schemas import controler_schema
+
+    return [(c.regle, c.gravite.value, c.objet, c.message) for c in controler_schema(session, projet)
+            if c.regle == "liaison.coupure_orpheline"]
+
+
+def test_coupure_orpheline_signalee(session, projet):
+    """Symbole déplacé ou supprimé après la pose : le point de coupure ne se trouve plus sur aucune liaison de
+    l'autoconnecting ; avertissement `liaison.coupure_orpheline` (page, position), rien n'est supprimé."""
+    from tableau.db.depot_schemas import nom_page
+
+    page = _page(session, projet)
+    k = couper_liaison(session, page, 150, 65)
+    assert _orphelines(session, projet) == []
+    p4 = next(p for p in page.placements if p.y == 80)
+    deplacer(session, p4, 197.5, 80)  # -X1:4 hors de la colonne : plus de liaison sous la coupure
+    (regle, gravite, objet, message), = _orphelines(session, projet)
+    assert (regle, gravite, objet) == ("liaison.coupure_orpheline", "avertissement", nom_page(page))
+    assert "(150, 65)" in message and nom_page(page) in message
+    assert page.coupures == [k]  # rien de supprimé
+    deplacer(session, p4, 147.5, 80)  # revenu : la coupure coupe à nouveau, plus d'avertissement
+    assert _orphelines(session, projet) == [] and (X3, X4) not in _cles(session, projet)
+    supprimer(session, p4)
+    assert len(_orphelines(session, projet)) == 1 and page.coupures == [k]
+
+
+def test_coupure_orpheline_au_catalogue():
+    from pathlib import Path
+
+    import yaml
+
+    from tableau.regles import CATALOGUE
+
+    assert set(CATALOGUE["liaison.coupure_orpheline"].libelle) == {"fr", "de", "en"}
+    racine = Path(__file__).resolve().parents[1] / "src" / "tableau" / "textes_controles"
+    for langue in ("fr", "de", "en"):
+        texte = yaml.safe_load((racine / f"{langue}.yaml").read_text(encoding="utf-8"))["liaison.coupure_orpheline"]
+        assert all(m in texte for m in ("{x}", "{y}", "{page}")), langue

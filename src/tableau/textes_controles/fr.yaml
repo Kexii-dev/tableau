@@ -357,6 +357,7 @@ implantation.vue_cote: '{repere_place} : sur la vue {vue} à {mm} mm du fond et 
 lettres.categorie: catégorie liée à {vues!r} et à {lettre!r}
 liaison.contradiction: '{champ} contradictoire : {liste}'
 liaison.doublon: numéro de liaison {numero} porté par {n} connexions
+liaison.coupure_orpheline: "point de coupure en ({x}, {y}) de la page {page} : sur aucune liaison de l'autoconnecting (symbole déplacé ou supprimé ?) ; le déplacer ou le supprimer"
 liaisons.gabarit.jetons_inconnus: 'jetons inconnus {liste} (admis : {liste2})'
 liaisons.gabarit.numerotation_depart: 'numérotation « depart_arrivee » sans {{depart}} et {{arrivee}} (ni {{n}}) : numéros en double'
 liaisons.gabarit.numerotation_jeton: 'numérotation « {type} » sans jeton {{n}} (hors partie optionnelle) : numéros en double'
