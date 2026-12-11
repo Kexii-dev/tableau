@@ -54,8 +54,8 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   **Drahtbrücke**; zwei Klemmen **PE oder PEN** (Potenzialtyp) → **direkte Verbindung**, ohne Draht und ohne Brücke.
   Diese Brücken erscheinen in der Spalte «Brücken» (Vermerk «automatisch», ohne Löschschaltfläche: löschen Sie die
   Verbindung im Schaltplan) und im Klemmenplan; sie stehen weder in der Liste der verlegten Drähte noch auf Etiketten
-  (außer der Drahtbrücke, die ein Draht ist), und die Verbindungsnummerierung überspringt sie, solange der Standard
-  Brücken ausschließt (`exclure_types`). Jede Klemme ist sattelbrückenfähig außer einer Schutzleiterklemme; für das
+  (ausser der Drahtbrücke, die ein Draht ist), und die Verbindungsnummerierung überspringt sie, solange der Standard
+  Brücken ausschliesst (`exclure_types`). Jede Klemme ist sattelbrückenfähig ausser einer Schutzleiterklemme; für das
   Gegenteil geben Sie ihr die Eigenschaft `pont_etrier` = `non` («Eigenschaften der markierten Klemmen» › freie
   Eigenschaften) oder ihrem Artikel das Attribut `pont_etrier`. Die Regel wird bei jeder Berechnung neu angewendet:
   bestehende Projekte werden ohne Migration umgestellt. Eine Verbindung, die eine Kabelader oder eine Sammelschiene
