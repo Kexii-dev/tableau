@@ -202,9 +202,11 @@ def test_edz_articles_dimensions_et_modele_de_fonctions(copie_demo, tmp_path):
                                 "points": [{"marquage": "1", "point": "entree"}, {"marquage": "2", "point": "sortie"}]}]
     bk = articles["BK-900"]
     assert bk["degagements"] == {"haut": 20.0, "bas": 20.0}
-    assert "fonctions" not in bk  # définition EPLAN 1302/1/1 sans correspondance : modèle non repris
+    # Point de connexion d'appareil EPLAN (1302/1/1) sans autre fonction : la boîte noire de l'appareil.
+    assert bk["fonctions"] == [{"definition": "boite_noire", "nom": "boite_noire", "principale": True,
+                                "points": [{"marquage": "X1", "point": "X1"}]}]
     regles = {c.regle for c in r.constats}
-    assert {"import.archive", "import.fonctions"} <= regles
+    assert "import.archive" in regles and "import.fonctions" not in regles
     assert _erreurs(copie_demo)[0] == []
 
 

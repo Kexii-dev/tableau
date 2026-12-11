@@ -20,14 +20,27 @@ Formats lus :
   format décrit dans « Ex- und Importformate für die EPLAN-Artikelverwaltung ») ; un tel fichier XML seul
   est lu aussi. Les **images d'article** ordinaires de l'archive (PNG, JPEG, GIF, BMP) que vise
   `P_ARTICLE_PICTUREFILE` (nom de fichier, sans tenir compte du dossier ni de la casse) sont copiées dans
-  `bibliotheque/images/<nom>/` et l'article les désigne par ce chemin (relatif à `bibliotheque/`). Le reste de l'archive
-  (macros `.ema` du symbole et du modèle 3D, documents) n'est pas lu, ni le `manifest.xml`.
+  `bibliotheque/images/<nom>/` et l'article les désigne par ce chemin (relatif à `bibliotheque/`). De la macro 3D
+  que vise `P_ARTICLE_MACRO` (`.ema`), seul le **modèle de points de connexion** (Anschlussbild de Pro Panel) est lu :
+  positions des points de raccordement (`dimensions.raccordements`, voir `raccordements_macro_3d`). Le reste de
+  l'archive (maillage 3D, macro du symbole, documents) n'est pas lu, ni le `manifest.xml`.
+
+  **Modèle de fonctions** (`functiontemplate`) : chaque définition EPLAN (`catégorie/groupe/id`) devient la
+  définition du profil que donne la table de correspondance (`fonctions`), à défaut celle du **type** que le noyau
+  associe à la catégorie EPLAN (`TYPES_EPLAN` : borne, alimentation). Les **points de connexion d'appareil**
+  (catégorie 1302, un `functiontemplate` par point) sont rattachés par leur description (`connectiondescription` :
+  `L`, `N`, `PE`, `DC+`, `DC-`… → point logique de même nom ou de même rôle de conducteur) à la fonction qui n'a pas
+  de désignations propres (l'alimentation 700 d'une alimentation sur rail) ; les autres vont sur une fonction
+  boîte noire de l'appareil (ses points de connexion d'appareil, comme EPLAN). Un point se désigne comme dans EPLAN
+  par sa désignation complète `X1:1` quand le `functiontemplate` donne son bornier (`terminalNr`). Une fonction sans
+  correspondance est laissée de côté avec un avertissement ; les autres sont gardées.
 
   Structure des EDZ réels (WAGO via CADENAS, 2024) : archive 7-Zip (LZMA), `manifest.xml` (paquets : article,
   listes d'accessoires), `items/partxml/<FAB>.<réf>.part.xml` (un `part` par fichier), `*.accessorylist.xml`,
   `<FAB>.manufacturer.xml` (`address`), `*.propertydefinition.xml`, `items/picture/…` (parfois un PNG nommé `.jpg`),
-  `items/macro/….ema`. Non repris : macros, accessoires proposés au choix (`necessary="0"`), données UL/CSA et AWG,
-  lieu de montage (`P_ARTICLE_MOUNTINGSITE`), prix (nuls), cycle de vie et autres propriétés libres sans valeur.
+  `items/macro/….ema`. Non repris : macros (hors points de connexion de la macro 3D), accessoires proposés au choix
+  (`necessary="0"`), données UL/CSA et AWG, lieu de montage (`P_ARTICLE_MOUNTINGSITE`), prix (nuls), cycle de vie et
+  autres propriétés libres sans valeur.
 
 **Rapprochement** avec la bibliothèque par la clé `fabricant:reference` ; chaque article du catalogue est
 `nouveau`, `modifie`, `inchange`, en `conflit` ou défini `ailleurs` (voir `importer_catalogue` pour la règle
@@ -44,6 +57,7 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -434,6 +448,20 @@ def lire_correspondance(chemin: str | Path | None) -> Correspondance:
 
 
 @dataclass
+class ModeleEplan:
+    """Un `functiontemplate` d'un article EPLAN."""
+
+    definition: str
+    """Définition de fonction EPLAN `catégorie/groupe/id` (`1302/1/1`)."""
+    marquages: list[str] = field(default_factory=list)
+    """Désignations complètes des points (`X1:1` avec le bornier `terminalNr`, sinon `1`)."""
+    description: str | None = None
+    """Description du point (`connectiondescription` : `L`, `DC+`, `DI-`)."""
+    bornier: str | None = None
+    """Bornier de l'appareil (`terminalNr` : `X1`)."""
+
+
+@dataclass
 class Fiche:
     """Un article tel que le catalogue le donne, avant rapprochement avec la bibliothèque."""
 
@@ -454,8 +482,12 @@ class Fiche:
     gtin: str | None = None
     offre: dict[str, Any] | None = None
     """`fournisseur` (nom dans le catalogue), `reference`, `prix`, `devise`, `quantite_min`."""
-    fonctions_eplan: list[tuple[str, list[str]]] | None = None
-    """Modèle de fonctions EPLAN : (définition `cat/groupe/id`, désignations des points)."""
+    fonctions_eplan: list[ModeleEplan] | None = None
+    """Modèle de fonctions EPLAN, un `functiontemplate` par élément, dans l'ordre (`pos`)."""
+    macro_3d: str | None = None
+    """Nom de fichier de la macro 3D (`P_ARTICLE_MACRO`, `2787-2144_3D.ema`), cherchée dans l'archive EDZ."""
+    raccordements: dict[str, tuple[float, float, float]] = field(default_factory=dict)
+    """Points de connexion lus dans la macro 3D : désignation complète (`X1:1`) → (x, y, z) d'EPLAN, en mm."""
     image_fichier: tuple[str, bytes] | None = None
     """Image de l'article trouvée dans l'archive EDZ : (nom du fichier, octets), à copier dans le profil."""
     partnr: str | None = None
@@ -769,13 +801,70 @@ def lire_partsmanagement(racine: ET.Element, corr: Correspondance, defaut: str, 
                                for p in _enfants(part, "accessoryposition") if (p.get("partnr") or "").strip()]
         modeles = sorted(_enfants(variante, "functiontemplate"), key=lambda x: _nombre(x.get("pos")) or 0)
         if modeles:
-            f.fonctions_eplan = [
-                ("/".join((m.get(k) or "").strip() for k in ("functiondefcategory", "functiondefgroup", "functiondefid")),
-                 [x for x in re.split(r"[\s¶]+", m.get("connectionDesignation") or "") if x])
-                for m in modeles
-            ]
+            f.fonctions_eplan = [_modele_eplan(m) for m in modeles]
+        if (macro := (a.get("P_ARTICLE_MACRO") or "").strip()):
+            f.macro_3d = PurePosixPath(macro.replace("\\", "/")).name or None
         fiches.append(f)
     return fiches, notes
+
+
+def _modele_eplan(m: ET.Element) -> ModeleEplan:
+    """`functiontemplate` → ModeleEplan. Plusieurs borniers d'un appareil répètent les mêmes numéros (`1`, `2`, `3` sur
+    X1, X2, X3 d'une alimentation) : la désignation complète du point, comme EPLAN, préfixe le bornier (`X1:1`)."""
+    bornier = (m.get("terminalNr") or "").strip() or None
+    marquages = [x for x in re.split(r"[\s¶]+", m.get("connectionDesignation") or "") if x]
+    return ModeleEplan("/".join((m.get(k) or "").strip() for k in ("functiondefcategory", "functiondefgroup", "functiondefid")),
+                       [f"{bornier}:{x}" if bornier else x for x in marquages],
+                       (m.get("connectiondescription") or "").strip() or None, bornier)
+
+
+def raccordements_macro_3d(racine: ET.Element) -> dict[str, tuple[float, float, float]]:
+    """Modèle de points de connexion (Anschlussbild) d'une macro 3D d'EPLAN Pro Panel (`.ema`, racine `EplanPxfRoot`) :
+    désignation complète du point (`X1:1`, bornier `P35563` et désignation `P35550`) → (x, y, z) de la propriété
+    `P35551`, `P35552`, `P35553`, en mm, dans le repère de l'article d'EPLAN (origine au coin bas gauche de la face de
+    montage, x vers la droite, y vers le haut, z vers l'avant)."""
+    points: dict[str, tuple[float, float, float]] = {}
+    for e in racine.iter():
+        a = e.attrib
+        if "P35550" not in a or _local(e.tag) != "P11":
+            continue
+        designation = (a.get("P35550") or "").strip()
+        xyz = tuple(_nombre(a.get(k)) for k in ("P35551", "P35552", "P35553"))
+        if not designation or any(v is None or not math.isfinite(v) for v in xyz):
+            continue
+        bornier = (a.get("P35563") or "").strip()
+        points.setdefault(f"{bornier}:{designation}" if bornier else designation, xyz)  # type: ignore[arg-type]
+    return points
+
+
+def _lire_macros_3d(fiches: list[Fiche], archive: _Archive, nom: str, notes: list[Constat]) -> set[str]:
+    """Points de raccordement des macros 3D (`.ema`) que visent les fiches (nom de fichier, sans tenir compte du dossier
+    ni de la casse) ; noms des entrées lues."""
+    voulues = {f.macro_3d.casefold() for f in fiches if f.macro_3d}
+    entrees = {PurePosixPath(e.nom.replace("\\", "/")).name.casefold(): e for e in archive.entrees
+               if not e.dossier and e.nom.lower().endswith(".ema")}
+    noms: list[str] = []
+    total = 0
+    for n in sorted(voulues):
+        if n in entrees and entrees[n].taille <= TAILLE_MAX_XML and total + entrees[n].taille <= TOTAL_MAX:
+            noms.append(entrees[n].nom)
+            total += entrees[n].taille
+    if not noms:
+        return set()
+    contenus = archive.lire(noms, TAILLE_MAX_XML)
+    lues: dict[str, dict[str, tuple[float, float, float]]] = {}
+    for n in noms:
+        contenu = contenus.get(n, b"")
+        if len(contenu) > TAILLE_MAX_XML:
+            continue
+        try:
+            lues[PurePosixPath(n.replace("\\", "/")).name.casefold()] = raccordements_macro_3d(lire_xml(contenu, f"{nom}:{n}"))
+        except ErreurCatalogue as exc:
+            notes.append(_note(Gravite.AVERTISSEMENT, "macro", exc.args[0] if exc.args else n, n))
+    for f in fiches:
+        if f.macro_3d and (points := lues.get(f.macro_3d.casefold())):
+            f.raccordements = points
+    return set(noms)
 
 
 def resoudre_accessoires(fiches: list[Fiche], listes: dict[str, list[str]], notes: list[Constat]) -> None:
@@ -848,6 +937,7 @@ def lire_catalogue(donnees: bytes, nom: str, format: str | None, corr: Correspon
         resoudre_accessoires(fiches, listes, notes)
         images, refusees = images_archive(donnees, archive)
         utilisees: set[str] = set()
+        utilisees |= _lire_macros_3d(fiches, archive, nom, notes)
         for f in fiches:
             if f.image and (trouvee := images.get(PurePosixPath(f.image.replace("\\", "/")).name.casefold())):
                 fichier = PurePosixPath(trouvee[0].replace("\\", "/"))
@@ -996,6 +1086,149 @@ class _Referentiel:
         return code
 
 
+TYPES_EPLAN: dict[str, str] = {"100": "borne", "700": "alimentation"}
+"""Correspondances par défaut du noyau : catégorie EPLAN de définition de fonction (`catégorie`, ou plus précis
+`catégorie/groupe`, `catégorie/groupe/id`) → **type** de fonction ; la définition retenue est celle du profil de ce
+type dont les points logiques reçoivent le plus de points de l'article (à égalité, la première). La table de
+correspondance du profil (`fonctions`, définition EPLAN exacte → code de définition) reste prioritaire. Relevé sur
+des EDZ réels : 100/8/1 borne de passage, 100/8/3 borne de terre (WAGO 2002-1301, -1307) ; 700/99/1 alimentation
+(WAGO 2787-2144)."""
+CATEGORIE_POINT_APPAREIL = "1302"
+"""Point de connexion d'appareil d'EPLAN (Geräteanschlusspunkt) : un `functiontemplate` par point, rattaché à une
+autre fonction de l'appareil (voir `fonctions_depuis_eplan`)."""
+_ALIAS_POINTS = ({"l", "l1"}, {"n"}, {"pe", "gnye"}, {"+", "plus", "dc+", "l+", "+24v", "24v", "v+", "+v", "+ub"},
+                 {"-", "moins", "dc-", "m", "0v", "gnd", "v-", "-v", "-ub"})
+"""Descriptions de point (`connectiondescription` d'EPLAN) équivalentes, comparées au nom et au rôle de conducteur des
+points logiques : `DC+` va au point `plus`, `L` au point de rôle `L1`."""
+
+
+def _cle_point(texte: str | None) -> str:
+    return unicodedata.normalize("NFKC", texte or "").replace("\u2212", "-").replace(" ", "").casefold()
+
+
+def point_decrit(description: str | None, points: list[tuple[str, str | None]]) -> str | None:
+    """Point logique (`nom`, `conducteur`) que désigne une description de point (`L`, `N`, `PE`, `DC+`, `+`, `M`…) :
+    même nom ou même rôle de conducteur, aux équivalences de `_ALIAS_POINTS` près ; None si aucun."""
+    d = _cle_point(description)
+    if not d:
+        return None
+    noms = next((g for g in _ALIAS_POINTS if d in g), {d})
+    return next((nom for nom, role in points if _cle_point(nom) in noms or (role and _cle_point(role) in noms)), None)
+
+
+def _type_eplan(definition: str) -> str | None:
+    parties = definition.split("/")
+    return next((TYPES_EPLAN[c] for n in range(len(parties), 0, -1) if (c := "/".join(parties[:n])) in TYPES_EPLAN), None)
+
+
+def fonctions_depuis_eplan(modeles: list[ModeleEplan], corr: Correspondance, definitions: dict, notes: list[Constat],
+                           cle: str) -> list[dict[str, Any]]:
+    """Modèle de fonctions EPLAN d'un article → fonctions du modèle de fonctions (forme `GabaritFonction`).
+
+    * définition : celle de la table de correspondance du profil, sinon une définition du profil du type que donne
+      `TYPES_EPLAN` ; sans l'une ni l'autre, la fonction est laissée de côté (avertissement), les autres restent ;
+    * une fonction qui a ses désignations (`connectionDesignation`) les donne aux points logiques dans l'ordre ;
+    * les **points de connexion d'appareil** (catégorie 1302, sauf correspondance explicite) vont, par leur
+      description, aux points logiques de la fonction qui n'a pas de désignations propres (l'alimentation 700 d'une
+      alimentation sur rail : `L`, `N`, `PE`, `DC+`, `DC-`) ; plusieurs points peuvent aller au même point logique
+      (deux `DC+`), comme dans EPLAN ;
+    * les points d'appareil restants (`DI+`, `DO-`…) vont sur une fonction boîte noire de l'appareil (la première
+      définition `boite_noire` sans points logiques du profil), nommée d'après leur bornier (`X3`) : dessinés en
+      points de connexion d'appareil d'une boîte noire, comme dans EPLAN.
+    """
+    par_type: dict[str, list[Any]] = {}
+    for d in definitions.values():
+        par_type.setdefault(str(getattr(d.type, "value", d.type)), []).append(d)
+    boite = next((d for d in par_type.get("boite_noire", []) if not d.points_logiques), None)
+    appareil: list[tuple[str, str | None, str | None]] = []
+    """Points de connexion d'appareil : (désignation complète, description, bornier)."""
+    retenues: list[dict[str, Any]] = []
+    for m in modeles:
+        code = corr.fonctions.get(m.definition)
+        if code is None and m.definition.split("/")[0] == CATEGORIE_POINT_APPAREIL:
+            appareil += [(x, m.description, m.bornier) for x in m.marquages]
+            continue
+        if code is not None:
+            if (d := definitions.get(code)) is None:
+                notes.append(_note(Gravite.AVERTISSEMENT, "fonctions", msg("catalogue.fonction_absente",
+                                                                          definition=m.definition, code=code), cle))
+                continue
+            candidates = [d]
+        else:
+            candidates = par_type.get(_type_eplan(m.definition) or "", [])
+            if not candidates:
+                notes.append(_note(Gravite.AVERTISSEMENT, "fonctions", msg("catalogue.fonction_sans_correspondance",
+                                                                          definition=m.definition), cle))
+                continue
+        if m.marquages:
+            d = candidates[0]
+            logiques = [p.nom for p in d.points_logiques]
+            if logiques and len(m.marquages) != len(logiques):
+                notes.append(_note(Gravite.AVERTISSEMENT, "fonctions", msg(
+                    "catalogue.fonction_points", definition=m.definition, n=len(m.marquages), m=len(logiques), code=d.code), cle))
+                continue
+            retenues.append({"d": d, "points": [(x, logiques[i] if logiques else x) for i, x in enumerate(m.marquages)]})
+        else:
+            retenues.append({"d": None, "candidates": candidates, "points": []})
+    restants = list(appareil)
+    for x in retenues:
+        if x["d"] is not None:
+            continue
+        meilleure, rattaches = None, []
+        for d in x["candidates"]:
+            if not d.points_logiques:
+                continue
+            logiques = [(p.nom, p.conducteur) for p in d.points_logiques]
+            trouves = [(m, p) for m, desc, _ in restants if (p := point_decrit(desc, logiques))]
+            if len(trouves) > len(rattaches):
+                meilleure, rattaches = d, trouves
+        if meilleure is not None:
+            x["d"], x["points"] = meilleure, rattaches
+            pris = {m for m, _ in rattaches}
+            restants = [p for p in restants if p[0] not in pris]
+        elif not x["candidates"][0].points_logiques or not restants or boite is None:
+            x["d"] = x["candidates"][0]
+        else:  # aucun point d'appareil ne va à ses points logiques : la fonction est la boîte noire de l'appareil
+            x["d"] = boite
+    if restants:
+        cible = next((x for x in retenues if not x["d"].points_logiques), None)
+        if cible is None and boite is not None:
+            borniers = {b for _, _, b in restants}
+            cible = {"d": boite, "points": [], "nom": borniers.pop() if len(borniers) == 1 and None not in borniers else None}
+            retenues.append(cible)
+        if cible is None:
+            notes.append(_note(Gravite.AVERTISSEMENT, "fonctions", msg(
+                "catalogue.points_appareil", liste=", ".join(m for m, _, _ in restants)), cle))
+        else:
+            # Point de la boîte noire : la description du point (`DI+`) quand elle le distingue, sinon sa désignation
+            # (deux points de même point logique seraient reliés dans l'appareil).
+            descriptions = Counter(desc for _, desc, _ in restants)
+            cible["points"] += [(m, desc if desc and descriptions[desc] == 1 else m) for m, desc, _ in restants]
+    fonctions: list[dict[str, Any]] = []
+    for x in retenues:
+        d = x["d"]
+        nom = x.get("nom") or d.code
+        if any(f["nom"] == nom for f in fonctions):
+            nom = f"{nom}-{len(fonctions) + 1}"
+        fonctions.append({"definition": d.code, "nom": nom, **({"principale": True} if not fonctions else {}),
+                          "points": [{"marquage": m, "point": p} for m, p in x["points"]]})
+    return fonctions
+
+
+def _raccordements_article(f: Fiche, notes: list[Constat], cle: str) -> dict[str, dict[str, float]]:
+    """Points de la macro 3D → `dimensions.raccordements` (x depuis la gauche, y depuis le bas, z en retrait de la face
+    avant : profondeur − z d'EPLAN). Un point hors de la boîte de l'article (repère inattendu) : aucun n'est repris."""
+    L, H, P = (f.dimensions[k] for k in ("largeur", "hauteur", "profondeur"))
+    marge = 0.5
+    if any(not (-marge <= x <= L + marge and -marge <= y <= H + marge and -marge <= z <= P + marge)
+           for x, y, z in f.raccordements.values()):
+        notes.append(_note(Gravite.AVERTISSEMENT, "raccordements", msg("catalogue.raccordements_hors", macro=f.macro_3d), cle))
+        return {}
+    notes.append(_note(Gravite.INFO, "raccordements", msg("catalogue.raccordements", n=len(f.raccordements), macro=f.macro_3d), cle))
+    return {m: {"x": round(min(max(x, 0), L), 2), "y": round(min(max(y, 0), H), 2), "z": round(min(max(P - z, 0), P), 2)}
+            for m, (x, y, z) in f.raccordements.items()}
+
+
 def _fiche_vers_champs(f: Fiche, corr: Correspondance, fabricants: _Referentiel, fournisseurs: _Referentiel,
                        definitions: dict, notes: list[Constat]) -> tuple[str, dict[str, Any]]:
     """(clé, champs à plat) d'une fiche du catalogue."""
@@ -1015,7 +1248,10 @@ def _fiche_vers_champs(f: Fiche, corr: Correspondance, fabricants: _Referentiel,
         r[f"attributs.{nom}"] = _grandeur(v)
     if f.dimensions:
         if all(f.dimensions.get(d) for d in ("largeur", "hauteur", "profondeur")):
-            r["dimensions"] = Dimensions(**f.dimensions).model_dump(mode="json", exclude_none=True)
+            dims: dict[str, Any] = dict(f.dimensions)
+            if f.raccordements and (rac := _raccordements_article(f, notes, cle)):
+                dims["raccordements"] = rac
+            r["dimensions"] = Dimensions(**dims).model_dump(mode="json", exclude_none=True)
         else:
             notes.append(_note(Gravite.INFO, "dimension", msg("catalogue.fiche_vers_champs.2", liste=', '.join(sorted(f.dimensions))), cle))
     if f.degagements:
@@ -1032,23 +1268,8 @@ def _fiche_vers_champs(f: Fiche, corr: Correspondance, fabricants: _Referentiel,
     if f.accessoires:
         r["accessoires"] = [{"article": f"{fabricants.code(fab)}:{ref}"} for fab, ref in f.accessoires]
     if f.fonctions_eplan:
-        fonctions, manquantes = [], []
-        for definition_eplan, marquages in f.fonctions_eplan:
-            code = corr.fonctions.get(definition_eplan)
-            d = definitions.get(code) if code else None
-            if d is None:
-                manquantes.append(definition_eplan + (f" → {code} (absente du profil)" if code else ""))
-                continue
-            logiques = [p.nom for p in d.points_logiques]
-            if logiques and len(marquages) != len(logiques):
-                manquantes.append(f"{definition_eplan} ({len(marquages)} point(s) pour {len(logiques)} dans {code})")
-                continue
-            nom = code if not any(x["nom"] == code for x in fonctions) else f"{code}-{len(fonctions) + 1}"
-            fonctions.append({"definition": code, "nom": nom, **({"principale": True} if not fonctions else {}),
-                              "points": [{"marquage": m, "point": logiques[i] if logiques else m} for i, m in enumerate(marquages)]})
-        if manquantes:
-            notes.append(_note(Gravite.INFO, "fonctions", msg("catalogue.fiche_vers_champs.4", liste=', '.join(manquantes)), cle))
-        elif fonctions:
+        fonctions = fonctions_depuis_eplan(f.fonctions_eplan, corr, definitions, notes, cle)
+        if fonctions:
             r["fonctions"] = [GabaritFonction(**x).model_dump(mode="json", exclude_defaults=True) for x in fonctions]
     return cle, r
 
