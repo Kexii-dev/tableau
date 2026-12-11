@@ -2533,6 +2533,8 @@ aide.liaisons.noeud.-cibles: "1re et 2e cible d'un T (droite,bas), les trois d'u
 aide.liaisons.noeud.-lecture: "ordre de lecture du schéma (cibles effacées)"
 aide.liaisons.noeud.-representation: "dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)"
 aide.liaisons.echanger: "échanger source et cible d'une connexion (comme EPLAN)"
+aide.liaisons.garder-fil: "garder un fil entre deux bornes d'un même bornier : pas de pont créé d'office (comme EPLAN)"
+aide.liaisons.garder-fil.-retirer: "retirer « garder un fil » : la règle du pont d'office revient"
 aide.liaisons.couper: "point de coupure : interrompt une liaison de l'autoconnecting, sans dessin (comme EPLAN)"
 aide.liaisons.couper.-retirer: "retirer le point de coupure posé en X Y"
 aide.liaisons.interruption: "interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)"

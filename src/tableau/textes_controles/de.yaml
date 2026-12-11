@@ -2532,6 +2532,8 @@ aide.liaisons.noeud.-cibles: "1. und 2. Ziel eines T (rechts,unten), die drei ei
 aide.liaisons.noeud.-lecture: "Lesereihenfolge des Schaltplans (Ziele gelöscht)"
 aide.liaisons.noeud.-representation: "T-Abzweig als Punkt oder als T gezeichnet, eigen für den Knoten (projet: die Einstellung des Projekts)"
 aide.liaisons.echanger: "Quelle und Ziel einer Verbindung vertauschen (wie EPLAN)"
+aide.liaisons.garder-fil: "Ader zwischen zwei Klemmen derselben Klemmleiste behalten: keine automatische Brücke (wie EPLAN)"
+aide.liaisons.garder-fil.-retirer: "„Ader behalten“ entfernen: die Regel der automatischen Brücke gilt wieder"
 aide.liaisons.couper: "Verbindungsunterbrechung: unterbricht eine Autoconnecting-Verbindung, ohne Zeichnung (wie EPLAN)"
 aide.liaisons.couper.-retirer: "die Verbindungsunterbrechung bei X Y entfernen"
 aide.liaisons.interruption: "Unterbrechungsstelle: Querverweis als Kette (Standard) oder Stern, alle Querverweise (wie EPLAN)"

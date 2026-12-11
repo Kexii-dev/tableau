@@ -2532,6 +2532,8 @@ aide.liaisons.noeud.-cibles: "1st and 2nd target of a T (right,down), the three 
 aide.liaisons.noeud.-lecture: "reading order of the schematic (targets deleted)"
 aide.liaisons.noeud.-representation: "T junction drawn as a dot or as a T, specific to the node (projet: the project setting)"
 aide.liaisons.echanger: "exchange source and target of a connection (as in EPLAN)"
+aide.liaisons.garder-fil: "keep a wire between two terminals of the same terminal strip: no automatic jumper (as in EPLAN)"
+aide.liaisons.garder-fil.-retirer: "remove “keep a wire”: the automatic jumper rule applies again"
 aide.liaisons.couper: "break point: interrupts an autoconnect connection, without drawing (as in EPLAN)"
 aide.liaisons.couper.-retirer: "remove the break point placed at X Y"
 aide.liaisons.interruption: "interruption point: chain (default) or star cross-reference, all cross-references (as in EPLAN)"
