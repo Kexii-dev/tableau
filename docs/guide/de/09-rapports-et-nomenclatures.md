@@ -106,7 +106,9 @@ einmal für `+S02`…): für mehr am selben Ort ändert man die Stückzahl.
 Gezählt wird **in Stück** oder **in Metern** (Einheit `m`, Dezimalmenge: `2,5`), wenn der Artikel ein nicht
 konfektioniertes Kabel, eine Tragschiene, ein Verdrahtungskanal oder eine Kupferschiene ist (Kategorien
 `mecanique/rail`, `mecanique/goulotte`, `mecanique/barre` der Bibliothek) — dieselben Profile, die die Stückliste im
-Montageaufbau bereits nach verlegter Länge zählt.
+Montageaufbau bereits nach verlegter Länge zählt. Der Preis eines solchen Artikels ist ein **Meterpreis**: Betrag =
+Preis × Meter. Sein Zubehör (die Endhalter einer mitgelieferten Tragschiene) zählt **einmal**, unabhängig von der
+Länge, wie bei einer verlegten Tragschiene.
 
 - **Hinzufügen**: im Stücklisten-Navigator «Projektartikel hinzufügen» (oder Rechtsklick ›
   **Projektartikel hinzufügen…**): ein Artikel pro Zeile, aus der Bibliothek des Profils gewählt (die Liste füllt sich
@@ -121,7 +123,8 @@ Die Projektartikel stehen am Ende der Stückliste (BMK leer, Spalten `fourniture
 Formulare); in der zusammengefassten Stückliste werden sie zu denselben Artikeln der Betriebsmittel addiert. Die
 Stückliste des gesamten Projekts zählt alle. Eine auf eine Struktur (`+S01`) gefilterte Stückliste zählt die ihr
 zugeordneten, untergeordnete Ebenen eingeschlossen (`+S01.R1`), wie bei den Betriebsmitteln; nicht die des gesamten
-Projekts. Der Prüflauf meldet einen Projektartikel, dessen Artikel ausgelaufen ist. Sie folgen dem Projekt im
+Projekts. Ein nur dem Einbauort (`+S01`) zugeordneter Projektartikel erscheint auch im Filter `=A1+S01` oder `=A1`,
+wenn dieser Einbauort nur unter der Anlage A1 vorkommt; kommt er unter mehreren Anlagen vor, erscheint er dort nicht. Der Prüflauf meldet einen Projektartikel, dessen Artikel ausgelaufen ist. Sie folgen dem Projekt im
 XML-Austausch und in den Revisionen (der Vergleich zeigt, was hinzukommt, sich ändert und wegfällt) und lassen sich
 wie jede Eingabe rückgängig machen.
 

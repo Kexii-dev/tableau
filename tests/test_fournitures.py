@@ -267,8 +267,10 @@ def test_nomenclature_par_structure(session, projet):
     assert fournies(structure="+S01") == [(KIT, "=A1+S01.R1", 1, None), (PG, "+S01", 12, "à livrer en vrac")]
     assert fournies(structure="+S01.R1") == [(KIT, "=A1+S01.R1", 1, None)]
     assert fournies(structure="+S010") == [(CABLE, "+S010", 30, None)]
-    # `=A1+S01` : la fourniture rattachée à `+S01` seul ne dit pas son installation, elle n'en est pas.
-    assert fournies(structure="=A1+S01") == [(KIT, "=A1+S01.R1", 1, None)] == fournies(structure="=A1")
+    # `=A1+S01` : la fourniture rattachée à `+S01` seul en est, le lieu S01 n'existant que sous l'installation A1.
+    assert fournies(structure="=A1+S01") == [(KIT, "=A1+S01.R1", 1, None), (PG, "+S01", 12, "à livrer en vrac")] == fournies(
+        structure="=A1")
+    assert fournies(structure="=A2") == []
     assert fournies(appareils=list(projet.appareils)) == []
     n = calculer(session, projet, structure="+S01")
     assert [l.repere for l in n.lignes if l.fourniture] and all(l.repere == "" for l in n.lignes if l.fourniture)
@@ -322,10 +324,11 @@ def test_rail_goulotte_barre_au_metre(session, projet):
     d = dfo.lire_navigateur(session, projet)
     assert {a["article"]: a["quantites"] for a in d["articles"] if a["article"] in (RAIL, GOULOTTE, BARRE, PG)} == {
         RAIL: {"m": 2.5}, GOULOTTE: {"m": 4}, BARRE: {"m": 0.6}, PG: {"": 2}}
-    # Le rail livré avec ses butées : le rail en mètres, ses accessoires à la pièce (quantité de la liste × quantité saisie).
+    # Le rail livré avec ses butées : le rail en mètres, ses accessoires à la pièce, une fois quelle que soit la longueur
+    # (comme un rail posé en implantation).
     dfo.ajouter_fourniture(session, projet, "acme:TS35-7.5-KIT", 2)
     kit = [(l.type, l.quantite, l.unite) for l in calculer(session, projet).lignes if l.fourniture and l.nb_lignes_position > 1]
-    assert kit == [("article", 2, "m"), ("accessoire", 4, None)]
+    assert kit == [("article", 2, "m"), ("accessoire", 2, None)]
 
 
 # --- contrôles -------------------------------------------------------------------------------------------------------
@@ -852,3 +855,14 @@ def test_editeur_ajout_de_plusieurs_fournitures():
     assert "const quoiNomenclature = (l) => l.repere || [l.fourniture ? l.structure : \"\", t(\"nm_fourniture\")]" in js
     assert 'colonne("remarque", t("col_remarque"), (l) => l.remarque, { defaut: false })' in js
     assert '${l.remarque ? `  — ${l.remarque}` : ""}' in js
+
+
+def test_structure_completee_si_unique(session, projet):
+    """`+S01` vaut `=A1+S01` tant que le lieu S01 n'existe que sous A1 ; présent sous deux installations, il reste
+    sans installation et la fourniture ne sort pas dans un filtre qui en demande une."""
+    dfo.ajouter_fourniture(session, projet, PG, 2, "+S01")
+    fournies = lambda s: [l.article for l in calculer(session, projet, structure=s).lignes if l.fourniture]  # noqa: E731
+    assert fournies("=A1+S01") == [PG] == fournies("=A1")
+    ajouter_appareil(session, projet, identifiant="-K9", structure="=A2+S01")
+    assert fournies("=A1+S01") == [] == fournies("=A2+S01")
+    assert fournies("+S01") == [PG]

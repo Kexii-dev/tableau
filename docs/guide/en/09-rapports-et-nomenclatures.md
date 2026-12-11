@@ -102,7 +102,8 @@ A given part is a project part only **once per structure** (once for the whole p
 It is counted **by the piece**, or **in metres** (unit `m`, decimal quantity: `2.5`) when its part is a
 non-pre-assembled cable, a rail, a wire duct or a copper busbar (library categories `mecanique/rail`,
 `mecanique/goulotte`, `mecanique/barre`) — the same profiles the parts list already counts by laid length in the
-panel layout.
+panel layout. The price of such a part is a **price per metre**: amount = price × metres. Its accessories (the end
+stops of a rail supplied with them) are counted **once**, whatever the length, as for a laid rail.
 
 - **Add**: in the bill of materials navigator, "Add project parts" (or right-click › **Add project parts…**): one
   part per line, chosen from the profile library (the list fills as you type), with its quantity and its remark; an
@@ -116,7 +117,9 @@ panel layout.
 Project parts close the parts list (empty device tag, columns `fourniture`, `structure` and `remarque` of the
 forms); in the grouped parts list they are added to the same parts carried by devices. The parts list of the whole
 project counts them all. A parts list filtered on a structure (`+S01`) counts those assigned to it, lower levels
-included (`+S01.R1`), like devices; not those of the whole project. The project check reports a project part whose
+included (`+S01.R1`), like devices; not those of the whole project. A project
+part assigned to the location alone (`+S01`) also appears in the `=A1+S01` or `=A1` filter when that location exists
+only under plant A1; if it exists under several plants, it does not appear there. The project check reports a project part whose
 part is discontinued. They follow the project in the XML exchange and in the revisions (the comparison tells what
 comes in, changes and goes out), and can be undone like any edit.
 

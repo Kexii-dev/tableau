@@ -232,6 +232,31 @@ def supprimer_fourniture(session: Session, f: Fourniture) -> None:
     session.flush()
 
 
+def completer_structure(session: Session, projet: Projet, codes: dict[str, str], aspects: Iterable[str]) -> dict[str, str]:
+    """Structure d'une fourniture complétée des aspects qu'elle ne dit pas, quand le projet les fixe : `+S01` vaut
+    `=A1+S01` si le lieu de montage S01 n'existe que sous l'installation A1 (appareils et pages qui y sont). Un aspect
+    qui prend plusieurs valeurs, ou aucune, reste absent (la fourniture ne sort alors pas dans ce filtre)."""
+    from tableau.db.projets import codes_dans_structure, structure_de
+
+    manquants = [a for a in aspects if a not in codes]
+    if not manquants or not codes:
+        return codes
+    valeurs: dict[str, set[str | None]] = {a: set() for a in manquants}
+    from tableau.db.schemas import Page
+
+    pages = session.scalars(select(Page).where(Page.projet_id == projet.id))
+    for objet in [*projet.appareils, *pages]:
+        o = {a: r.code for a, r in structure_de(objet).items()}
+        if codes_dans_structure(o, codes):
+            for a in manquants:
+                valeurs[a].add(o.get(a))
+    complets = dict(codes)
+    for a, v in valeurs.items():
+        if len(v) == 1 and None not in v:
+            complets[a] = v.pop()
+    return complets
+
+
 def unite_fourniture(article) -> str | None:
     """Unité de la quantité d'une fourniture : `m` pour un article acheté au mètre — câble non confectionné, rail,
     goulotte, barre de cuivre (`CATEGORIES_AU_METRE`) —, sinon rien : des pièces. Seule source de cette règle : la

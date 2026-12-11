@@ -105,7 +105,8 @@ une fois pour `+S02`…) : pour en compter plus au même endroit, on change la q
 Elle se compte **à la pièce**, ou **en mètres** (unité `m`, quantité décimale : `2,5`) quand son article est un câble
 non confectionné, un rail, une goulotte ou une barre de cuivre (catégories `mecanique/rail`, `mecanique/goulotte`,
 `mecanique/barre` de la bibliothèque) — les mêmes profilés que la nomenclature compte déjà à la longueur posée en
-implantation.
+implantation. Le prix d'un tel article est un **prix au mètre** : le montant vaut prix × mètres. Ses accessoires (les
+butées d'un rail livré avec elles) se comptent **une fois**, quelle que soit la longueur, comme pour un rail posé.
 
 - **Ajouter** : dans le navigateur de nomenclature, « Ajouter des fournitures » (ou clic droit ›
   **Ajouter des fournitures…**) : un article par ligne, choisi dans la bibliothèque du profil (la liste se remplit en
@@ -119,7 +120,9 @@ implantation.
 Les fournitures ferment la nomenclature (repère vide, colonnes `fourniture`, `structure` et `remarque` des
 formulaires) ; dans la nomenclature regroupée, elles s'additionnent aux mêmes articles portés par des appareils. La
 nomenclature du projet entier les compte toutes. Une nomenclature filtrée sur une structure (`+S01`) compte celles
-qui y sont rattachées, niveaux inférieurs compris (`+S01.R1`), comme les appareils ; pas celles du projet entier. Le
+qui y sont rattachées, niveaux inférieurs compris (`+S01.R1`), comme les appareils ; pas celles du projet entier. Une fourniture rattachée
+au lieu seul (`+S01`) sort aussi dans le filtre `=A1+S01` ou `=A1` quand ce lieu n'existe que sous l'installation A1 ;
+présent sous plusieurs installations, il ne dit pas laquelle et la fourniture n'y sort pas. Le
 contrôle du projet signale une fourniture dont l'article est abandonné. Elles suivent le projet dans l'échange XML et
 dans les révisions (la comparaison dit ce qui entre, change et sort), et s'annulent comme toute écriture.
 

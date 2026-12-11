@@ -263,12 +263,18 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
         # qui lui sont rattachées (ou à un de ses niveaux inférieurs), comme les appareils.
         from tableau.db.depot_fournitures import fournitures_du_projet, unite_fourniture
 
+        from tableau.db.depot_fournitures import completer_structure
+
         for f in fournitures_du_projet(session, projet):
-            if filtre and not (f.structure and codes_dans_structure(lire_structure(f.structure), filtre)):
+            if filtre and not (f.structure and codes_dans_structure(completer_structure(session, projet, lire_structure(f.structure),
+                                                                                         filtre), filtre)):
                 continue
             base = dict(structure=f.structure, repere="", libelle=None, proprietes={}, fourniture=True,
                         remarque=f.remarque or None)
-            position(None, "", [(f.article, f.quantite)], base, 1.0 if unite_fourniture(f.article) else None)
+            if unite_fourniture(f.article):  # au mètre : la quantité est la longueur ; accessoires et composants une fois
+                position(None, "", [(f.article, 1)], base, f.quantite)
+            else:
+                position(None, "", [(f.article, f.quantite)], base)
     if projet.positions:  # numérotation enregistrée : avant le regroupement (la ligne regroupée garde le numéro de la première)
         attribuer_positions(lignes, ReglagePositions.lire(projet.positions), _numeros(projet.positions))
     if regrouper:
