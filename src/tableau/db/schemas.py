@@ -891,19 +891,26 @@ class Fourniture(Trace, Base):
     """Article du projet sans appareil (« Projektartikel » d'EPLAN : pièces à fournir avec la livraison, petit matériel
     d'installation — vis, étiquettes, câble acheté au mètre).
 
-    Il tient au projet, à aucun appareil : pas de repère, pas de structure (comme dans EPLAN, où sa colonne
-    « Betriebsmittelkennzeichen » reste vide). Un même article n'est fourniture qu'une fois par projet : on en change
-    la quantité. Il sort dans la nomenclature du projet entier (`tableau.db.nomenclature`) et se gère dans le navigateur
-    de nomenclature (`tableau.db.depot_fournitures`)."""
+    Il tient au projet, à aucun appareil : pas de repère (comme dans EPLAN, où sa colonne « Betriebsmittelkennzeichen »
+    reste vide). Il peut être rattaché à une structure (`structure`) ; sans elle, il tient au projet entier. Un même
+    article n'est fourniture qu'une fois par structure (la structure vide compte comme une valeur) : on en change la
+    quantité. Il sort dans la nomenclature du projet entier et dans celle de sa structure (`tableau.db.nomenclature`)
+    et se gère dans le navigateur de nomenclature (`tableau.db.depot_fournitures`)."""
 
     __tablename__ = "fourniture"
-    __table_args__ = (UniqueConstraint("projet_id", "article_id", name="uq_fourniture_article"),
+    __table_args__ = (UniqueConstraint("projet_id", "article_id", "structure", name="uq_fourniture_article_structure"),
                       Index("ix_fourniture_projet_id", "projet_id"))
 
     projet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projet.id", ondelete="CASCADE"))
     article_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("article.id"))
     quantite: Mapped[float] = mapped_column(Float, default=1)
-    """Pièces ; mètres pour un article de câble (non confectionné)."""
+    """Pièces ; mètres pour un article de câble (non confectionné), de rail, de goulotte ou de barre
+    (`depot_fournitures.unite_fourniture`)."""
+    structure: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    """Structure de rattachement, par son texte dans l'ordre des aspects (`+S01`, `=A1+S01`) ; vide : le projet entier.
+    Un texte et non des clés vers les repères : la structure vide est une valeur de l'unicité."""
+    remarque: Mapped[str] = mapped_column(Text, default="", server_default="")
+    """Remarque libre (« à livrer en vrac ») ; vide : aucune."""
 
     projet: Mapped[Projet] = relationship()
     article: Mapped[Article] = relationship()

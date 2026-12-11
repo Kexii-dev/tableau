@@ -10,9 +10,12 @@ confectionné** (longueur fixe, fiches comprises) se compte à la pièce, et ses
 d'implantation portant un article (pages d'implantation) sont aussi des positions, repérées par la structure
 de leur page et leur désignation (`=A1+S01 R1`) : un rail ou une goulotte en mètres (sa longueur), une
 plaque de montage ou une armoire à la pièce. Les **fournitures** (articles du projet sans appareil, « Projektartikel »
-d'EPLAN, `tableau.db.depot_fournitures`) ferment la nomenclature du projet entier : une position par fourniture, sans
-repère ni structure (`fourniture` vrai), à la pièce, ou en mètres pour un article de câble ; la nomenclature d'une
-structure (`+S01`) ne les compte pas. `regrouper` additionne les quantités par article (liste d'articles récapitulative).
+d'EPLAN, `tableau.db.depot_fournitures`) ferment la nomenclature : une position par fourniture, sans repère
+(`fourniture` vrai), avec sa structure de rattachement s'il y en a une et sa remarque (`remarque`), à la pièce, ou en
+mètres pour un article de câble, de rail, de goulotte ou de barre (`depot_fournitures.unite_fourniture`). La
+nomenclature du projet entier les compte toutes ; celle d'une structure (`+S01`) compte les fournitures rattachées à
+cette structure ou à un de ses niveaux inférieurs (même règle que les appareils), pas celles du projet entier.
+`regrouper` additionne les quantités par article (liste d'articles récapitulative).
 
 **Numéro de position** (« Positionsnummer » d'EPLAN, colonne `numero_position`) : sans numérotation enregistrée,
 1, 2, 3… dans l'ordre de la nomenclature, le même numéro pour un même article (« gleiche Nummer für gleiche Geräte »
@@ -38,7 +41,7 @@ from tableau.constats import Constat, avertissement, dans_les_langues, msg
 from tableau.db.bibliotheque import Article, OffreFournisseur, StatutOffre
 from tableau.db.depot_bibliotheque import article_par_cle
 from tableau.db.depot import ErreurDepot
-from tableau.db.projets import Appareil, Projet, dans_structure, structure_de, texte_structure
+from tableau.db.projets import Appareil, Projet, codes_dans_structure, dans_structure, structure_de, texte_structure
 
 
 def texte_langue(textes: dict[str, str] | None, langue: str, defaut: str | None = None) -> str | None:
@@ -90,6 +93,8 @@ class LigneNomenclature:
     nb_lignes_position: int = 1
     fourniture: bool = False
     """Article du projet sans appareil (colonne « Projektartikel » d'EPLAN) : pas de repère."""
+    remarque: str | None = None
+    """Remarque libre de la fourniture (« à livrer en vrac ») ; vide pour les autres lignes."""
     reperes: list[str] = field(default_factory=list)
 
     @property
@@ -254,12 +259,16 @@ def calculer(session: Session, projet: Projet, appareils: Iterable[Appareil] | N
                 repere = f"{x['structure']} {b.designation}".strip()
                 base = dict(structure=x["structure"], repere=repere, libelle=f"barre de phase {b.designation}", proprietes={})
                 position(None, repere, [(b.article, b.quantite)], base)
-        if not filtre:  # fournitures (articles du projet sans appareil) : au projet entier, sans repère ni structure
-            from tableau.db.depot_fournitures import fournitures_du_projet, unite_fourniture
+        # Fournitures (articles du projet sans appareil), sans repère : toutes au projet entier ; à une structure, celles
+        # qui lui sont rattachées (ou à un de ses niveaux inférieurs), comme les appareils.
+        from tableau.db.depot_fournitures import fournitures_du_projet, unite_fourniture
 
-            for f in fournitures_du_projet(session, projet):
-                base = dict(structure="", repere="", libelle=None, proprietes={}, fourniture=True)
-                position(None, "", [(f.article, f.quantite)], base, 1.0 if unite_fourniture(f.article) else None)
+        for f in fournitures_du_projet(session, projet):
+            if filtre and not (f.structure and codes_dans_structure(lire_structure(f.structure), filtre)):
+                continue
+            base = dict(structure=f.structure, repere="", libelle=None, proprietes={}, fourniture=True,
+                        remarque=f.remarque or None)
+            position(None, "", [(f.article, f.quantite)], base, 1.0 if unite_fourniture(f.article) else None)
     if projet.positions:  # numérotation enregistrée : avant le regroupement (la ligne regroupée garde le numéro de la première)
         attribuer_positions(lignes, ReglagePositions.lire(projet.positions), _numeros(projet.positions))
     if regrouper:
@@ -428,7 +437,8 @@ def reglage_positions(projet: Projet) -> dict[str, Any]:
 
 
 def _regrouper(lignes: list[LigneNomenclature]) -> list[LigneNomenclature]:
-    """Une ligne par article **et par unité**, quantités additionnées, repères listés : un câble compté en mètres
+    """Une ligne par article **et par unité**, quantités additionnées, repères listés (et remarques des fournitures
+    réunies, séparées par « ; ») : un câble compté en mètres
     (longueur saisie) et le même câble compté en pièces (longueur manquante) restent deux lignes, comme EPLAN ne
     totalise que des quantités de même unité."""
     groupes: dict[tuple[str | None, str | None], LigneNomenclature] = {}
@@ -442,5 +452,7 @@ def _regrouper(lignes: list[LigneNomenclature]) -> list[LigneNomenclature]:
         else:
             g.quantite += l.quantite
             g.fourniture = g.fourniture and l.fourniture
+            if l.remarque and l.remarque not in (g.remarque or "").split(" ; "):
+                g.remarque = f"{g.remarque} ; {l.remarque}" if g.remarque else l.remarque
             g.reperes += [r for r in l.reperes if r not in g.reperes]
     return sorted(groupes.values(), key=lambda l: (l.fabricant or "", l.reference or "", l.unite or ""))

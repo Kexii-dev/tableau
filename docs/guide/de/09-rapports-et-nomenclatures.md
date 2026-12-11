@@ -91,29 +91,52 @@ uv run tableau --acteur DR positions demo DEMO --effacer      # zurück zu den b
 
 Wie in EPLAN ist ein **Projektartikel** ein Artikel des Profils, der dem Projekt hinzugefügt wird, ohne zu einem
 Betriebsmittel zu gehören: Beistellteile, allgemeines Installationsmaterial (Schrauben, Etiketten,
-Kabelverschraubungen, Kabel als Meterware). Er trägt einen Artikel und eine Stückzahl; er hat weder BMK noch
-Struktur. Derselbe Artikel ist nur einmal pro Projekt Projektartikel: man ändert seine Stückzahl.
+Kabelverschraubungen, Kabel, Tragschiene oder Verdrahtungskanal als Meterware). Er trägt einen Artikel und eine
+Stückzahl, kein BMK, und bei Bedarf:
+
+- eine **Struktur**, der er zugeordnet ist, in der Regel ein Einbauort (`+S01` oder `=A1+S01`): der Projektartikel
+  wird dann auch in der Stückliste dieses Schranks gezählt. Ohne Struktur gehört er zum gesamten Projekt. Die Struktur
+  muss im Projekt vorhanden sein (**Projekt › Strukturkennzeichen…**); wird sie umbenannt, folgt der Projektartikel,
+  und ein Kennzeichen, das ein Projektartikel nennt, lässt sich nicht löschen;
+- eine freie **Bemerkung** («lose liefern»), die in die Stückliste übernommen wird.
+
+Derselbe Artikel ist nur **einmal pro Struktur** Projektartikel (einmal für das gesamte Projekt, einmal für `+S01`,
+einmal für `+S02`…): für mehr am selben Ort ändert man die Stückzahl.
+
+Gezählt wird **in Stück** oder **in Metern** (Einheit `m`, Dezimalmenge: `2,5`), wenn der Artikel ein nicht
+konfektioniertes Kabel, eine Tragschiene, ein Verdrahtungskanal oder eine Kupferschiene ist (Kategorien
+`mecanique/rail`, `mecanique/goulotte`, `mecanique/barre` der Bibliothek) — dieselben Profile, die die Stückliste im
+Montageaufbau bereits nach verlegter Länge zählt.
 
 - **Hinzufügen**: im Stücklisten-Navigator «Projektartikel hinzufügen» (oder Rechtsklick ›
-  **Projektartikel hinzufügen…**): der Artikel, aus der Bibliothek des Profils gewählt, und die Stückzahl (in Metern
-  bei einem Kabelartikel);
+  **Projektartikel hinzufügen…**): ein Artikel pro Zeile, aus der Bibliothek des Profils gewählt (die Liste füllt sich
+  beim Tippen), mit Stückzahl und Bemerkung; nach der letzten ausgefüllten Zeile folgt immer eine leere, für beliebig
+  viele Artikel. Die Struktur ist optional und gilt für alle Zeilen. Alles wird auf einmal hinzugefügt, oder nichts,
+  wenn eine Zeile abgelehnt wird (das Fenster bleibt mit der Eingabe offen); ein einziges Rückgängig entfernt alles;
 - **Ändern**: Rechtsklick auf den Projektartikel › **Stückzahl…** (oder Doppelklick); **Artikel austauschen…**
-  behält die Stückzahl;
+  behält die Stückzahl; **Struktur und Bemerkung…** ändert die Zuordnung (leer: gesamtes Projekt) und die Bemerkung;
 - **Löschen**: Rechtsklick › **Projektartikel löschen…** (mit Rückfrage).
 
-Die Projektartikel stehen am Ende der Stückliste des ganzen Projekts (BMK leer, Spalte `fourniture` der Formulare);
-in der zusammengefassten Stückliste werden sie zu denselben Artikeln der Betriebsmittel addiert. Eine auf eine
-Struktur (`+S01`) gefilterte Stückliste zählt sie nicht: sie gehören zum Projekt, nicht zu einem Schrank. Der
-Prüflauf meldet einen Projektartikel, dessen Artikel ausgelaufen ist. Sie folgen dem Projekt im XML-Austausch und in
-den Revisionen (der Vergleich zeigt, was hinzukommt, sich ändert und wegfällt) und lassen sich wie jede Eingabe
-rückgängig machen.
+Die Projektartikel stehen am Ende der Stückliste (BMK leer, Spalten `fourniture`, `structure` und `remarque` der
+Formulare); in der zusammengefassten Stückliste werden sie zu denselben Artikeln der Betriebsmittel addiert. Die
+Stückliste des gesamten Projekts zählt alle. Eine auf eine Struktur (`+S01`) gefilterte Stückliste zählt die ihr
+zugeordneten, untergeordnete Ebenen eingeschlossen (`+S01.R1`), wie bei den Betriebsmitteln; nicht die des gesamten
+Projekts. Der Prüflauf meldet einen Projektartikel, dessen Artikel ausgelaufen ist. Sie folgen dem Projekt im
+XML-Austausch und in den Revisionen (der Vergleich zeigt, was hinzukommt, sich ändert und wegfällt) und lassen sich
+wie jede Eingabe rückgängig machen.
 
 ```
 tableau --acteur DR fourniture ajouter demo DEMO acme:PG-M20 --quantite 12
-tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20
+tableau --acteur DR fourniture ajouter demo DEMO acme:TS35-7.5 acme:GT-40x60 --quantite 2,5 --structure +S01 --remarque "lose liefern"
+tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20 --structure +S01
+tableau --acteur DR fourniture modifier demo DEMO acme:TS35-7.5 --remarque ""
 tableau fourniture lister demo DEMO
+tableau nomenclature demo DEMO --structure +S01
 tableau --acteur DR fourniture supprimer demo DEMO acme:PG-M20
 ```
+
+Ist ein Artikel Projektartikel mehrerer Strukturen, bezeichnen `modifier` und `supprimer` ihn mit `--dans`
+(`--dans +S01`; `--dans ""`: der des gesamten Projekts).
 
 ## Stücklisten-Navigator {#navigateur-de-nomenclature}
 
@@ -124,12 +147,15 @@ Projekts so, wie die Stückliste sie zählt, in zwei Ansichten:
   Betriebsmittel, die ihn tragen, die Objekte des Montageaufbaus (Schienen, Kanäle, Schrank), die Brücken, die
   Phasenschienen und der Projektartikel. Zuletzt die **Betriebsmittel ohne Artikel**;
 - **Liste**, betriebsmittelorientiert: eine Zeile pro Verwendung (BMK, Artikel, Bezeichnung, Stückzahl; Struktur,
-  Position, Hersteller, Lieferant, Preis nach Wahl unter «Spalten»), per Klick auf eine Spaltenüberschrift sortiert
-  und gefiltert. Ein Projektartikel hat ein leeres BMK: die Zeile zeigt «Projektartikel».
+  Position, Hersteller, Lieferant, Preis, Bemerkung nach Wahl unter «Spalten»), per Klick auf eine Spaltenüberschrift
+  sortiert und gefiltert. Ein Projektartikel hat ein leeres BMK: die Zeile zeigt «Projektartikel», davor seine
+  Struktur, wenn er eine hat («+S01 Projektartikel»).
 
-Ein Klick auf ein Betriebsmittel geht zu seinem Symbol (nicht platziert: zum Betriebsmittel-Navigator). Der
-Rechtsklick bietet **Stückzahl…** (auch per Doppelklick), **Artikel austauschen…**, **Gehe zu Betriebsmittel**,
-**Projektartikel hinzufügen…** und, auf einem Projektartikel, **Projektartikel löschen…**. Eine berechnete Zeile
+In beiden Ansichten zeigt ein Projektartikel seine Struktur und seine Bemerkung (im Baum hinter der Zeile, als
+Tooltip und in der Spalte «Bemerkung» der Liste). Ein Klick auf ein Betriebsmittel geht zu seinem Symbol (nicht
+platziert: zum Betriebsmittel-Navigator). Der Rechtsklick bietet **Stückzahl…** (auch per Doppelklick),
+**Artikel austauschen…**, **Gehe zu Betriebsmittel**, **Projektartikel hinzufügen…** und, auf einem Projektartikel,
+**Struktur und Bemerkung…** und **Projektartikel löschen…**. Eine berechnete Zeile
 (Brücke, Schiene, Kanal, in Metern gezähltes Kabel, Bestandteil einer Baugruppe, Zubehör) wird dort geändert, wo sie
 entsteht (Klemmenleiste, Montageaufbau, Kabellänge, Artikel): ihre Einträge sind ausgegraut.
 

@@ -87,27 +87,51 @@ uv run tableau --acteur DR positions demo DEMO --effacer      # back to calculat
 ## Project parts {#fournitures}
 
 As in EPLAN, a **project part** is a part of the profile added to the project without belonging to a device: parts to
-be included with the delivery, general installation material (screws, labels, cable glands, cable bought by the
-metre). It carries a part and a quantity; it has neither a device tag nor a structure. A given part is a project part
-only once per project: you change its quantity.
+be included with the delivery, general installation material (screws, labels, cable glands, cable, rail or wire duct
+bought by the metre). It carries a part and a quantity, no device tag, and optionally:
 
-- **Add**: in the bill of materials navigator, "Add project part" (or right-click › **Add project part…**): the
-  part, chosen from the profile library, and the quantity (in metres for a cable part);
+- a **structure** it is assigned to, usually a mounting location (`+S01`, or `=A1+S01`): the project part is then
+  also counted in the parts list of that enclosure. Without a structure it belongs to the whole project. The structure
+  must exist in the project (**Project › Structure identifiers…**); when it is renamed the project part follows, and
+  an identifier named by a project part cannot be deleted;
+- a free **remark** ("deliver loose"), carried into the parts list.
+
+A given part is a project part only **once per structure** (once for the whole project, once for `+S01`, once for
+`+S02`…): to count more at the same place, change the quantity.
+
+It is counted **by the piece**, or **in metres** (unit `m`, decimal quantity: `2.5`) when its part is a
+non-pre-assembled cable, a rail, a wire duct or a copper busbar (library categories `mecanique/rail`,
+`mecanique/goulotte`, `mecanique/barre`) — the same profiles the parts list already counts by laid length in the
+panel layout.
+
+- **Add**: in the bill of materials navigator, "Add project parts" (or right-click › **Add project parts…**): one
+  part per line, chosen from the profile library (the list fills as you type), with its quantity and its remark; an
+  empty line always follows the last filled one, for as many parts as needed. The structure is optional and applies
+  to all lines. Everything is added at once, or nothing if a line is refused (the window stays open with the input);
+  a single undo removes it all;
 - **Edit**: right-click the project part › **Quantity…** (or double-click); **Exchange part…** keeps the quantity;
+  **Structure and remark…** changes the assignment (empty: whole project) and the remark;
 - **Delete**: right-click › **Delete project part…** (with confirmation).
 
-Project parts close the parts list of the whole project (empty device tag, column `fourniture` of the forms);
-in the grouped parts list they are added to the same parts carried by devices. A parts list filtered on
-a structure (`+S01`) does not count them: they belong to the project, not to an enclosure. The project check reports
-a project part whose part is discontinued. They follow the project in the XML exchange and in the revisions (the
-comparison tells what comes in, changes and goes out), and can be undone like any edit.
+Project parts close the parts list (empty device tag, columns `fourniture`, `structure` and `remarque` of the
+forms); in the grouped parts list they are added to the same parts carried by devices. The parts list of the whole
+project counts them all. A parts list filtered on a structure (`+S01`) counts those assigned to it, lower levels
+included (`+S01.R1`), like devices; not those of the whole project. The project check reports a project part whose
+part is discontinued. They follow the project in the XML exchange and in the revisions (the comparison tells what
+comes in, changes and goes out), and can be undone like any edit.
 
 ```
 tableau --acteur DR fourniture ajouter demo DEMO acme:PG-M20 --quantite 12
-tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20
+tableau --acteur DR fourniture ajouter demo DEMO acme:TS35-7.5 acme:GT-40x60 --quantite 2.5 --structure +S01 --remarque "deliver loose"
+tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20 --structure +S01
+tableau --acteur DR fourniture modifier demo DEMO acme:TS35-7.5 --remarque ""
 tableau fourniture lister demo DEMO
+tableau nomenclature demo DEMO --structure +S01
 tableau --acteur DR fourniture supprimer demo DEMO acme:PG-M20
 ```
+
+When a part is a project part of several structures, `modifier` and `supprimer` designate it with `--dans`
+(`--dans +S01`; `--dans ""`: the one of the whole project).
 
 ## Bill of materials navigator {#navigateur-de-nomenclature}
 
@@ -118,12 +142,13 @@ as the parts list counts them, in two views:
   layout objects (rails, ducts, enclosure), the jumpers, the phase busbars and the project part. Last, the
   **devices without a part**;
 - **List**, by device: one line per use (device tag, part, designation, quantity; structure, item, manufacturer,
-  supplier, price as chosen under "Columns"), sorted by a click on a header and filtered. A project part has an
-  empty device tag: the line says "Project part".
+  supplier, price, remark as chosen under "Columns"), sorted by a click on a header and filtered. A project part has
+  an empty device tag: the line says "Project part", preceded by its structure if it has one ("+S01 Project part").
 
-A click on a device goes to its symbol (not placed: to the device navigator). The right-click offers **Quantity…**
-(also by double-click), **Exchange part…**, **Go to device**, **Add project part…** and, on a project part,
-**Delete project part…**. A computed line (jumper, rail, duct, cable counted in metres, component of an assembly,
+In both views a project part shows its structure and its remark (after the line in the tree, as a tooltip and in the
+"Remark" column of the list). A click on a device goes to its symbol (not placed: to the device navigator). The
+right-click offers **Quantity…** (also by double-click), **Exchange part…**, **Go to device**,
+**Add project parts…** and, on a project part, **Structure and remark…** and **Delete project part…**. A computed line (jumper, rail, duct, cable counted in metres, component of an assembly,
 accessory) is changed where it lives (terminal strip, panel layout, cable length, part): its entries are greyed out.
 
 ## Lists for the spreadsheet {#listes-pour-le-tableur}

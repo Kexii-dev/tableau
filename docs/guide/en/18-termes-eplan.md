@@ -84,7 +84,7 @@ in English, then the tableau term and where to find it.
 | Auswertungen, Formular | Reports, Form | reports, form; **Project › Reports…** |
 | Stückliste | Bill of materials | bill of materials |
 | Stückliste-Navigator | Bill of materials navigator | bill of materials navigator (**Window › Navigators**) |
-| Projektartikel | Project part | project part: part of the project without a device (**Add project part…**) |
+| Projektartikel | Project part | project part: part of the project without a device (**Add project parts…**) |
 | Verbindungsliste | Connection list | connection list |
 | Klemmenplan, Kabelplan | Terminal diagram, Cable diagram | terminal diagram, cable diagram |
 | Prüfläufe, Prüflaufschema | Check runs, Check run scheme | checks, check scheme |

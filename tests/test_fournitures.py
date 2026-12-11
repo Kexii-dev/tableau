@@ -1,6 +1,7 @@
 """Articles du projet sans appareil (fournitures, E-13-080 : les « Projektartikel » d'EPLAN) et navigateur de
-nomenclature (E-13-077, le « Stückliste-Navigator ») : création, nomenclature et rapports, échange XML, instantané,
-annulation, API, ligne de commande, contrôles, éditeur (SQLite et PostgreSQL)."""
+nomenclature (E-13-077, le « Stückliste-Navigator ») : création, structure de rattachement, remarque, unicité par
+structure, unité (mètres pour câble, rail, goulotte, barre), nomenclature et rapports, échange XML, instantané,
+annulation, API, ligne de commande, contrôles, migration, éditeur (SQLite et PostgreSQL)."""
 
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from .test_schemas import _fonction, projet_demo
 
 S01 = "=A1+S01"
 PG, CABLE, KIT = "acme:PG-M20", "acme:CBL-5G1.5", "acme:KIT-X10"
+RAIL, GOULOTTE, BARRE = "acme:TS35-7.5", "acme:GT-40x60", "acme:CU-30x10"
 EDITEUR = Path(__file__).parents[1] / "src" / "tableau" / "editeur"
 
 
@@ -135,6 +137,197 @@ def test_positions_et_rapport(session, projet):
     assert c["totaux"]["positions"] == sans["totaux"]["positions"] + 2 and c["totaux"]["articles"][PG] == 12
 
 
+# --- structure de rattachement, unicité par structure, remarque --------------------------------------------------------
+
+
+def test_structure_et_remarque(session, projet):
+    f = dfo.ajouter_fourniture(session, projet, PG, 12, "+S01", "  à livrer\n en vrac ")
+    assert (f.structure, f.remarque) == ("+S01", "à livrer en vrac")
+    # La structure s'écrit dans l'ordre des aspects ; vide (ou absente) : le projet entier.
+    g = dfo.ajouter_fourniture(session, projet, KIT, 1, " +S01=A1 ")
+    h = dfo.ajouter_fourniture(session, projet, CABLE, 5)
+    assert (g.structure, h.structure, h.remarque) == ("=A1+S01", "", "")
+    assert [(x["article"], x["structure"], x["remarque"]) for x in dfo.lire_fournitures(session, projet)] == [
+        (CABLE, "", ""), (KIT, "=A1+S01", ""), (PG, "+S01", "à livrer en vrac")]
+    # Refus : mal formée (lecteur des structures), type de document (réservé aux pages), repère inconnu du projet.
+    for mauvaise, motif in (("S01", "illisible"), ("+S01+S02", "répété"), ("+S 01?", "code de structure invalide"), ("&EFS", "non admis"),
+                            ("+S99", "n'existe pas"), ("=A9+S01", "n'existe pas"), ("+S0", "n'existe pas")):
+        with pytest.raises(ErreurDepot, match=motif):
+            dfo.ajouter_fourniture(session, projet, "volta:PK-3P-12", 1, mauvaise)
+        with pytest.raises(ErreurDepot, match=motif):
+            dfo.modifier_fourniture(session, f, structure=mauvaise)
+    assert f.structure == "+S01"
+    # Modification : structure (vide : projet entier), remarque (vide : effacée) ; un refus ne change rien.
+    dfo.modifier_fourniture(session, f, structure="=A1+S01", remarque="pour le montage")
+    assert (f.structure, f.remarque, f.quantite) == ("=A1+S01", "pour le montage", 12)
+    with pytest.raises(ErreurDepot, match="quantité positive"):
+        dfo.modifier_fourniture(session, f, quantite=0, structure="", remarque="perdue")
+    assert (f.structure, f.remarque) == ("=A1+S01", "pour le montage")
+    dfo.modifier_fourniture(session, f, structure="", remarque="")
+    assert (f.structure, f.remarque) == ("", "")
+    with pytest.raises(ErreurDepot, match="remarque trop longue"):
+        dfo.modifier_fourniture(session, f, remarque="x" * 2001)
+    # Un niveau supérieur d'un repère du projet est admis (`+S01` quand seul `+S01.R1` existe), comme pour les rôles.
+    from tableau.db.depot_projets import repere_structure
+
+    repere_structure(session, projet, "+", "S02.R1")
+    dfo.modifier_fourniture(session, f, structure="+S02")
+    assert f.structure == "+S02"
+
+
+def test_unicite_par_structure(session, projet):
+    entier = dfo.ajouter_fourniture(session, projet, PG, 2)
+    lieu = dfo.ajouter_fourniture(session, projet, PG, 3, "+S01")  # le même article, une fois par structure
+    complet = dfo.ajouter_fourniture(session, projet, PG, 4, "=A1+S01")  # `=A1+S01` et `+S01` : deux structures
+    assert [(x["article"], x["structure"], x["quantite"]) for x in dfo.lire_fournitures(session, projet)] == [
+        (PG, "", 2), (PG, "+S01", 3), (PG, "=A1+S01", 4)]
+    with pytest.raises(ErreurDepot, match="déjà une fourniture du projet entier"):
+        dfo.ajouter_fourniture(session, projet, PG, 1)
+    with pytest.raises(ErreurDepot, match=r"déjà une fourniture de la structure \+S01"):
+        dfo.ajouter_fourniture(session, projet, "PG-M20", 1, "+S01")
+    with pytest.raises(ErreurDepot, match=r"déjà une fourniture de la structure =A1\+S01"):
+        dfo.ajouter_fourniture(session, projet, PG, 1, "+S01=A1")
+    # Changer de structure ou d'article ne crée pas de doublon non plus.
+    with pytest.raises(ErreurDepot, match="déjà une fourniture du projet entier"):
+        dfo.modifier_fourniture(session, lieu, structure="")
+    autre = dfo.ajouter_fourniture(session, projet, KIT, 1, "+S01")
+    with pytest.raises(ErreurDepot, match=r"déjà une fourniture de la structure \+S01"):
+        dfo.modifier_fourniture(session, autre, article=PG)
+    assert (autre.article.cle, autre.structure) == (KIT, "+S01")
+    # Désignation : article et structure ; l'article seul ne suffit que s'il n'est fourniture qu'une fois.
+    with pytest.raises(ErreurDepot, match=r"plusieurs structures \(projet entier, \+S01, =A1\+S01\)"):
+        dfo.fourniture_par_article(session, projet, PG)
+    assert dfo.fourniture_par_article(session, projet, PG, "") is entier
+    assert dfo.fourniture_par_article(session, projet, "PG-M20", "+S01") is lieu
+    assert dfo.fourniture_par_article(session, projet, PG, "+S01=A1") is complet
+    assert dfo.fourniture_par_article(session, projet, KIT) is autre
+    with pytest.raises(ErreurDepot, match=r"aucune fourniture ne porte l'article acme:KIT-X10 \(projet entier\)"):
+        dfo.fourniture_par_article(session, projet, KIT, "")
+    with pytest.raises(ErreurDepot, match="illisible"):
+        dfo.fourniture_par_article(session, projet, PG, "S01")
+    # La base tient la règle elle-même (contrainte d'unicité sur projet, article, structure).
+    from sqlalchemy.exc import IntegrityError
+
+    from tableau.db.schemas import Fourniture
+
+    with pytest.raises(IntegrityError), session.begin_nested():
+        session.add(Fourniture(projet=projet, article=entier.article, quantite=1, structure="+S01"))
+        session.flush()
+
+
+def test_ajout_multiple_tout_ou_rien(session, projet):
+    # Structure et remarque communes, reprises par les articles qui ne donnent pas les leurs.
+    ajoutees = dfo.ajouter_fournitures(session, projet, [PG, {"article": KIT, "quantite": "2", "remarque": "kit"},
+                                                         {"article": CABLE, "quantite": "7,5", "structure": ""}], "+S01", "en vrac")
+    assert [(f.article.cle, f.quantite, f.structure, f.remarque) for f in ajoutees] == [
+        (PG, 1, "+S01", "en vrac"), (KIT, 2, "+S01", "kit"), (CABLE, 7.5, "", "en vrac")]
+    # Un refus au milieu (article déjà fourniture de la structure, structure inconnue) : la transaction défaite, rien n'entre.
+    for demandes, structure in (([RAIL, PG, GOULOTTE], "+S01"), ([RAIL, {"article": GOULOTTE, "structure": "+S99"}], None),
+                                ([RAIL, RAIL], None)):
+        with pytest.raises(ErreurDepot), session.begin_nested():
+            dfo.ajouter_fournitures(session, projet, demandes, structure)
+        session.expire_all()
+        assert [x["article"] for x in dfo.lire_fournitures(session, projet)] == [CABLE, KIT, PG]
+
+
+def test_structure_renommee_ou_supprimee(session, projet):
+    from tableau.db.depot_organiser import compter_usages_reperes, supprimer_repere_structure, usages_repere
+    from tableau.db.depot_projets import modifier_repere_structure, repere_structure
+
+    r = repere_structure(session, projet, "+", "S07")
+    f = dfo.ajouter_fourniture(session, projet, PG, 2, "=A1+S07")
+    g = dfo.ajouter_fourniture(session, projet, KIT, 1, "+S01")
+    # Le repère cité par une fourniture est utilisé : il ne se supprime pas.
+    assert usages_repere(session, r) == {"fourniture": 1} and compter_usages_reperes(session, projet)[r.id] == 1
+    with pytest.raises(ErreurDepot, match="fournitures 1"):
+        supprimer_repere_structure(session, projet, "+", "S07")
+    # Renommé, il est suivi (la fourniture le désigne par son texte) ; les autres fournitures ne bougent pas.
+    modifier_repere_structure(session, projet, "+", "S07", "S08")
+    assert (f.structure, g.structure) == ("=A1+S08", "+S01")
+    assert [l.structure for l in calculer(session, projet, structure="+S08").lignes] == ["=A1+S08"]
+    dfo.supprimer_fourniture(session, f)
+    supprimer_repere_structure(session, projet, "+", "S08")
+
+
+def test_nomenclature_par_structure(session, projet):
+    from tableau.db.depot_projets import repere_structure
+    from tableau.exports.contexte import contexte_nomenclature
+
+    repere_structure(session, projet, "+", "S01.R1")
+    repere_structure(session, projet, "+", "S010")
+    dfo.ajouter_fourniture(session, projet, PG, 12, "+S01", "à livrer en vrac")
+    dfo.ajouter_fourniture(session, projet, PG, 3)
+    dfo.ajouter_fourniture(session, projet, KIT, 1, "=A1+S01.R1")
+    dfo.ajouter_fourniture(session, projet, CABLE, 30, "+S010")
+    fournies = lambda **k: [(l.article, l.structure, l.quantite, l.remarque) for l in calculer(session, projet, **k).lignes  # noqa: E731
+                            if l.fourniture and l.rang == 1]
+    # Projet entier : toutes, chacune avec sa structure (colonne structure de la ligne) et sa remarque.
+    assert fournies() == [(CABLE, "+S010", 30, None), (KIT, "=A1+S01.R1", 1, None), (PG, "", 3, None), (PG, "+S01", 12, "à livrer en vrac")]
+    # Structure : celles qui y sont rattachées, niveaux inférieurs compris (`+S01.R1`, pas `+S010`), comme les appareils.
+    assert fournies(structure="+S01") == [(KIT, "=A1+S01.R1", 1, None), (PG, "+S01", 12, "à livrer en vrac")]
+    assert fournies(structure="+S01.R1") == [(KIT, "=A1+S01.R1", 1, None)]
+    assert fournies(structure="+S010") == [(CABLE, "+S010", 30, None)]
+    # `=A1+S01` : la fourniture rattachée à `+S01` seul ne dit pas son installation, elle n'en est pas.
+    assert fournies(structure="=A1+S01") == [(KIT, "=A1+S01.R1", 1, None)] == fournies(structure="=A1")
+    assert fournies(appareils=list(projet.appareils)) == []
+    n = calculer(session, projet, structure="+S01")
+    assert [l.repere for l in n.lignes if l.fourniture] and all(l.repere == "" for l in n.lignes if l.fourniture)
+    assert any(not l.fourniture for l in n.lignes)  # avec les appareils du lieu
+    # Regroupée : quantités additionnées, remarques réunies ; la ligne en dictionnaire (rapports) porte la remarque.
+    g = {l.article: l for l in calculer(session, projet, regrouper=True).lignes}
+    assert (g[PG].quantite, g[PG].remarque, g[PG].fourniture) == (15, "à livrer en vrac", True)
+    c = contexte_nomenclature(session, projet, structure="+S01")
+    assert [(l["article"], l["structure"], l["remarque"]) for l in c["lignes"] if l["fourniture"] and l["premiere"]] == [
+        (KIT, "=A1+S01.R1", None), (PG, "+S01", "à livrer en vrac")]
+    # Positions : deux fournitures du même article dans deux structures sont deux positions.
+    tout = contexte_nomenclature(session, projet)
+    sans = len({l["repere"] for l in tout["lignes"] if not l["fourniture"]})
+    assert tout["totaux"]["positions"] == sans + 4 and tout["totaux"]["articles"][PG] == 15
+    # Numérotation enregistrée, un numéro par position : chaque fourniture a sa clé (structure et article).
+    from tableau.db.nomenclature import ReglagePositions
+
+    r = numeroter_positions(session, projet, ReglagePositions(identiques=False), "tout")
+    assert {p["cle"] for p in r.positions if p["article"] == PG} == {f"|{PG}", f"+S01|{PG}"}
+
+
+# --- unité : mètres pour le câble, le rail, la goulotte et la barre ------------------------------------------------------
+
+
+def test_rail_goulotte_barre_au_metre(session, projet):
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_bibliotheque import article_par_cle
+
+    profil = profil_par_code(session, "demo")
+    unite = lambda cle: dfo.unite_fourniture(article_par_cle(session, profil, cle))  # noqa: E731
+    assert [unite(c) for c in (RAIL, GOULOTTE, BARRE, CABLE, "acme:TS35-7.5-KIT")] == ["m"] * 5
+    # Les autres articles mécaniques (plaque, presse-étoupe, support de barres) et le reste : à la pièce.
+    assert [unite(c) for c in (PG, KIT, "acme:MP-600x800", "acme:SV-TR-60-3P", "volta:RL-24-1W")] == [None] * 5
+    assert dfo.CATEGORIES_AU_METRE == ("mecanique/rail", "mecanique/goulotte", "mecanique/barre")
+    a = article_par_cle(session, profil, PG)
+    a.categorie = "mecanique/rail/din35"  # une sous-catégorie en est ; un nom qui commence pareil, non
+    assert dfo.unite_fourniture(a) == "m"
+    a.categorie = "mecanique/railing"
+    assert dfo.unite_fourniture(a) is None
+    session.expire(a)
+    # Quantité décimale, en mètres dans la liste, la nomenclature et le navigateur.
+    dfo.ajouter_fourniture(session, projet, RAIL, "2,5")
+    dfo.ajouter_fourniture(session, projet, GOULOTTE, 4, "+S01")
+    dfo.ajouter_fourniture(session, projet, BARRE, 0.6)
+    dfo.ajouter_fourniture(session, projet, PG, 2)
+    assert _fournitures(session, projet) == [(BARRE, 0.6, "m"), (GOULOTTE, 4, "m"), (PG, 2, None), (RAIL, 2.5, "m")]
+    lignes = [(l.article, l.quantite, l.unite) for l in calculer(session, projet).lignes if l.fourniture]
+    assert lignes == [(BARRE, 0.6, "m"), (GOULOTTE, 4, "m"), (PG, 2, None), (RAIL, 2.5, "m")]
+    g = {l.article: l for l in calculer(session, projet, regrouper=True).lignes}
+    assert (g[RAIL].quantite, g[RAIL].unite, g[RAIL].montant) == (2.5, "m", 16.0)
+    d = dfo.lire_navigateur(session, projet)
+    assert {a["article"]: a["quantites"] for a in d["articles"] if a["article"] in (RAIL, GOULOTTE, BARRE, PG)} == {
+        RAIL: {"m": 2.5}, GOULOTTE: {"m": 4}, BARRE: {"m": 0.6}, PG: {"": 2}}
+    # Le rail livré avec ses butées : le rail en mètres, ses accessoires à la pièce (quantité de la liste × quantité saisie).
+    dfo.ajouter_fourniture(session, projet, "acme:TS35-7.5-KIT", 2)
+    kit = [(l.type, l.quantite, l.unite) for l in calculer(session, projet).lignes if l.fourniture and l.nb_lignes_position > 1]
+    assert kit == [("article", 2, "m"), ("accessoire", 4, None)]
+
+
 # --- contrôles -------------------------------------------------------------------------------------------------------
 
 
@@ -226,6 +419,92 @@ def test_xml_article_absent_ou_quantite_illisible(session, projet):
         importer_xml(session, xml.replace(b'quantite="12"', b'quantite="douze"'), "COPIE2")
 
 
+def test_xml_structure_et_remarque(session, projet):
+    from tableau.db.depot import profil_par_code
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.depot_xml import fusionner_xml, importer_xml
+    from tableau.db.instantane import comparer, instantane
+    from tableau.exports.xml_projet import exporter_xml
+
+    dfo.ajouter_fourniture(session, projet, PG, 12, "+S01", "à livrer en vrac")
+    dfo.ajouter_fourniture(session, projet, PG, 3)
+    dfo.ajouter_fourniture(session, projet, RAIL, 2.5, "=A1+S01")
+    xml = exporter_xml(session, projet)
+    # Structure et remarque : des attributs, absents quand ils sont vides (un fichier d'avant se relit tel quel).
+    assert b'<fourniture article="acme:PG-M20" quantite="3" />' in xml
+    assert '<fourniture article="acme:PG-M20" quantite="12" structure="+S01" remarque="à livrer en vrac" />'.encode() in xml
+    assert b'<fourniture article="acme:TS35-7.5" quantite="2.5" structure="=A1+S01" />' in xml
+    r = importer_xml(session, xml, "COPIE")
+    copie = projet_par_code(session, profil_par_code(session, "demo"), "COPIE")
+    decrit = lambda p: [(x["article"], x["quantite"], x["unite"], x["structure"], x["remarque"])  # noqa: E731
+                        for x in dfo.lire_fournitures(session, p)]
+    assert r["comptes"]["fourniture"] == 3 and decrit(copie) == decrit(projet) == [
+        (PG, 3, None, "", ""), (PG, 12, None, "+S01", "à livrer en vrac"), (RAIL, 2.5, "m", "=A1+S01", "")]
+    assert exporter_xml(session, copie).replace(b'code="COPIE"', b'code="P1"', 1) == xml
+    # Instantané : la clé porte la structure, la remarque n'y figure que renseignée.
+    avant = instantane(session, projet)
+    assert avant["fournitures"] == {PG: {"quantite": 3}, f"{PG} +S01": {"quantite": 12, "remarque": "à livrer en vrac"},
+                                    f"{RAIL} =A1+S01": {"quantite": 2.5}} == instantane(session, copie)["fournitures"]
+    dfo.modifier_fourniture(session, dfo.fourniture_par_article(session, projet, PG, "+S01"), remarque="sur palette")
+    assert comparer(avant, instantane(session, projet))["modifies"] == [
+        {"objet": f"fourniture {PG} +S01", "champs": {"remarque": ["à livrer en vrac", "sur palette"]}}]
+    # Fusion : la fourniture de même article et de même structure reste, celle d'une autre structure entre.
+    dfo.supprimer_fourniture(session, dfo.fourniture_par_article(session, projet, PG, ""))
+    r = fusionner_xml(session, projet, xml)
+    assert r["comptes"].get("fourniture") == 1 and decrit(projet) == [
+        (PG, 3, None, "", ""), (PG, 12, None, "+S01", "sur palette"), (RAIL, 2.5, "m", "=A1+S01", "")]
+    # Structure mal formée dans le fichier : refus ; l'ordre des aspects est rétabli à la lecture.
+    with pytest.raises(ErreurDepot, match="illisible"):
+        importer_xml(session, xml.replace(b'structure="+S01"', b'structure="S01"'), "COPIE2")
+    importer_xml(session, xml.replace(b'structure="=A1+S01"', b'structure="+S01=A1"'), "COPIE3")
+    copie3 = projet_par_code(session, profil_par_code(session, "demo"), "COPIE3")
+    assert [x[3] for x in decrit(copie3)] == ["", "+S01", "=A1+S01"]
+
+
+def test_migration_0086(tmp_path):
+    """Révision 0086 : structure et remarque vides pour les fournitures existantes, unicité par structure ; la descente
+    ne garde qu'une fourniture par article (celle du projet entier) et rend l'unicité d'avant."""
+    from alembic import command
+    from sqlalchemy import inspect, text
+
+    from tableau.db.base import creer_moteur, fabrique_sessions, ouvrir_session
+    from tableau.db.migrer import config_alembic
+
+    from .conftest import migrer_modele
+
+    url = f"sqlite:///{tmp_path / 'migration.db'}"  # SQLite seul : descente et remontée sur une base à part
+    migrer_modele(url)
+    with ouvrir_session(fabrique_sessions(creer_moteur(url)), "test") as se:
+        p = projet_demo(se)
+        dfo.ajouter_fourniture(se, p, PG, 12, "+S01", "à livrer en vrac")
+        dfo.ajouter_fourniture(se, p, PG, 3)
+        dfo.ajouter_fourniture(se, p, KIT, 2, "=A1+S01")
+        se.commit()
+
+    def lire(colonnes):
+        moteur = creer_moteur(url)
+        with moteur.begin() as cx:
+            lu = sorted(tuple(r) for r in cx.execute(text(
+                f"SELECT a.reference, {colonnes} FROM fourniture f JOIN article a ON a.id = f.article_id")))
+            uniques = sorted((u["name"], tuple(u["column_names"])) for u in inspect(cx).get_unique_constraints("fourniture"))
+        moteur.dispose()
+        return lu, uniques
+
+    command.downgrade(config_alembic(url), "0085")
+    assert lire("f.quantite") == ([("KIT-X10", 2.0), ("PG-M20", 3.0)], [("uq_fourniture_article", ("projet_id", "article_id"))])
+    command.upgrade(config_alembic(url), "0086")
+    assert lire("f.quantite, f.structure, f.remarque") == (
+        [("KIT-X10", 2.0, "", ""), ("PG-M20", 3.0, "", "")],
+        [("uq_fourniture_article_structure", ("projet_id", "article_id", "structure"))])
+    with ouvrir_session(fabrique_sessions(creer_moteur(url)), "test") as se:
+        from tableau.db.depot import profil_par_code
+        from tableau.db.depot_projets import projet_par_code
+
+        p = projet_par_code(se, profil_par_code(se, "demo"), "P1")
+        dfo.ajouter_fourniture(se, p, PG, 1, "+S01")
+        assert [(x["article"], x["structure"]) for x in dfo.lire_fournitures(se, p)] == [(KIT, ""), (PG, ""), (PG, "+S01")]
+
+
 # --- navigateur de nomenclature --------------------------------------------------------------------------------------
 
 
@@ -262,6 +541,21 @@ def test_navigateur(session, projet):
     assert {a["article"]: a for a in dfo.lire_navigateur(session, projet)["articles"]}[PG]["quantites"] == {"": 15}
     with pytest.raises(ErreurDepot, match="quantité positive"):
         dfo.regler_quantite_article(session, af, 0)
+
+
+def test_navigateur_structure_et_remarque(session, projet):
+    lieu = dfo.ajouter_fourniture(session, projet, PG, 12, "+S01", "à livrer en vrac")
+    entier = dfo.ajouter_fourniture(session, projet, PG, 3)
+    d = dfo.lire_navigateur(session, projet)
+    lignes = {l["cle"]: l for l in d["lignes"]}
+    # Vue liste : la colonne structure et la remarque de chaque fourniture, son identifiant (article et structure).
+    fournies = [(l["repere"], l["structure"], l["remarque"], l["genre"], l["id"], l["quantite"]) for l in d["lignes"] if l["fourniture"]]
+    assert fournies == [("", "", None, "fourniture", str(entier.id), 3), ("", "+S01", "à livrer en vrac", "fourniture", str(lieu.id), 12)]
+    assert all(l["remarque"] is None and l["structure"] == "=A1+S01" for l in d["lignes"] if not l["fourniture"])
+    # Vue arbre : un nœud pour l'article, ses deux emplois (les mêmes lignes), la quantité totale.
+    a = next(a for a in d["articles"] if a["article"] == PG)
+    assert a["quantites"] == {"": 15}
+    assert [(lignes[c]["structure"], lignes[c]["remarque"]) for c in a["emplois"]] == [("", None), ("+S01", "à livrer en vrac")]
 
 
 def test_navigateur_cable_en_metres(session, projet):
@@ -324,6 +618,41 @@ def test_api_et_annulation(fabrique, url_base):
     assert PG not in [a for a, _ in lire()] and c.delete(f"/fournitures/{pg}").status_code == 404
     assert c.post(f"/projets/{projet}/annuler").status_code == 200
     assert [x["id"] for x in c.get(f"/projets/{projet}/fournitures").json() if x["article"] == PG] == [pg]
+    # Structure et remarque : à l'ajout, à la modification ; le même article une fois par structure.
+    r = c.post(f"/projets/{projet}/fournitures", json={"article": PG, "quantite": 4, "structure": "+S01=A1", "remarque": "en vrac"})
+    assert r.status_code == 200 and [(x["article"], x["structure"], x["remarque"], x["quantite"]) for x in r.json()] == [
+        (PG, "=A1+S01", "en vrac", 4)]
+    pg_lieu = r.json()[0]["id"]
+    for corps in ({"article": PG, "structure": "=A1+S01"}, {"article": KIT, "structure": "S01"}, {"article": KIT, "structure": "+S99"},
+                  {"article": KIT, "structure": "&EFS"}, {"article": KIT, "remarque": "x" * 2001}):
+        assert c.post(f"/projets/{projet}/fournitures", json=corps).status_code == 422, corps
+    assert "=A1+S01" in c.post(f"/projets/{projet}/fournitures", json={"article": PG, "structure": "=A1+S01"}).json()["detail"]
+    assert c.patch(f"/fournitures/{pg_lieu}", json={"structure": ""}).status_code == 422  # déjà fourniture du projet entier
+    r = c.patch(f"/fournitures/{pg_lieu}", json={"structure": "+S01", "remarque": "sur palette"})
+    assert r.status_code == 200 and (r.json()["structure"], r.json()["remarque"], r.json()["quantite"]) == ("+S01", "sur palette", 4)
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200
+    lu = {x["id"]: x for x in c.get(f"/projets/{projet}/fournitures").json()}
+    assert (lu[pg_lieu]["structure"], lu[pg_lieu]["remarque"]) == ("=A1+S01", "en vrac")
+    # Plusieurs articles d'un coup (le dialogue de l'éditeur) : structure commune, quantité et remarque par article, tout
+    # ou rien, une seule entrée dans la pile d'annulation.
+    avant = [(x["article"], x["structure"]) for x in c.get(f"/projets/{projet}/fournitures").json()]
+    lot = {"structure": "+S01", "articles": [{"article": RAIL, "quantite": "2,5", "remarque": "à couper"},
+                                             {"article": GOULOTTE, "quantite": 4, "remarque": ""},
+                                             {"article": "volta:PK-3P-12", "quantite": 1}]}
+    refuse = {**lot, "articles": [*lot["articles"], {"article": PG, "quantite": 1, "structure": "=A1+S01"}]}
+    assert c.post(f"/projets/{projet}/fournitures", json=refuse).status_code == 422
+    assert [(x["article"], x["structure"]) for x in c.get(f"/projets/{projet}/fournitures").json()] == avant
+    r = c.post(f"/projets/{projet}/fournitures", json=lot)
+    assert r.status_code == 200 and [(x["article"], x["quantite"], x["unite"], x["structure"], x["remarque"]) for x in r.json()] == [
+        (RAIL, 2.5, "m", "+S01", "à couper"), (GOULOTTE, 4, "m", "+S01", ""), ("volta:PK-3P-12", 1, None, "+S01", "")]
+    assert len(c.get(f"/projets/{projet}/fournitures").json()) == len(avant) + 3
+    n = c.get("/profils/demo/projets/P1/nomenclature", params={"structure": "+S01"}).json()
+    assert [(l["article"], l["structure"], l["unite"], l["remarque"]) for l in n["lignes"] if l["fourniture"]] == [
+        (GOULOTTE, "+S01", "m", None), (PG, "=A1+S01", None, "en vrac"), (RAIL, "+S01", "m", "à couper"),
+        ("volta:PK-3P-12", "+S01", None, None)]
+    assert c.post(f"/projets/{projet}/annuler").status_code == 200  # une annulation retire les trois
+    assert [(x["article"], x["structure"]) for x in c.get(f"/projets/{projet}/fournitures").json()] == avant
+    assert c.delete(f"/fournitures/{pg_lieu}").json() == {"supprime": True}
     # Navigateur de nomenclature : lignes, arbre par article, quantité d'un article d'appareil.
     d = c.get(f"/projets/{projet}/navigateur_nomenclature").json()
     assert set(d) == {"lignes", "articles", "sans_article", "constats"}
@@ -386,6 +715,39 @@ def test_cli(fabrique, url_base, capsys):
     assert sortie.count("(fourniture)") == 3 and PG in sortie
     assert main([*base, "nomenclature", "demo", "P1", "--structure", "+S01"]) == 0
     assert "(fourniture)" not in capsys.readouterr().out
+    # Structure de rattachement et remarque ; rail au mètre ; le même article dans deux structures se désigne par `--dans`.
+    assert main([*base, "fourniture", "ajouter", "demo", "P1", PG, "TS35-7.5", "--quantite", "2,5", "--structure", "+S01",
+                 "--remarque", "à livrer en vrac"]) == 0
+    sortie = capsys.readouterr().out
+    assert f"{PG}  × 2,5  +S01  " in sortie and "acme:TS35-7.5  × 2,5 m  +S01  " in sortie and sortie.count("(à livrer en vrac)") == 2
+    assert main([*base, "fourniture", "ajouter", "demo", "P1", PG, "--structure", "+S01"]) == 1
+    assert "déjà une fourniture de la structure +S01" in capsys.readouterr().err
+    assert main([*base, "fourniture", "ajouter", "demo", "P1", "volta:PK-3P-12", "--structure", "S01"]) == 1
+    assert main([*base, "fourniture", "ajouter", "demo", "P1", "volta:PK-3P-12", "--structure", "+S99"]) == 1
+    assert "n'existe pas" in capsys.readouterr().err
+    assert main([*base, "fourniture", "modifier", "demo", "P1", PG, "--quantite", "9"]) == 1
+    assert "plusieurs structures (projet entier, +S01)" in capsys.readouterr().err
+    assert main([*base, "fourniture", "modifier", "demo", "P1", PG, "--dans", "+S01", "--quantite", "9", "--remarque", ""]) == 0
+    sortie = capsys.readouterr().out
+    assert f"{PG}  × 9  +S01  " in sortie and "vrac" not in sortie
+    assert main([*base, "fourniture", "modifier", "demo", "P1", PG, "--dans", "", "--remarque", "pour la porte"]) == 0
+    assert f"{PG}  × 20  " in (sortie := capsys.readouterr().out) and "(pour la porte)" in sortie and "+S01" not in sortie
+    assert main([*base, "fourniture", "modifier", "demo", "P1", "TS35-7.5", "--structure", ""]) == 0
+    assert "+S01" not in capsys.readouterr().out
+    assert main([*base, "fourniture", "lister", "demo", "P1"]) == 0
+    sortie = capsys.readouterr().out
+    assert sortie.count(PG) == 2 and sortie.count("+S01") == 1
+    # La nomenclature de la structure compte ses fournitures, avec leur structure ; celle du projet les compte toutes.
+    assert main([*base, "nomenclature", "demo", "P1", "--structure", "+S01"]) == 0
+    sortie = capsys.readouterr().out
+    assert sortie.count("(fourniture)") == 1 and "+S01 (fourniture)" in sortie
+    assert main([*base, "nomenclature", "demo", "P1"]) == 0
+    sortie = capsys.readouterr().out
+    assert sortie.count("(fourniture)") == 5 and "(pour la porte)" in sortie and "2,5 m" in sortie
+    assert main([*base, "fourniture", "supprimer", "demo", "P1", PG, "--dans", "+S01"]) == 0
+    assert f"fourniture {PG} +S01 retirée" in capsys.readouterr().out
+    assert main([*base, "fourniture", "supprimer", "demo", "P1", "TS35-7.5"]) == 0
+    capsys.readouterr()
     # Annulable comme toute commande d'écriture.
     assert main([*base, "fourniture", "supprimer", "demo", "P1", PG]) == 0
     assert f"fourniture {PG} retirée" in capsys.readouterr().out
@@ -405,6 +767,30 @@ def test_aide_cli_traduite(capsys):
         with pytest.raises(SystemExit):
             main(["--langue", langue, "fourniture", "--help"])
         assert mot in capsys.readouterr().out
+    for langue, mots in (("fr", ("structure de rattachement", "remarque libre")), ("de", ("gesamte Projekt", "freie Bemerkung")),
+                         ("en", ("whole project", "free remark"))):
+        with pytest.raises(SystemExit):
+            main(["--langue", langue, "fourniture", "ajouter", "--help"])
+        sortie = " ".join(capsys.readouterr().out.split())
+        assert all(m in sortie for m in mots) and "--structure" in sortie and "--remarque" in sortie
+        with pytest.raises(SystemExit):
+            main(["--langue", langue, "fourniture", "modifier", "--help"])
+        assert "--dans" in capsys.readouterr().out
+
+
+def test_textes_en_trois_langues():
+    from tableau.constats import catalogue
+
+    cles = ("refus.fournitures.existe", "refus.fournitures.existe_structure", "refus.fournitures.inconnue_structure",
+            "refus.fournitures.ambigue", "refus.fournitures.structure_inconnue", "refus.fournitures.remarque",
+            "fournitures.projet_entier", "organiser.usage.fourniture")
+    for langue in ("fr", "de", "en"):
+        assert all(catalogue(langue).get(c) for c in cles), langue
+    # Le refus se traduit avec ce qu'il nomme (« projet entier »).
+    from tableau.constats import msg
+
+    refus = msg("refus.fournitures.inconnue_structure", article=PG, structure=dfo.ou_fourniture(""))
+    assert "gesamtes Projekt" in refus.texte("de") and "whole project" in refus.texte("en")
 
 
 # --- éditeur ---------------------------------------------------------------------------------------------------------
@@ -422,14 +808,47 @@ def test_editeur_navigateur_de_nomenclature():
     assert '"nav_appareils", "nav_implantation", "nav_nomenclature"' in js
     assert '{ details: "#nav-nomenclature", charger: () => afficherNomenclature() }' in js
     menu = re.search(r"ligne_nomenclature: \(\) => \[(.*?)\],\n", js, flags=re.S).group(1)
-    assert re.findall(r'"([^"]+)"', menu) == ["nomenclature_quantite", "nomenclature_article", "|", "nomenclature_aller",
-                                              "fourniture_ajouter", "|", "fourniture_supprimer"]
+    assert re.findall(r'"([^"]+)"', menu) == ["nomenclature_quantite", "nomenclature_article", "fourniture_proprietes", "|",
+                                              "nomenclature_aller", "fourniture_ajouter", "|", "fourniture_supprimer"]
     for chemin in ("/navigateur_nomenclature`", "/fournitures`", "`/fournitures/${l.id}`", "`/articles_fonction/${l.id}`"):
         assert chemin in js, chemin
     cles = ("navigateur_nomenclature", "nm_fourniture", "nm_sans_article", "a_nomenclature_quantite", "a_nomenclature_article",
             "a_nomenclature_aller", "a_fourniture_ajouter", "a_fourniture_supprimer", "r_nomenclature_calculee",
-            "confirmer_supprimer_fourniture", "fourniture_ajoutee", "fourniture_supprimee")
+            "confirmer_supprimer_fourniture", "fourniture_ajoutee", "fourniture_supprimee", "a_fourniture_proprietes",
+            "fourniture_proprietes_titre", "fournitures_ajoutees", "nm_articles", "fourniture_structure_aide")
     for cle in cles:
         assert len(re.findall(rf"\b{cle}: \"", js)) == 3, cle
     assert 'navigateur_nomenclature: "Stücklisten-Navigator"' in js and 'nm_fourniture: "Projektartikel"' in js
-    assert 'a_fourniture_ajouter: "Add project part…"' in js
+    assert 'a_fourniture_ajouter: "Add project parts…"' in js
+
+
+def test_editeur_ajout_de_plusieurs_fournitures():
+    """« Ajouter des fournitures… » : un champ de saisie à lignes (article avec recherche, quantité, remarque), la
+    structure commune, un seul appel à l'API (donc une seule entrée d'annulation), le refus gardé dans la fenêtre ;
+    « Structure et remarque… » sur une fourniture."""
+    import re
+
+    js = (EDITEUR / "editeur.js").read_text(encoding="utf-8")
+    css = (EDITEUR / "editeur.css").read_text(encoding="utf-8")
+    ajout = re.search(r"async function ajouterFourniture\(\) \{(.*?)\n\}\n", js, flags=re.S).group(1)
+    assert '{ nom: "articles", libelle: t("nm_articles"), type: "articles", requis: true }' in ajout
+    assert "champStructureFourniture()" in ajout and "envoyer: async (x) =>" in ajout
+    # Un seul appel, par `api` (qui pose X-Tableau-Annulable sur toute écriture) : la liste entière, tout ou rien.
+    assert len(re.findall(r"\bapi\(", ajout)) == 1 and "ecrire(" not in ajout
+    assert "body: { articles: x.articles.map(" in ajout and "structure: x.structure" in ajout
+    assert 'entetes: { "X-Tableau-Annulable": operation.cle || "1"' in js
+    # Le champ « articles » de `saisir` : lignes avec la recherche d'articles, une ligne vide toujours en dernier.
+    champ = re.search(r"function champArticles\(c\) \{(.*?)\n\}\n", js, flags=re.S).group(1)
+    assert "rechercherArticles(article.value.trim(), garnir)" in champ and "ligne === g.lastElementChild) ajouter()" in champ
+    assert 'c.type === "articles" ? lignesArticles(entrees[c.nom])' in js
+    for classe in (".articles-lignes", ".articles-ligne input.article", ".articles-ligne input.quantite", ".articles-ligne input.remarque"):
+        assert classe in css, classe
+    # Action du registre pour la structure et la remarque d'une fourniture, visible sur une fourniture seulement.
+    assert re.search(r'fourniture_proprietes: ctx\("a_fourniture_proprietes", \{ ecriture: true, visible: \(o\) => '
+                     r'o\?\.ligne\?\.genre === "fourniture"', js)
+    modif = re.search(r"async function modifierFourniture\(l\) \{(.*?)\n\}\n", js, flags=re.S).group(1)
+    assert "corps.structure = v.structure" in modif and "corps.remarque = v.remarque" in modif and '"PATCH", corps' in modif
+    # Les deux vues montrent la structure et la remarque d'une fourniture.
+    assert "const quoiNomenclature = (l) => l.repere || [l.fourniture ? l.structure : \"\", t(\"nm_fourniture\")]" in js
+    assert 'colonne("remarque", t("col_remarque"), (l) => l.remarque, { defaut: false })' in js
+    assert '${l.remarque ? `  — ${l.remarque}` : ""}' in js

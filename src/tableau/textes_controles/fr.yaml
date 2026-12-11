@@ -2912,6 +2912,7 @@ organiser.usage.routage_lieu: 'routage'
 organiser.usage.trace_routage: 'tracés'
 organiser.usage.role: 'rôles'
 organiser.usage.cadre_structure: 'cadres de structure'
+organiser.usage.fourniture: 'fournitures'
 cli.projet.renomme: 'projet {ancien} renommé {code}'
 cli.projet.supprimer.bilan: 'projet {code} « {titre} » : {pages} page(s), {appareils} appareil(s), {revisions} révision(s), {objets} objet(s) en tout'
 cli.projet.supprimer.confirmer: 'suppression définitive : relancer avec --confirmer {code}'
@@ -3450,22 +3451,34 @@ aide.barre-phase.supprimer.-nom: "désignation de la barre de phase (BP1)"
 # articles du projet sans appareil (fournitures) et navigateur de nomenclature
 refus.fournitures.article: "fourniture : article attendu (fabricant:reference)"
 refus.fournitures.quantite: "fourniture : quantité positive attendue, reçu {valeur}"
-refus.fournitures.existe: "l'article {article} est déjà une fourniture du projet : changez sa quantité"
+refus.fournitures.existe: "l'article {article} est déjà une fourniture du projet entier : changez sa quantité"
+refus.fournitures.existe_structure: "l'article {article} est déjà une fourniture de la structure {structure} : changez sa quantité"
+refus.fournitures.inconnue_structure: "aucune fourniture ne porte l'article {article} ({structure})"
+refus.fournitures.ambigue: "l'article {article} est fourniture de plusieurs structures ({liste}) : précisez la structure"
+refus.fournitures.structure_inconnue: "fourniture : la structure {structure} n'existe pas dans le projet"
+refus.fournitures.remarque: "fourniture : remarque trop longue ({n} caractères au plus)"
+fournitures.projet_entier: "projet entier"
 refus.fournitures.inconnue: "aucune fourniture du projet ne porte l'article {article}"
 fourniture.article_abandonne: "fourniture {article} : article abandonné (plus livré), en choisir un autre"
 fourniture.article_abandonne.remplacant: "fourniture {article} : article abandonné, remplacement {remplacant}"
-cli.fourniture.ligne: "{article}  × {quantite}{unite}  {designation}"
+cli.fourniture.ligne: "{article}  × {quantite}{unite}{structure}  {designation}{remarque}"
 cli.fourniture.aucune: "aucune fourniture"
 cli.fourniture.supprimee: "fourniture {article} retirée du projet"
 cli.nomenclature.fourniture: "(fourniture)"
 aide.fourniture: "articles du projet sans appareil (fournitures : vis, étiquettes, petit matériel), comptés dans la nomenclature"
 aide.fourniture.ajouter: "ajouter au projet un ou plusieurs articles sans appareil"
 aide.fourniture.ajouter.-articles: "article (fabricant:reference, ou la référence seule si elle est unique)"
-aide.fourniture.ajouter.-quantite: "quantité de chaque article (défaut : 1 ; en mètres pour un câble)"
-aide.fourniture.lister: "fournitures du projet : article, quantité, désignation"
-aide.fourniture.modifier: "quantité d'une fourniture, ou échange de son article (la quantité reste)"
+aide.fourniture.ajouter.-quantite: "quantité de chaque article (défaut : 1 ; en mètres pour un câble, un rail, une goulotte, une barre)"
+aide.fourniture.ajouter.-structure: "structure de rattachement (+S01, =A1+S01) ; sans elle : le projet entier"
+aide.fourniture.ajouter.-remarque: "remarque libre (« à livrer en vrac »)"
+aide.fourniture.lister: "fournitures du projet : article, quantité, structure, désignation, remarque"
+aide.fourniture.modifier: "quantité, structure ou remarque d'une fourniture, ou échange de son article (la quantité reste)"
+aide.fourniture.modifier.-dans: "structure de la fourniture désignée, si l'article est fourniture de plusieurs structures (+S01 ; \"\" : celle du projet entier)"
+aide.fourniture.modifier.-structure: "nouvelle structure de rattachement (\"\" : le projet entier)"
+aide.fourniture.modifier.-remarque: "nouvelle remarque (\"\" : effacée)"
 aide.fourniture.modifier.-article: "article de la fourniture"
 aide.fourniture.modifier.-quantite: "nouvelle quantité"
 aide.fourniture.modifier.-nouvel_article: "article qui remplace celui de la fourniture"
 aide.fourniture.supprimer: "retirer une fourniture du projet"
 aide.fourniture.supprimer.-article: "article de la fourniture"
+aide.fourniture.supprimer.-dans: "structure de la fourniture désignée, si l'article est fourniture de plusieurs structures (+S01 ; \"\" : celle du projet entier)"

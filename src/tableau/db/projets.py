@@ -170,8 +170,13 @@ def texte_structure(objet) -> str:
 def dans_structure(objet, filtre: dict[str, str]) -> bool:
     """Vrai si, pour chaque aspect du filtre (`lire_structure`), le repère de l'objet a le même code
     ou un niveau inférieur (`+S01` garde `+S01` et `+S01.R1`, pas `+S010`)."""
-    s = structure_de(objet)
-    return all((r := s.get(a)) is not None and (r.code == code or r.code.startswith(code + "."))
+    return codes_dans_structure({a: r.code for a, r in structure_de(objet).items()}, filtre)
+
+
+def codes_dans_structure(codes: dict[str, str], filtre: dict[str, str]) -> bool:
+    """La règle de `dans_structure` pour une structure donnée par ses codes (aspect → code, `lire_structure`) : celle
+    d'un objet qui désigne sa structure par son texte (fourniture)."""
+    return all((c := codes.get(a)) is not None and (c == code or c.startswith(code + "."))
                for a, code in filtre.items())
 
 

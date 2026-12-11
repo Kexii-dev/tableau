@@ -89,7 +89,7 @@ def contexte_nomenclature(session: Session, projet: Projet, structure: str | Non
         **_commun(projet, structure, revision, options),
         "revisions": [_revision(r, libelles) for r in revisions],
         "lignes": [l.en_dict() for l in n.lignes],
-        "totaux": {"lignes": len(n.lignes), "positions": len({(l.repere, l.article if l.fourniture else None) for l in n.lignes if l.rang == 1}),
+        "totaux": {"lignes": len(n.lignes), "positions": len({(l.repere, (l.article, l.structure) if l.fourniture else None) for l in n.lignes if l.rang == 1}),
                    "articles": n.totaux(), "montant": round(sum(l.montant or 0 for l in n.lignes), 2)},
         "constats": [{"gravite": c.gravite.value, "regle": c.regle, "message": c.message, "objet": c.objet} for c in n.constats],
     }

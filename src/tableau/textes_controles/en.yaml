@@ -2911,6 +2911,7 @@ organiser.usage.routage_lieu: 'routing'
 organiser.usage.trace_routage: 'routing paths'
 organiser.usage.role: 'roles'
 organiser.usage.cadre_structure: 'structure boxes'
+organiser.usage.fourniture: 'project parts'
 cli.projet.renomme: 'project {ancien} renamed {code}'
 cli.projet.supprimer.bilan: 'project {code} "{titre}": {pages} page(s), {appareils} device(s), {revisions} revision(s), {objets} object(s) in all'
 cli.projet.supprimer.confirmer: 'permanent deletion: run again with --confirmer {code}'
@@ -3449,22 +3450,34 @@ aide.barre-phase.supprimer.-nom: "designation of the phase busbar (BP1)"
 # articles du projet sans appareil (fournitures) et navigateur de nomenclature
 refus.fournitures.article: "project part: part expected (fabricant:reference)"
 refus.fournitures.quantite: "project part: positive quantity expected, got {valeur}"
-refus.fournitures.existe: "part {article} is already a project part: change its quantity"
+refus.fournitures.existe: "part {article} is already a project part of the whole project: change its quantity"
+refus.fournitures.existe_structure: "part {article} is already a project part of structure {structure}: change its quantity"
+refus.fournitures.inconnue_structure: "no project part carries part {article} ({structure})"
+refus.fournitures.ambigue: "part {article} is a project part of several structures ({liste}): give the structure"
+refus.fournitures.structure_inconnue: "project part: structure {structure} does not exist in the project"
+refus.fournitures.remarque: "project part: remark too long ({n} characters at most)"
+fournitures.projet_entier: "whole project"
 refus.fournitures.inconnue: "no project part carries part {article}"
 fourniture.article_abandonne: "project part {article}: discontinued part (no longer supplied), choose another"
 fourniture.article_abandonne.remplacant: "project part {article}: discontinued part, replacement {remplacant}"
-cli.fourniture.ligne: "{article}  × {quantite}{unite}  {designation}"
+cli.fourniture.ligne: "{article}  × {quantite}{unite}{structure}  {designation}{remarque}"
 cli.fourniture.aucune: "no project part"
 cli.fourniture.supprimee: "project part {article} removed from the project"
 cli.nomenclature.fourniture: "(project part)"
 aide.fourniture: "project parts without a device (screws, labels, small material), counted in the bill of materials"
 aide.fourniture.ajouter: "add one or more parts without a device to the project"
 aide.fourniture.ajouter.-articles: "part (fabricant:reference, or the reference alone if it is unique)"
-aide.fourniture.ajouter.-quantite: "quantity of each part (default: 1; in metres for a cable)"
-aide.fourniture.lister: "project parts of the project: part, quantity, designation"
-aide.fourniture.modifier: "quantity of a project part, or exchange of its part (the quantity stays)"
+aide.fourniture.ajouter.-quantite: "quantity of each part (default: 1; in metres for a cable, a rail, a wire duct, a busbar)"
+aide.fourniture.ajouter.-structure: "structure the project part is assigned to (+S01, =A1+S01); without it: the whole project"
+aide.fourniture.ajouter.-remarque: "free remark (\"deliver loose\")"
+aide.fourniture.lister: "project parts of the project: part, quantity, structure, designation, remark"
+aide.fourniture.modifier: "quantity, structure or remark of a project part, or exchange of its part (the quantity stays)"
+aide.fourniture.modifier.-dans: "structure of the project part meant, if the part is a project part of several structures (+S01; \"\": the one of the whole project)"
+aide.fourniture.modifier.-structure: "new structure (\"\": the whole project)"
+aide.fourniture.modifier.-remarque: "new remark (\"\": cleared)"
 aide.fourniture.modifier.-article: "part of the project part"
 aide.fourniture.modifier.-quantite: "new quantity"
 aide.fourniture.modifier.-nouvel_article: "part that replaces the current one"
 aide.fourniture.supprimer: "remove a project part from the project"
 aide.fourniture.supprimer.-article: "part of the project part"
+aide.fourniture.supprimer.-dans: "structure of the project part meant, if the part is a project part of several structures (+S01; \"\": the one of the whole project)"

@@ -250,9 +250,9 @@ def passer_standard(session: Session, projet: Projet, numero: str | None = None,
 
 def usages_repere(session: Session, r: RepereStructure) -> dict[str, int]:
     """Ce qui cite le repère : objets qui le désignent (pages, appareils, routage…), rôles limités à lui, cadres de
-    structure qui le portent. Vide : le repère est inutilisé."""
+    structure qui le portent, fournitures qui lui sont rattachées. Vide : le repère est inutilisé."""
     from tableau.db.modeles import AffectationRole
-    from tableau.db.schemas import ObjetGraphique, Page
+    from tableau.db.schemas import Fourniture, ObjetGraphique, Page
 
     usages: dict[str, int] = {}
     table_repere = Base.metadata.tables["repere_structure"]
@@ -273,6 +273,10 @@ def usages_repere(session: Session, r: RepereStructure) -> dict[str, int]:
             select(ObjetGraphique).join(Page).where(Page.projet_id == r.projet_id, ObjetGraphique.type == "structure")))
         if cadres:
             usages["cadre_structure"] = cadres
+        fournitures = sum(_cite(s, r) for s in session.scalars(
+            select(Fourniture.structure).where(Fourniture.projet_id == r.projet_id, Fourniture.structure != "")))
+        if fournitures:
+            usages["fourniture"] = fournitures
     return usages
 
 
@@ -285,10 +289,10 @@ def reperes_utilises(session: Session, projet: Projet) -> set[uuid.UUID]:
 def compter_usages_reperes(session: Session, projet: Projet) -> dict[uuid.UUID, int]:
     """Nombre d'usages de chaque repère de structure du projet (« Verwendung prüfen » de la gestion des structures
     d'EPLAN, colonne « Verwendung ») : objets qui le désignent (pages, appareils, routage…), rôles limités à lui,
-    cadres de structure qui le portent ; 0 : inutilisé. Calculé à la demande en quelques requêtes groupées, rien
-    n'est stocké (comme EPLAN, qui ne garde pas ces valeurs)."""
+    cadres de structure qui le portent, fournitures qui lui sont rattachées ; 0 : inutilisé. Calculé à la demande en
+    quelques requêtes groupées, rien n'est stocké (comme EPLAN, qui ne garde pas ces valeurs)."""
     from tableau.db.modeles import AffectationRole
-    from tableau.db.schemas import ObjetGraphique, Page
+    from tableau.db.schemas import Fourniture, ObjetGraphique, Page
 
     reperes = {r.id: r for r in projet.structures}
     usages = dict.fromkeys(reperes, 0)
@@ -306,6 +310,8 @@ def compter_usages_reperes(session: Session, projet: Projet) -> dict[uuid.UUID, 
             AffectationRole.projet_id == projet.id, AffectationRole.structure.is_not(None)))]
         textes += [o.contenu for o in session.scalars(select(ObjetGraphique).join(Page).where(
             Page.projet_id == projet.id, ObjetGraphique.type == "structure"))]
+        textes += list(session.scalars(select(Fourniture.structure).where(Fourniture.projet_id == projet.id,
+                                                                           Fourniture.structure != "")))
     for texte in textes:
         for i, r in reperes.items():
             if _cite(texte, r):
@@ -347,6 +353,7 @@ USAGES_NOMMES = {
     "page": lambda: msg("organiser.usage.page"), "appareil": lambda: msg("organiser.usage.appareil"),
     "routage_lieu": lambda: msg("organiser.usage.routage_lieu"), "trace_routage": lambda: msg("organiser.usage.trace_routage"),
     "role": lambda: msg("organiser.usage.role"), "cadre_structure": lambda: msg("organiser.usage.cadre_structure"),
+    "fourniture": lambda: msg("organiser.usage.fourniture"),
 }
 """Ce qui utilise un repère, nommé dans le refus de sa suppression."""
 

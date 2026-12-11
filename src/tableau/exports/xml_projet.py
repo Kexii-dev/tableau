@@ -496,7 +496,8 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
     if fournitures:  # articles du projet sans appareil (« Projektartikel » d'EPLAN)
         ef = ET.SubElement(racine, "fournitures")
         for f in fournitures:
-            _sous(ef, "fourniture", article=f.article.cle, quantite=f.quantite)
+            _sous(ef, "fourniture", article=f.article.cle, quantite=f.quantite, structure=f.structure or None,
+                  remarque=f.remarque or None)
 
     from tableau.db.schemas import RoutageLieu
 

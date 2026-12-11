@@ -285,7 +285,9 @@ def instantane(session: Session, projet: Projet) -> dict[str, Any]:
     barres = _barres_phase(session, projet)
     from tableau.db.depot_fournitures import fournitures_du_projet
 
-    fournitures = {f.article.cle: {"quantite": f.quantite} for f in fournitures_du_projet(session, projet)}
+    # Clé : l'article, suivi de la structure de rattachement s'il y en a une (un article une fois par structure).
+    fournitures = {f"{f.article.cle} {f.structure}".rstrip(): {"quantite": f.quantite, **({"remarque": f.remarque} if f.remarque else {})}
+                   for f in fournitures_du_projet(session, projet)}
     return {
         **({"fournitures": fournitures} if fournitures else {}),  # absent sans fourniture : pas de faux écart
         "format": FORMAT,

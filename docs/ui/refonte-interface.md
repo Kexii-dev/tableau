@@ -158,8 +158,10 @@ Contenu par type (n'y mettre que des actions qui existent déjà dans l'éditeur
 - **Connexion dans le navigateur des connexions** : Propriétés de la connexion… (plusieurs lignes : toutes) · Aller au
   graphique · Aller à › (pages traversées) · Numéroter les liaisons. **Interruption dans son navigateur** : Aller au
   graphique · Renommer (toutes celles de ce nom)…. **Ligne du navigateur de nomenclature** (un emploi d'un article :
-  appareil, fourniture, ligne calculée) : Quantité… · Échanger l'article… · Aller à l'appareil · Ajouter une
-  fourniture… · Supprimer la fourniture… (une ligne calculée grise les deux premières, avec sa raison).
+  appareil, fourniture, ligne calculée) : Quantité… · Échanger l'article… · Structure et remarque… (fourniture
+  seulement) · Aller à l'appareil · Ajouter des fournitures… (dialogue `saisir` à lignes d'articles, champ
+  `type: "articles"` : un seul appel, une seule entrée d'annulation) · Supprimer la fourniture… (une ligne calculée
+  grise les deux premières, avec sa raison).
 - **Objet d'implantation** : Propriétés… · Voir dans le schéma · Accessoires proposés… · Vue 3D · Supprimer.
 - **Boîte noire / bord de macro** : reprendre les touches existantes (Entrée, E, O, S) comme entrées de menu.
 
