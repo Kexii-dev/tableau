@@ -91,28 +91,50 @@ uv run tableau --acteur DR positions demo DEMO --effacer      # revenir aux num�
 
 Comme les « Projektartikel » d'EPLAN, une **fourniture** est un article du profil ajouté au projet sans appartenir à
 un appareil : pièces à fournir avec la livraison, petit matériel d'installation (vis, étiquettes, presse-étoupes,
-câble acheté au mètre). Elle porte un article et une quantité ; elle n'a ni repère ni structure. Un même article
-n'est fourniture qu'une fois par projet : on en change la quantité.
+câble, rail ou goulotte achetés au mètre). Elle porte un article et une quantité, sans repère, et au besoin :
 
-- **Ajouter** : dans le navigateur de nomenclature, « Ajouter une fourniture » (ou clic droit ›
-  **Ajouter une fourniture…**) : l'article, choisi dans la bibliothèque du profil, et la quantité (en mètres pour un
-  article de câble) ;
+- une **structure** de rattachement, en général un lieu de montage (`+S01`, ou `=A1+S01`) : la fourniture est alors
+  comptée aussi dans la nomenclature de cette armoire. Sans structure, elle tient au projet entier. La structure doit
+  exister dans le projet (**Projet › Repères de structure…**) ; renommée, la fourniture la suit, et un repère qu'une
+  fourniture cite ne se supprime pas ;
+- une **remarque** libre (« à livrer en vrac »), reprise dans la nomenclature.
+
+Un même article n'est fourniture qu'**une fois par structure** (une fois pour le projet entier, une fois pour `+S01`,
+une fois pour `+S02`…) : pour en compter plus au même endroit, on change la quantité.
+
+Elle se compte **à la pièce**, ou **en mètres** (unité `m`, quantité décimale : `2,5`) quand son article est un câble
+non confectionné, un rail, une goulotte ou une barre de cuivre (catégories `mecanique/rail`, `mecanique/goulotte`,
+`mecanique/barre` de la bibliothèque) — les mêmes profilés que la nomenclature compte déjà à la longueur posée en
+implantation.
+
+- **Ajouter** : dans le navigateur de nomenclature, « Ajouter des fournitures » (ou clic droit ›
+  **Ajouter des fournitures…**) : un article par ligne, choisi dans la bibliothèque du profil (la liste se remplit en
+  tapant), avec sa quantité et sa remarque ; une ligne vide suit toujours la dernière remplie, pour en saisir autant
+  qu'on veut. La structure, facultative, vaut pour toutes les lignes. Tout est ajouté d'un coup, ou rien si une ligne
+  est refusée (la fenêtre reste ouverte avec la saisie) ; une seule annulation retire le tout ;
 - **Modifier** : clic droit sur la fourniture › **Quantité…** (ou double-clic) ; **Échanger l'article…** garde la
-  quantité ;
+  quantité ; **Structure et remarque…** change le rattachement (vide : projet entier) et la remarque ;
 - **Supprimer** : clic droit › **Supprimer la fourniture…** (confirmation).
 
-Les fournitures ferment la nomenclature du projet entier (repère vide, colonne `fourniture` des formulaires) ; dans
-la nomenclature regroupée, elles s'additionnent aux mêmes articles portés par des appareils. Une nomenclature filtrée
-sur une structure (`+S01`) ne les compte pas : elles tiennent au projet, pas à une armoire. Le contrôle du projet
-signale une fourniture dont l'article est abandonné. Elles suivent le projet dans l'échange XML et dans les
-révisions (la comparaison dit ce qui entre, change et sort), et s'annulent comme toute écriture.
+Les fournitures ferment la nomenclature (repère vide, colonnes `fourniture`, `structure` et `remarque` des
+formulaires) ; dans la nomenclature regroupée, elles s'additionnent aux mêmes articles portés par des appareils. La
+nomenclature du projet entier les compte toutes. Une nomenclature filtrée sur une structure (`+S01`) compte celles
+qui y sont rattachées, niveaux inférieurs compris (`+S01.R1`), comme les appareils ; pas celles du projet entier. Le
+contrôle du projet signale une fourniture dont l'article est abandonné. Elles suivent le projet dans l'échange XML et
+dans les révisions (la comparaison dit ce qui entre, change et sort), et s'annulent comme toute écriture.
 
 ```
 tableau --acteur DR fourniture ajouter demo DEMO acme:PG-M20 --quantite 12
-tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20
+tableau --acteur DR fourniture ajouter demo DEMO acme:TS35-7.5 acme:GT-40x60 --quantite 2,5 --structure +S01 --remarque "à livrer en vrac"
+tableau --acteur DR fourniture modifier demo DEMO acme:PG-M20 --quantite 20 --structure +S01
+tableau --acteur DR fourniture modifier demo DEMO acme:TS35-7.5 --remarque ""
 tableau fourniture lister demo DEMO
+tableau nomenclature demo DEMO --structure +S01
 tableau --acteur DR fourniture supprimer demo DEMO acme:PG-M20
 ```
+
+Quand un article est fourniture de plusieurs structures, `modifier` et `supprimer` le désignent avec `--dans`
+(`--dans +S01` ; `--dans ""` : celle du projet entier).
 
 ## Navigateur de nomenclature
 
@@ -123,12 +145,15 @@ projet tels que la nomenclature les compte, sous deux vues :
   portent, les objets d'implantation (rails, goulottes, armoire), les ponts, les barres de phase et la fourniture. En
   dernier, les **appareils sans article** ;
 - **Liste**, par appareil : une ligne par emploi (repère, article, désignation, quantité ; structure, position,
-  fabricant, fournisseur, prix au choix dans « Colonnes »), triée d'un clic sur un en-tête et filtrée. Une fourniture
-  a le repère vide : la ligne dit « Fourniture ».
+  fabricant, fournisseur, prix, remarque au choix dans « Colonnes »), triée d'un clic sur un en-tête et filtrée. Une
+  fourniture a le repère vide : la ligne dit « Fourniture », précédé de sa structure si elle en a une
+  (« +S01 Fourniture »).
 
-Un clic sur un appareil va à son symbole (non placé : au navigateur d'appareils). Le clic droit donne
-**Quantité…** (aussi par double-clic), **Échanger l'article…**, **Aller à l'appareil**, **Ajouter une fourniture…** et,
-sur une fourniture, **Supprimer la fourniture…**. Une ligne calculée (pont, rail, goulotte, câble compté en mètres,
+Dans les deux vues, une fourniture montre sa structure et sa remarque (à la suite de la ligne dans l'arbre, en
+info-bulle et dans la colonne « Remarque » de la liste). Un clic sur un appareil va à son symbole (non placé : au
+navigateur d'appareils). Le clic droit donne **Quantité…** (aussi par double-clic), **Échanger l'article…**,
+**Aller à l'appareil**, **Ajouter des fournitures…** et, sur une fourniture, **Structure et remarque…** et
+**Supprimer la fourniture…**. Une ligne calculée (pont, rail, goulotte, câble compté en mètres,
 composant d'un ensemble, accessoire) se modifie là où elle vit (bornier, implantation, longueur du câble, article) :
 ses entrées sont grisées.
 
