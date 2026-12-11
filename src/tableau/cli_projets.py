@@ -457,6 +457,8 @@ rapports, API.
                                                                          potentiel, renvois)
     tableau liaisons echanger PROFIL PROJET -- DE VERS                 (échanger source et cible d'une connexion ;
                                                                          à nouveau : retour au sens calculé)
+    tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS   (liaison entre deux bornes d'un même bornier :
+                                                                         fil à câbler, pas de pont créé d'office)
     tableau liaisons couper PROFIL PROJET PAGE X Y [--retirer]         (point de coupure : interrompt la liaison de
                                                                          l'autoconnecting, rien n'est imprimé)
     tableau liaisons definir PROFIL PROJET PAGE X Y [--numero N] [--couleur C] [--section S] [--type T] [--paire P]
@@ -3682,6 +3684,17 @@ def cmd_liaisons_echanger(session, args) -> int:
 
     c = echanger_source_cible(session, _projet(session, args), args.de, args.vers)
     print(tr("cli.liaisons.echanger", de=c.a.designation, vers=c.b.designation))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_garder_fil(session, args) -> int:
+    """Garder un fil (E-08-048) : la liaison entre deux bornes d'un même bornier reste un fil à câbler, pas un pont créé
+    d'office ; `--retirer` rend la règle d'EPLAN."""
+    from tableau.db.depot_liaisons import garder_fil
+
+    c = garder_fil(session, _projet(session, args), args.de, args.vers, not args.retirer)
+    print(tr("cli.liaisons.garder_fil", de=c.a.designation, vers=c.b.designation, type=c.type))
     return 0
 
 
@@ -7080,6 +7093,11 @@ def ajouter_commandes(s) -> None:
     for a in ("profil", "projet", "de", "vers"):
         x.add_argument(a)
     x.set_defaults(fn=cmd_liaisons_echanger, ecrit=True)
+    x = li.add_parser("garder-fil", help="garder un fil entre deux bornes d'un même bornier : pas de pont créé d'office (comme EPLAN)")
+    for a in ("profil", "projet", "de", "vers"):
+        x.add_argument(a)
+    x.add_argument("--retirer", action="store_true", help="retirer « garder un fil » : la règle du pont d'office revient")
+    x.set_defaults(fn=cmd_liaisons_garder_fil, ecrit=True)
     x = li.add_parser("couper", help="point de coupure : interrompt une liaison de l'autoconnecting, sans dessin (comme EPLAN)")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)

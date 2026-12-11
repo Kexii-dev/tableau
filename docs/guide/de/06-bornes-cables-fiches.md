@@ -60,6 +60,13 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   Eigenschaften) oder ihrem Artikel das Attribut `pont_etrier`. Die Regel wird bei jeder Berechnung neu angewendet:
   bestehende Projekte werden ohne Migration umgestellt. Eine Verbindung, die eine Kabelader oder eine Sammelschiene
   trägt, bleibt, was sie ist.
+- **Ader behalten**: Um eine solche Verbindung trotzdem zu verdrahten (Ader in der Verbindungsliste, nummeriert, wie
+  zuvor), aktivieren Sie **Ader behalten (keine Brücke)** im Kontextmenü der Verbindung, der Verbindungslinie oder des
+  Verbindungsdefinitionspunkts oder einer Verbindung im Verbindungs-Navigator (der Eintrag erscheint nur für eine
+  Verbindung zwischen zwei Klemmen derselben Klemmleiste; Ctrl+Z macht es rückgängig). Die Wahl wird an einem
+  Verbindungsdefinitionspunkt auf einem eigenen Abschnitt der Verbindung gespeichert, bei Bedarf neu gesetzt;
+  Deaktivieren entfernt ihn, wenn er sonst nichts trägt. Befehlszeile:
+  `tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS`.
 - **SPS-Adresse**: Die Spalte «SPS-Adresse» zeigt die Adresse des SPS-Anschlusses hinter der Klemme (zuerst die
   interne Seite). Eine in «Eigenschaften der markierten Klemmen» eingegebene Adresse hat Vorrang (`-`: wieder
   ermittelt).

@@ -466,6 +466,9 @@ class DefinitionLiaison(Trace, Base):
     inverse: Mapped[bool] = mapped_column(Boolean, default=False)
     """Source et cible échangées (« Quelle und Ziel vertauschen » d'EPLAN, CONNECTION_SWAP_SRC_DEST) : la connexion
     qui passe par ce point va de son second bout au premier, après les autres règles de sens (`echanger_source_cible`)."""
+    garder_fil: Mapped[bool] = mapped_column(Boolean, default=False)
+    """Garder un fil (E-08-048) : la connexion qui passe par ce point, entre deux bornes d'un même bornier, reste une
+    liaison à câbler au lieu de devenir d'office un pont ou une liaison directe (`garder_fil`)."""
 
     page: Mapped[Page] = relationship(back_populates="definitions_liaison")
 

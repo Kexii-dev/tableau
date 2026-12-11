@@ -1002,6 +1002,8 @@ class DefinitionLiaisonMacro(Modele):
     """Section ou diamètre alternatif de la connexion (`14 AWG`)."""
     inverse: bool = Field(default=False, exclude_if=lambda v: not v)
     """Source et cible de la connexion échangées (« Quelle und Ziel vertauschen » d'EPLAN)."""
+    garder_fil: bool = Field(default=False, exclude_if=lambda v: not v)
+    """Garder un fil entre deux bornes d'un même bornier : pas de pont créé d'office (E-08-048)."""
 
 
 class ObjetMacro(Modele):

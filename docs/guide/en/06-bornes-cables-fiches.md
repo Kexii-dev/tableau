@@ -58,6 +58,12 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   `non` ("Properties of the checked terminals" › free properties) or give its article the attribute `pont_etrier`.
   The rule is applied again at every calculation: existing projects are converted without a migration. A connection
   carried by a cable conductor or a busbar stays what it is.
+- **Keep a wire**: to wire such a connection anyway (a wire in the connection list, numbered, as before), check
+  **Keep a wire (no jumper)** in the context menu of the wire, the connection line or the connection definition point,
+  or of a connection in the connection navigator (the entry only appears for a connection between two terminals of
+  the same terminal strip; Ctrl+Z undoes it). The choice is kept on a connection definition point placed on a segment
+  of the connection's own, created if needed; unchecking removes it when it carries nothing else. Command line:
+  `tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS`.
 - **PLC address**: the "PLC address" column shows the address of the PLC connection point behind the terminal
   (internal side first). An address entered in "Properties of the checked terminals" wins (`-`: determined again).
 - **Potential type** (L, N, PE, PEN, M, +, −, SH), one per level as in EPLAN: "Potential type" column (in italics

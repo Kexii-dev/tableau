@@ -94,6 +94,9 @@ class Connexion:
     d_office: bool = False
     """Pont ou liaison directe créé d'office depuis une liaison du schéma entre deux bornes d'un même bornier
     (`tableau.db.depot_borniers.appliquer_ponts_d_office`, E-08-048)."""
+    garder_fil: bool = False
+    """Liaison gardée comme fil à câbler entre deux bornes d'un même bornier (point de définition de liaison
+    `garder_fil`) : pas de pont créé d'office."""
     barre: str | None = None
     """Désignation de la barre de phase qui porte la connexion (`BP1`)."""
     numero: str | None = None

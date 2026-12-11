@@ -251,7 +251,8 @@ def appliquer_ponts_d_office(sc) -> None:
     est rejouée à chaque calcul, sans rien stocker ; les projets existants sont donc convertis par le recalcul, et la
     conversion est idempotente. Restent des liaisons : une connexion externe, portée par une barre de phase ou par un
     conducteur de câble (un câble l'emporte, comme une définition explicite), entre deux côtés d'une même borne ou entre
-    deux niveaux différents (un pont relie deux bornes au même niveau, `controler_pont`)."""
+    deux niveaux différents (un pont relie deux bornes au même niveau, `controler_pont`), ou qui porte « garder un fil »
+    (point de définition de liaison `garder_fil`, `depot_liaisons.garder_fil`)."""
     from sqlalchemy.orm import object_session
 
     from tableau.db.projets import PointConnexion
@@ -274,7 +275,7 @@ def appliquer_ponts_d_office(sc) -> None:
         return categories[id(g)]
 
     for c in sc.resultat.connexions:
-        if c.type != "liaison" or c.barre or c.cable or c.conducteur or c in sc.connexions_externes:
+        if c.type != "liaison" or c.garder_fil or c.barre or c.cable or c.conducteur or c in sc.connexions_externes:
             continue
         pa, pb = session.get(PointConnexion, c.a.id), session.get(PointConnexion, c.b.id)
         if pa is None or pb is None:

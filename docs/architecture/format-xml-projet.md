@@ -71,7 +71,7 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       <interruption cle="+24V" x="…" y="…" direction="droite" source-etoile="true" tous-renvois="true"/>  <!-- étoile, tous les renvois : absents = faux (chaîne) -->
       <definition-potentiel x="…" y="…" nom="…" nature="DC" role="…" tension="24V" couleur="RD" section="1.5"/>
       <coupure x="…" y="…"/>  <!-- point de coupure (« Verbindung unterbrechen » d'EPLAN) : coupe la liaison de l'autoconnecting -->
-      <definition-liaison x="…" y="…" numero="…" couleur="…" section="…" type-conducteur="…" paire="1.1" externe="true" automatique="true" inverse="true"/>
+      <definition-liaison x="…" y="…" numero="…" couleur="…" section="…" type-conducteur="…" paire="1.1" externe="true" automatique="true" inverse="true" garder-fil="true"/>
       <definition-cable fonction="A7.F1" x1="…" y1="…" x2="…" y2="…"/>
       <blindage fonction="A8.F6" x1="…" y1="…" x2="…" y2="…" raccord="fin" direction="haut"/>
       <objet type="polyligne" x="…" y="…" largeur="…" hauteur="…" x2="…" y2="…" epaisseur="0.5" style="tirets" ferme="true">

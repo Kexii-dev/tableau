@@ -58,6 +58,12 @@ Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
   (« Propriétés des bornes cochées » › propriétés libres) ou l'attribut `pont_etrier` à son article. La règle est
   rejouée à chaque calcul : les projets existants sont convertis sans migration. Une liaison qu'un conducteur de
   câble ou une barre de phase porte reste ce qu'elle est.
+- **Garder un fil** : pour câbler malgré tout une telle connexion (fil dans la liste de liaisons, numéroté, comme
+  avant), cochez **Garder un fil (pas de pont)** dans le menu contextuel du fil, de la ligne de liaison ou du point de
+  définition de liaison, ou d'une connexion du navigateur des connexions (entrée présente seulement pour une connexion
+  entre deux bornes d'un même bornier ; Ctrl+Z annule). Le choix est gardé sur un point de définition de liaison posé
+  sur un tronçon propre à la connexion, créé au besoin ; décocher le retire s'il ne porte plus rien. Ligne de
+  commande : `tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS`.
 - **Adresse automate** : la colonne « Adresse API » montre l'adresse du point d'automate raccordé derrière la borne
   (côté intérieur d'abord). Une adresse saisie dans « Propriétés des bornes cochées » l'emporte (`-` : la recherche
   revient).
