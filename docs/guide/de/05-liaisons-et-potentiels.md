@@ -42,6 +42,13 @@ Sie unterbricht nur das Autoconnecting: Eine gezeichnete Verbindungslinie verbin
 kopiert, eingefügt, in Makros und im XML-Austausch mitgenommen wie die anderen Objekte der Seite. Befehlszeile:
 `tableau liaisons couper PROFIL PROJET PAGE X Y` (`--retirer` zum Entfernen).
 
+Die Hilfslinien berücksichtigen die Unterbrechungen: Beim Setzen oder Ziehen eines Symbols erhalten zwei
+gegenüberliegende Punkte, zwischen denen eine Unterbrechung liegt, nur eine graue Hilfslinie (fluchtend), keine grüne,
+da sie sich nicht verbinden. Wird danach ein Symbol verschoben oder gelöscht, kann eine Unterbrechung auf keiner
+Autoconnecting-Verbindung mehr liegen: Sie unterbricht nichts mehr, würde aber die nächste dort entstehende Verbindung
+unterbrechen. Die Projektprüfung meldet sie mit der Warnung `liaison.coupure_orpheline` (Seite und Position);
+nichts wird von selbst gelöscht, Sie verschieben oder löschen sie.
+
 ## Unterbrechungspunkte {#interruptions}
 
 Ein Unterbrechungspunkt trägt einen **Schlüssel** (oft den Potenzialnamen, `L1`, `24V`), der beim Setzen abgefragt

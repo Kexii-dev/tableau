@@ -39,6 +39,12 @@ It only interrupts autoconnect: a drawn connection line always joins its two end
 macros and in the XML exchange like the other objects of the page. Command line:
 `tableau liaisons couper PROFILE PROJECT PAGE X Y` (`--retirer` to remove it).
 
+The alignment guides take break points into account: when placing or dragging a symbol, two facing points with a
+break point between them only get a grey guide (aligned), not a green one, since they will not be joined. If a symbol
+is then moved or deleted, a break point may no longer lie on any autoconnect connection: it interrupts nothing, but it
+would interrupt the next connection made there. The project check reports it with the warning
+`liaison.coupure_orpheline` (page and position of the point); nothing is deleted automatically, you move or delete it.
+
 ## Interruption points {#interruptions}
 
 An interruption point carries a **key** (often the name of the potential, `L1`, `24V`), asked for when it is placed.

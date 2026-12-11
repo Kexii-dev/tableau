@@ -39,6 +39,13 @@ Il ne coupe que l'autoconnexion : une ligne de liaison dessinée relie toujours 
 part dans les macros et dans l'échange XML comme les autres objets de la page. En ligne de commande :
 `tableau liaisons couper PROFIL PROJET PAGE X Y` (`--retirer` pour l'enlever).
 
+Les repères d'alignement tiennent compte des points de coupure : en posant ou en glissant un symbole, deux points face
+à face séparés par une coupure n'ont qu'un repère gris (alignés), pas vert, puisqu'ils ne se relieront pas. Si l'on
+déplace ou supprime ensuite un symbole, un point de coupure peut ne plus se trouver sur aucune liaison de
+l'autoconnexion : il ne coupe plus rien, mais couperait la prochaine liaison tirée à cet endroit. Le contrôle du
+projet le signale par l'avertissement `liaison.coupure_orpheline` (page et position du point) ; rien n'est supprimé
+de lui-même, à vous de le déplacer ou de l'effacer.
+
 ## Interruptions
 
 Une interruption porte une **clé** (souvent le nom du potentiel, `L1`, `24V`), demandée à la pose. Deux
