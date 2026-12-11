@@ -91,7 +91,8 @@ pas, un point est posé au tiers de son tronçon. Échanger à nouveau rend le s
 est retiré). Sur un tronçon commun à plusieurs connexions (dérivation), la commande est grisée : choisir un tronçon
 propre, ou passer par le navigateur. Tout ce qui dépend d'un bout suit : liste de liaisons, navigateur, numérotation,
 échange XML, le **tracé imposé ou dessiné** d'un fil routé (sa clé `de|vers` et son parcours, à l'envers) et le texte
-de l'affectation d'un conducteur de câble. Un pont ou une liaison par barre de phase n'a pas de sens à échanger.
+de l'affectation d'un conducteur de câble. Un pont saisi au bornier ou une liaison par barre de phase n'a pas de sens à échanger ; un pont créé d'office par une
+liaison du schéma (deux bornes d'un même bornier) garde le sens de sa liaison et s'échange comme elle.
 En ligne de commande : `tableau liaisons echanger PROFIL PROJET -- DE VERS`.
 
 Le bouton **Arbre** du navigateur range les connexions comme EPLAN : par structure (`=A1+S01`), puis par appareil, chaque

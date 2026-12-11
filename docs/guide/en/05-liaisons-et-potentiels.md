@@ -92,7 +92,9 @@ at a third of its segment. Exchanging again restores the computed direction (a p
 removed). On a segment shared by several connections (branch), the command is greyed out: choose a segment of its
 own, or use the navigator. Everything that depends on an end follows: connection list, navigator, numbering, XML
 exchange, the **prescribed or drawn route** of a routed wire (its key `de|vers` and its path, reversed) and the text of
-a cable conductor assignment. A jumper or busbar connection has no direction to exchange. Command line:
+a cable conductor assignment. A jumper entered in the terminal strip or a busbar connection has no direction to exchange; an automatic jumper
+created from a schematic connection (two terminals of the same strip) keeps its connection's direction and is
+exchanged like it. Command line:
 `tableau liaisons echanger PROFILE PROJECT -- FROM TO`.
 
 The navigator's **Tree** button arranges the connections as EPLAN does: by structure (`=A1+S01`), then by device, each
