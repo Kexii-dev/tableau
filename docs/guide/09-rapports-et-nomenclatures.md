@@ -43,6 +43,37 @@ tableau --acteur DR rapport figer demo DEMO 2            # 2 : rang du rapport (
 tableau --acteur DR rapport figer demo DEMO 2 --degeler
 ```
 
+## Rapport intégré dans une page
+
+Comme le « rapport intégré » d'EPLAN (placement manuel), un rapport peut se poser **dans une page de schéma**, sans
+générer de pages : la liste des bornes d'un bornier à côté de son schéma, la nomenclature d'un coffret sur sa page
+d'implantation.
+
+- **Insertion › Rapport intégré** : cliquer le coin haut gauche du cadre, puis le coin opposé ; choisir le formulaire
+  et, au besoin, un **filtre** (`+S01`, `=A1+S01`) qui ne garde que les données de cette structure ;
+- le tableau se dessine dans le cadre, sur toute sa largeur. Il se sélectionne, se déplace, se copie, se colle et se
+  supprime comme un objet de dessin ; annuler et rétablir le suivent ;
+- **E** (ou clic droit › Rapport intégré…) change le formulaire, le filtre et la taille du cadre ;
+- il se met à jour avec « Actualiser tout », ou seul par clic droit › Actualiser ce rapport. La fenêtre des rapports
+  liste les rapports intégrés du projet, avec leur page.
+
+C'est toujours un rapport d'ensemble, d'un seul tenant : quand le formulaire fait d'ordinaire une page par bornier
+ou par câble, chaque groupe s'annonce par une ligne de titre dans le tableau.
+
+**Quand le tableau ne tient pas dans le cadre**, tableau n'écrit que les lignes qui tiennent et termine par
+« … n ligne(s) non affichée(s) » ; le contrôle `rapport.integre_tronque` (avertissement) le signale, et le cadre
+passe à l'orange dans l'éditeur. Rien ne déborde sur le schéma : on agrandit le cadre, on resserre le filtre, ou on
+fait un rapport en pages. L'aide d'EPLAN ne dit pas ce qu'il fait dans ce cas ; tableau a choisi de ne jamais
+recouvrir le dessin et de ne jamais perdre une ligne sans le dire.
+
+Un rapport intégré ne se fige pas (comme dans EPLAN) : une page d'une révision figée garde l'état qu'elle avait.
+
+```
+tableau --acteur DR rapport integrer demo DEMO "=A1+S01/1" plan-bornier 220 170 --largeur 190 --hauteur 70 --filtre +S01
+tableau rapport integres demo DEMO                         # rang, page, formulaire, lignes, lignes hors du cadre
+tableau --acteur DR rapport retirer-integre demo DEMO 1    # 1 : rang donné par « rapport integres »
+```
+
 ## Nomenclature
 
 La nomenclature regroupe les articles des appareils du projet (repères, quantité, désignation, fabricant, référence,

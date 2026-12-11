@@ -43,6 +43,38 @@ tableau --acteur DR rapport figer demo DEMO 2            # 2: Rang der Auswertun
 tableau --acteur DR rapport figer demo DEMO 2 --degeler
 ```
 
+## In eine Seite eingebettete Auswertung {#rapport-integre-dans-une-page}
+
+Wie die «eingebettete Auswertung» von EPLAN (manuelle Platzierung) lässt sich eine Auswertung **in eine Schaltplanseite**
+setzen, ohne Seiten zu erzeugen: die Klemmenliste einer Klemmenleiste neben ihrem Schaltplan, die Stückliste eines
+Schranks auf seiner Aufbauseite.
+
+- **Einfügen › Eingebettete Auswertung**: die linke obere Ecke des Rahmens anklicken, dann die gegenüberliegende Ecke;
+  das Formular und bei Bedarf einen **Filter** (`+S01`, `=A1+S01`) wählen, der nur die Daten dieser Struktur behält;
+- die Tabelle wird im Rahmen über seine ganze Breite gezeichnet. Sie lässt sich wie ein Zeichenobjekt auswählen,
+  verschieben, kopieren, einfügen und löschen; Rückgängig und Wiederherstellen folgen ihr;
+- **E** (oder Rechtsklick › Eingebettete Auswertung…) ändert Formular, Filter und Rahmengrösse;
+- sie wird mit «Alle aktualisieren» aktualisiert, oder einzeln per Rechtsklick › Diese Auswertung aktualisieren. Das
+  Auswertungsfenster listet die eingebetteten Auswertungen des Projekts mit ihrer Seite.
+
+Es ist immer eine Gesamtauswertung in einem Stück: Erzeugt das Formular sonst eine Seite je Klemmenleiste oder je Kabel,
+kündigt eine Titelzeile in der Tabelle jede Gruppe an.
+
+**Passt die Tabelle nicht in den Rahmen**, schreibt tableau nur die Zeilen, die Platz haben, und endet mit
+«… n Zeile(n) nicht angezeigt»; die Prüfung `rapport.integre_tronque` (Warnung) meldet es, und der Rahmen wird im
+Editor orange. Nichts läuft über den Schaltplan: Rahmen vergrössern, Filter enger fassen oder eine Auswertung als
+Seiten anlegen. Die EPLAN-Hilfe sagt nicht, was in diesem Fall geschieht; tableau überdeckt die Zeichnung nie und
+verliert keine Zeile, ohne es zu sagen.
+
+Eine eingebettete Auswertung wird nicht eingefroren (wie in EPLAN): Die Seite einer abgeschlossenen Revision behält
+ihren damaligen Stand.
+
+```
+tableau --acteur DR rapport integrer demo DEMO "=A1+S01/1" plan-bornier 220 170 --largeur 190 --hauteur 70 --filtre +S01
+tableau rapport integres demo DEMO                         # Rang, Seite, Formular, Zeilen, Zeilen ausserhalb des Rahmens
+tableau --acteur DR rapport retirer-integre demo DEMO 1    # 1: Rang aus «rapport integres»
+```
+
 ## Stückliste {#nomenclature}
 
 Die Stückliste fasst die Artikel der Betriebsmittel des Projekts zusammen (BMK, Menge, Bezeichnung, Hersteller,

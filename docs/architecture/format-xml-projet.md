@@ -76,6 +76,9 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       <objet type="texte" x="…" y="…" boite="P1.2"><contenu>texte libre de la boîte noire P1.2</contenu></objet>
       <objet type="texte" x="…" y="…" taille-texte="5" angle="90"><contenu>texte de 5 mm, écrit de bas en haut</contenu></objet>
       <objet type="rectangle" x="…" y="…" largeur="…" hauteur="…" rempli="true"/>
+      <!-- rapport intégré : formulaire dans <contenu>, filtre de structure, lignes de la dernière actualisation
+           (JSON, facultatif : absent ou illisible, le rapport se recalcule à la prochaine actualisation) -->
+      <objet type="rapport" x="…" y="…" largeur="180" hauteur="60" filtre="+S01"><contenu>plan-bornier</contenu><donnees>{JSON}</donnees></objet>
       <bord-macro nom="depart-moteur" variante="B" type="fenetre" usage="referencant" x="…" y="…" largeur="…" hauteur="…" insertion-x="…" insertion-y="…">
         <description><texte langue="fr">Départ moteur</texte></description>
       </bord-macro>

@@ -42,6 +42,35 @@ tableau --acteur DR rapport figer demo DEMO 2            # 2: rank of the report
 tableau --acteur DR rapport figer demo DEMO 2 --degeler
 ```
 
+## Report embedded in a page {#rapport-integre-dans-une-page}
+
+Like EPLAN's "embedded report" (manual placement), a report can be placed **inside a schematic page**, without
+generating pages: the terminal list of a strip next to its schematic, the parts list of an enclosure on its layout page.
+
+- **Insert › Embedded report**: click the top-left corner of the frame, then the opposite corner; choose the form and,
+  if needed, a **filter** (`+S01`, `=A1+S01`) that keeps only the data of that structure;
+- the table is drawn in the frame, across its full width. It is selected, moved, copied, pasted and deleted like a
+  drawing object; undo and redo follow it;
+- **E** (or right-click › Embedded report…) changes the form, the filter and the frame size;
+- it is updated with "Update all", or alone with right-click › Update this report. The reports window lists the
+  embedded reports of the project, with their page.
+
+It is always an overall report, in one piece: when the form usually makes one page per terminal strip or per cable,
+each group is announced by a title row in the table.
+
+**When the table does not fit in the frame**, tableau writes only the rows that fit and ends with
+"… n row(s) not shown"; the check `rapport.integre_tronque` (warning) reports it, and the frame turns orange in the
+editor. Nothing overflows onto the schematic: enlarge the frame, narrow the filter, or make a report as pages. EPLAN's
+help does not say what it does in that case; tableau chose never to cover the drawing and never to lose a row silently.
+
+An embedded report is not frozen (as in EPLAN): a page of a frozen revision keeps the state it had.
+
+```
+tableau --acteur DR rapport integrer demo DEMO "=A1+S01/1" plan-bornier 220 170 --largeur 190 --hauteur 70 --filtre +S01
+tableau rapport integres demo DEMO                         # rank, page, form, rows, rows outside the frame
+tableau --acteur DR rapport retirer-integre demo DEMO 1    # 1: rank given by "rapport integres"
+```
+
 ## Parts list {#nomenclature}
 
 The parts list groups the parts of the project's devices (device tags, quantity, designation, manufacturer, part

@@ -141,6 +141,7 @@ Optionen stehen in `--help`.
 | `fourniture ajouter`, `lister`, `modifier`, `supprimer` | Projektartikel: Artikel des Projekts ohne Betriebsmittel (siehe [Projektartikel](09-rapports-et-nomenclatures.md#fournitures)) |
 | `positions` | Positionen der Stückliste nummerieren (siehe [Positionen nummerieren](09-rapports-et-nomenclatures.md#numeroter-les-positions)) |
 | `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | die Auswertungen als Seiten (siehe [Auswertungen](09-rapports-et-nomenclatures.md)) |
+| `rapport integrer`, `integres`, `retirer-integre` | die in eine Seite eingebetteten Auswertungen (siehe [Eingebettete Auswertung](09-rapports-et-nomenclatures.md#rapport-integre-dans-une-page)) |
 | `exporter` | eine Liste nach einer Exportvorlage des Profils |
 | `pdf` | das PDF des Projekts |
 
