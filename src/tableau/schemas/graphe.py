@@ -85,8 +85,15 @@ class Connexion:
     b: Borne
     potentiel: Potentiel
     type: str = "liaison"
-    """`liaison` (née du schéma), `pont` (pont câblé entre deux bornes d'un bornier) ou `barre` (liaison du schéma
-    portée par une barre de phase : ni fil ni conducteur, `tableau.db.depot_barres`)."""
+    """`liaison` (née du schéma), `pont` (pont entre deux bornes d'un bornier : saisi et câblé, ou créé d'office depuis
+    une liaison du schéma), `directe` (liaison directe sans fil entre deux bornes PE/PEN d'un même bornier, « direkte
+    Verbindung » d'EPLAN) ou `barre` (liaison du schéma portée par une barre de phase : ni fil ni conducteur,
+    `tableau.db.depot_barres`)."""
+    pont: str | None = None
+    """Type d'un pont (`fil` : câblé ; `a_vis` : à étrier), pour une connexion de type `pont`."""
+    d_office: bool = False
+    """Pont ou liaison directe créé d'office depuis une liaison du schéma entre deux bornes d'un même bornier
+    (`tableau.db.depot_borniers.appliquer_ponts_d_office`, E-08-048)."""
     barre: str | None = None
     """Désignation de la barre de phase qui porte la connexion (`BP1`)."""
     numero: str | None = None
@@ -246,7 +253,7 @@ def calculer(
     connexions = _connexions(fils, bornes_par_id, u, potentiel_de, ordonner)
     for a, b in ponts:
         x, y = sorted((bornes_par_id[a], bornes_par_id[b]), key=lambda b: b.ordre)
-        connexions.append(Connexion(x, y, potentiel_de[x.id], "pont"))
+        connexions.append(Connexion(x, y, potentiel_de[x.id], "pont", pont="fil"))
     connexions.sort(key=lambda c: (c.potentiel.numero, c.a.ordre, c.b.ordre))
     return ResultatGraphe(potentiels, connexions, constats, potentiel_de)
 

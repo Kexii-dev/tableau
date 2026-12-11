@@ -48,6 +48,18 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   Die **Schaltsperre** verhindert das Öffnen oder Schliessen.
 - **Brücken**: steckbar, geschraubt (Sattelbrücke), Draht, allgemein oder **Schaltbrücke**; eine Schaltbrücke wird
   mit ihrer Schaltfläche ⇌ / ⊘ geöffnet und geschlossen.
+- **Automatisch erzeugte Brücke**, wie in EPLAN: Eine im Schaltplan gezeichnete (oder per Autoconnecting entstandene)
+  Verbindung zwischen zwei Klemmen derselben Klemmleiste auf derselben Etage ist kein zu verdrahtender Draht.
+  **Benachbarte** Klemmen in der Reihe (ohne Zubehör dazwischen), beide sattelbrückenfähig → **Sattelbrücke**; sonst →
+  **Drahtbrücke**; zwei Klemmen **PE oder PEN** (Potenzialtyp) → **direkte Verbindung**, ohne Draht und ohne Brücke.
+  Diese Brücken erscheinen in der Spalte «Brücken» (Vermerk «automatisch», ohne Löschschaltfläche: löschen Sie die
+  Verbindung im Schaltplan) und im Klemmenplan; sie stehen weder in der Liste der verlegten Drähte noch auf Etiketten
+  (ausser der Drahtbrücke, die ein Draht ist), und die Verbindungsnummerierung überspringt sie, solange der Standard
+  Brücken ausschliesst (`exclure_types`). Jede Klemme ist sattelbrückenfähig ausser einer Schutzleiterklemme; für das
+  Gegenteil geben Sie ihr die Eigenschaft `pont_etrier` = `non` («Eigenschaften der markierten Klemmen» › freie
+  Eigenschaften) oder ihrem Artikel das Attribut `pont_etrier`. Die Regel wird bei jeder Berechnung neu angewendet:
+  bestehende Projekte werden ohne Migration umgestellt. Eine Verbindung, die eine Kabelader oder eine Sammelschiene
+  trägt, bleibt, was sie ist.
 - **SPS-Adresse**: Die Spalte «SPS-Adresse» zeigt die Adresse des SPS-Anschlusses hinter der Klemme (zuerst die
   interne Seite). Eine in «Eigenschaften der markierten Klemmen» eingegebene Adresse hat Vorrang (`-`: wieder
   ermittelt).

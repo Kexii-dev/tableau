@@ -1,12 +1,12 @@
 # Écarts EPLAN face à tableau : bornes et fiches
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅ ; lot V6-1 : E-08-082, E-08-084 et E-08-107 passées à ✅ ; lot V7-1 : E-08-078 passée à ✅.
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Relevé de tableau par recherche dans le code et la doc (sans lancer de tests), le 2026-12-08 ; lot B1 (bornes et fiches) le même jour : 14 lignes passées à ✅ (dont E-08-055 et E-08-070, de priorité C, faites avec elles), 5 lignes B reportées (raison dans la ligne) ; lot V5-1 : E-08-007 passée à ✅ ; lot V6-1 : E-08-082, E-08-084 et E-08-107 passées à ✅ ; lot V7-1 : E-08-078 passée à ✅ ; lot « pont d'office » (2026-12-11) : E-08-048 passée à ✅.
 
 ## Comptes
 
 | ✅ | ◐ | ❌ | — | ? | Prio A | Prio B | Prio C | Total |
 |---|---|---|---|---|---|---|---|---|
-| 56 | 31 | 17 | 20 | 0 | 0 | 4 | 44 | 124 |
+| 57 | 31 | 16 | 20 | 0 | 0 | 3 | 44 | 124 |
 
 Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou armoire, son absence gêne nettement ; B = utile, moins fréquent ; C = rare, avancé ou confort.
 
@@ -33,7 +33,7 @@ Priorités (◐ et ❌ seulement) : A = rencontré chaque semaine en schéma ou 
 | E-08-042 | Définir une borne à étages à la main | partiel | ◐ | C | niveau réglable par l'article ; pas de saisie libre niveau / position / code de tri |
 | E-08-044 | Bornes de potentiel (étages reliés) | partiel | ◐ | C | ponts seulement au même niveau (inventaire-eplan.md § 6) ; pas de liaison interne entre étages |
 | E-08-045 | Borne à nombre variable de points | partiel | ◐ | C | points tirés du modèle de l'article, désignations saisies d'un bloc ; pas de définition « borne variable » |
-| E-08-048 | Pont créé d'office entre deux bornes voisines reliées sur le schéma | absent | ❌ | B | une ligne entre deux bornes reste une connexion ; les ponts se posent à part (`ajouter_pont`) ; reportée (lot B1) : pont créé d'office depuis une liaison du schéma — change le sens d'une liaison existante, décision de modèle ; revu le 2026-12-11 (lot « point de coupure, échanger source et cible ») : la règle d'EPLAN est claire (voisines et toutes deux à pont à étrier, hors PE/PEN → pont à étrier ; non voisines → pont câblé ; paire PE/PEN → liaison directe sans cible) mais tableau ne connaît pas la capacité « pont à étrier » d'un point de borne et recalcule les connexions à chaque écriture : l'appliquer changerait les projets existants ; il faut décider où vit la règle (réglage de projet ou connexion marquée à la pose), question posée |
+| E-08-048 | Pont créé d'office entre deux bornes voisines reliées sur le schéma | oui | ✅ | B | lot « pont d'office » (2026-12-11, décisions de David) : une liaison du schéma entre deux bornes d'un même bornier, au même niveau, devient d'office un pont à étrier (voisines dans la rangée, sans accessoire intercalé, toutes deux aptes), un pont câblé (sinon) ou une liaison directe sans fil (deux étages PE/PEN), règle d'EPLAN (`appliquer_ponts_d_office`, db/depot_borniers.py, appelée par `calculer_schema` après les câbles) ; capacité « pont à étrier » (`apte_pont_etrier`) : propriété `pont_etrier` de la borne, sinon attribut `pont_etrier` de l'article, sinon vraie hors borne de terre ; rien n'est stocké, la règle est rejouée à chaque calcul : projets existants convertis sans migration, conversion idempotente (base de démo : aucune liaison concernée) ; plan de bornier (ponts « d'office », pas de cible), liste de liaisons (type `pont`/`directe`, champ `pont`), pas d'étiquette ni de fil routé, numérotation selon `exclure_types`, API et `liaisons lister` ; une liaison portée par un câble ou une barre de phase reste une liaison ; pas de forçage « fil » par connexion |
 | E-08-049 | Option « pont à étrier » par borne (automatique, manuel…) | absent | ❌ | C | aucune |
 | E-08-050 | Règles des ponts à étrier automatiques | absent | ❌ | C | aucune génération automatique de ponts |
 | E-08-052 | Quatre façons de créer un pont | partiel | ◐ | C | fenêtre de bornier, CLI, API ; pas depuis le navigateur des connexions |

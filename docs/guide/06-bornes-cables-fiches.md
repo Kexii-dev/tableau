@@ -47,6 +47,17 @@ Comme l'éditeur de bornier d'EPLAN, la fenêtre du bornier gère aussi :
   l'ouvrir ou de la fermer.
 - **Ponts** : enfichable, à vis (à étrier), câblé, général ou **commutable** ; un pont commutable s'ouvre et se ferme
   par son bouton ⇌ / ⊘.
+- **Pont créé d'office**, comme dans EPLAN : une liaison dessinée (ou autoconnectée) sur le schéma entre deux bornes
+  du même bornier, au même niveau, n'est pas un fil à câbler. Bornes **voisines** dans la rangée (sans accessoire
+  entre elles) et toutes deux aptes au pont à étrier → **pont à étrier** ; sinon → **pont câblé** ; deux bornes **PE
+  ou PEN** (type de potentiel) → **liaison directe**, sans fil ni pont. Ces ponts apparaissent dans la colonne
+  « Ponts » (mention « d'office », sans bouton de suppression : supprimez la liaison du schéma) et dans le plan de
+  bornes ; ils ne sont ni dans la liste de fils routés ni étiquetés (sauf le pont câblé, qui est un fil), et la
+  numérotation des liaisons les saute tant que le standard exclut les ponts (`exclure_types`). Une borne est apte au
+  pont à étrier sauf une borne de terre ; pour dire le contraire, donnez-lui la propriété `pont_etrier` = `non`
+  (« Propriétés des bornes cochées » › propriétés libres) ou l'attribut `pont_etrier` à son article. La règle est
+  rejouée à chaque calcul : les projets existants sont convertis sans migration. Une liaison qu'un conducteur de
+  câble ou une barre de phase porte reste ce qu'elle est.
 - **Adresse automate** : la colonne « Adresse API » montre l'adresse du point d'automate raccordé derrière la borne
   (côté intérieur d'abord). Une adresse saisie dans « Propriétés des bornes cochées » l'emporte (`-` : la recherche
   revient).

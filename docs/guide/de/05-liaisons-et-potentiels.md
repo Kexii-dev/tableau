@@ -104,8 +104,9 @@ stellt die berechnete Richtung wieder her (ein Punkt, der nichts mehr trägt, wi
 mehrere Verbindungen teilen (Abzweig), ist der Befehl ausgegraut: einen eigenen Abschnitt wählen oder den Navigator
 nutzen. Alles, was von einem Ende abhängt, folgt: Verbindungsliste, Navigator, Nummerierung, XML-Austausch, der
 **vorgegebene oder gezeichnete Verlauf** eines gerouteten Drahts (sein Schlüssel `de|vers` und sein Weg, umgekehrt)
-und der Text der Aderzuordnung eines Kabels. Eine Brücke oder Phasenschienenverbindung hat keine Richtung zum
-Vertauschen. Befehlszeile: `tableau liaisons echanger PROFIL PROJET -- DE VERS`.
+und der Text der Aderzuordnung eines Kabels. Eine in der Klemmleiste eingegebene Brücke oder eine Phasenschienenverbindung hat keine Richtung zum
+Vertauschen; eine automatisch aus einer Schaltplanverbindung erzeugte Brücke (zwei Klemmen derselben Leiste) behält
+die Richtung ihrer Verbindung und wird wie sie vertauscht. Befehlszeile: `tableau liaisons echanger PROFIL PROJET -- DE VERS`.
 
 Die Schaltfläche **Baum** des Navigators ordnet die Verbindungen wie EPLAN: nach Struktur (`=A1+S01`), dann nach
 Betriebsmittel, jede Verbindung unter **ihrer Quelle und unter ihrem Ziel** (nur einmal, wenn beide Enden am selben

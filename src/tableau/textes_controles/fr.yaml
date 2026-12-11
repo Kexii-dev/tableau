@@ -916,7 +916,7 @@ refus.implantation.aligner.nombre: 'au moins {n} objets à aligner ou à répart
 refus.instantane.etat: 'révision {indice} du projet {code} : non figée, sans instantané'
 refus.liaisons.numeroter_liaisons: 'mode de numérotation : {liste}'
 refus.liaisons.numeroter_liaisons.2: 'numérotation des liaisons : {exc}'
-refus.liaisons.echanger.type: '{de} → {vers} : un pont ou une liaison par barre de phase n''a pas de source ni de cible à échanger'
+refus.liaisons.echanger.type: '{de} → {vers} : un pont saisi au bornier ou une liaison par barre de phase n''a pas de source ni de cible à échanger'
 refus.liaisons.echanger.sans_troncon: '{de} → {vers} : aucun tronçon propre à la connexion (tout son tracé est partagé) : y poser le sens échangerait aussi les autres connexions'
 refus.liaisons.connexion_inconnue: 'aucune connexion entre {de} et {vers}'
 refus.liaisons.modifier_connexion: 'propriétés d''une connexion : {liste} (inconnues : {liste2})'
@@ -1767,6 +1767,8 @@ cli.liaisons.numeroter.bornes: 'désignations de borne écrasées : {liste}'
 cli.liaisons.numeroter.interruptions: 'clés d''interruption écrasées : {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'clés d''interruption gardées (numéro déjà clé d''autres interruptions) : {liste}'
 cli.liaisons.lister.pont: (pont)
+cli.liaisons.lister.pont_etrier: (pont à étrier)
+cli.liaisons.lister.directe: (liaison directe)
 cli.liaisons.lister.sans_structure: (sans structure)
 cli.liaisons.definir.paire: paire {paire}
 cli.liaisons.definir.definition: 'définition de liaison sur {page} ({x}, {y}) : {valeurs}'

@@ -63,6 +63,7 @@ allemand et en anglais, puis le mot de tableau et où le trouver.
 | Klemmleiste, Klemme | Terminal strip, Terminal | bornier, borne |
 | Etagenklemme, Hauptklemme | Multi-level terminal, Main terminal | borne à étages, borne principale |
 | Brücke, Reserveklemme | Jumper, Spare terminal | pont, borne de réserve |
+| Sattelbrücke, direkte Verbindung | Saddle jumper, direct connection | pont à étrier, liaison directe (créés d'office entre deux bornes d'un bornier reliées sur le schéma) |
 | Klemmleiste bearbeiten | Edit terminal strip | fenêtre du bornier |
 | Kabel, Kabeldefinition, Ader, Schirm | Cable, Cable definition, Conductor, Shield | câble, définition de câble, conducteur, blindage |
 | Topologie, Routingstrecke, Routingpunkt, Routen | Topology, Routing path, Routing point, Route | page de topologie, chemin de routage, point de routage, **Projet › Router la topologie** |

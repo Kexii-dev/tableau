@@ -197,6 +197,124 @@ def supprimer_pont(session: Session, pont: Pont) -> None:
     session.flush()
 
 
+# --- ponts créés d'office (E-08-048) -------------------------------------------------------------------
+
+TYPES_POTENTIEL_TERRE = ("PE", "PEN")
+"""Types de potentiel des bornes reliées par une liaison directe sans fil (règle d'EPLAN)."""
+
+
+def _vrai(valeur: Any) -> bool | None:
+    """Oui/non saisi (booléen, `oui`, `non`, `true`, `false`, 1, 0) ; autre chose : `None` (non saisi)."""
+    if isinstance(valeur, bool):
+        return valeur
+    if isinstance(valeur, (int, float)) and valeur in (0, 1):
+        return bool(valeur)
+    if isinstance(valeur, str) and valeur.strip().lower() in ("oui", "true", "1", "non", "false", "0"):
+        return valeur.strip().lower() in ("oui", "true", "1")
+    return None
+
+
+def apte_pont_etrier(borne: Iterable[Fonction], categorie: str | None = None) -> bool:
+    """Borne apte au pont à étrier (« Sattelbrücke » d'EPLAN, que la logique des points de connexion d'EPLAN donne par
+    point). tableau ne modélise pas cette logique (E-08-008) ; la capacité se lit, dans l'ordre :
+
+    1. propriété `pont_etrier` (oui/non) d'un étage de la borne (propriété libre, saisie dans l'éditeur ou en masse) ;
+    2. attribut `pont_etrier` (oui/non) de l'article de la borne principale (catalogue) ;
+    3. sinon, vrai, sauf pour une borne de terre (catégorie `terre`) : une borne de passage, sectionnable, de neutre…
+       reçoit un pont à étrier tant qu'aucune donnée ne dit le contraire ; un pont posé sur la rangée ne va pas sur une
+       borne de terre (`controler_pont`)."""
+    borne = list(borne)
+    for f in borne:
+        v = _vrai(f.proprietes.get("pont_etrier"))
+        if v is not None:
+            return v
+    p = principale_de(borne)
+    art = p.articles[0].article if p is not None and p.articles else None
+    if art is not None:
+        v = _vrai((art.attributs or {}).get("pont_etrier"))
+        if v is not None:
+            return v
+    return (categorie or categorie_de(borne)) != "terre"
+
+
+def appliquer_ponts_d_office(sc) -> None:
+    """Pont créé d'office (E-08-048, règle d'EPLAN) : une liaison du schéma entre deux bornes différentes d'un même
+    bornier, au même niveau, n'est pas un fil à câbler :
+
+    - deux étages de type de potentiel PE ou PEN → **liaison directe** sans fil (type `directe`, « direkte Verbindung »
+      sans cible d'EPLAN) : ni fil, ni pont ;
+    - bornes **voisines** dans la rangée (consécutives, sans accessoire alignable intercalé) et toutes deux aptes au pont à
+      étrier (`apte_pont_etrier`) → **pont à étrier** (type `pont`, `pont="a_vis"`) ;
+    - sinon → **pont câblé** (type `pont`, `pont="fil"`).
+
+    Appelé par `calculer_schema` après les points de définition de liaison, les barres de phase et les câbles : la règle
+    est rejouée à chaque calcul, sans rien stocker ; les projets existants sont donc convertis par le recalcul, et la
+    conversion est idempotente. Restent des liaisons : une connexion externe, portée par une barre de phase ou par un
+    conducteur de câble (un câble l'emporte, comme une définition explicite), entre deux côtés d'une même borne ou entre
+    deux niveaux différents (un pont relie deux bornes au même niveau, `controler_pont`)."""
+    from sqlalchemy.orm import object_session
+
+    from tableau.db.projets import PointConnexion
+
+    session = object_session(sc.projet)
+    if session is None:
+        return
+    rangs: dict[Any, dict[Any, tuple[int, list[Fonction]]]] = {}
+    """Bornier → étage → (rang dans la rangée, borne)."""
+    categories: dict[int, str] = {}
+
+    def place(f: Fonction) -> tuple[int, list[Fonction]] | None:
+        if f.appareil_id not in rangs:
+            rangs[f.appareil_id] = {x.id: (i, g) for i, (genre, g) in enumerate(rangee(f.appareil)) if genre == "borne" for x in g}
+        return rangs[f.appareil_id].get(f.id)
+
+    def categorie(g: list[Fonction]) -> str:
+        if id(g) not in categories:
+            categories[id(g)] = categorie_de(g)
+        return categories[id(g)]
+
+    for c in sc.resultat.connexions:
+        if c.type != "liaison" or c.barre or c.cable or c.conducteur or c in sc.connexions_externes:
+            continue
+        pa, pb = session.get(PointConnexion, c.a.id), session.get(PointConnexion, c.b.id)
+        if pa is None or pb is None:
+            continue
+        fa, fb = pa.fonction, pb.fonction
+        if not (est_borne(fa) and est_borne(fb)) or fa.appareil_id != fb.appareil_id or fa.appareil_id is None:
+            continue
+        if fa.proprietes.get("niveau") != fb.proprietes.get("niveau"):
+            continue
+        la, lb = place(fa), place(fb)
+        if la is None or lb is None or la[1] is lb[1]:
+            continue
+        (ia, ga), (ib, gb) = la, lb
+        c.d_office = True
+        if (type_potentiel_de(fa, categorie(ga)) in TYPES_POTENTIEL_TERRE
+                and type_potentiel_de(fb, categorie(gb)) in TYPES_POTENTIEL_TERRE):
+            c.type = "directe"
+            continue
+        voisines = abs(ia - ib) == 1
+        c.type = "pont"
+        c.pont = "a_vis" if voisines and apte_pont_etrier(ga, categorie(ga)) and apte_pont_etrier(gb, categorie(gb)) else "fil"
+
+
+def ponts_d_office(sc, bornier: Appareil) -> list[tuple[Fonction, Fonction, Any]]:
+    """Ponts et liaisons directes créés d'office sur ce bornier : (étage a, étage b, connexion)."""
+    from sqlalchemy.orm import object_session
+
+    from tableau.db.projets import PointConnexion
+
+    session = object_session(bornier)
+    sortie = []
+    for c in sc.resultat.connexions:
+        if not c.d_office:
+            continue
+        pa, pb = session.get(PointConnexion, c.a.id), session.get(PointConnexion, c.b.id)
+        if pa is not None and pb is not None and pa.fonction.appareil_id == bornier.id:
+            sortie.append((pa.fonction, pb.fonction, c))
+    return sortie
+
+
 # --- réserve, numérotation, déplacement -------------------------------------------------------------
 
 
@@ -1038,7 +1156,7 @@ def adresse_automate(sc, etage: Fonction, index: Mapping[Any, str]) -> str | Non
     points = [p for p in (inte, ext) if p is not None]
     for pt in points:
         for c in sc.resultat.connexions:
-            if c.type == "pont" or pt.id not in (c.a.id, c.b.id):
+            if c.type in ("pont", "directe") or pt.id not in (c.a.id, c.b.id):
                 continue
             autre = c.b if c.a.id == pt.id else c.a
             if autre.id in index:
@@ -1057,14 +1175,14 @@ def adresse_automate(sc, etage: Fonction, index: Mapping[Any, str]) -> str | Non
 
 
 def _cibles(sc, point_id, raccordes: bool = False) -> list[str]:
-    """Désignations à l'autre bout des connexions câblées d'un point (hors ponts). `raccordes` : un câble réglé
+    """Désignations à l'autre bout des connexions câblées d'un point (hors ponts et liaisons directes). `raccordes` : un câble réglé
     « Angeschlossene Geräte als Quelle und Ziel verwenden » montre les appareils raccordés au-delà d'une broche
     (`depot_cables.autre_bout_raccorde`), comme la fenêtre de bornier et le plan de bornes d'EPLAN."""
     from tableau.db.depot_cables import autre_bout_raccorde
 
     cibles = []
     for c in sc.resultat.connexions:
-        if c.type == "pont" or point_id not in (c.a.id, c.b.id):
+        if c.type in ("pont", "directe") or point_id not in (c.a.id, c.b.id):
             continue
         autre = c.b if c.a.id == point_id else c.a
         cibles += [b.designation for b in autre_bout_raccorde(sc, c, autre)] if raccordes else [autre.designation]
@@ -1095,6 +1213,18 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
             ponts_de.setdefault(ici.id, []).append({"id": str(p.id), "type": p.type, "vers": la.repere, "vers_borne": la.designation,
                                                     "vers_id": str(la.id), "article": p.article.cle if p.article else None,
                                                     "ouvert": bool((p.proprietes or {}).get("ouvert"))})
+    # Ponts créés d'office depuis le schéma (E-08-048) : sans identifiant ni article, on ne les supprime pas ici (on
+    # supprime la liaison du schéma) ; un pont saisi entre les mêmes étages l'emporte.
+    saisis = {frozenset((p.borne_a_id, p.borne_b_id)) for p in bornier.ponts}
+    d_office = []
+    for fa, fb, c in ponts_d_office(sc, bornier):
+        if frozenset((fa.id, fb.id)) in saisis or c.type != "pont":
+            continue  # liaison directe PE/PEN : ni fil ni pont (EPLAN : liaison directe sans cible)
+        saisis.add(frozenset((fa.id, fb.id)))
+        d_office.append((fa, fb, c.pont))
+        for ici, la in ((fa, fb), (fb, fa)):
+            ponts_de.setdefault(ici.id, []).append({"id": None, "type": c.pont, "vers": la.repere, "vers_borne": la.designation,
+                                                    "vers_id": str(la.id), "article": None, "ouvert": False, "d_office": True})
     articles: dict[str, Any] = {}
 
     def accessoire(g, i, a) -> dict[str, Any]:
@@ -1147,14 +1277,16 @@ def lire_bornier(session: Session, bornier: Appareil, sc=None) -> dict[str, Any]
         "accessoires": tous_accessoires,
         "ponts": [{"id": str(p.id), "type": p.type, "de": p.borne_a.repere, "vers": p.borne_b.repere,
                    "article": p.article.cle if p.article else None, "ouvert": bool((p.proprietes or {}).get("ouvert"))}
-                  for p in bornier.ponts],
+                  for p in bornier.ponts]
+                 + [{"id": None, "type": t, "de": fa.repere, "vers": fb.repere, "article": None, "ouvert": False, "d_office": True}
+                    for fa, fb, t in d_office],
     }
 
 
 __all__ = [
     "CATEGORIES_BORNE", "CHAMPS_BORNES", "TYPES_POTENTIEL", "appliquer_types_potentiel", "lire_type_potentiel",
     "regler_type_potentiel", "type_potentiel_borne", "type_potentiel_de", "type_potentiel_saisi", "accessoires_de", "adresse_automate", "ajouter_accessoire", "ajouter_pont", "categorie_de",
-    "commuter_pont", "deplacer_accessoire", "est_alignable", "est_ouverte", "index_automate", "lire_schema_numerotation",
+    "commuter_pont", "deplacer_accessoire", "apte_pont_etrier", "appliquer_ponts_d_office", "ponts_d_office", "est_alignable", "est_ouverte", "index_automate", "lire_schema_numerotation",
     "permuter_cotes", "rangee", "retirer_accessoire", "borne_de", "borne_par_repere", "bornes_du_bornier", "changer_article_bornes", "controler_bornes",
     "definir_borne_principale", "deplacer_borne", "est_borne", "est_reserve", "lire_bornier", "marquer_reserve", "modifier_bornes", "numeroter_bornes",
     "principale_de", "selection_de_bornes", "supprimer_pont",

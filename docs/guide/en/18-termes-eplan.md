@@ -63,6 +63,7 @@ in English, then the tableau term and where to find it.
 | Klemmleiste, Klemme | Terminal strip, Terminal | terminal strip, terminal |
 | Etagenklemme, Hauptklemme | Multi-level terminal, Main terminal | multi-level terminal, main terminal |
 | Brücke, Reserveklemme | Jumper, Spare terminal | jumper, spare terminal |
+| Sattelbrücke, direkte Verbindung | Saddle jumper, direct connection | saddle jumper, direct connection (created automatically between two connected terminals of a strip) |
 | Klemmleiste bearbeiten | Edit terminal strip | terminal strip window |
 | Kabel, Kabeldefinition, Ader, Schirm | Cable, Cable definition, Conductor, Shield | cable, cable definition, conductor, shield |
 | Topologie, Routingstrecke, Routingpunkt, Routen | Topology, Routing path, Routing point, Route | topology page, routing path, routing point, **Project › Route the topology** |

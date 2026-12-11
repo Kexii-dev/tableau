@@ -30,7 +30,9 @@ def projet(session):
 
 
 def _liaison_p22(session, projet, page):
-    """-X1:3 (150, 40)/(150, 50) et -X1:4 (150, 80)/(150, 90) sur la page 22 : une connexion -X1:3 → -X1:4."""
+    """-X1:3 (150, 40)/(150, 50) et -X1:4 (150, 80)/(150, 90) sur la page 22 : une connexion -X1:3 → -X1:4, pont créé
+    d'office (deux bornes du même bornier, E-08-048) ; la règle de numérotation numérote ici aussi les ponts."""
+    _regle(projet, exclure_types=[])
     placer(session, page, _fonction(projet, "-X1", designation="3"), 147.5, 40)
     placer(session, page, _fonction(projet, "-X1", designation="4"), 147.5, 80)
 
@@ -94,11 +96,11 @@ def test_points_par_connexion(session, projet, points, attendus):
 def test_remise_a_zero_du_compteur(session, projet):
     s = _schema(session, projet)
     _liaison_p22(session, projet, s["p22"])
-    _regle(projet, gabarit="{page}.{n}")
+    _regle(projet, gabarit="{page}.{n}", exclure_types=[])
     numeroter_liaisons(session, projet)
     sans = _numeros(calculer_schema(session, projet))[(X3, X4)]
     assert sans.startswith("22.") and sans != "22.1"  # un compteur pour tout le projet
-    _regle(projet, gabarit="{page}.{n}", remise_a_zero=["page"])
+    _regle(projet, gabarit="{page}.{n}", remise_a_zero=["page"], exclure_types=[])
     numeroter_liaisons(session, projet, "tout")
     numeros = _numeros(calculer_schema(session, projet))
     assert numeros[(X3, X4)] == "22.1"

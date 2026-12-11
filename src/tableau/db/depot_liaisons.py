@@ -294,7 +294,7 @@ def _numeroter(session: Session, projet: Projet, mode: str, pages_choisies) -> N
     numeros: dict[graphe.Connexion, str] = {c: c.numero for c in connexions if c.numero}
     par_groupe: list[list[graphe.Connexion]] = [[] for _ in formats]
     for c in connexions:
-        if c in numerotees or c.type == "barre" or c.type in regle.exclure_types or (c.potentiel.role and c.potentiel.role in regle.exclure_roles) \
+        if c in numerotees or c.type in ("barre", "directe") or c.type in regle.exclure_types or (c.potentiel.role and c.potentiel.role in regle.exclure_roles) \
                 or not choisie(c):
             continue
         k = next(k for k, g in enumerate(formats) if _dans_groupe(session, g, c, fonctions, est_terre))
@@ -540,13 +540,14 @@ def echanger_source_cible(session: Session, projet: Projet, de: str, vers: str) 
     Tout ce qui dépend d'un bout suit : la connexion (liste de liaisons, navigateur, XML, numérotation) est recalculée
     dans le nouveau sens ; le tracé imposé ou dessiné d'un fil routé (`TraceRoutage`) change de clé (`vers|de`) et est
     parcouru à l'envers (passages, points, porteurs, alignement des bouts) ; le texte « de → vers » d'une affectation de
-    conducteur de câble suit (l'affectation désigne les deux points sans ordre). Un pont ou une liaison par barre de
-    phase n'a pas de sens propre : refusé. Rend la connexion dans son nouveau sens."""
+    conducteur de câble suit (l'affectation désigne les deux points sans ordre). Un pont saisi (`ajouter_pont`) ou une
+    liaison par barre de phase n'a pas de sens propre : refusé ; un pont ou une liaison directe créé d'office depuis une
+    liaison dessinée (E-08-048) garde le sens de sa liaison et s'échange comme elle. Rend la connexion dans son nouveau sens."""
     from tableau.db.depot_schemas import verifier_schema
 
     sc = calculer_schema(session, projet, nuages=False)
     c = connexion_par_bouts(sc, de, vers)
-    if c.type != "liaison" or c.barre:
+    if (c.type != "liaison" and not c.d_office) or c.barre:  # un pont créé d'office vient d'une liaison dessinée : il a un sens
         raise ErreurDepot(msg("refus.liaisons.echanger.type", de=c.a.designation, vers=c.b.designation))
     ancien = (c.a.designation, c.b.designation)
     definitions = _definitions_par_segment(sc)

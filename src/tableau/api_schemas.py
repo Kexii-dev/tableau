@@ -1299,6 +1299,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                            "section_alternative": c.section_alternative, "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
                            "routage": None if not f else "perime" if f["perime"] else f["statut"],
                            "barre": c.barre,  # liaison par barre de phase (type `barre`) : sa désignation
+                           "pont": c.pont, "d_office": c.d_office,  # pont (fil ou à étrier) ou liaison directe créé d'office
                            **place_connexion(sc, c, definitions)})
         return sortie
 

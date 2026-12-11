@@ -47,6 +47,17 @@ Like EPLAN's terminal strip editor, the terminal strip window also handles:
   lock** prevents opening or closing it.
 - **Jumpers**: plug-in, screw (saddle), wire, general or **switching**; a switching jumper opens and closes with its
   ⇌ / ⊘ button.
+- **Automatic jumper**, as in EPLAN: a connection drawn (or autoconnected) on the schematic between two terminals of
+  the same terminal strip, on the same level, is not a wire to install. **Neighbouring** terminals in the row (no
+  accessory between them), both able to take a saddle jumper → **saddle jumper**; otherwise → **wire jumper**; two
+  **PE or PEN** terminals (potential type) → **direct connection**, with neither wire nor jumper. These jumpers appear
+  in the "Jumpers" column (marked "automatic", without a delete button: delete the connection on the schematic) and
+  in the terminal diagram; they are neither in the routed wire list nor labelled (except the wire jumper, which is a
+  wire), and connection numbering skips them as long as the standard excludes jumpers (`exclure_types`). Every
+  terminal can take a saddle jumper except a ground terminal; to say otherwise, give it the property `pont_etrier` =
+  `non` ("Properties of the checked terminals" › free properties) or give its article the attribute `pont_etrier`.
+  The rule is applied again at every calculation: existing projects are converted without a migration. A connection
+  carried by a cable conductor or a busbar stays what it is.
 - **PLC address**: the "PLC address" column shows the address of the PLC connection point behind the terminal
   (internal side first). An address entered in "Properties of the checked terminals" wins (`-`: determined again).
 - **Potential type** (L, N, PE, PEN, M, +, −, SH), one per level as in EPLAN: "Potential type" column (in italics
