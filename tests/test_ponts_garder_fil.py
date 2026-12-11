@@ -241,3 +241,24 @@ def test_rendu_editeur(session, projet_page):
     assert f"[[&quot;{B1}&quot;, &quot;{B2}&quot;, false]]" in svg
     assert f"[[&quot;{B1}&quot;, &quot;{B3}&quot;, true]]" in svg
     assert "data-ponts-bornier" not in rendre_page(page, sc)
+
+
+def test_rendu_repere(session, projet_page):
+    """Le point qui garde un fil porte « ≠ » à l'écran (infobulle « Garder un fil (pas de pont) » posée par l'éditeur),
+    à la suite de ses autres valeurs ; rien à l'impression (PDF, DXF), comme le « ⇄ » du sens échangé."""
+    from pathlib import Path
+
+    from tableau.db.depot_liaisons import modifier_connexion
+    from tableau.schemas.rendu import rendre_page
+
+    projet, page = projet_page
+    garder_fil(session, projet, B1, B3)
+    sc = calculer_schema(session, projet)
+    svg = rendre_page(page, sc, editeur=True)
+    assert 'data-garder-fil="true"' in svg and '<tspan class="garder-fil">≠</tspan></text>' in svg
+    assert "≠" not in rendre_page(page, sc)
+    modifier_connexion(session, projet, B1, B3, numero="W7")
+    svg = rendre_page(page, calculer_schema(session, projet), editeur=True)
+    assert '>W7<tspan class="garder-fil"> ≠</tspan></text>' in svg
+    js = (Path(__file__).parents[1] / "src/tableau/editeur/editeur.js").read_text(encoding="utf-8")
+    assert 'querySelectorAll("tspan.garder-fil")' in js and 'titre.textContent = t("a_garder_fil")' in js
