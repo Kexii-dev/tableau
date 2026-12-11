@@ -23,6 +23,7 @@ from tableau.db.depot_rapports import (
 from tableau.db.depot_schemas import nom_page
 
 from .test_cables import _scene
+from .test_ui_contextuels_accueil import EDITEUR, _js, registre  # noqa: F401  (fixture)
 
 
 def _scene_blocs(session):
@@ -413,3 +414,39 @@ def test_migration_0089(tmp_path):
     assert _colonnes(url, "modele_rapport") is None and "modele_id" not in _colonnes(url, "rapport") and rapports_en_base() == 1
     command.upgrade(config_alembic(url), "0089")
     assert _colonnes(url, "modele_rapport") is not None and "modele_id" in _colonnes(url, "rapport") and rapports_en_base() == 1
+
+
+# --- éditeur -----------------------------------------------------------------------------------------------------
+
+
+def test_editeur_decoupage_et_modeles(registre):  # noqa: F811
+    """Fenêtre des rapports : découpage à l'ajout et sur un rapport existant, section des modèles ; chaque bouton est
+    une action du registre, chaque libellé existe en fr, de, en."""
+    a = registre["actions"]
+    for id_ in ("generer_modeles_rapports", "nouveau_modele_rapport", "importer_modeles_rapports"):
+        assert a[id_]["faire"] and a[id_]["ecriture"] is True, id_
+    assert a["exporter_modeles_rapports"]["faire"] and not a["exporter_modeles_rapports"]["ecriture"]
+    T = registre["T"]
+    for langue in ("fr", "de", "en"):
+        for cle in ("decoupage", "decoupage_aucun", "decoupage_installation", "decoupage_lieu", "decoupage_installation_lieu",
+                    "bloc_par", "decouper_rapport", "rapport_en_modele", "modeles_rapports", "aucun_modele_rapport", "nom_modele",
+                    "nouveau_modele_rapport", "modifier_modele_rapport", "generer_modeles_rapports", "exporter_modeles_rapports",
+                    "importer_modeles_rapports", "modele_sans_rapport", "modeles_generes", "modeles_importes",
+                    "confirmer_suppression_modele", "modeles_rapports_aide"):
+            assert T[langue].get(cle), (langue, cle)
+            assert "ß" not in T[langue][cle] and (langue == "fr" or " :" not in T[langue][cle]), (langue, cle)
+    js = _js()
+    for x in ("/modeles-rapports/generer`", "/modeles-rapports/importer`", "/modeles-rapports.xml`", 'decoupage: $("#ra-decoupage").value',
+              "afficherModelesRapports(libelle)", "etat.schema.modeles_rapports", '`/rapports/${r.id}`, "PATCH", { decoupage'):
+        assert x in js, x
+    html = (EDITEUR / "index.html").read_text(encoding="utf-8")
+    for x in ('id="ra-decoupage"', 'id="rapports-modeles-liste"', 'id="rm-generer"', 'id="rm-nouveau"', 'id="rm-exporter"',
+              'id="rm-importer"', 'id="fichier-modeles-rapports"'):
+        assert x in html, x
+
+
+def test_api_schema_porte_les_modeles(api):
+    c, projet = api
+    c.post(f"/projets/{projet}/modeles-rapports", json={"nom": "Borniers", "formulaire": "plan-bornier", "numero": "300"})
+    sch = c.get(f"/projets/{projet}/schema").json()
+    assert [m["nom"] for m in sch["modeles_rapports"]] == ["Borniers"] and sch["rapports"] == []

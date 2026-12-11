@@ -865,6 +865,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             "historique": _historique(s, p.id, qui(s)),
             "rapports": [_rapport(r) for r in dr.rapports(s, p)],
             "rapports_integres": [_rapport_integre(o) for o in dr.rapports_integres(s, p)],
+            "modeles_rapports": [_modele_rapport(s, m) for m in dr.modeles(s, p)],
             "insertions": (lambda cache: [_insertion(s, i, cache) for i in dm.insertions(s, p)])({}),
             "appareils": [{"id": str(ap.id), "repere": ap.repere, "libelle": _texte(ap.libelle, langue) if ap.libelle else "",
                            "identifiant": ap.identifiant, "structure": texte_structure(ap), "manuel": ap.repere_manuel,
