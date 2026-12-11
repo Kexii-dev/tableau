@@ -304,6 +304,7 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
         objets.append(("objet", o, dict(type=o.type, x=o.x, y=o.y, largeur=o.largeur, hauteur=o.hauteur, x2=o.x2, y2=o.y2,
                                         epaisseur=o.epaisseur, style=o.style, ferme=o.ferme or None, lien=o.lien,
                                         taille_texte=o.taille_texte, angle=o.angle, alignement=o.alignement, rempli=o.rempli or None, fleches=o.fleches,
+                                        filtre=o.filtre,  # rapport intégré : filtre de structure des données
                                         boite=ids.de_uuid(o.boite_id) if o.boite_id else None)))  # boîte posée avant
     for b in page.bords_macro:
         objets.append(("bord-macro", b, dict(nom=b.nom, variante=b.variante, type=b.type, x=b.x, y=b.y, largeur=b.largeur,
@@ -385,6 +386,7 @@ def _pages(racine: ET.Element, session: Session, projet: Projet, ids: _Ids, rapp
             elif balise == "objet":
                 _texte(eo, "contenu", o.contenu)
                 _dict(eo, "textes", "texte", "langue", o.textes)
+                _json(eo, "donnees", o.donnees)  # rapport intégré : contenu calculé, gardé jusqu'à « actualiser »
                 for px, py in o.points or []:
                     _sous(eo, "sommet", x=float(px), y=float(py))
                 for contour in o.ilots or []:  # îlots d'une polyligne fermée (contours intérieurs)

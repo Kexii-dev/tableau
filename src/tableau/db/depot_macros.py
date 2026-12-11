@@ -408,7 +408,8 @@ def _poser_objet(session: Session, page: Page, o: sb.ObjetMacro, dx: float, dy: 
                          None if o.x2 is None else o.x2 + dx, None if o.y2 is None else o.y2 + dy,
                          [[px + dx, py + dy] for px, py in (o.points or [])] or None, o.epaisseur, o.style, o.ferme, boite,
                          o.textes, o.lien, o.taille_texte, o.angle, o.rempli, o.alignement,
-                         [[[px + dx, py + dy] for px, py in c] for c in o.ilots] if o.ilots else None, o.fleches)
+                         [[[px + dx, py + dy] for px, py in c] for c in o.ilots] if o.ilots else None, o.fleches,
+                         o.filtre)
 
 
 def _completer_fiches(session: Session, projet: Projet, appareils: list[sb.AppareilMacro]) -> list[sb.AppareilMacro]:
@@ -2321,6 +2322,7 @@ def _objet_macro(o: ObjetGraphique, x0: float, y0: float) -> sb.ObjetMacro:
                          points=[(r(px, x0), r(py, y0)) for px, py in (o.points or [])] or None,
                          epaisseur=o.epaisseur, style=o.style, ferme=o.ferme, lien=o.lien, taille_texte=o.taille_texte,
                          angle=o.angle, rempli=o.rempli, alignement=o.alignement, fleches=o.fleches,
+                         filtre=o.filtre,
                          ilots=[[(r(px, x0), r(py, y0)) for px, py in c] for c in o.ilots] if o.ilots else None)
 
 

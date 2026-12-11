@@ -496,7 +496,8 @@ class Blindage(Trace, Base):
         return None
 
 
-TYPES_OBJET_GRAPHIQUE = ("texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special")
+TYPES_OBJET_GRAPHIQUE = ("texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special",
+                         "rapport")
 """Dessin libre, comme le graphique d'EPLAN : il se pose sur **toute** page (une page de type `graphique`
 n'est qu'une page qui n'a que du dessin). `texte` et `note` portent un texte ; `cadre` est le rectangle en
 trait mixte d'un emplacement ; `structure` est le **cadre de structure** (« Strukturkasten » d'EPLAN) : un
@@ -504,7 +505,10 @@ rectangle en trait mixte qui porte une structure (`contenu` : `=A2+S02`), donné
 place de celle de la page, aspect par aspect (`depot_pose.structure_page`) ; `special` est le **texte spécial**
 (« Sondertext » d'EPLAN) : `contenu` est la source d'une propriété du projet, de la page, de la structure ou de la
 révision (`page.page_x_sur_n`, `projet.titre`… : les sources des champs du cartouche), écrite à jour au rendu, hors
-cartouche ; les autres sont des formes."""
+cartouche ; `rapport` est le **rapport intégré** (« eingebettete Auswertung » d'EPLAN, sortie « placement manuel ») :
+un cadre posé dans la page qui montre le tableau d'un formulaire du standard (`contenu` : son code ; `filtre` : filtre
+de structure des données), calculé à la pose puis par « actualiser les rapports » (`donnees`) ; les autres sont des
+formes."""
 
 STYLES_TRAIT = ("continu", "tirets", "mixte", "pointille")
 """Styles de trait d'un objet graphique (EPLAN : type de ligne)."""
@@ -530,6 +534,7 @@ class ObjetGraphique(Trace, Base):
     les translate ensemble."""
 
     __tablename__ = "objet_graphique"
+    __journal_exclus__ = frozenset({"donnees"})
     __table_args__ = (CheckConstraint("epaisseur IS NULL OR epaisseur > 0", name="ck_objet_graphique_epaisseur"),
                       CheckConstraint("taille_texte IS NULL OR taille_texte > 0", name="ck_objet_graphique_taille_texte"),
                       CheckConstraint("alignement IS NULL OR alignement IN ('centre', 'droite')",
@@ -582,6 +587,13 @@ class ObjetGraphique(Trace, Base):
     lien: Mapped[str | None] = mapped_column(String(500))
     """Hyperlien d'un texte, d'une note ou d'un cadre (« Hyperlink » d'EPLAN) : site (`https://…`), courriel
     (`mailto:…`) ou document (chemin d'un fichier) ; Ctrl+clic dans l'éditeur, lien du PDF."""
+    filtre: Mapped[str | None] = mapped_column(String(200))
+    """Rapport intégré (type `rapport`, migration 0087) : filtre de structure des données (`+S01`) ; vide : tout le
+    projet. Le formulaire du standard est dans `contenu` (son code), le cadre dans `largeur` et `hauteur`."""
+    donnees: Mapped[dict | None] = mapped_column()
+    """Rapport intégré : titre, en-tête, colonnes et **toutes** les lignes calculés à la pose puis à chaque
+    « actualiser les rapports » (`depot_rapports.actualiser_integre`), gardés tels quels entre deux, comme le contenu
+    d'une page de rapport. Le rendu n'en montre que ce qui tient dans le cadre (le reste est signalé)."""
 
     page: Mapped[Page] = relationship(back_populates="objets")
     boite: Mapped[BoiteNoire | None] = relationship(back_populates="objets")

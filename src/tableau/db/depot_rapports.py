@@ -9,6 +9,16 @@
 - Un rapport **figé** (« Auswertung einfrieren » d'EPLAN) garde ses pages telles quelles : « actualiser » le passe,
   le régénérer est refusé tant qu'il n'est pas dégelé (`figer_rapport`). EPLAN supprime le bloc et garde ses pages ;
   tableau garde le rapport, marqué figé, pour qu'on puisse le dégeler et le régénérer sans supprimer de pages à la main.
+- Un **rapport intégré** (« eingebettete Auswertung » d'EPLAN, sortie « placement manuel », E-14-032) ne génère pas
+  de pages : c'est un objet graphique de type `rapport` posé dans une page de schéma (`ObjetGraphique` : `contenu` le
+  formulaire, `filtre`, cadre `largeur` × `hauteur`), qui montre le tableau du formulaire sur tout le filtre (rapport
+  d'ensemble, comme EPLAN : pas de saut par groupe). Son contenu (`donnees`, toutes les lignes) est calculé à la pose
+  puis par « actualiser » (`actualiser_integre`, `actualiser`), comme celui d'une page de rapport. Il ne se fige pas
+  (EPLAN non plus) et se supprime de sa page comme tout objet.
+  **Débordement** : la référence EPLAN ne dit pas ce qui arrive quand les données ne tiennent pas dans le formulaire
+  posé (un rapport intégré d'EPLAN n'a pas de page de suite). Choix de tableau : le rendu n'écrit que les lignes qui
+  tiennent dans le cadre, la dernière ligne dit combien manquent (« … 12 lignes non affichées »), et le contrôle
+  `rapport.integre_tronque` le signale ; agrandir le cadre suffit (les lignes sont déjà calculées).
 """
 
 from __future__ import annotations
@@ -28,7 +38,7 @@ from tableau.db.depot import ErreurDepot
 from tableau.db.depot_projets import moteur_projet
 from tableau.db.depot_schemas import cadre_gabarit, creer_page, nom_page, pages
 from tableau.db.projets import Projet
-from tableau.db.schemas import Page, Rapport
+from tableau.db.schemas import ObjetGraphique, Page, Rapport
 from tableau.db.traduction import langues_du_projet
 from tableau.expressions import ErreurExpression, evaluer_valeur
 from tableau.standard.schema import Formulaire
@@ -187,13 +197,12 @@ def lignes_de_l_appareil(session: Session, projet: Projet, repere: str) -> list[
     return [x for _, x in sorted(trouves, key=lambda x: x[0])]
 
 
-def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
-    """Contenus des pages du rapport, sans rien écrire : une entrée par page."""
+def _groupes(session: Session, projet: Projet, f: Formulaire, filtre: str | None):
+    """Données d'un formulaire sur un filtre de structure : contexte, écriture d'une cellule, groupes dans l'ordre
+    (`(groupe, lignes, repères)`) et premier élément de chaque groupe."""
     from tableau.exports.contexte import contexte
 
-    projet = rapport.projet
-    f = formulaire(projet, rapport.formulaire)
-    ctx = contexte(session, projet, f.type, rapport.filtre, f.options)
+    ctx = contexte(session, projet, f.type, filtre, f.options)
     cellule = _cellule(ctx)
     collection = ctx.get(f.source)
     if collection is None:
@@ -223,12 +232,32 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
             groupes.append((groupe, [], []))
         groupes[-1][1].append(lignes)
         groupes[-1][2].append(reperes)
+    return ctx, cellule, groupes, premiers
+
+
+def _colonnes(f: Formulaire, langue: str, defaut: str) -> list[dict[str, Any]]:
+    return [{"entete": _dans_la_langue(col.entete, langue, defaut), "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
+            for col in f.colonnes]
+
+
+def _entete(f: Formulaire, cg: Mapping[str, Any], langue: str, defaut: str, cellule) -> list[list[str]]:
+    return [[_dans_la_langue(ch.libelle, langue, defaut),
+             cellule(_valeur(_expression(ch.valeur, langue, defaut), ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))]
+            for ch in f.entete]
+
+
+def calculer(session: Session, rapport: Rapport, filtre: Any = None) -> list[dict[str, Any]]:
+    """Contenus des pages du rapport, sans rien écrire : une entrée par page. `filtre` : filtre de structure à la
+    place de celui du rapport (un bloc du découpage par repère de structure, `blocs`)."""
+    projet = rapport.projet
+    f = formulaire(projet, rapport.formulaire)
+    langue = projet.langue_sortie
+    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
+    ctx, cellule, groupes, premiers = _groupes(session, projet, f, rapport.filtre if filtre is None else filtre)
 
     c = cadre_gabarit(projet, f.cartouche)
     par_page = capacite(f, c.y_cartouche - c.y0)
-    libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
-    colonnes = [{"entete": _dans_la_langue(col.entete, langue, defaut), "largeur": col.largeur, "alignement": col.alignement, "lien": col.lien}
-                for col in f.colonnes]
+    colonnes = _colonnes(f, langue, defaut)
     contenus = []
     for groupe, lignes, reperes in groupes:
         cg = {**ctx, "groupe": groupe}
@@ -241,9 +270,7 @@ def calculer(session: Session, rapport: Rapport) -> list[dict[str, Any]]:
                     g = cellule(_valeur(_expression(f.groupe, autre, defaut), None, {**ctx, "ligne": premiers[groupe]},
                                         f"{f.code}, groupe"))
                 noms[autre] = _titre(f, {**ctx, "groupe": g}, g, autre, defaut, cellule)
-        entete = [[_dans_la_langue(ch.libelle, langue, defaut),
-                   cellule(_valeur(_expression(ch.valeur, langue, defaut), ch.texte, cg, f"{f.code}, en-tête {ch.libelle!r}"))]
-                  for ch in f.entete]
+        entete = _entete(f, cg, langue, defaut, cellule)
         morceaux = [(lignes[k:k + par_page], reperes[k:k + par_page]) for k in range(0, len(lignes), par_page)]
         if f.dessin and (svg := _dessin(session, f.dessin, premiers.get(groupe), langue)):
             contenus.append({"formulaire": f.code, "titre": titre, "noms": noms, "groupe": groupe, "entete": entete,
@@ -371,6 +398,145 @@ def _ecrire_pages(session: Session, rapport: Rapport, f: Formulaire, contenus: l
     return nouvelles
 
 
+# --- rapports intégrés (posés dans une page de schéma) ---------------------------------------------
+
+
+TAILLE_RAPPORT_INTEGRE = (180.0, 60.0)
+"""Cadre par défaut d'un rapport intégré posé sans taille (mm)."""
+
+
+def lire_rapport_integre(projet: Projet, code: Any, filtre: Any) -> tuple[str, str | None]:
+    """Formulaire (code d'un formulaire de rapport du standard) et filtre de structure d'un rapport intégré, vérifiés."""
+    from tableau.db.depot_projets import lire_structure
+
+    code = str(code or "").strip()
+    formulaire(projet, code)
+    filtre = str(filtre or "").strip() or None
+    if filtre is not None and len(filtre) > 200:
+        raise ErreurDepot(msg("refus.projets.lire_structure", texte=filtre))
+    lire_structure(filtre)
+    return code, filtre
+
+
+def rapports_integres(session: Session, projet: Projet) -> list[ObjetGraphique]:
+    """Rapports intégrés du projet, dans l'ordre des pages puis de haut en bas et de gauche à droite."""
+    rangs = {p.id: i for i, p in enumerate(pages(session, projet))}
+    liste = session.scalars(select(ObjetGraphique).join(Page, ObjetGraphique.page_id == Page.id)
+                            .where(Page.projet_id == projet.id, ObjetGraphique.type == "rapport"))
+    return sorted(liste, key=lambda o: (rangs.get(o.page_id, 0), o.y, o.x, str(o.id)))
+
+
+def calculer_integre(session: Session, projet: Projet, code: str, filtre: str | None) -> dict[str, Any]:
+    """Contenu d'un rapport intégré, sans rien écrire : titre, en-tête, colonnes et **toutes** les lignes du
+    formulaire sur le filtre, d'un seul tenant (rapport d'ensemble : les groupes du formulaire se suivent, sans saut).
+    Le titre et l'en-tête sont ceux du groupe quand les données n'en font qu'un (le plan du bornier `-X1` sous un
+    filtre qui ne garde que lui), sinon le libellé du formulaire, sans en-tête, et chaque groupe s'annonce par une
+    ligne de titre dans le tableau (`sections` : `[rang de sa première ligne, titre]`). Un dessin de groupe (plan de
+    perçage) n'est pas repris : seul le tableau se pose."""
+    f = formulaire(projet, code)
+    langue = projet.langue_sortie
+    defaut = projet.version_standard.contenu["organisation"]["langue_defaut"]
+    ctx, cellule, groupes, _premiers = _groupes(session, projet, f, filtre)
+    libelle = dans_les_langues(f.libelle, langue, defaut, defaut=f.code)
+    sections: list[list[Any]] = []
+    if len(groupes) == 1 or not f.groupe:
+        groupe = groupes[0][0] if groupes else None
+        cg = {**ctx, "groupe": groupe}
+        try:
+            titre, entete = _titre(f, cg, groupe, langue, defaut, cellule), _entete(f, cg, langue, defaut, cellule)
+        except ErreurDepot:
+            if groupes:
+                raise
+            titre, entete = libelle, []  # aucun élément : un titre ou un en-tête qui lit le groupe ne se calcule pas
+    else:
+        titre, entete = libelle, []
+        rang = 0
+        for groupe, lignes, _r in groupes:
+            sections.append([rang, _titre(f, {**ctx, "groupe": groupe}, groupe, langue, defaut, cellule)])
+            rang += len(lignes)
+    return {"formulaire": f.code, "titre": titre, "entete": entete, "colonnes": _colonnes(f, langue, defaut),
+            "sections": sections,
+            "lignes": [l for _g, lignes, _r in groupes for l in lignes],
+            "reperes": [r for _g, _l, reperes in groupes for r in reperes],
+            "hauteur_ligne": f.hauteur_ligne, "taille_texte": f.taille_texte}
+
+
+def hauteur_titre_integre(donnees: Mapping[str, Any]) -> float:
+    """Hauteur du titre d'un rapport intégré (mm) : une ligne et un peu d'air, plus serré que sur une page de rapport."""
+    return donnees["hauteur_ligne"] + 2
+
+
+def lignes_visibles(donnees: Mapping[str, Any] | None, hauteur: float | None) -> tuple[int, int]:
+    """(lignes écrites, lignes en tout) d'un rapport intégré dans un cadre de `hauteur` mm : sous le titre, l'en-tête
+    et la ligne des titres de colonnes, ce qui tient ; quand tout ne tient pas, la dernière place sert à dire combien
+    de lignes manquent. Le titre d'un groupe (`sections`) prend une place ; il n'est pas écrit seul en bas du cadre."""
+    if not donnees:
+        return 0, 0
+    total = len(donnees.get("lignes") or [])
+    hl = donnees["hauteur_ligne"]
+    entete = len(donnees.get("entete") or [])
+    utile = (hauteur or TAILLE_RAPPORT_INTEGRE[1]) - hauteur_titre_integre(donnees) - entete * hl - (1 if entete else 0) - hl
+    places = max(0, math.floor(utile / hl + 1e-9))
+    debuts = {int(rang) for rang, _titre_groupe in donnees.get("sections") or []}
+    if total + len(debuts) <= places:
+        return total, total
+    montrees, prises = 0, 0
+    for i in range(total):
+        besoin = 2 if i in debuts else 1
+        if prises + besoin > places - 1:
+            break
+        prises += besoin
+        montrees += 1
+    return montrees, total
+
+
+def actualiser_integre(session: Session, objet: ObjetGraphique) -> ObjetGraphique:
+    """(Re)calcule le contenu d'un rapport intégré (« actualiser » d'EPLAN, pour lui seul)."""
+    from tableau.db.depot_schemas import verifier_modifiable
+
+    if objet.type != "rapport":
+        raise ErreurDepot(msg("refus.rapports.integre.type", type=objet.type))
+    verifier_modifiable(objet.page)
+    donnees = calculer_integre(session, objet.page.projet, objet.contenu or "", objet.filtre)
+    donnees["genere_le"] = maintenant().isoformat()
+    objet.donnees = donnees
+    session.flush()
+    return objet
+
+
+def regler_rapport_integre(session: Session, objet: ObjetGraphique, code: Any = None, filtre: Any = None,
+                           garder_filtre: bool = True) -> ObjetGraphique:
+    """Change le formulaire (`code`) et/ou le filtre d'un rapport intégré, puis le recalcule. `garder_filtre` faux :
+    `filtre` remplace le filtre (vide : tout le projet)."""
+    from tableau.db.depot_schemas import verifier_modifiable
+
+    if objet.type != "rapport":
+        raise ErreurDepot(msg("refus.rapports.integre.type", type=objet.type))
+    verifier_modifiable(objet.page)
+    objet.contenu, objet.filtre = lire_rapport_integre(objet.page.projet, objet.contenu if code is None else code,
+                                                       objet.filtre if garder_filtre else filtre)
+    return actualiser_integre(session, objet)
+
+
+def controler_rapports_integres(session: Session, projet: Projet) -> list:
+    """`rapport.integre_tronque` : rapport intégré dont le cadre ne montre pas toutes les lignes ;
+    `rapport.integre_formulaire` : son formulaire n'est plus au standard."""
+    from tableau.constats import avertissement, erreur
+
+    c = []
+    codes = {f.code for f in moteur_projet(projet).standard.formulaires if f.usage == "rapport"}
+    for o in rapports_integres(session, projet):
+        ou = f"{nom_page(o.page)}"
+        if o.contenu not in codes:
+            c.append(erreur("rapport.integre_formulaire", msg("rapport.integre_formulaire", formulaire=o.contenu or ""), ou))
+            continue
+        montrees, total = lignes_visibles(o.donnees, o.hauteur)
+        if montrees < total:
+            c.append(avertissement("rapport.integre_tronque",
+                                   msg("rapport.integre_tronque", formulaire=o.contenu, montrees=montrees, total=total), ou))
+    return c
+
+
 def figer_rapport(session: Session, rapport: Rapport, fige: bool = True) -> Rapport:
     """Fige (ou dégèle) le rapport : figé, ses pages gardent leur contenu et ne suivent plus le projet."""
     rapport.fige = bool(fige)
@@ -380,15 +546,24 @@ def figer_rapport(session: Session, rapport: Rapport, fige: bool = True) -> Rapp
 
 def actualiser(session: Session, projet: Projet) -> dict[str, int]:
     """Régénère tous les rapports du projet, sommaires en dernier (ils listent les pages des autres) ; les rapports
-    figés sont passés."""
+    figés sont passés. Les **rapports intégrés** suivent, une fois les pages générées (`integre:<page>:<formulaire>` :
+    nombre de lignes) ; celui d'une page verrouillée par un autre, ou dont le formulaire n'est plus au standard, est
+    laissé tel quel (le contrôle `rapport.integre_formulaire` le dit) : il ne bloque pas les autres."""
     liste = [r for r in rapports(session, projet) if not r.fige]
     sommaires = [r for r in liste if formulaire(projet, r.formulaire).type == "projet"]
     nombre = {}
     for r in [*(x for x in liste if x not in sommaires), *sommaires]:
         nombre[f"{r.ordre}:{r.formulaire}"] = len(generer(session, r))
+    for o in rapports_integres(session, projet):
+        try:
+            with session.begin_nested():
+                actualiser_integre(session, o)
+        except ErreurDepot:
+            continue
+        nombre[f"integre:{nom_page(o.page)}:{o.contenu}"] = len(o.donnees["lignes"])
     return nombre
 
 
-__all__ = ["actualiser", "ajouter_rapport", "calculer", "calculer_garde", "capacite", "figer_rapport", "formulaire", "generer",
-           "numero_suivant",
-           "pages", "rapports", "supprimer_rapport"]
+__all__ = ["actualiser", "actualiser_integre", "ajouter_rapport", "calculer", "calculer_garde", "calculer_integre", "capacite",
+           "controler_rapports_integres", "figer_rapport", "formulaire", "generer", "lignes_visibles", "numero_suivant",
+           "pages", "rapports", "rapports_integres", "regler_rapport_integre", "supprimer_rapport"]

@@ -407,6 +407,11 @@ _REGLES: tuple[RegleControle, ...] = (
     # articles du projet sans appareil (fournitures)
     _r("fourniture.article_abandonne", "appareil", A, "fourniture dont l'article est abandonné", "Projektartikel ist ein Auslaufartikel",
        "project part is discontinued"),
+    # rapports intégrés (posés dans une page de schéma)
+    _r("rapport.integre_tronque", "schema", A, "rapport intégré dont le cadre ne montre pas toutes les lignes",
+       "Eingebettete Auswertung, deren Rahmen nicht alle Zeilen zeigt", "embedded report whose frame does not show every row"),
+    _r("rapport.integre_formulaire", "schema", E, "rapport intégré dont le formulaire est absent du standard",
+       "Eingebettete Auswertung, deren Formular im Standard fehlt", "embedded report whose form is missing from the standard"),
     # Pro Panel, suite (formats machine, modèles STEP de fabricant)
     _r("implantation.usinage_outil", "implantation", E, "usinage sans outil sur la machine", "Bearbeitung ohne Werkzeug auf der Maschine",
        "machining without a tool on the machine"),

@@ -998,7 +998,8 @@ class DefinitionLiaisonMacro(Modele):
 class ObjetMacro(Modele):
     """Dessin libre de la macro (texte, note, cadre, ligne, rectangle, cercle, ellipse, polyligne, texte spécial)."""
 
-    type: Literal["texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special"] = "texte"
+    type: Literal["texte", "note", "cadre", "ligne", "rectangle", "cercle", "ellipse", "polyligne", "structure", "special",
+                  "rapport"] = "texte"
     x: Coordonnee
     y: Coordonnee
     largeur: float | None = None
@@ -1027,6 +1028,9 @@ class ObjetMacro(Modele):
     """Îlots d'une polyligne fermée (contours intérieurs, surface trouée remplie en pair-impair)."""
     fleches: Literal["debut", "fin", "deux"] | None = Field(default=None, exclude_if=lambda v: v is None)
     """Flèches d'une ligne ou d'une polyligne ouverte (début, fin, les deux)."""
+    filtre: str | None = Field(default=None, max_length=200, exclude_if=lambda v: v is None)
+    """Rapport intégré (type `rapport`, `contenu` : le code de son formulaire) : filtre de structure des données ;
+    son contenu se recalcule à l'insertion, comme un rapport intégré copié d'EPLAN s'actualise au collage."""
 
     @field_validator("alignement", mode="before")
     @classmethod

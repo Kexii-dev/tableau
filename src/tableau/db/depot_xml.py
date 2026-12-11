@@ -285,6 +285,45 @@ def _json(e: ET.Element, tag: str, defaut: Any = None) -> Any:
         raise _Refus(msg("refus.xml.json.2", balise=tag)) from None
 
 
+def _filtre_integre(x: ET.Element, nom: str) -> str | None:
+    """Filtre de structure d'un rapport intégré (`<objet type="rapport" filtre="+S01">`) ; refusé ailleurs."""
+    from tableau.db.depot_projets import lire_structure
+
+    filtre = (x.get("filtre") or "").strip() or None
+    if filtre is None:
+        return None
+    if x.get("type") != "rapport" or len(filtre) > 200:
+        raise _Refus(msg("refus.xml.rapport_integre", nom=nom))
+    try:
+        lire_structure(filtre)
+    except ErreurDepot:
+        raise _Refus(msg("refus.xml.rapport_integre", nom=nom)) from None
+    return filtre
+
+
+def _donnees_integre(x: ET.Element, nom: str) -> dict | None:
+    """Contenu calculé d'un rapport intégré (`<donnees>` JSON) : gardé s'il a la forme attendue (le rendu le lit),
+    sinon laissé vide (« à actualiser »), plutôt que de refuser tout le fichier ; refusé hors d'un rapport intégré."""
+    d = _json(x, "donnees")
+    if d is None:
+        return None
+    if x.get("type") != "rapport":
+        raise _Refus(msg("refus.xml.rapport_integre", nom=nom))
+    try:
+        correct = (isinstance(d, dict) and isinstance(d["titre"], str) and float(d["hauteur_ligne"]) > 0
+                   and float(d["taille_texte"]) > 0
+                   and all(isinstance(e, list) and len(e) == 2 and all(isinstance(v, str) for v in e) for e in d["entete"])
+                   and all(isinstance(c, dict) and isinstance(c["entete"], str) and float(c["largeur"]) >= 0
+                           and c["alignement"] in ("gauche", "centre", "droite") for c in d["colonnes"])
+                   and all(isinstance(l, list) and len(l) == len(d["colonnes"]) and all(isinstance(v, str) for v in l)
+                           for l in d["lignes"])
+                   and all(isinstance(x, list) and len(x) == 2 and isinstance(x[0], int) and isinstance(x[1], str)
+                           for x in d.get("sections") or []))
+    except (KeyError, TypeError, ValueError):
+        correct = False
+    return d if correct else None
+
+
 def _poles_xml(e: ET.Element) -> dict[str, int | None]:
     """Pôles du jeu de barres pris par un appareil placé (`poles="L2-L3"`, `poles="L1+N"` ; absent : par défaut)."""
     from tableau.db.depot_barres import lire_poles, masque_poles
@@ -749,6 +788,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                             rempli=bool(_bool(x.get("rempli"))),
                                             alignement=_alignement(x, nom), ilots=ilots or None,
                                             fleches=x.get("fleches") if x.get("fleches") in FLECHES else None,
+                                            filtre=_filtre_integre(x, nom), donnees=_donnees_integre(x, nom),
                                             boite=imp.ref(x.get("boite"), BoiteNoire, "<objet> boite", obligatoire=False)))
             elif t == "bord-macro":
                 if (x.get("type") or "fenetre") not in TYPES_BORD_MACRO:
