@@ -74,7 +74,7 @@ import { compilerRecherche } from "./recherche_insertion.js";
 const T = {
   fr: {
     nouvelle_page: "+ Page", supprimer_page: "Supprimer la page", selection: "Sélection", angle: "Angle", t: "T",
-    interruption: "Interruption", potentiel: "Déf. potentiel", definition_liaison: "Déf. liaison", texte: "Texte", texte_special: "Texte spécial", aide_texte_special: "Cliquer pour poser un texte spécial (valeur d'une propriété du projet ou de la page)", source_texte_special: "Propriété affichée", texte_special_aide: "Comme le texte spécial d'EPLAN : la valeur est écrite à jour (numéro de page, nombre de pages, titre du projet, révision…), hors du cartouche.", special: "Texte spécial",
+    interruption: "Interruption", potentiel: "Déf. potentiel", definition_liaison: "Déf. liaison", coupure: "Point de coupure", texte: "Texte", texte_special: "Texte spécial", aide_texte_special: "Cliquer pour poser un texte spécial (valeur d'une propriété du projet ou de la page)", source_texte_special: "Propriété affichée", texte_special_aide: "Comme le texte spécial d'EPLAN : la valeur est écrite à jour (numéro de page, nombre de pages, titre du projet, révision…), hors du cartouche.", special: "Texte spécial",
     supprimer: "Supprimer", ajuster: "Ajuster", appareils: "Appareils", controles: "Contrôles", potentiels: "Potentiels",
     lecture_seule: "lecture seule", ecriture: "écriture", aucun_projet: "Aucun projet dans la base.",
     numero_page: "Numéro de la page :", nom_page: "Nom de la page :", structure_page: "Structure de la page (=A1+S01) :",
@@ -89,6 +89,7 @@ const T = {
     aide_interruption: "Cliquer pour poser une interruption (liaison vers : {d}) · R tourner",
     aide_potentiel: "Cliquer sur une liaison pour y définir un potentiel",
     aide_definition_liaison: "Cliquer sur une liaison pour définir numéro, couleur, section",
+    aide_coupure: "Cliquer sur une liaison de l'autoconnecting, entre ses deux points, pour la couper (rien n'est imprimé)",
     hors_liaison: "Un point de définition se pose sur une liaison : cliquer sur un trait de liaison",
     aide_texte: "Cliquer pour poser un texte", aide_supprimer: "Cliquer un objet pour le supprimer",
     ligne_liaison: "Ligne de liaison",
@@ -768,7 +769,7 @@ const T = {
     prop_renvois: "Renvois", prop_article: "Article", prop_aucun_renvoi: "Aucune autre représentation de l'appareil.",
     prop_sans_article: "Aucun article", prop_designation_objet: "Désignation", prop_taille: "Taille", prop_voir_schema: "Voir dans le schéma ({p}) →", prop_voir_implantation: "Voir dans l'implantation ({p}) →",
     sel_placement: "Symbole", sel_liaison: "Point de liaison", sel_ligne_liaison: "Ligne de liaison", sel_interruption: "Point d'interruption",
-    sel_definition: "Définition de potentiel", sel_definition_liaison: "Définition de liaison", sel_objet: "Objet graphique",
+    sel_definition: "Définition de potentiel", sel_definition_liaison: "Définition de liaison", sel_coupure: "Point de coupure", sel_objet: "Objet graphique",
     sel_boite_noire: "Boîte noire", sel_point_appareil: "Point de connexion", sel_definition_cable: "Définition de câble", sel_blindage: "Blindage",
     sel_implantation: "Appareil implanté", sel_objet_implantation: "Objet d'implantation", sel_accessoire_implantation: "Accessoire",
     sel_bord_macro: "Bord de macro", titre_nouvel_appareil: "Nouvel appareil",
@@ -868,7 +869,7 @@ const T = {
   },
   de: {
     nouvelle_page: "+ Seite", supprimer_page: "Seite löschen", selection: "Auswahl", angle: "Winkel", t: "T",
-    interruption: "Unterbrechung", potentiel: "Potenzialdef.", definition_liaison: "Verbindungsdef.", texte: "Text", texte_special: "Sondertext", aide_texte_special: "Klicken, um einen Sondertext zu setzen (Wert einer Projekt- oder Seiteneigenschaft)", source_texte_special: "Angezeigte Eigenschaft", texte_special_aide: "Wie der Sondertext von EPLAN: Der Wert wird aktuell geschrieben (Seitennummer, Seitenanzahl, Projekttitel, Revision…), ausserhalb des Schriftfelds.", special: "Sondertext",
+    interruption: "Unterbrechung", potentiel: "Potenzialdef.", definition_liaison: "Verbindungsdef.", coupure: "Verbindungsunterbrechung", texte: "Text", texte_special: "Sondertext", aide_texte_special: "Klicken, um einen Sondertext zu setzen (Wert einer Projekt- oder Seiteneigenschaft)", source_texte_special: "Angezeigte Eigenschaft", texte_special_aide: "Wie der Sondertext von EPLAN: Der Wert wird aktuell geschrieben (Seitennummer, Seitenanzahl, Projekttitel, Revision…), ausserhalb des Schriftfelds.", special: "Sondertext",
     supprimer: "Löschen", ajuster: "Einpassen", appareils: "Betriebsmittel", controles: "Prüfungen", potentiels: "Potenziale",
     lecture_seule: "nur lesen", ecriture: "schreiben", aucun_projet: "Kein Projekt in der Datenbank.",
     numero_page: "Seitennummer:", nom_page: "Seitenname:", structure_page: "Struktur der Seite (=A1+S01):",
@@ -883,6 +884,7 @@ const T = {
     aide_interruption: "Klicken, um eine Unterbrechung zu setzen (Verbindung nach: {d}) · R drehen",
     aide_potentiel: "Auf eine Verbindung klicken, um ein Potenzial zu definieren",
     aide_definition_liaison: "Auf eine Verbindung klicken, um Nummer, Farbe, Querschnitt zu definieren",
+    aide_coupure: "Auf eine Autoconnecting-Verbindung zwischen ihren beiden Punkten klicken, um sie zu unterbrechen (nichts wird gedruckt)",
     hors_liaison: "Ein Definitionspunkt wird auf eine Verbindung gesetzt: auf eine Verbindungslinie klicken",
     aide_texte: "Klicken, um einen Text zu setzen", aide_supprimer: "Objekt anklicken, um es zu löschen",
     ligne_liaison: "Verbindungslinie",
@@ -1560,7 +1562,7 @@ const T = {
     prop_renvois: "Querverweise", prop_article: "Artikel", prop_aucun_renvoi: "Keine weitere Darstellung des Betriebsmittels.",
     prop_sans_article: "Kein Artikel", prop_designation_objet: "Bezeichnung", prop_taille: "Grösse", prop_voir_schema: "Im Schaltplan zeigen ({p}) →", prop_voir_implantation: "Im Montageaufbau zeigen ({p}) →",
     sel_placement: "Symbol", sel_liaison: "Verbindungspunkt", sel_ligne_liaison: "Verbindungslinie", sel_interruption: "Unterbrechungspunkt",
-    sel_definition: "Potenzialdefinitionspunkt", sel_definition_liaison: "Verbindungsdefinitionspunkt", sel_objet: "Grafisches Objekt",
+    sel_definition: "Potenzialdefinitionspunkt", sel_definition_liaison: "Verbindungsdefinitionspunkt", sel_coupure: "Verbindungsunterbrechung", sel_objet: "Grafisches Objekt",
     sel_boite_noire: "Black Box", sel_point_appareil: "Geräteanschlusspunkt", sel_definition_cable: "Kabeldefinition", sel_blindage: "Schirm",
     sel_implantation: "Platziertes Betriebsmittel", sel_objet_implantation: "Montageaufbau-Objekt", sel_accessoire_implantation: "Zubehör",
     sel_bord_macro: "Makrokasten", titre_nouvel_appareil: "Neues Betriebsmittel",
@@ -1658,7 +1660,7 @@ const T = {
   },
   en: {
     nouvelle_page: "+ Page", supprimer_page: "Delete page", selection: "Selection", angle: "Angle", t: "T",
-    interruption: "Interruption point", potentiel: "Potential def.", definition_liaison: "Connection def.", texte: "Text", texte_special: "Special text", aide_texte_special: "Click to place a special text (value of a project or page property)", source_texte_special: "Property shown", texte_special_aide: "Like EPLAN's special text: the value is written up to date (page number, number of pages, project title, revision…), outside the title block.", special: "Special text",
+    interruption: "Interruption point", potentiel: "Potential def.", definition_liaison: "Connection def.", coupure: "Break point", texte: "Text", texte_special: "Special text", aide_texte_special: "Click to place a special text (value of a project or page property)", source_texte_special: "Property shown", texte_special_aide: "Like EPLAN's special text: the value is written up to date (page number, number of pages, project title, revision…), outside the title block.", special: "Special text",
     supprimer: "Delete", ajuster: "Fit", appareils: "Devices", controles: "Checks", potentiels: "Potentials",
     lecture_seule: "read-only", ecriture: "write", aucun_projet: "No project in the database.",
     numero_page: "Page number:", nom_page: "Page name:", structure_page: "Page structure (=A1+S01):",
@@ -1673,6 +1675,7 @@ const T = {
     aide_interruption: "Click to place an interruption point (connection towards: {d}) · R rotate",
     aide_potentiel: "Click on a connection to define a potential on it",
     aide_definition_liaison: "Click on a connection to define number, colour, cross-section",
+    aide_coupure: "Click on an autoconnect connection, between its two points, to interrupt it (nothing is printed)",
     hors_liaison: "A definition point goes on a connection: click on a connection line",
     aide_texte: "Click to place a text", aide_supprimer: "Click an object to delete it",
     ligne_liaison: "Connection line",
@@ -2348,7 +2351,7 @@ const T = {
     prop_renvois: "Cross-references", prop_article: "Part", prop_aucun_renvoi: "No other representation of the device.",
     prop_sans_article: "No part", prop_designation_objet: "Designation", prop_taille: "Size", prop_voir_schema: "Show in the schematic ({p}) →", prop_voir_implantation: "Show in the panel layout ({p}) →",
     sel_placement: "Symbol", sel_liaison: "Connection point", sel_ligne_liaison: "Connection line", sel_interruption: "Interruption point",
-    sel_definition: "Potential definition point", sel_definition_liaison: "Connection definition point", sel_objet: "Graphical object",
+    sel_definition: "Potential definition point", sel_definition_liaison: "Connection definition point", sel_coupure: "Break point", sel_objet: "Graphical object",
     sel_boite_noire: "Black box", sel_point_appareil: "Device connection point", sel_definition_cable: "Cable definition", sel_blindage: "Shield",
     sel_implantation: "Placed device", sel_objet_implantation: "Layout object", sel_accessoire_implantation: "Accessory",
     sel_bord_macro: "Macro box", titre_nouvel_appareil: "New device",
@@ -2449,7 +2452,7 @@ const T = {
 const DIRECTIONS = ["haut", "droite", "bas", "gauche"];
 const BASE_LIAISON = { angle: ["droite", "bas"], t: ["gauche", "droite", "bas"], double: ["gauche", "droite", "bas", "haut"] };
 const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "lignes_liaison", interruption: "interruptions",
-                  definition: "definitions",
+                  definition: "definitions", coupure: "coupures",
                   definition_liaison: "definitions_liaison", objet: "objets", boite_noire: "boites_noires",
                   point_appareil: "points_appareil", definition_cable: "definitions_cable", blindage: "blindages",
                   implantation: "placements_implantation", objet_implantation: "objets_implantation",
@@ -2459,7 +2462,7 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
  *  de routage, cible (appareil de terrain). */
 const OUTILS_TOPOLOGIE = ["topo_point", "topo_structure", "topo_chemin", "topo_cible"];
 const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure", "rapport_integre"];
-const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte", "texte_special",
+const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "coupure", "texte", "texte_special",
                      "cable", "blindage", "reprise", "coller",
                      "implanter", "rail", "goulotte", "chemin", "jeu_barres", "plaque", "bord_macro", ...OUTILS_DESSIN, ...OUTILS_TOPOLOGIE,
                      "commentaire", "commentaire_rectangle", "commentaire_polygone"];
@@ -2653,6 +2656,8 @@ const ACTIONS = {
   outil_interruption: outil("interruption", "i"),
   outil_potentiel: outil("potentiel", "p", { cle: "a_potentiel" }),
   outil_definition_liaison: outil("definition_liaison", "l", { cle: "a_definition_liaison" }),
+  // Point de coupure (« Verbindung unterbrechen » d'EPLAN) : interrompt une liaison de l'autoconnecting, sans dessin imprimé.
+  outil_coupure: outil("coupure", "Ctrl+B"),
   outil_texte: outil("texte", "t"),
   outil_texte_special: outil("texte_special", null, { icone: "texte" }),
   outil_ligne: outil("ligne", "g"),
@@ -3071,7 +3076,7 @@ const ACTIONS = {
   comparer: boutonPanneau("#rev-comparer", "comparer", () => comparerRevisions()),
 };
 // Touches des outils (une lettre, sans Ctrl), tirées du registre : `clavier()` les lit.
-const TOUCHES = Object.fromEntries(Object.values(ACTIONS).filter((a) => a.outil && a.touche).map((a) => [a.touche, a.outil]));
+const TOUCHES = Object.fromEntries(Object.values(ACTIONS).filter((a) => a.outil && a.touche && !a.touche.includes("+")).map((a) => [a.touche, a.outil]));
 
 // Barre de menus (§ 4) : ids du registre, "|" séparateur, { cle, sous } sous-menu (tableau, ou fonction qui le rend :
 // entrées calculées { libelle, faire, coche, actif, raison }).
@@ -3093,7 +3098,7 @@ const MENUS = [
     { cle: "a_theme", sous: ["theme_clair", "theme_sombre", "|", "theme_systeme"] }] },
   { cle: "menu_insertion", entrees: [
     "outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_boite_noire", "outil_reprise", "outil_cable",
-    "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
+    "outil_interruption", "outil_potentiel", "outil_definition_liaison", "outil_coupure", "|",
     "outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "outil_rapport_integre", "|",
     { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_jeu_barres", "outil_chemin", "outil_porte",
@@ -3138,6 +3143,7 @@ const MENUS_CONTEXTUELS = {
   fil: () => [...POTENTIEL],
   definition: () => [...POTENTIEL, "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   definition_liaison: () => ["numeroter_liaisons", "connexion_externe", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
+  coupure: () => ["couper", "copier", "dupliquer", "|", "supprimer_selection"],
   interruption: () => ["cle_interruption", "source_etoile", "tous_renvois", "|", "couper", "copier", "dupliquer", "|", "pivoter", "|", "supprimer_selection"],
   // Câbles
   definition_cable: () => ["ouvrir_cable", "proprietes", "|", ALLER_A, "|", "couper", "copier", "dupliquer", "|", "affecter_cable", "changer_article_cable", "reglages_cable",
@@ -3223,7 +3229,7 @@ const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_texte_sp
 const BARRES_OUTILS = {
   schema: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_liaisons", ids: ["outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_interruption",
-                                  "outil_potentiel", "outil_definition_liaison"],
+                                  "outil_potentiel", "outil_definition_liaison", "outil_coupure"],
       familles: [{ cle: "fam_points_liaison", ids: ["outil_angle", "outil_t", "outil_double"] },
                  { cle: "fam_points_definition", ids: ["outil_potentiel", "outil_definition_liaison"] }] },
     { groupe: "g_appareils", ids: ["outil_cable", "outil_reprise", "outil_boite_noire", "outil_bord_macro", "outil_cadre_structure", "nouvel_appareil", "macro"] },
@@ -3264,6 +3270,7 @@ const ICONES = {
   interruption: '<path d="M3 12h7.5"/><path d="M10.5 7.5l6 4.5-6 4.5z"/><path d="M20.5 6.5v11"/>',
   potentiel: '<path d="M3 18.5h18"/><path d="M8 18.5V5l8 3.2L8 11.4"/>',
   definition_liaison: '<path d="M3 12h4.5M16.5 12H21"/><path d="M12 7.5l4.5 4.5-4.5 4.5L7.5 12z"/>',
+  coupure: '<path d="M3 12h6M15 12h6"/><path d="M10 9l4 6M14 9l-4 6" stroke-dasharray="1.6 1.2"/>',
   cable: '<path d="M3 9h18M3 15h18"/><ellipse cx="12" cy="12" rx="3.2" ry="7.5"/>',
   reprise: `<path d="M9.5 5.5H19a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9.5L3.5 12z"/><circle cx="9.5" cy="12" r="1.4" ${PLEIN}/>`,
   boite_noire: '<rect x="5" y="6.5" width="14" height="11" rx="1" stroke-dasharray="2.6 2.4"/><path d="M9 3v3.5M15 3v3.5M9 17.5V21M15 17.5V21"/>',
@@ -7254,6 +7261,11 @@ async function appui(ev) {
       await ecrire(`${p}/definitions`, "POST", { x, y, nom: v.nom || null, tension: v.tension || null, nature: v.nature || null,
                                                  role: v.role || null, couleur: v.couleur.toUpperCase() || null,
                                                  section: v.section || null });
+      return;
+    }
+    case "coupure": {  // point de coupure : le serveur vérifie qu'il est sur une liaison de l'autoconnecting
+      if (!surUneLiaison(x, y)) { message(() => t("hors_liaison"), true); return; }
+      await ecrire(`${p}/coupures`, "POST", { x, y });
       return;
     }
     case "definition_liaison": {
@@ -12134,7 +12146,7 @@ function contexteAncre(i) {
 // O sur un bord sélectionné : on part de ce que le bord met dans sa macro ; un clic ajoute ou retire un objet de la
 // page, dedans ou hors du bord ; Entrée enregistre (le bord ne contient plus que les objets affectés), Échap annule.
 
-const TYPES_AFFECTABLES = ["placement", "boite_noire", "liaison", "ligne_liaison", "interruption", "definition", "definition_liaison",
+const TYPES_AFFECTABLES = ["placement", "boite_noire", "liaison", "ligne_liaison", "interruption", "definition", "definition_liaison", "coupure",
                            "objet", "definition_cable", "blindage", "objet_implantation", "implantation"];
 
 async function commencerAffectation(id) {

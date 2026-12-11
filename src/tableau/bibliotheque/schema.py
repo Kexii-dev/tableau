@@ -980,6 +980,13 @@ class PotentielMacro(Modele):
     section: ReelPositif | None = None
 
 
+class CoupureMacro(Modele):
+    """Point de coupure (« Verbindung unterbrechen » d'EPLAN) : posé sur une liaison de l'autoconnecting de la macro."""
+
+    x: Coordonnee
+    y: Coordonnee
+
+
 class DefinitionLiaisonMacro(Modele):
     x: Coordonnee
     y: Coordonnee
@@ -1191,6 +1198,8 @@ class ContenuMacro(Modele):
     interruptions: list[InterruptionMacro] = []
     potentiels: list[PotentielMacro] = []
     definitions_liaison: list[DefinitionLiaisonMacro] = []
+    coupures: list[CoupureMacro] = Field(default=[], exclude_if=lambda v: not v)
+    """Points de coupure : liaisons de l'autoconnecting interrompues (rien n'est imprimé)."""
     objets: list[ObjetMacro] = []
     traits_cable: list[TraitCableMacro] = []
     blindages: list[BlindageMacro] = []

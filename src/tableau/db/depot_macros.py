@@ -73,6 +73,7 @@ from tableau.db.depot_schemas import (
     ajouter_interruption,
     ajouter_liaison,
     ajouter_objet,
+    couper_liaison,
     creer_page,
     definir_liaison,
     definir_potentiel,
@@ -100,6 +101,7 @@ from tableau.db.schemas import (
     Page,
     PlacementImplantation,
     PlacementSymbole,
+    PointCoupure,
     SymboleLiaison,
 )
 from tableau.schemas.geometrie import aligner, variante as lettre_variante
@@ -376,6 +378,8 @@ def _contenu(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: fl
         note(ajouter_interruption(session, page, i.cle, i.x + dx, i.y + dy, i.direction, i.source_etoile, i.tous_renvois))
     for d in c.potentiels:  # sur une liaison : après les symboles et les liaisons
         note(definir_potentiel(session, page, d.x + dx, d.y + dy, d.nom, d.nature, d.role, d.tension, d.couleur, d.section))
+    for k in c.coupures:  # sur une liaison de l'autoconnecting : après les symboles et les liaisons
+        note(couper_liaison(session, page, k.x + dx, k.y + dy))
     for d in c.definitions_liaison:
         note(definir_liaison(session, page, d.x + dx, d.y + dy, d.numero, d.couleur, d.section, d.type_conducteur, d.paire,
                              d.externe, d.section_alternative))
@@ -392,7 +396,7 @@ def _contenu(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: fl
             note(poser_blindage(session, page, cible, bl.x1 + dx, bl.y1 + dy, bl.x2 + dx, bl.y2 + dy, bl.raccord, bl.direction))
     n += _implantation(session, page, c, dx, dy, appareil, rapport, note, rotation)
     n += _topologie(session, page, c, dx, dy, rapport, note)
-    return (n + len(c.liaisons) + len(c.lignes_liaison) + len(c.interruptions) + len(c.potentiels) + len(c.definitions_liaison) + len(c.objets)
+    return (n + len(c.liaisons) + len(c.lignes_liaison) + len(c.interruptions) + len(c.potentiels) + len(c.definitions_liaison) + len(c.coupures) + len(c.objets)
             + len(c.traits_cable) + len(c.blindages))
 
 
@@ -1014,7 +1018,7 @@ MODIFICATIONS = ("conserver", "ecraser")
 ETATS = ("a_jour", "perimee", "introuvable")
 
 _OBJETS = {c.__tablename__: c for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
-                                        DefinitionLiaison, ObjetGraphique, DefinitionCable, Blindage, ObjetImplantation,
+                                        DefinitionLiaison, PointCoupure, ObjetGraphique, DefinitionCable, Blindage, ObjetImplantation,
                                         PlacementImplantation, AccessoireImplantation, ObjetTopologie, BordMacro)}
 
 
@@ -1831,7 +1835,7 @@ def objets_associes(session: Session, ins: InsertionMacro) -> list[tuple[str, st
 # --- rattacher à sa macro un contenu posé avant le lien ---------------------------------------------------------------
 
 _ORDRE_OBJETS = [c.__tablename__ for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption,
-                                           DefinitionPotentiel, DefinitionLiaison, ObjetGraphique, DefinitionCable, Blindage,
+                                           DefinitionPotentiel, DefinitionLiaison, PointCoupure, ObjetGraphique, DefinitionCable, Blindage,
                                            ObjetImplantation, PlacementImplantation, AccessoireImplantation, ObjetTopologie,
                                            BordMacro)]
 """Ordre des objets d'une insertion, celui de la pose (les appareils placés après leur rail, le bord en dernier)."""
@@ -2250,6 +2254,8 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
                                                        section_alternative=d.section_alternative)
                              for d in sorted(page.definitions_liaison, key=lambda d: (d.y, d.x))
                              if pris(d, (d.x, d.y)) and not d.automatique and boite is None],
+        coupures=[sb.CoupureMacro(x=r(k.x, x0), y=r(k.y, y0))
+                  for k in sorted(page.coupures, key=lambda k: (k.y, k.x)) if pris(k, (k.x, k.y)) and boite is None],
         objets=[_objet_macro(o, x0, y0) for o in sorted(libres, key=lambda o: (o.y, o.x)) if pris(o, (o.x, o.y))],
         traits_cable=[sb.TraitCableMacro(appareil=d.fonction.appareil.identifiant, x1=r(d.x1, x0), y1=r(d.y1, y0), x2=r(d.x2, x0),
                                          y2=r(d.y2, y0)) for d in sorted(traits, key=lambda d: (d.y1, d.x1))],
@@ -2525,7 +2531,7 @@ def modifier_bord_macro(session: Session, bord: BordMacro, *, nom: str | None = 
 
 
 OBJETS_BORD = {c.__tablename__: c for c in (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
-                                            DefinitionLiaison, ObjetGraphique, DefinitionCable, Blindage, ObjetImplantation,
+                                            DefinitionLiaison, PointCoupure, ObjetGraphique, DefinitionCable, Blindage, ObjetImplantation,
                                             PlacementImplantation, ObjetTopologie)}
 """Objets qu'on peut affecter à la main à un bord de macro (ceux qu'une macro emporte)."""
 
@@ -2544,6 +2550,7 @@ def _objets_zone(page: Page, x1: float, y1: float, x2: float, y2: float) -> list
             + [li for li in page.lignes_liaison if all(dedans(px, py) for px, py in li.sommets)]
             + [i for i in page.interruptions if dedans(i.x, i.y)]
             + [d for d in page.definitions if dedans(d.x, d.y)]
+            + [k for k in page.coupures if dedans(k.x, k.y)]
             + [d for d in page.definitions_liaison if dedans(d.x, d.y) and not d.automatique]
             + [o for o in page.objets if o.boite_id is None and dedans(o.x, o.y)]
             + [d for d in page.definitions_cable if dedans(d.x1, d.y1) and dedans(d.x2, d.y2)]

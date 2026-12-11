@@ -226,7 +226,7 @@ def transformer_variante(v: VarianteMacro, rotation: int = 0, miroir: bool = Fal
     for i in d["interruptions"]:
         i["x"], i["y"] = _r(i["x"], i["y"], r, m)
         i["direction"] = _dir(i["direction"], r, m)
-    for x in [*d["potentiels"], *d["definitions_liaison"]]:
+    for x in [*d["potentiels"], *d["definitions_liaison"], *(d.get("coupures") or [])]:
         x["x"], x["y"] = _r(x["x"], x["y"], r, m)
     for o in d["objets"]:
         _objet(o, r, m)

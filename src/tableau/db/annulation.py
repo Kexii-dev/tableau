@@ -80,6 +80,7 @@ POSITION = frozenset({"x", "y", "x1", "y1", "x2", "y2", "points", "z", "z2"})
 ORIENTATION = frozenset({"rotation", "miroir", "variante", "direction", "cibles"})
 TYPES_PAGE = {"placement_symbole": "placement", "symbole_liaison": "liaison", "ligne_liaison": "ligne_liaison",
               "interruption": "interruption", "definition_potentiel": "definition", "definition_liaison": "definition_liaison",
+              "point_coupure": "coupure",
               "objet_graphique": "objet", "boite_noire": "boite_noire", "point_appareil": "point_appareil",
               "definition_cable": "definition_cable", "blindage": "blindage", "placement_implantation": "implantation",
               "objet_implantation": "objet_implantation", "accessoire_implantation": "accessoire_implantation",

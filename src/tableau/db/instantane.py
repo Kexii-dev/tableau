@@ -131,6 +131,8 @@ def _zones(page) -> list[str]:
         poser(f"interruption|{i.cle}", i.x - 5, i.y - 4, i.x + 5, i.y + 4)
     for d in page.definitions:
         poser(f"definition|{d.x:g},{d.y:g}", d.x - 2, d.y - 4, d.x + 12, d.y + 2)
+    for k in page.coupures:  # point de coupure : non imprimé, mais il change les connexions
+        poser(f"coupure|{k.x:g},{k.y:g}", k.x - 2, k.y - 2, k.x + 2, k.y + 2)
     for d in page.definitions_liaison:
         poser(f"definition_liaison|{d.x:g},{d.y:g}", d.x - 2, d.y - 4, d.x + 12, d.y + 2)
     for o in page.objets:
@@ -263,6 +265,8 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                                                                            d.section_alternative) if v)
                 + (f"/paire {d.paire}" if d.paire else "") + ("/externe" if d.externe else "") + ("/auto" if d.automatique else "")
                 for d in p.definitions_liaison)
+        if p.coupures:  # points de coupure ; absent des instantanés antérieurs : pas de faux écart
+            page["coupures"] = sorted(f"{k.x:g},{k.y:g}" for k in p.coupures)
         if p.interruptions:  # la position d'une interruption ne se lit pas dans `interruptions` (clé seule)
             page["interruptions_position"] = sorted(f"{i.cle}@{i.x:g},{i.y:g}/{i.direction}" for i in p.interruptions)
         if p.insertions:  # macros insérées rattachées à la page

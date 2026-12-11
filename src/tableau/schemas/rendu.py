@@ -546,8 +546,11 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
     for b in page.boites_noires:
         out.append(_boite_noire(b, sc, editeur))
 
-    # Bords de macro (Makrokasten d'EPLAN) : objets d'édition, ni imprimés ni exportés.
+    # Bords de macro (Makrokasten d'EPLAN) et points de coupure (« Verbindung unterbrechen ») : objets d'édition, ni imprimés
+    # ni exportés.
     if editeur:
+        for pc in page.coupures:
+            out.append(_coupure(pc))
         for bm in page.bords_macro:
             out.append(_bord_macro(bm))
 
@@ -573,6 +576,16 @@ def disposition_interruption(direction: str, cle: str, taille: float = 2.5) -> t
     y = (1.5 if direction == "bas" else -1.5) + taille * 0.3  # ligne de base : texte centré sur la flèche
     # Largeur majorée : une clé est souvent en capitales (`+24VDC`), plus larges que la moyenne.
     return (3.0, y, "start"), (3.0 + LARGEUR_CARACTERE_MAX * taille * len(cle) + 1.5, y)
+
+
+def _coupure(c) -> str:
+    """Point de coupure, à l'écran seulement : petite croix en pointillé sur la liaison supprimée (EPLAN ne le dessine
+    pas à l'impression ; l'éditeur doit le montrer pour qu'on puisse le sélectionner)."""
+    x, y = c.x, c.y
+    return (f'<g data-type="coupure" data-id="{c.id}"{_pos(c)} class="coupure">'
+            f'<line x1="{x - 1:g}" y1="{y - 1:g}" x2="{x + 1:g}" y2="{y + 1:g}"/>'
+            f'<line x1="{x - 1:g}" y1="{y + 1:g}" x2="{x + 1:g}" y2="{y - 1:g}"/>'
+            f'<circle cx="{x:g}" cy="{y:g}" r="1.6" fill="transparent" stroke="none"/></g>')
 
 
 def _bord_macro(b) -> str:

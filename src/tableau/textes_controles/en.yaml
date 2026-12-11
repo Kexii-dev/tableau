@@ -1092,6 +1092,7 @@ refus.schemas.renommer_page: the report page {nom_complet} is named by its repor
 refus.schemas.definir_liaison: colour {couleur!r} unknown to the standard
 refus.schemas.definir_liaison.2: 'invalid pair index: {paire!r} (example: 1, 1.1)'
 refus.schemas.definir_liaison.3: a connection definition carries at least a number, colour, cross-section, type, pair or the external representation
+refus.schemas.couper_liaison: a break point goes on an autoconnect connection, between its two points (not on a drawn line)
 refus.schemas.definir_potentiel: a potential definition carries at least a name, a voltage or a role
 refus.schemas.formulaire_garde: 'the standard has no title page form (`usage: garde`)'
 refus.schemas.gabarit_cartouche: the standard has no title block template
@@ -1766,6 +1767,9 @@ cli.liaisons.lister.sans_structure: (no structure)
 cli.liaisons.definir.paire: pair {paire}
 cli.liaisons.definir.definition: 'connection definition point on {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: connection line on {page} {trace}
+cli.liaisons.couper.pose: 'break point placed on {page} ({x}, {y}): the autoconnect connection is interrupted'
+cli.liaisons.couper.retire: 'break point removed from {page} ({x}, {y})'
+cli.liaisons.couper.absent: no break point at X Y
 cli.liaisons.interruption.absente: no interruption point at X Y; give --cle to place one
 cli.liaisons.interruption.ligne: 'interruption point {cle} on {page} ({x}, {y}) → {renvois}'
 cli.liaisons.interruption.etoile: star source
@@ -2518,6 +2522,8 @@ aide.liaisons.noeud.-variante: "variant A to D of the placed symbol"
 aide.liaisons.noeud.-cibles: "1st and 2nd target of a T (right,down), the three of a double junction, the target of a corner, in page directions"
 aide.liaisons.noeud.-lecture: "reading order of the schematic (targets deleted)"
 aide.liaisons.noeud.-representation: "T junction drawn as a dot or as a T, specific to the node (projet: the project setting)"
+aide.liaisons.couper: "break point: interrupts an autoconnect connection, without drawing (as in EPLAN)"
+aide.liaisons.couper.-retirer: "remove the break point placed at X Y"
 aide.liaisons.interruption: "interruption point: chain (default) or star cross-reference, all cross-references (as in EPLAN)"
 aide.liaisons.interruption.-cle: "key (name of the potential or connection); places the interruption point if there is none at X Y"
 aide.liaisons.interruption.-etoile: "star source: the others refer to it alone"
@@ -2678,6 +2684,7 @@ annulation.type.ligne_liaison: Connection line
 annulation.type.interruption: Interruption point
 annulation.type.definition: Potential definition point
 annulation.type.definition_liaison: Connection definition point
+annulation.type.coupure: Break point
 annulation.type.objet: Graphical object
 annulation.type.boite_noire: Black box
 annulation.type.point_appareil: Device connection point

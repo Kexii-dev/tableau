@@ -779,6 +779,9 @@ svg [data-objet="rapport"][data-manquantes] rect.cadre-rapport { stroke: var(--a
 svg [data-objet="rapport"].selection rect.cadre-rapport { stroke: var(--selection); stroke-width: .3; }
 /* objets affectés à la main au bord de macro en cours d'affectation (touche O) */
 [data-type="bord_macro"].selection rect.bord-macro { stroke: var(--selection); stroke-width: .5; }
+/* Point de coupure (« Verbindung unterbrechen » d'EPLAN) : croix en pointillé, à l'écran seulement */
+svg g.coupure line { stroke: var(--texte-2); stroke-width: .25; stroke-dasharray: .4 .3; }
+svg g.coupure.selection line { stroke: var(--selection); stroke-width: .4; }
 /* Lignes de liaison dessinées (Verbindung zeichnen d'EPLAN) et ordre au nœud */
 svg [data-type="ligne_liaison"].selection line.fil { stroke: var(--selection); stroke-width: .5; }
 svg [data-type="ligne_liaison"][data-libre] line.fil { stroke-dasharray: 1 .6; }

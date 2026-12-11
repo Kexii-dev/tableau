@@ -67,10 +67,11 @@ from tableau.db.schemas import (
     PlacementImplantation,
     PlacementSymbole,
     PointAppareil,
+    PointCoupure,
     SymboleLiaison,
 )
 from tableau.schemas import graphe
-from tableau.schemas.autoconnexion import PointGraphique, Segment, point_sous, points_traverses_polyligne, relier, relier_lignes, segment_sous
+from tableau.schemas.autoconnexion import PointGraphique, Segment, coupe, point_sous, points_traverses_polyligne, relier, relier_lignes, segment_sous
 from tableau.schemas.geometrie import VARIANTES_SANS_MIROIR, Cadre, aligner, direction, orientation, transformer, variante
 from tableau.schemas.geometrie import variante as variante_de
 
@@ -619,6 +620,27 @@ def _sur_une_liaison(session: Session, page: Page, x: float, y: float) -> None:
     verifier_schema(page)
     if segment_sous(segments_page(session, page), x, y) is None:
         raise ErreurDepot(msg("refus.schemas.sur_une_liaison"))
+
+
+def _sur_une_liaison_auto(page: Page, x: float, y: float, sauf: PointCoupure | None = None) -> None:
+    """Un point de coupure se pose sur une liaison de l'autoconnecting (pas sur une ligne dessinée), entre ses deux
+    bouts, comme la commande « Verbindung unterbrechen » d'EPLAN qui se clique sur la ligne d'autoconnecting."""
+    verifier_schema(page)
+    autres = [(c.x, c.y) for c in page.coupures if c is not sauf]
+    s = segment_sous(relier(points_graphiques(page), autres), x, y)
+    if s is None or not coupe(s, [(x, y)]):
+        raise ErreurDepot(msg("refus.schemas.couper_liaison"))
+
+
+def couper_liaison(session: Session, page: Page, x: float, y: float) -> PointCoupure:
+    """Pose un point de coupure (« Verbindung unterbrechen » d'EPLAN) sur une liaison de l'autoconnecting : la liaison
+    disparaît et l'autoconnecting ne relie plus ces deux points. Sans dessin à l'impression."""
+    x, y = aligner(x), aligner(y)
+    _sur_une_liaison_auto(page, x, y)
+    c = PointCoupure(page=page, x=x, y=y)
+    session.add(c)
+    session.flush()
+    return c
 
 
 def _verifier_potentiel(projet: Projet, nature: str | None, role: str | None, couleur: str | None, section) -> None:
@@ -1182,7 +1204,7 @@ def deplacer(session: Session, objet, x: float, y: float) -> None:
         deplacer_topologie(session, objet, x, y)
         return
     if isinstance(objet, (LigneLiaison, AccessoireImplantation, ObjetImplantation, PlacementImplantation, ObjetGraphique,
-                          DefinitionPotentiel, DefinitionLiaison, BordMacro, PointAppareil)):
+                          DefinitionPotentiel, DefinitionLiaison, PointCoupure, BordMacro, PointAppareil)):
         _deplacer(session, objet, x, y)  # un point d'appareil fait suivre ses lignes lui-même
         return
     with lignes_qui_suivent(objet.page):
@@ -1213,6 +1235,8 @@ def _deplacer(session: Session, objet, x: float, y: float) -> None:
     x, y = aligner(x), aligner(y)
     if isinstance(objet, (DefinitionPotentiel, DefinitionLiaison)):
         _sur_une_liaison(session, objet.page, x, y)
+    if isinstance(objet, PointCoupure):
+        _sur_une_liaison_auto(objet.page, x, y, sauf=objet)
     if isinstance(objet, ObjetGraphique):  # dessin libre : le second point et les sommets suivent
         _translater_objet(objet, x - objet.x, y - objet.y)
     if isinstance(objet, BoiteNoire):  # ses textes et graphiques libres la suivent, les symboles et les boîtes posés dedans
@@ -1314,7 +1338,7 @@ def supprimer(session: Session, objet, contenu: bool = False) -> None:
 
 
 CONTENUS_PAGE = ("bords_macro", "boites_noires", "placements", "liaisons", "lignes_liaison", "interruptions", "definitions",
-                 "definitions_liaison", "objets", "definitions_cable", "blindages", "accessoires_implantation",
+                 "coupures", "definitions_liaison", "objets", "definitions_cable", "blindages", "accessoires_implantation",
                  "placements_implantation", "objets_implantation", "objets_topologie")
 """Collections d'objets d'une page (une boîte noire d'abord : ses textes et graphiques partent avec elle)."""
 
@@ -1407,6 +1431,11 @@ def points_graphiques(page: Page) -> list[PointGraphique]:
     return points
 
 
+def coupures_page(page: Page) -> list[tuple[float, float]]:
+    """Positions des points de coupure de la page (`PointCoupure`)."""
+    return [(c.x, c.y) for c in page.coupures]
+
+
 def lignes_page(page: Page) -> list[tuple]:
     """Lignes de liaison dessinées : `(id, x1, y1, x2, y2, coudes)`."""
     return [(li.id, li.x1, li.y1, li.x2, li.y2, li.points or ())
@@ -1417,7 +1446,7 @@ def liaisons_page(page: Page) -> tuple[list[Segment], list[tuple[uuid.UUID, list
     """Liaisons de la page : celles de l'autoconnecting, puis celles des lignes de liaison dessinées ; et les
     lignes dont un bout n'est sur aucun point de connexion."""
     points = points_graphiques(page)
-    segs = relier(points)
+    segs = relier(points, coupures_page(page))
     dessinees, libres = relier_lignes(points, lignes_page(page), segs)
     return segs + dessinees, libres
 
@@ -1434,7 +1463,7 @@ def constats_lignes_liaison(page: Page, libres=None) -> list[Constat]:
     points = None
     if libres is None:
         points = points_graphiques(page)
-        libres = relier_lignes(points, lignes_page(page), relier(points))[1]
+        libres = relier_lignes(points, lignes_page(page), relier(points, coupures_page(page)))[1]
     k = cadre(page)
     par_id = {li.id: li for li in page.lignes_liaison}
     c = []
@@ -2512,7 +2541,7 @@ def modifier_potentiel(session: Session, projet: Projet, cle, **valeurs) -> list
 
 __all__ = [
     "CHAMPS_POTENTIEL", "SchemaCalcule", "ajouter_interruption", "partenaires_interruption", "ajouter_liaison", "ajouter_objet", "cadre", "calculer_schema",
-    "cibles_liaison", "conducteurs_unifilaire", "lignes_qui_suivent", "constats_lignes_liaison", "controler_schema", "creer_page", "definir_liaison",
+    "cibles_liaison", "conducteurs_unifilaire", "couper_liaison", "lignes_qui_suivent", "constats_lignes_liaison", "controler_schema", "creer_page", "definir_liaison",
     "definir_potentiel", "deplacer", "deplacer_ligne_liaison", "dessiner_liaison", "liaisons_page", "origine_liaison", "regler_cibles",
     "regler_representation_noeud", "representation_noeud",
     "est_unifilaire", "lire_lien", "lire_textes", "modifier_texte", "regler_lien", "nom_page", "orientation_variante", "page_par_nom", "pages", "placer", "points_graphiques", "position_port",

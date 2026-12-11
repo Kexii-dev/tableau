@@ -1092,6 +1092,7 @@ refus.schemas.renommer_page: die Auswertungsseite {nom_complet} erhält ihren Na
 refus.schemas.definir_liaison: Farbe {couleur!r} im Standard unbekannt
 refus.schemas.definir_liaison.2: 'ungültiger Paarindex: {paire!r} (Beispiel: 1, 1.1)'
 refus.schemas.definir_liaison.3: eine Verbindungsdefinition trägt mindestens eine Nummer, Farbe, einen Querschnitt, Typ, ein Paar oder die externe Darstellung
+refus.schemas.couper_liaison: eine Verbindungsunterbrechung liegt auf einer Autoconnecting-Verbindung, zwischen ihren beiden Punkten (nicht auf einer gezeichneten Linie)
 refus.schemas.definir_potentiel: eine Potenzialdefinition trägt mindestens einen Namen, eine Spannung oder eine Rolle
 refus.schemas.formulaire_garde: 'der Standard hat kein Deckblatt-Formular (`usage: garde`)'
 refus.schemas.gabarit_cartouche: der Standard hat keine Schriftfeldvorlage
@@ -1766,6 +1767,9 @@ cli.liaisons.lister.sans_structure: (ohne Struktur)
 cli.liaisons.definir.paire: Paar {paire}
 cli.liaisons.definir.definition: 'Verbindungsdefinitionspunkt auf {page} ({x}, {y}): {valeurs}'
 cli.liaisons.dessiner.ligne: Verbindungslinie auf {page} {trace}
+cli.liaisons.couper.pose: 'Verbindungsunterbrechung auf {page} ({x}, {y}) gesetzt: die Autoconnecting-Verbindung ist unterbrochen'
+cli.liaisons.couper.retire: 'Verbindungsunterbrechung von {page} ({x}, {y}) entfernt'
+cli.liaisons.couper.absent: keine Verbindungsunterbrechung bei X Y
 cli.liaisons.interruption.absente: keine Unterbrechungsstelle bei X Y; mit --cle eine setzen
 cli.liaisons.interruption.ligne: 'Unterbrechungsstelle {cle} auf {page} ({x}, {y}) → {renvois}'
 cli.liaisons.interruption.etoile: Sternquelle
@@ -2518,6 +2522,8 @@ aide.liaisons.noeud.-variante: "Variante A bis D des gesetzten Symbols"
 aide.liaisons.noeud.-cibles: "1. und 2. Ziel eines T (rechts,unten), die drei eines Doppelabzweigs, das Ziel einer Ecke, in Richtungen der Seite"
 aide.liaisons.noeud.-lecture: "Lesereihenfolge des Schaltplans (Ziele gelöscht)"
 aide.liaisons.noeud.-representation: "T-Abzweig als Punkt oder als T gezeichnet, eigen für den Knoten (projet: die Einstellung des Projekts)"
+aide.liaisons.couper: "Verbindungsunterbrechung: unterbricht eine Autoconnecting-Verbindung, ohne Zeichnung (wie EPLAN)"
+aide.liaisons.couper.-retirer: "die Verbindungsunterbrechung bei X Y entfernen"
 aide.liaisons.interruption: "Unterbrechungsstelle: Querverweis als Kette (Standard) oder Stern, alle Querverweise (wie EPLAN)"
 aide.liaisons.interruption.-cle: "Schlüssel (Name des Potenzials oder der Verbindung); setzt die Unterbrechungsstelle, wenn bei X Y keine ist"
 aide.liaisons.interruption.-etoile: "Sternquelle: die anderen verweisen nur auf sie"
@@ -2678,6 +2684,7 @@ annulation.type.ligne_liaison: Verbindungslinie
 annulation.type.interruption: Unterbrechungspunkt
 annulation.type.definition: Potenzialdefinitionspunkt
 annulation.type.definition_liaison: Verbindungsdefinitionspunkt
+annulation.type.coupure: Verbindungsunterbrechung
 annulation.type.objet: Grafisches Objekt
 annulation.type.boite_noire: Black Box
 annulation.type.point_appareil: Geräteanschlusspunkt

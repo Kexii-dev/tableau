@@ -11,6 +11,10 @@ Une **ligne de liaison dessinée** (« Verbindung zeichnen » d'EPLAN) relie en 
 forcément alignés (`relier_lignes`) : chaque bout doit être posé sur un point de connexion ; le segment qu'elle
 donne peut être oblique, ou **coudé** (sommets intermédiaires : le segment de la liaison garde ses coudes pour le
 rendu et pour poser un point de définition sur n'importe quel tronçon).
+
+Un **point de coupure** (« Verbindung unterbrechen » d'EPLAN, `coupures` de `relier`) posé entre deux points que
+l'autoconnecting relierait supprime cette liaison : les deux points restent ouverts. Il ne touche pas aux lignes de
+liaison dessinées (tracées à la main, elles relient toujours leurs deux bouts).
 """
 
 from __future__ import annotations
@@ -77,8 +81,20 @@ def _cle(v: float) -> float:
     return round(v, 2)
 
 
-def relier(points: Iterable[PointGraphique]) -> list[Segment]:
+def coupe(segment: Segment, coupures: Iterable[tuple[float, float]], tolerance: float = 0.5) -> bool:
+    """Un point de coupure est-il posé sur le segment, entre ses deux bouts (pas sur un bout) ?"""
+    for x, y in coupures:
+        if not segment.contient(x, y, tolerance):
+            continue
+        if math.hypot(x - segment.x1, y - segment.y1) > TOLERANCE and math.hypot(x - segment.x2, y - segment.y2) > TOLERANCE:
+            return True
+    return False
+
+
+def relier(points: Iterable[PointGraphique], coupures: Iterable[tuple[float, float]] = ()) -> list[Segment]:
+    """Liaisons de l'autoconnecting ; celles où est posé un point de coupure (`coupures` : positions) n'en sont pas."""
     points = list(points)
+    coupures = list(coupures)
     segments: list[Segment] = []
     lignes: dict[float, list[PointGraphique]] = {}
     colonnes: dict[float, list[PointGraphique]] = {}
@@ -97,6 +113,8 @@ def relier(points: Iterable[PointGraphique]) -> list[Segment]:
         for p, q in zip(groupe, groupe[1:]):
             if p.direction == "bas" and q.direction == "haut" and q.y - p.y > TOLERANCE:
                 segments.append(Segment(p.id, q.id, p.x, p.y, q.x, q.y))
+    if coupures:
+        segments = [s for s in segments if not coupe(s, coupures)]
     return segments
 
 
