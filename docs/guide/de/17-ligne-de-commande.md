@@ -82,7 +82,7 @@ Optionen stehen in `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | ein Symbol platzieren, seine Variante ändern (A bis H), es ersetzen |
 | `symbole reprendre`, `representation`, `renvois` | BMK des Nachbarn übernehmen, Darstellungsart, Anzeige der Querverweise |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | die Blackboxen und ihre Anschlusspunkte |
-| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption`, `couper` | Nummern (Vorschau, gewählte Seiten), Verbindungs- und Unterbrechungspunkt-Navigator, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern), Verbindungsunterbrechungen |
+| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption`, `couper`, `echanger` | Nummern (Vorschau, gewählte Seiten), Verbindungs- und Unterbrechungspunkt-Navigator, Verbindungslinien, Verbindungsdefinitionspunkte, Reihenfolge am Knoten, Querverweise der Unterbrechungsstellen (Kette, Stern), Verbindungsunterbrechungen, Quelle und Ziel vertauschen |
 | `potentiel lister`, `modifier` | die Potenziale |
 | `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | ein Makro einfügen und seine Einfügungen verfolgen, Variante oder Wertesatz tauschen (siehe [Makros](07-macros.md)) |
 | `macro rattacher`, `oublier` | einen Inhalt mit seinem Makro verknüpfen oder davon lösen |

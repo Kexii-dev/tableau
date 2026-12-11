@@ -81,6 +81,20 @@ wire type are written to **all** the connection's definition points; if there is
 number entered here becomes manual: renumbering keeps it. A point on a section shared by several connections (branch)
 applies to all of them, as in the drawing.
 
+### Exchange source and target {#echanger-source-et-cible}
+
+A connection runs from its **source** to its **target** (columns "source" and "target"), in the reading order of the
+schematic or in the wiring order chosen at the node. To reverse it, like EPLAN's "Exchange source and target":
+right-click the wire, its connection line or its definition point › **Exchange source and target**, or in the
+connection navigator (several rows at once). The direction is kept on the connection: a connection definition point
+placed by hand on a segment of its own carries it (⇄ on screen, nothing in print); if there is none, a point is placed
+at a third of its segment. Exchanging again restores the computed direction (a point that carries nothing more is
+removed). On a segment shared by several connections (branch), the command is greyed out: choose a segment of its
+own, or use the navigator. Everything that depends on an end follows: connection list, navigator, numbering, XML
+exchange, the **prescribed or drawn route** of a routed wire (its key `de|vers` and its path, reversed) and the text of
+a cable conductor assignment. A jumper or busbar connection has no direction to exchange. Command line:
+`tableau liaisons echanger PROFILE PROJECT -- FROM TO`.
+
 The navigator's **Tree** button arranges the connections as EPLAN does: by structure (`=A1+S01`), then by device, each
 connection under **its source and under its target** (only once when both ends are on the same device). The filter,
 the click (go to the graphic), the double-click and the right-click do the same as in the list; **List** goes back to

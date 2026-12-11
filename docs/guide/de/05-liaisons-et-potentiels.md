@@ -85,6 +85,21 @@ alternativer Querschnitt und Leitertyp werden auf **alle** Definitionspunkte der
 ihren ersten Abschnitt gesetzt. Eine hier eingegebene Nummer wird manuell: Die Neunummerierung behält sie. Ein Punkt
 auf einem Abschnitt, den mehrere Verbindungen teilen (Abzweig), gilt für alle, wie in der Zeichnung.
 
+### Quelle und Ziel vertauschen {#echanger-source-et-cible}
+
+Eine Verbindung führt von ihrer **Quelle** zu ihrem **Ziel** (Spalten „Quelle“ und „Ziel“), in der Lesereihenfolge
+des Schaltplans oder in der am Knoten gewählten Verdrahtungsreihenfolge. Um sie umzudrehen, wie „Quelle und Ziel
+vertauschen“ von EPLAN: Rechtsklick auf die Leitung, ihre Verbindungslinie oder ihren Definitionspunkt › **Quelle und
+Ziel vertauschen**, oder im Verbindungs-Navigator (mehrere Zeilen auf einmal). Die Richtung bleibt an der Verbindung:
+ein von Hand gesetzter Verbindungsdefinitionspunkt auf einem eigenen Abschnitt der Verbindung trägt sie (⇄ am
+Bildschirm, nichts im Druck); gibt es keinen, wird einer auf einem Drittel des Abschnitts gesetzt. Erneutes Vertauschen
+stellt die berechnete Richtung wieder her (ein Punkt, der nichts mehr trägt, wird entfernt). Auf einem Abschnitt, den
+mehrere Verbindungen teilen (Abzweig), ist der Befehl ausgegraut: einen eigenen Abschnitt wählen oder den Navigator
+nutzen. Alles, was von einem Ende abhängt, folgt: Verbindungsliste, Navigator, Nummerierung, XML-Austausch, der
+**vorgegebene oder gezeichnete Verlauf** eines gerouteten Drahts (sein Schlüssel `de|vers` und sein Weg, umgekehrt)
+und der Text der Aderzuordnung eines Kabels. Eine Brücke oder Phasenschienenverbindung hat keine Richtung zum
+Vertauschen. Befehlszeile: `tableau liaisons echanger PROFIL PROJET -- DE VERS`.
+
 Die Schaltfläche **Baum** des Navigators ordnet die Verbindungen wie EPLAN: nach Struktur (`=A1+S01`), dann nach
 Betriebsmittel, jede Verbindung unter **ihrer Quelle und unter ihrem Ziel** (nur einmal, wenn beide Enden am selben
 Betriebsmittel liegen). Filter, Klick (zur Grafik), Doppelklick und Rechtsklick wirken wie in der Liste; **Liste**

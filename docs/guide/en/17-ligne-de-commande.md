@@ -82,7 +82,7 @@ option are in `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | place a symbol, change its variant (A to H), exchange it |
 | `symbole reprendre`, `representation`, `renvois` | take over the neighbouring device tag, representation type, cross-reference display |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | black boxes and their connection points |
-| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption`, `couper` | numbers (preview, chosen pages), connection and interruption point navigators, connection lines, definition points, order at the node, interruption point cross-references (chain, star), break points |
+| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption`, `couper`, `echanger` | numbers (preview, chosen pages), connection and interruption point navigators, connection lines, definition points, order at the node, interruption point cross-references (chain, star), break points, exchange source and target |
 | `potentiel lister`, `modifier` | potentials |
 | `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | insert a macro and track its insertions, swap their variant or value set (see [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | link a content to its macro, or detach it |
