@@ -10,7 +10,7 @@ Un profil est un **dossier de fichiers YAML**, versionné dans le dépôt de l'o
   projets_base/*.xml       projets de base (« Basisprojekte » d'EPLAN), au format d'échange XML du projet
 ```
 
-Un **projet de base** est le modèle d'un nouveau projet (structure, pages de garde et de schéma, rapports, appareils…) :
+Un **projet de base** est le modèle d'un nouveau projet (structure, pages de garde et de schéma, rapports et **modèles de rapports**, appareils…) :
 le fichier d'échange XML d'un projet (`tableau projet base enregistrer`, Projet › Créer un projet de base… ; droit
 `bibliotheque.ecrire`), que « Nouveau projet depuis un modèle » (`tableau projet base nouveau`,
 `POST /profils/{code}/projets_base/{nom}`) importe sous un nouveau code. Il n'entre pas dans l'empreinte du standard.

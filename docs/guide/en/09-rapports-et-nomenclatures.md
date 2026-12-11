@@ -16,7 +16,8 @@ plans.
 - **Form**: the list to produce;
 - **First page**: the number of its first page (the following ones are numbered in sequence);
 - **Page structure**: where to put the pages, for example `=A1&RAP`;
-- **Data filter**: only part of the project, for example `+S01` for one enclosure.
+- **Data filter**: only part of the project, for example `+S01` for one enclosure;
+- **One block of pages per**: none, installation, location, or both (see [below](#un-bloc-de-pages-par-repere-de-structure)).
 
 "Add report" generates the pages at once.
 
@@ -40,6 +41,58 @@ keeps its pages; tableau keeps the report marked frozen, so that it can be unfro
 ```
 tableau --acteur DR rapport figer demo DEMO 2            # 2: rank of the report (rapport lister)
 tableau --acteur DR rapport figer demo DEMO 2 --degeler
+```
+
+## One block of pages per structure identifier {#un-bloc-de-pages-par-repere-de-structure}
+
+Like EPLAN's sorting of report pages by identifier, a report can be **split**: instead of a single set of pages, it
+makes one per installation (`=`), per location (`+`), or per pair of installation and location. A terminal diagram
+split by location puts the strips of enclosure `+S01` under `+S01`, those of `+S02` under `+S02`: each enclosure has
+its lists with its schematics, without creating one report per enclosure.
+
+- when adding: **One block of pages per**; on an existing report: the ▤ button of its row;
+- each block keeps only the data of its identifier, and its pages go under the **page structure** of the report
+  completed with that identifier (`=A1&RAP` and location `+S01`: `=A1+S01&RAP`);
+- each block numbers its pages from the **first page** of the report (300, 301… in each enclosure);
+- the split follows the **main identifier**: `+S01.R1` goes into the block of `+S01`;
+- an identifier without data makes no page; the **data filter** bounds the blocks (`=A1`: the locations of `=A1`).
+
+Whatever has no identifier for the split aspect (a device without a location, for example) is in no block: the check
+`rapport.decoupage_sans_repere` (warning) says so. Without a split, nothing changes: existing reports stay as they are.
+
+```
+tableau --acteur DR rapport ajouter demo DEMO plan-bornier 300 --structure "=A1&RAP" --decoupage lieu
+tableau --acteur DR rapport decouper demo DEMO 4 installation_lieu     # 4: rank of the report; "aucun" to undo
+```
+
+## Report templates {#modeles-de-rapports}
+
+Like EPLAN's report templates, a **template** keeps under a name the settings of a report: form, data filter,
+structure and first page, split. Templates are stored **in the project** ("Report templates" section of the reports
+window):
+
+- **New template…** creates one from scratch; ☆ on the row of a report makes a template of that report; without a
+  name, the template is numbered `0001`, `0002`…;
+- **Generate from templates** creates in one go the report of each template that has none, sets the others back to
+  the settings of their template, and generates all their pages (tables of contents last). A frozen report is left
+  as is; a report made by hand, without a template, is not touched;
+- ✎ changes a template, × deletes it: its report and its pages stay;
+- **Export…** writes the templates to an XML file, **Import…** takes them into another project. A template whose name
+  already exists is left as is (the command line can replace it); a template whose form is missing from the project
+  standard is not taken.
+
+Templates follow the project in its exchange file: those of a **base project** are therefore taken over by every
+project created from it. The house reports are prepared once in the base project, and in each new project one click
+on "Generate from templates" produces them all. The sorting of rows remains that of the form.
+
+```
+tableau --acteur DR rapport modele ajouter demo DEMO plan-bornier 300 --nom Borniers --structure "=A1&RAP" --decoupage lieu
+tableau --acteur DR rapport modele depuis demo DEMO 2 --nom Nomenclature     # 2: rank of the report (rapport lister)
+tableau rapport modele lister demo DEMO
+tableau --acteur DR rapport modele generer demo DEMO                       # all; or the wanted names after it
+tableau rapport modele exporter demo DEMO modeles.xml
+tableau --acteur DR rapport modele importer demo AUTRE modeles.xml --remplacer
+tableau --acteur DR rapport modele supprimer demo DEMO Borniers
 ```
 
 ## Report embedded in a page {#rapport-integre-dans-une-page}

@@ -16,7 +16,8 @@ perçage.
 - **Formulaire** : la liste à produire ;
 - **Première page** : le numéro de sa première page (les suivantes sont numérotées à la suite) ;
 - **Structure des pages** : où ranger les pages, par exemple `=A1&RAP` ;
-- **Filtre des données** : seulement une partie du projet, par exemple `+S01` pour une armoire.
+- **Filtre des données** : seulement une partie du projet, par exemple `+S01` pour une armoire ;
+- **Un bloc de pages par** : aucun, installation, lieu, ou les deux (voir [plus bas](#un-bloc-de-pages-par-repere-de-structure)).
 
 « Ajouter le rapport » génère les pages tout de suite.
 
@@ -41,6 +42,59 @@ supprimer de pages à la main.
 ```
 tableau --acteur DR rapport figer demo DEMO 2            # 2 : rang du rapport (rapport lister)
 tableau --acteur DR rapport figer demo DEMO 2 --degeler
+```
+
+## Un bloc de pages par repère de structure
+
+Comme le tri des pages de rapport par repère d'EPLAN, un rapport peut se **découper** : au lieu d'un seul paquet de
+pages, il en fait un par installation (`=`), par lieu (`+`), ou par couple installation et lieu. Un plan de bornier
+découpé par lieu range les borniers de l'armoire `+S01` sous `+S01`, ceux de `+S02` sous `+S02` : chaque armoire a
+ses listes avec ses schémas, sans créer un rapport par armoire.
+
+- à l'ajout : **Un bloc de pages par** ; sur un rapport existant : le bouton ▤ de sa ligne ;
+- chaque bloc ne garde que les données de son repère, et ses pages vont sous la **structure des pages** du rapport
+  complétée de ce repère (`=A1&RAP` et le lieu `+S01` : `=A1+S01&RAP`) ;
+- chaque bloc numérote ses pages depuis la **première page** du rapport (300, 301… dans chaque armoire) ;
+- le découpage suit le **repère principal** : `+S01.R1` va dans le bloc de `+S01` ;
+- un repère sans donnée ne fait pas de page ; le **filtre des données** borne les blocs (`=A1` : les lieux de `=A1`).
+
+Ce qui n'a pas de repère pour l'aspect découpé (un appareil sans lieu, par exemple) n'est dans aucun bloc : le
+contrôle `rapport.decoupage_sans_repere` (avertissement) le dit. Sans découpage, rien ne change : les rapports
+existants restent tels quels.
+
+```
+tableau --acteur DR rapport ajouter demo DEMO plan-bornier 300 --structure "=A1&RAP" --decoupage lieu
+tableau --acteur DR rapport decouper demo DEMO 4 installation_lieu     # 4 : rang du rapport ; « aucun » pour revenir
+```
+
+## Modèles de rapports
+
+Comme les modèles de rapports d'EPLAN (« Auswertungsvorlagen »), un **modèle** garde sous un nom les réglages d'un
+rapport : formulaire, filtre des données, structure et première page, découpage. Les modèles sont rangés **dans le
+projet** (section « Modèles de rapports » de la fenêtre des rapports) :
+
+- **Nouveau modèle…** le crée de zéro ; ☆ sur la ligne d'un rapport fait de ce rapport un modèle ; sans nom, le modèle
+  est numéroté `0001`, `0002`… ;
+- **Générer depuis les modèles** crée en un coup le rapport de chaque modèle qui n'en a pas, remet les autres aux
+  réglages de leur modèle, et génère toutes leurs pages (sommaires en dernier). Un rapport figé est laissé tel quel ;
+  un rapport fait à la main, sans modèle, n'est pas touché ;
+- ✎ change un modèle, × le supprime : son rapport et ses pages restent ;
+- **Exporter…** écrit les modèles dans un fichier XML, **Importer…** les reprend dans un autre projet. Un modèle dont
+  le nom existe déjà est laissé (la ligne de commande sait le remplacer) ; un modèle dont le formulaire n'existe pas
+  dans le standard du projet n'est pas repris.
+
+Les modèles suivent le projet dans son fichier d'échange : ceux d'un **projet de base** sont donc repris par chaque
+projet créé depuis lui. On prépare une fois les rapports de la maison dans le projet de base, et dans chaque nouveau
+projet un clic sur « Générer depuis les modèles » les produit tous. Le tri des lignes reste celui du formulaire.
+
+```
+tableau --acteur DR rapport modele ajouter demo DEMO plan-bornier 300 --nom Borniers --structure "=A1&RAP" --decoupage lieu
+tableau --acteur DR rapport modele depuis demo DEMO 2 --nom Nomenclature     # 2 : rang du rapport (rapport lister)
+tableau rapport modele lister demo DEMO
+tableau --acteur DR rapport modele generer demo DEMO                       # tous ; ou les noms voulus à la suite
+tableau rapport modele exporter demo DEMO modeles.xml
+tableau --acteur DR rapport modele importer demo AUTRE modeles.xml --remplacer
+tableau --acteur DR rapport modele supprimer demo DEMO Borniers
 ```
 
 ## Rapport intégré dans une page

@@ -140,7 +140,8 @@ chaque option est dans `--help`.
 | `nomenclature` | la nomenclature calculée |
 | `fourniture ajouter`, `lister`, `modifier`, `supprimer` | articles du projet sans appareil (voir [Fournitures](09-rapports-et-nomenclatures.md#fournitures)) |
 | `positions` | numéroter les positions de la nomenclature (voir [Numéroter les positions](09-rapports-et-nomenclatures.md#numeroter-les-positions)) |
-| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer` | les rapports en pages (voir [Rapports](09-rapports-et-nomenclatures.md)) |
+| `rapport ajouter`, `lister`, `generer`, `lignes`, `supprimer`, `figer`, `decouper` | les rapports en pages (voir [Rapports](09-rapports-et-nomenclatures.md)) |
+| `rapport modele ajouter`, `depuis`, `lister`, `supprimer`, `exporter`, `importer`, `generer` | les modèles de rapports du projet (voir [Modèles de rapports](09-rapports-et-nomenclatures.md#modeles-de-rapports)) |
 | `rapport integrer`, `integres`, `retirer-integre` | les rapports intégrés dans une page (voir [Rapport intégré](09-rapports-et-nomenclatures.md#rapport-integre-dans-une-page)) |
 | `exporter` | une liste d'après un gabarit d'export du profil |
 | `pdf` | le PDF du projet |

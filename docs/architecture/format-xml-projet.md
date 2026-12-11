@@ -48,7 +48,11 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
       <liaison-bus a="A4.F9" b="A6.F4" cable="A12"><proprietes/></liaison-bus>  <!-- liaison de bus du port A de cet appareil -->
     </appareil>
   </appareils>
+  <modeles-rapports>    <!-- modèles de rapports du projet (facultatif) ; même élément que le fichier de modèles seul -->
+    <modele nom="Borniers" formulaire="plan-bornier" numero="300" filtre="+S01" structure="=A1&amp;RAP" decoupage="lieu"/>
+  </modeles-rapports>
   <rapports>
+    <!-- decoupage (facultatif) : installation, lieu, installation_lieu ; modele (facultatif) : nom du modèle dont il est tiré -->
     <rapport id="R1" formulaire="sommaire" structure="=A1&amp;RAP" filtre="+S01" numero="1" ordre="0" genere-le="…"/>
   </rapports>
   <pages>

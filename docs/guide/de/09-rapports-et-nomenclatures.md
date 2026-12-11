@@ -16,7 +16,8 @@ Bohrpläne.
 - **Formular**: die zu erzeugende Liste;
 - **Erste Seite**: die Nummer ihrer ersten Seite (die folgenden werden fortlaufend nummeriert);
 - **Struktur der Seiten**: wo die Seiten abgelegt werden, zum Beispiel `=A1&RAP`;
-- **Filter der Daten**: nur ein Teil des Projekts, zum Beispiel `+S01` für einen Schaltschrank.
+- **Filter der Daten**: nur ein Teil des Projekts, zum Beispiel `+S01` für einen Schaltschrank;
+- **Ein Seitenblock je**: keine Aufteilung, Anlage, Ort oder beides (siehe [weiter unten](#un-bloc-de-pages-par-repere-de-structure)).
 
 «Auswertung hinzufügen» erzeugt die Seiten sofort.
 
@@ -41,6 +42,59 @@ behält die Auswertung als eingefroren markiert, damit man sie auftauen kann, oh
 ```
 tableau --acteur DR rapport figer demo DEMO 2            # 2: Rang der Auswertung (rapport lister)
 tableau --acteur DR rapport figer demo DEMO 2 --degeler
+```
+
+## Ein Seitenblock je Strukturkennzeichen {#un-bloc-de-pages-par-repere-de-structure}
+
+Wie die Sortierung der Auswertungsseiten nach Kennzeichen in EPLAN lässt sich eine Auswertung **aufteilen**: Statt
+eines einzigen Seitenpakets erzeugt sie eines je Anlage (`=`), je Ort (`+`) oder je Paar aus Anlage und Ort. Ein nach
+Ort aufgeteilter Klemmenplan legt die Klemmenleisten des Schranks `+S01` unter `+S01` ab, jene von `+S02` unter `+S02`:
+Jeder Schrank hat seine Listen bei seinen Schaltplänen, ohne eine Auswertung je Schrank anzulegen.
+
+- beim Hinzufügen: **Ein Seitenblock je**; bei einer bestehenden Auswertung: die Schaltfläche ▤ ihrer Zeile;
+- jeder Block behält nur die Daten seines Kennzeichens, und seine Seiten kommen unter die **Struktur der Seiten** der
+  Auswertung, ergänzt um dieses Kennzeichen (`=A1&RAP` und der Ort `+S01`: `=A1+S01&RAP`);
+- jeder Block nummeriert seine Seiten ab der **ersten Seite** der Auswertung (300, 301… in jedem Schrank);
+- die Aufteilung folgt dem **Hauptkennzeichen**: `+S01.R1` gehört zum Block von `+S01`;
+- ein Kennzeichen ohne Daten erzeugt keine Seite; der **Filter der Daten** begrenzt die Blöcke (`=A1`: die Orte von `=A1`).
+
+Was für den aufgeteilten Aspekt kein Kennzeichen hat (zum Beispiel ein Betriebsmittel ohne Ort), steht in keinem
+Block: Die Prüfung `rapport.decoupage_sans_repere` (Warnung) meldet es. Ohne Aufteilung ändert sich nichts: Bestehende
+Auswertungen bleiben, wie sie sind.
+
+```
+tableau --acteur DR rapport ajouter demo DEMO plan-bornier 300 --structure "=A1&RAP" --decoupage lieu
+tableau --acteur DR rapport decouper demo DEMO 4 installation_lieu     # 4: Rang der Auswertung; «aucun» hebt es auf
+```
+
+## Auswertungsvorlagen {#modeles-de-rapports}
+
+Wie die Auswertungsvorlagen von EPLAN hält eine **Vorlage** unter einem Namen die Einstellungen einer Auswertung fest:
+Formular, Filter der Daten, Struktur und erste Seite, Aufteilung. Die Vorlagen liegen **im Projekt** (Abschnitt
+«Auswertungsvorlagen» des Auswertungsfensters):
+
+- **Neue Vorlage…** legt sie neu an; ☆ in der Zeile einer Auswertung macht aus dieser Auswertung eine Vorlage; ohne
+  Namen wird die Vorlage `0001`, `0002`… nummeriert;
+- **Aus Vorlagen generieren** erstellt in einem Zug die Auswertung jeder Vorlage, die noch keine hat, setzt die
+  anderen auf die Einstellungen ihrer Vorlage und erzeugt alle ihre Seiten (Inhaltsverzeichnisse zuletzt). Eine
+  eingefrorene Auswertung bleibt unverändert; eine von Hand angelegte Auswertung ohne Vorlage wird nicht angerührt;
+- ✎ ändert eine Vorlage, × löscht sie: Ihre Auswertung und deren Seiten bleiben;
+- **Exportieren…** schreibt die Vorlagen in eine XML-Datei, **Importieren…** übernimmt sie in ein anderes Projekt.
+  Eine Vorlage, deren Name schon vergeben ist, bleibt unverändert (die Befehlszeile kann sie ersetzen); eine Vorlage,
+  deren Formular im Standard des Projekts fehlt, wird nicht übernommen.
+
+Die Vorlagen folgen dem Projekt in seiner Austauschdatei: Jene eines **Basisprojekts** übernimmt also jedes daraus
+erstellte Projekt. Man bereitet die Auswertungen des Hauses einmal im Basisprojekt vor, und in jedem neuen Projekt
+erzeugt ein Klick auf «Aus Vorlagen generieren» alle. Die Sortierung der Zeilen bleibt jene des Formulars.
+
+```
+tableau --acteur DR rapport modele ajouter demo DEMO plan-bornier 300 --nom Borniers --structure "=A1&RAP" --decoupage lieu
+tableau --acteur DR rapport modele depuis demo DEMO 2 --nom Nomenclature     # 2: Rang der Auswertung (rapport lister)
+tableau rapport modele lister demo DEMO
+tableau --acteur DR rapport modele generer demo DEMO                       # alle; oder die gewünschten Namen dahinter
+tableau rapport modele exporter demo DEMO modeles.xml
+tableau --acteur DR rapport modele importer demo AUTRE modeles.xml --remplacer
+tableau --acteur DR rapport modele supprimer demo DEMO Borniers
 ```
 
 ## In eine Seite eingebettete Auswertung {#rapport-integre-dans-une-page}
