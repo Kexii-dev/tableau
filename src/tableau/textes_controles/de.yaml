@@ -3543,3 +3543,4 @@ aide.rapport.modele.exporter: "die Vorlagen des Projekts in eine XML-Datei schre
 aide.rapport.modele.importer: "die Vorlagen einer XML-Datei ins Projekt übernehmen"
 aide.rapport.modele.importer.-remplacer: "gleichnamige Vorlagen auf die Einstellungen der Datei setzen"
 aide.rapport.modele.generer: "die Auswertungen der Vorlagen in einem Zug erstellen oder aktualisieren (alle oder die genannten)"
+cli.rapport.decoupage.aucun: "keine"

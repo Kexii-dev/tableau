@@ -774,8 +774,8 @@ svg g.impl [data-type="accessoire_implantation"].selection > rect { stroke: var(
 #macro-creee pre { margin: 0; padding: var(--e3) var(--e4); font: var(--t-xs)/1.5 var(--mono); white-space: pre; overflow: auto; background: var(--surface-2); }
 /* Rapport intégré : son cadre en pointillé dans l'éditeur (ni le PDF ni le DXF ne le tracent), en couleur de sélection
    quand il est choisi. */
-svg rect.cadre-rapport { stroke: #8a97a6; stroke-width: .15; stroke-dasharray: 1.5 1; }
-svg [data-objet="rapport"][data-manquantes] rect.cadre-rapport { stroke: #c2410c; }
+svg rect.cadre-rapport { stroke: var(--bord-champ); stroke-width: .15; stroke-dasharray: 1.5 1; }
+svg [data-objet="rapport"][data-manquantes] rect.cadre-rapport { stroke: var(--avert); }
 svg [data-objet="rapport"].selection rect.cadre-rapport { stroke: var(--selection); stroke-width: .3; }
 /* objets affectés à la main au bord de macro en cours d'affectation (touche O) */
 [data-type="bord_macro"].selection rect.bord-macro { stroke: var(--selection); stroke-width: .5; }

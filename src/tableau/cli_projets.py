@@ -4963,7 +4963,7 @@ def cmd_rapport_decouper(session, args) -> int:
     from tableau.db.depot_rapports import regler_decoupage
 
     r = regler_decoupage(session, _rapport(session, args), args.decoupage)
-    print(tr("cli.rapport.decouper.fait", formulaire=r.formulaire, decoupage=r.decoupage or "aucun"))
+    print(tr("cli.rapport.decouper.fait", formulaire=r.formulaire, decoupage=r.decoupage or tr("cli.rapport.decoupage.aucun")))
     return 0
 
 
@@ -5100,7 +5100,7 @@ def cmd_rapport_modele_lister(session, args) -> int:
         r = rapport_du_modele(session, m)
         suite = tr("cli.rapport.modele.avec_rapport", n=len(r.pages)) if r else tr("cli.rapport.modele.sans_rapport")
         print(tr("cli.rapport.modele.ligne", nom=f"{m.nom:<12}", formulaire=f"{m.formulaire:<18}", pages=_pages_modele(m),
-                 filtre=m.filtre or "-", decoupage=m.decoupage or "aucun", rapport=suite))
+                 filtre=m.filtre or "-", decoupage=m.decoupage or tr("cli.rapport.decoupage.aucun"), rapport=suite))
     return 0
 
 

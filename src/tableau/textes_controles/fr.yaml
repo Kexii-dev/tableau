@@ -3544,3 +3544,4 @@ aide.rapport.modele.exporter: "écrire les modèles du projet dans un fichier XM
 aide.rapport.modele.importer: "reprendre les modèles d'un fichier XML dans le projet"
 aide.rapport.modele.importer.-remplacer: "remettre les modèles de même nom aux réglages du fichier"
 aide.rapport.modele.generer: "créer ou actualiser en un coup les rapports des modèles (tous, ou ceux nommés)"
+cli.rapport.decoupage.aucun: "aucun"
