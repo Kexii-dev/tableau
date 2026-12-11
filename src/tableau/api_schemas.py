@@ -206,6 +206,7 @@ from tableau.db.schemas import (
     Fourniture,
     InsertionMacro,
     Interruption,
+    ModeleRapport,
     LigneLiaison,
     ObjetGraphique,
     ObjetImplantation,
@@ -289,8 +290,17 @@ def _rapport(r) -> dict[str, Any]:
 
     pages = sorted(r.pages, key=lambda p: p.ordre)
     return {"id": str(r.id), "formulaire": r.formulaire, "numero": r.numero, "structure": r.structure, "filtre": r.filtre,
-            "genere_le": horodatage(r.genere_le), "fige": bool(r.fige),
+            "decoupage": r.decoupage, "modele": str(r.modele_id) if r.modele_id else None, "genere_le": horodatage(r.genere_le), "fige": bool(r.fige),
             "pages": [{"id": str(p.id), "nom_complet": nom_page(p)} for p in pages]}
+
+
+def _modele_rapport(s, m) -> dict[str, Any]:
+    from tableau.db import depot_rapports as dr
+
+    r = dr.rapport_du_modele(s, m)
+    return {"id": str(m.id), "nom": m.nom, "formulaire": m.formulaire, "numero": m.numero, "structure": m.structure,
+            "filtre": m.filtre, "decoupage": m.decoupage, "rapport": str(r.id) if r else None,
+            "pages": len(r.pages) if r else 0, "fige": bool(r.fige) if r else False}
 
 
 def _rapport_integre(o) -> dict[str, Any]:
@@ -1626,7 +1636,60 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         `filtre`, cadre, `lignes` (en tout), `manquantes` (que le cadre ne montre pas), `genere_le`."""
         return [_rapport_integre(o) for o in dr.rapports_integres(s, objet(s, Projet, ident))]
 
+    @app.get("/projets/{ident}/modeles-rapports")
+    def liste_modeles_rapports(ident: str, s: L) -> list[dict[str, Any]]:
+        """Modèles de rapports du projet (« Auswertungsvorlagen » d'EPLAN) : `nom`, réglages (`formulaire`, `numero`,
+        `structure`, `filtre`, `decoupage`), `rapport` (celui qui en est tiré, s'il existe), `pages`, `fige`."""
+        return [_modele_rapport(s, m) for m in dr.modeles(s, objet(s, Projet, ident))]
+
+    @app.get("/projets/{ident}/modeles-rapports.xml")
+    def exporter_modeles_rapports(ident: str, s: L) -> Response:
+        """Fichier XML des modèles de rapports du projet, à importer dans un autre projet."""
+        p = objet(s, Projet, ident)
+        return Response(dr.exporter_modeles(s, p), media_type="application/xml",
+                        headers={"content-disposition": piece_jointe(f"{p.code}-modeles-rapports.xml")})
+
     # --- écriture : rapports ------------------------------------------------------------
+
+    @app.post("/projets/{ident}/modeles-rapports")
+    def nouveau_modele_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Ajoute un modèle : `formulaire`, `numero`, `structure`, `filtre`, `decoupage`, `nom` (vide : `0001`, `0002`…),
+        ou `rapport` (identifiant) pour faire d'un rapport existant un modèle."""
+        p = objet(s, Projet, ident)
+        if corps.get("rapport"):
+            m = dr.modele_depuis_rapport(s, objet(s, Rapport, str(corps["rapport"])), corps.get("nom"))
+        else:
+            m = dr.creer_modele(s, p, corps.get("nom"), corps.get("formulaire"), corps.get("numero"), corps.get("structure"),
+                                corps.get("filtre"), corps.get("decoupage"))
+        return _modele_rapport(s, m)
+
+    @app.post("/projets/{ident}/modeles-rapports/generer")
+    def generer_modeles_rapports(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Crée ou actualise en un coup les rapports des modèles du projet (`modeles` : identifiants, tous par défaut).
+        Rend `resultats` (`nom`, `etat` : `cree`, `actualise`, `fige` ; `pages`) et les `rapports` du projet."""
+        p = objet(s, Projet, ident)
+        choisis = [objet(s, ModeleRapport, str(i)) for i in corps["modeles"]] if corps.get("modeles") else None
+        faits = dr.generer_depuis_modeles(s, p, choisis)
+        return {"resultats": [{"nom": x["modele"].nom, "etat": x["etat"], "pages": x["pages"]} for x in faits],
+                "rapports": [_rapport(r) for r in dr.rapports(s, p)]}
+
+    @app.post("/projets/{ident}/modeles-rapports/importer")
+    def importer_modeles_rapports(ident: str, s: E, corps: B) -> list[dict[str, Any]]:
+        """Reprend les modèles d'un fichier (`xml` : son texte ; `remplacer` : ceux de même nom sont remis aux réglages
+        du fichier). Rend, par modèle du fichier : `nom`, `etat` (`ajoute`, `existe`, `remplace`, `formulaire_absent`)."""
+        return dr.importer_modeles(s, objet(s, Projet, ident), str(corps.get("xml") or ""), bool(corps.get("remplacer")))
+
+    @app.patch("/modeles-rapports/{ident}")
+    def modifier_modele_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
+        m = objet(s, ModeleRapport, ident)
+        champs = {c: corps[c] for c in ("nom", "formulaire", "numero", "structure", "filtre", "decoupage") if c in corps}
+        return _modele_rapport(s, dr.modifier_modele(s, m, **champs))
+
+    @app.delete("/modeles-rapports/{ident}")
+    def supprimer_modele_rapport(ident: str, s: E) -> dict[str, str]:
+        """Supprime le modèle ; son rapport et ses pages restent."""
+        dr.supprimer_modele(s, objet(s, ModeleRapport, ident))
+        return {"id": ident}
 
     @app.post("/objets/{ident}/actualiser")
     def actualiser_rapport_integre(ident: str, s: E, corps: B) -> dict[str, Any]:
@@ -1635,8 +1698,10 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
 
     @app.post("/projets/{ident}/rapports")
     def nouveau_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """`decoupage` : un bloc de pages par repère de structure (`installation`, `lieu`, `installation_lieu` ; vide
+        ou `aucun` : toutes les pages sous `structure`)."""
         r = dr.ajouter_rapport(s, objet(s, Projet, ident), str(corps.get("formulaire") or ""), str(corps.get("numero") or ""),
-                               corps.get("structure") or None, corps.get("filtre") or None)
+                               corps.get("structure") or None, corps.get("filtre") or None, corps.get("decoupage"))
         if corps.get("generer", True):
             dr.generer(s, r)
         return _rapport(r)
@@ -1646,6 +1711,17 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         p = objet(s, Projet, ident)
         dr.actualiser(s, p)
         return [_rapport(r) for r in dr.rapports(s, p)]
+
+    @app.patch("/rapports/{ident}")
+    def modifier_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Change le découpage du rapport (`decoupage` : `aucun`, `installation`, `lieu`, `installation_lieu`) et le
+        régénère (`generer: false` : à la prochaine actualisation ; un rapport figé n'est pas régénéré)."""
+        r = objet(s, Rapport, ident)
+        if "decoupage" in corps:
+            dr.regler_decoupage(s, r, corps["decoupage"])
+        if corps.get("generer", True) and not r.fige:
+            dr.generer(s, r)
+        return _rapport(r)
 
     @app.post("/rapports/{ident}/generer")
     def generer_rapport(ident: str, s: E, corps: B) -> dict[str, Any]:
