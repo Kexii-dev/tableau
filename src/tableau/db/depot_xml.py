@@ -659,7 +659,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
         imp.poser(x, Rapport(projet=projet, formulaire=_requis(x, "formulaire"), filtre=x.get("filtre"),
                              structure=x.get("structure"), numero=_requis(x, "numero"), ordre=_int(x.get("ordre"), "ordre"),
                              decoupage=lire_decoupage(x.get("decoupage")), modele=modeles_poses.get(x.get("modele")),
-                             genere_le=_date(x.get("genere-le"), "genere-le")))
+                             fige=x.get("fige") == "true", genere_le=_date(x.get("genere-le"), "genere-le")))
     existantes = list(imp.session.scalars(select(Page).where(Page.projet_id == projet.id))) if imp.fusion else []
     # Réseau de topologie déjà dans le projet (fusion) : désignations, structures et appareils pris.
     topologie: dict[str, set] = {"designations": set(), "structures": set(), "appareils": set()}

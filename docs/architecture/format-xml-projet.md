@@ -53,7 +53,7 @@ API : `GET /projets/{id}/projet.xml?revisions=true`, `POST /profils/{code}/proje
   </modeles-rapports>
   <rapports>
     <!-- decoupage (facultatif) : installation, lieu, installation_lieu ; modele (facultatif) : nom du modèle dont il est tiré -->
-    <rapport id="R1" formulaire="sommaire" structure="=A1&amp;RAP" filtre="+S01" numero="1" ordre="0" genere-le="…"/>
+    <rapport id="R1" formulaire="sommaire" structure="=A1&amp;RAP" filtre="+S01" numero="1" ordre="0" genere-le="…"/>  <!-- fige="true" : rapport figé (E-14-036) -->
   </rapports>
   <pages>
     <page id="P1" numero="1" structure="=A1+S01" type="multipolaire" cartouche="A3" ordre="0"

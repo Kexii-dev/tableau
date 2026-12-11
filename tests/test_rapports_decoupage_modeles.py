@@ -129,6 +129,23 @@ def test_xml_garde_le_decoupage(scene, session):
         importer_xml(session, xml.replace(b'decoupage="lieu"', b'decoupage="zone"'), "P3", "demo")
 
 
+def test_xml_garde_le_rapport_fige(scene, session):
+    from tableau.db.depot_projets import projet_par_code
+    from tableau.db.depot_rapports import figer_rapport, rapports
+    from tableau.db.depot_xml import importer_xml
+    from tableau.exports.xml_projet import exporter_xml
+
+    p = scene["projet"]
+    r = ajouter_rapport(session, p, "plan-bornier", "300")
+    generer(session, r)
+    figer_rapport(session, r)
+    xml = exporter_xml(session, p)
+    assert b'fige="true"' in xml
+    importer_xml(session, xml, "P2", "demo")
+    (r2,) = rapports(session, projet_par_code(session, p.profil, "P2"))
+    assert r2.fige
+
+
 # --- API et ligne de commande ------------------------------------------------------------------------------------
 
 

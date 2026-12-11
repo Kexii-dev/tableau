@@ -445,7 +445,8 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
     for i, r in enumerate(rapports, 1):
         noms_rapports[r.id] = ids.poser(r, f"R{i}")
         _sous(er, "rapport", id=noms_rapports[r.id], formulaire=r.formulaire, filtre=r.filtre, structure=r.structure,
-              decoupage=r.decoupage, modele=noms_modeles.get(r.modele_id), numero=r.numero, ordre=r.ordre, genere_le=_iso(r.genere_le))
+              decoupage=r.decoupage, modele=noms_modeles.get(r.modele_id), numero=r.numero, ordre=r.ordre,
+              fige=True if r.fige else None, genere_le=_iso(r.genere_le))
 
     _pages(racine, session, projet, ids, noms_rapports)
 
