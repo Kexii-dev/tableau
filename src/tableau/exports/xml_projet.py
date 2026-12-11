@@ -296,7 +296,8 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
         objets.append(("definition-liaison", d, dict(x=d.x, y=d.y, numero=d.numero, couleur=d.couleur, section=d.section,
                                                      type_conducteur=d.type_conducteur, paire=d.paire, externe=d.externe or None,
                                                      section_alternative=d.section_alternative,
-                                                     automatique=d.automatique or None, inverse=d.inverse or None)))
+                                                     automatique=d.automatique or None, inverse=d.inverse or None,
+                                                     garder_fil=d.garder_fil or None)))
     for d in page.definitions_cable:
         objets.append(("definition-cable", d, dict(fonction=ids(d.fonction), x1=d.x1, y1=d.y1, x2=d.x2, y2=d.y2)))
     for b in page.blindages:

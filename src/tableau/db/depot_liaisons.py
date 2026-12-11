@@ -522,7 +522,8 @@ def modifier_connexion(session: Session, projet: Projet, de: str, vers: str, **v
             setattr(d, champ, v)
         if "numero" in lues:
             d.automatique = False
-        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative, d.inverse)):
+        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative, d.inverse,
+                    d.garder_fil)):
             d.page.definitions_liaison.remove(d)
             session.delete(d)
             continue
@@ -558,7 +559,8 @@ def echanger_source_cible(session: Session, projet: Projet, de: str, vers: str) 
             if d.inverse:
                 verifier_schema(d.page)
                 d.inverse = False
-                if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative)):
+                if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative,
+                            d.garder_fil)):
                     d.page.definitions_liaison.remove(d)
                     session.delete(d)
     else:
@@ -581,6 +583,50 @@ def echanger_source_cible(session: Session, projet: Projet, de: str, vers: str) 
     session.expire_all()
     nouveau = connexion_par_bouts(calculer_schema(session, projet, nuages=False), *ancien)
     return nouveau
+
+
+def garder_fil(session: Session, projet: Projet, de: str, vers: str, garder: bool = True) -> graphe.Connexion:
+    """Garder un fil (E-08-048) : une liaison dessinée entre deux bornes d'un même bornier, que la règle d'EPLAN change
+    d'office en pont ou en liaison directe (`appliquer_ponts_d_office`), reste une liaison à câbler (liste de liaisons,
+    numérotation). Gardé par la propriété `garder_fil` d'un point de définition de liaison posé à la main sur un tronçon
+    **propre** à la connexion, créé au tiers de son plus long tronçon s'il n'y en a pas (même pose que
+    `echanger_source_cible`) ; `garder=False` la retire (le point qui ne porte plus rien est retiré). Refusé pour une
+    connexion qui n'est pas entre deux bornes d'un même bornier. Rend la connexion recalculée."""
+    from tableau.db.depot_schemas import verifier_schema
+
+    sc = calculer_schema(session, projet, nuages=False)
+    c = connexion_par_bouts(sc, de, vers)
+    if not (c.d_office or c.garder_fil):
+        raise ErreurDepot(msg("refus.liaisons.garder_fil.type", de=c.a.designation, vers=c.b.designation))
+    definitions = _definitions_par_segment(sc)
+    chemin = sc.chemins.get(c) or []
+    sur_chemin = list(dict.fromkeys(d for seg in chemin for d in definitions.get(seg, [])))
+    if not garder:
+        for d in sur_chemin:
+            if d.garder_fil:
+                verifier_schema(d.page)
+                d.garder_fil = False
+                if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative,
+                            d.inverse)):
+                    d.page.definitions_liaison.remove(d)
+                    session.delete(d)
+    elif not c.garder_fil:
+        propres = [seg for seg in chemin if all(x is c for x in sc.connexions_segment[seg])]
+        if not propres:
+            raise ErreurDepot(msg("refus.liaisons.garder_fil.sans_troncon", de=c.a.designation, vers=c.b.designation))
+        d = next((d for seg in propres for d in definitions.get(seg, []) if not d.automatique), None)
+        if d is None:
+            pid, k = propres[0]
+            page = next(pg for pg in sc.pages if pg.id == pid)
+            s = sc.segments[pid][k].sommets
+            (x1, y1), (x2, y2) = max(zip(s, s[1:]), key=lambda ab: abs(ab[1][0] - ab[0][0]) + abs(ab[1][1] - ab[0][1]))
+            d = DefinitionLiaison(page=page, x=round(x1 + (x2 - x1) / 3, 4), y=round(y1 + (y2 - y1) / 3, 4))
+            session.add(d)
+        verifier_schema(d.page)
+        d.garder_fil = True
+    session.flush()
+    session.expire_all()
+    return connexion_par_bouts(calculer_schema(session, projet, nuages=False), c.a.designation, c.b.designation)
 
 
 def _suivre_les_bouts(session: Session, projet: Projet, ancien: tuple[str, str]) -> None:
@@ -679,6 +725,6 @@ def arbre_connexions(session: Session, projet: Projet, sc: SchemaCalcule | None 
     return [{"structure": st, "appareils": arbre[st]} for st in sorted(arbre, key=_cle_naturelle)]
 
 
-__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "arbre_connexions", "connexion_par_bouts", "echanger_source_cible",
+__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "arbre_connexions", "connexion_par_bouts", "echanger_source_cible", "garder_fil",
            "interruptions_du_projet", "modifier_connexion",
            "numeroter_liaisons", "place_connexion", "reseaux"]

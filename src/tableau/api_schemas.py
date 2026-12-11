@@ -1299,7 +1299,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
                            "section_alternative": c.section_alternative, "cable": c.cable, "conducteur": c.conducteur, "longueur": f.get("longueur"), "chemin": f.get("chemin"),
                            "routage": None if not f else "perime" if f["perime"] else f["statut"],
                            "barre": c.barre,  # liaison par barre de phase (type `barre`) : sa désignation
-                           "pont": c.pont, "d_office": c.d_office,  # pont (fil ou à étrier) ou liaison directe créé d'office
+                           "pont": c.pont, "d_office": c.d_office, "garder_fil": c.garder_fil,  # pont (fil ou à étrier) ou liaison directe créé d'office ; ou fil gardé
                            **place_connexion(sc, c, definitions)})
         return sortie
 
@@ -1345,6 +1345,24 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         for de, vers in paires:
             c = echanger_source_cible(s, p, str(de), str(vers))
             sortie.append({"de": c.a.designation, "vers": c.b.designation})
+        return {"connexions": sortie}
+
+    @app.post("/projets/{ident}/connexions/garder-fil")
+    def garder_fil_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Garder un fil (E-08-048) sur les connexions `connexions` (paires `[de, vers]`) entre deux bornes d'un même
+        bornier : elles restent des liaisons à câbler au lieu de devenir d'office un pont ou une liaison directe ;
+        `garder: false` retire la propriété. Rend les connexions recalculées (type, garder_fil)."""
+        from tableau.db.depot_liaisons import garder_fil
+
+        p = objet(s, Projet, ident)
+        paires = corps.get("connexions")
+        if not isinstance(paires, list) or not paires or not all(isinstance(x, list) and len(x) == 2 for x in paires):
+            raise refus_http(422, "api.liste", cle="connexions")
+        garder = corps.get("garder", True) is not False
+        sortie = []
+        for de, vers in paires:
+            c = garder_fil(s, p, str(de), str(vers), garder)
+            sortie.append({"de": c.a.designation, "vers": c.b.designation, "type": c.type, "garder_fil": c.garder_fil})
         return {"connexions": sortie}
 
     @app.get("/projets/{ident}/interruptions")
