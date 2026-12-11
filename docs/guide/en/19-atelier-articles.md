@@ -178,8 +178,10 @@ written, without writing anything.
 ## Drawing a part without a file {#dessiner-un-article-sans-fichier}
 
 "New part ▾" offers, under "Draw with a template", **trade templates**; in the Shape tab, the "Template" list
-changes the one of the open part. Each one draws the 3D model live and suggests what it knows: dimensions, mounting,
-category, connection points, functions and drilling; everything remains editable in the data.
+changes the one of the open part. Each one draws the 3D model live and suggests what it knows: descriptions,
+dimensions, mounting, category, connection points, functions and drilling; everything remains editable in the data.
+The suggested description follows the parameters (type of the modular device or of the button, voltage of the power
+supply…) in each language, except one you typed yourself, which stays.
 
 | Template | Parameters |
 |---|---|

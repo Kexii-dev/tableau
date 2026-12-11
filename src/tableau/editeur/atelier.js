@@ -11,6 +11,7 @@
 // three.js r170 (MIT) de vendor/, comme la vue 3D de l'armoire. Textes en fr, de, en (TEXTES ci-dessous).
 
 import * as THREE from "./vendor/three.module.min.js";
+import { DESIGNATIONS, designationProposee, empreinteSaisie, reproposerDesignation, saisieApresEnregistrement } from "./atelier_saisie.js";
 
 const TEXTES = {
   fr: {
@@ -114,6 +115,7 @@ const TEXTES = {
     fait_supprime: "{c} supprimé de {f} ; bibliothèque rechargée.", fait_masque: "{c} masqué ({f}) ; bibliothèque rechargée.",
     fait_affiche: "{c} de nouveau proposé à la sélection.", fait_original: "Surcharge de {c} retirée : l'original reprend effet.",
     ecrit_surcharge: "Surcharge de {c} écrite dans {f} ; bibliothèque rechargée : elle l'emporte sur l'original.",
+    saisie_gardee: "Modifié pendant l'enregistrement : la fiche garde la saisie, à enregistrer encore.",
     fiche_ouverte: "{c} · {f}", nouveau: "Nouvel article",
     chargement: "Chargement…", sans_webgl: "Aperçu 3D indisponible (WebGL absent).", ecriture_impossible: "Écriture dans le profil impossible : {r}",
     refus_lecture: "Éditeur en lecture seule", point_pose: "Point {m} posé ({x} ; {y} ; {z} mm)", usinage_pose: "Usinage posé ({x} ; {y} mm)",
@@ -219,6 +221,7 @@ const TEXTES = {
     fait_supprime: "{c} aus {f} gelöscht; Stammdaten neu geladen.", fait_masque: "{c} ausgeblendet ({f}); Stammdaten neu geladen.",
     fait_affiche: "{c} wird wieder zur Auswahl angeboten.", fait_original: "Überschreibung von {c} entfernt: das Original gilt wieder.",
     ecrit_surcharge: "Überschreibung von {c} in {f} geschrieben; Stammdaten neu geladen: sie ersetzt das Original.",
+    saisie_gardee: "Während des Speicherns geändert: die Eingabe bleibt erhalten, bitte nochmals speichern.",
     fiche_ouverte: "{c} · {f}", nouveau: "Neuer Artikel",
     chargement: "Laden…", sans_webgl: "3D-Vorschau nicht verfügbar (kein WebGL).", ecriture_impossible: "Schreiben ins Profil nicht möglich: {r}",
     refus_lecture: "Editor nur lesend", point_pose: "Punkt {m} gesetzt ({x}; {y}; {z} mm)", usinage_pose: "Bearbeitung gesetzt ({x}; {y} mm)",
@@ -324,24 +327,13 @@ const TEXTES = {
     fait_supprime: "{c} deleted from {f}; library reloaded.", fait_masque: "{c} hidden ({f}); library reloaded.",
     fait_affiche: "{c} offered for selection again.", fait_original: "Override of {c} removed: the original takes effect again.",
     ecrit_surcharge: "Override of {c} written to {f}; library reloaded: it wins over the original.",
+    saisie_gardee: "Changed while saving: the form keeps your input, save it again.",
     fiche_ouverte: "{c} · {f}", nouveau: "New part",
     chargement: "Loading…", sans_webgl: "3D preview unavailable (no WebGL).", ecriture_impossible: "Writing to the profile impossible: {r}",
     refus_lecture: "Editor is read-only", point_pose: "Point {m} placed ({x}; {y}; {z} mm)", usinage_pose: "Machining placed ({x}; {y} mm)",
   },
 };
 
-/** Désignations proposées pour un article dessiné (dans les trois langues du profil de démonstration). */
-const DESIGNATIONS = {
-  borne: { fr: "Borne de passage", de: "Durchgangsklemme", en: "Feed-through terminal block" },
-  modulaire: { fr: "Disjoncteur modulaire", de: "Leitungsschutzschalter", en: "Miniature circuit breaker" },
-  boitier: { fr: "Appareil en boîtier", de: "Betriebsmittel im Gehäuse", en: "Housed device" },
-  alimentation: { fr: "Alimentation 24 V DC", de: "Stromversorgung 24 V DC", en: "Power supply 24 V DC" },
-  bouton: { fr: "Bouton-poussoir Ø 22", de: "Drucktaster Ø 22", en: "Push button Ø 22" },
-  presse_etoupe: { fr: "Presse-étoupe", de: "Kabelverschraubung", en: "Cable gland" },
-  rail: { fr: "Rail DIN 35", de: "Tragschiene 35", en: "DIN rail 35" },
-  goulotte: { fr: "Goulotte à fentes", de: "Verdrahtungskanal", en: "Slotted wire duct" },
-  profil: { fr: "Appareil modulaire", de: "Reiheneinbaugerät", en: "Modular device" },
-};
 const UNITES = { tension: "V", courant: "A", modules: "", points_haut: "", points_bas: "", bornes: "", blocs: "" };
 const COULEUR_POINT = "#1f8f4e";
 const COULEUR_POINT_CHOISI = "#0a84ff";
@@ -721,7 +713,7 @@ function nouvelArticle(gabarit) {
   A.dessin = gabarit ? { gabarit, parametres: defauts(gabarit) } : null;
   A.apercu = null;
   A.profilPoints = null;
-  if (gabarit && DESIGNATIONS[gabarit]) A.article.designation = { ...DESIGNATIONS[gabarit] };
+  if (gabarit) A.article.designation = reproposerDesignation(A.article.designation, null, designationProposee(gabarit, A.dessin.parametres));
   if (gabarit === "profil") A.dessin.parametres.points = null;
   A.onglet = "forme";
   A.constats = null;
@@ -737,9 +729,10 @@ function defauts(gabarit) {
   return Object.fromEntries((g?.parametres || []).filter((p) => p.type !== "profil").map((p) => [p.nom, p.defaut]));
 }
 
-async function ouvrirFiche(cle) {
+async function ouvrirFiche(cle, { avantChargement = null } = {}) {
   let f;
   try { f = await A.api(`/profils/${A.profil}/atelier/articles/${encodeURIComponent(cle)}`); } catch (e) { A.message(e.message, true); return; }
+  avantChargement?.();
   chargerFiche(f.article, { cle, fichier: f.fichier, modifiable: f.modifiable, dessin: f.dessin, modele: f.modele });
   A.nature = f.nature;
   A.enregistrement = f.enregistrement;
@@ -799,11 +792,12 @@ function afficherTete() {
     !A.masque ? h("button", { class: "at-bouton petit at-danger", disabled: !ecrire, onclick: () => supprimerArticle(ligne),
                              texte: A.nature === "fichier" || A.nature === "surcharge" ? ta("cmd_masquer") : ta("cmd_supprimer") }) : null,
   ].filter(Boolean);
-  t.replaceChildren(h("div", { class: "at-tete-ligne" }, h("strong", { class: "mono", texte: cle }), h("span", { class: "at-espace" }), ...commandes),
+  // replaceChildren écrirait « null » pour une mention absente : seulement les éléments présents.
+  t.replaceChildren(...[h("div", { class: "at-tete-ligne" }, h("strong", { class: "mono", texte: cle }), h("span", { class: "at-espace" }), ...commandes),
     h("span", { class: A.nature === "surcharge" || A.nature === "fichier" ? "at-alerte" : "at-discret", texte: origine }),
     A.surcharge?.original_modifie ? h("span", { class: "at-alerte", texte: ta("original_modifie") }) : null,
     A.masque ? h("span", { class: "at-alerte", texte: ta("est_masque") }) : null,
-    A.base?.abandonne ? h("span", { class: "at-alerte", texte: ta("est_abandonne") }) : null);
+    A.base?.abandonne ? h("span", { class: "at-alerte", texte: ta("est_abandonne") }) : null].filter(Boolean));
 }
 
 // --- Gestion des articles : menu contextuel et commandes ----------------------------------------------------
@@ -960,7 +954,8 @@ function ongletForme() {
   const options = [{ valeur: "", libelle: ta("sans_gabarit") }, ...(A.info?.gabarits || []).map((g) => ({ valeur: g.code, libelle: ta(`g_${g.code}`) }))];
   sortie.push(champ(ta("gabarit"), liste(A.dessin?.gabarit || "", options, (v) => {
     if (!v) { A.dessin = null; A.modele = null; A.retire = !!A.base?.modele_3d; afficherOnglet(); poserBoite(); return; }
-    const avant = A.dessin?.gabarit;
+    // Désignation : ce que proposait l'ancien gabarit (langue par langue) cède la place ; ce qui a été tapé reste.
+    const avant = A.dessin ? designationProposee(A.dessin.gabarit, A.dessin.parametres) : null;
     A.dessin = { gabarit: v, parametres: defauts(v) };
     A.modele = null;
     // Autre gabarit : ce qu'il propose remplace ce que proposait le précédent (points, fonctions, perçage, catégorie).
@@ -970,8 +965,7 @@ function ongletForme() {
     A.article.fonctions = [];
     A.article.percage = { usinages: [] };
     A.article.categorie = "";
-    const d = A.article.designation;
-    if (DESIGNATIONS[v] && (!d.fr || (avant && DESIGNATIONS[avant]?.fr === d.fr))) A.article.designation = { ...DESIGNATIONS[v] };
+    A.article.designation = reproposerDesignation(A.article.designation, avant, designationProposee(v, A.dessin.parametres));
     afficherOnglet();
     apercu();
   })));
@@ -986,7 +980,13 @@ function ongletForme() {
   for (const p of g.parametres) {
     if (p.type === "profil") continue;
     const v = A.dessin.parametres[p.nom] ?? p.defaut;
-    const changer = (x) => { A.dessin.parametres[p.nom] = x; apercu(); };
+    const changer = (x) => {
+      // La désignation proposée suit le paramètre (type d'appareil, tension…), sans écraser ce qui a été tapé.
+      const avant = designationProposee(A.dessin.gabarit, A.dessin.parametres);
+      A.dessin.parametres[p.nom] = x;
+      A.article.designation = reproposerDesignation(A.article.designation, avant, designationProposee(A.dessin.gabarit, A.dessin.parametres));
+      apercu();
+    };
     let c;
     if (p.type === "booleen") {
       c = h("input", { type: "checkbox", checked: !!v, onchange: (ev) => changer(ev.target.checked) });
@@ -1523,6 +1523,11 @@ async function verifier() {
 
 async function enregistrer(remplacer = false) {
   if (!A.ecriture || !A.info?.ecriture_profil) return;
+  // La fiche se relit du serveur après l'écriture (plusieurs allers-retours : écriture, bibliothèque rechargée, liste,
+  // fiche). Ce qui est saisi entre-temps modifie encore ces objets-ci : l'empreinte prise à l'envoi dira s'il faut
+  // les garder plutôt que la fiche relue (avant, un nom de fonction renommé pendant ce temps était perdu).
+  const saisie = etatSaisie();
+  const envoyee = empreinteSaisie(saisie);
   let r;
   try {
     r = await A.api(`/profils/${A.profil}/atelier/articles`, { method: "POST", body: corpsEnvoi(remplacer) });
@@ -1544,10 +1549,27 @@ async function enregistrer(remplacer = false) {
   A.info = await A.api(`/profils/${A.profil}/atelier`);
   await chercher($a("#at-chercher").value);
   const garder = { dessin: A.dessin, profil: A.profilPoints };
-  await ouvrirFiche(r.cle);
+  // saisie locale relevée juste avant que la fiche relue la remplace (un champ peut aussi remplacer un objet entier)
+  let locale = null;
+  await ouvrirFiche(r.cle, { avantChargement: () => { locale = etatSaisie(); } });
   if (!A.dessin && garder.dessin) A.dessin = garder.dessin;
-  A.constats = { valide: true, erreurs: [], avertissements: [], ecrit };
+  const { etat, gardee } = saisieApresEnregistrement(envoyee, locale || etatSaisie(), etatSaisie());  if (gardee) {
+    A.article = etat.article;
+    A.rac = etat.rac;
+    A.dessin = etat.dessin;
+    A.profilPoints = etat.profil;
+    A.manuel = etat.manuel;
+    afficherOnglet();
+    dessinerAnnotations();
+    if (A.dessin) apercu();
+  }
+  A.constats = { valide: true, erreurs: [], avertissements: gardee ? [ta("saisie_gardee")] : [], ecrit };
   afficherConstats();
+}
+
+/** Saisie de la fiche ouverte : les objets mêmes que modifient les champs (pas une copie). */
+function etatSaisie() {
+  return { article: A.article, rac: A.rac, dessin: A.dessin, profil: A.profilPoints, manuel: A.manuel };
 }
 
 function afficherConstats() {
