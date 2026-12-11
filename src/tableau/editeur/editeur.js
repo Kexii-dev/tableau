@@ -9851,6 +9851,17 @@ function pointsSchema(exclus = []) {
   return liste;
 }
 
+/** Points de coupure de la page ([x, y]) : sans eux, les repères annonceraient en vert une liaison que le serveur ne
+ *  tirera pas (`autoconnexion.relier(points, coupures)`). `dedans` : ceux qui sont dans ces éléments (ou, sans
+ *  éléments, aucun) ; sinon ceux qui n'y sont pas. */
+function coupuresSchema(els = [], dedans = false) {
+  const s = svg();
+  if (!s) return [];
+  return [...s.querySelectorAll('[data-type="coupure"]')]
+    .filter((g) => els.some((el) => el.contains(g)) === dedans)
+    .map((g) => [+g.dataset.x, +g.dataset.y]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+}
+
 /** Points de connexion du dessin `s` dont l'élément satisfait `dehors`. */
 function collecterPoints(s, dehors) {
   const liste = [];
@@ -9917,7 +9928,7 @@ function poseSchema(ev) {
   if (libre) raccourciClavier.alt = false;  // Alt tenu pour l'aimant : pas la barre de menus au relâché
   const a = libre ? { x: grillee[0], y: grillee[1] } : aimanterSchema(relatifs, fixes, coordonneesPage(ev), grillee, seuilAimantSchema());
   const points = placerPoints(relatifs, a.x, a.y);
-  return { x: a.x, y: a.y, points, reperes: libre ? [] : reperesSchema(points, fixes) };
+  return { x: a.x, y: a.y, points, reperes: libre ? [] : reperesSchema(points, fixes, coupuresSchema()) };
 }
 
 function effacerReperesSchema() { svg()?.querySelectorAll(":scope > g.reperes-schema").forEach((e) => e.remove()); }
@@ -9946,13 +9957,15 @@ function aimantSchema(els) {
   const fixes = pointsSchema(els);
   const mobiles = collecterPoints(s, (n) => els.some((el) => el.contains(n))).filter((p) => DIRECTIONS_POINT.has(p.direction));
   if (!mobiles.length) return null;
+  const coupures = coupuresSchema(els), coupuresMobiles = coupuresSchema(els, true);  // celles de la sélection la suivent
   return {
     decaler(ev, grille, brut) {
       const libre = !!ev.altKey;
       if (libre) raccourciClavier.alt = false;
       const a = libre ? { x: grille[0], y: grille[1] } : aimanterSchema(mobiles, fixes, brut, grille, seuilAimantSchema());
       const points = placerPoints(mobiles, a.x, a.y);
-      dessinerReperesSchema(libre ? [] : points, libre ? [] : reperesSchema(points, fixes));
+      const toutes = [...coupures, ...coupuresMobiles.map(([x, y]) => [x + a.x, y + a.y])];
+      dessinerReperesSchema(libre ? [] : points, libre ? [] : reperesSchema(points, fixes, toutes));
       return [a.x, a.y];
     },
   };

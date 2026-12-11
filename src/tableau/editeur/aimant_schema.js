@@ -4,7 +4,8 @@
 // Un point : { x, y, direction } (mm de la page, y vers le bas ; direction : haut, bas, gauche, droite, ou null pour
 // un point sans sens : extrémité de ligne de liaison, potentiel, point de blindage).
 // - `reperes` : pour chaque point qui bouge, le point de la page aligné le plus proche dans sa direction de sortie ;
-//   `liaison` vrai s'il s'y reliera (règle de `relier` : face à face, aucun point horizontal ou vertical entre eux).
+//   `liaison` vrai s'il s'y reliera (règle de `relier` : face à face, aucun point horizontal ou vertical entre eux, et
+//   aucun point de coupure posé entre les deux : `coupures`, positions { x, y } ou [x, y], comme `relier(points, coupures)`).
 // - `aimanter` : la position (point d'insertion, ou décalage d'un déplacement) accrochée sur un alignement à moins de
 //   `seuil` mm, sur la grille du serveur seulement ; sinon la position de la grille.
 // Sans dépendance (module pur).
@@ -13,6 +14,7 @@ export const RAYON_AIMANT_SCHEMA = 6;  // px à l'écran
 export const TOLERANCE_ALIGNEMENT = 0.1;  // mm : « aligné »
 export const GRILLE_SERVEUR = 2.5;  // le serveur aligne toute position sur ce pas (`geometrie.aligner`)
 const DISTINCT = 0.01;  // `autoconnexion.TOLERANCE` : deux points plus proches sont confondus
+const TOLERANCE_COUPURE = 0.5;  // `autoconnexion.coupe` : un point de coupure à moins de 0,5 mm de la liaison la coupe
 const VECTEURS = { droite: [1, 0], gauche: [-1, 0], bas: [0, 1], haut: [0, -1] };
 export const OPPOSE = { droite: "gauche", gauche: "droite", bas: "haut", haut: "bas" };
 const HORIZONTAL = ["gauche", "droite"];
@@ -39,23 +41,42 @@ function devant(p, d, points, filtre = () => true) {
   return mieux;
 }
 
+const xy = (c) => (Array.isArray(c) ? c : [c.x, c.y]);
+
+/** Un point de coupure est-il posé sur la liaison droite a–b, entre ses deux bouts (pas sur un bout) ? Même règle que
+ *  `autoconnexion.coupe` (tolérance de 0,5 mm autour du tronçon). */
+export function coupee(a, b, coupures = []) {
+  const horiz = Math.abs(a.y - b.y) < DISTINCT;
+  for (const c of coupures) {
+    const [x, y] = xy(c);
+    const dessus = horiz
+      ? Math.abs(y - a.y) <= TOLERANCE_COUPURE && Math.min(a.x, b.x) - TOLERANCE_COUPURE <= x && x <= Math.max(a.x, b.x) + TOLERANCE_COUPURE
+      : Math.abs(x - a.x) <= TOLERANCE_COUPURE && Math.min(a.y, b.y) - TOLERANCE_COUPURE <= y && y <= Math.max(a.y, b.y) + TOLERANCE_COUPURE;
+    if (dessus && Math.hypot(x - a.x, y - a.y) > DISTINCT && Math.hypot(x - b.x, y - b.y) > DISTINCT) return true;
+  }
+  return false;
+}
+
 /** Partenaire d'autoconnexion de `p` (direction d) : le premier point « de même sens d'axe » devant lui (horizontal sur
- *  une ligne, vertical sur une colonne), s'il le regarde ; null sinon (rien devant, ou un point qui bloque). */
-export function partenaire(p, tous) {
+ *  une ligne, vertical sur une colonne), s'il le regarde et qu'aucun point de `coupures` n'est posé entre eux ; null
+ *  sinon (rien devant, un point qui bloque, ou une coupure). */
+export function partenaire(p, tous, coupures = []) {
   if (!VECTEURS[p.direction]) return null;
   const axe = horizontale(p.direction);
   const premier = devant(p, p.direction, tous, (q) => !!VECTEURS[q.direction] && horizontale(q.direction) === axe);
-  return premier && premier.q.direction === OPPOSE[p.direction] ? premier.q : null;
+  if (!premier || premier.q.direction !== OPPOSE[p.direction]) return null;
+  return coupee(p, premier.q, coupures) ? null : premier.q;
 }
 
 /** Repères des points `mobiles` (positions absolues) vers les points `fixes` de la page : [{ de, a, liaison, mobile,
- *  cible }] (`de`, `a` : [x, y]). Un point sans direction cherche dans les quatre. */
-export function reperes(mobiles, fixes) {
+ *  cible }] (`de`, `a` : [x, y]). Un point sans direction cherche dans les quatre. `coupures` : points de coupure de la
+ *  page (aux positions où ils seront) ; une liaison coupée n'est qu'un alignement (pas vert). */
+export function reperes(mobiles, fixes, coupures = []) {
   const tous = [...fixes, ...mobiles];
   const out = [];
   for (const m of mobiles) {
     for (const d of VECTEURS[m.direction] ? [m.direction] : Object.keys(VECTEURS)) {
-      const lie = VECTEURS[m.direction] ? partenaire(m, tous) : null;
+      const lie = VECTEURS[m.direction] ? partenaire(m, tous, coupures) : null;
       if (lie && !mobiles.includes(lie)) { out.push({ de: [m.x, m.y], a: [lie.x, lie.y], liaison: true, mobile: m, cible: lie }); continue; }
       const proche = devant(m, d, fixes);
       if (proche) out.push({ de: [m.x, m.y], a: [proche.q.x, proche.q.y], liaison: false, mobile: m, cible: proche.q });

@@ -113,3 +113,48 @@ def test_points_pose_sans_rien_ecrire(base):  # noqa: F811
     c.post(f"/pages/{page}/placements", json={"fonction": g1, "x": 30, "y": 40})
     svg = c.get(f"/pages/{page}.svg?editeur=true").text
     assert 'data-direction="bas" cx="35" cy="55"' in svg
+
+
+@node
+def test_coupures_comme_l_autoconnexion():
+    """Avec des points de coupure (sur une liaison, sur un bout, à côté, hors tolérance), `partenaire` relie exactement
+    les paires que `relier(points, coupures)` relie (E-06-003)."""
+    hasard = random.Random(23)
+    directions = ["haut", "bas", "gauche", "droite"]
+    pages = []
+    for _ in range(100):
+        n = hasard.randint(2, 12)
+        tires = {(hasard.randint(0, 5) * 2.5, hasard.randint(0, 3) * 2.5, hasard.choice(directions)) for _ in range(n)}
+        coupures = [[hasard.randint(0, 25) * 0.5 + hasard.choice([0, 0, 0.3, 0.7]), hasard.randint(0, 15) * 0.5]
+                    for _ in range(hasard.randint(2, 8))]
+        pages.append([[list(p) for p in sorted(tires)], coupures])
+    sortie = _node(
+        f"const pages = {json.dumps(pages)};\n"
+        "console.log(JSON.stringify(pages.map(([pts, coupures]) => { const tous = pts.map(([x, y, direction]) => ({ x, y, direction }));\n"
+        "  return tous.map((p) => { const q = m.partenaire(p, tous, coupures); return q ? tous.indexOf(q) : null; }); })));\n")
+    coupees = 0
+    for (pts, coupures), partenaires in zip(pages, sortie):
+        points = [PointGraphique(i, x, y, d) for i, (x, y, d) in enumerate(pts)]
+        paires = {frozenset((s.a, s.b)) for s in relier(points, [tuple(c) for c in coupures])}
+        coupees += len(relier(points)) - len(paires)
+        vus = {frozenset((i, j)) for i, j in enumerate(partenaires) if j is not None}
+        assert vus == paires, (pts, coupures)
+    assert coupees > 5  # le tirage coupe bien des liaisons
+
+
+@node
+def test_repere_pas_vert_sur_une_liaison_coupee():
+    sortie = _node(
+        "const fixes = [{ x: 50, y: 7.5, direction: 'gauche' }];\n"
+        "const port = m.placer([{ x: 0, y: 0, direction: 'droite' }], 10, 7.5);\n"
+        "console.log(JSON.stringify({\n"
+        "  libre: m.reperes(port, fixes), coupee: m.reperes(port, fixes, [[30, 7.5]]),\n"
+        "  objet: m.reperes(port, fixes, [{ x: 30.4, y: 7.9 }]), aside: m.reperes(port, fixes, [[30, 10]]),\n"
+        "  bout: m.reperes(port, fixes, [[50, 7.5]]),\n"
+        "}));\n")
+    vu = lambda cle: [(r["a"], r["liaison"]) for r in sortie[cle]]  # noqa: E731
+    assert vu("libre") == [([50, 7.5], True)]
+    # coupée : le point reste aligné (repère gris), mais ne se reliera pas
+    assert vu("coupee") == [([50, 7.5], False)] and vu("objet") == [([50, 7.5], False)]
+    # à côté de la liaison ou sur un bout : pas de coupure (règle de `autoconnexion.coupe`)
+    assert vu("aside") == [([50, 7.5], True)] and vu("bout") == [([50, 7.5], True)]
