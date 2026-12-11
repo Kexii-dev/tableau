@@ -134,6 +134,30 @@ class Page(_Structure, Trace, Base):
     """Réseau de topologie (module Topology d'EPLAN) : points de routage, chemins de routage et cibles."""
 
 
+class ModeleRapport(Trace, Base):
+    """Modèle de rapport du projet (« Auswertungsvorlage » d'EPLAN, E-14-025, migration 0089) : un jeu de réglages
+    nommé — formulaire, filtre des données, structure et premier numéro des pages, découpage par repère — rangé dans
+    le projet. « Générer depuis les modèles » crée le rapport de chaque modèle, ou remet le sien à ses réglages, puis
+    génère ses pages. Les modèles suivent le projet dans son fichier d'échange (donc dans un projet de base) et
+    s'exportent seuls dans un fichier (`depot_rapports.exporter_modeles`). Le tri est celui du formulaire."""
+
+    __tablename__ = "modele_rapport"
+    __table_args__ = (UniqueConstraint("projet_id", "nom", name="uq_modele_rapport_nom"),
+                      Index("ix_modele_rapport_projet_id", "projet_id"))
+
+    projet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projet.id", ondelete="CASCADE"))
+    nom: Mapped[str] = mapped_column(String(60))
+    """Nom du modèle, unique dans le projet (EPLAN les numérote `0001`, `0002`… : le défaut ici aussi)."""
+    formulaire: Mapped[str] = mapped_column(String(60))
+    filtre: Mapped[str | None] = mapped_column(String(200))
+    structure: Mapped[str | None] = mapped_column(String(200))
+    numero: Mapped[str] = mapped_column(String(20))
+    decoupage: Mapped[str | None] = mapped_column(String(20))
+    ordre: Mapped[int] = mapped_column(Integer, default=0)
+
+    projet: Mapped[Projet] = relationship()
+
+
 class Rapport(Trace, Base):
     """Rapport du projet (bloc de rapport d'EPLAN) : un formulaire du standard, un filtre de structure sur les
     données, la structure et le premier numéro des pages générées. Les pages se régénèrent à la demande
@@ -149,6 +173,13 @@ class Rapport(Trace, Base):
     """Structure des pages générées (`=A1&ELI`)."""
     numero: Mapped[str] = mapped_column(String(20))
     """Numéro de la première page générée ; les suivantes en découlent (1, 2… ou 10, 11…)."""
+    decoupage: Mapped[str | None] = mapped_column(String(20))
+    """Un bloc de pages par repère de structure (E-14-010, migration 0088) : vide (aucun : toutes les pages sous
+    `structure`), `installation`, `lieu` ou `installation_lieu`. Chaque bloc ne garde que les données de son repère
+    principal (`+S01`, avec `+S01.R1`) et range ses pages sous `structure` complétée de ce repère, numérotées depuis
+    `numero`."""
+    modele_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("modele_rapport.id", ondelete="SET NULL"))
+    """Modèle dont le rapport est tiré (`ModeleRapport`) : « générer depuis les modèles » le remet à ses réglages."""
     ordre: Mapped[int] = mapped_column(Integer, default=0)
     genere_le: Mapped[datetime | None] = mapped_column()
     fige: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
@@ -156,6 +187,7 @@ class Rapport(Trace, Base):
     plus le projet ; « actualiser » le passe, le générer est refusé tant qu'il n'est pas dégelé."""
 
     projet: Mapped[Projet] = relationship()
+    modele: Mapped[ModeleRapport | None] = relationship()
     pages: Mapped[list[Page]] = relationship(back_populates="rapport", cascade="all, delete-orphan", passive_deletes=True)
 
 

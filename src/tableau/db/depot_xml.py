@@ -642,12 +642,23 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
         SymboleLiaison,
     )
 
+    from tableau.db.depot_rapports import RACINE_MODELES, lire_decoupage, lire_modeles
+    from tableau.db.schemas import ModeleRapport
+
+    # modèles de rapports : ceux du fichier, sauf (fusion) ceux dont le nom est déjà pris dans le projet cible
+    modeles_poses = {m.nom: m for m in imp.session.scalars(
+        select(ModeleRapport).where(ModeleRapport.projet_id == projet.id))} if imp.fusion else {}
+    em = racine.find(RACINE_MODELES)
+    for k, lu in enumerate(lire_modeles(em) if em is not None else [], len(modeles_poses) + 1):
+        if lu["nom"] not in modeles_poses:
+            modeles_poses[lu["nom"]] = imp.poser(em, ModeleRapport(projet=projet, ordre=k, **lu))
     for x in racine.findall("rapports/rapport"):
         if imp.fusion:  # fusion : les rapports se génèrent dans le projet cible (« Actualiser »), pas recopiés
             imp.sautes.add(x.get("id"))
             continue
         imp.poser(x, Rapport(projet=projet, formulaire=_requis(x, "formulaire"), filtre=x.get("filtre"),
                              structure=x.get("structure"), numero=_requis(x, "numero"), ordre=_int(x.get("ordre"), "ordre"),
+                             decoupage=lire_decoupage(x.get("decoupage")), modele=modeles_poses.get(x.get("modele")),
                              genere_le=_date(x.get("genere-le"), "genere-le")))
     existantes = list(imp.session.scalars(select(Page).where(Page.projet_id == projet.id))) if imp.fusion else []
     # Réseau de topologie déjà dans le projet (fusion) : désignations, structures et appareils pris.

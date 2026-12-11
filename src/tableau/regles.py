@@ -407,6 +407,9 @@ _REGLES: tuple[RegleControle, ...] = (
     # articles du projet sans appareil (fournitures)
     _r("fourniture.article_abandonne", "appareil", A, "fourniture dont l'article est abandonné", "Projektartikel ist ein Auslaufartikel",
        "project part is discontinued"),
+    _r("rapport.decoupage_sans_repere", "schema", A, "rapport découpé par repère de structure : appareils sans ce repère, dans aucun bloc",
+       "Nach Strukturkennzeichen aufgeteilte Auswertung: Betriebsmittel ohne dieses Kennzeichen, in keinem Block",
+       "report split by structure identifier: devices without that identifier, in no block"),
     # rapports intégrés (posés dans une page de schéma)
     _r("rapport.integre_tronque", "schema", A, "rapport intégré dont le cadre ne montre pas toutes les lignes",
        "Eingebettete Auswertung, deren Rahmen nicht alle Zeilen zeigt", "embedded report whose frame does not show every row"),

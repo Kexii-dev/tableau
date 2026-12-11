@@ -435,12 +435,17 @@ def exporter_xml(session: Session, projet: Projet, revisions: bool = False) -> b
 
     rapports = sorted(session.scalars(select(Rapport).where(Rapport.projet_id == projet.id)),
                       key=lambda r: (r.ordre, r.numero, r.formulaire, r.structure or "", r.filtre or ""))
+    from tableau.db.depot_rapports import element_modeles, modeles
+
+    if liste_modeles := modeles(session, projet):  # modèles de rapports du projet (« Auswertungsvorlagen » d'EPLAN)
+        racine.append(element_modeles(liste_modeles))
+    noms_modeles = {m.id: m.nom for m in liste_modeles}
     noms_rapports = {}
     er = ET.SubElement(racine, "rapports")
     for i, r in enumerate(rapports, 1):
         noms_rapports[r.id] = ids.poser(r, f"R{i}")
         _sous(er, "rapport", id=noms_rapports[r.id], formulaire=r.formulaire, filtre=r.filtre, structure=r.structure,
-              numero=r.numero, ordre=r.ordre, genere_le=_iso(r.genere_le))
+              decoupage=r.decoupage, modele=noms_modeles.get(r.modele_id), numero=r.numero, ordre=r.ordre, genere_le=_iso(r.genere_le))
 
     _pages(racine, session, projet, ids, noms_rapports)
 

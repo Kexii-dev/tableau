@@ -2367,8 +2367,9 @@ def controler_schema(session: Session, projet: Projet, filtrer: bool = True) -> 
     from tableau.db.depot_fournitures import controler_fournitures
 
     c += controler_fournitures(session, projet)  # articles du projet sans appareil : article abandonné
-    from tableau.db.depot_rapports import controler_rapports_integres
+    from tableau.db.depot_rapports import controler_decoupage, controler_rapports_integres
 
+    c += controler_decoupage(session, projet)  # rapport découpé : appareils sans le repère, dans aucun bloc
     c += controler_rapports_integres(session, projet)  # rapports intégrés : cadre trop petit, formulaire absent
     from tableau.schemas.textes import constats_textes
 
