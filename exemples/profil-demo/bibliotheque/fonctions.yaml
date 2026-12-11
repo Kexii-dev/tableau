@@ -44,6 +44,21 @@ definitions:
     points_logiques:
       - {nom: plus, nature: puissance, conducteur: plus}
       - {nom: moins, nature: puissance, conducteur: moins}
+  # Alimentation à découpage sur rail (entrée secteur, sortie continue), comme les symboles d'alimentation d'EPLAN
+  # (convertisseur ~/= de la CEI 60617) : entrée L, N, PE, sortie plus, moins. Un article peut donner plusieurs
+  # bornes au même point logique (deux « + », trois « - ») : le n-ième port d'un point du symbole représente le
+  # n-ième point de l'article. Rôles de conducteur sur l'entrée (nature AC) ; la sortie n'en porte pas, une
+  # définition n'ayant qu'une nature de conducteurs.
+  - code: alimentation_ac_dc
+    type: alimentation
+    libelle: {fr: Alimentation AC/DC, de: AC/DC-Stromversorgung, en: AC/DC power supply}
+    nature_conducteurs: AC
+    points_logiques:
+      - {nom: L, nature: puissance, conducteur: L1}
+      - {nom: N, nature: puissance, conducteur: N}
+      - {nom: PE, nature: pe, conducteur: PE}
+      - {nom: plus, nature: puissance}
+      - {nom: moins, nature: puissance}
   - code: port_ethernet
     type: port_reseau
     libelle: {fr: Port Ethernet, de: Ethernet-Port, en: Ethernet port}

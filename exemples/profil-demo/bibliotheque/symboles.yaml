@@ -93,6 +93,31 @@ symboles:
       - {nom: "2+", x: 10, y: 15, direction: bas, point: plus}
       - {nom: "1-", x: 20, y: 15, direction: bas, point: moins}
       - {nom: "2-", x: 25, y: 15, direction: bas, point: moins}
+  # Alimentation AC/DC (convertisseur ~/= de la CEI 60617) : entrée L, N, PE en haut, sortie en bas.
+  - code: alimentation-ac-dc
+    definition: alimentation_ac_dc
+    nom: {fr: Alimentation AC/DC, de: AC/DC-Stromversorgung, en: AC/DC power supply}
+    geometrie: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 15"><rect x="0" y="0" width="20" height="15" fill="none"/><line x1="2" y1="11" x2="18" y2="4"/><text x="4" y="6" font-size="3">~</text><text x="13" y="13" font-size="3">=</text></svg>
+    ports:
+      - {nom: L, x: 5, y: 0, direction: haut, point: L}
+      - {nom: N, x: 10, y: 0, direction: haut, point: N}
+      - {nom: PE, x: 15, y: 0, direction: haut, point: PE}
+      - {nom: "+", x: 5, y: 15, direction: bas, point: plus}
+      - {nom: "-", x: 15, y: 15, direction: bas, point: moins}
+  - code: alimentation-ac-dc-2x
+    definition: alimentation_ac_dc
+    nom: {fr: "Alimentation AC/DC, 2 sorties", de: "AC/DC-Stromversorgung, 2 Ausgänge", en: "AC/DC power supply, 2 outputs"}
+    geometrie: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 15"><rect x="0" y="0" width="25" height="15" fill="none"/><line x1="4.5" y1="11" x2="20.5" y2="4"/><text x="6.5" y="6" font-size="3">~</text><text x="15.5" y="13" font-size="3">=</text></svg>
+    ports:
+      - {nom: L, x: 5, y: 0, direction: haut, point: L}
+      - {nom: N, x: 10, y: 0, direction: haut, point: N}
+      - {nom: PE, x: 15, y: 0, direction: haut, point: PE}
+      - {nom: "1+", x: 5, y: 15, direction: bas, point: plus}
+      - {nom: "2+", x: 10, y: 15, direction: bas, point: plus}
+      - {nom: "1-", x: 15, y: 15, direction: bas, point: moins}
+      - {nom: "2-", x: 20, y: 15, direction: bas, point: moins}
   - code: definition-fiche
     definition: definition_fiche
     nom: {fr: Définition de fiche, de: Steckerdefinition, en: Plug definition}
@@ -219,6 +244,15 @@ symboles:
     ports:
       - {nom: "1", x: 0, y: 0, direction: haut, point: entree}
       - {nom: "2", x: 0, y: 20, direction: bas, point: sortie}
+  - code: alimentation-ac-dc-unifilaire
+    definition: alimentation_ac_dc
+    representation: unifilaire
+    nom: {fr: Alimentation AC/DC (unifilaire), de: AC/DC-Stromversorgung (einpolig), en: AC/DC power supply (single-line)}
+    geometrie: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 15"><rect x="0" y="0" width="20" height="15" fill="none"/><line x1="2" y1="11" x2="18" y2="4"/><text x="4" y="6" font-size="3">~</text><text x="13" y="13" font-size="3">=</text></svg>
+    ports:
+      - {nom: L, x: 10, y: 0, direction: haut, point: L}
+      - {nom: "+", x: 10, y: 15, direction: bas, point: plus}
   - code: alimentation-dc-unifilaire
     definition: alimentation_dc
     representation: unifilaire
