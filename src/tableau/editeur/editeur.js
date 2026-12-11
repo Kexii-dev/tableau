@@ -572,6 +572,12 @@ const T = {
     standard_passage: "Standard du projet : {de} → {vers}", standard_passe: "Projet passé au standard {v}",
     a_cadre_structure: "Cadre de structure", cadre_structure_aide: "Les appareils créés dans le cadre prennent cette structure à la place de celle de la page (aspects donnés seulement, sans &).",
     aide_cadre_structure: "Cliquer le coin haut gauche, puis le coin opposé, puis saisir la structure · Échap annule",
+    rapport_integre: "Rapport intégré", rapport: "Rapport intégré", a_modifier_rapport_integre: "Rapport intégré…", a_actualiser_rapport_integre: "Actualiser ce rapport",
+    aide_rapport_integre: "Cliquer le coin haut gauche du cadre, puis le coin opposé, puis choisir le formulaire · Échap annule",
+    rapport_integre_aide: "Le tableau du formulaire est posé dans la page, sans générer de pages. Il se met à jour avec « Actualiser » les rapports. Les lignes qui ne tiennent pas dans le cadre sont signalées.",
+    largeur_cadre: "Largeur du cadre (mm) :", hauteur_cadre: "Hauteur du cadre (mm) :", rapports_integres: "Rapports intégrés dans les pages", aucun_rapport_integre: "aucun rapport intégré",
+    lignes_n: "{n} ligne(s)", lignes_hors_cadre: "{n} hors du cadre", rapport_integre_actualise: "rapport intégré actualisé", prop_lignes: "Lignes", prop_filtre: "Filtre", prop_hors_cadre: "Hors du cadre",
+    prop_touches_rapport_integre: "E : formulaire, filtre et cadre · glisser pour déplacer · Suppr pour le retirer de la page",
     nouvelle_page_titre: "Nouvelle page", structure_aide: "Repères existants proposés ; un repère nouveau se crée dans le panneau Structures",
     seulement_implantation: "page d'implantation seulement", seulement_garde: "page de garde seulement",
     page_existe: "la page {p} existe déjà",
@@ -1349,6 +1355,12 @@ const T = {
     standard_passage: "Standard des Projekts: {de} → {vers}", standard_passe: "Projekt auf Standard {v} umgestellt",
     a_cadre_structure: "Strukturkasten", cadre_structure_aide: "Im Kasten erzeugte Betriebsmittel erhalten diese Struktur statt derjenigen der Seite (nur die angegebenen Aspekte, ohne &).",
     aide_cadre_structure: "Linke obere Ecke, dann die Gegenecke klicken, dann die Struktur eingeben · Esc bricht ab",
+    rapport_integre: "Eingebettete Auswertung", rapport: "Eingebettete Auswertung", a_modifier_rapport_integre: "Eingebettete Auswertung…", a_actualiser_rapport_integre: "Diese Auswertung aktualisieren",
+    aide_rapport_integre: "Linke obere Ecke des Rahmens, dann die Gegenecke klicken, dann das Formular wählen · Esc bricht ab",
+    rapport_integre_aide: "Die Tabelle des Formulars wird auf der Seite platziert, ohne Seiten zu erzeugen. Sie wird mit «Aktualisieren» der Auswertungen aktualisiert. Zeilen, die nicht in den Rahmen passen, werden gemeldet.",
+    largeur_cadre: "Breite des Rahmens (mm):", hauteur_cadre: "Höhe des Rahmens (mm):", rapports_integres: "In Seiten eingebettete Auswertungen", aucun_rapport_integre: "keine eingebettete Auswertung",
+    lignes_n: "{n} Zeile(n)", lignes_hors_cadre: "{n} ausserhalb des Rahmens", rapport_integre_actualise: "eingebettete Auswertung aktualisiert", prop_lignes: "Zeilen", prop_filtre: "Filter", prop_hors_cadre: "Ausserhalb des Rahmens",
+    prop_touches_rapport_integre: "E: Formular, Filter und Rahmen · ziehen zum Verschieben · Entf entfernt sie von der Seite",
     nouvelle_page_titre: "Neue Seite", structure_aide: "Vorhandene Kennzeichen vorgeschlagen; ein neues entsteht im Bereich Strukturen",
     seulement_implantation: "nur Montageaufbau-Seite", seulement_garde: "nur Deckblatt",
     page_existe: "Seite {p} gibt es schon",
@@ -2123,6 +2135,12 @@ const T = {
     standard_passage: "Project standard: {de} → {vers}", standard_passe: "Project switched to standard {v}",
     a_cadre_structure: "Structure box", cadre_structure_aide: "Devices created inside the box take this structure instead of the page's (given aspects only, without &).",
     aide_cadre_structure: "Click the top left corner, then the opposite corner, then enter the structure · Esc cancels",
+    rapport_integre: "Embedded report", rapport: "Embedded report", a_modifier_rapport_integre: "Embedded report…", a_actualiser_rapport_integre: "Update this report",
+    aide_rapport_integre: "Click the top left corner of the frame, then the opposite corner, then choose the form · Esc cancels",
+    rapport_integre_aide: "The table of the form is placed on the page, without generating pages. It is updated with “Update” of the reports. Rows that do not fit in the frame are reported.",
+    largeur_cadre: "Frame width (mm):", hauteur_cadre: "Frame height (mm):", rapports_integres: "Reports embedded in pages", aucun_rapport_integre: "no embedded report",
+    lignes_n: "{n} row(s)", lignes_hors_cadre: "{n} outside the frame", rapport_integre_actualise: "embedded report updated", prop_lignes: "Rows", prop_filtre: "Filter", prop_hors_cadre: "Outside the frame",
+    prop_touches_rapport_integre: "E: form, filter and frame · drag to move · Del removes it from the page",
     nouvelle_page_titre: "New page", structure_aide: "Existing identifiers proposed; a new identifier is created in the Structures panel",
     seulement_implantation: "panel layout page only", seulement_garde: "title page only",
     page_existe: "page {p} already exists",
@@ -2410,7 +2428,7 @@ const CHEMINS = { placement: "placements", liaison: "liaisons", ligne_liaison: "
 /** Outils d'une page de topologie (module Topology d'EPLAN) : point de routage, point de routage de structure, chemin
  *  de routage, cible (appareil de terrain). */
 const OUTILS_TOPOLOGIE = ["topo_point", "topo_structure", "topo_chemin", "topo_cible"];
-const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure"];
+const OUTILS_DESSIN = ["ligne", "rectangle", "cercle", "polyligne", "cadre_structure", "rapport_integre"];
 const OUTILS_POSE = ["placer", "boite_noire", "macro", "angle", "t", "double", "ligne_liaison", "interruption", "potentiel", "definition_liaison", "texte", "texte_special",
                      "cable", "blindage", "reprise", "coller",
                      "implanter", "rail", "goulotte", "chemin", "jeu_barres", "plaque", "bord_macro", ...OUTILS_DESSIN, ...OUTILS_TOPOLOGIE,
@@ -2614,6 +2632,9 @@ const ACTIONS = {
   outil_bord_macro: outil("bord_macro", "k"),
   // Cadre de structure (« Strukturkasten » d'EPLAN) : un rectangle qui donne sa structure aux appareils créés dedans.
   outil_cadre_structure: outil("cadre_structure", null, { cle: "a_cadre_structure" }),
+  // Rapport intégré (« eingebettete Auswertung » d'EPLAN, sortie « placement manuel ») : le tableau d'un formulaire du
+  // standard posé dans un cadre de la page, actualisé avec les rapports du projet.
+  outil_rapport_integre: outil("rapport_integre"),
   outil_armoire: outilImplantation("armoire"),
   outil_plaque: outilImplantation("plaque"),
   outil_rail: outilImplantation("rail"),
@@ -2787,7 +2808,10 @@ const ACTIONS = {
   tous_renvois: ctx("a_tous_renvois", { ecriture: "page", visible: deType("interruption"), coche: (o) => !!o?.tousRenvois,
                                          faire: (o) => ecrire(`/interruptions/${o.id}`, "PATCH", { tous_renvois: !o.tousRenvois }) }),
   modifier_texte: ctxTouche("a_modifier_texte", "e", ["objet"], { visible: (o) => o?.type === "objet" && ["texte", "note", "cadre", "structure", "special"].includes(o.objet) }),
-  style_trait: ctxTouche("a_style_trait", "d", ["objet"]),
+  style_trait: ctxTouche("a_style_trait", "d", ["objet"], { visible: (o) => o?.type === "objet" && o.objet !== "rapport" }),
+  modifier_rapport_integre: ctxTouche("a_modifier_rapport_integre", "e", ["objet"], { visible: (o) => o?.type === "objet" && o.objet === "rapport" }),
+  actualiser_rapport_integre: ctx("a_actualiser_rapport_integre", { ecriture: "page", icone: "actualiser",
+    visible: (o) => o?.type === "objet" && o.objet === "rapport", faire: (o) => actualiserRapportIntegre(o.id) }),
   ouvrir_lien: ctx("a_ouvrir_lien", { visible: (o) => !!o?.lien, faire: (o) => ouvrirLien(o.lien) }),
   modifier_point: ctxTouche("a_modifier_point", "e", ["point_appareil"]),
   connexion_externe: ctx("a_connexion_externe", { ecriture: "page", visible: deType("definition_liaison"), coche: (o) => !!o?.externe,
@@ -3034,7 +3058,7 @@ const MENUS = [
   { cle: "menu_insertion", entrees: [
     "outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_boite_noire", "outil_reprise", "outil_cable",
     "outil_interruption", "outil_potentiel", "outil_definition_liaison", "|",
-    "outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "|",
+    "outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne", "outil_bord_macro", "outil_cadre_structure", "outil_rapport_integre", "|",
     { cle: "a_commentaire", sous: ["outil_commentaire", "outil_commentaire_rectangle", "outil_commentaire_polygone"] }, "|",
     { cle: "a_implantation", sous: ["outil_armoire", "outil_plaque", "outil_rail", "outil_goulotte", "outil_jeu_barres", "outil_chemin", "outil_porte",
                                      "outil_decoupe", "outil_zone_interdite", "outil_entree_cable", "outil_passage", "outil_plage",
@@ -3084,7 +3108,7 @@ const MENUS_CONTEXTUELS = {
                            "|", "supprimer_selection"],
   blindage: () => ["ouvrir_cable", "reglages_cable", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Textes et dessin libre
-  objet: () => ["modifier_texte", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
+  objet: () => ["modifier_texte", "modifier_rapport_integre", "actualiser_rapport_integre", "style_trait", "ouvrir_lien", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   // Implantation
   implantation: () => [...APPAREIL_PAGE, "|", ALLER_A, "voir_schema", "|", "couper", "copier", "dupliquer", "|", "accessoires_proposes", "degagements_appareil", "adaptateur_barres", "simultaneite_appareil",
                        "maj_dimensions", "vue_3d", "|", "pivoter", "serrer_debut", "serrer_fin", "|", "supprimer_selection"],
@@ -3158,7 +3182,8 @@ const MENUS_CONTEXTUELS = {
 const GROUPES_COMMUNS = [{ groupe: "g_fichiers", ids: ["nouvelle_page", "ouvrir_projet"] },
                          { groupe: "g_historique", ids: ["annuler", "retablir"] }];
 const GROUPE_VUE = { groupe: "g_vue", ids: ["zoom_arriere", "zoom_avant", "zoom_ajuster"] };
-const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne"] };
+const GROUPE_DESSIN = { groupe: "g_dessin", ids: ["outil_texte", "outil_texte_special", "outil_ligne", "outil_rectangle", "outil_cercle", "outil_polyligne",
+                                                  "outil_rapport_integre"] };
 const BARRES_OUTILS = {
   schema: { groupes: [...GROUPES_COMMUNS, { groupe: "g_selection", ids: ["outil_selection"] },
     { groupe: "g_liaisons", ids: ["outil_angle", "outil_t", "outil_double", "outil_ligne_liaison", "outil_interruption",
@@ -3213,6 +3238,7 @@ const ICONES = {
   ligne: '<path d="M6.1 17.9L17.9 6.1"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/>',
   rectangle: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
   cadre_structure: '<rect x="3.5" y="4.5" width="17" height="15" rx="1" stroke-dasharray="5 1.6 .6 1.6 .6 1.6"/><path d="M7 9.5h4M7 12h4M14.5 8v5M12 10.5h5"/>',
+  rapport_integre: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M3.5 9h17M3.5 12.5h17M3.5 16h17M9 9v10M15 9v10"/>',
   cercle: '<circle cx="12" cy="12" r="7.5"/>',
   commentaire: `<path d="M4 5h16v10h-9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>`,
   polyligne: `<path d="M4 18l5-9.5 5 6L20 5.5"/><circle cx="4" cy="18" r="1.5" ${PLEIN}/><circle cx="9" cy="8.5" r="1.5" ${PLEIN}/><circle cx="14" cy="14.5" r="1.5" ${PLEIN}/><circle cx="20" cy="5.5" r="1.5" ${PLEIN}/>`,
@@ -4068,6 +4094,35 @@ async function saisirTexteSpecial(source = "", taille = "", angle = "", aligneme
     { nom: "source", libelle: t("source_texte_special"), type: "liste", valeur: source || "page.page_x_sur_n", options },
     ...champsFormatTexte("special", taille, angle, alignement)] });
   return v?.source ? v : null;
+}
+
+/** Rapport intégré (« eingebettete Auswertung » d'EPLAN) : formulaire de rapport du standard, filtre de structure des
+ *  données et cadre (mm). Rend `{ contenu, filtre, largeur, hauteur }` pour l'API, ou null (annulé). */
+async function saisirRapportIntegre({ formulaire = "", filtre = "", largeur = 180, hauteur = 60 } = {}) {
+  const formulaires = (etat.schema?.projet.formulaires || []).filter((f) => f.usage !== "garde");
+  const options = formulaires.map((f) => ({ valeur: f.code, libelle: f.libelle }));
+  if (formulaire && !formulaires.some((f) => f.code === formulaire)) options.unshift({ valeur: formulaire, libelle: formulaire });
+  const v = await saisir({ titre: t("rapport_integre"), texte: t("rapport_integre_aide"), champs: [
+    { nom: "formulaire", libelle: t("formulaire"), type: "liste", valeur: formulaire || options[0]?.valeur || "", options },
+    { nom: "filtre", libelle: t("filtre_donnees"), valeur: filtre, motif: RE_STRUCTURE, suggestions: structuresConnues() },
+    { nom: "largeur", libelle: t("largeur_cadre"), type: "nombre", requis: true, valeur: nombreSaisi(largeur) },
+    { nom: "hauteur", libelle: t("hauteur_cadre"), type: "nombre", requis: true, valeur: nombreSaisi(hauteur) }],
+    valider: (x) => (nombre(x.largeur) > 0 && nombre(x.hauteur) > 0 ? null : t("largeur_cadre")) });
+  if (v === null || !v.formulaire) return null;
+  return { contenu: v.formulaire, filtre: v.filtre.trim() || null, largeur: nombre(v.largeur), hauteur: nombre(v.hauteur) };
+}
+
+/** Propriétés d'un rapport intégré de la page (touche E, double-clic, menu contextuel) : il se recalcule. */
+async function modifierRapportIntegre(id, el = svg()?.querySelector(`[data-type="objet"][data-id="${id}"]`)) {
+  if (!el) return;
+  const v = await saisirRapportIntegre({ formulaire: el.dataset.formulaire, filtre: el.dataset.filtre || "",
+                                         largeur: +el.dataset.largeur, hauteur: +el.dataset.hauteur });
+  if (v) await ecrire(`/objets/${id}`, "PATCH", v);
+}
+
+/** Actualise un rapport intégré, lui seul (les autres suivent « Actualiser » de la fenêtre des rapports). */
+async function actualiserRapportIntegre(id) {
+  if (await ecrire(`/objets/${id}/actualiser`, "POST", {})) message(() => t("rapport_integre_actualise"));
 }
 
 /** Corps de la requête du format saisi : la hauteur par défaut et l'angle nul restent vides (rendu par défaut). */
@@ -6854,7 +6909,7 @@ function fantome(ev) {
   }
   if (OUTILS_DESSIN.includes(etat.outil) && etat.dessin) {
     const [x1, y1] = etat.dessin.debut;
-    g.innerHTML = etat.outil === "rectangle" || etat.outil === "cadre_structure"
+    g.innerHTML = ["rectangle", "cadre_structure", "rapport_integre"].includes(etat.outil)
       ? `<rect x="${Math.min(x1, x)}" y="${Math.min(y1, y)}" width="${Math.abs(x - x1)}" height="${Math.abs(y - y1)}"/>`
       : etat.outil === "cercle"
       ? `<circle cx="${x1}" cy="${y1}" r="${Math.hypot(x - x1, y - y1)}"/>`
@@ -7217,6 +7272,7 @@ async function appui(ev) {
     case "cercle":
     case "polyligne":
     case "cadre_structure":
+    case "rapport_integre":
       return await poserDessin(x, y, ev);
     case "topo_point":
     case "topo_structure":
@@ -7308,9 +7364,14 @@ async function poserDessin(x, y, ev) {
   if (etat.outil === "ligne") {
     if (x1 === x && y1 === y) return;
     Object.assign(corps, { x2: x, y2: y });
-  } else if (etat.outil === "rectangle" || etat.outil === "cadre_structure") {
+  } else if (["rectangle", "cadre_structure", "rapport_integre"].includes(etat.outil)) {
     Object.assign(corps, { x: Math.min(x1, x), y: Math.min(y1, y), largeur: Math.abs(x - x1), hauteur: Math.abs(y - y1) });
     if (!corps.largeur || !corps.hauteur) return;
+    if (etat.outil === "rapport_integre") {  // son formulaire et son filtre ; le cadre vient d'être tracé
+      const v = await saisirRapportIntegre({ largeur: corps.largeur, hauteur: corps.hauteur });
+      if (v === null) return;
+      Object.assign(corps, { type: "rapport", ...v });
+    }
     if (etat.outil === "cadre_structure") {  // sa structure : celle des appareils qui y naîtront (sans &)
       const v = await saisir({ titre: t("a_cadre_structure").replace(/…$/, ""), texte: t("cadre_structure_aide"), champs: [
         { nom: "structure", libelle: t("repere_structure"), requis: true, motif: RE_STRUCTURE,
@@ -7762,6 +7823,11 @@ async function toucheBoiteNoire(k, sel, el) {
     if (v.repere_affiche) Object.assign(corps, { repere_affiche: v.repere_affiche, fonction_affichee: v.fonction_affichee || null });
     if (await ecrire(`/${CHEMINS[sel.type]}/${sel.id}`, "PATCH", corps) && v.repere_affiche)
       message(() => t("paire_autre_repere", { r: v.repere_affiche }));
+    return true;
+  }
+  // Rapport intégré : formulaire, filtre et cadre (il se recalcule) ; pas de trait à régler (D).
+  if (sel.type === "objet" && el?.dataset.objet === "rapport" && (k === "e" || k === "d")) {
+    if (k === "e") await modifierRapportIntegre(sel.id, el);
     return true;
   }
   // Cadre de structure : sa structure (les appareils déjà créés dedans gardent la leur).
@@ -12146,6 +12212,42 @@ function afficherRapports() {
     }
     ul.append(li);
   }
+  afficherRapportsIntegres(libelle);
+}
+
+/** Rapports intégrés du projet dans la fenêtre des rapports (EPLAN les liste avec les rapports) : la page où chacun
+ *  est posé (le lien l'ouvre et le sélectionne), ses lignes, celles que son cadre ne montre pas, et ↻ pour lui seul. */
+function afficherRapportsIntegres(libelle) {
+  const ul = $("#rapports-integres-liste");
+  if (!ul) return;
+  ul.innerHTML = "";
+  const liste = etat.schema.rapports_integres || [];
+  if (!liste.length) ul.innerHTML = `<li>${t("aucun_rapport_integre")}</li>`;
+  for (const r of liste) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.textContent = `${libelle(r.formulaire)}${r.filtre ? " " + r.filtre : ""} · ${r.nom_complet} · ${t("lignes_n", { n: r.lignes })}`
+      + (r.manquantes ? ` · ${t("lignes_hors_cadre", { n: r.manquantes })}` : "");
+    const ouvrir = async () => {
+      $("#rapports").close();
+      await choisirPage(r.page);
+      etat.selection = { type: "objet", id: r.id };
+      marquerSelection();
+    };
+    a.onclick = ouvrir;
+    a.tabIndex = 0;
+    a.setAttribute("role", "link");
+    a.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); ouvrir(); } };
+    li.append(a);
+    if (etat.ecriture) {
+      const g = document.createElement("button");
+      g.textContent = "↻";
+      g.title = t("a_actualiser_rapport_integre");
+      g.onclick = () => actualiserRapportIntegre(r.id);
+      li.append(g);
+    }
+    ul.append(li);
+  }
 }
 
 async function ajouterRapport() {
@@ -14782,6 +14884,20 @@ function afficherProprietes() {
   }
   if (!trouve && s.type === "objet_topologie") {
     proprietesObjetTopologie(hote, s, p);
+    return;
+  }
+  const integre = !trouve && s.type === "objet" ? (etat.schema?.rapports_integres || []).find((x) => x.id === s.id) : null;
+  if (integre) {  // rapport intégré : son formulaire, son filtre, son cadre, ses lignes (et celles hors du cadre)
+    const formulaire = etat.schema.projet.formulaires.find((f) => f.code === integre.formulaire)?.libelle || integre.formulaire;
+    hote.append(enteteProprietes(icone("rapport_integre", 18), formulaire, [t("rapport_integre"), p?.nom_complet].filter(Boolean).join(" · "), false),
+      lignesProprietes([["prop_formulaire", integre.formulaire, true], ["prop_filtre", integre.filtre, true],
+                        ["prop_taille", `${nombreSaisi(integre.largeur)} × ${nombreSaisi(integre.hauteur)} mm`, true],
+                        ["prop_lignes", String(integre.lignes)],
+                        ["prop_hors_cadre", integre.manquantes ? String(integre.manquantes) : null]]));
+    const aide = document.createElement("p");
+    aide.className = "prop-vide";
+    aide.textContent = t("prop_touches_rapport_integre");
+    hote.append(aide);
     return;
   }
   if (!trouve) {
