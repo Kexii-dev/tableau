@@ -82,7 +82,7 @@ chaque option est dans `--help`.
 | `symbole placer`, `variante`, `variantes`, `remplacer` | poser un symbole, changer sa variante (A à H), le remplacer |
 | `symbole reprendre`, `representation`, `renvois` | reprise du repère voisin, type de représentation, affichage des renvois |
 | `boite-noire poser`, `point`, `symbole`, `representation`, `supprimer` | les boîtes noires et leurs points de connexion |
-| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption` | numéros (aperçu, pages choisies), navigateurs des connexions et des interruptions, lignes de liaison, points de définition, ordre au nœud, renvois d'interruption (chaîne, étoile) |
+| `liaisons numeroter`, `lister`, `modifier`, `interruptions`, `dessiner`, `definir`, `noeud`, `interruption`, `couper`, `echanger` | numéros (aperçu, pages choisies), navigateurs des connexions et des interruptions, lignes de liaison, points de définition, ordre au nœud, renvois d'interruption (chaîne, étoile), points de coupure, échanger source et cible |
 | `potentiel lister`, `modifier` | les potentiels |
 | `macro lister`, `inserer`, `inserees`, `actualiser`, `changer` | insérer une macro et suivre ses insertions, en échanger la variante ou le jeu de valeurs (voir [Macros](07-macros.md)) |
 | `macro rattacher`, `oublier` | lier un contenu à sa macro, ou l'en détacher |

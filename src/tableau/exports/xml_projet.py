@@ -290,11 +290,13 @@ def _objets_page(page, ids: _Ids) -> list[tuple[str, Any, dict[str, Any]]]:
     for d in page.definitions:
         objets.append(("definition-potentiel", d, dict(x=d.x, y=d.y, nom=d.nom, nature=d.nature, role=d.role,
                                                        tension=d.tension, couleur=d.couleur, section=d.section)))
+    for k in page.coupures:
+        objets.append(("coupure", k, dict(x=k.x, y=k.y)))
     for d in page.definitions_liaison:
         objets.append(("definition-liaison", d, dict(x=d.x, y=d.y, numero=d.numero, couleur=d.couleur, section=d.section,
                                                      type_conducteur=d.type_conducteur, paire=d.paire, externe=d.externe or None,
                                                      section_alternative=d.section_alternative,
-                                                     automatique=d.automatique or None)))
+                                                     automatique=d.automatique or None, inverse=d.inverse or None)))
     for d in page.definitions_cable:
         objets.append(("definition-cable", d, dict(fonction=ids(d.fonction), x1=d.x1, y1=d.y1, x2=d.x2, y2=d.y2)))
     for b in page.blindages:

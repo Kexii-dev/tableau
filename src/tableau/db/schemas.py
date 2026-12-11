@@ -113,6 +113,8 @@ class Page(_Structure, Trace, Base):
     """Lignes de liaison dessinées à la main entre deux points de connexion (en plus de l'autoconnecting)."""
     interruptions: Mapped[list[Interruption]] = relationship(back_populates="page", cascade="all, delete-orphan")
     definitions: Mapped[list[DefinitionPotentiel]] = relationship(back_populates="page", cascade="all, delete-orphan")
+    coupures: Mapped[list[PointCoupure]] = relationship(back_populates="page", cascade="all, delete-orphan")
+    """Points de coupure (« Verbindung unterbrechen » d'EPLAN) : ils empêchent l'autoconnecting de relier deux points."""
     definitions_liaison: Mapped[list[DefinitionLiaison]] = relationship(back_populates="page", cascade="all, delete-orphan")
     objets: Mapped[list[ObjetGraphique]] = relationship(back_populates="page", cascade="all, delete-orphan")
     commentaires: Mapped[list[Commentaire]] = relationship(back_populates="page", cascade="all, delete-orphan",
@@ -423,6 +425,20 @@ class DefinitionPotentiel(Trace, Base):
     page: Mapped[Page] = relationship(back_populates="definitions")
 
 
+class PointCoupure(Trace, Base):
+    """Point de coupure (« Verbindung unterbrechen » d'EPLAN, « break point » de sa référence anglaise) : posé sur une liaison de
+    l'autoconnecting, il la supprime et empêche l'autoconnecting de relier à nouveau ces deux points. Il n'a pas de point
+    de connexion et ne s'imprime pas (l'éditeur le montre en pointillé, comme les objets non imprimés)."""
+
+    __tablename__ = "point_coupure"
+
+    page_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("page.id"))
+    x: Mapped[float] = mapped_column(Float)
+    y: Mapped[float] = mapped_column(Float)
+
+    page: Mapped[Page] = relationship(back_populates="coupures")
+
+
 class DefinitionLiaison(Trace, Base):
     """Point de définition de liaison, posé sur une liaison : numéro, couleur, section, type de conducteur."""
 
@@ -447,6 +463,9 @@ class DefinitionLiaison(Trace, Base):
     """Type de représentation « externe » de la connexion (Darstellungsart d'EPLAN, posé sur le point de définition de
     liaison) : la connexion sort de la liste de liaisons, du navigateur des connexions et des contrôles de câble ; elle
     reste dans le bornier et le plan de bornes."""
+    inverse: Mapped[bool] = mapped_column(Boolean, default=False)
+    """Source et cible échangées (« Quelle und Ziel vertauschen » d'EPLAN, CONNECTION_SWAP_SRC_DEST) : la connexion
+    qui passe par ce point va de son second bout au premier, après les autres règles de sens (`echanger_source_cible`)."""
 
     page: Mapped[Page] = relationship(back_populates="definitions_liaison")
 

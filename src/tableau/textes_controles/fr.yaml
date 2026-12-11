@@ -915,6 +915,8 @@ refus.implantation.aligner.nombre: 'au moins {n} objets à aligner ou à répart
 refus.instantane.etat: 'révision {indice} du projet {code} : non figée, sans instantané'
 refus.liaisons.numeroter_liaisons: 'mode de numérotation : {liste}'
 refus.liaisons.numeroter_liaisons.2: 'numérotation des liaisons : {exc}'
+refus.liaisons.echanger.type: '{de} → {vers} : un pont ou une liaison par barre de phase n''a pas de source ni de cible à échanger'
+refus.liaisons.echanger.sans_troncon: '{de} → {vers} : aucun tronçon propre à la connexion (tout son tracé est partagé) : y poser le sens échangerait aussi les autres connexions'
 refus.liaisons.connexion_inconnue: 'aucune connexion entre {de} et {vers}'
 refus.liaisons.modifier_connexion: 'propriétés d''une connexion : {liste} (inconnues : {liste2})'
 refus.liaisons.modifier_connexion.section: 'section : un nombre positif (mm²)'
@@ -1093,6 +1095,7 @@ refus.schemas.renommer_page: la page de rapport {nom_complet} est nommée par so
 refus.schemas.definir_liaison: couleur {couleur!r} inconnue du standard
 refus.schemas.definir_liaison.2: 'indice de paire invalide : {paire!r} (exemple : 1, 1.1)'
 refus.schemas.definir_liaison.3: une définition de liaison porte au moins un numéro, une couleur, une section, un type, une paire ou la représentation externe
+refus.schemas.couper_liaison: un point de coupure se pose sur une liaison de l'autoconnecting, entre ses deux points (pas sur une ligne dessinée)
 refus.schemas.definir_potentiel: une définition de potentiel porte au moins un nom, une tension ou un rôle
 refus.schemas.formulaire_garde: 'le standard n''a aucun formulaire de page de garde (`usage: garde`)'
 refus.schemas.gabarit_cartouche: le standard n'a aucun gabarit de cartouche
@@ -1767,6 +1770,10 @@ cli.liaisons.lister.sans_structure: (sans structure)
 cli.liaisons.definir.paire: paire {paire}
 cli.liaisons.definir.definition: 'définition de liaison sur {page} ({x}, {y}) : {valeurs}'
 cli.liaisons.dessiner.ligne: ligne de liaison sur {page} {trace}
+cli.liaisons.echanger: 'connexion {de} → {vers}'
+cli.liaisons.couper.pose: 'point de coupure posé sur {page} ({x}, {y}) : la liaison de l''autoconnecting est interrompue'
+cli.liaisons.couper.retire: 'point de coupure retiré de {page} ({x}, {y})'
+cli.liaisons.couper.absent: aucun point de coupure en X Y
 cli.liaisons.interruption.absente: aucune interruption en X Y ; donner --cle pour en poser une
 cli.liaisons.interruption.ligne: 'interruption {cle} sur {page} ({x}, {y}) → {renvois}'
 cli.liaisons.interruption.etoile: source d'étoile
@@ -2519,6 +2526,9 @@ aide.liaisons.noeud.-variante: "variante A à D du symbole posé"
 aide.liaisons.noeud.-cibles: "1re et 2e cible d'un T (droite,bas), les trois d'une double dérivation, la cible d'un angle, en directions de la page"
 aide.liaisons.noeud.-lecture: "ordre de lecture du schéma (cibles effacées)"
 aide.liaisons.noeud.-representation: "dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)"
+aide.liaisons.echanger: "échanger source et cible d'une connexion (comme EPLAN)"
+aide.liaisons.couper: "point de coupure : interrompt une liaison de l'autoconnecting, sans dessin (comme EPLAN)"
+aide.liaisons.couper.-retirer: "retirer le point de coupure posé en X Y"
 aide.liaisons.interruption: "interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)"
 aide.liaisons.interruption.-cle: "clé (nom du potentiel ou de la liaison) ; pose l'interruption s'il n'y en a pas en X Y"
 aide.liaisons.interruption.-etoile: "source d'étoile (Sternquelle) : les autres renvoient à elle seule"
@@ -2679,6 +2689,7 @@ annulation.type.ligne_liaison: Ligne de liaison
 annulation.type.interruption: Point d'interruption
 annulation.type.definition: Définition de potentiel
 annulation.type.definition_liaison: Définition de liaison
+annulation.type.coupure: Point de coupure
 annulation.type.objet: Objet graphique
 annulation.type.boite_noire: Boîte noire
 annulation.type.point_appareil: Point de connexion

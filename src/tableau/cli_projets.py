@@ -455,6 +455,10 @@ rapports, API.
                                                                          de définition, comme le navigateur des connexions)
     tableau liaisons interruptions PROFIL PROJET                        (navigateur des interruptions : nom, page,
                                                                          potentiel, renvois)
+    tableau liaisons echanger PROFIL PROJET -- DE VERS                 (échanger source et cible d'une connexion ;
+                                                                         à nouveau : retour au sens calculé)
+    tableau liaisons couper PROFIL PROJET PAGE X Y [--retirer]         (point de coupure : interrompt la liaison de
+                                                                         l'autoconnecting, rien n'est imprimé)
     tableau liaisons definir PROFIL PROJET PAGE X Y [--numero N] [--couleur C] [--section S] [--type T] [--paire P]
                              [--externe]                                (point de définition de liaison ; --externe :
                                                                          connexion de représentation externe)
@@ -3661,6 +3665,36 @@ def cmd_liaisons_noeud(session, args) -> int:
              else tr("cli.liaisons.noeud.ordre_lecture"))
           + (tr("cli.liaisons.noeud.dessine", forme=msg("cli.liaisons.noeud.point") if s.representation == "point" else "T")
              if s.representation else ""))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_echanger(session, args) -> int:
+    """Échange la source et la cible d'une connexion (« Quelle und Ziel vertauschen » d'EPLAN)."""
+    from tableau.db.depot_liaisons import echanger_source_cible
+
+    c = echanger_source_cible(session, _projet(session, args), args.de, args.vers)
+    print(tr("cli.liaisons.echanger", de=c.a.designation, vers=c.b.designation))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_couper(session, args) -> int:
+    """Point de coupure en X Y (« Verbindung unterbrechen » d'EPLAN) : posé sur une liaison de l'autoconnecting, ou retiré
+    (`--retirer`)."""
+    from tableau.db.depot import ErreurDepot
+    from tableau.db.depot_schemas import couper_liaison, nom_page, page_par_nom, supprimer
+
+    page = page_par_nom(session, _projet(session, args), args.page)
+    if args.retirer:
+        k = next((c for c in page.coupures if abs(c.x - args.x) < 0.01 and abs(c.y - args.y) < 0.01), None)
+        if k is None:
+            raise ErreurDepot(msg("cli.liaisons.couper.absent"))
+        supprimer(session, k)
+        print(tr("cli.liaisons.couper.retire", page=nom_page(page), x=Nombre(args.x), y=Nombre(args.y)))
+        return 0
+    k = couper_liaison(session, page, args.x, args.y)
+    print(tr("cli.liaisons.couper.pose", page=nom_page(page), x=Nombre(k.x), y=Nombre(k.y)))
     return 0
 
 
@@ -7035,6 +7069,17 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--representation", choices=("point", "t", "projet"),
                    help="dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)")
     x.set_defaults(fn=cmd_liaisons_noeud, ecrit=True)
+    x = li.add_parser("echanger", help="échanger source et cible d'une connexion (comme EPLAN)")
+    for a in ("profil", "projet", "de", "vers"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_liaisons_echanger, ecrit=True)
+    x = li.add_parser("couper", help="point de coupure : interrompt une liaison de l'autoconnecting, sans dessin (comme EPLAN)")
+    for a in ("profil", "projet", "page"):
+        x.add_argument(a)
+    for a in ("x", "y"):
+        x.add_argument(a, type=float)
+    x.add_argument("--retirer", action="store_true", help="retirer le point de coupure posé en X Y")
+    x.set_defaults(fn=cmd_liaisons_couper, ecrit=True)
     x = li.add_parser("interruption", help="interruption : renvoi en chaîne (défaut) ou en étoile, tous les renvois (comme EPLAN)")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)

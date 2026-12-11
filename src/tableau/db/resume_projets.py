@@ -29,10 +29,11 @@ from tableau.db.schemas import (
     Page,
     PlacementImplantation,
     PlacementSymbole,
+    PointCoupure,
     SymboleLiaison,
 )
 
-OBJETS_DE_PAGE = (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel,
+OBJETS_DE_PAGE = (PlacementSymbole, BoiteNoire, SymboleLiaison, LigneLiaison, Interruption, DefinitionPotentiel, PointCoupure,
                   DefinitionLiaison, DefinitionCable, ObjetGraphique, ObjetImplantation, PlacementImplantation, ObjetTopologie)
 """Objets posés sur une page dont la modification compte comme une modification du projet."""
 

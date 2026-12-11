@@ -44,6 +44,8 @@ auf Englisch, dann das Wort von tableau und wo Sie es finden.
 | Winkel, T-Knoten, Doppelabzweig | Angle, T-node, Double junction | Winkel, T-Verbindung, Doppelabzweig |
 | Verbindung zeichnen | Draw connection | Verbindungslinie (<kbd>F</kbd>) |
 | Unterbrechungspunkt | Interruption point | Unterbrechung (<kbd>I</kbd>) |
+| Verbindung unterbrechen | Break point (interrupt connection) | Verbindungsunterbrechung (<kbd>Strg+B</kbd>) |
+| Quelle und Ziel vertauschen | Exchange source and target | Quelle und Ziel vertauschen (Rechtsklick auf eine Verbindung) |
 | Potenzialdefinitionspunkt | Potential definition point | Potenzialdefinitionspunkt (<kbd>P</kbd>) |
 | Verbindungsdefinitionspunkt | Connection definition point | Verbindungsdefinitionspunkt (<kbd>L</kbd>) |
 | Potenzialnavigator | Potential navigator | Potenzial-Navigator |

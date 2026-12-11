@@ -54,6 +54,7 @@ chaque appareil, `data-degagements` (vus sur la page : haut bas gauche droite) e
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from html import escape
@@ -461,6 +462,7 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
     # Liaisons (autoconnecting) et points de définition. Un segment dont toutes les connexions sont portées par une
     # même barre de phase se dessine en trait de barre (épais), la désignation de la barre une fois par page.
     potentiel_ligne = {}
+    connexions_ligne: dict[Any, str] = {}
     barre_ligne: dict[Any, str] = {}
     traits_barre: dict[str, list[Any]] = {}
     for k, s in enumerate(sc.segments.get(page.id, [])):
@@ -470,16 +472,18 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
             traits_barre.setdefault(barre, []).append(s)
         if s.ligne is not None:  # ligne de liaison dessinée : tracée avec son objet, plus bas
             potentiel_ligne[s.ligne] = p
+            connexions_ligne[s.ligne] = _connexions_segment(sc, page.id, k) if editeur else ""
             if barre is not None:
                 barre_ligne[s.ligne] = barre
             continue
         titre = f"<title>{escape(p.libelle)}</title>" if p else ""
         # Éditeur : le potentiel du segment (menu contextuel « Liaison / potentiel » : propriétés, surligner).
         pot = f' data-potentiel="{p.numero}"' if editeur and p is not None else ""
+        pot = (_connexions_segment(sc, page.id, k) if editeur else "") + pot  # menu contextuel : échanger source et cible
         classe = "fil" if barre is None else f'fil barre-phase" data-barre="{escape(barre)}'
         out.append(f'<line class="{classe}" x1="{s.x1:g}" y1="{s.y1:g}" x2="{s.x2:g}" y2="{s.y2:g}"{pot}>{titre}</line>')
     for li in page.lignes_liaison:
-        out.append(_ligne_liaison(li, potentiel_ligne, editeur, barre_ligne.get(li.id)))
+        out.append(_ligne_liaison(li, potentiel_ligne, editeur, barre_ligne.get(li.id), connexions_ligne.get(li.id, "")))
     for barre, traits in traits_barre.items():
         out.append(_nom_barre_phase(barre, traits))
     noeuds = _representation_noeuds(page)
@@ -511,8 +515,12 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
                    f'{_texte(dp.x + 1, dp.y - 1, texte, "pot")}</g>')
     for dl in page.definitions_liaison:
         texte = " ".join(str(x) for x in (dl.numero, dl.couleur, f"{dl.section:g} mm²" if dl.section else None,
-                                          f"P{dl.paire}" if dl.paire else None, "ext." if dl.externe else None) if x)
-        auto = (' data-automatique="true"' if dl.automatique else "") + (' data-externe="true"' if dl.externe else "")
+                                          f"P{dl.paire}" if dl.paire else None, "ext." if dl.externe else None,
+                                          "⇄" if dl.inverse and editeur else None) if x)  # sens échangé : écran seulement
+        auto = (' data-automatique="true"' if dl.automatique else "") + (' data-externe="true"' if dl.externe else "") \
+            + (' data-inverse="true"' if dl.inverse else "")
+        if editeur and (seg := sc.segment_definition.get(dl.id)) is not None:
+            auto += _connexions_segment(sc, *seg)
         out.append(f'<g data-type="definition_liaison" data-id="{dl.id}"{_pos(dl)}{auto}>{_texte(dl.x + 1, dl.y - 1, texte, "mar")}</g>')
 
     # Définitions de câble : trait, repère et type ; désignation du conducteur sur chaque liaison coupée.
@@ -546,8 +554,11 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
     for b in page.boites_noires:
         out.append(_boite_noire(b, sc, editeur))
 
-    # Bords de macro (Makrokasten d'EPLAN) : objets d'édition, ni imprimés ni exportés.
+    # Bords de macro (Makrokasten d'EPLAN) et points de coupure (« Verbindung unterbrechen ») : objets d'édition, ni imprimés
+    # ni exportés.
     if editeur:
+        for pc in page.coupures:
+            out.append(_coupure(pc))
         for bm in page.bords_macro:
             out.append(_bord_macro(bm))
 
@@ -573,6 +584,16 @@ def disposition_interruption(direction: str, cle: str, taille: float = 2.5) -> t
     y = (1.5 if direction == "bas" else -1.5) + taille * 0.3  # ligne de base : texte centré sur la flèche
     # Largeur majorée : une clé est souvent en capitales (`+24VDC`), plus larges que la moyenne.
     return (3.0, y, "start"), (3.0 + LARGEUR_CARACTERE_MAX * taille * len(cle) + 1.5, y)
+
+
+def _coupure(c) -> str:
+    """Point de coupure, à l'écran seulement : petite croix en pointillé sur la liaison supprimée (EPLAN ne le dessine
+    pas à l'impression ; l'éditeur doit le montrer pour qu'on puisse le sélectionner)."""
+    x, y = c.x, c.y
+    return (f'<g data-type="coupure" data-id="{c.id}"{_pos(c)} class="coupure">'
+            f'<line x1="{x - 1:g}" y1="{y - 1:g}" x2="{x + 1:g}" y2="{y + 1:g}"/>'
+            f'<line x1="{x - 1:g}" y1="{y + 1:g}" x2="{x + 1:g}" y2="{y - 1:g}"/>'
+            f'<circle cx="{x:g}" cy="{y:g}" r="1.6" fill="transparent" stroke="none"/></g>')
 
 
 def _bord_macro(b) -> str:
@@ -966,7 +987,14 @@ def _nom_barre_phase(barre: str, traits: list[Any]) -> str:
     return _texte(mx - 1.2, my + 0.9, barre, "nom-barre-phase", "end", **{"data-barre": barre})
 
 
-def _ligne_liaison(li, potentiels, editeur: bool, barre: str | None = None) -> str:
+def _connexions_segment(sc: SchemaCalcule, page_id: Any, k: int) -> str:
+    """Attribut `data-connexions` (éditeur) : les connexions qui passent par le segment, `[[de, vers], …]` dans leur
+    sens (échanger source et cible depuis le menu contextuel)."""
+    cs = [[c.a.designation, c.b.designation] for c in sc.connexions_segment.get((page_id, k), [])]
+    return f' data-connexions="{escape(json.dumps(cs, ensure_ascii=False))}"' if cs else ""
+
+
+def _ligne_liaison(li, potentiels, editeur: bool, barre: str | None = None, connexions: str = "") -> str:
     """Ligne de liaison dessinée : un trait (oblique s'il le faut) ; dans l'éditeur, une prise plus large et,
     à un bout posé sur aucun point de connexion, un rond rouge (la ligne ne relie rien). `barre` : désignation de la
     barre de phase qui porte ses connexions (trait de barre)."""
@@ -974,7 +1002,7 @@ def _ligne_liaison(li, potentiels, editeur: bool, barre: str | None = None) -> s
     libre = li.id not in potentiels
     titre = f"<title>{escape(p.libelle)}</title>" if p else ""
     attrs = f' data-x2="{li.x2:g}" data-y2="{li.y2:g}"' + (' data-libre="true"' if libre else "") \
-        + (f' data-potentiel="{p.numero}"' if editeur and p is not None else "")
+        + (f' data-potentiel="{p.numero}"' if editeur and p is not None else "") + connexions
     classe = "fil" if barre is None else f'fil barre-phase" data-barre="{escape(barre)}'
     if li.points:  # ligne coudée : une polyligne de ses sommets
         sommets = " ".join(f"{x:g},{y:g}" for x, y in li.sommets)

@@ -575,7 +575,7 @@ def _options_vue(vue: VueLecture) -> list:
         critere(modele, _hors(modele.fonction_id, fonctions_cachees))
     for modele in (sc.PlacementSymbole, sc.BoiteNoire, sc.Blindage, sc.DefinitionCable, sc.PlacementImplantation):
         critere(modele, and_(_hors(modele.page_id, hp), _hors(modele.fonction_id, fonctions_cachees)))
-    for modele in (sc.BordMacro, sc.DefinitionLiaison, sc.DefinitionPotentiel, sc.Interruption, sc.LigneLiaison,
+    for modele in (sc.BordMacro, sc.DefinitionLiaison, sc.DefinitionPotentiel, sc.Interruption, sc.LigneLiaison, sc.PointCoupure,
                    sc.ObjetImplantation, sc.SymboleLiaison, sc.Commentaire):
         critere(modele, _hors(modele.page_id, hp))
     # Réseau de topologie : la cible d'un appareil caché l'est aussi.

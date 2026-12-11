@@ -638,6 +638,7 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
         PlacementImplantation,
         PlacementSymbole,
         PointAppareil,
+        PointCoupure,
         Rapport,
         SymboleLiaison,
     )
@@ -775,12 +776,15 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                 imp.poser(x, DefinitionPotentiel(page=p, x=n(x, "x"), y=n(x, "y"), nom=x.get("nom"), nature=x.get("nature"),
                                                  role=x.get("role"), tension=x.get("tension"), couleur=x.get("couleur"),
                                                  section=o(x, "section")))
+            elif t == "coupure":
+                imp.poser(x, PointCoupure(page=p, x=n(x, "x"), y=n(x, "y")))
             elif t == "definition-liaison":
                 imp.poser(x, DefinitionLiaison(page=p, x=n(x, "x"), y=n(x, "y"), numero=x.get("numero"), couleur=x.get("couleur"),
                                                section=o(x, "section"), type_conducteur=x.get("type-conducteur"),
                                                paire=x.get("paire"), automatique=bool(_bool(x.get("automatique"))),
                                                externe=bool(_bool(x.get("externe"))),
-                                               section_alternative=x.get("section-alternative")))
+                                               section_alternative=x.get("section-alternative"),
+                                               inverse=bool(_bool(x.get("inverse")))))
             elif t == "definition-cable":
                 imp.poser(x, DefinitionCable(page=p, fonction=f(x, "définition de câble"), **seg(x)))
             elif t == "blindage":

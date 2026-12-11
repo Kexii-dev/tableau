@@ -747,7 +747,7 @@ def verifier_macro(m: Macro, b: Bibliotheque, moteur: MoteurStandard | None = No
             c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.jeu_variable", nom=j.nom, nom2=nom), objet))
     for v in m.variantes:
         ov = f"{objet} variante {v.code}"
-        direct = any((v.placements, v.boites_noires, v.liaisons, v.lignes_liaison, v.interruptions, v.potentiels, v.definitions_liaison, v.objets,
+        direct = any((v.placements, v.boites_noires, v.liaisons, v.lignes_liaison, v.interruptions, v.potentiels, v.definitions_liaison, v.coupures, v.objets,
                       v.traits_cable, v.blindages, v.objets_implantation, v.appareils_implantation, v.objets_topologie))
         if m.type == "page" and v.cadre is not None:
             c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_page"), ov))
@@ -756,7 +756,7 @@ def verifier_macro(m: Macro, b: Bibliotheque, moteur: MoteurStandard | None = No
         if m.type == "symbole":  # Symbolmakro d'EPLAN : une seule représentation, insérée comme un symbole
             if len(v.placements) + len(v.boites_noires) != 1:
                 c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_symbole"), ov))
-            if any((v.liaisons, v.lignes_liaison, v.interruptions, v.potentiels, v.definitions_liaison, v.traits_cable, v.blindages,
+            if any((v.liaisons, v.lignes_liaison, v.interruptions, v.potentiels, v.definitions_liaison, v.coupures, v.traits_cable, v.blindages,
                     v.objets_implantation, v.appareils_implantation, v.objets_topologie)):
                 c.append(erreur("bibliotheque.macro", msg("bibliotheque.macro.macro_symbole_sa"), ov))
         if m.type == "page" and (not v.pages or direct):
@@ -774,7 +774,7 @@ def verifier_macro(m: Macro, b: Bibliotheque, moteur: MoteurStandard | None = No
                            [o.designation for o in contenu.objets_implantation if o.designation]
                            + [a.designation for o in contenu.objets_implantation for a in o.accessoires if a.designation])
             for groupe in (contenu.placements, contenu.boites_noires, contenu.liaisons, contenu.interruptions,
-                           contenu.potentiels, contenu.definitions_liaison, contenu.objets):
+                           contenu.potentiels, contenu.definitions_liaison, contenu.coupures, contenu.objets):
                 for x in groupe:
                     mesures = [x.x, x.y] + ([x.largeur, x.hauteur] if isinstance(x, BoiteNoireMacro) else [])
                     if isinstance(x, BoiteNoireMacro):

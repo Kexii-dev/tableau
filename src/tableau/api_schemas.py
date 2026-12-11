@@ -215,6 +215,7 @@ from tableau.db.schemas import (
     PlacementImplantation,
     PlacementSymbole,
     PointAppareil,
+    PointCoupure,
     Rapport,
     SymboleLiaison,
 )
@@ -236,7 +237,7 @@ opération à annuler."""
 EN_TETE_CONSTATS = "X-Tableau-Constats"
 """En-tête des réponses d'écriture : constats de la vérification en ligne (JSON, liste)."""
 TYPES = {"placements": PlacementSymbole, "liaisons": SymboleLiaison, "lignes_liaison": LigneLiaison, "interruptions": Interruption,
-         "definitions": DefinitionPotentiel,
+         "definitions": DefinitionPotentiel, "coupures": PointCoupure,
          "definitions_liaison": DefinitionLiaison, "objets": ObjetGraphique, "boites_noires": BoiteNoire,
          "points_appareil": PointAppareil, "definitions_cable": DefinitionCable, "blindages": Blindage, "pages": Page,
          "objets_implantation": ObjetImplantation, "placements_implantation": PlacementImplantation,
@@ -1328,6 +1329,22 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         for de, vers in paires:
             ecrits += modifier_connexion(s, p, str(de), str(vers), **valeurs)
         return {"definitions": [{"id": str(d.id), "page": str(d.page_id), "x": d.x, "y": d.y} for d in dict.fromkeys(ecrits)]}
+
+    @app.post("/projets/{ident}/connexions/echanger")
+    def echanger_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Échanger source et cible (« Quelle und Ziel vertauschen » d'EPLAN) des connexions `connexions` (paires
+        `[de, vers]`) ; une connexion déjà échangée revient à son sens calculé. Rend les connexions dans leur nouveau sens."""
+        from tableau.db.depot_liaisons import echanger_source_cible
+
+        p = objet(s, Projet, ident)
+        paires = corps.get("connexions")
+        if not isinstance(paires, list) or not paires or not all(isinstance(x, list) and len(x) == 2 for x in paires):
+            raise refus_http(422, "api.liste", cle="connexions")
+        sortie = []
+        for de, vers in paires:
+            c = echanger_source_cible(s, p, str(de), str(vers))
+            sortie.append({"de": c.a.designation, "vers": c.b.designation})
+        return {"connexions": sortie}
 
     @app.get("/projets/{ident}/interruptions")
     def interruptions(ident: str, s: L) -> list[dict[str, Any]]:
@@ -3814,6 +3831,12 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         return ok(ds.definir_potentiel(s, objet(s, Page, ident), nombre(corps, "x"), nombre(corps, "y"),
                                        section=float(section) if section else None, **champs))
 
+    @app.post("/pages/{ident}/coupures")
+    def nouvelle_coupure(ident: str, s: E, corps: B) -> dict[str, str]:
+        """Point de coupure (« Verbindung unterbrechen » d'EPLAN) posé sur une liaison de l'autoconnecting (`x`, `y`) : la
+        liaison disparaît et l'autoconnecting ne relie plus ces deux points ; rien n'est imprimé."""
+        return ok(ds.couper_liaison(s, objet(s, Page, ident), nombre(corps, "x"), nombre(corps, "y")))
+
     @app.post("/pages/{ident}/definitions_liaison")
     def nouvelle_definition_liaison(ident: str, s: E, corps: B) -> dict[str, str]:
         section = corps.get("section")
@@ -4408,7 +4431,7 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
         if isinstance(o, Page) and vider:
             ds.supprimer_page(s, o)
         elif isinstance(o, Page):
-            if (o.placements or o.boites_noires or o.liaisons or o.lignes_liaison or o.interruptions or o.definitions or o.definitions_liaison or o.objets
+            if (o.placements or o.boites_noires or o.liaisons or o.lignes_liaison or o.interruptions or o.definitions or o.coupures or o.definitions_liaison or o.objets
                     or o.definitions_cable or o.blindages or o.objets_implantation or o.placements_implantation or o.accessoires_implantation
                     or o.bords_macro or o.objets_topologie):
                 raise ErreurDepot(msg("refus.api_schemas.effacer"))

@@ -44,6 +44,8 @@ allemand et en anglais, puis le mot de tableau et où le trouver.
 | Winkel, T-Knoten, Doppelabzweig | Angle, T-node, Double junction | angle, dérivation en T, double dérivation |
 | Verbindung zeichnen | Draw connection | ligne de liaison (<kbd>F</kbd>) |
 | Unterbrechungspunkt | Interruption point | interruption (<kbd>I</kbd>) |
+| Verbindung unterbrechen | Break point (interrupt connection) | point de coupure (<kbd>Ctrl+B</kbd>) |
+| Quelle und Ziel vertauschen | Exchange source and target | échanger source et cible (clic droit sur une connexion) |
 | Potenzialdefinitionspunkt | Potential definition point | définition de potentiel (<kbd>P</kbd>) |
 | Verbindungsdefinitionspunkt | Connection definition point | définition de liaison (<kbd>L</kbd>) |
 | Potenzialnavigator | Potential navigator | navigateur des potentiels |

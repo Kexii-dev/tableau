@@ -1,6 +1,6 @@
 # Écarts EPLAN : liaisons (06-connections)
 
-D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test ni serveur lancé).
+D'après la référence EPLAN d'OpenECraft, fork Wildness7471, branche docs/eplan-reference, MIT/Apache-2.0 ; sources eplan.help 2027. Vérifié dans tableau le 2026-12-08 par lecture du code et de la doc (aucun test ni serveur lancé). Lot « point de coupure, échanger source et cible » du 2026-12-11 : E-06-003 et E-06-008 passées à ✅, tests à l'appui (`tests/test_liaisons_coupure.py`, `tests/test_liaisons_echanger.py`).
 
 Remarque de fond : les connexions de tableau sont **recalculées à chaque écriture** depuis le graphique (`src/tableau/schemas/graphe.py`, `db/depot_schemas.py`) : autoconnexion, angles, T avec ordre des cibles, double dérivation, interruptions, lignes de liaison dessinées, points de définition de liaison et de potentiel. Le cœur du câblage quotidien est donc là. Manquent surtout les objets « logiques » d'EPLAN sans dessin (connexion non placée, point de définition de réseau, chaînage), le navigateur des connexions dans l'éditeur et le navigateur des interruptions. Une seule fonction porte toutes ses représentations : les lignes de synchronisation entre types de représentation sont sans objet.
 
@@ -8,20 +8,20 @@ Remarque de fond : les connexions de tableau sont **recalculées à chaque écri
 
 | ✅ | ◐ | ❌ | — | ? | Total |
 |---|---|---|---|---|---|
-| 30 | 25 | 25 | 22 | 1 | 103 |
+| 32 | 25 | 23 | 22 | 1 | 103 |
 
 | Prio A | Prio B | Prio C |
 |---|---|---|
-| 0 | 2 | 51 |
+| 0 | 0 | 51 |
 
 ## Écarts (◐, ❌, ?)
 
 | ID | Capacité EPLAN (courte) | tableau | État | Prio | Où / ce qui manque |
 |---|---|---|---|---|---|
-| E-06-003 | Point de coupure (interrompre l'autoconnexion sans dessin) | non | ❌ | B | aucun objet qui empêche deux points alignés de se relier ; il faut décaler un symbole ; reportée (lot B10) : nouvel objet de page (graphe de l'autoconnexion, rendu, outil et touche de l'éditeur, copier-coller, macros, XML, instantané), plus d'une demi-journée à lui seul |
+| E-06-003 | Point de coupure (interrompre l'autoconnexion sans dessin) | point de coupure | ✅ | B | `PointCoupure` (migration 0090) : posé sur une liaison de l'autoconnecting, entre ses deux points, il la retire du graphe (`autoconnexion.relier(…, coupures)`) et l'autoconnecting ne la refait plus ; sans point de connexion, rien à l'impression (croix en pointillé à l'écran seulement) ; Insertion › Point de coupure (<kbd>Ctrl+B</kbd> : les nouveaux raccourcis prennent Ctrl), sélection, déplacement le long de la liaison, copier-coller, annuler, macros (`coupures`), XML (`<coupure>`), instantané ; `POST /pages/{id}/coupures`, `tableau liaisons couper [--retirer]`. Choix : une ligne de liaison dessinée n'est pas coupée (EPLAN ne parle que de l'autoconnecting) ; posé sur un bout de liaison ou hors d'une liaison : refusé ; un point de coupure resté seul après un déplacement de symbole reste en place sans constat |
 | E-06-005 | Source et cible selon l'ordre de tri des repères | ordre de lecture | ◐ | C | le départ est le premier bout dans l'ordre de lecture (`depot_liaisons.py`, en-tête) ; pas de règle par tri des repères |
 | E-06-007 | Source / cible imposée par la logique du point | non | ❌ | C | |
-| E-06-008 | Échanger source et cible | non | ❌ | B | seul l'ordre des cibles d'un T se choisit (touche O) ; pas de commande sur une connexion ; reportée (lot B10) : il faut garder le sens sur la connexion (propriété du point de définition, migration) et le reporter sur tout ce qui dépend d'un bout (fils routés et leur clé, affectation des conducteurs de câble, liste de liaisons, XML) : plus d'une demi-journée |
+| E-06-008 | Échanger source et cible | commande sur une connexion | ✅ | B | `DefinitionLiaison.inverse` (migration 0091, CONNECTION_SWAP_SRC_DEST d'EPLAN) : appliqué après les autres règles de sens (`calculer_schema`) ; `depot_liaisons.echanger_source_cible` pose le sens sur un point manuel d'un tronçon propre (créé au tiers du tronçon s'il n'y en a pas), le retire au second échange ; suivent : tracé routé imposé ou dessiné (`TraceRoutage` : clé `vers|de`, passages, points, porteurs et alignement des bouts inversés), texte des affectations de conducteurs, liste de liaisons, navigateur, XML (`inverse`), macros, instantané ; clic droit sur un fil, une ligne de liaison, un point de définition ou dans le navigateur des connexions (plusieurs), `POST /projets/{id}/connexions/echanger`, `tableau liaisons echanger`. Choix : tronçon partagé (dérivation) seul : refusé (le sens s'y appliquerait à toutes les connexions) ; pont et barre de phase : refusés. Non fait : propriétés par bout d'EPLAN absentes de tableau (embouts, longueurs de dénudage par côté) ; le routage calculé (`RoutageLieu`) est simplement périmé et se relance |
 | E-06-009 | Genre de connexion (câble, fil, pont, pont de selle, barre) | liaison, pont, barre, conducteur de câble | ◐ | C | `exclure_types: liaison, pont, barre` ; genre `barre` : connexion portée par une barre de phase (lot jeux de barres, 10/12 : `Connexion.type`, `barre`, hors routage, numérotation et étiquettes) ; reste : pas de pont de selle |
 | E-06-010 | Type de gestion (placée, non placée, réseau, pont…) | placée seulement | ◐ | C | cf. E-06-018, E-06-067 |
 | E-06-011 | Réglages généraux des connexions | partiel | ◐ | C | `liaisons` du standard (numérotation, représentation des nœuds) ; pas les sept options d'EPLAN |
