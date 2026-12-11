@@ -2669,28 +2669,33 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.get("/projets/{ident}/fournitures")
     def fournitures(ident: str, s: L) -> list[dict[str, Any]]:
         """Articles du projet sans appareil (« Projektartikel » d'EPLAN) : `id`, `article`, `fabricant`, `reference`,
-        `designation`, `categorie`, `quantite`, `unite` (`m` pour un câble), `abandonne`, `remplacant`."""
+        `designation`, `categorie`, `quantite`, `unite` (`m` pour un câble non confectionné, un rail, une goulotte, une
+        barre), `structure` (rattachement, `+S01` ; vide : projet entier), `remarque`, `abandonne`, `remplacant`."""
         return dfo.lire_fournitures(s, objet(s, Projet, ident))
 
     @app.post("/projets/{ident}/fournitures")
     def ajouter_fournitures(ident: str, s: E, corps: B) -> list[dict[str, Any]]:
         """Ajoute des articles sans appareil au projet (« Projektartikel hinzufügen »). Corps : `article` (clé
-        `fabricant:reference`) et `quantite` (défaut 1), ou `articles` : liste de clés ou de `{article, quantite}`
-        (tout ou rien). Un article déjà fourniture du projet est refusé : on en change la quantité."""
+        `fabricant:reference`), `quantite` (défaut 1), `structure` (rattachement facultatif à une structure du projet,
+        `+S01` ; vide : projet entier) et `remarque` (texte libre) ; ou `articles` : liste de clés ou de
+        `{article, quantite, structure, remarque}`, la `structure` et la `remarque` du corps valant pour ceux qui ne
+        donnent pas les leurs (tout ou rien, une seule entrée d'annulation). Un article déjà fourniture de la même
+        structure est refusé : on en change la quantité."""
         p = objet(s, Projet, ident)
         demandes = corps.get("articles")
         if demandes is None:
             demandes = [{"article": corps.get("article"), "quantite": corps.get("quantite")}]
         if not isinstance(demandes, list):
             raise refus_http(422, "refus.fournitures.article")
-        return [dfo.decrire(f) for f in dfo.ajouter_fournitures(s, p, demandes)]
+        return [dfo.decrire(f) for f in dfo.ajouter_fournitures(s, p, demandes, corps.get("structure"), corps.get("remarque"))]
 
     @app.patch("/fournitures/{ident}")
     def modifier_fourniture(ident: str, s: E, corps: B) -> dict[str, Any]:
-        """Corps : `quantite`, `article` (échange : la quantité reste)."""
+        """Corps : `quantite`, `article` (échange : la quantité reste), `structure` (vide : projet entier), `remarque`
+        (vide : effacée)."""
         f = objet(s, Fourniture, ident)
-        dfo.modifier_fourniture(s, f, corps["article"] if "article" in corps else dfo.INCHANGE,
-                                corps["quantite"] if "quantite" in corps else dfo.INCHANGE)
+        dfo.modifier_fourniture(s, f, *(corps[k] if k in corps else dfo.INCHANGE
+                                        for k in ("article", "quantite", "structure", "remarque")))
         return dfo.decrire(f)
 
     @app.delete("/fournitures/{ident}")
@@ -2702,7 +2707,8 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
     @app.get("/projets/{ident}/navigateur_nomenclature")
     def navigateur_nomenclature(ident: str, s: L) -> dict[str, Any]:
         """Navigateur de nomenclature (« Stückliste-Navigator » d'EPLAN) : `lignes` (vue liste, par appareil : une par
-        emploi d'un article — `repere` vide et `fourniture` vrai pour un article du projet sans appareil ; `genre` :
+        emploi d'un article — `repere` vide, `fourniture` vrai, `structure` et `remarque` pour un article du projet sans
+        appareil ; `genre` :
         `appareil` (article d'une fonction, `id` de l'article de fonction : quantité modifiable par
         `PATCH /articles_fonction/{id}`), `fourniture` (`id` de la fourniture) ou `calcule` (lecture seule) ; `appareil` :
         id de l'appareil), `articles` (vue arbre, par article : `quantites` par unité, `emplois` : `cle` de ses lignes),

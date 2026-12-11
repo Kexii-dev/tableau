@@ -2911,6 +2911,7 @@ organiser.usage.routage_lieu: 'Routing'
 organiser.usage.trace_routage: 'Routingverbindungen'
 organiser.usage.role: 'Rollen'
 organiser.usage.cadre_structure: 'Strukturkästen'
+organiser.usage.fourniture: 'Projektartikel'
 cli.projet.renomme: 'Projekt {ancien} umbenannt in {code}'
 cli.projet.supprimer.bilan: 'Projekt {code} «{titre}»: {pages} Seite(n), {appareils} Betriebsmittel, {revisions} Revision(en), {objets} Objekt(e) insgesamt'
 cli.projet.supprimer.confirmer: 'endgültiges Löschen: erneut mit --confirmer {code} aufrufen'
@@ -3449,22 +3450,34 @@ aide.barre-phase.supprimer.-nom: "Bezeichnung der Phasenschiene (BP1)"
 # articles du projet sans appareil (fournitures) et navigateur de nomenclature
 refus.fournitures.article: "Projektartikel: Artikel erwartet (fabricant:reference)"
 refus.fournitures.quantite: "Projektartikel: positive Menge erwartet, erhalten {valeur}"
-refus.fournitures.existe: "Der Artikel {article} ist bereits ein Projektartikel: ändern Sie seine Menge"
+refus.fournitures.existe: "Der Artikel {article} ist bereits ein Projektartikel des gesamten Projekts: ändern Sie seine Menge"
+refus.fournitures.existe_structure: "Der Artikel {article} ist bereits ein Projektartikel der Struktur {structure}: ändern Sie seine Menge"
+refus.fournitures.inconnue_structure: "Kein Projektartikel trägt den Artikel {article} ({structure})"
+refus.fournitures.ambigue: "Der Artikel {article} ist Projektartikel mehrerer Strukturen ({liste}): geben Sie die Struktur an"
+refus.fournitures.structure_inconnue: "Projektartikel: die Struktur {structure} gibt es im Projekt nicht"
+refus.fournitures.remarque: "Projektartikel: Bemerkung zu lang (höchstens {n} Zeichen)"
+fournitures.projet_entier: "gesamtes Projekt"
 refus.fournitures.inconnue: "Kein Projektartikel trägt den Artikel {article}"
 fourniture.article_abandonne: "Projektartikel {article}: Auslaufartikel (nicht mehr lieferbar), einen anderen wählen"
 fourniture.article_abandonne.remplacant: "Projektartikel {article}: Auslaufartikel, Ersatzartikel {remplacant}"
-cli.fourniture.ligne: "{article}  × {quantite}{unite}  {designation}"
+cli.fourniture.ligne: "{article}  × {quantite}{unite}{structure}  {designation}{remarque}"
 cli.fourniture.aucune: "kein Projektartikel"
 cli.fourniture.supprimee: "Projektartikel {article} aus dem Projekt entfernt"
 cli.nomenclature.fourniture: "(Projektartikel)"
 aide.fourniture: "Artikel des Projekts ohne Betriebsmittel (Projektartikel: Schrauben, Etiketten, Kleinmaterial), in der Stückliste gezählt"
 aide.fourniture.ajouter: "dem Projekt einen oder mehrere Artikel ohne Betriebsmittel hinzufügen"
 aide.fourniture.ajouter.-articles: "Artikel (fabricant:reference, oder nur die Referenz, wenn sie eindeutig ist)"
-aide.fourniture.ajouter.-quantite: "Menge jedes Artikels (Standard: 1; in Metern bei einem Kabel)"
-aide.fourniture.lister: "Projektartikel des Projekts: Artikel, Menge, Bezeichnung"
-aide.fourniture.modifier: "Menge eines Projektartikels oder Austausch seines Artikels (die Menge bleibt)"
+aide.fourniture.ajouter.-quantite: "Menge jedes Artikels (Standard: 1; in Metern bei Kabel, Tragschiene, Verdrahtungskanal, Sammelschiene)"
+aide.fourniture.ajouter.-structure: "Struktur, der der Projektartikel zugeordnet wird (+S01, =A1+S01); ohne: das gesamte Projekt"
+aide.fourniture.ajouter.-remarque: "freie Bemerkung („lose liefern“)"
+aide.fourniture.lister: "Projektartikel des Projekts: Artikel, Menge, Struktur, Bezeichnung, Bemerkung"
+aide.fourniture.modifier: "Menge, Struktur oder Bemerkung eines Projektartikels oder Austausch seines Artikels (die Menge bleibt)"
+aide.fourniture.modifier.-dans: "Struktur des gemeinten Projektartikels, wenn der Artikel Projektartikel mehrerer Strukturen ist (+S01; \"\": der des gesamten Projekts)"
+aide.fourniture.modifier.-structure: "neue Struktur (\"\": das gesamte Projekt)"
+aide.fourniture.modifier.-remarque: "neue Bemerkung (\"\": gelöscht)"
 aide.fourniture.modifier.-article: "Artikel des Projektartikels"
 aide.fourniture.modifier.-quantite: "neue Menge"
 aide.fourniture.modifier.-nouvel_article: "Artikel, der den bisherigen ersetzt"
 aide.fourniture.supprimer: "einen Projektartikel aus dem Projekt entfernen"
 aide.fourniture.supprimer.-article: "Artikel des Projektartikels"
+aide.fourniture.supprimer.-dans: "Struktur des gemeinten Projektartikels, wenn der Artikel Projektartikel mehrerer Strukturen ist (+S01; \"\": der des gesamten Projekts)"

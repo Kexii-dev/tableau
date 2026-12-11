@@ -178,6 +178,9 @@ def modifier_repere_structure(session: Session, projet: Projet, aspect: str, cod
         if any(x.aspect == aspect and x.code == nouveau_code for x in projet.structures):
             raise ErreurDepot(msg("refus.projets.modifier_repere_structure.2", aspect=aspect, nouveau_code=nouveau_code))
         _renommer_dans_cadres(session, projet, aspect, r.code, nouveau_code)
+        from tableau.db.depot_fournitures import suivre_repere_renomme
+
+        suivre_repere_renomme(session, projet, aspect, r.code, nouveau_code)  # fournitures rattachées : par le texte aussi
         r.code = nouveau_code
     if description is not None:
         r.description = ({projet.langue: description} if description else {}) if isinstance(description, str) else dict(description)

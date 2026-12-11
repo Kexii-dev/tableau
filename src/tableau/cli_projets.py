@@ -2081,7 +2081,8 @@ def cmd_implantation_poles(session, args) -> int:
 
 def _ligne_fourniture(x) -> str:
     return (tr("cli.fourniture.ligne", article=x["article"], quantite=Nombre(x["quantite"]), unite=f" {x['unite']}" if x["unite"] else "",
-               designation=x["designation"] or "")
+               structure=f"  {x['structure']}" if x["structure"] else "", designation=x["designation"] or "",
+               remarque=f"  ({x['remarque']})" if x["remarque"] else "")
             + (tr("cli.nomenclature.abandonne", remplacant=x["remplacant"] or "—") if x["abandonne"] else "")).rstrip()
 
 
@@ -2091,7 +2092,8 @@ def cmd_fourniture_ajouter(session, args) -> int:
     from tableau.db import depot_fournitures as dfo
 
     p = _projet(session, args)
-    for f in dfo.ajouter_fournitures(session, p, [{"article": a, "quantite": args.quantite} for a in args.articles]):
+    for f in dfo.ajouter_fournitures(session, p, [{"article": a, "quantite": args.quantite} for a in args.articles],
+                                     args.structure, args.remarque):
         print(_ligne_fourniture(dfo.decrire(f)))
     return 0
 
@@ -2112,9 +2114,9 @@ def cmd_fourniture_lister(session, args) -> int:
 def cmd_fourniture_modifier(session, args) -> int:
     from tableau.db import depot_fournitures as dfo
 
-    f = dfo.fourniture_par_article(session, _projet(session, args), args.article)
-    dfo.modifier_fourniture(session, f, dfo.INCHANGE if args.nouvel_article is None else args.nouvel_article,
-                            dfo.INCHANGE if args.quantite is None else args.quantite)
+    f = dfo.fourniture_par_article(session, _projet(session, args), args.article, args.dans)
+    dfo.modifier_fourniture(session, f, *(dfo.INCHANGE if v is None else v
+                                          for v in (args.nouvel_article, args.quantite, args.structure, args.remarque)))
     print(_ligne_fourniture(dfo.decrire(f)))
     return 0
 
@@ -2123,8 +2125,8 @@ def cmd_fourniture_modifier(session, args) -> int:
 def cmd_fourniture_supprimer(session, args) -> int:
     from tableau.db import depot_fournitures as dfo
 
-    f = dfo.fourniture_par_article(session, _projet(session, args), args.article)
-    cle = f.article.cle
+    f = dfo.fourniture_par_article(session, _projet(session, args), args.article, args.dans)
+    cle = f.article.cle + (f" {f.structure}" if f.structure else "")
     dfo.supprimer_fourniture(session, f)
     print(tr("cli.fourniture.supprimee", article=cle))
     return 0
@@ -3722,10 +3724,11 @@ def cmd_nomenclature(session, args) -> int:
     n = calculer(session, _projet(session, args), structure=args.structure, regrouper=args.regrouper)
     for l in n.lignes:
         reperes = ", ".join(l.reperes) if args.regrouper else l.repere
-        if l.fourniture and not reperes:  # article du projet sans appareil : pas de repère
-            reperes = tr("cli.nomenclature.fourniture")
+        if l.fourniture and not reperes:  # article du projet sans appareil : pas de repère, sa structure s'il en a une
+            reperes = f"{'' if args.regrouper else l.structure} {tr('cli.nomenclature.fourniture')}".strip()
         quantite = nombre_texte(l.quantite) + (f" {l.unite}" if l.unite else "")
         print(f"{l.numero_position:>3}  {reperes:<24} {l.type:<10} {quantite:>8}  {l.article or '-':<28} {l.designation or ''}"
+              + (f"  ({l.remarque})" if l.remarque else "")
               + (tr("cli.nomenclature.abandonne", remplacant=l.remplacant or "—") if l.abandonne else ""))
     _afficher(n.constats)
     return 0
@@ -5990,23 +5993,33 @@ def ajouter_commandes(s) -> None:
     for a in ("profil", "projet"):
         x.add_argument(a)
     x.add_argument("articles", nargs="+", help="article (fabricant:reference, ou la référence seule si elle est unique)")
-    x.add_argument("--quantite", help="quantité de chaque article (défaut : 1 ; en mètres pour un câble)")
+    x.add_argument("--quantite", help="quantité de chaque article (défaut : 1 ; en mètres pour un câble, un rail, une goulotte, "
+                                      "une barre)")
+    x.add_argument("--structure", help="structure de rattachement (+S01, =A1+S01) ; sans elle : le projet entier")
+    x.add_argument("--remarque", help="remarque libre (« à livrer en vrac »)")
     x.set_defaults(fn=cmd_fourniture_ajouter, ecrit=True)
-    x = fo.add_parser("lister", help="fournitures du projet : article, quantité, désignation")
+    x = fo.add_parser("lister", help="fournitures du projet : article, quantité, structure, désignation, remarque")
     for a in ("profil", "projet"):
         x.add_argument(a)
     x.set_defaults(fn=cmd_fourniture_lister)
-    x = fo.add_parser("modifier", help="quantité d'une fourniture, ou échange de son article (la quantité reste)")
+    x = fo.add_parser("modifier", help="quantité, structure ou remarque d'une fourniture, ou échange de son article (la quantité "
+                                       "reste)")
     for a in ("profil", "projet"):
         x.add_argument(a)
     x.add_argument("article", help="article de la fourniture")
+    x.add_argument("--dans", help="structure de la fourniture désignée, si l'article est fourniture de plusieurs structures "
+                                  "(+S01 ; \"\" : celle du projet entier)")
     x.add_argument("--quantite", help="nouvelle quantité")
     x.add_argument("--article", dest="nouvel_article", help="article qui remplace celui de la fourniture")
+    x.add_argument("--structure", help="nouvelle structure de rattachement (\"\" : le projet entier)")
+    x.add_argument("--remarque", help="nouvelle remarque (\"\" : effacée)")
     x.set_defaults(fn=cmd_fourniture_modifier, ecrit=True)
     x = fo.add_parser("supprimer", help="retirer une fourniture du projet")
     for a in ("profil", "projet"):
         x.add_argument(a)
     x.add_argument("article", help="article de la fourniture")
+    x.add_argument("--dans", help="structure de la fourniture désignée, si l'article est fourniture de plusieurs structures "
+                                  "(+S01 ; \"\" : celle du projet entier)")
     x.set_defaults(fn=cmd_fourniture_supprimer, ecrit=True)
 
     im = s.add_parser("implantation", help="implantation 2D : échelle, armoire, plaque, rails, goulottes, appareils placés"
