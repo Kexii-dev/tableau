@@ -182,8 +182,9 @@ YAML qui sera écrit, sans rien écrire.
 
 « Nouvel article ▾ » propose, sous « Dessiner avec un gabarit », des **gabarits de métier** ; dans l'onglet Forme, la
 liste « Gabarit » change celui de l'article ouvert. Chacun dessine le modèle 3D en direct et propose ce qu'il
-sait : dimensions, fixation, catégorie, points de raccordement, fonctions et perçage ; tout reste modifiable dans la
-fiche.
+sait : désignations, dimensions, fixation, catégorie, points de raccordement, fonctions et perçage ; tout reste
+modifiable dans la fiche. La désignation proposée suit les paramètres (type de l'appareil modulaire ou du bouton,
+tension de l'alimentation…) dans chaque langue, sauf celle que vous avez tapée vous-même, qui reste.
 
 | Gabarit | Paramètres |
 |---|---|

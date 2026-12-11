@@ -185,8 +185,10 @@ geschrieben würde, ohne etwas zu schreiben.
 ## Einen Artikel ohne Datei zeichnen {#dessiner-un-article-sans-fichier}
 
 «Neuer Artikel ▾» bietet unter «Mit einer Vorlage zeichnen» **Fachvorlagen** an; im Register Form wechselt die Liste
-«Vorlage» die des geöffneten Artikels. Jede zeichnet das 3D-Modell direkt und schlägt vor, was sie weiss: Abmessungen,
-Befestigung, Kategorie, Anschlusspunkte, Funktionen und Bohrbild; alles bleibt im Datenblatt änderbar.
+«Vorlage» die des geöffneten Artikels. Jede zeichnet das 3D-Modell direkt und schlägt vor, was sie weiss:
+Bezeichnungen, Abmessungen, Befestigung, Kategorie, Anschlusspunkte, Funktionen und Bohrbild; alles bleibt im
+Datenblatt änderbar. Die vorgeschlagene Bezeichnung folgt den Parametern (Typ des Reiheneinbaugeräts oder des Tasters,
+Spannung der Stromversorgung…) in jeder Sprache, ausser einer selbst eingegebenen, die bleibt.
 
 | Vorlage | Parameter |
 |---|---|
