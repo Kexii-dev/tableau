@@ -92,6 +92,80 @@ def test_refus(session, projet_page):
         garder_fil(session, projet, B2, B6)
 
 
+def _derivation_double(session):
+    """Bornier -X1 de 4 bornes (points haut (x, 70), bas (x, 80), x = 35 … 65) reliées par une double dérivation en
+    (50, 50) : la chaîne de câblage -X1:1 → -X1:2 → -X1:4 → -X1:3 donne trois ponts d'office ; -X1:2 → -X1:4 passe
+    par le bras de -X1:2 (partagé avec -X1:1 → -X1:2) et celui de -X1:4 (partagé avec -X1:4 → -X1:3)."""
+    from tableau.db.depot_schemas import ajouter_liaison
+
+    charger_demo(session)
+    projet = creer_projet(session, "demo", "P1", "Projet un")
+    ajouter_bornes(session, creer_bornier(session, projet, "-X1", S01), "acme:TB-2.5-GR", 4)
+    page = creer_page(session, projet, "21", "Bornier", S01 + "&EFS")
+    for i in range(1, 5):
+        placer(session, page, borne_par_repere(projet, f"{S01}-X1:{i}"), 22.5 + 10 * i, 70)
+    ajouter_liaison(session, page, "double", 50, 50)
+    dessiner_liaison(session, page, 50, 50, 35, 70, [[35, 50]])
+    dessiner_liaison(session, page, 50, 50, 65, 70, [[65, 50]])
+    dessiner_liaison(session, page, 50, 50, 45, 70, [[50, 60], [45, 60]])
+    dessiner_liaison(session, page, 50, 50, 55, 80, [[50, 40], [90, 40], [90, 90], [55, 90]])
+    return projet, page
+
+
+def test_refus_sans_troncon_propre(session):
+    """Connexion dont tout le tracé est partagé avec d'autres connexions de la dérivation : un point `garder_fil`
+    posé là garderait aussi le fil des autres, refusé ; rien n'est posé. Ses voisines, qui ont un bras propre, l'acceptent."""
+    projet, page = _derivation_double(session)
+    B4 = f"{S01}-X1:4"
+    sc = calculer_schema(session, projet)
+    assert sorted((c.a.designation[-1], c.b.designation[-1], c.type, c.d_office) for c in sc.resultat.connexions) == [
+        ("1", "2", "pont", True), ("2", "4", "pont", True), ("4", "3", "pont", True)]
+    with pytest.raises(ErreurDepot, match="aucun tronçon propre"):
+        garder_fil(session, projet, B2, B4)
+    assert page.definitions_liaison == []
+    c = garder_fil(session, projet, B1, B2)
+    assert (c.type, c.garder_fil) == ("liaison", True)
+    assert [(c.a.designation[-1], c.b.designation[-1], c.type) for c in calculer_schema(session, projet).resultat.connexions
+            if c.garder_fil] == [("1", "2", "liaison")]
+
+
+def test_refus_sans_troncon_propre_api(fabrique):
+    from fastapi.testclient import TestClient
+
+    from tableau.api import creer_app
+    from tableau.db.base import ouvrir_session
+
+    with ouvrir_session(fabrique, "test") as s:
+        projet, _ = _derivation_double(s)
+        s.commit()
+        ident = str(projet.id)
+    url = fabrique.kw["bind"].url.render_as_string(hide_password=False)
+    c = TestClient(creer_app(url, acteur="DR", ecriture=True))
+    r = c.post(f"/projets/{ident}/connexions/garder-fil", json={"connexions": [[B2, f"{S01}-X1:4"]]})
+    assert r.status_code == 422 and "aucun tronçon propre" in r.text, r.text
+
+
+def test_coller_garde_le_fil(session, projet_page):
+    """Copier la liaison -X1:1 → -X1:3 marquée (bornes, ligne, point de définition) puis la coller sur une autre page :
+    les bornes collées viennent à la suite du bornier (-X1:7, -X1:8), le point collé porte `garder_fil` et la connexion
+    collée reste un fil à câbler (pas de pont d'office)."""
+    from tableau.db.depot_presse_papiers import coller, extraire
+
+    projet, page = projet_page
+    garder_fil(session, projet, B1, B3)
+    ligne = next(li for li in page.lignes_liaison if li.points)
+    bornes = [p for p in page.placements if p.fonction.designation in ("1", "3")]
+    extrait = extraire(session, page, [*(p.id for p in bornes), ligne.id, *(d.id for d in page.definitions_liaison)])
+    autre = creer_page(session, projet, "22", "Copie", S01 + "&EFS")
+    coller(session, autre, extrait, 40, 50)
+    assert [d.garder_fil for d in autre.definitions_liaison] == [True]
+    B7, B8 = f"{S01}-X1:7", f"{S01}-X1:8"
+    genres = {(c.a.designation, c.b.designation): (c.type, c.d_office, c.garder_fil)
+              for c in calculer_schema(session, projet).resultat.connexions}
+    assert genres[(B7, B8)] == ("liaison", False, True)
+    assert genres[(B1, B3)] == ("liaison", False, True)
+
+
 def test_xml_macro_instantane(session, projet_page):
     from tableau.db.depot_presse_papiers import extraire
     from tableau.db.depot_projets import projet_par_code
