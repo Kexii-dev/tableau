@@ -264,6 +264,7 @@ def _pages(session: Session, projet: Projet) -> dict[str, Any]:
                 f"@{d.x:g},{d.y:g}/" + "/".join(str(v) for v in (d.numero, d.couleur, d.section, d.type_conducteur,
                                                                            d.section_alternative) if v)
                 + (f"/paire {d.paire}" if d.paire else "") + ("/externe" if d.externe else "") + ("/auto" if d.automatique else "")
+                + ("/inverse" if d.inverse else "")
                 for d in p.definitions_liaison)
         if p.coupures:  # points de coupure ; absent des instantanés antérieurs : pas de faux écart
             page["coupures"] = sorted(f"{k.x:g},{k.y:g}" for k in p.coupures)

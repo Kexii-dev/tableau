@@ -463,6 +463,9 @@ class DefinitionLiaison(Trace, Base):
     """Type de représentation « externe » de la connexion (Darstellungsart d'EPLAN, posé sur le point de définition de
     liaison) : la connexion sort de la liste de liaisons, du navigateur des connexions et des contrôles de câble ; elle
     reste dans le bornier et le plan de bornes."""
+    inverse: Mapped[bool] = mapped_column(Boolean, default=False)
+    """Source et cible échangées (« Quelle und Ziel vertauschen » d'EPLAN, CONNECTION_SWAP_SRC_DEST) : la connexion
+    qui passe par ce point va de son second bout au premier, après les autres règles de sens (`echanger_source_cible`)."""
 
     page: Mapped[Page] = relationship(back_populates="definitions_liaison")
 

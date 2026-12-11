@@ -1330,6 +1330,22 @@ def installer(app: FastAPI, fabrique, ecriture: bool) -> None:
             ecrits += modifier_connexion(s, p, str(de), str(vers), **valeurs)
         return {"definitions": [{"id": str(d.id), "page": str(d.page_id), "x": d.x, "y": d.y} for d in dict.fromkeys(ecrits)]}
 
+    @app.post("/projets/{ident}/connexions/echanger")
+    def echanger_connexions(ident: str, s: E, corps: B) -> dict[str, Any]:
+        """Échanger source et cible (« Quelle und Ziel vertauschen » d'EPLAN) des connexions `connexions` (paires
+        `[de, vers]`) ; une connexion déjà échangée revient à son sens calculé. Rend les connexions dans leur nouveau sens."""
+        from tableau.db.depot_liaisons import echanger_source_cible
+
+        p = objet(s, Projet, ident)
+        paires = corps.get("connexions")
+        if not isinstance(paires, list) or not paires or not all(isinstance(x, list) and len(x) == 2 for x in paires):
+            raise refus_http(422, "api.liste", cle="connexions")
+        sortie = []
+        for de, vers in paires:
+            c = echanger_source_cible(s, p, str(de), str(vers))
+            sortie.append({"de": c.a.designation, "vers": c.b.designation})
+        return {"connexions": sortie}
+
     @app.get("/projets/{ident}/interruptions")
     def interruptions(ident: str, s: L) -> list[dict[str, Any]]:
         """Navigateur des interruptions (« Unterbrechungspunkte » d'EPLAN) : nom, page, potentiel, renvois."""

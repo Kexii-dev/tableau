@@ -783,7 +783,8 @@ def _pages(imp: _Import, racine: ET.Element, projet: Projet) -> None:
                                                section=o(x, "section"), type_conducteur=x.get("type-conducteur"),
                                                paire=x.get("paire"), automatique=bool(_bool(x.get("automatique"))),
                                                externe=bool(_bool(x.get("externe"))),
-                                               section_alternative=x.get("section-alternative")))
+                                               section_alternative=x.get("section-alternative"),
+                                               inverse=bool(_bool(x.get("inverse")))))
             elif t == "definition-cable":
                 imp.poser(x, DefinitionCable(page=p, fonction=f(x, "définition de câble"), **seg(x)))
             elif t == "blindage":

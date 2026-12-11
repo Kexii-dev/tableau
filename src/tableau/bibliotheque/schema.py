@@ -1000,6 +1000,8 @@ class DefinitionLiaisonMacro(Modele):
     """Type de représentation « externe » de la connexion."""
     section_alternative: str | None = Field(default=None, exclude_if=lambda v: v is None)
     """Section ou diamètre alternatif de la connexion (`14 AWG`)."""
+    inverse: bool = Field(default=False, exclude_if=lambda v: not v)
+    """Source et cible de la connexion échangées (« Quelle und Ziel vertauschen » d'EPLAN)."""
 
 
 class ObjetMacro(Modele):

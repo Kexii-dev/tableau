@@ -522,13 +522,113 @@ def modifier_connexion(session: Session, projet: Projet, de: str, vers: str, **v
             setattr(d, champ, v)
         if "numero" in lues:
             d.automatique = False
-        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative)):
+        if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative, d.inverse)):
             d.page.definitions_liaison.remove(d)
             session.delete(d)
             continue
         ecrits.append(d)
     session.flush()
     return ecrits
+
+
+def echanger_source_cible(session: Session, projet: Projet, de: str, vers: str) -> graphe.Connexion:
+    """Échange la source et la cible d'une connexion (« Quelle und Ziel vertauschen » d'EPLAN) : le sens est gardé sur
+    la connexion par la propriété `inverse` d'un point de définition de liaison posé à la main sur un tronçon **propre**
+    à la connexion (un tronçon partagé échangerait aussi les autres connexions de la dérivation), créé au tiers de son
+    plus long tronçon s'il n'y en a pas ; échanger à nouveau la retire (le point qui ne porte plus rien est retiré).
+
+    Tout ce qui dépend d'un bout suit : la connexion (liste de liaisons, navigateur, XML, numérotation) est recalculée
+    dans le nouveau sens ; le tracé imposé ou dessiné d'un fil routé (`TraceRoutage`) change de clé (`vers|de`) et est
+    parcouru à l'envers (passages, points, porteurs, alignement des bouts) ; le texte « de → vers » d'une affectation de
+    conducteur de câble suit (l'affectation désigne les deux points sans ordre). Un pont ou une liaison par barre de
+    phase n'a pas de sens propre : refusé. Rend la connexion dans son nouveau sens."""
+    from tableau.db.depot_schemas import verifier_schema
+
+    sc = calculer_schema(session, projet, nuages=False)
+    c = connexion_par_bouts(sc, de, vers)
+    if c.type != "liaison" or c.barre:
+        raise ErreurDepot(msg("refus.liaisons.echanger.type", de=c.a.designation, vers=c.b.designation))
+    ancien = (c.a.designation, c.b.designation)
+    definitions = _definitions_par_segment(sc)
+    chemin = sc.chemins.get(c) or []
+    sur_chemin = list(dict.fromkeys(d for seg in chemin for d in definitions.get(seg, [])))
+    if any(d.inverse for d in sur_chemin):  # déjà échangée : on revient au sens calculé
+        for d in sur_chemin:
+            if d.inverse:
+                verifier_schema(d.page)
+                d.inverse = False
+                if not any((d.numero, d.couleur, d.section, d.type_conducteur, d.paire, d.externe, d.section_alternative)):
+                    d.page.definitions_liaison.remove(d)
+                    session.delete(d)
+    else:
+        propres = [seg for seg in chemin if all(x is c for x in sc.connexions_segment[seg])]
+        if not propres:
+            raise ErreurDepot(msg("refus.liaisons.echanger.sans_troncon", de=c.a.designation, vers=c.b.designation))
+        d = next((d for seg in propres for d in definitions.get(seg, []) if not d.automatique), None)
+        if d is None:
+            pid, k = propres[0]
+            page = next(pg for pg in sc.pages if pg.id == pid)
+            s = sc.segments[pid][k].sommets
+            (x1, y1), (x2, y2) = max(zip(s, s[1:]), key=lambda ab: abs(ab[1][0] - ab[0][0]) + abs(ab[1][1] - ab[0][1]))
+            d = DefinitionLiaison(page=page, x=round(x1 + (x2 - x1) / 3, 4), y=round(y1 + (y2 - y1) / 3, 4))
+            session.add(d)
+        verifier_schema(d.page)
+        d.inverse = True
+    session.flush()
+    _suivre_les_bouts(session, projet, ancien)
+    session.flush()
+    session.expire_all()
+    nouveau = connexion_par_bouts(calculer_schema(session, projet, nuages=False), *ancien)
+    return nouveau
+
+
+def _suivre_les_bouts(session: Session, projet: Projet, ancien: tuple[str, str]) -> None:
+    """Ce qui est mémorisé par bout pour la connexion `ancien` (de, vers) passe dans l'autre sens : tracé routé imposé ou
+    dessiné (clé `de|vers[#n]`, parcours inversé) et texte des affectations de conducteurs."""
+    from sqlalchemy import select
+
+    from tableau.db.projets import AffectationConducteur, Appareil, Fonction
+    from tableau.db.schemas import TraceRoutage
+
+    de, vers = ancien
+    base = f"{de}|{vers}"
+    for t in session.scalars(select(TraceRoutage).where(TraceRoutage.projet_id == projet.id)):
+        if t.cle != base and not t.cle.startswith(base + "#"):
+            continue
+        t.cle = f"{vers}|{de}" + t.cle[len(base):]
+        t.passages = list(reversed(t.passages or []))
+        if t.porteurs:
+            t.porteurs = list(reversed(t.porteurs))
+        if t.points:
+            t.points = _points_inverses(t.points)
+    texte = f"{de} → {vers}"
+    for a in session.scalars(select(AffectationConducteur).join(Fonction, AffectationConducteur.conducteur_id == Fonction.id)
+                             .join(Appareil, Fonction.appareil_id == Appareil.id)
+                             .where(Appareil.projet_id == projet.id, AffectationConducteur.texte == texte)):
+        a.texte = f"{vers} → {de}"
+
+
+def _points_inverses(points: list) -> list:
+    """Points d'un tracé parcourus à l'envers : l'alignement du départ devient celui de l'arrivée (direction retournée),
+    la direction d'alignement d'un point de passage aussi."""
+    def oppose(v):
+        return [-float(x) for x in v] if isinstance(v, (list, tuple)) else v
+
+    sortie = []
+    for p in reversed(points):
+        p = list(p)
+        if len(p) > 3 and isinstance(p[3], dict):
+            o = dict(p[3])
+            depart, arrivee = o.pop("aligne_depart", None), o.pop("aligne_arrivee", None)
+            if arrivee is not None:
+                o["aligne_depart"] = oppose(arrivee)
+            if depart is not None:
+                o["aligne_arrivee"] = oppose(depart)
+            if "aligne" in o:
+                o["aligne"] = oppose(o["aligne"])
+            p[3] = o
+        sortie.append(p)
+    return sortie
 
 
 def interruptions_du_projet(session: Session, projet: Projet) -> list[dict]:
@@ -578,5 +678,6 @@ def arbre_connexions(session: Session, projet: Projet, sc: SchemaCalcule | None 
     return [{"structure": st, "appareils": arbre[st]} for st in sorted(arbre, key=_cle_naturelle)]
 
 
-__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "arbre_connexions", "connexion_par_bouts", "interruptions_du_projet", "modifier_connexion",
+__all__ = ["CHAMPS_CONNEXION", "MODES", "Numerotation", "arbre_connexions", "connexion_par_bouts", "echanger_source_cible",
+           "interruptions_du_projet", "modifier_connexion",
            "numeroter_liaisons", "place_connexion", "reseaux"]

@@ -455,6 +455,8 @@ rapports, API.
                                                                          de définition, comme le navigateur des connexions)
     tableau liaisons interruptions PROFIL PROJET                        (navigateur des interruptions : nom, page,
                                                                          potentiel, renvois)
+    tableau liaisons echanger PROFIL PROJET -- DE VERS                 (échanger source et cible d'une connexion ;
+                                                                         à nouveau : retour au sens calculé)
     tableau liaisons couper PROFIL PROJET PAGE X Y [--retirer]         (point de coupure : interrompt la liaison de
                                                                          l'autoconnecting, rien n'est imprimé)
     tableau liaisons definir PROFIL PROJET PAGE X Y [--numero N] [--couleur C] [--section S] [--type T] [--paire P]
@@ -3663,6 +3665,16 @@ def cmd_liaisons_noeud(session, args) -> int:
              else tr("cli.liaisons.noeud.ordre_lecture"))
           + (tr("cli.liaisons.noeud.dessine", forme=msg("cli.liaisons.noeud.point") if s.representation == "point" else "T")
              if s.representation else ""))
+    return 0
+
+
+@_ecrire
+def cmd_liaisons_echanger(session, args) -> int:
+    """Échange la source et la cible d'une connexion (« Quelle und Ziel vertauschen » d'EPLAN)."""
+    from tableau.db.depot_liaisons import echanger_source_cible
+
+    c = echanger_source_cible(session, _projet(session, args), args.de, args.vers)
+    print(tr("cli.liaisons.echanger", de=c.a.designation, vers=c.b.designation))
     return 0
 
 
@@ -7057,6 +7069,10 @@ def ajouter_commandes(s) -> None:
     x.add_argument("--representation", choices=("point", "t", "projet"),
                    help="dérivation en T dessinée en point ou en T, propre au nœud (projet : le réglage du projet)")
     x.set_defaults(fn=cmd_liaisons_noeud, ecrit=True)
+    x = li.add_parser("echanger", help="échanger source et cible d'une connexion (comme EPLAN)")
+    for a in ("profil", "projet", "de", "vers"):
+        x.add_argument(a)
+    x.set_defaults(fn=cmd_liaisons_echanger, ecrit=True)
     x = li.add_parser("couper", help="point de coupure : interrompt une liaison de l'autoconnecting, sans dessin (comme EPLAN)")
     for a in ("profil", "projet", "page"):
         x.add_argument(a)

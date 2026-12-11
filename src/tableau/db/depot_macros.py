@@ -382,7 +382,7 @@ def _contenu(session: Session, page: Page, c: sb.ContenuMacro, dx: float, dy: fl
         note(couper_liaison(session, page, k.x + dx, k.y + dy))
     for d in c.definitions_liaison:
         note(definir_liaison(session, page, d.x + dx, d.y + dy, d.numero, d.couleur, d.section, d.type_conducteur, d.paire,
-                             d.externe, d.section_alternative))
+                             d.externe, d.section_alternative, d.inverse))
     for o in c.objets:
         note(_poser_objet(session, page, o, dx, dy))
     if c.traits_cable or c.blindages:
@@ -2251,7 +2251,7 @@ def creer_macro(session: Session, page: Page, code: str | None = None, zone: tup
                     for d in sorted(page.definitions, key=lambda d: (d.y, d.x)) if pris(d, (d.x, d.y)) and boite is None],
         definitions_liaison=[sb.DefinitionLiaisonMacro(x=r(d.x, x0), y=r(d.y, y0), numero=d.numero, couleur=d.couleur, section=d.section,
                                                        type_conducteur=d.type_conducteur, paire=d.paire, externe=d.externe,
-                                                       section_alternative=d.section_alternative)
+                                                       section_alternative=d.section_alternative, inverse=bool(d.inverse))
                              for d in sorted(page.definitions_liaison, key=lambda d: (d.y, d.x))
                              if pris(d, (d.x, d.y)) and not d.automatique and boite is None],
         coupures=[sb.CoupureMacro(x=r(k.x, x0), y=r(k.y, y0))

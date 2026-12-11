@@ -675,7 +675,7 @@ PAIRE = re.compile(r"[A-Za-z0-9]+(\.[A-Za-z0-9]+)?")
 
 def definir_liaison(session: Session, page: Page, x: float, y: float, numero: str | None = None, couleur: str | None = None,
                     section: float | None = None, type_conducteur: str | None = None, paire: str | None = None,
-                    externe: bool = False, section_alternative: str | None = None) -> DefinitionLiaison:
+                    externe: bool = False, section_alternative: str | None = None, inverse: bool = False) -> DefinitionLiaison:
     """Point de définition de liaison : numéro, couleur, section, type de conducteur, indice de paire (Paarindex
     d'EPLAN : les connexions de même indice d'un câble prennent les conducteurs d'une même paire) et type de
     représentation « externe » de la connexion (`externe`, comme EPLAN : hors de la liste de liaisons, du navigateur
@@ -689,12 +689,12 @@ def definir_liaison(session: Session, page: Page, x: float, y: float, numero: st
         raise ErreurDepot(msg("refus.schemas.definir_liaison", couleur=couleur))
     if paire is not None and not PAIRE.fullmatch(paire):
         raise ErreurDepot(msg("refus.schemas.definir_liaison.2", paire=paire))
-    if not any((numero, couleur, section, type_conducteur, paire, externe, section_alternative)):
+    if not any((numero, couleur, section, type_conducteur, paire, externe, section_alternative, inverse)):
         raise ErreurDepot(msg("refus.schemas.definir_liaison.3"))
     x, y = aligner(x), aligner(y)
     _sur_une_liaison(session, page, x, y)
     d = DefinitionLiaison(page=page, x=x, y=y, numero=numero, couleur=couleur, section=section, type_conducteur=type_conducteur,
-                          paire=paire, externe=bool(externe), section_alternative=section_alternative)
+                          paire=paire, externe=bool(externe), section_alternative=section_alternative, inverse=bool(inverse))
     session.add(d)
     session.flush()
     return d
@@ -2211,6 +2211,10 @@ def _liaisons(sc: SchemaCalcule, moteur, ports_du_point: Mapping[uuid.UUID, list
                 setattr(c, attribut, valeurs[0])
         if any(d.externe for d in defs):  # type de représentation « externe » posé sur la connexion (EPLAN)
             sc.connexions_externes.add(c)
+        if any(d.inverse for d in defs):  # source et cible échangées, après les autres règles de sens (EPLAN)
+            c.a, c.b = c.b, c.a
+            if c in sc.chemins:
+                sc.chemins[c] = list(reversed(sc.chemins[c]))
 
     # Connexion vers une fonction de représentation « externe » : externe aussi (EPLAN : le type de représentation
     # d'une connexion dépend de celui de ses cibles).
