@@ -6545,6 +6545,7 @@ async function afficherPage(ajuster) {
   // la dernière choisie l'emporte, une réponse plus lente ne la remplace pas.
   if (etat.page !== page) return;
   zone.innerHTML = contenu;
+  infobullesPage();
   svg().addEventListener("pointerdown", appui);
   svg().addEventListener("dblclick", doubleClicPage);
   marquerSurligne();
@@ -6563,6 +6564,16 @@ async function afficherPage(ajuster) {
 }
 
 function svg() { return $("#page svg"); }
+
+/** Infobulles des repères dessinés pour l'écran seulement, dans la langue de l'interface : « ≠ » d'une connexion
+ *  qui garde son fil (point de définition de liaison `garder_fil`, E-08-048). */
+function infobullesPage() {
+  for (const el of svg()?.querySelectorAll("tspan.garder-fil") || []) {
+    const titre = document.createElementNS(NS, "title");
+    titre.textContent = t("a_garder_fil");
+    el.append(titre);
+  }
+}
 
 function coordonnees(ev) {
   const s = svg();

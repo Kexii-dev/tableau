@@ -64,8 +64,10 @@ Wie der Klemmleisteneditor von EPLAN verwaltet das Klemmleistenfenster auch:
   zuvor), aktivieren Sie **Ader behalten (keine Brücke)** im Kontextmenü der Verbindung, der Verbindungslinie oder des
   Verbindungsdefinitionspunkts oder einer Verbindung im Verbindungs-Navigator (der Eintrag erscheint nur für eine
   Verbindung zwischen zwei Klemmen derselben Klemmleiste; Ctrl+Z macht es rückgängig). Die Wahl wird an einem
-  Verbindungsdefinitionspunkt auf einem eigenen Abschnitt der Verbindung gespeichert, bei Bedarf neu gesetzt;
-  Deaktivieren entfernt ihn, wenn er sonst nichts trägt. Befehlszeile:
+  Verbindungsdefinitionspunkt auf einem eigenen Abschnitt der Verbindung gespeichert, bei Bedarf neu gesetzt, und am
+  Bildschirm mit **≠** markiert (Tooltip «Ader behalten (keine Brücke)»; nichts im Druck oder im DXF); Deaktivieren
+  entfernt ihn, wenn er sonst nichts trägt. Abgelehnt, wenn der ganze Verlauf der Verbindung mit anderen Verbindungen
+  einer Abzweigung geteilt ist (kein eigener Abschnitt). Befehlszeile:
   `tableau liaisons garder-fil PROFIL PROJET [--retirer] -- DE VERS`.
 - **SPS-Adresse**: Die Spalte «SPS-Adresse» zeigt die Adresse des SPS-Anschlusses hinter der Klemme (zuerst die
   interne Seite). Eine in «Eigenschaften der markierten Klemmen» eingegebene Adresse hat Vorrang (`-`: wieder

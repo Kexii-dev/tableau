@@ -518,10 +518,13 @@ def rendre_page(page: Page, sc: SchemaCalcule, editeur: bool = False) -> str:
                                           f"P{dl.paire}" if dl.paire else None, "ext." if dl.externe else None,
                                           "⇄" if dl.inverse and editeur else None) if x)  # sens échangé : écran seulement
         auto = (' data-automatique="true"' if dl.automatique else "") + (' data-externe="true"' if dl.externe else "") \
-            + (' data-inverse="true"' if dl.inverse else "")
+            + (' data-inverse="true"' if dl.inverse else "") + (' data-garder-fil="true"' if dl.garder_fil else "")
         if editeur and (seg := sc.segment_definition.get(dl.id)) is not None:
             auto += _connexions_segment(sc, *seg)
-        out.append(f'<g data-type="definition_liaison" data-id="{dl.id}"{_pos(dl)}{auto}>{_texte(dl.x + 1, dl.y - 1, texte, "mar")}</g>')
+        etiquette = _texte(dl.x + 1, dl.y - 1, texte, "mar")
+        if dl.garder_fil and editeur:  # garder un fil (E-08-048) : « ≠ » (pas de pont), écran seulement ; infobulle par l'éditeur
+            etiquette = etiquette.removesuffix("</text>") + f'<tspan class="garder-fil">{" " if texte else ""}≠</tspan></text>'
+        out.append(f'<g data-type="definition_liaison" data-id="{dl.id}"{_pos(dl)}{auto}>{etiquette}</g>')
 
     # Définitions de câble : trait, repère et type ; désignation du conducteur sur chaque liaison coupée.
     for d in page.definitions_cable:
