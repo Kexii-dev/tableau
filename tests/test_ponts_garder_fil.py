@@ -154,3 +154,16 @@ def test_cli(tmp_path, capsys):
     assert f"connexion {B1} → {B3} : liaison" in capsys.readouterr().out
     assert main([*db, "liaisons", "garder-fil", "demo", "P1", "--retirer", "--", B1, B3]) == 0
     assert f"connexion {B1} → {B3} : pont" in capsys.readouterr().out
+
+
+def test_rendu_editeur(session, projet_page):
+    """Le tracé dit à l'éditeur quelles connexions sont entre deux bornes d'un même bornier (entrée « Garder un fil »)."""
+    from tableau.schemas.rendu import rendre_page
+
+    projet, page = projet_page
+    garder_fil(session, projet, B1, B3)
+    sc = calculer_schema(session, projet)
+    svg = rendre_page(page, sc, editeur=True)
+    assert f"[[&quot;{B1}&quot;, &quot;{B2}&quot;, false]]" in svg
+    assert f"[[&quot;{B1}&quot;, &quot;{B3}&quot;, true]]" in svg
+    assert "data-ponts-bornier" not in rendre_page(page, sc)
