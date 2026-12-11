@@ -44,6 +44,7 @@ in English, then the tableau term and where to find it.
 | Winkel, T-Knoten, Doppelabzweig | Angle, T-node, Double junction | angle, T junction, double junction |
 | Verbindung zeichnen | Draw connection | connection line (<kbd>F</kbd>) |
 | Unterbrechungspunkt | Interruption point | interruption point (<kbd>I</kbd>) |
+| Verbindung unterbrechen | Break point (interrupt connection) | break point (<kbd>Ctrl+B</kbd>) |
 | Potenzialdefinitionspunkt | Potential definition point | potential definition point (<kbd>P</kbd>) |
 | Verbindungsdefinitionspunkt | Connection definition point | connection definition point (<kbd>L</kbd>) |
 | Potenzialnavigator | Potential navigator | potential navigator |

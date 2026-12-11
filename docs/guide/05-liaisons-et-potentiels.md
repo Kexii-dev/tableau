@@ -26,6 +26,19 @@ Quand deux points ne sont pas alignés, **Insertion › Ligne de liaison** (<kbd
 de connexion, cliquez ailleurs pour faire des coudes, puis cliquez le second point. Un double-clic ou
 <kbd>Entrée</kbd> termine ; <kbd>Échap</kbd> abandonne. La ligne suit son point quand le symbole bouge.
 
+## Point de coupure
+
+Deux points alignés qui ne doivent **pas** être reliés (par exemple les contacts auxiliaires d'un disjoncteur moteur
+posés l'un sous l'autre) : **Insertion › Point de coupure** (<kbd>Ctrl+B</kbd>), puis cliquez sur la liaison de
+l'autoconnexion, entre ses deux points. La liaison disparaît et l'autoconnexion ne la refait plus, même quand le
+schéma bouge ; inutile de décaler un symbole. Comme la commande « Verbindung unterbrechen » d'EPLAN, le point de
+coupure n'a pas de point de connexion et **ne s'imprime pas** : l'éditeur le montre par une petite croix en
+pointillé, pour pouvoir le sélectionner, le déplacer le long de la liaison ou le supprimer (la liaison revient).
+
+Il ne coupe que l'autoconnexion : une ligne de liaison dessinée relie toujours ses deux bouts. Il se copie, se colle,
+part dans les macros et dans l'échange XML comme les autres objets de la page. En ligne de commande :
+`tableau liaisons couper PROFIL PROJET PAGE X Y` (`--retirer` pour l'enlever).
+
 ## Interruptions
 
 Une interruption porte une **clé** (souvent le nom du potentiel, `L1`, `24V`), demandée à la pose. Deux

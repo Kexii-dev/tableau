@@ -152,6 +152,7 @@ does not change (see [Translation](12-traduction.md)).
 | <kbd>Ctrl+X</kbd> <kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd> <kbd>Ctrl+D</kbd> | cut, copy, paste, duplicate |
 | <kbd>Del</kbd> | delete the selection |
 | <kbd>Ctrl+A</kbd> | select everything on the page |
+| <kbd>Ctrl+B</kbd> | break point (interrupt an autoconnect connection) |
 | <kbd>Ctrl+K</kbd> | search |
 | <kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd> | find / replace in the project |
 | <kbd>S</kbd> | selection tool |

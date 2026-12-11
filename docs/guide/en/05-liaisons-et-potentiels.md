@@ -26,6 +26,19 @@ When two points are not aligned, **Insert › Connection line** (<kbd>F</kbd>): 
 point, click elsewhere to make bends, then click the second point. A double-click or
 <kbd>Enter</kbd> finishes; <kbd>Esc</kbd> cancels. The line follows its point when the symbol moves.
 
+## Break point {#point-de-coupure}
+
+Two aligned points that must **not** be joined (for example the auxiliary contacts of a motor protection breaker
+placed one under the other): **Insert › Break point** (<kbd>Ctrl+B</kbd>), then click on the autoconnect connection,
+between its two points. The connection disappears and autoconnect does not make it again, even when the schematic
+changes; no symbol needs to be moved. Like EPLAN's "Interrupt connection" command, the break point has no connection
+point and **is not printed**: the editor shows it as a small dashed cross, so that it can be selected, moved along the
+connection or deleted (the connection comes back).
+
+It only interrupts autoconnect: a drawn connection line always joins its two ends. It is copied, pasted, carried in
+macros and in the XML exchange like the other objects of the page. Command line:
+`tableau liaisons couper PROFILE PROJECT PAGE X Y` (`--retirer` to remove it).
+
 ## Interruption points {#interruptions}
 
 An interruption point carries a **key** (often the name of the potential, `L1`, `24V`), asked for when it is placed.

@@ -160,6 +160,7 @@ Projekttexte ändert sich nicht (siehe [Übersetzung](12-traduction.md)).
 | <kbd>Strg+X</kbd> <kbd>Strg+C</kbd> <kbd>Strg+V</kbd> <kbd>Strg+D</kbd> | ausschneiden, kopieren, einfügen, duplizieren |
 | <kbd>Entf</kbd> | Auswahl löschen |
 | <kbd>Strg+A</kbd> | alles auf der Seite auswählen |
+| <kbd>Strg+B</kbd> | Verbindungsunterbrechung (eine Autoconnecting-Verbindung unterbrechen) |
 | <kbd>Strg+K</kbd> | suchen |
 | <kbd>Strg+F</kbd> / <kbd>Strg+H</kbd> | im Projekt suchen / ersetzen |
 | <kbd>S</kbd> | Auswahlwerkzeug |

@@ -153,6 +153,7 @@ projet ne change pas (voir [Traduction](12-traduction.md)).
 | <kbd>Ctrl+X</kbd> <kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd> <kbd>Ctrl+D</kbd> | couper, copier, coller, dupliquer |
 | <kbd>Suppr</kbd> | supprimer la sélection |
 | <kbd>Ctrl+A</kbd> | tout sélectionner sur la page |
+| <kbd>Ctrl+B</kbd> | point de coupure (interrompre une liaison de l'autoconnexion) |
 | <kbd>Ctrl+K</kbd> | rechercher |
 | <kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd> | rechercher / remplacer dans le projet |
 | <kbd>S</kbd> | outil de sélection |

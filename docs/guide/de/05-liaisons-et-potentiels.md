@@ -28,6 +28,20 @@ Anschlusspunkt, klicken Sie an anderen Stellen, um Knicke zu setzen, und klicken
 Doppelklick oder <kbd>Eingabe</kbd> beendet; <kbd>Esc</kbd> bricht ab. Die Linie folgt ihrem Punkt, wenn das Symbol
 verschoben wird.
 
+## Verbindungsunterbrechung {#point-de-coupure}
+
+Zwei ausgerichtete Punkte, die **nicht** verbunden werden sollen (zum Beispiel die Hilfskontakte eines
+Motorschutzschalters untereinander): **Einfügen › Verbindungsunterbrechung** (<kbd>Strg+B</kbd>), dann auf die
+Autoconnecting-Verbindung zwischen ihren beiden Punkten klicken. Die Verbindung verschwindet, und das Autoconnecting
+stellt sie nicht wieder her, auch wenn sich der Schaltplan ändert; kein Symbol muss verschoben werden. Wie der Befehl
+„Verbindung unterbrechen“ von EPLAN hat die Unterbrechung keinen Anschlusspunkt und **wird nicht gedruckt**: Der
+Editor zeigt sie als kleines gestricheltes Kreuz, damit man sie auswählen, entlang der Verbindung verschieben oder
+löschen kann (die Verbindung kommt zurück).
+
+Sie unterbricht nur das Autoconnecting: Eine gezeichnete Verbindungslinie verbindet immer ihre beiden Enden. Sie wird
+kopiert, eingefügt, in Makros und im XML-Austausch mitgenommen wie die anderen Objekte der Seite. Befehlszeile:
+`tableau liaisons couper PROFIL PROJET PAGE X Y` (`--retirer` zum Entfernen).
+
 ## Unterbrechungspunkte {#interruptions}
 
 Ein Unterbrechungspunkt trägt einen **Schlüssel** (oft den Potenzialnamen, `L1`, `24V`), der beim Setzen abgefragt
