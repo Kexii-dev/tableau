@@ -1765,6 +1765,8 @@ cli.liaisons.numeroter.bornes: 'Klemmenbezeichnungen überschrieben: {liste}'
 cli.liaisons.numeroter.interruptions: 'Unterbrechungspunkt-Schlüssel überschrieben: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'Unterbrechungspunkt-Schlüssel beibehalten (Nummer bereits Schlüssel anderer Unterbrechungspunkte): {liste}'
 cli.liaisons.lister.pont: (Brücke)
+cli.liaisons.lister.pont_etrier: (Sattelbrücke)
+cli.liaisons.lister.directe: (direkte Verbindung)
 cli.liaisons.lister.sans_structure: (ohne Struktur)
 cli.liaisons.definir.paire: Paar {paire}
 cli.liaisons.definir.definition: 'Verbindungsdefinitionspunkt auf {page} ({x}, {y}): {valeurs}'

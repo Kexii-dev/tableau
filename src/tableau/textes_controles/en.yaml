@@ -1765,6 +1765,8 @@ cli.liaisons.numeroter.bornes: 'terminal designations overwritten: {liste}'
 cli.liaisons.numeroter.interruptions: 'interruption point keys overwritten: {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'interruption point keys kept (number already the key of other interruption points): {liste}'
 cli.liaisons.lister.pont: (jumper)
+cli.liaisons.lister.pont_etrier: (saddle jumper)
+cli.liaisons.lister.directe: (direct connection)
 cli.liaisons.lister.sans_structure: (no structure)
 cli.liaisons.definir.paire: pair {paire}
 cli.liaisons.definir.definition: 'connection definition point on {page} ({x}, {y}): {valeurs}'

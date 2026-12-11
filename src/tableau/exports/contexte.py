@@ -140,13 +140,13 @@ def contexte_schema(session: Session, projet: Projet, structure: str | None = No
         base = {"rang": len(connexions) + 1, "numero": c.numero, "type_conducteur": c.type_conducteur, "potentiel": p.libelle,
                 "section_alternative": c.section_alternative,
                 "couleur": c.couleur, "couleur_libelle": couleur(c.couleur), "section": c.section, "tension": p.tension, "type": c.type,
-                "cable": c.cable, "conducteur": c.conducteur, "barre": c.barre}
+                "cable": c.cable, "conducteur": c.conducteur, "barre": c.barre, "pont": c.pont, "d_office": c.d_office}
         connexions.append({**base, "de": c.a.designation, "vers": c.b.designation, "de_appareil": c.a.appareil,
                            "vers_appareil": c.b.appareil, "page_de": page_de(c.a), "page_vers": page_de(c.b),
                            "longueur": fil.get("longueur"), "chemin": fil.get("chemin"),
                            "routage": None if not fil else etat_fil(fil["perime"], fil["statut"], langue)})
-        if c.type == "barre":  # portée par une barre de phase : pas un fil, pas d'étiquette d'extrémité
-            continue
+        if c.type in ("barre", "directe") or (c.type == "pont" and c.pont != "fil"):
+            continue  # barre de phase, liaison directe, pont à étrier : pas un fil, pas d'étiquette d'extrémité
         # Une étiquette par extrémité : elle porte la désignation de l'autre bout (repère de destination).
         extremites.append({**base, "extremite": "A", "ici": c.a.designation, "texte": c.b.designation})
         extremites.append({**base, "extremite": "B", "ici": c.b.designation, "texte": c.a.designation})

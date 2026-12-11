@@ -3577,10 +3577,17 @@ def cmd_liaisons_lister(session, args) -> int:
                 for c in a["connexions"]:
                     print(f"    {c.numero or '—':<10} {c.a.designation} → {c.b.designation}  {c.potentiel.libelle}".rstrip())
         return 0
+    def _genre_connexion(c) -> str:
+        if c.type == "pont":
+            return tr("cli.liaisons.lister.pont_etrier" if c.pont == "a_vis" else "cli.liaisons.lister.pont")
+        if c.type == "directe":
+            return tr("cli.liaisons.lister.directe")
+        return tr("cli.liaisons.lister.barre", barre=c.barre) if c.type == "barre" else ""
+
     for c in sorted(sc.connexions_listees(), key=lambda c: (c.a.ordre, c.b.ordre)):
         section = f"{nombre_texte(c.section)} mm²" if c.section else ""
         print(f"{c.numero or '—':<10} {c.a.designation:<20} {c.b.designation:<20} {c.potentiel.libelle:<20} "
-              f"{c.couleur or '':<5} {section:<9} {c.type_conducteur or ''} {tr('cli.liaisons.lister.pont') if c.type == 'pont' else tr('cli.liaisons.lister.barre', barre=c.barre) if c.type == 'barre' else ''}".rstrip())
+              f"{c.couleur or '':<5} {section:<9} {c.type_conducteur or ''} {_genre_connexion(c)}".rstrip())
     _afficher([c for c in sc.constats if c.regle.startswith("liaison.") or c.regle == "schema.definition_liaison"])
     return 0
 

@@ -1989,6 +1989,9 @@ def calculer_schema(session: Session, projet: Projet, nuages: bool | None = None
 
     indexer_broches(sc)
     calculer_cables(sc, moteur, ou)
+    from tableau.db.depot_borniers import appliquer_ponts_d_office
+
+    appliquer_ponts_d_office(sc)  # liaison entre deux bornes d'un même bornier : pont ou liaison directe (E-08-048)
     from tableau.db.depot_fiches import calculer_fiches
 
     cablees = {fid: [r for r in reps if est_cablee(r)] for fid, reps in places.items()}

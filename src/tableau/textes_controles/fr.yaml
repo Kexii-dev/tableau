@@ -1766,6 +1766,8 @@ cli.liaisons.numeroter.bornes: 'désignations de borne écrasées : {liste}'
 cli.liaisons.numeroter.interruptions: 'clés d''interruption écrasées : {liste}'
 cli.liaisons.numeroter.interruptions_gardees: 'clés d''interruption gardées (numéro déjà clé d''autres interruptions) : {liste}'
 cli.liaisons.lister.pont: (pont)
+cli.liaisons.lister.pont_etrier: (pont à étrier)
+cli.liaisons.lister.directe: (liaison directe)
 cli.liaisons.lister.sans_structure: (sans structure)
 cli.liaisons.definir.paire: paire {paire}
 cli.liaisons.definir.definition: 'définition de liaison sur {page} ({x}, {y}) : {valeurs}'
