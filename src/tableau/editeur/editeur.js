@@ -162,8 +162,8 @@ const T = {
     aucun_repere: "aucun repère à renuméroter ({c} conservé(s))", reperes_numerotes: "{n} repère(s) renuméroté(s)",
     navigateur_cables: "Navigateur de câbles", navigateur_fiches: "Navigateur de fiches", navigateur_potentiels: "Navigateur des potentiels",
     aucun_cable: "aucun câble", aucune_fiche: "aucune fiche", aucun_potentiel: "aucun potentiel",
-    navigateur_nomenclature: "Navigateur de nomenclature", aucun_article_projet: "aucun article dans le projet", nm_fourniture: "Fourniture", nm_sans_article: "Appareils sans article", nm_quantite: "Quantité", nm_designation: "Désignation", nm_fabricant: "Fabricant", nm_fournisseur: "Fournisseur", nm_position: "Position", nm_prix: "Prix", nm_montant: "Montant", nm_emploi: "Emploi", nm_type_article: "article", nm_type_composant: "composant", nm_type_accessoire: "accessoire", nm_genre_appareil: "appareil", nm_genre_fourniture: "fourniture", nm_genre_calcule: "calculé", nm_quantite_de: "Quantité de {a} ({r}) :", nm_ajouter_fourniture: "Ajouter une fourniture", nm_ajouter_fourniture_titre: "Ajouter au projet un article sans appareil (vis, étiquettes, petit matériel)", nm_abandonne: "abandonné",
-    a_nomenclature_quantite: "Quantité…", a_nomenclature_article: "Échanger l'article…", a_nomenclature_aller: "Aller à l'appareil", a_fourniture_ajouter: "Ajouter une fourniture…", a_fourniture_supprimer: "Supprimer la fourniture…", r_nomenclature_calculee: "Ligne calculée : elle se modifie là où elle vit (bornier, implantation, câble, article d'ensemble)", fourniture_ajoutee: "Fourniture {a} ajoutée au projet", fourniture_supprimee: "Fourniture {a} retirée du projet", confirmer_supprimer_fourniture: "Supprimer la fourniture {a} du projet ?", fourniture_article_titre: "Échanger l'article de la fourniture {a}",
+    navigateur_nomenclature: "Navigateur de nomenclature", aucun_article_projet: "aucun article dans le projet", nm_fourniture: "Fourniture", nm_sans_article: "Appareils sans article", nm_quantite: "Quantité", nm_designation: "Désignation", nm_fabricant: "Fabricant", nm_fournisseur: "Fournisseur", nm_position: "Position", nm_prix: "Prix", nm_montant: "Montant", nm_emploi: "Emploi", nm_type_article: "article", nm_type_composant: "composant", nm_type_accessoire: "accessoire", nm_genre_appareil: "appareil", nm_genre_fourniture: "fourniture", nm_genre_calcule: "calculé", nm_quantite_de: "Quantité de {a} ({r}) :", nm_ajouter_fourniture: "Ajouter des fournitures", nm_ajouter_fourniture_titre: "Ajouter au projet un ou plusieurs articles sans appareil (vis, étiquettes, rail ou goulotte au mètre, petit matériel) : un article par ligne, avec sa quantité et une remarque", nm_articles: "Articles", fourniture_structure_aide: "Lieu de montage auquel rattacher la fourniture (+S01) ; vide : le projet entier", nm_abandonne: "abandonné",
+    a_nomenclature_quantite: "Quantité…", a_nomenclature_article: "Échanger l'article…", a_nomenclature_aller: "Aller à l'appareil", a_fourniture_ajouter: "Ajouter des fournitures…", a_fourniture_proprietes: "Structure et remarque…", fourniture_proprietes_titre: "Fourniture {a}", fournitures_ajoutees: "{n} fournitures ajoutées au projet", a_fourniture_supprimer: "Supprimer la fourniture…", r_nomenclature_calculee: "Ligne calculée : elle se modifie là où elle vit (bornier, implantation, câble, article d'ensemble)", fourniture_ajoutee: "Fourniture {a} ajoutée au projet", fourniture_supprimee: "Fourniture {a} retirée du projet", confirmer_supprimer_fourniture: "Supprimer la fourniture {a} du projet ?", fourniture_article_titre: "Échanger l'article de la fourniture {a}",
     navigateur_connexions: "Navigateur des connexions", sans_structure: "(sans structure)", navigateur_interruptions: "Navigateur des interruptions", aucune_connexion: "aucune connexion", aucune_interruption: "aucune interruption", col_de: "De", col_vers: "Vers", col_potentiel: "Potentiel", col_type_conducteur: "Type de conducteur", col_section_alternative: "Section alternative", col_cable: "Câble", col_definitions: "Points de définition", col_cle: "Nom", col_renvois: "Renvois", col_nombre: "Nombre", a_connexion_proprietes: "Propriétés de la connexion…", a_connexion_graphique: "Aller au graphique", a_interruption_graphique: "Aller au graphique", a_interruption_renommer: "Renommer (toutes celles de ce nom)…", modifier_connexions: "Propriétés de {n} connexion(s)", connexions_modifiees: "{n} point(s) de définition écrit(s)", sans_vis_a_vis: "sans vis-à-vis", interruptions_renommees: "{n} interruption(s) renommée(s)", apercu_liaisons: "{n} liaison(s) à numéroter :\n{liste}", aucune_liaison_a_numeroter: "Aucune liaison à numéroter", apercu_liaisons_pages: "Pages : {s}\n",
     navigateur_bus: "Navigateur de bus", aucun_port_bus: "aucun port de bus", systeme_bus: "Système de bus",
     col_ordre_station: "Ordre", col_carte: "Carte", col_port: "Port", sens_port: "Sens", sens_entree: "entrée", sens_sortie: "sortie",
@@ -940,8 +940,8 @@ const T = {
     aucun_repere: "kein BMK neu zu nummerieren ({c} behalten)", reperes_numerotes: "{n} BMK neu nummeriert",
     navigateur_cables: "Kabel-Navigator", navigateur_fiches: "Stecker-Navigator", navigateur_potentiels: "Potenzial-Navigator",
     aucun_cable: "kein Kabel", aucune_fiche: "kein Stecker", aucun_potentiel: "kein Potenzial",
-    navigateur_nomenclature: "Stücklisten-Navigator", aucun_article_projet: "kein Artikel im Projekt", nm_fourniture: "Projektartikel", nm_sans_article: "Betriebsmittel ohne Artikel", nm_quantite: "Stückzahl", nm_designation: "Bezeichnung", nm_fabricant: "Hersteller", nm_fournisseur: "Lieferant", nm_position: "Position", nm_prix: "Preis", nm_montant: "Betrag", nm_emploi: "Verwendung", nm_type_article: "Artikel", nm_type_composant: "Bestandteil", nm_type_accessoire: "Zubehör", nm_genre_appareil: "Betriebsmittel", nm_genre_fourniture: "Projektartikel", nm_genre_calcule: "berechnet", nm_quantite_de: "Stückzahl von {a} ({r}):", nm_ajouter_fourniture: "Projektartikel hinzufügen", nm_ajouter_fourniture_titre: "Dem Projekt einen Artikel ohne Betriebsmittel hinzufügen (Schrauben, Etiketten, Kleinmaterial)", nm_abandonne: "ausgelaufen",
-    a_nomenclature_quantite: "Stückzahl…", a_nomenclature_article: "Artikel austauschen…", a_nomenclature_aller: "Gehe zu Betriebsmittel", a_fourniture_ajouter: "Projektartikel hinzufügen…", a_fourniture_supprimer: "Projektartikel löschen…", r_nomenclature_calculee: "Berechnete Zeile: sie wird dort geändert, wo sie entsteht (Klemmenleiste, Montageaufbau, Kabel, Baugruppenartikel)", fourniture_ajoutee: "Projektartikel {a} dem Projekt hinzugefügt", fourniture_supprimee: "Projektartikel {a} aus dem Projekt entfernt", confirmer_supprimer_fourniture: "Projektartikel {a} aus dem Projekt löschen?", fourniture_article_titre: "Artikel des Projektartikels {a} austauschen",
+    navigateur_nomenclature: "Stücklisten-Navigator", aucun_article_projet: "kein Artikel im Projekt", nm_fourniture: "Projektartikel", nm_sans_article: "Betriebsmittel ohne Artikel", nm_quantite: "Stückzahl", nm_designation: "Bezeichnung", nm_fabricant: "Hersteller", nm_fournisseur: "Lieferant", nm_position: "Position", nm_prix: "Preis", nm_montant: "Betrag", nm_emploi: "Verwendung", nm_type_article: "Artikel", nm_type_composant: "Bestandteil", nm_type_accessoire: "Zubehör", nm_genre_appareil: "Betriebsmittel", nm_genre_fourniture: "Projektartikel", nm_genre_calcule: "berechnet", nm_quantite_de: "Stückzahl von {a} ({r}):", nm_articles: "Artikel", fourniture_structure_aide: "Einbauort, dem der Projektartikel zugeordnet wird (+S01); leer: das gesamte Projekt", nm_ajouter_fourniture: "Projektartikel hinzufügen", nm_ajouter_fourniture_titre: "Dem Projekt einen oder mehrere Artikel ohne Betriebsmittel hinzufügen (Schrauben, Etiketten, Tragschiene oder Verdrahtungskanal als Meterware, Kleinmaterial): ein Artikel pro Zeile, mit Menge und Bemerkung", nm_abandonne: "ausgelaufen",
+    a_nomenclature_quantite: "Stückzahl…", a_nomenclature_article: "Artikel austauschen…", a_nomenclature_aller: "Gehe zu Betriebsmittel", a_fourniture_ajouter: "Projektartikel hinzufügen…", a_fourniture_proprietes: "Struktur und Bemerkung…", fourniture_proprietes_titre: "Projektartikel {a}", fournitures_ajoutees: "{n} Projektartikel zum Projekt hinzugefügt", a_fourniture_supprimer: "Projektartikel löschen…", r_nomenclature_calculee: "Berechnete Zeile: sie wird dort geändert, wo sie entsteht (Klemmenleiste, Montageaufbau, Kabel, Baugruppenartikel)", fourniture_ajoutee: "Projektartikel {a} dem Projekt hinzugefügt", fourniture_supprimee: "Projektartikel {a} aus dem Projekt entfernt", confirmer_supprimer_fourniture: "Projektartikel {a} aus dem Projekt löschen?", fourniture_article_titre: "Artikel des Projektartikels {a} austauschen",
     navigateur_connexions: "Verbindungs-Navigator", sans_structure: "(ohne Struktur)", navigateur_interruptions: "Unterbrechungspunkt-Navigator", aucune_connexion: "keine Verbindung", aucune_interruption: "kein Unterbrechungspunkt", col_de: "Quelle", col_vers: "Ziel", col_potentiel: "Potenzial", col_type_conducteur: "Leitertyp", col_section_alternative: "Alternativer Querschnitt", col_cable: "Kabel", col_definitions: "Definitionspunkte", col_cle: "Name", col_renvois: "Querverweise", col_nombre: "Anzahl", a_connexion_proprietes: "Verbindungseigenschaften…", a_connexion_graphique: "Gehe zu Grafik", a_interruption_graphique: "Gehe zu Grafik", a_interruption_renommer: "Umbenennen (alle mit diesem Namen)…", modifier_connexions: "Eigenschaften von {n} Verbindung(en)", connexions_modifiees: "{n} Definitionspunkt(e) geschrieben", sans_vis_a_vis: "ohne Gegenstück", interruptions_renommees: "{n} Unterbrechungspunkt(e) umbenannt", apercu_liaisons: "{n} Verbindung(en) zu nummerieren:\n{liste}", aucune_liaison_a_numeroter: "Keine Verbindung zu nummerieren", apercu_liaisons_pages: "Seiten: {s}\n",
     navigateur_bus: "Bus-Navigator", aucun_port_bus: "kein Busport", systeme_bus: "Bussystem",
     col_ordre_station: "Reihenfolge", col_carte: "Karte", col_port: "Port", sens_port: "Richtung", sens_entree: "Eingang", sens_sortie: "Ausgang",
@@ -1714,8 +1714,8 @@ const T = {
     aucun_repere: "no device tag to renumber ({c} kept)", reperes_numerotes: "{n} device tag(s) renumbered",
     navigateur_cables: "Cable navigator", navigateur_fiches: "Plug navigator", navigateur_potentiels: "Potential navigator",
     aucun_cable: "no cable", aucune_fiche: "no plug", aucun_potentiel: "no potential",
-    navigateur_nomenclature: "Bill of materials navigator", aucun_article_projet: "no part in the project", nm_fourniture: "Project part", nm_sans_article: "Devices without a part", nm_quantite: "Quantity", nm_designation: "Designation", nm_fabricant: "Manufacturer", nm_fournisseur: "Supplier", nm_position: "Item", nm_prix: "Price", nm_montant: "Amount", nm_emploi: "Use", nm_type_article: "part", nm_type_composant: "component", nm_type_accessoire: "accessory", nm_genre_appareil: "device", nm_genre_fourniture: "project part", nm_genre_calcule: "computed", nm_quantite_de: "Quantity of {a} ({r}):", nm_ajouter_fourniture: "Add project part", nm_ajouter_fourniture_titre: "Add a part without a device to the project (screws, labels, small material)", nm_abandonne: "discontinued",
-    a_nomenclature_quantite: "Quantity…", a_nomenclature_article: "Exchange part…", a_nomenclature_aller: "Go to device", a_fourniture_ajouter: "Add project part…", a_fourniture_supprimer: "Delete project part…", r_nomenclature_calculee: "Computed line: it is changed where it lives (terminal strip, panel layout, cable, assembly part)", fourniture_ajoutee: "Project part {a} added to the project", fourniture_supprimee: "Project part {a} removed from the project", confirmer_supprimer_fourniture: "Delete project part {a} from the project?", fourniture_article_titre: "Exchange the part of project part {a}",
+    navigateur_nomenclature: "Bill of materials navigator", aucun_article_projet: "no part in the project", nm_fourniture: "Project part", nm_sans_article: "Devices without a part", nm_quantite: "Quantity", nm_designation: "Designation", nm_fabricant: "Manufacturer", nm_fournisseur: "Supplier", nm_position: "Item", nm_prix: "Price", nm_montant: "Amount", nm_emploi: "Use", nm_type_article: "part", nm_type_composant: "component", nm_type_accessoire: "accessory", nm_genre_appareil: "device", nm_genre_fourniture: "project part", nm_genre_calcule: "computed", nm_quantite_de: "Quantity of {a} ({r}):", nm_articles: "Parts", fourniture_structure_aide: "Mounting location the project part is assigned to (+S01); empty: the whole project", nm_ajouter_fourniture: "Add project parts", nm_ajouter_fourniture_titre: "Add one or more parts without a device to the project (screws, labels, rail or wire duct by the metre, small material): one part per line, with its quantity and a remark", nm_abandonne: "discontinued",
+    a_nomenclature_quantite: "Quantity…", a_nomenclature_article: "Exchange part…", a_nomenclature_aller: "Go to device", a_fourniture_ajouter: "Add project parts…", a_fourniture_proprietes: "Structure and remark…", fourniture_proprietes_titre: "Project part {a}", fournitures_ajoutees: "{n} project parts added to the project", a_fourniture_supprimer: "Delete project part…", r_nomenclature_calculee: "Computed line: it is changed where it lives (terminal strip, panel layout, cable, assembly part)", fourniture_ajoutee: "Project part {a} added to the project", fourniture_supprimee: "Project part {a} removed from the project", confirmer_supprimer_fourniture: "Delete project part {a} from the project?", fourniture_article_titre: "Exchange the part of project part {a}",
     navigateur_connexions: "Connection navigator", sans_structure: "(no structure)", navigateur_interruptions: "Interruption point navigator", aucune_connexion: "no connection", aucune_interruption: "no interruption point", col_de: "Source", col_vers: "Target", col_potentiel: "Potential", col_type_conducteur: "Wire type", col_section_alternative: "Alternative cross-section", col_cable: "Cable", col_definitions: "Definition points", col_cle: "Name", col_renvois: "Cross-references", col_nombre: "Count", a_connexion_proprietes: "Connection properties…", a_connexion_graphique: "Go to graphic", a_interruption_graphique: "Go to graphic", a_interruption_renommer: "Rename (all with this name)…", modifier_connexions: "Properties of {n} connection(s)", connexions_modifiees: "{n} definition point(s) written", sans_vis_a_vis: "no counterpart", interruptions_renommees: "{n} interruption point(s) renamed", apercu_liaisons: "{n} connection(s) to number:\n{liste}", aucune_liaison_a_numeroter: "No connection to number", apercu_liaisons_pages: "Pages: {s}\n",
     navigateur_bus: "Bus navigator", aucun_port_bus: "no bus port", systeme_bus: "Bus system",
     col_ordre_station: "Order", col_carte: "Card", col_port: "Port", sens_port: "Direction", sens_entree: "input", sens_sortie: "output",
@@ -2840,6 +2840,8 @@ const ACTIONS = {
   nomenclature_article: ctx("a_nomenclature_article", { ecriture: true, actif: (o) => articleNomenclatureEchangeable(o),
                                                         raison: "r_nomenclature_calculee", faire: (o) => echangerArticleNomenclature(o) }),
   nomenclature_aller: ctx("a_nomenclature_aller", { visible: (o) => !!o?.ap, faire: (o) => allerAppareilNomenclature(o.ap) }),
+  fourniture_proprietes: ctx("a_fourniture_proprietes", { ecriture: true, visible: (o) => o?.ligne?.genre === "fourniture",
+                                                           faire: (o) => modifierFourniture(o.ligne) }),
   fourniture_ajouter: ctx("a_fourniture_ajouter", { ecriture: true, faire: () => ajouterFourniture() }),
   fourniture_supprimer: ctx("a_fourniture_supprimer", { ecriture: true, danger: true, visible: (o) => o?.ligne?.genre === "fourniture",
                                                         faire: (o) => supprimerFourniture(o.ligne) }),
@@ -3132,8 +3134,8 @@ const MENUS_CONTEXTUELS = {
                     "numeroter_liaisons", "|", "barre_phase", "barre_phase_proprietes", "|", "barre_phase_retirer"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   // Ligne du navigateur de nomenclature : un emploi d'un article (appareil, fourniture, ligne calculée)
-  ligne_nomenclature: () => ["nomenclature_quantite", "nomenclature_article", "|", "nomenclature_aller", "fourniture_ajouter", "|",
-                             "fourniture_supprimer"],
+  ligne_nomenclature: () => ["nomenclature_quantite", "nomenclature_article", "fourniture_proprietes", "|", "nomenclature_aller",
+                             "fourniture_ajouter", "|", "fourniture_supprimer"],
   borne: () => ["borne_principale", "borne_reserve", "borne_ouverte", "borne_pont", "|", "borne_monter", "borne_descendre", "|",
                 "borne_permuter", "borne_accessoire", "borne_type_potentiel", "|", "renumeroter_bornier", "trier_bornes", "decaler_bornes",
                 "proprietes_bornes", "|", "supprimer_borne"],
@@ -3532,6 +3534,7 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
   const entrees = {};
   const valeurs = () => Object.fromEntries(champs.map((c) => [c.nom, c.type === "case" ? entrees[c.nom].checked
     : c.type === "ordre" ? [...entrees[c.nom].querySelectorAll("input:checked")].map((x) => x.value)
+    : c.type === "articles" ? lignesArticles(entrees[c.nom])
       : c.codes ? codeDeLibelle(c.codes, entrees[c.nom].value.trim()) : entrees[c.nom].value.trim()]));
   const remplir = (c) => {
     const s = entrees[c.nom], garde = s.value;
@@ -3545,12 +3548,15 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     if (liste.some((o) => String(o.valeur) === garde)) s.value = garde;
   };
   for (const c of champs) {
-    const l = document.createElement(c.type === "ordre" ? "div" : "label");
+    const l = document.createElement(c.type === "ordre" || c.type === "articles" ? "div" : "label");
     const span = document.createElement("span");
     span.textContent = (c.libelle || c.nom).replace(/\s*:\s*$/, "");
     let e;
     if (c.type === "ordre") {
       e = champOrdre(c);
+      l.className = "ordre-champ";
+    } else if (c.type === "articles") {
+      e = champArticles(c);
       l.className = "ordre-champ";
     } else if (c.type === "liste") {
       e = document.createElement("select");
@@ -3583,7 +3589,7 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     e.name = c.nom;
     entrees[c.nom] = e;
     // Bouton propre au champ (`bouton: { libelle, faire }`) : `faire()` rend la valeur à mettre dans le champ (ou null).
-    const bc = c.bouton && c.type !== "case" && c.type !== "ordre" && c.type !== "liste" ? document.createElement("button") : null;
+    const bc = c.bouton && !["case", "ordre", "liste", "articles"].includes(c.type) ? document.createElement("button") : null;
     if (bc) {
       bc.type = "button";
       bc.textContent = c.bouton.libelle;
@@ -3601,7 +3607,7 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
   }
   for (const c of champs) {
     const e = entrees[c.nom];
-    if (c.type === "ordre") continue;
+    if (c.type === "ordre" || c.type === "articles") continue;
     if (c.type === "liste") { remplir(c); if (c.valeur != null) e.value = String(c.valeur); }
     else if (c.type === "case") e.checked = !!c.valeur;
     else e.value = c.codes ? libelleDeCode(c.codes, c.valeur ?? "") : c.valeur ?? "";
@@ -3613,6 +3619,15 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     for (const c of champs) {
       const x = v[c.nom], e = entrees[c.nom];
       let faute = null;
+      if (c.type === "articles") {  // lignes d'articles : une au moins si requis, quantité de chaque ligne en nombre
+        const fautive = [...e.querySelectorAll(".articles-ligne")].find((l) => l.querySelector(".article").value.trim()
+          && !/^\d+([.,]\d+)?$/.test(l.querySelector(".quantite").value.trim()));
+        const cible = fautive ? fautive.querySelector(".quantite") : c.requis && !x.length ? e.querySelector(".article") : null;
+        if (!cible) continue;
+        cible.setAttribute("aria-invalid", "true");
+        cible.focus();
+        return fautive ? t("nombre_attendu", { c: t("nm_quantite") }) : t("champ_requis", { c: (c.libelle || c.nom).replace(/\s*:\s*$/, "") });
+      }
       if (c.requis && c.type !== "case" && !x) faute = t("champ_requis", { c: (c.libelle || c.nom).replace(/\s*:\s*$/, "") });
       else if (x && c.type === "nombre" && !/^-?\d+([.,]\d+)?$/.test(x)) faute = t("nombre_attendu", { c: (c.libelle || c.nom).replace(/\s*:\s*$/, "") });
       else if (x && c.motif && !c.motif.test(x)) faute = t("valeur_invalide", { c: (c.libelle || c.nom).replace(/\s*:\s*$/, ""), v: x });
@@ -3669,11 +3684,58 @@ function saisir({ titre = "", texte = "", champs = [], ok = t("ok"), annuler = t
     // l'ouverture de celle-ci (volet masqué, saisies enchaînées) : la fenêtre est alors ouverte, il ne la ferme pas.
     d.onclose = () => { if (!d.open) terminer(null); };
     d.showModal();
-    const premier = champs.length ? entrees[champs[0].nom] : $("#saisie-ok");
+    let premier = champs.length ? entrees[champs[0].nom] : $("#saisie-ok");
+    if (champs[0]?.type === "articles") premier = premier.querySelector("input") || premier;
     premier.focus();
     premier.select?.();
   });
 }
+
+/** Lignes d'articles d'une saisie (`type: "articles"`) : sur chaque ligne un article (liste avec recherche dans la
+ *  bibliothèque du profil, comme un champ `articles: true`), sa quantité et une remarque ; une ligne vide suit toujours
+ *  la dernière remplie, pour en saisir autant qu'on veut. La valeur : `lignesArticles`. */
+function champArticles(c) {
+  const g = document.createElement("div");
+  g.className = "articles-lignes";
+  g.setAttribute("role", "group");
+  g.setAttribute("aria-label", c.libelle || c.nom);
+  let n = 0;
+  const ajouter = () => {
+    const ligne = document.createElement("div");
+    ligne.className = "articles-ligne";
+    const champ = (classe, libelle, valeur = "") => {
+      const e = document.createElement("input");
+      e.type = "text";
+      e.className = classe;
+      e.placeholder = libelle;
+      e.setAttribute("aria-label", libelle);
+      e.value = valeur;
+      e.autocomplete = "off";
+      e.addEventListener("input", () => e.removeAttribute("aria-invalid"));
+      return e;
+    };
+    const article = champ("article", t("article"));
+    const dl = document.createElement("datalist");
+    dl.id = `saisie-liste-${c.nom}-${++n}`;
+    const garnir = (liste) => dl.replaceChildren(...liste.map((v) => Object.assign(document.createElement("option"),
+      { value: v.valeur, textContent: v.libelle })));
+    article.setAttribute("list", dl.id);
+    article.addEventListener("input", () => {
+      rechercherArticles(article.value.trim(), garnir);
+      if (article.value.trim() && ligne === g.lastElementChild) ajouter();  // toujours une ligne vide en dernier
+    });
+    const quantite = champ("quantite", t("nm_quantite"), "1");
+    quantite.inputMode = "decimal";
+    ligne.append(article, dl, quantite, champ("remarque", t("col_remarque")));
+    g.append(ligne);
+  };
+  ajouter();
+  return g;
+}
+/** Valeur d'un champ `articles` : `[{ article, quantite, remarque }]`, les lignes sans article laissées de côté. */
+const lignesArticles = (g) => [...g.querySelectorAll(".articles-ligne")].map((l) => ({
+  article: l.querySelector(".article").value.trim(), quantite: l.querySelector(".quantite").value.trim(),
+  remarque: l.querySelector(".remarque").value.trim() })).filter((x) => x.article);
 
 /** Liste ordonnée à cocher d'une saisie (`type: "ordre"`, `options` : { valeur, libelle, coche }) : chaque ligne a sa
  *  case et ses boutons ↑ ↓ ; Alt+↑ / Alt+↓ sur une case la déplace aussi. La valeur : les cochées, dans l'ordre. */
@@ -5862,11 +5924,15 @@ async function modifierPotentiel(p) {
 // Vue arbre, par article (celle d'EPLAN) : chaque article, sa quantité totale, puis ses emplois — appareils, ponts,
 // objets d'implantation, barres de phase et fournitures (articles du projet sans appareil, les « Projektartikel ») ;
 // en dernier, les appareils sans article. Vue liste, par appareil : une ligne par emploi, repère vide pour une
-// fourniture. Clic : aller à l'appareil ; double-clic ou « Quantité… » : la quantité ; « Échanger l'article… » ;
-// « Ajouter une fourniture… », « Supprimer la fourniture… ». Les lignes sont celles de la nomenclature calculée.
+// fourniture (sa structure de rattachement et sa remarque à la place). Clic : aller à l'appareil ; double-clic ou
+// « Quantité… » : la quantité ; « Échanger l'article… » ; « Structure et remarque… » d'une fourniture ; « Ajouter des
+// fournitures… » (plusieurs articles d'un coup, une seule entrée d'annulation), « Supprimer la fourniture… ». Les
+// lignes sont celles de la nomenclature calculée.
 
 const quantiteNomenclature = (q, unite) => `${nombreSaisi(q)}${unite ? ` ${unite}` : ""}`;
 const ligneNomenclatureModifiable = (l) => !!l && (l.genre === "appareil" || l.genre === "fourniture");
+/** Ce qui tient lieu de repère à une ligne : le repère de l'appareil, ou « Fourniture » précédé de sa structure. */
+const quoiNomenclature = (l) => l.repere || [l.fourniture ? l.structure : "", t("nm_fourniture")].filter(Boolean).join(" ");
 const appareilNomenclature = (l) => (l?.appareil ? (etat.schema?.appareils || []).find((a) => a.id === l.appareil) || null : null);
 /** Article échangeable depuis la ligne : une fourniture, ou l'article d'un appareil (pas un composant ni un accessoire). */
 const articleNomenclatureEchangeable = (o) => !!o?.ligne && (o.ligne.genre === "fourniture"
@@ -5875,7 +5941,7 @@ const articleNomenclatureEchangeable = (o) => !!o?.ligne && (o.ligne.genre === "
 function contexteNomenclature(l) {
   const ap = appareilNomenclature(l);
   return { type: "ligne_nomenclature", objet: { type: "ligne_nomenclature", ligne: l, ap, page: pageCourante(),
-           entete: { titre: l.repere || t("nm_fourniture"), mono: !!l.repere,
+           entete: { titre: quoiNomenclature(l), mono: !!l.repere,
                      sous: [l.article, quantiteNomenclature(l.quantite, l.unite)].filter(Boolean).join(" · ") } } };
 }
 
@@ -5930,7 +5996,7 @@ function arbreNomenclature(d) {
     const f = filtre.value.trim().toLowerCase();
     const contient = (...valeurs) => valeurs.some((v) => String(v ?? "").toLowerCase().includes(f));
     const articles = d.articles.filter((a) => !f || contient(a.article, a.designation, a.fabricant_nom,
-                                                             ...a.emplois.map((c) => lignes.get(c)?.repere)));
+      ...a.emplois.flatMap((c) => { const l = lignes.get(c); return l ? [l.repere, l.structure, l.remarque] : []; })));
     const sans = d.sans_article.filter((x) => !f || contient(x.repere));
     ul.replaceChildren();
     if (!articles.length && !sans.length) {
@@ -5944,9 +6010,8 @@ function arbreNomenclature(d) {
       const emplois = a.emplois.map((c) => lignes.get(c)).filter(Boolean).map((l) => {
         const li = document.createElement("li");
         li.className = "cx";
-        const quoi = l.repere || t("nm_fourniture");
-        li.textContent = `${quoi}  × ${quantiteNomenclature(l.quantite, l.unite)}${l.type === "article" ? "" : `  (${t(`nm_type_${l.type}`)})`}`;
-        li.title = [l.libelle, t(`nm_genre_${l.genre}`)].filter(Boolean).join(" · ");
+        li.textContent = `${quoiNomenclature(l)}  × ${quantiteNomenclature(l.quantite, l.unite)}${l.type === "article" ? "" : `  (${t(`nm_type_${l.type}`)})`}${l.remarque ? `  — ${l.remarque}` : ""}`;
+        li.title = [l.libelle, t(`nm_genre_${l.genre}`), l.remarque].filter(Boolean).join(" · ");
         li.onclick = () => { const ap = appareilNomenclature(l); if (ap) allerAppareilNomenclature(ap); };
         if (etat.ecriture && ligneNomenclatureModifiable(l)) li.ondblclick = () => saisirQuantiteNomenclature(l);
         li._contexte = () => contexteNomenclature(l);
@@ -5978,7 +6043,8 @@ function listeNomenclature(d) {
   const repere = (l, td) => {
     const s = document.createElement("span");
     s.className = l.repere ? "repere" : "vide";
-    s.textContent = l.repere || t("nm_fourniture");
+    s.textContent = quoiNomenclature(l);
+    if (l.remarque) s.title = l.remarque;
     if (l.appareil) s.onclick = () => { const ap = appareilNomenclature(l); if (ap) allerAppareilNomenclature(ap); };
     td.append(s);
   };
@@ -6000,6 +6066,7 @@ function listeNomenclature(d) {
       colonne("fournisseur", t("nm_fournisseur"), (l) => l.fournisseur, { defaut: false }),
       colonne("prix", t("nm_prix"), (l) => l.prix, { defaut: false }),
       colonne("montant", t("nm_montant"), (l) => l.montant, { defaut: false }),
+      colonne("remarque", t("col_remarque"), (l) => l.remarque, { defaut: false }),
     ],
   });
   hote.querySelector(".barre-liste")?.append(boutonAjouterFourniture());
@@ -6015,7 +6082,7 @@ function allerAppareilNomenclature(ap) {
 async function saisirQuantiteNomenclature(l) {
   if (!ligneNomenclatureModifiable(l)) return;
   const v = await saisir({ titre: t("a_nomenclature_quantite"), champs: [
-    { nom: "quantite", libelle: t("nm_quantite_de", { a: l.article, r: l.repere || t("nm_fourniture") }), type: "nombre",
+    { nom: "quantite", libelle: t("nm_quantite_de", { a: l.article, r: quoiNomenclature(l) }), type: "nombre",
       valeur: nombreSaisi(l.quantite), requis: true }] });
   if (v === null || nombre(v.quantite) === l.quantite) return;
   const chemin = l.genre === "fourniture" ? `/fournitures/${l.id}` : `/articles_fonction/${l.id}`;
@@ -6031,22 +6098,54 @@ async function echangerArticleNomenclature(o) {
   if (await ecrire(`/fournitures/${l.id}`, "PATCH", { article: v.article })) await afficherNomenclature();
 }
 
-/** « Projektartikel hinzufügen » d'EPLAN : un article du profil et sa quantité, sans appareil. */
+/** Structures du projet où rattacher une fourniture (sans le type de document `&`, réservé aux pages). */
+const structuresFourniture = () => [...new Set(structuresConnues().map((x) => x.replace(/&[^=+&#]*/g, "")).filter(Boolean))];
+const champStructureFourniture = (valeur = "") => ({ nom: "structure", libelle: t("structure"), valeur, motif: RE_STRUCTURE,
+  suggestions: structuresFourniture(), aide: t("fourniture_structure_aide") });
+/** Fourniture nommée dans un message : son article, suivi de sa structure s'il y en a une. */
+const nomFourniture = (l) => [l.article, l.structure].filter(Boolean).join(" ");
+
+/** « Projektartikel hinzufügen » d'EPLAN : un ou plusieurs articles du profil sans appareil, chacun avec sa quantité
+ *  et sa remarque, rattachés ou non à une structure. Un seul appel (tout ou rien), une seule entrée d'annulation ; un
+ *  refus du serveur reste dans la fenêtre, la saisie gardée. */
 async function ajouterFourniture() {
+  if (!etat.ecriture) { message(() => t("lecture_refusee"), true); return; }
+  let ajoutees = null;
   const v = await saisir({ titre: t("a_fourniture_ajouter"), texte: t("nm_ajouter_fourniture_titre"), champs: [
-    { nom: "article", libelle: t("article"), requis: true, articles: true, valeur: "" },
-    { nom: "quantite", libelle: t("bp_quantite"), type: "nombre", valeur: "1", requis: true }] });
-  if (v === null || !v.article) return;
-  const r = await ecrire(`/projets/${etat.projet}/fournitures`, "POST", { article: v.article, quantite: v.quantite });
-  if (!r) return;
-  message(() => t("fourniture_ajoutee", { a: r[0].article }));
+    { nom: "articles", libelle: t("nm_articles"), type: "articles", requis: true },
+    champStructureFourniture()],
+  envoyer: async (x) => {
+    try {
+      ajoutees = await api(`/projets/${etat.projet}/fournitures`, { method: "POST",
+        body: { articles: x.articles.map((a) => ({ article: a.article, quantite: a.quantite, remarque: a.remarque })),
+                structure: x.structure } });
+      return null;
+    } catch (e) { const refus = texteRefus(e); return typeof refus === "function" ? refus() : refus; }
+  } });
+  if (v === null || !ajoutees) return;
+  try { await recharger(); } catch (e) { message(e.message, true); actualiser(); }
+  message(() => (ajoutees.length === 1 ? t("fourniture_ajoutee", { a: nomFourniture(ajoutees[0]) })
+    : t("fournitures_ajoutees", { n: ajoutees.length })));
   ouvrirNavigateur("#nav-nomenclature");
   await afficherNomenclature();
 }
 
+/** Structure de rattachement et remarque d'une fourniture (vides : projet entier, pas de remarque). */
+async function modifierFourniture(l) {
+  if (l?.genre !== "fourniture") return;
+  const v = await saisir({ titre: t("fourniture_proprietes_titre", { a: l.article }), champs: [
+    champStructureFourniture(l.structure || ""),
+    { nom: "remarque", libelle: t("col_remarque"), valeur: l.remarque || "" }] });
+  if (v === null) return;
+  const corps = {};
+  if (v.structure !== (l.structure || "")) corps.structure = v.structure;
+  if (v.remarque !== (l.remarque || "")) corps.remarque = v.remarque;
+  if (Object.keys(corps).length && await ecrire(`/fournitures/${l.id}`, "PATCH", corps)) await afficherNomenclature();
+}
+
 async function supprimerFourniture(l) {
-  if (!await confirmer(t("confirmer_supprimer_fourniture", { a: l.article }), t("supprimer"))) return;
-  if (await ecrire(`/fournitures/${l.id}`, "DELETE")) { message(() => t("fourniture_supprimee", { a: l.article })); await afficherNomenclature(); }
+  if (!await confirmer(t("confirmer_supprimer_fourniture", { a: nomFourniture(l) }), t("supprimer"))) return;
+  if (await ecrire(`/fournitures/${l.id}`, "DELETE")) { message(() => t("fourniture_supprimee", { a: nomFourniture(l) })); await afficherNomenclature(); }
 }
 
 // --- navigateur des connexions (« Verbindungen » d'EPLAN) : liste, aller au graphique, propriétés ----------------
