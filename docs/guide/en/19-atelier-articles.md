@@ -186,7 +186,7 @@ category, connection points, functions and drilling; everything remains editable
 | Rail terminal block | width, height, depth, number of points at the top and at the bottom, colours; points 1 at the top, 2 at the bottom, then the additional conductors (auxiliary function, like EPLAN) |
 | DIN modular device | number of 17.5 or 18 mm modules, height 85 or 90, depth, type (circuit breaker, RCD, switch disconnector, contactor, auxiliary block), terminals at the top and at the bottom; one pole per module |
 | Screwed housing | dimensions, fixing holes (Ø, edge distance), terminals; drilling template for the four holes |
-| DIN rail power supply | dimensions, output voltage and current; terminals L, N, PE at the top, + and − at the bottom |
+| DIN rail power supply | dimensions, output voltage and current; terminals L, N, PE at the top, + and − at the bottom (the profile's AC/DC power supply function if it has one, otherwise + and − only) |
 | Ø 22 push button or pilot light | push button, pilot light or emergency stop, bezel, contact blocks (13-14, 23-24…); Ø 22.3 cut-out in the door |
 | Cable gland | M12 to M63, thread length; through cut-out |
 | DIN rail | length, profile 35 × 7.5, 35 × 15 or 15 × 5.5; repeated tapped fixing holes |
@@ -231,6 +231,13 @@ Data Portal), CADENAS package (the `.zip` that contains the EDZ), BMEcat or EPLA
 - A **new part** opens with the first part of the file: description, dimensions, attributes, connection points and
   functions if there are any, new manufacturer included. The banner says so:
   "New part from WAGO.….edz: wago:…".
+- **Functions of an EDZ**, as in EPLAN: the device connection points go, by their description (`L`, `N`, `PE`, `DC+`,
+  `DC-`), to the main function; a DIN rail power supply becomes an **AC/DC power supply** function (input L, N, PE,
+  output + and −). The other points (`DI+`, `DO-`…) go on a **black box** of the device. A point is named as in EPLAN,
+  terminal strip included: `X1:1`, `X2:1`. A function the profile does not know is left out, the banner says so; the
+  others stay.
+- The **positions of the connection points** (Connections tab) come from the 3D macro of the EDZ when it gives them;
+  otherwise you place them by hand.
 - The other parts of the file are shown **at the top of the list**, under "Parts in …"; a click opens one.
 - The **3D model is not taken over** from the manufacturer file. You add it afterwards in **Shape › 3D model**. For a
   CADENAS package, the section names the STEP file of the package: extract it from the zip, then "Choose a 3D file…".

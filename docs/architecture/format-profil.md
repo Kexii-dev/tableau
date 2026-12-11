@@ -165,7 +165,8 @@ Chaque fichier de `bibliotheque/` (sous-dossiers compris) est un dictionnaire do
 | `ORDER_UNIT`, `P_ARTICLE_QUANTITYUNIT` | attribut `unite_commande` |
 | Prix (`net_list` préféré) et `QUANTITY_MIN` du fournisseur du catalogue ; `P_ARTICLE_SUPPLIER` + `P_ARTICLE_ORDERNR` | `offres` |
 | `P_ARTICLE_WIDTH`/`HEIGHT`/`DEPTH`, `P_ARTICLE_SPACING_*` (unité `length-unit`) | `dimensions`, `degagements` |
-| `functiontemplate` de la première variante (définition `catégorie/groupe/id`, `connectionDesignation`) | `fonctions` si toutes ses définitions sont dans la table ; points dans l'ordre des points logiques |
+| `functiontemplate` de la première variante (définition `catégorie/groupe/id`, `connectionDesignation`, `terminalNr`, `connectiondescription`) | `fonctions` : définition de la table, sinon du type que le noyau associe à la catégorie EPLAN (100 borne, 700 alimentation : la définition du profil de ce type qui reçoit le plus de points) ; points dans l'ordre des points logiques, désignés `X1:1` avec le bornier ; points de connexion d'appareil (1302) rattachés par leur description (`L`, `N`, `PE`, `DC+`, `DC-` → point logique de même nom ou rôle) à la fonction sans désignations propres, les autres sur une boîte noire de l'appareil ; fonction sans correspondance laissée de côté et signalée, les autres gardées |
+| Macro 3D (`P_ARTICLE_MACRO`, `.ema`) : modèle de points de connexion (`P35550` désignation, `P35563` bornier, `P35551`…`P35553` x, y, z depuis le coin bas gauche de la face de montage) | `dimensions.raccordements` (z ramené en retrait de la face avant) ; positions hors de l'article : non reprises |
 
 Table de correspondance (`--categories`, YAML) : `etim`, `eclass`, `eplan` (classe ou groupe de produits `1/3/5`, ou plus court → catégorie), `fabricants` (nom ou code du catalogue → code du profil), `attributs` (`EF000008: dimensions.largeur`, `EF000005: In`), `fonctions` (`104/1/1: borne`).
 

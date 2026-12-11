@@ -193,7 +193,7 @@ Befestigung, Kategorie, Anschlusspunkte, Funktionen und Bohrbild; alles bleibt i
 | Reihenklemme | Breite, Höhe, Tiefe, Anzahl Punkte oben und unten, Farben; Punkte 1 oben, 2 unten, dann die zusätzlichen Leiter (Hilfsfunktion, wie in EPLAN) |
 | Reiheneinbaugerät DIN | Anzahl Teilungseinheiten zu 17,5 oder 18 mm, Höhe 85 oder 90, Tiefe, Typ (Leitungsschutzschalter, FI-Schutzschalter, Lastschalter, Schütz, Hilfsblock), Klemmen oben und unten; ein Pol je Teilungseinheit |
 | Geschraubtes Gehäuse | Abmessungen, Befestigungslöcher (Ø, Randabstand), Klemmen; Bohrbild der vier Löcher |
-| Hutschienen-Netzteil | Abmessungen, Ausgangsspannung und -strom; Klemmen L, N, PE oben, + und − unten |
+| Hutschienen-Netzteil | Abmessungen, Ausgangsspannung und -strom; Klemmen L, N, PE oben, + und − unten (die AC/DC-Stromversorgung des Profils, falls vorhanden, sonst nur + und −) |
 | Taster oder Leuchtmelder Ø 22 | Drucktaster, Leuchtmelder oder Not-Halt, Frontring, Kontaktblöcke (13-14, 23-24…); Ausbruch Ø 22,3 in der Tür |
 | Kabelverschraubung | M12 bis M63, Gewindelänge; Durchbruch |
 | Tragschiene | Länge, Profil 35 × 7,5, 35 × 15 oder 15 × 5,5; wiederholte Befestigungsgewinde |
@@ -240,6 +240,13 @@ Anschlusspunkte und das Bohrbild (rot, in der Montageebene) ein oder aus.
 - Ein **neuer Artikel** öffnet sich mit dem ersten Artikel der Datei: Bezeichnung, Abmessungen, Eigenschaften,
   Anschlusspunkte und Funktionen, falls vorhanden, ein neuer Hersteller inbegriffen. Das Band sagt es:
   «Neuer Artikel aus WAGO.….edz: wago:…».
+- **Funktionen einer EDZ**, wie in EPLAN: Die Geräteanschlusspunkte gehen nach ihrer Beschreibung (`L`, `N`, `PE`,
+  `DC+`, `DC-`) an die Hauptfunktion; ein Hutschienen-Netzteil wird eine Funktion **AC/DC-Stromversorgung** (Eingang
+  L, N, PE, Ausgang + und −). Die übrigen Anschlüsse (`DI+`, `DO-`…) kommen auf eine **Black Box** des Geräts. Ein
+  Anschluss heisst wie in EPLAN, mit Gerätestecker: `X1:1`, `X2:1`. Eine Funktion, die das Profil nicht kennt, wird
+  ausgelassen, das Band sagt es; die übrigen bleiben.
+- Die **Lage der Anschlusspunkte** (Register Anschlüsse) kommt aus dem 3D-Makro der EDZ, wenn es sie enthält; sonst
+  setzen Sie sie von Hand.
 - Die übrigen Artikel der Datei erscheinen **oben in der Liste**, unter «Artikel aus …»; ein Klick öffnet einen davon.
 - Das **3D-Modell wird nicht** aus der Herstellerdatei **übernommen**. Fügen Sie es danach unter **Form › 3D-Modell**
   hinzu. Bei einem CADENAS-Paket nennt der Abschnitt die STEP-Datei des Pakets: Entpacken Sie sie aus dem Zip, dann

@@ -190,7 +190,7 @@ fiche.
 | Borne sur rail | largeur, hauteur, profondeur, nombre de points en haut et en bas, couleurs ; points 1 en haut, 2 en bas, puis les conducteurs supplémentaires (fonction auxiliaire, comme EPLAN) |
 | Appareil modulaire DIN | nombre de modules de 17,5 ou 18 mm, hauteur 85 ou 90, profondeur, type (disjoncteur, différentiel, interrupteur, contacteur, bloc auxiliaire), bornes en haut et en bas ; un pôle par module |
 | Boîtier vissé | dimensions, trous de fixation (Ø, entraxe au bord), bornier ; gabarit de perçage des quatre trous |
-| Alimentation sur rail | dimensions, tension et courant de sortie ; bornes L, N, PE en haut, + et − en bas |
+| Alimentation sur rail | dimensions, tension et courant de sortie ; bornes L, N, PE en haut, + et − en bas (fonction alimentation AC/DC du profil s'il en a une, sinon + et − seuls) |
 | Bouton ou voyant Ø 22 | poussoir, voyant ou arrêt d'urgence, collerette, blocs de contacts (13-14, 23-24…) ; découpe Ø 22,3 de la porte |
 | Presse-étoupe | M12 à M63, longueur filetée ; découpe de passage |
 | Rail DIN | longueur, profil 35 × 7,5, 35 × 15 ou 15 × 5,5 ; taraudages de fixation répétés |
@@ -236,6 +236,13 @@ d'EPLAN.
 - Un **nouvel article** s'ouvre avec le premier article du fichier : désignation, dimensions, attributs, points de
   raccordement et fonctions s'il y en a, fabricant nouveau compris. Le bandeau le dit :
   « Nouvel article depuis WAGO.….edz : wago:… ».
+- **Fonctions d'un EDZ**, comme EPLAN : les points de connexion d'appareil vont, d'après leur description (`L`, `N`,
+  `PE`, `DC+`, `DC-`), à la fonction principale ; une alimentation sur rail devient une fonction **alimentation AC/DC**
+  (entrée L, N, PE, sortie + et −). Les autres points (`DI+`, `DO-`…) vont sur une **boîte noire** de l'appareil. Un
+  point se nomme comme dans EPLAN, bornier compris : `X1:1`, `X2:1`. Une fonction que le profil ne connaît pas est
+  laissée de côté, le bandeau le dit ; les autres restent.
+- Les **positions des points de raccordement** (onglet Raccordement) viennent de la macro 3D de l'EDZ quand elle les
+  donne ; sinon elles restent à poser à la main.
 - Les autres articles du fichier s'affichent **en tête de la liste**, sous « Articles de … » ; un clic en ouvre un.
 - Le **modèle 3D n'est pas repris** du fichier du fabricant. On l'ajoute ensuite dans **Forme › Modèle 3D**. Pour un
   paquet CADENAS, la section nomme le fichier STEP du paquet : on le sort du zip, puis « Choisir un fichier 3D… ».
