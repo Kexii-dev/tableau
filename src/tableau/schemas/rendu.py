@@ -990,8 +990,12 @@ def _nom_barre_phase(barre: str, traits: list[Any]) -> str:
 def _connexions_segment(sc: SchemaCalcule, page_id: Any, k: int) -> str:
     """Attribut `data-connexions` (éditeur) : les connexions qui passent par le segment, `[[de, vers], …]` dans leur
     sens (échanger source et cible depuis le menu contextuel)."""
-    cs = [[c.a.designation, c.b.designation] for c in sc.connexions_segment.get((page_id, k), [])]
-    return f' data-connexions="{escape(json.dumps(cs, ensure_ascii=False))}"' if cs else ""
+    connexions = sc.connexions_segment.get((page_id, k), [])
+    cs = [[c.a.designation, c.b.designation] for c in connexions]
+    # Garder un fil (E-08-048) : connexions entre deux bornes d'un même bornier, `[[de, vers, gardé], …]`.
+    ponts = [[c.a.designation, c.b.designation, c.garder_fil] for c in connexions if c.d_office or c.garder_fil]
+    return (f' data-connexions="{escape(json.dumps(cs, ensure_ascii=False))}"' if cs else "") \
+        + (f' data-ponts-bornier="{escape(json.dumps(ponts, ensure_ascii=False))}"' if ponts else "")
 
 
 def _ligne_liaison(li, potentiels, editeur: bool, barre: str | None = None, connexions: str = "") -> str:

@@ -781,7 +781,7 @@ const T = {
     a_nb_conducteurs: "Nombre de conducteurs…", a_taille_boite: "Taille de la boîte…", a_point_boite: "Nouveau point de connexion…",
     a_symbole_boite: "Symbole dans la boîte…", a_representation_noeud: "Représentation du nœud…", a_ordre_noeud: "Ordre de câblage suivant",
     a_cle_interruption: "Renommer l'interruption…", a_modifier_texte: "Modifier le texte…", a_style_trait: "Trait…", a_ouvrir_lien: "Ouvrir le lien",
-    a_modifier_point: "Renommer le point…", a_echanger_source_cible: "Échanger source et cible", r_plusieurs_connexions: "Plusieurs connexions passent ici : choisir un tronçon propre", a_connexion_externe: "Connexion externe", a_source_etoile: "Source d'étoile", a_tous_renvois: "Afficher tous les renvois", a_ouvrir_cable: "Ouvrir le câble",
+    a_modifier_point: "Renommer le point…", a_echanger_source_cible: "Échanger source et cible", a_garder_fil: "Garder un fil (pas de pont)", r_plusieurs_connexions: "Plusieurs connexions passent ici : choisir un tronçon propre", a_connexion_externe: "Connexion externe", a_source_etoile: "Source d'étoile", a_tous_renvois: "Afficher tous les renvois", a_ouvrir_cable: "Ouvrir le câble",
     a_affecter_cable: "Affecter les conducteurs…", a_changer_article_cable: "Changer l'article du câble…", a_reglages_cable: "Réglages du câble…", a_generer_cables: "Générer les câbles…", a_supprimer_cables_auto: "Supprimer les câbles automatiques…", generer_cables_titre: "Générer les câbles", generer_pages: "Pages (vide : tout le projet) :", generer_pages_aide: "Noms séparés par des virgules ; seules les connexions qui changent de lieu de montage (+S01 → +FELD) sont câblées", generer_article: "Article (vide : choisi) :", generer_completer: "Seulement compléter les câbles existants", cables_generes: "{c} câble(s) créé(s), {k} complété(s), {l} connexion(s) laissée(s)", cables_laisses: "Laissées : {l}", supprimer_cables_auto_texte: "Supprimer les {n} câble(s) générés automatiquement ({l}) ? Les câbles manuels restent.", aucun_cable_auto: "Aucun câble généré automatiquement", cables_auto_supprimes: "{n} câble(s) automatique(s) supprimé(s)", section_alternative: "Section alternative (14 AWG) :", section_alternative_info: "alt. {s}", cable_automatique: "Généré automatiquement", cable_automatique_info: "automatique",
     a_voir_implantation: "Voir dans l'implantation", a_voir_schema: "Voir dans le schéma", a_accessoires_proposes: "Accessoires proposés…",
     a_dimensions_objet: "Dimensions…", a_article_objet: "Changer l'article…", a_accessoire_rail: "Accessoire de rail…", a_potentiel_proprietes: "Propriétés du potentiel…",
@@ -1573,7 +1573,7 @@ const T = {
     a_nb_conducteurs: "Anzahl Leiter…", a_taille_boite: "Grösse der Black Box…", a_point_boite: "Neuer Geräteanschlusspunkt…",
     a_symbole_boite: "Symbol in die Black Box…", a_representation_noeud: "Darstellung des Knotens…", a_ordre_noeud: "Nächste Verbindungsreihenfolge",
     a_cle_interruption: "Unterbrechungspunkt umbenennen…", a_modifier_texte: "Text bearbeiten…", a_style_trait: "Linie…", a_ouvrir_lien: "Link öffnen",
-    a_modifier_point: "Anschlusspunkt umbenennen…", a_echanger_source_cible: "Quelle und Ziel vertauschen", r_plusieurs_connexions: "Mehrere Verbindungen laufen hier: einen eigenen Abschnitt wählen", a_connexion_externe: "Externe Verbindung", a_source_etoile: "Sternquelle", a_tous_renvois: "Alle Querverweise anzeigen", a_ouvrir_cable: "Kabel öffnen",
+    a_modifier_point: "Anschlusspunkt umbenennen…", a_echanger_source_cible: "Quelle und Ziel vertauschen", a_garder_fil: "Ader behalten (keine Brücke)", r_plusieurs_connexions: "Mehrere Verbindungen laufen hier: einen eigenen Abschnitt wählen", a_connexion_externe: "Externe Verbindung", a_source_etoile: "Sternquelle", a_tous_renvois: "Alle Querverweise anzeigen", a_ouvrir_cable: "Kabel öffnen",
     a_affecter_cable: "Adern zuordnen…", a_changer_article_cable: "Kabelartikel tauschen…", a_reglages_cable: "Kabeleinstellungen…", a_generer_cables: "Kabel automatisch erzeugen…", a_supprimer_cables_auto: "Automatisch erzeugte Kabel löschen…", generer_cables_titre: "Kabel automatisch erzeugen", generer_pages: "Seiten (leer: ganzes Projekt):", generer_pages_aide: "Namen durch Kommas getrennt; nur Verbindungen, die den Einbauort wechseln (+S01 → +FELD), werden verkabelt", generer_article: "Artikel (leer: ausgewählt):", generer_completer: "Nur vorhandene Kabel vervollständigen", cables_generes: "{c} Kabel erzeugt, {k} vervollständigt, {l} Verbindung(en) ausgelassen", cables_laisses: "Ausgelassen: {l}", supprimer_cables_auto_texte: "Die {n} automatisch erzeugten Kabel ({l}) löschen? Manuelle Kabel bleiben.", aucun_cable_auto: "Kein automatisch erzeugtes Kabel", cables_auto_supprimes: "{n} automatische(s) Kabel gelöscht", section_alternative: "Alternativer Querschnitt (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatisch erzeugt", cable_automatique_info: "automatisch",
     a_voir_implantation: "Im Montageaufbau zeigen", a_voir_schema: "Im Schaltplan zeigen", a_accessoires_proposes: "Vorgeschlagenes Zubehör…",
     a_dimensions_objet: "Abmessungen…", a_article_objet: "Artikel tauschen…", a_accessoire_rail: "Schienenzubehör…", a_potentiel_proprietes: "Potenzialeigenschaften…",
@@ -2362,7 +2362,7 @@ const T = {
     a_nb_conducteurs: "Number of conductors…", a_taille_boite: "Black box size…", a_point_boite: "New connection point…",
     a_symbole_boite: "Symbol in the black box…", a_representation_noeud: "Node representation…", a_ordre_noeud: "Next wiring order",
     a_cle_interruption: "Rename interruption point…", a_modifier_texte: "Edit text…", a_style_trait: "Line…", a_ouvrir_lien: "Open link",
-    a_modifier_point: "Rename connection point…", a_echanger_source_cible: "Exchange source and target", r_plusieurs_connexions: "Several connections pass here: choose a segment of its own", a_connexion_externe: "External connection", a_source_etoile: "Star source", a_tous_renvois: "Display all cross-references", a_ouvrir_cable: "Open cable",
+    a_modifier_point: "Rename connection point…", a_echanger_source_cible: "Exchange source and target", a_garder_fil: "Keep a wire (no jumper)", r_plusieurs_connexions: "Several connections pass here: choose a segment of its own", a_connexion_externe: "External connection", a_source_etoile: "Star source", a_tous_renvois: "Display all cross-references", a_ouvrir_cable: "Open cable",
     a_affecter_cable: "Assign conductors…", a_changer_article_cable: "Change cable part…", a_reglages_cable: "Cable settings…", a_generer_cables: "Generate cables…", a_supprimer_cables_auto: "Delete automatic cables…", generer_cables_titre: "Generate cables", generer_pages: "Pages (empty: whole project):", generer_pages_aide: "Names separated by commas; only connections that change mounting location (+S01 → +FELD) are cabled", generer_article: "Part (empty: selected):", generer_completer: "Only complete existing cables", cables_generes: "{c} cable(s) created, {k} completed, {l} connection(s) left out", cables_laisses: "Left out: {l}", supprimer_cables_auto_texte: "Delete the {n} automatically generated cable(s) ({l})? Manual cables stay.", aucun_cable_auto: "No automatically generated cable", cables_auto_supprimes: "{n} automatic cable(s) deleted", section_alternative: "Alternative cross-section (14 AWG):", section_alternative_info: "alt. {s}", cable_automatique: "Automatically generated", cable_automatique_info: "automatic",
     a_voir_implantation: "Show in the panel layout", a_voir_schema: "Show in the schematic", a_accessoires_proposes: "Suggested accessories…",
     a_dimensions_objet: "Size…", a_article_objet: "Change part…", a_accessoire_rail: "Rail accessory…", a_potentiel_proprietes: "Potential properties…",
@@ -2489,6 +2489,10 @@ const OUTILS_FONCTION = ["placer", "boite_noire"];
 // - `coche()` : case à cocher (`menuitemcheckbox`) ; avec `groupe`, bouton radio (`menuitemradio`) du groupe.
 // - `faire(objet)` : l'action ; `objet` : l'objet visé par un menu contextuel (étape 5).
 const projetOuvert = () => !!etat.projet;
+/** Connexions visées entre deux bornes d'un même bornier (pont ou liaison directe créé d'office, ou fil gardé),
+ *  `[[de, vers, gardé], …]` : du tracé (`data-ponts-bornier`) ou des lignes du navigateur des connexions. */
+const pontsBornier = (o) => o?.pontsBornier
+  || (o?.connexions || []).filter((x) => !Array.isArray(x) && (x.d_office || x.garder_fil)).map((x) => [x.de, x.vers, !!x.garder_fil]);
 /** Écriture hors de tout projet (créer, importer un projet) : l'éditeur en écriture et, droits gérés, `projet.creer`
  *  parmi les droits du compte — pas les droits du projet ouvert (`etat.ecriture`), revue du 21/11 b, n° 25. */
 const ecritureGlobale = () => !!etat.config?.ecriture && (!etat.config.gestion_droits || !!etat.config.droits?.includes("projet.creer"));
@@ -2856,6 +2860,14 @@ const ACTIONS = {
                                                           raison: "r_plusieurs_connexions",
                                                           faire: (o) => ecrire(`/projets/${etat.projet}/connexions/echanger`, "POST", {
                                                             connexions: o.connexions.map((x) => (Array.isArray(x) ? x : [x.de, x.vers])) }) }),
+  // Garder un fil (E-08-048) : une liaison entre deux bornes d'un même bornier reste un fil à câbler au lieu de devenir
+  // d'office un pont ou une liaison directe ; visible pour une telle connexion seulement (`pontsBornier`).
+  garder_fil: ctx("a_garder_fil", { ecriture: true, visible: (o) => pontsBornier(o).length > 0,
+                                    actif: (o) => o?.type === "connexion" || o?.connexions?.length === 1,
+                                    raison: "r_plusieurs_connexions", coche: (o) => pontsBornier(o).every((x) => x[2]),
+                                    faire: (o) => ecrire(`/projets/${etat.projet}/connexions/garder-fil`, "POST", {
+                                      connexions: pontsBornier(o).map(([de, vers]) => [de, vers]),
+                                      garder: !pontsBornier(o).every((x) => x[2]) }) }),
   connexion_externe: ctx("a_connexion_externe", { ecriture: "page", visible: deType("definition_liaison"), coche: (o) => !!o?.externe,
                                                    faire: (o) => ecrire(`/definitions_liaison/${o.id}`, "PATCH", { externe: !o.externe }) }),
   ouvrir_cable: ctx("a_ouvrir_cable", { actif: (o) => !!o?.cable, raison: "r_sans_appareil", faire: (o) => montrerCable(o.cable) }),
@@ -3146,10 +3158,10 @@ const MENUS_CONTEXTUELS = {
   point_appareil: () => ["modifier_point", "proprietes", "|", ALLER_A, "|", "supprimer_selection"],
   // Liaisons et potentiels
   liaison: () => ["representation_noeud", "ordre_noeud", "|", "couper", "copier", "dupliquer", "|", "pivoter", "variante_suivante", "|", "supprimer_selection"],
-  ligne_liaison: () => [...POTENTIEL, "echanger_source_cible", "|", "couper", "copier", "dupliquer", "|", "supprimer_segment"],
-  fil: () => [...POTENTIEL, "echanger_source_cible"],
+  ligne_liaison: () => [...POTENTIEL, "echanger_source_cible", "garder_fil", "|", "couper", "copier", "dupliquer", "|", "supprimer_segment"],
+  fil: () => [...POTENTIEL, "echanger_source_cible", "garder_fil"],
   definition: () => [...POTENTIEL, "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
-  definition_liaison: () => ["numeroter_liaisons", "connexion_externe", "echanger_source_cible", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
+  definition_liaison: () => ["numeroter_liaisons", "connexion_externe", "echanger_source_cible", "garder_fil", "|", "couper", "copier", "dupliquer", "|", "supprimer_selection"],
   coupure: () => ["couper", "copier", "dupliquer", "|", "supprimer_selection"],
   interruption: () => ["cle_interruption", "source_etoile", "tous_renvois", "|", "couper", "copier", "dupliquer", "|", "pivoter", "|", "supprimer_selection"],
   // Câbles
@@ -3204,7 +3216,7 @@ const MENUS_CONTEXTUELS = {
   potentiel: () => ["potentiel_proprietes", "surligner_potentiel", "|", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
                     "numeroter_liaisons"],
   connexion: () => ["connexion_proprietes", "|", "connexion_graphique", { cle: "a_aller_a", sous: (o) => entreesPagesPotentiel(o) }, "|",
-                    "numeroter_liaisons", "echanger_source_cible", "|", "barre_phase", "barre_phase_proprietes", "|", "barre_phase_retirer"],
+                    "numeroter_liaisons", "echanger_source_cible", "garder_fil", "|", "barre_phase", "barre_phase_proprietes", "|", "barre_phase_retirer"],
   interruption_nav: () => ["interruption_graphique", "|", "interruption_renommer"],
   // Ligne du navigateur de nomenclature : un emploi d'un article (appareil, fourniture, ligne calculée)
   ligne_nomenclature: () => ["nomenclature_quantite", "nomenclature_article", "fourniture_proprietes", "|", "nomenclature_aller",
@@ -15368,7 +15380,7 @@ function contexteObjetPage(el) {
            vueEnsemble: !!el.dataset.vueEnsemble, externe: el.dataset.externe === "true", cle: el.dataset.cle || null,
            sourceEtoile: el.dataset.sourceEtoile === "true", tousRenvois: el.dataset.tousRenvois === "true",
            potentiel: el.dataset.potentiel ? +el.dataset.potentiel : null, definition: type === "definition" ? id : null,
-           connexions: JSON.parse(el.dataset.connexions || "[]"),
+           connexions: JSON.parse(el.dataset.connexions || "[]"), pontsBornier: JSON.parse(el.dataset.pontsBornier || "[]"),
            lien: el.dataset.lienUrl || el.querySelector("[data-lien-url]")?.dataset.lienUrl || null,
            cable: type === "definition_cable" || type === "blindage" ? (el.dataset.cable || ap?.id || null) : null,
            entete: { titre, mono: !!ap || type === "objet_implantation",
@@ -15399,7 +15411,7 @@ function contexteFil(l) {
   const nom = l.querySelector("title")?.textContent || `P${l.dataset.potentiel}`;
   const p = pageCourante();
   return { type: "fil", el: l, potentiel: +l.dataset.potentiel, nomPotentiel: nom, page: p, typePage: p?.type,
-           connexions: JSON.parse(l.dataset.connexions || "[]"),
+           connexions: JSON.parse(l.dataset.connexions || "[]"), pontsBornier: JSON.parse(l.dataset.pontsBornier || "[]"),
            entete: { titre: nom, sous: t("potentiel_court") } };
 }
 
