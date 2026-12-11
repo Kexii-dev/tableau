@@ -134,7 +134,7 @@ const T = {
     aide_lecture: "Lecture seule · clic : sélectionner · PgUp/PgDn : pages · Alt+glisser : déplacer la vue",
     bornier: "Bornier", ouvrir_bornier: "bornier", renumeroter: "Renuméroter", fermer: "Fermer", rang: "Rang", borne: "Borne",
     niveau: "Niv.", exterieur: "Extérieur", interieur: "Intérieur", potentiel_col: "Potentiel", ponts: "Ponts",
-    reserve: "Réserve", plus_reserve: "Non réserve", pont_suivante: "Pont ↓", supprimer_pont: "Supprimer le pont vers {b}",
+    reserve: "Réserve", plus_reserve: "Non réserve", pont_suivante: "Pont ↓", supprimer_pont: "Supprimer le pont vers {b}", pont_d_office: "d'office", pont_d_office_aide: "Pont créé d'office par la liaison du schéma : supprimer la liaison pour l'ôter",
     monter: "Monter", descendre: "Descendre", type_pont: "Type de pont :",
     debut_numerotation: "Numéroter à partir de :", garder_reserves: "Les bornes de réserve gardent leur numéro",
     aucune_suivante: "Aucune borne suivante au même niveau",
@@ -929,7 +929,7 @@ const T = {
     aide_lecture: "Nur lesen · Klick: auswählen · Bild↑/Bild↓: Seiten · Alt+Ziehen: Ansicht verschieben",
     bornier: "Klemmleiste", ouvrir_bornier: "Klemmleiste", renumeroter: "Nummerieren", fermer: "Schliessen", rang: "Pos.",
     borne: "Klemme", niveau: "Etage", exterieur: "Extern", interieur: "Intern", potentiel_col: "Potenzial", ponts: "Brücken",
-    reserve: "Reserve", plus_reserve: "Keine Reserve", pont_suivante: "Brücke ↓", supprimer_pont: "Brücke nach {b} löschen",
+    reserve: "Reserve", plus_reserve: "Keine Reserve", pont_suivante: "Brücke ↓", supprimer_pont: "Brücke nach {b} löschen", pont_d_office: "automatisch", pont_d_office_aide: "Automatisch aus der Verbindung im Schaltplan erzeugte Brücke: zum Entfernen die Verbindung löschen",
     monter: "Nach oben", descendre: "Nach unten", type_pont: "Brückentyp:",
     debut_numerotation: "Nummerieren ab:", garder_reserves: "Reserveklemmen behalten ihre Nummer",
     aucune_suivante: "Keine folgende Klemme auf derselben Etage",
@@ -1720,7 +1720,7 @@ const T = {
     aide_lecture: "Read-only · click: select · PgUp/PgDn: pages · Alt+drag: pan the view",
     bornier: "Terminal strip", ouvrir_bornier: "terminal strip", renumeroter: "Renumber", fermer: "Close", rang: "Row", borne: "Terminal",
     niveau: "Lvl.", exterieur: "External", interieur: "Internal", potentiel_col: "Potential", ponts: "Jumpers",
-    reserve: "Spare", plus_reserve: "Not spare", pont_suivante: "Jumper ↓", supprimer_pont: "Delete jumper to {b}",
+    reserve: "Spare", plus_reserve: "Not spare", pont_suivante: "Jumper ↓", supprimer_pont: "Delete jumper to {b}", pont_d_office: "automatic", pont_d_office_aide: "Jumper created automatically from the schematic connection: delete the connection to remove it",
     monter: "Move up", descendre: "Move down", type_pont: "Jumper type:",
     debut_numerotation: "Number starting from:", garder_reserves: "Spare terminals keep their number",
     aucune_suivante: "No next terminal on the same level",
@@ -9177,6 +9177,13 @@ async function afficherBornier() {
       if (type) await actionBornier(`/appareils/${b.id}/ponts`, "POST", { a: x.id, b: suivante.id, type });
     }));
     for (const p of x.ponts) {
+      if (p.d_office) {  // pont créé d'office par une liaison du schéma (E-08-048) : rien à supprimer ici
+        const s = document.createElement("span");
+        s.textContent = `⇌ ${p.vers_borne}`;
+        s.title = t("pont_d_office_aide");
+        td.append(s);
+        continue;
+      }
       if (p.type === "commutable")  // pont commutable : ouvert ou fermé (« Schaltbrücke » d'EPLAN)
         td.append(bouton(p.ouvert ? `⊘ ${p.vers_borne}` : `⇌ ${p.vers_borne}`, () => actionBornier(`/ponts/${p.id}`, "PATCH", { ouvert: !p.ouvert }),
                          t(p.ouvert ? "pont_fermer" : "pont_ouvrir", { b: p.vers })));
@@ -9213,7 +9220,7 @@ async function afficherBornier() {
       colonne("exterieur", t("exterieur"), (x) => x.exterieur.join(", ")),
       colonne("interieur", t("interieur"), (x) => x.interieur.join(", ")),
       colonne("potentiel", t("potentiel_col"), (x) => x.potentiel),
-      colonne("ponts", t("ponts"), (x) => x.ponts.map((p) => `${p.vers_borne} (${t(`pont_${p.type}`)}${p.ouvert ? ` ${t("borne_ouverte")}` : ""})`).join(", ")),
+      colonne("ponts", t("ponts"), (x) => x.ponts.map((p) => `${p.vers_borne} (${t(`pont_${p.type}`)}${p.ouvert ? ` ${t("borne_ouverte")}` : ""}${p.d_office ? `, ${t("pont_d_office")}` : ""})`).join(", ")),
       colonne("categorie", t("categorie_col"), (x) => (x.accessoire ? t("accessoire_ligne") : [
         t(`categorie_borne_${x.categorie}`), x.ouverte ? t("borne_ouverte") : "", x.verrou ? "🔒" : "", x.cotes_permutes ? "⇄" : ""].filter(Boolean).join(" ")),
               { rendu: (x, td) => {
